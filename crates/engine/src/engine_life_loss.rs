@@ -216,7 +216,14 @@ impl Game {
         amount: i128,
         simultaneous_gain: i128,
     ) -> LossPlan {
-        self.plan_life_loss_results(player, amount, simultaneous_gain, false, &mut Vec::new())
+        self.plan_life_loss_results(
+            player,
+            amount,
+            simultaneous_gain,
+            false,
+            &mut [],
+            &mut Vec::new(),
+        )
     }
 
     pub(super) fn plan_damage_life_loss(
@@ -224,8 +231,17 @@ impl Game {
         player: Player,
         amount: i128,
         simultaneous_gain: i128,
+        converted_lifelink: &mut [&mut i128],
+        applied_life_gains: &mut Vec<life_gain::LifeGainReplacementEffect>,
     ) -> LossPlan {
-        self.plan_life_loss_results(player, amount, simultaneous_gain, true, &mut Vec::new())
+        self.plan_life_loss_results(
+            player,
+            amount,
+            simultaneous_gain,
+            true,
+            converted_lifelink,
+            applied_life_gains,
+        )
     }
 
     pub(super) fn plan_converted_life_gain(
@@ -234,7 +250,7 @@ impl Game {
         amount: i128,
         applied: &mut Vec<life_gain::LifeGainReplacementEffect>,
     ) -> LossPlan {
-        self.plan_life_loss_results(player, amount, 0, false, applied)
+        self.plan_life_loss_results(player, amount, 0, false, &mut [], applied)
     }
 
     fn plan_life_loss_results(
@@ -243,13 +259,18 @@ impl Game {
         amount: i128,
         simultaneous_gain: i128,
         damage_result: bool,
+        converted_lifelink: &mut [&mut i128],
         applied_life_gains: &mut Vec<life_gain::LifeGainReplacementEffect>,
     ) -> LossPlan {
         let mut plan = LossPlan {
             lost: amount.max(0),
             ..LossPlan::default()
         };
-        if plan.lost == 0 {
+        let mut converted_total = converted_lifelink
+            .iter()
+            .try_fold(0i128, |total, loss| total.checked_add(**loss))
+            .capacity("simultaneous converted lifelink exhausted");
+        if plan.lost == 0 && converted_total == 0 {
             return plan;
         }
         let current_life = self.state.players[player.index()].life;
@@ -282,11 +303,19 @@ impl Game {
         let prior = current_life
             .checked_add(simultaneous_gain)
             .capacity("simultaneous life total exhausted");
-        while plan.lost > 0 {
+        while plan.lost > 0 || converted_total > 0 {
+            let total_loss = plan
+                .lost
+                .checked_add(converted_total)
+                .capacity("simultaneous life loss exhausted");
             let applicable: Vec<_> = remaining
                 .iter()
                 .copied()
-                .filter(|e| e.replacement == LifeLossReplacement::Double || plan.lost >= prior)
+                .filter(|effect| match effect.replacement {
+                    LifeLossReplacement::Double => true,
+                    LifeLossReplacement::DamageLifeFloor => plan.lost > 0 && total_loss >= prior,
+                    LifeLossReplacement::TransformToLife(_) => total_loss >= prior,
+                })
                 .collect();
             let Some(first) = applicable.first() else {
                 break;
@@ -301,7 +330,7 @@ impl Game {
                 }) {
                 *first
             } else {
-                applicable[self.select_life_loss_replacement(player, plan.lost, &applicable)]
+                applicable[self.select_life_loss_replacement(player, total_loss, &applicable)]
             };
             remaining.retain(|e| *e != selected);
             match selected.replacement {
@@ -310,11 +339,30 @@ impl Game {
                         .lost
                         .checked_mul(2)
                         .capacity("life loss replacement exhausted");
+                    for loss in &mut *converted_lifelink {
+                        **loss = loss
+                            .checked_mul(2)
+                            .capacity("life loss replacement exhausted");
+                    }
+                    converted_total = converted_total
+                        .checked_mul(2)
+                        .capacity("simultaneous converted lifelink exhausted");
                 }
                 LifeLossReplacement::DamageLifeFloor => {
-                    plan.lost = prior.saturating_sub(1).max(0);
+                    // This replacement changes damage's own life loss. It
+                    // cannot prevent the separate losses from converted gains.
+                    plan.lost = prior
+                        .saturating_sub(converted_total)
+                        .saturating_sub(1)
+                        .max(0);
                 }
                 LifeLossReplacement::TransformToLife(goal) => {
+                    // A replacement of the combined resulting life total
+                    // supersedes the losses that would have produced it.
+                    for loss in &mut *converted_lifelink {
+                        **loss = 0;
+                    }
+                    converted_total = 0;
                     plan.transforms.push((
                         selected.source,
                         self.unbound_transform_face(selected.source),

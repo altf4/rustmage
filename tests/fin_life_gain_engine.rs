@@ -466,3 +466,34 @@ fn simultaneous_converted_lifelink_reaches_one_lethal_life_total_replacement() {
         );
     }
 }
+
+#[test]
+fn converted_lifelink_and_direct_damage_share_the_lethal_life_replacement() {
+    let remedy = Card::from_name("Rest in Peace").unwrap();
+    let _rules = fixture_rules::activate(&[(remedy, &CONVERT_GAIN), (Card::Shock, &BATCH_DAMAGE)]);
+    let player = Player::P0;
+    let opponent = player.other();
+    for prevent_direct in [false, true] {
+        let mut game = scenario(player);
+        game.state.players[player.index()].life = 5;
+        put(&mut game, opponent, remedy.name(), Zone::Battlefield);
+        let angel = put(&mut game, player, "Enduring Angel", Zone::Battlefield);
+        if prevent_direct {
+            let shield = put(&mut game, player, "Mending Hands", Zone::Hand);
+            cast(&mut game, shield, Some(Target::Player(player)));
+            settle(&mut game);
+        }
+
+        resolve_spell(&mut game, player, "Shock");
+        assert_eq!(game.outcome(), None);
+        assert_eq!(life(&game, player), 3);
+        assert_eq!(life(&game, opponent), 18);
+        assert_eq!(game.is_transformed(angel), !prevent_direct);
+        assert_eq!(game.state.players[player.index()].life_lost_this_turn, 2);
+        assert_eq!(game.state.players[player.index()].life_gained_this_turn, 0);
+        assert_eq!(
+            game.state.players[player.index()].damage_received_this_turn,
+            if prevent_direct { 0 } else { 2 }
+        );
+    }
+}

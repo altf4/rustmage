@@ -37,6 +37,20 @@ pub(super) enum LifeGainAmount {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
+pub(super) struct DamageLifelink {
+    pub event: LifeTriggerView,
+    pub result: LifeGainAmount,
+    pub applied: Vec<LifeGainReplacementEffect>,
+}
+
+impl DamageLifelink {
+    pub(super) fn heap_bytes(&self) -> usize {
+        std::mem::size_of_val(self.applied.as_slice())
+    }
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) enum LifeGainPlan {
     Gain(i128),
     Converted(life_loss::LossPlan),
@@ -49,13 +63,6 @@ impl Default for LifeGainPlan {
 }
 
 impl LifeGainPlan {
-    pub(super) fn net_change(&self) -> i128 {
-        match self {
-            Self::Gain(amount) => *amount,
-            Self::Converted(loss) => loss.gained - loss.lost,
-        }
-    }
-
     pub(super) fn heap_bytes(&self) -> usize {
         match self {
             Self::Gain(_) => 0,
@@ -436,6 +443,21 @@ impl Game {
         };
         self.record_cast_mana_life_gain(player, base, &plan);
         plan
+    }
+
+    /// Settle this source's own gain replacements. Converted losses share the
+    /// damage batch's resulting life total and are not committed here.
+    pub(super) fn plan_damage_lifelink(&mut self, event: LifeTriggerView) -> DamageLifelink {
+        let mut applied = Vec::new();
+        let result = self.choose_life_gain_amount(event.player, event.amount, &mut applied);
+        if matches!(result, LifeGainAmount::Gain(_)) {
+            applied = Vec::new();
+        }
+        DamageLifelink {
+            event,
+            result,
+            applied,
+        }
     }
 
     pub(super) fn choose_life_gain_amount(

@@ -235,6 +235,12 @@ check_record!(
 );
 
 check_record!(
+    life_gain::DamageLifelink,
+    switch [],
+    replay [event, result, applied]
+);
+
+check_record!(
     cast_rollback_mana::ActiveManaReplay,
     switch [],
     replay [

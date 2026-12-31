@@ -2821,7 +2821,7 @@ pub struct CounterPlacementView {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct DamageResults {
-    gains: legality_work::Rows<(Player, life_gain::LifeGainPlan)>,
+    gains: legality_work::Rows<life_gain::DamageLifelink>,
     from_white_spell: bool,
     excess_recipients: legality_work::Rows<ExcessDamageRecipient>,
     excess_damage_controllers: u8,
@@ -16535,11 +16535,11 @@ impl Game {
                 });
             }
         }
-        let mut settled_gains = vec![life_gain::LifeGainPlan::default(); gains.len()];
+        let mut pending = vec![None; gains.len()];
         for player in [self.state.active, self.state.active.other()] {
-            for (event, settled) in gains.iter().zip(&mut settled_gains) {
+            for (&event, slot) in gains.iter().zip(&mut pending) {
                 if event.player == player {
-                    *settled = self.plan_life_gain(player, event.amount);
+                    *slot = Some(self.plan_damage_lifelink(event));
                 }
             }
         }
@@ -16560,10 +16560,9 @@ impl Game {
             excess()
         };
         DamageResults {
-            gains: gains
+            gains: pending
                 .into_iter()
-                .map(|gain| gain.player)
-                .zip(settled_gains)
+                .map(|result| result.or_rollback("settled damage lifelink"))
                 .collect(),
             from_white_spell,
             excess_recipients: excess_recipients.into(),
@@ -16593,17 +16592,34 @@ impl Game {
             life_loss::LossPlan::default(),
             life_loss::LossPlan::default(),
         ];
+        let mut life_amounts: Vec<_> = results.gains.iter().map(|gain| gain.result).collect();
         for player in [self.state.active, self.state.active.other()] {
-            let gain = results
-                .gains
-                .iter()
-                .filter(|(recipient, _)| *recipient == player)
-                .try_fold(0i128, |total, (_, plan)| {
-                    total.checked_add(plan.net_change())
-                })
-                .capacity("simultaneous life changes exhausted");
-            plans[player.index()] =
-                self.plan_damage_life_loss(player, losses[player.index()], gain);
+            let mut total_gain = 0i128;
+            let mut converted = Vec::new();
+            let mut applied = Vec::new();
+            for (gain, amount) in results.gains.iter().zip(&mut life_amounts) {
+                if gain.event.player != player {
+                    continue;
+                }
+                match amount {
+                    life_gain::LifeGainAmount::Gain(amount) => {
+                        total_gain = total_gain
+                            .checked_add(*amount)
+                            .capacity("simultaneous life gains exhausted");
+                    }
+                    life_gain::LifeGainAmount::Lose(amount) => {
+                        converted.push(amount);
+                        applied.extend_from_slice(&gain.applied);
+                    }
+                }
+            }
+            plans[player.index()] = self.plan_damage_life_loss(
+                player,
+                losses[player.index()],
+                total_gain,
+                &mut converted,
+                &mut applied,
+            );
         }
         let capture_damage = self
             .state
@@ -16714,8 +16730,24 @@ impl Game {
             [Player::P0, Player::P1],
             results.from_white_spell,
         );
-        for (player, plan) in &results.gains {
-            self.commit_life_gain_plan_caused_by(*player, plan, results.from_white_spell);
+        for (gain, amount) in results.gains.iter().zip(life_amounts) {
+            let plan = match amount {
+                life_gain::LifeGainAmount::Gain(amount) => life_gain::LifeGainPlan::Gain(amount),
+                life_gain::LifeGainAmount::Lose(amount) => {
+                    life_gain::LifeGainPlan::Converted(life_loss::LossPlan {
+                        lost: amount,
+                        ..life_loss::LossPlan::default()
+                    })
+                }
+            };
+            // The receipt must match commit order, even though replacement
+            // decisions for the gain events were made in APNAP order.
+            self.record_cast_mana_life_gain(gain.event.player, gain.event.amount, &plan);
+            self.commit_life_gain_plan_caused_by(
+                gain.event.player,
+                &plan,
+                results.from_white_spell,
+            );
         }
         self.record_combat_and_excess_damage(events);
         // Cohort guards see the actual life lost to this completed damage batch.

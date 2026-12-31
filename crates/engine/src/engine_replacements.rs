@@ -1566,7 +1566,7 @@ impl ReplacementState {
                             + results
                                 .gains
                                 .iter()
-                                .map(|row| std::mem::size_of_val(row) + row.1.heap_bytes())
+                                .map(|row| std::mem::size_of_val(row) + row.heap_bytes())
                                 .sum::<usize>()
                             + results.excess_recipients.len()
                                 * std::mem::size_of::<ExcessDamageRecipient>()

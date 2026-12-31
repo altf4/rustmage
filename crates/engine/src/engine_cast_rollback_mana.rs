@@ -580,8 +580,8 @@ impl Game {
                 }
                 self.commit_and_observe_loss_plans_caused_by(losses, *order, false);
                 for _ in 0..*lifelink_events {
-                    // The event's original plan_life_gain calls froze the ordered
-                    // replacement results along with all other mana-event gains.
+                    // Read the completed lifelink receipts in their original
+                    // commit order, after the simultaneous life replacements.
                     let gain = self
                         .state
                         .cast_rollback
