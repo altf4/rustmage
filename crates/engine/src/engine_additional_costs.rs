@@ -1165,6 +1165,7 @@ impl Game {
                 | EffectChoiceKind::SacrificePermanentsAndDiscardNamed { .. }
                 | EffectChoiceKind::ReturnTappedCreature
                 | EffectChoiceKind::UntapCreatures(_)
+                | EffectChoiceKind::ProcessExiled
         ) || spec.kind.additional_life_payment().is_some()
         {
             return self.preview_ordered_activation_cost(goal, spec, false);

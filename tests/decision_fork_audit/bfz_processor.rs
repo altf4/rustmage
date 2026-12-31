@@ -132,6 +132,13 @@ fn announced_costs(audit: &mut Audit) {
     t.reject(Action::AnnounceCast {
         card: t.id("Lightning Strike"),
     });
+    let activation = t.id("Grizzly Bears");
+    assert_eq!(t.game().object_view(activation).zone, Zone::Battlefield);
+    t.reject(Action::AnnounceActivate {
+        card: activation,
+        ability: 0,
+        counter_payment: Counters::default(),
+    });
     t.resolve("Opt");
     t.resolve("Rest in Peace");
     t.announce("Lightning Strike");
