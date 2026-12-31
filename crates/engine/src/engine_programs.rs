@@ -2017,6 +2017,8 @@ impl Game {
                     | TriggerCondition::CounterPlacedByYou { .. }
                     | TriggerCondition::ControlledCreatureCountersPlaced { .. }
                     | TriggerCondition::ControlledCreatureCounterPlaced(_)
+                    | TriggerCondition::OtherControlledCreatureCounterPlaced(_)
+                    | TriggerCondition::ControlledCreatureFights
                     | TriggerCondition::ControlledPermanentPlusOneCountersPlaced
                     | TriggerCondition::LoyaltyPlacedOnControlledPlaneswalkers
                     | TriggerCondition::SelfLoyaltyCountersRemoved
@@ -10737,6 +10739,9 @@ impl Game {
                 }
                 Instruction::RemoveDelayedObjectCounters { kind, amount } => {
                     self.remove_delayed_object_counters(&item, kind, u64::from(amount));
+                }
+                Instruction::PutDelayedObjectCounters { kind, amount } => {
+                    self.put_delayed_object_counters(&item, kind, u64::from(amount));
                 }
                 Instruction::CaptureDelayedReturnTarget => {
                     self.capture_delayed_return_target(&item)

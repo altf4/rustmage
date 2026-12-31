@@ -289,6 +289,7 @@ impl Game {
                     | TriggerCondition::CounterPlacedByYou { .. }
                     | TriggerCondition::ControlledCreatureCountersPlaced { .. }
                     | TriggerCondition::ControlledCreatureCounterPlaced(_)
+                    | TriggerCondition::OtherControlledCreatureCounterPlaced(_)
                     | TriggerCondition::ControlledPermanentPlusOneCountersPlaced
                     | TriggerCondition::CounterBatchOnControlledSubtype { .. }
                     | TriggerCondition::LoyaltyPlacedOnControlledPlaneswalkers
@@ -411,6 +412,15 @@ impl Game {
                     .control_change_sources
                     .get_or_insert_default(),
             );
+        }
+        if triggers()
+            .any(|ability| ability.condition.event() == TriggerCondition::ControlledCreatureFights)
+        {
+            self.state
+                .roles
+                .get_or_insert_default()
+                .fight_sources
+                .register(id, already_registered);
         }
         if triggers().any(|ability| {
             ability.condition.origin() != Some(TargetZone::Graveyard)

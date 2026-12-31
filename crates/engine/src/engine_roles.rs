@@ -113,6 +113,7 @@ pub(super) struct RoleState {
     pub characteristic_sources: legality_work::Rows<ObjectRef>,
     pub control_change_sources: Option<SharedVec<CardId>>,
     pub spell_counter_sources: Option<SharedVec<CardId>>,
+    pub fight_sources: stats::SparseSources,
     pub melded_permanents: legality_work::Rows<meld::MeldedPermanent>,
     pub merge_departure_orders: legality_work::Rows<MergeDepartureOrder>,
     pub merged: Option<SharedVec<mutate::MergedPermanent>>,
@@ -266,6 +267,7 @@ impl RoleState {
             + self.spell_counter_sources.as_ref().map_or(0, |rows| {
                 std::mem::size_of::<Vec<CardId>>() + rows.len() * std::mem::size_of::<CardId>()
             })
+            + self.fight_sources.owned_bytes()
             + self.control_change_sources.as_ref().map_or(0, |rows| {
                 std::mem::size_of::<Vec<CardId>>() + rows.len() * std::mem::size_of::<CardId>()
             })

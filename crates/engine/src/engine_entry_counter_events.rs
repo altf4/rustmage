@@ -228,6 +228,7 @@ impl Game {
                     ability.condition.event(),
                     TriggerCondition::ControlledCreatureCountersPlaced { .. }
                         | TriggerCondition::ControlledCreatureCounterPlaced(_)
+                        | TriggerCondition::OtherControlledCreatureCounterPlaced(_)
                 )
             })
         }) {
@@ -274,6 +275,13 @@ impl Game {
             if !recipient.is_creature() {
                 continue;
             }
+            let recipient_placements = std::cell::LazyCell::new(|| {
+                placements
+                    .clone()
+                    .filter(|(affected, _, _)| *affected == object)
+                    .map(|(_, counters, _)| counters)
+                    .collect::<Vec<_>>()
+            });
             for source in &sources {
                 if source.controller != recipient.controller {
                     continue;
@@ -285,11 +293,21 @@ impl Game {
                         {
                             None
                         }
-                        TriggerCondition::ControlledCreatureCounterPlaced(kind) => {
-                            let amount = placements
-                                .clone()
-                                .filter(|(affected, _, _)| *affected == object)
-                                .map(|(_, counters, _)| u128::from(counters.get(kind)))
+                        condition @ (TriggerCondition::ControlledCreatureCounterPlaced(kind)
+                        | TriggerCondition::OtherControlledCreatureCounterPlaced(
+                            kind,
+                        )) => {
+                            if source.reference == object
+                                && matches!(
+                                    condition,
+                                    TriggerCondition::OtherControlledCreatureCounterPlaced(_)
+                                )
+                            {
+                                continue;
+                            }
+                            let amount = recipient_placements
+                                .iter()
+                                .map(|counters| u128::from(counters.get(kind)))
                                 .sum::<u128>();
                             if amount == 0 {
                                 continue;

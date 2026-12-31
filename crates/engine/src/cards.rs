@@ -6337,6 +6337,11 @@ pub enum Instruction {
         kind: CounterKind,
         amount: u32,
     },
+    /// Place counters on the exact delayed objects still on the battlefield.
+    PutDelayedObjectCounters {
+        kind: CounterKind,
+        amount: u32,
+    },
     /// Schedule one independent triggered program for the next matching step.
     ScheduleStepForTargetPlayer {
         step: TriggerStep,
@@ -15916,6 +15921,10 @@ pub enum TriggerCondition {
     },
     /// A positive placement of this kind on a controlled creature by any player.
     ControlledCreatureCounterPlaced(CounterKind),
+    /// A positive placement of this kind on another controlled creature by any player.
+    OtherControlledCreatureCounterPlaced(CounterKind),
+    /// Each distinct creature the ability's controller controls in an actual fight.
+    ControlledCreatureFights,
     /// Once for each controlled permanent that actually receives positive
     /// +1/+1 counters, including as it enters.
     ControlledPermanentPlusOneCountersPlaced,

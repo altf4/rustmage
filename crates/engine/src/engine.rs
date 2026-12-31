@@ -15280,6 +15280,9 @@ impl Game {
             self.state.attack_sources.retain(|&source| source != id);
             self.forget_control_change_source(id);
             self.forget_spell_counter_source(id);
+            if let Some(roles) = &mut self.state.roles {
+                roles.fight_sources.forget(id);
+            }
             self.state.tap_sources.retain(|&source| source != id);
             self.state.damage_sources.retain(|&source| source != id);
             self.state.discard_sources.forget(id);
