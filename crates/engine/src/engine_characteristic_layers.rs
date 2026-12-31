@@ -1691,10 +1691,11 @@ fn changed_base<W: CharacteristicWorld + ?Sized>(
         let loyalty = i128::from(world.counter_count(id, CounterKind::Loyalty));
         changes.push((timestamp, (loyalty, loyalty)));
     }
-    if let Some(time) = type_providers(world)
-        .and_then(|index| index.enchantment_animation(world, world.object(id).controller))
-        .and_then(|animation| animation.base_time(world.reference(id)))
-        && world.kinds(id) & ENCHANTMENT_KIND != 0
+    if let Some(time) = type_providers(world).and_then(|index| {
+        index
+            .enchantment_animation(world, world.object(id).controller)?
+            .base_time(world.reference(id))
+    }) && world.kinds(id) & ENCHANTMENT_KIND != 0
         && !is_layer_four_aura(world, id)
     {
         let value = i128::from(world.mana_value(id));
