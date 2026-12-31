@@ -18008,6 +18008,10 @@ impl Card {
                 .is_some_and(|(x, minimum)| x >= minimum)
     }
     #[doc(hidden)]
+    pub fn uncounterable_stat_minimum(self) -> Option<(StatValue, u16)> {
+        authored::extras(self).uncounterable_stat_minimum
+    }
+    #[doc(hidden)]
     pub fn exhaust_mask(self) -> u64 {
         generated::exhaust_mask(self)
     }

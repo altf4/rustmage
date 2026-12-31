@@ -359,6 +359,13 @@ impl Game {
                     .as_deref()
                     .is_some_and(|ids| ids.contains(&victim.id))
                     && !source.card.cannot_be_countered_at_x(victim.x)
+                    && !source
+                        .card
+                        .uncounterable_stat_minimum()
+                        .is_some_and(|(stat, minimum)| {
+                            self.stat_value(stat, source.object, victim.controller)
+                                >= i128::from(minimum)
+                        })
                     && !self.controlled_spells_uncounterable(victim, source.id)
             })
     }
