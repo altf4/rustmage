@@ -410,3 +410,73 @@ fn occupied_single_block_slots_do_not_hide_the_last_open_attacker() {
         assert_eq!(full.state.blocks, g.state.blocks);
     }
 }
+
+#[test]
+fn indexed_blocks_reserve_the_late_reach_witness_with_unrelated_static_rules() {
+    let _rules = fixture_rules::activate(&[(Card::Shock, &CHOOSE), (Card::GrizzlyBears, &TAXED)]);
+    let mut g = scenario(P);
+    let attacker = put(&mut g, P, "Serra Angel", Zone::Battlefield);
+    spawn(&mut g, P, Card::GrizzlyBears, Zone::Battlefield);
+    force(&mut g, P);
+    for _ in 0..64 {
+        put(&mut g, Q, "Bear Cub", Zone::Battlefield);
+    }
+    let spider = put(&mut g, Q, "Giant Spider", Zone::Battlefield);
+    declare(&mut g, &[attacker]);
+    reject(&mut g, Action::FinishBlockers);
+    branch(&mut g, block(spider, attacker));
+    branch(&mut g, Action::FinishBlockers);
+    assert_eq!(g.state.blocks.as_slice(), &[(spider, attacker)]);
+}
+
+#[test]
+fn distinct_keyword_sources_on_an_otherwise_identical_late_blocker_are_respected() {
+    const DELVED: CardRules = CardRules {
+        effect: Effect::Creature(2, 2),
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Ability,
+            fragments: &[StaticAbilityFragment::DelvedCreatureKeywords(
+                Keywords::FLYING,
+            )],
+        }],
+        ..CardRules::EMPTY
+    };
+    let bear = Card::from_name("Bear Cub").unwrap();
+    for kind in ["equipment", "delve", "counter"] {
+        let mut rules = vec![(Card::Shock, &CHOOSE)];
+        if kind == "delve" {
+            rules.push((bear, &DELVED));
+        }
+        let _rules = fixture_rules::activate(&rules);
+        let mut g = scenario(P);
+        let attacker = put(&mut g, P, "Serra Angel", Zone::Battlefield);
+        let bears = [(); 65].map(|_| spawn(&mut g, Q, bear, Zone::Battlefield));
+        let last = bears[64];
+        let recipient = g.object_ref(last);
+        match kind {
+            "equipment" => {
+                // Both attachment and bearer predate the current turn.
+                let equipment = put(&mut g, Q, "Kitesail", Zone::Battlefield);
+                assert!(g.attach_equipment(g.object_ref(equipment), recipient));
+            }
+            "delve" => g
+                .state
+                .roles
+                .get_or_insert_default()
+                .record_delved_keywords(recipient, Keywords::FLYING),
+            _ => g.add_counter(last, CounterKind::Flying, 1),
+        }
+        assert!(g.keywords(last).contains(Keywords::FLYING), "{kind}");
+        assert!(!g.keywords(bears[0]).contains(Keywords::FLYING));
+        force(&mut g, P);
+        declare(&mut g, &[attacker]);
+        Game::take_block_pair_checks();
+        reject(&mut g, Action::FinishBlockers);
+        assert!(Game::take_block_pair_checks() <= 4 * 192);
+        reject(&mut g, block(bears[0], attacker));
+        branch(&mut g, block(last, attacker));
+        branch(&mut g, Action::FinishBlockers);
+        assert_eq!(g.state.blocks.as_slice(), &[(last, attacker)]);
+    }
+}
