@@ -19,7 +19,10 @@
     "oracle_text_sha256": "8993215c0cda0f140024b6acb60ce011cc1ea3746b74ac944aac9ebc02e67dcd"
   },
   "official_rules_source": "https://magic.wizards.com/en/news/feature/battle-for-zendikar-mechanics",
-  "complete": false,
+  "complete": true,
+  "rules_tests": [
+    "bfz_wu_spells_and_combat::unified_front_ignores_colorless_spending_and_creates_one_rally_event_per_ally"
+  ],
   "xmage_dependencies": [
     {
       "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",

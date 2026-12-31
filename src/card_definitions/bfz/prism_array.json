@@ -19,7 +19,10 @@
     "oracle_text_sha256": "3db02ce0f1363ce8864bd8b224c90247d24f86f0aa96b9341443b6d560d8844e"
   },
   "official_rules_source": "https://magic.wizards.com/en/news/feature/battle-for-zendikar-mechanics",
-  "complete": false,
+  "complete": true,
+  "rules_tests": [
+    "bfz_wu_permanents::prism_array_spends_crystal_counters_and_all_five_colors_separately"
+  ],
   "xmage_dependencies": [
     {
       "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",

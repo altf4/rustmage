@@ -19,7 +19,10 @@
     "oracle_text_sha256": "1130137ade27875c2483a61dc1aa91309aab41cf8e018cc34e0503134d6d1e63"
   },
   "official_rules_source": "https://magic.wizards.com/en/news/feature/battle-for-zendikar-mechanics",
-  "complete": false,
+  "complete": true,
+  "rules_tests": [
+    "bfz_wu_spells_and_combat::windrider_patrol_scries_privately_only_for_combat_damage_to_a_player"
+  ],
   "xmage_dependencies": [
     {
       "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",

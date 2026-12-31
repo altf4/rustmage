@@ -19,7 +19,10 @@
     "oracle_text_sha256": "f222eb929cb55e459e277169e5511a60ec5e335fb1def04aabf721a81211a542"
   },
   "official_rules_source": "https://magic.wizards.com/en/news/feature/battle-for-zendikar-mechanics",
-  "complete": false,
+  "complete": true,
+  "rules_tests": [
+    "bfz_wu_spells_and_combat::lithomancers_focus_grows_and_protects_only_from_colorless_sources"
+  ],
   "xmage_dependencies": [
     {
       "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",

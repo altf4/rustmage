@@ -19,7 +19,10 @@
     "oracle_text_sha256": "ce0bb963a8a090d56153734aa724b38c056130c01caae4d3824e308561fc2ca4"
   },
   "official_rules_source": "https://magic.wizards.com/en/news/feature/battle-for-zendikar-mechanics",
-  "complete": false,
+  "complete": true,
+  "rules_tests": [
+    "bfz_wu_permanents::gideon_animates_with_prevention_and_creates_the_knight_and_emblem"
+  ],
   "xmage_dependencies": [
     {
       "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",

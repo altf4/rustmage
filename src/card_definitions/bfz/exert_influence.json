@@ -19,7 +19,10 @@
     "oracle_text_sha256": "a4a9ba9b099bee12ea5f63733f0dd1792195c09eb7960a145fffc0ea022fa711"
   },
   "official_rules_source": "https://magic.wizards.com/en/news/feature/battle-for-zendikar-mechanics",
-  "complete": false,
+  "complete": true,
+  "rules_tests": [
+    "bfz_wu_spells_and_combat::exert_influence_checks_live_power_against_distinct_paid_colors"
+  ],
   "xmage_dependencies": [
     {
       "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",

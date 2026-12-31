@@ -19,7 +19,10 @@
     "oracle_text_sha256": "9a097d32cbf1f43d32b914cfa353e4a6ce5b29eff7bc19df47153626b3d393f3"
   },
   "official_rules_source": "https://magic.wizards.com/en/news/feature/battle-for-zendikar-mechanics",
-  "complete": false,
+  "complete": true,
+  "rules_tests": [
+    "bfz_wu_spells_and_combat::roils_retribution_divides_five_between_attacker_and_blocker"
+  ],
   "xmage_dependencies": [
     {
       "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",

@@ -19,7 +19,10 @@
     "oracle_text_sha256": "00d79595ac6e9c5ee3d98ab02705a49a8ae61a1d6aaae618510c80f7b5f7ae0d"
   },
   "official_rules_source": "https://magic.wizards.com/en/news/feature/battle-for-zendikar-mechanics",
-  "complete": false,
+  "complete": true,
+  "rules_tests": [
+    "bfz_wu_permanents::felidar_sovereign_checks_forty_life_at_own_upkeep_and_resolution"
+  ],
   "xmage_dependencies": [
     {
       "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
