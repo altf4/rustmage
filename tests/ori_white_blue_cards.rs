@@ -93,7 +93,7 @@ fn displacement_wave_uses_exact_x_and_excludes_lands() {
         let land = put(&mut game, Q, "Scene of the Crime", Zone::Battlefield);
         let before = game.object_ref(two);
         game.record_control(before, P, None);
-        game.state.objects[two as usize].gained_keywords = Keywords::SHROUD;
+        game.state.objects[two as usize].gained_keywords = Keywords::HEXPROOF;
         let spell = put(&mut game, P, "Displacement Wave", Zone::Hand);
         act(&mut game, Action::AnnounceCast { card: spell });
         act(&mut game, Action::ChooseX { value });
@@ -115,7 +115,7 @@ fn hydrolash_changes_attacker_power_and_draws_even_with_no_attackers() {
         let spell = put(&mut game, P, "Hydrolash", Zone::Hand);
         if attacking {
             game.state.pending = Pending::Attackers;
-            game.state.step = Step::DeclareAttackers;
+            game.state.step = Step::Attackers;
             act(&mut game, Action::Attack { card: bear });
             act(&mut game, Action::FinishAttackers);
         }
@@ -416,4 +416,276 @@ fn willbreaker_acquires_the_opponent_creature_until_its_source_leaves() {
     assert_eq!(game.object_view(bears).power, 5);
     game.move_object(willbreaker, Zone::Exile);
     assert_eq!(game.object_view(bears).controller, Q);
+}
+
+fn start_attacks(game: &mut Game, attacker: Player, cards: &[CardId]) {
+    game.state.active = attacker;
+    game.state.priority = attacker;
+    game.begin_step(Step::BeginCombat);
+    passes(game);
+    for &card in cards {
+        act(game, Action::Attack { card });
+    }
+    act(game, Action::FinishAttackers);
+}
+
+#[test]
+fn consuls_lieutenant_earns_renown_before_buffing_other_declared_attackers() {
+    let mut game = scenario(P);
+    let lieutenant = put(&mut game, P, "Consul's Lieutenant", Zone::Hand);
+    let attacker = put(&mut game, P, "Grizzly Bears", Zone::Battlefield);
+    let idle = put(&mut game, P, "Bear Cub", Zone::Battlefield);
+    cast(&mut game, lieutenant, None);
+    settle(&mut game);
+    assert!(game.keywords(lieutenant).contains(Keywords::FIRST_STRIKE));
+    game.finish_cleanup();
+    game.finish_cleanup();
+    start_attacks(&mut game, P, &[lieutenant]);
+    assert_eq!(game.object_view(attacker).power, 2);
+    passes(&mut game);
+    act(&mut game, Action::FinishBlockers);
+    passes(&mut game);
+    settle(&mut game);
+    assert_eq!(game.counter_count(lieutenant, CounterKind::PlusOne), 1);
+
+    game.finish_cleanup();
+    game.finish_cleanup();
+    start_attacks(&mut game, P, &[lieutenant, attacker]);
+    settle(&mut game);
+    assert_eq!(game.object_view(lieutenant).power, 3);
+    assert_eq!(game.object_view(attacker).power, 3);
+    assert_eq!(game.object_view(idle).power, 2);
+}
+
+#[test]
+fn enshrouding_mist_prevents_damage_but_untaps_only_the_renowned_target() {
+    for renowned in [false, true] {
+        let mut game = scenario(Q);
+        let creature = put(&mut game, P, "Grizzly Bears", Zone::Battlefield);
+        game.state.objects[creature as usize].renowned = renowned;
+        game.state.objects[creature as usize].tapped = true;
+        let shock = put(&mut game, Q, "Shock", Zone::Hand);
+        let spell = put(&mut game, P, "Enshrouding Mist", Zone::Hand);
+        cast(&mut game, shock, Some(Target::Card(creature)));
+        act(&mut game, Action::Pass);
+        cast(&mut game, spell, Some(Target::Card(creature)));
+        settle(&mut game);
+        let view = game.object_view(creature);
+        assert_eq!((view.power, view.toughness, view.damage), (3, 3, 0));
+        assert_eq!(view.tapped, !renowned);
+    }
+}
+
+#[test]
+fn phalanx_and_tactics_grant_distinct_mastery_bonuses_to_the_friendly_cohort() {
+    for mastery in [false, true] {
+        for phalanx in [false, true] {
+            let mut game = scenario(P);
+            let ally = put(&mut game, P, "Grizzly Bears", Zone::Battlefield);
+            let foe = put(&mut game, Q, "Bear Cub", Zone::Battlefield);
+            let first = put(&mut game, P, "Opt", Zone::Graveyard);
+            let second = put(&mut game, P, "Divination", Zone::Graveyard);
+            let spell = put(
+                &mut game,
+                P,
+                if phalanx {
+                    "Gideon's Phalanx"
+                } else {
+                    "Kytheon's Tactics"
+                },
+                Zone::Hand,
+            );
+            cast(&mut game, spell, None);
+            if !mastery {
+                game.move_object(second, Zone::Exile);
+            }
+            settle(&mut game);
+            assert_eq!(game.object_view(first).zone, Zone::Graveyard);
+            let bonus = if phalanx {
+                Keywords::INDESTRUCTIBLE
+            } else {
+                Keywords::VIGILANCE
+            };
+            assert_eq!(game.keywords(ally).contains(bonus), mastery);
+            assert!(!game.keywords(foe).contains(bonus));
+            assert_eq!(game.object_view(ally).power, if phalanx { 2 } else { 4 });
+            assert_eq!(
+                game.object_view(ally).toughness,
+                if phalanx { 2 } else { 3 }
+            );
+            if phalanx {
+                let knights: Vec<_> = game.controlled_token_ids(P).collect();
+                assert_eq!(knights.len(), 4);
+                for knight in knights {
+                    let view = game.object_view(knight);
+                    assert!(view.has_subtype("Knight"));
+                    assert_eq!((view.power, view.toughness), (2, 2));
+                    assert!(view.keywords.contains(Keywords::VIGILANCE));
+                    assert_eq!(view.keywords.contains(bonus), mastery);
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn jaces_sanctum_discounts_the_generic_cost_and_scries_before_the_spell_draws() {
+    let mut game = scenario(P);
+    let sanctum = put(&mut game, P, "Jace's Sanctum", Zone::Hand);
+    let divination = put(&mut game, P, "Divination", Zone::Hand);
+    cast(&mut game, sanctum, None);
+    settle(&mut game);
+    game.state.players[P.index()].mana = [0, 2, 0, 0, 0, 0];
+    cast(&mut game, divination, None);
+    passes(&mut game);
+    assert_eq!(game.state.players[P.index()].cards_drawn_this_turn, 0);
+    scry(&mut game, P, 1, LibraryDestination::Top);
+    settle(&mut game);
+    assert_eq!(game.state.players[P.index()].mana, [0; 6]);
+    assert_eq!(game.state.players[P.index()].cards_drawn_this_turn, 2);
+}
+
+#[test]
+fn patron_of_the_valiant_adds_only_existing_friendly_plus_one_counters() {
+    let mut game = scenario(P);
+    let ally = put(&mut game, P, "Grizzly Bears", Zone::Battlefield);
+    let other_kind = put(&mut game, P, "Bear Cub", Zone::Battlefield);
+    let foe = put(&mut game, Q, "Hill Giant", Zone::Battlefield);
+    let patron = put(&mut game, P, "Patron of the Valiant", Zone::Hand);
+    game.add_counter(ally, CounterKind::PlusOne, 1);
+    game.add_counter(foe, CounterKind::PlusOne, 1);
+    game.add_counter(other_kind, CounterKind::Charge, 1);
+    cast(&mut game, patron, None);
+    settle(&mut game);
+    assert!(game.keywords(patron).contains(Keywords::FLYING));
+    for (card, count) in [(ally, 2), (foe, 1), (other_kind, 0), (patron, 0)] {
+        assert_eq!(game.counter_count(card, CounterKind::PlusOne), count);
+    }
+}
+
+#[test]
+fn send_to_sleep_taps_surviving_targets_and_only_mastery_skips_untap() {
+    for mastery in [false, true] {
+        let mut game = scenario(P);
+        let a = put(&mut game, Q, "Grizzly Bears", Zone::Battlefield);
+        let b = put(&mut game, Q, "Bear Cub", Zone::Battlefield);
+        let spell = put(&mut game, P, "Send to Sleep", Zone::Hand);
+        put(&mut game, P, "Opt", Zone::Graveyard);
+        if mastery {
+            put(&mut game, P, "Divination", Zone::Graveyard);
+        }
+        announce(&mut game, spell, &[Target::Card(a), Target::Card(b)]);
+        game.move_object(b, Zone::Exile);
+        settle(&mut game);
+        assert!(game.object_view(a).tapped);
+        assert_eq!(game.object_view(b).zone, Zone::Exile);
+        game.finish_cleanup();
+        assert_eq!(game.object_view(a).tapped, mastery);
+        game.finish_cleanup();
+        game.finish_cleanup();
+        assert!(!game.object_view(a).tapped);
+    }
+}
+
+#[test]
+fn sigil_creates_one_white_flying_angel_on_an_own_enchantment_cast() {
+    let mut game = scenario(P);
+    let sigil = put(&mut game, P, "Sigil of the Empty Throne", Zone::Hand);
+    let anthem = put(&mut game, P, "Glorious Anthem", Zone::Hand);
+    let bears = put(&mut game, P, "Grizzly Bears", Zone::Hand);
+    for spell in [sigil, bears] {
+        cast(&mut game, spell, None);
+        settle(&mut game);
+        assert_eq!(game.controlled_token_ids(P).count(), 0);
+    }
+    cast(&mut game, anthem, None);
+    passes(&mut game);
+    let angels: Vec<_> = game.controlled_token_ids(P).collect();
+    assert_eq!(angels.len(), 1);
+    let angel = game.object_view(angels[0]);
+    assert_eq!((angel.power, angel.toughness), (4, 4));
+    assert!(angel.has_subtype("Angel") && angel.keywords.contains(Keywords::FLYING));
+    assert_eq!(angel.colors, colors::WHITE);
+    settle(&mut game);
+}
+
+#[test]
+fn soulblade_djinn_grows_its_team_when_the_noncreature_spell_is_cast() {
+    let mut game = scenario(P);
+    let djinn = put(&mut game, P, "Soulblade Djinn", Zone::Hand);
+    let bears = put(&mut game, P, "Grizzly Bears", Zone::Hand);
+    let divination = put(&mut game, P, "Divination", Zone::Hand);
+    let opposing = put(&mut game, Q, "Bear Cub", Zone::Battlefield);
+    for spell in [djinn, bears] {
+        cast(&mut game, spell, None);
+        settle(&mut game);
+    }
+    assert_eq!(game.object_view(djinn).power, 4);
+    assert!(game.keywords(djinn).contains(Keywords::FLYING));
+    cast(&mut game, divination, None);
+    passes(&mut game);
+    assert_eq!(game.state.players[P.index()].cards_drawn_this_turn, 0);
+    assert_eq!(game.object_view(djinn).power, 5);
+    assert_eq!(game.object_view(bears).power, 3);
+    assert_eq!(game.object_view(opposing).power, 2);
+    settle(&mut game);
+}
+
+#[test]
+fn stratus_walk_draws_and_limits_only_its_enchanted_creatures_blocks() {
+    let mut game = scenario(P);
+    let bearer = put(&mut game, P, "Bear Cub", Zone::Battlefield);
+    let nearby = put(&mut game, P, "Grizzly Bears", Zone::Battlefield);
+    let flying = put(&mut game, Q, "Ornithopter", Zone::Battlefield);
+    let ground = put(&mut game, Q, "Hill Giant", Zone::Battlefield);
+    let walk = put(&mut game, P, "Stratus Walk", Zone::Hand);
+    cast(&mut game, walk, Some(Target::Card(bearer)));
+    settle(&mut game);
+    assert_eq!(game.state.players[P.index()].cards_drawn_this_turn, 1);
+    assert!(game.keywords(bearer).contains(Keywords::FLYING));
+    start_attacks(&mut game, Q, &[flying, ground]);
+    passes(&mut game);
+    reject(
+        &mut game,
+        Action::Block {
+            attacker: ground,
+            blocker: bearer,
+        },
+    );
+    assert!(game.legal_actions().contains(&Action::Block {
+        attacker: flying,
+        blocker: bearer
+    }));
+    assert!(game.legal_actions().contains(&Action::Block {
+        attacker: ground,
+        blocker: nearby
+    }));
+}
+
+#[test]
+fn valor_in_akros_triggers_separately_for_two_simultaneous_friendly_creatures() {
+    let mut game = scenario(P);
+    let valor = put(&mut game, P, "Valor in Akros", Zone::Hand);
+    let ally = put(&mut game, P, "Grizzly Bears", Zone::Battlefield);
+    let foe = put(&mut game, Q, "Bear Cub", Zone::Battlefield);
+    let alarm = put(&mut game, P, "Raise the Alarm", Zone::Hand);
+    cast(&mut game, valor, None);
+    settle(&mut game);
+    cast(&mut game, alarm, None);
+    passes(&mut game);
+    if game
+        .legal_actions()
+        .iter()
+        .any(|action| matches!(action, Action::PutTrigger { .. }))
+    {
+        choose(&mut game, |action| {
+            matches!(action, Action::PutTrigger { .. })
+        });
+    }
+    settle(&mut game);
+    assert_eq!(game.object_view(ally).power, 4);
+    assert_eq!(game.object_view(foe).power, 2);
+    let tokens: Vec<_> = game.controlled_token_ids(P).collect();
+    assert_eq!(tokens.len(), 2);
+    assert!(tokens.iter().all(|&card| game.object_view(card).power == 3));
 }

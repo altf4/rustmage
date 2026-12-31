@@ -71,5 +71,8 @@
     "response_sha256": "5e627cf2bcdd08e4884f1e106e4e0f37e1f9cb9eb6405036b61867d65ad45f5e",
     "oracle_text_sha256": "01b8db3499878790b3cce78c7885ec103350e0a43fb8773be52e34387375f3c0"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_white_blue_cards::send_to_sleep_taps_surviving_targets_and_only_mastery_skips_untap"
+  ]
 }

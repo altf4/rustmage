@@ -86,5 +86,8 @@
     "response_sha256": "5e627cf2bcdd08e4884f1e106e4e0f37e1f9cb9eb6405036b61867d65ad45f5e",
     "oracle_text_sha256": "4ca21ca1151681adc02e0a284edd87adaac99d0f9d677d1a2deafbecefc53837"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_white_blue_cards::phalanx_and_tactics_grant_distinct_mastery_bonuses_to_the_friendly_cohort"
+  ]
 }

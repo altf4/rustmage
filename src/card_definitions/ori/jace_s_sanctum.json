@@ -76,5 +76,8 @@
     "response_sha256": "5e627cf2bcdd08e4884f1e106e4e0f37e1f9cb9eb6405036b61867d65ad45f5e",
     "oracle_text_sha256": "4923effecf2f15f96884ecb906fd35369ce91b36e4c89ed09725a4b4ecf1638f"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_white_blue_cards::jaces_sanctum_discounts_the_generic_cost_and_scries_before_the_spell_draws"
+  ]
 }

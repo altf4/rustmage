@@ -71,5 +71,8 @@
     "response_sha256": "5e627cf2bcdd08e4884f1e106e4e0f37e1f9cb9eb6405036b61867d65ad45f5e",
     "oracle_text_sha256": "2dff0ecd1b69c6d764887cb3dde1ef8324dcac6c4d5c5814721e7c1eaab0b7fd"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_white_blue_cards::patron_of_the_valiant_adds_only_existing_friendly_plus_one_counters"
+  ]
 }

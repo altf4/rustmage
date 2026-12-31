@@ -61,5 +61,8 @@
     "response_sha256": "5e627cf2bcdd08e4884f1e106e4e0f37e1f9cb9eb6405036b61867d65ad45f5e",
     "oracle_text_sha256": "68558f9bbdff63413ef3c1a502daa237a6f1e97d39aea743017dd1892a05ec1d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_white_blue_cards::valor_in_akros_triggers_separately_for_two_simultaneous_friendly_creatures"
+  ]
 }

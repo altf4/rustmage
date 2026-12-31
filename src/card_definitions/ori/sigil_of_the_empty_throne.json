@@ -56,5 +56,8 @@
     "response_sha256": "5e627cf2bcdd08e4884f1e106e4e0f37e1f9cb9eb6405036b61867d65ad45f5e",
     "oracle_text_sha256": "b649e2042d33fd1c76a9a2a1838720f6c84c8a0d918ce66629cc035afd4835b0"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_white_blue_cards::sigil_creates_one_white_flying_angel_on_an_own_enchantment_cast"
+  ]
 }

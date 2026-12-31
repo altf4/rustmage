@@ -81,5 +81,9 @@
     "response_sha256": "5e627cf2bcdd08e4884f1e106e4e0f37e1f9cb9eb6405036b61867d65ad45f5e",
     "oracle_text_sha256": "04a906a81c73094d77541444265b977788ae1a52da4de707357e81896f9a4f00"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_white_blue_cards::consuls_lieutenant_earns_renown_before_buffing_other_declared_attackers",
+    "ori_renown_engine::renown_checks_actual_player_combat_damage_and_marks_the_source_only_once"
+  ]
 }

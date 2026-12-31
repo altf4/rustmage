@@ -81,5 +81,8 @@
     "response_sha256": "5e627cf2bcdd08e4884f1e106e4e0f37e1f9cb9eb6405036b61867d65ad45f5e",
     "oracle_text_sha256": "c0cbc1dfb38008e1186fa369db170e45b84684dd31d2e46cca63b18ff41584f8"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_white_blue_cards::soulblade_djinn_grows_its_team_when_the_noncreature_spell_is_cast"
+  ]
 }

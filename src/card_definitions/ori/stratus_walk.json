@@ -116,5 +116,9 @@
     "response_sha256": "5e627cf2bcdd08e4884f1e106e4e0f37e1f9cb9eb6405036b61867d65ad45f5e",
     "oracle_text_sha256": "cb12e5ecf35b20d4b767b2ccd6735511e7d39d6d7709a82a3e93ab8185031910"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_white_blue_cards::stratus_walk_draws_and_limits_only_its_enchanted_creatures_blocks",
+    "aer_block_engine::an_attachment_restricts_which_attackers_its_exact_bearer_can_block"
+  ]
 }
