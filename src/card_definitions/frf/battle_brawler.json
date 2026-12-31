@@ -111,5 +111,8 @@
     "response_sha256": "68763df287d52a9a2d6f947f2fae674c56b8aa04784991e655219fae2ec9ea24",
     "oracle_text_sha256": "4255b91b5bcb0b0f0ca98d3b02cdd39fe2bda47333e4b5e4badbdda5614f1b8a"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "frf_remaining_cards::brawler_checks_either_friendly_color_without_double_counting_both"
+  ]
 }

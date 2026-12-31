@@ -91,5 +91,8 @@
     "response_sha256": "68763df287d52a9a2d6f947f2fae674c56b8aa04784991e655219fae2ec9ea24",
     "oracle_text_sha256": "e4c1afe6ddc67bdf75431362f3e12cac428ac54879ef77e9bd0056e048734ff1"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "frf_remaining_cards::noxious_dragon_can_decline_to_destroy_a_creature_with_mana_value_at_most_three"
+  ]
 }

@@ -61,5 +61,8 @@
     "response_sha256": "68763df287d52a9a2d6f947f2fae674c56b8aa04784991e655219fae2ec9ea24",
     "oracle_text_sha256": "0802852559453ee7e9ed72b7c15ffba707adb9a153ce910bbf0854b522131df1"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "frf_remaining_cards::retainers_check_only_prior_spells_cast_by_their_caster"
+  ]
 }

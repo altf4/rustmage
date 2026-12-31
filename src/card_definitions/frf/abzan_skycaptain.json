@@ -61,5 +61,8 @@
     "response_sha256": "68763df287d52a9a2d6f947f2fae674c56b8aa04784991e655219fae2ec9ea24",
     "oracle_text_sha256": "94089c6b69b0f577962d93d74e3bc53b570bd0d897cc7123d1707fc95b4ae620"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "frf_remaining_cards::skycaptain_and_reward_bolster_two_with_no_target_and_only_reward_gains_life"
+  ]
 }

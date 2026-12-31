@@ -76,5 +76,8 @@
     "response_sha256": "68763df287d52a9a2d6f947f2fae674c56b8aa04784991e655219fae2ec9ea24",
     "oracle_text_sha256": "bd968f5c582dae1839faccb09daa8a44181b5dce882467c1344fd34e92959936"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "frf_remaining_cards::dragonscale_general_counts_tapped_friendly_creatures_as_the_end_step_trigger_resolves"
+  ]
 }

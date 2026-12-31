@@ -61,5 +61,8 @@
     "response_sha256": "68763df287d52a9a2d6f947f2fae674c56b8aa04784991e655219fae2ec9ea24",
     "oracle_text_sha256": "002303330fe513726031e02fcfd31cf7ac202ba3888359eeef7956ec41233572"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "frf_remaining_cards::crux_destroys_only_the_selected_creature_group_on_both_sides"
+  ]
 }

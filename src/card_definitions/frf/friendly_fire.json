@@ -66,5 +66,8 @@
     "response_sha256": "68763df287d52a9a2d6f947f2fae674c56b8aa04784991e655219fae2ec9ea24",
     "oracle_text_sha256": "f16032545d10886798c17213dd27f8cef99f03546f94c03a9468831813122958"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "frf_remaining_cards::friendly_fire_reveals_one_card_and_hits_both_the_creature_and_its_current_controller"
+  ]
 }

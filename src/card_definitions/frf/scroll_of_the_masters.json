@@ -111,5 +111,8 @@
     "response_sha256": "68763df287d52a9a2d6f947f2fae674c56b8aa04784991e655219fae2ec9ea24",
     "oracle_text_sha256": "b8bf8dc8443b8d344f9635d23d48d507840aa2f5a9dace30115a72866b76063c"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "frf_remaining_cards::scroll_counts_noncreature_casts_then_uses_live_or_last_known_lore"
+  ]
 }

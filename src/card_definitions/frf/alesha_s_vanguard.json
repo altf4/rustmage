@@ -51,5 +51,8 @@
     "response_sha256": "68763df287d52a9a2d6f947f2fae674c56b8aa04784991e655219fae2ec9ea24",
     "oracle_text_sha256": "9bee63b10ee273fddbe4e56a887bd39bd941980e9d106b69b9b50f952973adfa"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "frf_remaining_cards::vanguard_dashes_for_three_attacks_and_returns_only_when_dashed"
+  ]
 }

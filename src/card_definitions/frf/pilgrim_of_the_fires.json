@@ -56,5 +56,8 @@
     "response_sha256": "68763df287d52a9a2d6f947f2fae674c56b8aa04784991e655219fae2ec9ea24",
     "oracle_text_sha256": "c93f29270b3abea65f3b0a71fabee0da907d0f157a10a42f6a0859e80fef3009"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "frf_remaining_cards::pilgrim_assigns_lethal_before_trampling_over_in_first_strike"
+  ]
 }

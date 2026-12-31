@@ -71,5 +71,8 @@
     "response_sha256": "68763df287d52a9a2d6f947f2fae674c56b8aa04784991e655219fae2ec9ea24",
     "oracle_text_sha256": "9c22c41a4fdb8a65325878ae4f86c7cf64f2806d1b091ad7606f64ed241c9c91"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "frf_remaining_cards::construct_requires_one_of_its_controllers_colored_permanents_if_possible"
+  ]
 }

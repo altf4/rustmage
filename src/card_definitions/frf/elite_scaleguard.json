@@ -111,5 +111,8 @@
     "response_sha256": "68763df287d52a9a2d6f947f2fae674c56b8aa04784991e655219fae2ec9ea24",
     "oracle_text_sha256": "61534124ee5277993f41c5a244acd5bd1d5aa9116014c9aeebf3169b513d54c0"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "frf_remaining_cards::elite_scaleguard_bolsters_on_entry_and_taps_for_the_countered_attacker"
+  ]
 }

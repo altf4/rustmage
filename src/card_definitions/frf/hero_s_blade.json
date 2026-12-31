@@ -71,5 +71,8 @@
     "response_sha256": "68763df287d52a9a2d6f947f2fae674c56b8aa04784991e655219fae2ec9ea24",
     "oracle_text_sha256": "bf53c263fed317fc4c34d77be4f0562d9403324bb8dd5eb22c6b505ef1d9cfa9"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "frf_remaining_cards::blade_equips_for_four_and_can_follow_only_the_exact_legendary_entrant"
+  ]
 }

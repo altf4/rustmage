@@ -111,5 +111,8 @@
     "response_sha256": "68763df287d52a9a2d6f947f2fae674c56b8aa04784991e655219fae2ec9ea24",
     "oracle_text_sha256": "3f438384e113f3cb0ef9e41752b591b97d537f6886797ad8c0340d6509593414"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "frf_remaining_cards::daghatar_pays_all_three_hybrid_pairs_to_move_one_counter_between_distinct_creatures"
+  ]
 }

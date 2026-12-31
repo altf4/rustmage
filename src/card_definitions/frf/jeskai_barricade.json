@@ -81,5 +81,8 @@
     "response_sha256": "68763df287d52a9a2d6f947f2fae674c56b8aa04784991e655219fae2ec9ea24",
     "oracle_text_sha256": "c4231c307e2778444a68f6a41a5dfca8eadef0ae0043e464fe70a8412096f999"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "frf_remaining_cards::barricade_flashes_in_and_may_return_another_controlled_creature_to_its_owner"
+  ]
 }

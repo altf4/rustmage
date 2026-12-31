@@ -56,5 +56,8 @@
     "response_sha256": "68763df287d52a9a2d6f947f2fae674c56b8aa04784991e655219fae2ec9ea24",
     "oracle_text_sha256": "f3de2d20c2bdc4d43094e52162974dc5e6be1e2f04258537046f69af4e48f4b0"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "frf_remaining_cards::advantage_leaves_the_sacrifice_to_the_chosen_player_then_bolsters_only_its_caster"
+  ]
 }

@@ -81,5 +81,8 @@
     "response_sha256": "68763df287d52a9a2d6f947f2fae674c56b8aa04784991e655219fae2ec9ea24",
     "oracle_text_sha256": "9f7cdb2c23b661c2d69b8dd4d2fa6ebf2bd6e669d110e2608bbd46472bfdb93b"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "frf_remaining_cards::sureshot_sees_other_friendly_entries_and_shrinks_only_an_opposing_creature"
+  ]
 }

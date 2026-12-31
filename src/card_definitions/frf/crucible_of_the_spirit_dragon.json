@@ -131,5 +131,8 @@
     "response_sha256": "68763df287d52a9a2d6f947f2fae674c56b8aa04784991e655219fae2ec9ea24",
     "oracle_text_sha256": "6558dc6c90338e8a4cd689efd8863388d3bd5d0b2332bab1401c35e3ef17c1ed"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "frf_remaining_cards::crucible_saves_colorless_or_spends_counters_on_dragon_spells_and_abilities"
+  ]
 }

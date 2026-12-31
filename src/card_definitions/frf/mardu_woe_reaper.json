@@ -81,5 +81,8 @@
     "response_sha256": "68763df287d52a9a2d6f947f2fae674c56b8aa04784991e655219fae2ec9ea24",
     "oracle_text_sha256": "029f06204e206772617f1ff119f8ec39c59c97b66786bbd7842f644b3242bda7"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "frf_remaining_cards::woe_reaper_triggers_for_itself_and_a_warrior_and_gains_only_on_actual_exile"
+  ]
 }

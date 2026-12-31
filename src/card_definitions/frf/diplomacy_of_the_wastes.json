@@ -76,5 +76,8 @@
     "response_sha256": "68763df287d52a9a2d6f947f2fae674c56b8aa04784991e655219fae2ec9ea24",
     "oracle_text_sha256": "ceec9a735f05a23e6e1bae8250f6e9cea9f4d47ead6451bde7049ffa4695624a"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "frf_remaining_cards::diplomacy_discards_a_chosen_nonland_and_checks_for_a_warrior_at_resolution"
+  ]
 }

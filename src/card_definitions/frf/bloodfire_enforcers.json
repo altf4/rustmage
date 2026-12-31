@@ -111,5 +111,8 @@
     "response_sha256": "68763df287d52a9a2d6f947f2fae674c56b8aa04784991e655219fae2ec9ea24",
     "oracle_text_sha256": "78f427953b8509e862a96a6c27c9a9f3eeae56c063ff572e4547b452fe77b855"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "frf_remaining_cards::enforcers_require_both_spell_types_in_their_own_graveyard"
+  ]
 }

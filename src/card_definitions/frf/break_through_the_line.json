@@ -106,5 +106,8 @@
     "response_sha256": "68763df287d52a9a2d6f947f2fae674c56b8aa04784991e655219fae2ec9ea24",
     "oracle_text_sha256": "bb4d44918f39c02a80c343c6dc55a4ae3e58cb2756b23e24f277f95d2680983e"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "frf_remaining_cards::break_through_rechecks_power_then_keeps_haste_and_evasion_after_growth"
+  ]
 }

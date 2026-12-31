@@ -101,5 +101,8 @@
     "response_sha256": "68763df287d52a9a2d6f947f2fae674c56b8aa04784991e655219fae2ec9ea24",
     "oracle_text_sha256": "1e1b46c8e694818b353dc17dd27f4e63aa1ed13ff53ce44c641f001eb8618ad8"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "frf_remaining_cards::yeti_only_has_instant_timing_with_a_friendly_green_or_blue_permanent"
+  ]
 }

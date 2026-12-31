@@ -86,5 +86,8 @@
     "response_sha256": "68763df287d52a9a2d6f947f2fae674c56b8aa04784991e655219fae2ec9ea24",
     "oracle_text_sha256": "21d6e91a91e3f6d08f1fb93d3a16b467fb0ca0e32f1ae6bce7c57c6b946a52de"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "frf_remaining_cards::awakening_returns_its_own_creature_card_and_adds_counters_only_to_a_returned_dragon"
+  ]
 }

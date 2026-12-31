@@ -66,5 +66,8 @@
     "response_sha256": "68763df287d52a9a2d6f947f2fae674c56b8aa04784991e655219fae2ec9ea24",
     "oracle_text_sha256": "35e258af1cea6f329b6397d4cc7990d770e5625a5a63ae06f166ea0d423f0e64"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "frf_remaining_cards::boom_keg_sacrifices_itself_on_its_own_upkeep_and_triggers_on_any_graveyard_trip"
+  ]
 }
