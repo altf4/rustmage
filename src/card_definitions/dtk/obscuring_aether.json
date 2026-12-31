@@ -76,5 +76,8 @@
     "response_sha256": "74b8b61da61daf080d6e3f8bbe162bac6c9812b53343ba39e4ac31d75a2626cc",
     "oracle_text_sha256": "95459ca1980dc6bc1673228ab81a0da071feb0b2ede6cc5b1f23bc9122243c43"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "dtk_green_gold_cards::obscuring_aether_is_a_face_down_discount_until_its_own_turn_down"
+  ]
 }

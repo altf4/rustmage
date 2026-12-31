@@ -76,5 +76,8 @@
     "response_sha256": "74b8b61da61daf080d6e3f8bbe162bac6c9812b53343ba39e4ac31d75a2626cc",
     "oracle_text_sha256": "3ade4634990675a9d9f3f80d2c58383727b695d9322b9bf5725d422630b093d1"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "dtk_green_gold_cards::scaleguard_receives_one_entry_counter_for_either_dragon_witness"
+  ]
 }

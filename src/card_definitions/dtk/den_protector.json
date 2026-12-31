@@ -91,5 +91,8 @@
     "response_sha256": "74b8b61da61daf080d6e3f8bbe162bac6c9812b53343ba39e4ac31d75a2626cc",
     "oracle_text_sha256": "7054c91c5b77eb5b2a7dbff909bb5c4352067b35259326565d72f588bd6f68c1"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "dtk_green_gold_cards::green_megamorph_cards_reveal_their_own_exact_results"
+  ]
 }

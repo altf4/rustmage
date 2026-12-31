@@ -91,5 +91,8 @@
     "response_sha256": "74b8b61da61daf080d6e3f8bbe162bac6c9812b53343ba39e4ac31d75a2626cc",
     "oracle_text_sha256": "2b481db90e71fc392b9dd0379af1e355a91c9b5893113195d0f55f371d4915a2"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "dtk_green_gold_cards::shield_bearer_and_herdchaser_distinguish_other_creature_recipients"
+  ]
 }
