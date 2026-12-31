@@ -19,7 +19,7 @@
     "oracle_text_sha256": "5348456afeed1eba5accf4718f9120692a4cb19a2db89700d730ba3a8ce4abaa"
   },
   "official_rules_source": "https://magic.wizards.com/en/news/feature/battle-for-zendikar-mechanics",
-  "complete": false,
+  "complete": true,
   "xmage_dependencies": [
     {
       "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
@@ -71,5 +71,8 @@
       "path": "Mage/src/main/java/mage/target/TargetPlayer.java",
       "sha256": "36179d4a02c9e6216c0844db52d312bde0be07181238041064691b98d92a6eba"
     }
+  ],
+  "rules_tests": [
+    "bfz_br_black_interactions::transgress_the_mind_reveals_the_hand_and_selects_three_or_greater_even_from_its_caster"
   ]
 }

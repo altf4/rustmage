@@ -19,7 +19,7 @@
     "oracle_text_sha256": "d9c4be507b7c544f47d314527e8d4c5d3411185ea109c75fb9a8333de34ce274"
   },
   "official_rules_source": "https://magic.wizards.com/en/news/feature/battle-for-zendikar-mechanics",
-  "complete": false,
+  "complete": true,
   "xmage_dependencies": [
     {
       "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
@@ -51,5 +51,8 @@
       "path": "Mage/src/main/java/mage/target/common/TargetNonBasicLandPermanent.java",
       "sha256": "ce17e8bafd4609503666be8cb4b707a224f118d95d583c0a0edb5791806eb17b"
     }
+  ],
+  "rules_tests": [
+    "bfz_br_spells::crumble_to_dust_searches_the_lands_controller_and_never_refunds_a_hand_card"
   ]
 }

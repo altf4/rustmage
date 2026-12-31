@@ -19,7 +19,7 @@
     "oracle_text_sha256": "d5358ef225349ef9369d01fa885fec8a5ff92ef8f82399ddc71659e64b3c42ed"
   },
   "official_rules_source": "https://magic.wizards.com/en/news/feature/battle-for-zendikar-mechanics",
-  "complete": false,
+  "complete": true,
   "xmage_dependencies": [
     {
       "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
@@ -56,5 +56,8 @@
       "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
       "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
     }
+  ],
+  "rules_tests": [
+    "bfz_br_ingest_processor::ingested_card_pays_processor_assault_before_an_opponent_can_counter_it"
   ]
 }

@@ -19,7 +19,7 @@
     "oracle_text_sha256": "88374927e0af2895206356aed4bcbbaa07b7a96696ba7e0a3ccc22825e7a7c7c"
   },
   "official_rules_source": "https://magic.wizards.com/en/news/feature/battle-for-zendikar-mechanics",
-  "complete": false,
+  "complete": true,
   "xmage_dependencies": [
     {
       "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
@@ -96,5 +96,9 @@
       "path": "Mage/src/main/java/mage/filter/predicate/mageobject/ColorlessPredicate.java",
       "sha256": "558f338455e60452895d28d907ab7fc09eaca27affb8986c92bbfa0a7150e768"
     }
+  ],
+  "rules_tests": [
+    "bfz_br_ingest_processor::ingest_is_a_paid_drone_combat_trigger_that_exiles_the_damaged_players_top_card",
+    "bfz_br_ingest_processor::dominator_drone_checks_the_other_colorless_creature_both_times"
   ]
 }

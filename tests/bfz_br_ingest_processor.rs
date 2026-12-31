@@ -310,3 +310,50 @@ fn grave_birthing_leaves_the_graveyard_choice_to_the_opponent_and_draws_even_whe
         assert!(!game.on_battlefield(scion));
     }
 }
+
+#[test]
+fn sludge_crawlers_paid_pumps_stack_and_expire() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let crawler = put(&mut game, p, "Sludge Crawler", Zone::Battlefield);
+    let activation = Action::AnnounceActivate {
+        card: crawler,
+        ability: 0,
+        counter_payment: Counters::default(),
+    };
+    game.state.players[p.index()].mana = [0, 0, 0, 0, 0, 4];
+    for expected in [(2, 2), (3, 3)] {
+        act(&mut game, activation.clone());
+        if matches!(game.state.pending, Pending::PayCosts { .. }) {
+            pay(&mut game);
+        }
+        settle(&mut game);
+        assert_eq!(stats(&game, crawler), expected);
+    }
+    assert_eq!(game.state.players[p.index()].mana, [0; 6]);
+    reject(&mut game, activation);
+    game.finish_cleanup();
+    assert_eq!(stats(&game, crawler), (1, 1));
+}
+
+#[test]
+fn vile_aggregate_counts_colorless_creatures_including_itself_only_when_colorless() {
+    let p = Player::P1;
+    let mut game = scenario(p);
+    let vile = put(&mut game, p, "Vile Aggregate", Zone::Hand);
+    put(&mut game, p, "Manalith", Zone::Battlefield);
+    put(&mut game, p.other(), "Ornithopter", Zone::Battlefield);
+    assert_eq!(stats(&game, vile), (0, 5));
+    put(&mut game, p, "Ornithopter", Zone::Battlefield);
+    assert_eq!(stats(&game, vile), (1, 5));
+    cast(&mut game, vile, None);
+    settle(&mut game);
+    assert_eq!(stats(&game, vile), (2, 5));
+    assert!(game.keywords(vile).contains(Keywords::TRAMPLE));
+
+    let make_blue = put(&mut game, p, "Cerulean Wisps", Zone::Hand);
+    cast(&mut game, make_blue, Some(Target::Card(vile)));
+    settle(&mut game);
+    assert_eq!(game.object_view(vile).colors, colors::BLUE);
+    assert_eq!(stats(&game, vile), (1, 5));
+}

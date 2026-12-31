@@ -19,7 +19,7 @@
     "oracle_text_sha256": "5ac5168cd1a0442703b1eb5b4f1d87a14d6b9c267efc169182b6249f02727dea"
   },
   "official_rules_source": "https://magic.wizards.com/en/news/feature/battle-for-zendikar-mechanics",
-  "complete": false,
+  "complete": true,
   "xmage_dependencies": [
     {
       "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
@@ -81,5 +81,9 @@
       "path": "Mage/src/main/java/mage/constants/Zone.java",
       "sha256": "4d8040e25af69a6e12c441a029b7cb44f1115d1016148738eafa4d2096f5610e"
     }
+  ],
+  "rules_tests": [
+    "bfz_br_ingest_processor::ingest_is_a_paid_drone_combat_trigger_that_exiles_the_damaged_players_top_card",
+    "bfz_br_ingest_processor::sludge_crawlers_paid_pumps_stack_and_expire"
   ]
 }
