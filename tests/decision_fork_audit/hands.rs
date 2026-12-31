@@ -16,6 +16,7 @@ macro_rules! hand_cases {
                 H::ExileRevealedForControlledCast => "ExileRevealedForControlledCast",
                 H::ExileRevealedNonlandCast => "ExileRevealedNonlandCast",
                 H::Behold => "Behold",
+                H::DeployLands => "DeployLands",
             }
         }
 
@@ -41,6 +42,7 @@ macro_rules! hand_cases {
             revealed_mana_value_partition(audit);
             gift(audit);
             behold(audit);
+            exercise_land_deployment(audit);
         }
     }
 }
@@ -226,4 +228,70 @@ fn behold(audit: &mut Audit) {
         t.act(Action::FinishSearch);
     }
     respond(&mut t, "Behold");
+}
+
+pub(super) fn exercise_land_deployment(audit: &mut Audit) {
+    const SOURCE: CardRules = CardRules {
+        activated: &[ability(&[DeployHandLandsEach])],
+        ..opener(2, 2)
+    };
+    let mut t = Deal::new(&["Hill Giant", "Mountain", "Shock"])
+        .other(&["Plains", "Bear Cub"])
+        .rules("Hill Giant", &SOURCE)
+        .start(audit);
+    t.activate("Hill Giant", 0);
+    t.pass();
+
+    let mountain = t.id("Mountain");
+    let plains = t.id("Plains");
+    let shock = t.id("Shock");
+    let choose = |game: &Game, card| Action::ChooseHandCard {
+        object: Some(game.object_ref(card)),
+    };
+    let active = t.game().observe(P0);
+    assert_eq!(active.hand_choice.unwrap().kind, H::DeployLands);
+    assert!(t.game().observe(P1).hand_choice.is_none());
+    assert!(!t.game().legal_actions().contains(&choose(t.game(), plains)));
+    assert!(!t.game().legal_actions().contains(&choose(t.game(), shock)));
+
+    t.act(choose(t.game(), mountain));
+    assert!(
+        !t.game()
+            .legal_actions()
+            .contains(&choose(t.game(), mountain))
+    );
+    assert_eq!(
+        t.game()
+            .observe(P1)
+            .hand_deployment
+            .unwrap()
+            .selected_counts,
+        [None; 2]
+    );
+    t.act(Action::ChooseHandCard { object: None });
+    assert_eq!(t.game().actor(), Some(P1));
+    assert!(t.game().observe(P0).hand_choice.is_none());
+    assert_eq!(
+        t.game()
+            .observe(P1)
+            .hand_deployment
+            .unwrap()
+            .selected_counts,
+        [Some(1), None]
+    );
+    assert_eq!(t.game().object_view(mountain).zone, Zone::Hand);
+    assert!(
+        !t.game()
+            .observe(P1)
+            .known_hand
+            .contains(&t.game().object_ref(mountain))
+    );
+
+    t.act(choose(t.game(), plains));
+    assert_eq!(t.game().object_view(plains).zone, Zone::Hand);
+    t.act(Action::ChooseHandCard { object: None });
+    assert_eq!(t.game().object_view(mountain).zone, Zone::Battlefield);
+    assert_eq!(t.game().object_view(plains).zone, Zone::Battlefield);
+    assert_eq!(t.game().object_view(mountain).controller, P0);
+    assert_eq!(t.game().object_view(plains).controller, P1);
 }

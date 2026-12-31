@@ -5,6 +5,7 @@ use crate::cards::SearchFilter;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum HandDeploymentMode {
     CreaturesEach,
+    LandsEach,
     ControllerCreatures,
     ControllerFaceDownArtifacts,
     ControllerPermanents {
@@ -31,7 +32,7 @@ pub struct HandDeploymentView {
 impl HandDeployment {
     fn player_count(&self) -> usize {
         match self.mode {
-            HandDeploymentMode::CreaturesEach => 2,
+            HandDeploymentMode::CreaturesEach | HandDeploymentMode::LandsEach => 2,
             HandDeploymentMode::ControllerCreatures
             | HandDeploymentMode::ControllerFaceDownArtifacts
             | HandDeploymentMode::ControllerPermanents { .. } => 1,
@@ -192,6 +193,9 @@ impl Game {
     pub(super) fn start_hand_deployment(&mut self) {
         self.start_hand_deployment_mode(self.state.active, HandDeploymentMode::CreaturesEach);
     }
+    pub(super) fn start_hand_land_deployment(&mut self) {
+        self.start_hand_deployment_mode(self.state.active, HandDeploymentMode::LandsEach);
+    }
     pub(super) fn start_controller_hand_creature_deployment(&mut self, item: &SpellView) {
         self.start_hand_deployment_mode(item.controller, HandDeploymentMode::ControllerCreatures);
     }
@@ -238,6 +242,7 @@ impl Game {
                 HandDeploymentMode::CreaturesEach | HandDeploymentMode::ControllerCreatures => {
                     o.card.is_creature()
                 }
+                HandDeploymentMode::LandsEach => o.card.is_land(),
                 HandDeploymentMode::ControllerFaceDownArtifacts => true,
                 HandDeploymentMode::ControllerPermanents { filter, .. } => {
                     self.card_search_filter_matches(filter, player, object.card)
@@ -307,6 +312,7 @@ impl Game {
                 HandDeploymentMode::CreaturesEach | HandDeploymentMode::ControllerCreatures => {
                     HandChoiceKind::DeployCreatures
                 }
+                HandDeploymentMode::LandsEach => HandChoiceKind::DeployLands,
                 HandDeploymentMode::ControllerPermanents { .. } => HandChoiceKind::DeployPermanents,
                 HandDeploymentMode::ControllerFaceDownArtifacts => {
                     HandChoiceKind::DeployFaceDownArtifacts

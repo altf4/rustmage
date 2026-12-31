@@ -12621,6 +12621,10 @@ impl Game {
                     self.start_hand_deployment();
                     return Ok(());
                 }
+                Instruction::DeployHandLandsEach => {
+                    self.start_hand_land_deployment();
+                    return Ok(());
+                }
                 Instruction::ReturnExiledResultToHands => self.return_exiled_result_to_hands(),
                 Instruction::PutRememberedExiledPermanentsOntoBattlefield => {
                     self.put_remembered_exiled_permanents_onto_battlefield(None);

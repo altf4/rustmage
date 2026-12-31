@@ -590,3 +590,10 @@ fn ogw_name_replay() {
     ogw_name::exercise(&mut audit);
     audit.check(&[K::EffectSearch, K::EffectOptional]);
 }
+
+#[test]
+fn ori_private_land_deployment_forks() {
+    let mut audit = Audit::default();
+    hands::exercise_land_deployment(&mut audit);
+    audit.check(&[K::HandCardChoice]);
+}

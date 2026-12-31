@@ -8493,6 +8493,8 @@ pub enum Instruction {
     /// Exile every live nonland, nonlegendary permanent in one batch.
     ExileNonlegendaryNonlands,
     DeployHandCreaturesEach,
+    /// Each player privately selects any number of lands in APNAP order; they enter together.
+    DeployHandLandsEach,
     /// The controller privately chooses any number of creature cards in hand.
     DeployControllerHandCreatures,
     /// Privately choose any number of the resolving controller's hand permanents,
