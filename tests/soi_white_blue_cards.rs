@@ -732,7 +732,7 @@ fn mass_return_uses_chosen_x_for_every_nonland_without_targeting() {
         let above = put(&mut game, P, "Hill Giant", Zone::Battlefield);
         let land = put(&mut game, Q, "Scene of the Crime", Zone::Battlefield);
         let token = spawn(&mut game, Q, Card(5266), Zone::Battlefield);
-        game.state.objects[token as usize].copy_kind = CopyKind::Token;
+        assert!(game.object_view(token).is_token());
         game.state.objects[two as usize].controller = P;
         game.state.objects[two as usize].gained_keywords = Keywords::HEXPROOF;
 
