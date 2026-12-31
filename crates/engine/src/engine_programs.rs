@@ -18746,10 +18746,16 @@ impl Game {
                     }
                 }
                 Instruction::ExileEventPermanentUntilSourceLeaves => {
-                    if let (Some(source), Some(id)) = (item.source, self.entering_subject(&item)) {
+                    let permanent = item
+                        .entering_object
+                        .or_else(|| item.event_subject(Subject::DamageDealer));
+                    if let (Some(source), Some(permanent)) = (item.source, permanent)
+                        && self.on_battlefield(permanent.card)
+                        && self.object_ref(permanent.card) == permanent
+                    {
                         self.exile_objects_until_source_leaves_origin(
                             source.object,
-                            &[self.object_ref(id)],
+                            &[permanent],
                             item.source_ability_origin,
                         );
                     }
