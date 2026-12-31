@@ -1,0 +1,65 @@
+{
+  "name": "Mist Intruder",
+  "catalogue_id": 18606,
+  "oracle_id": "e4e9b48b-92f9-46ac-b55a-573bc328b11a",
+  "facts_sha256": "b0f819e601131ff03d1ffa5289f53f618568b587917ce0ec7aecc072c1044189",
+  "physical_metadata_sha256": "fc72ac42f7661b8ba0d7b28ff8bb0d11e5590788528b8b85960a06bf36c09cbc",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/m/MistIntruder.java",
+  "java_sha256": "5f830cc43df9117de18dc7185f854f558f71aaaf5bcc5195299199c3390291ea",
+  "scryfall_reference": {
+    "scryfall_id": "f8c2e662-d8c3-44d4-b666-fe0d4a046271",
+    "set": "bfz",
+    "collector_number": "61",
+    "uri": "https://scryfall.com/card/bfz/61/mist-intruder?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/f8c2e662-d8c3-44d4-b666-fe0d4a046271",
+    "type_line": "Creature — Eldrazi Drone",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Abfz+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "85e7d28ab50a0bf37cc0f1ea9b1ed69a6f56988499dd64bf90863143474e541b",
+    "oracle_text_sha256": "fdbbdd5d62abf87508376d494efa37de141292ef03203941bd6d29e9aa64105c"
+  },
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/battle-for-zendikar-mechanics",
+  "complete": false,
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/DevoidAbility.java",
+      "sha256": "5bebddc1fe63d83247d62266bd08698a48a10f9a0cc76927582a8ffdb8cc8778"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/FlyingAbility.java",
+      "sha256": "09562a8c8f00bf210252fa0449f9e729404937cfabd5d3664527ddc6e10b8ecb"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/IngestAbility.java",
+      "sha256": "fb08729dad004d49e89c5bf687e3728588b59da1cde7ed6f9814d5a7b652f3a6"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ]
+}

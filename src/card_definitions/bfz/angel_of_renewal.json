@@ -1,0 +1,70 @@
+{
+  "name": "Angel of Renewal",
+  "catalogue_id": 18521,
+  "oracle_id": "c604fda4-164c-4966-94f8-1e3a96d5ef9d",
+  "facts_sha256": "6f76c66df645e1d0967f3aef38211dabe702950ce5e57ba72e762438479a2396",
+  "physical_metadata_sha256": "d57736e8c156361e68d7f2ba98e17dafd6eeaff4b5f88a2f7ac8ad9be7e871e9",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/a/AngelOfRenewal.java",
+  "java_sha256": "652e867f93580282e1507327be4c36e5ccb230369fa79925a3179dc3096ddfa4",
+  "scryfall_reference": {
+    "scryfall_id": "0f882ac2-3cbc-4548-8c83-d2a7443991df",
+    "set": "bfz",
+    "collector_number": "18",
+    "uri": "https://scryfall.com/card/bfz/18/angel-of-renewal?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/0f882ac2-3cbc-4548-8c83-d2a7443991df",
+    "type_line": "Creature — Angel Ally",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Abfz+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "85e7d28ab50a0bf37cc0f1ea9b1ed69a6f56988499dd64bf90863143474e541b",
+    "oracle_text_sha256": "52646f8585de5942fe6dfde8ef93a8d958820e3b06529404ba420adc73572ec2"
+  },
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/battle-for-zendikar-mechanics",
+  "complete": false,
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/EntersBattlefieldTriggeredAbility.java",
+      "sha256": "fe0f61e31ac694f619d2cc03ac5296abd75a7be102b7257f4a322ad5127b285f"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/dynamicvalue/common/CreaturesYouControlCount.java",
+      "sha256": "17e5433bd06fd2d48cf22a5c5d105fb9081c3678b21ddad78dc78bac60281acd"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/GainLifeEffect.java",
+      "sha256": "26f9a577e4c05bdc220b36536a5ec882a66ba7b0cee1acde0539e06590723029"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/FlyingAbility.java",
+      "sha256": "09562a8c8f00bf210252fa0449f9e729404937cfabd5d3664527ddc6e10b8ecb"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ]
+}

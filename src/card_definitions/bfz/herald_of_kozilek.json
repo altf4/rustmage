@@ -1,0 +1,80 @@
+{
+  "name": "Herald of Kozilek",
+  "catalogue_id": 18588,
+  "oracle_id": "e1890cbc-b15b-44bc-b1c0-ca3d9fd6028a",
+  "facts_sha256": "cbdaaa5ed93dd8e2bc0045c38b13acb84883d1d22ec3d3d1b1206b2304493dfd",
+  "physical_metadata_sha256": "646a891352d6f96973797d529fbc0a38023ec0a6b073f0b63ba6fd076eea2d39",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/h/HeraldOfKozilek.java",
+  "java_sha256": "4e5d6fbc1c5d48ec3d60175db31516319e973d7efb2df04aa814fe1bf2ca322b",
+  "scryfall_reference": {
+    "scryfall_id": "2a4180ae-1fd9-4185-b4f0-9e8f668a5737",
+    "set": "bfz",
+    "collector_number": "205",
+    "uri": "https://scryfall.com/card/bfz/205/herald-of-kozilek?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/2a4180ae-1fd9-4185-b4f0-9e8f668a5737",
+    "type_line": "Creature — Eldrazi Drone",
+    "source_page": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=true&order=set&page=2&q=set%3Abfz+lang%3Aen+game%3Apaper&unique=prints",
+    "response_sha256": "d696b2c224478e767050871557b84b28dc1171784425bfa2c17fbf070d15bdaa",
+    "oracle_text_sha256": "fe930fc261d5dfc195059adab53b79bee4772767abdbafa0b6c46e8d206b9d14"
+  },
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/battle-for-zendikar-mechanics",
+  "complete": false,
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/SimpleStaticAbility.java",
+      "sha256": "1c9a66a2159199adcaae9d4286a63b525791d4974175c39bba959fb1599fb789"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/cost/SpellsCostReductionControllerEffect.java",
+      "sha256": "47783fefecfbb22810317538f30e9e92302add21ebff508bc21f43683a85ad06"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/DevoidAbility.java",
+      "sha256": "5bebddc1fe63d83247d62266bd08698a48a10f9a0cc76927582a8ffdb8cc8778"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/Zone.java",
+      "sha256": "4d8040e25af69a6e12c441a029b7cb44f1115d1016148738eafa4d2096f5610e"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/FilterCard.java",
+      "sha256": "84b94ddf1a688a21cc9967d198dcd0745547bc91c072dd75c604d8d744e382d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/predicate/mageobject/ColorlessPredicate.java",
+      "sha256": "558f338455e60452895d28d907ab7fc09eaca27affb8986c92bbfa0a7150e768"
+    }
+  ]
+}

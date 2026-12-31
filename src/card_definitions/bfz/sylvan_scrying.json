@@ -1,0 +1,55 @@
+{
+  "name": "Sylvan Scrying",
+  "catalogue_id": 18665,
+  "oracle_id": "ee24bf27-484d-4e1c-998e-6a74e3d3f6c4",
+  "facts_sha256": "b9e691544d0036abb6c02e9d11a7dad164c3480bfcf27d7e6527a6cf9016906e",
+  "physical_metadata_sha256": "ce33be13b59a45b1b288ec35e4c221a4142bb08a05b7134554988c8f4833cedb",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/s/SylvanScrying.java",
+  "java_sha256": "9bc1d4ed6ed013240c45dec34d183a4ef983a4ff04bef5be6391fa52af561339",
+  "scryfall_reference": {
+    "scryfall_id": "d1b93087-e6a0-4ba9-83ba-a0ed2e396dc7",
+    "set": "bfz",
+    "collector_number": "192",
+    "uri": "https://scryfall.com/card/bfz/192/sylvan-scrying?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/d1b93087-e6a0-4ba9-83ba-a0ed2e396dc7",
+    "type_line": "Sorcery",
+    "source_page": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=true&order=set&page=2&q=set%3Abfz+lang%3Aen+game%3Apaper&unique=prints",
+    "response_sha256": "d696b2c224478e767050871557b84b28dc1171784425bfa2c17fbf070d15bdaa",
+    "oracle_text_sha256": "f134548e082ade7613a939b4f470bf15b3e89336b883957261373a0af0e8e387"
+  },
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/battle-for-zendikar-mechanics",
+  "complete": false,
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/search/SearchLibraryPutInHandEffect.java",
+      "sha256": "d627ed22804c7861e4c4eba4a79711c429ab9a5ca2a975c26a0e174eca75a97a"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/common/FilterLandCard.java",
+      "sha256": "e9e31535856250c875e2036b551236be506dd0b4229c3e7a4f3f4f639ac257df"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetCardInLibrary.java",
+      "sha256": "aa232149829b5411c2a88ce033c7317b0043920accd12409aea42a1e3d5d71c4"
+    }
+  ]
+}

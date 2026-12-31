@@ -1,0 +1,60 @@
+{
+  "name": "Nissa's Renewal",
+  "catalogue_id": 18612,
+  "oracle_id": "6a6e0f0b-af11-40a5-b454-0aea2d1b99cf",
+  "facts_sha256": "cbb7b3d22c03b7954129b5574dd933ddb7ea73e913c1b183df771c04c6314c18",
+  "physical_metadata_sha256": "43f3e6530432ce721526f9a943d760de777737668c303f182345aa918761c54e",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/n/NissasRenewal.java",
+  "java_sha256": "d9a74a139fb7551e2874a460d02204c5ae5a511c1f40e93c478071d1aba92263",
+  "scryfall_reference": {
+    "scryfall_id": "91aa2ff1-12ea-4896-a955-a9cd76c3b49d",
+    "set": "bfz",
+    "collector_number": "180",
+    "uri": "https://scryfall.com/card/bfz/180/nissas-renewal?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/91aa2ff1-12ea-4896-a955-a9cd76c3b49d",
+    "type_line": "Sorcery",
+    "source_page": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=true&order=set&page=2&q=set%3Abfz+lang%3Aen+game%3Apaper&unique=prints",
+    "response_sha256": "d696b2c224478e767050871557b84b28dc1171784425bfa2c17fbf070d15bdaa",
+    "oracle_text_sha256": "06ba0824787a3002af51f4268fcca2ddeccbe89f622f7dad5c9883fee63d7130"
+  },
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/battle-for-zendikar-mechanics",
+  "complete": false,
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/GainLifeEffect.java",
+      "sha256": "26f9a577e4c05bdc220b36536a5ec882a66ba7b0cee1acde0539e06590723029"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/search/SearchLibraryPutInPlayEffect.java",
+      "sha256": "0bb9a67ad4f01956cd50eb190b2086d6d070c993cccbecece569b37726129394"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "c37c0bf0ea99fe000c8262cedbb3375bd188ca48267e45eafd0eee2a34d3b105"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetCardInLibrary.java",
+      "sha256": "aa232149829b5411c2a88ce033c7317b0043920accd12409aea42a1e3d5d71c4"
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "name": "@emblem/bfz-ob-nixilis-reignited",
+  "catalogue_id": 18696,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "82147504ef6ac021809807013e5f9f881597531b55e3e0f5ce92a95afc3d09d1",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage/src/main/java/mage/game/command/emblems/ObNixilisReignitedEmblem.java",
+  "java_sha256": "c0ab83d8c4dc84c8706e080f4c5f8924d25c8404ef08bbd4365e72795eb4b946",
+  "scryfall_reference": {
+    "scryfall_id": "18a77885-c0de-4487-a920-6fb9ea9bc408",
+    "set": "tbfz",
+    "collector_number": "13",
+    "uri": "https://scryfall.com/card/tbfz/13/ob-nixilis-reignited-emblem?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/18a77885-c0de-4487-a920-6fb9ea9bc408",
+    "type_line": "Emblem — Nixilis",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Atbfz+lang%3Aen+game%3Apaper&unique=prints&order=set&include_extras=true&include_variations=true",
+    "response_sha256": "92720e2b5cd42bd6e04f4ee2ea83f7b9ab1d300e06c552ec7ad069d1dcef10fb",
+    "oracle_text_sha256": "25985d2ff7996f73b57493e1d5a9f374e4ece2c5df4ca7d133f383e1a0a52cca"
+  },
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/battle-for-zendikar-mechanics",
+  "complete": false,
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/TriggeredAbilityImpl.java",
+      "sha256": "ea4e038dc20943c16d4669c91682a439a853356db25e804489f1635bf8afed66"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/Effect.java",
+      "sha256": "92f49363848fa1b18215e3a0d516923e10d917638a38e5bbad73f274f6a1e917"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/LoseLifeSourceControllerEffect.java",
+      "sha256": "d384378167b3ab4285c39d5bfba2281fa4481005d6a5e11f6ba81aa2c49c07be"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/Zone.java",
+      "sha256": "4d8040e25af69a6e12c441a029b7cb44f1115d1016148738eafa4d2096f5610e"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/Game.java",
+      "sha256": "00346aa13d1605eb083c8f7687dbc04a64aa1cd3a7c3ea0e9252038ba10d0a6d"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/command/Emblem.java",
+      "sha256": "a3e808f23d208af21a3e3312599b2481555f49fe330a533878931e69dbc2189d"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/events/GameEvent.java",
+      "sha256": "3df463d33eff295607e700578e547cef896cf183e1dba3c41131a353f53cb7dc"
+    }
+  ]
+}

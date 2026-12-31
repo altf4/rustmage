@@ -1,0 +1,55 @@
+{
+  "name": "Clutch of Currents",
+  "catalogue_id": 18546,
+  "oracle_id": "2c6658c3-8c0e-46c9-8127-bc5b77eb0dab",
+  "facts_sha256": "948d49cd323e8c795a74d31211d1b44dd1d5b2eaa1d3d67e94e27c31aec069ec",
+  "physical_metadata_sha256": "b04821d06bfb202f792160fe8a20f5d9959f2456d63a850609fa0828d6bd00d9",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/c/ClutchOfCurrents.java",
+  "java_sha256": "467a1e40db8471252824ad3ff5510be94efce233b7fde7af14f9c8062c4a0dd7",
+  "scryfall_reference": {
+    "scryfall_id": "3d20f482-e0b2-4e4a-be32-347ab112912c",
+    "set": "bfz",
+    "collector_number": "72",
+    "uri": "https://scryfall.com/card/bfz/72/clutch-of-currents?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/3d20f482-e0b2-4e4a-be32-347ab112912c",
+    "type_line": "Sorcery",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Abfz+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "85e7d28ab50a0bf37cc0f1ea9b1ed69a6f56988499dd64bf90863143474e541b",
+    "oracle_text_sha256": "153d6c094c3c05f22657b3c5ee5d4d2c838b36e260b2ec30b38ab18144fa6667"
+  },
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/battle-for-zendikar-mechanics",
+  "complete": false,
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ReturnToHandTargetEffect.java",
+      "sha256": "188af7aa10129fa989431310176164a8309fdb40a104dc4f29970b99377879fd"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/AwakenAbility.java",
+      "sha256": "33a66859fdb7089b9fb46418995d6c1f20f222bf4ec60b5a2e59dd43d2b3599c"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ]
+}

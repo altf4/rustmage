@@ -1,0 +1,55 @@
+{
+  "name": "@emblem/bfz-gideon-ally-of-zendikar",
+  "catalogue_id": 18695,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "ff244360abc0e362930a33b34e0ebdcdfed5c7fa80d4a7f48bcda19cb3b925e0",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage/src/main/java/mage/game/command/emblems/GideonAllyOfZendikarEmblem.java",
+  "java_sha256": "b93d83a9333ec3e0fbd5a0f0f2dc5e6fd83a8305bc268093a0f7a6e31a0480ec",
+  "scryfall_reference": {
+    "scryfall_id": "cd8be597-f402-4fb0-9135-897c4a0946f6",
+    "set": "tbfz",
+    "collector_number": "12",
+    "uri": "https://scryfall.com/card/tbfz/12/gideon-ally-of-zendikar-emblem?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/cd8be597-f402-4fb0-9135-897c4a0946f6",
+    "type_line": "Emblem — Gideon",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Atbfz+lang%3Aen+game%3Apaper&unique=prints&order=set&include_extras=true&include_variations=true",
+    "response_sha256": "92720e2b5cd42bd6e04f4ee2ea83f7b9ab1d300e06c552ec7ad069d1dcef10fb",
+    "oracle_text_sha256": "ce0bb963a8a090d56153734aa724b38c056130c01caae4d3824e308561fc2ca4"
+  },
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/battle-for-zendikar-mechanics",
+  "complete": false,
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/Ability.java",
+      "sha256": "013065404a9a86318329e698299b6fe0f9abc8aac86759382c56abf274cb3a6b"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/SimpleStaticAbility.java",
+      "sha256": "1c9a66a2159199adcaae9d4286a63b525791d4974175c39bba959fb1599fb789"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostControlledEffect.java",
+      "sha256": "1bd579640c3b4a9c35e2160c6ec2ebf4624a096ff2cbd9566785c5da14577fbc"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/Zone.java",
+      "sha256": "4d8040e25af69a6e12c441a029b7cb44f1115d1016148738eafa4d2096f5610e"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/command/Emblem.java",
+      "sha256": "a3e808f23d208af21a3e3312599b2481555f49fe330a533878931e69dbc2189d"
+    }
+  ]
+}

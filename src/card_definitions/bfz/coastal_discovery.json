@@ -1,0 +1,50 @@
+{
+  "name": "Coastal Discovery",
+  "catalogue_id": 18547,
+  "oracle_id": "f7c84690-8c7c-41a6-b430-a9771030f903",
+  "facts_sha256": "88805a0f1b6b40950acc929807a143d68f62170d495a95827afa06329bc6dfd9",
+  "physical_metadata_sha256": "e1823f473c9cd8bfa0c09c33fe61c4d87d9eb17390089582cde9aa5ff0c19829",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/c/CoastalDiscovery.java",
+  "java_sha256": "7ecd013351f427e4c0dbe8463a6fd4c893a958d4fc378e5647a39d082788a957",
+  "scryfall_reference": {
+    "scryfall_id": "c1df2411-0b0d-4b93-bf30-a22487b3c6ef",
+    "set": "bfz",
+    "collector_number": "73",
+    "uri": "https://scryfall.com/card/bfz/73/coastal-discovery?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/c1df2411-0b0d-4b93-bf30-a22487b3c6ef",
+    "type_line": "Sorcery",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Abfz+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "85e7d28ab50a0bf37cc0f1ea9b1ed69a6f56988499dd64bf90863143474e541b",
+    "oracle_text_sha256": "9a5052b19fd233eefa58e1f1a721bf5129581db1ac97fb1454b11b81de39034d"
+  },
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/battle-for-zendikar-mechanics",
+  "complete": false,
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/AwakenAbility.java",
+      "sha256": "33a66859fdb7089b9fb46418995d6c1f20f222bf4ec60b5a2e59dd43d2b3599c"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ]
+}

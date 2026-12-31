@@ -230,21 +230,19 @@ impl Mechanics for Zendikar {
         if matches!(
             action,
             Action::ProcessExiledCard { .. } | Action::ProcessExiledPile { .. }
-        ) {
-            if let Some(new) = after.objects.iter().find(|row| {
-                row.zone == Zone::Graveyard
-                    && object(before, row.id).is_some_and(|old| {
-                        old.zone == Zone::Exile
-                            && old.owner == row.owner
-                            && self.ingested.contains(&old.reference)
-                    })
-            }) {
-                self.note(
-                    coverage,
-                    PROCESS,
-                    json!({"graveyard_card": new.reference, "owner": new.owner}),
-                );
-            }
+        ) && let Some(new) = after.objects.iter().find(|row| {
+            row.zone == Zone::Graveyard
+                && object(before, row.id).is_some_and(|old| {
+                    old.zone == Zone::Exile
+                        && old.owner == row.owner
+                        && self.ingested.contains(&old.reference)
+                })
+        }) {
+            self.note(
+                coverage,
+                PROCESS,
+                json!({"graveyard_card": new.reference, "owner": new.owner}),
+            );
         }
         let Some(packet) = resolved(before, after, action) else {
             return;
