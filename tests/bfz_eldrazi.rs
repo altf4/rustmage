@@ -214,6 +214,87 @@ fn scour_exiles_a_permanent_including_a_land() {
 }
 
 #[test]
+fn behemoth_uses_two_eldrazi_scions_to_return_at_sorcery_speed() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let behemoth = put(&mut game, player, "Deathless Behemoth", Zone::Graveyard);
+    let first = put(&mut game, player, "Universal Automaton", Zone::Battlefield);
+    let second = put(&mut game, player, "Changeling Outcast", Zone::Battlefield);
+    let eldrazi = put(&mut game, player, "Kozilek's Channeler", Zone::Battlefield);
+    let announce = Action::AnnounceActivate {
+        card: behemoth,
+        ability: 0,
+        counter_payment: Counters::default(),
+    };
+    let mut combat = game.clone();
+    combat.state.step = Step::BeginCombat;
+    reject(&mut combat, announce.clone());
+    act(&mut game, announce);
+    let wrong = game.object_ref(eldrazi);
+    reject(&mut game, Action::ChooseAdditionalCost { object: wrong });
+    for id in [first, second] {
+        let object = game.object_ref(id);
+        act(&mut game, Action::ChooseAdditionalCost { object });
+    }
+    if game
+        .legal_actions()
+        .contains(&Action::FinishAdditionalCostGroup)
+    {
+        act(&mut game, Action::FinishAdditionalCostGroup);
+    }
+    if matches!(game.state.pending, Pending::PayCosts { .. }) {
+        pay(&mut game);
+    }
+    assert_eq!(game.object_view(behemoth).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(first).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(second).zone, Zone::Graveyard);
+    assert!(game.on_battlefield(eldrazi));
+    settle(&mut game);
+    assert_eq!(game.object_view(behemoth).zone, Zone::Hand);
+    cast(&mut game, behemoth, None);
+    settle(&mut game);
+    assert_eq!(stats(&game, behemoth), (6, 6));
+    assert!(game.keywords(behemoth).contains(Keywords::VIGILANCE));
+}
+
+#[test]
+fn despoiler_gets_four_entry_counters_only_after_processing_two_cards() {
+    let player = Player::P1;
+    let mut game = scenario(player);
+    let despoiler = put(&mut game, player, "Ulamog's Despoiler", Zone::Hand);
+    let choices =
+        ["Plains", "Island"].map(|name| put(&mut game, player.other(), name, Zone::Exile));
+    let own = put(&mut game, player, "Forest", Zone::Exile);
+    let mut unavailable = game.clone();
+    unavailable.move_object(choices[0], Zone::Graveyard);
+    cast(&mut unavailable, despoiler, None);
+    settle(&mut unavailable);
+    assert_eq!(
+        unavailable.counter_count(despoiler, CounterKind::PlusOne),
+        0
+    );
+
+    cast(&mut game, despoiler, None);
+    pass_pair(&mut game);
+    let mut decline = game.clone();
+    act(&mut decline, Action::DeclineProcessing);
+    assert_eq!(stats(&decline, despoiler), (5, 5));
+    assert_eq!(decline.object_view(choices[0]).zone, Zone::Exile);
+    let wrong = game.object_ref(own);
+    reject(&mut game, Action::ProcessExiledCard { object: wrong });
+    for id in choices {
+        let object = game.object_ref(id);
+        act(&mut game, Action::ProcessExiledCard { object });
+    }
+    assert_eq!(game.counter_count(despoiler, CounterKind::PlusOne), 4);
+    assert_eq!(stats(&game, despoiler), (9, 9));
+    assert_eq!(game.object_view(own).zone, Zone::Exile);
+    for id in choices {
+        assert_eq!(game.object_view(id).zone, Zone::Graveyard);
+    }
+}
+
+#[test]
 fn sower_can_take_new_and_preexisting_lands_that_the_target_opponent_owns() {
     let player = Player::P0;
     let opponent = player.other();
@@ -229,7 +310,6 @@ fn sower_can_take_new_and_preexisting_lands_that_the_target_opponent_owns() {
     let count = game.state.players[opponent.index()].library.len();
 
     cast(&mut game, sower, None);
-    pass_pair(&mut game);
     reject(
         &mut game,
         Action::ChooseTarget {
@@ -242,6 +322,9 @@ fn sower_can_take_new_and_preexisting_lands_that_the_target_opponent_owns() {
             target: Target::Player(opponent),
         },
     );
+    if game.legal_actions().contains(&Action::FinishTargets) {
+        act(&mut game, Action::FinishTargets);
+    }
     pass_pair(&mut game);
     assert_eq!(
         game.state.players[opponent.index()].library.len(),
@@ -289,7 +372,6 @@ fn ulamog_cast_trigger_keeps_distinct_targets_and_attack_exiles_twenty_cards() {
         put(&mut game, opponent, "Plains", Zone::Library);
     }
     cast(&mut game, ulamog, None);
-    pass_pair(&mut game);
     let choose_land = Action::ChooseTarget {
         target: Target::Card(land),
     };
