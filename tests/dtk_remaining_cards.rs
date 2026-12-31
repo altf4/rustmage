@@ -275,6 +275,7 @@ fn turn_up(game: &mut Game, name: &str, cost: Mana) -> ObjectRef {
     assert_eq!(stats(game, public), (2, 2), "{name}");
     assert!(game.is_face_down(object));
     assert_eq!(game.keywords(public), Keywords::NONE);
+    game.state.players[P.index()].mana = [8; 6];
     act(
         game,
         Action::BeginMorphFaceUp {
@@ -675,8 +676,10 @@ fn commune_with_lava_exiles_its_exact_x_and_permits_play_at_ordinary_costs() {
     let mut poor = game.clone();
     poor.state.players[P.index()].mana = [0; 6];
     poor.state.objects[land as usize].tapped = true;
-    reject(&mut poor, Action::AnnounceCast { card: creature });
-    cast(&mut game, creature, None);
+    let cast_from_exile = Action::AnnounceExile { card: creature };
+    reject(&mut poor, cast_from_exile.clone());
+    act(&mut game, cast_from_exile);
+    pay(&mut game);
     settle(&mut game);
     assert!(game.on_battlefield(creature));
 }

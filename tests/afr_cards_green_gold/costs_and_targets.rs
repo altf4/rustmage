@@ -1,7 +1,7 @@
 use super::interoperability::{apply_observed, finish_resolution, take};
 use super::observed::*;
 use crate::support::{announce, cast, put, reject, scenario, stats};
-use rustmage_core::{cards::*, engine::*};
+use rustmage_core::{CardName, cards::*, engine::*};
 
 fn observed_creature(game: &Game, viewer: Player, id: CardId) -> (i128, i128, i128) {
     let view = game.observe(viewer);
@@ -445,4 +445,46 @@ fn an_equipment_can_move_its_reach_and_stats_and_only_the_first_equip_is_free() 
         assert_eq!(g.object_view(bow).attached_to, Some(g.object_ref(second)));
         assert_eq!(g.observe(p).players[p.index()].mana, [0; 6]);
     }
+}
+
+#[test]
+fn bruenors_first_equip_still_pays_a_separate_activation_tax() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let bruenor = put(&mut game, player, "Bruenor Battlehammer", Zone::Battlefield);
+    let gear = put(&mut game, player, "Inventor's Goggles", Zone::Battlefield);
+    let peacekeeper = put(
+        &mut game,
+        player.other(),
+        "Anointed Peacekeeper",
+        Zone::Battlefield,
+    );
+    game.set_entry_value(
+        game.object_ref(peacekeeper),
+        EntryChoiceValue::CardName(CardName::from_name("Inventor's Goggles").unwrap()),
+    );
+
+    game.state.players[player.index()].mana = [0; 6];
+    reject(&mut game, activate(gear));
+    game.state.players[player.index()].mana[5] = 2;
+    take(&mut game, activate(gear));
+    let waiver = game
+        .observe(player)
+        .cost_choices
+        .into_iter()
+        .find(|choice| choice.activation_route == Some(ActivationCostRoute::FirstEquipZero))
+        .unwrap();
+    assert_eq!(waiver.cost.generic, 2);
+    take(
+        &mut game,
+        Action::ChooseActivationCost { cost: waiver.index },
+    );
+    take(&mut game, target(bruenor));
+    pay(&mut game);
+    finish_resolution(&mut game);
+    assert_eq!(
+        game.object_view(gear).attached_to,
+        Some(game.object_ref(bruenor))
+    );
+    assert_eq!(game.state.players[player.index()].mana, [0; 6]);
 }

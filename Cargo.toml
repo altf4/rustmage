@@ -657,6 +657,10 @@ name = "dtk_scenarios"
 path = "tests/suite_dtk_scenarios.rs"
 
 [[test]]
+name = "dtk_complete_games"
+path = "tests/dtk_complete_games.rs"
+
+[[test]]
 name = "ogw_scenarios"
 path = "tests/suite_ogw_scenarios.rs"
 

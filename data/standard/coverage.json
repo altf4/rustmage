@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "fbc724f19707608a5a41b70b0b47047a16e102f617e7a59ee33fe38d00d8b398",
+  "catalogue_version": "a632087ea38c915953e21b44fd89819278f943eebc70f8953d5f58b554dee439",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 17703,
+  "implemented_total": 17733,
   "token_definitions": 470,
   "emblem_definitions": 64,
   "adventure_definitions": 116,
@@ -140714,72 +140714,72 @@
     {
       "name": "Acid-Spewer Dragon",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/acid_spewer_dragon.rs",
       "set": "dtk"
     },
     {
       "name": "Aerie Bowmasters",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/aerie_bowmasters.rs",
       "set": "dtk"
     },
     {
       "name": "Ainok Survivalist",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/ainok_survivalist.rs",
       "set": "dtk"
     },
     {
       "name": "Ambuscade Shaman",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/ambuscade_shaman.rs",
       "set": "dtk"
     },
     {
       "name": "Anafenza, Kin-Tree Spirit",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/anafenza_kin_tree_spirit.rs",
       "set": "dtk"
     },
     {
       "name": "Arashin Foremost",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/arashin_foremost.rs",
       "set": "dtk"
     },
     {
       "name": "Arashin Sovereign",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/arashin_sovereign.rs",
       "set": "dtk"
     },
     {
       "name": "Assault Formation",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/assault_formation.rs",
       "set": "dtk"
     },
     {
       "name": "Atarka Efreet",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/atarka_efreet.rs",
       "set": "dtk"
     },
@@ -140794,144 +140794,144 @@
     {
       "name": "Atarka Pummeler",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/atarka_pummeler.rs",
       "set": "dtk"
     },
     {
       "name": "Atarka's Command",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/atarka_s_command.rs",
       "set": "dtk"
     },
     {
       "name": "Avatar of the Resolute",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/avatar_of_the_resolute.rs",
       "set": "dtk"
     },
     {
       "name": "Aven Sunstriker",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/aven_sunstriker.rs",
       "set": "dtk"
     },
     {
       "name": "Aven Tactician",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/aven_tactician.rs",
       "set": "dtk"
     },
     {
       "name": "Battle Mastery",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/battle_mastery.rs",
       "set": "dtk"
     },
     {
       "name": "Belltoll Dragon",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/belltoll_dragon.rs",
       "set": "dtk"
     },
     {
       "name": "Berserkers' Onslaught",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/berserkers_onslaught.rs",
       "set": "dtk"
     },
     {
       "name": "Blessed Reincarnation",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/blessed_reincarnation.rs",
       "set": "dtk"
     },
     {
       "name": "Blood-Chin Fanatic",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/blood_chin_fanatic.rs",
       "set": "dtk"
     },
     {
       "name": "Blood-Chin Rager",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/blood_chin_rager.rs",
       "set": "dtk"
     },
     {
       "name": "Boltwing Marauder",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/boltwing_marauder.rs",
       "set": "dtk"
     },
     {
       "name": "Butcher's Glee",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/butcher_s_glee.rs",
       "set": "dtk"
     },
     {
       "name": "Circle of Elders",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/circle_of_elders.rs",
       "set": "dtk"
     },
     {
       "name": "Clone Legion",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/clone_legion.rs",
       "set": "dtk"
     },
     {
       "name": "Collected Company",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/collected_company.rs",
       "set": "dtk"
     },
     {
       "name": "Commune with Lava",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/commune_with_lava.rs",
       "set": "dtk"
     },
     {
       "name": "Corpseweft",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/corpseweft.rs",
       "set": "dtk"
     },
@@ -140946,8 +140946,8 @@
     {
       "name": "Cunning Breezedancer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/cunning_breezedancer.rs",
       "set": "dtk"
     },
@@ -140962,8 +140962,8 @@
     {
       "name": "Dance of the Skywise",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/dance_of_the_skywise.rs",
       "set": "dtk"
     },
@@ -141010,8 +141010,8 @@
     {
       "name": "Dirgur Nemesis",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/dirgur_nemesis.rs",
       "set": "dtk"
     },

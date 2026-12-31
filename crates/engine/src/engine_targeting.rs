@@ -1465,25 +1465,24 @@ impl Announcement {
         discounts: power_up::ActivationDiscounts,
         increase: u32,
     ) -> [Option<ManaCost>; 2] {
-        let (x_and_increase, snow) = match self.item.kind {
+        let (x, snow) = match self.item.kind {
             StackKind::ActivatedAbility { ability } if !choice.route.waives_printed_mana() => {
                 let definition = self.item.source.or_rollback("activation source").card;
                 (
                     u64::from(self.item.x.unwrap_or(0))
-                        * u64::from(definition.activation_x_symbols(ability))
-                        + u64::from(increase),
+                        * u64::from(definition.activation_x_symbols(ability)),
                     definition.activation_snow_cost(ability),
                 )
             }
             _ => (0, 0),
         };
-        power_up::reduced_totals(
-            choice.base,
-            choice.reduction,
-            discounts,
-            x_and_increase,
-            snow,
-        )
+        // Waiving printed mana does not waive independent activation taxes.
+        let increase = if matches!(self.item.kind, StackKind::ActivatedAbility { .. }) {
+            u64::from(increase)
+        } else {
+            0
+        };
+        power_up::reduced_totals(choice.base, choice.reduction, discounts, x + increase, snow)
     }
     pub(super) fn untargeted_activation_totals(&self) -> [Option<ManaCost>; 2] {
         self.activation_totals(

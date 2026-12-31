@@ -233,23 +233,23 @@ Frozen tabletop/MTGO snapshot as of **2026-11-14**.
 
 ## Pioneer tracker
 
-**54 / 68 sets complete · 79%**
+**55 / 68 sets complete · 81%**
 
 `████████████████░░░░`
 
-**12,385 / 15,079 unique Pioneer-legal cards implemented · 82%**
+**12,552 / 15,079 unique Pioneer-legal cards implemented · 83%**
 
-`████████████████░░░░`
+`█████████████████░░░`
 
 Tabletop snapshot through **2026-10-15**.
 
 ## Modern tracker
 
-**54 / 113 sets complete · 48%**
+**55 / 113 sets complete · 49%**
 
 `██████████░░░░░░░░░░`
 
-**12,407 / 22,711 unique Modern-legal cards implemented · 55%**
+**12,574 / 22,711 unique Modern-legal cards implemented · 55%**
 
 `███████████░░░░░░░░░`
 
@@ -257,9 +257,9 @@ Tabletop snapshot through **2026-10-15**.
 
 ## Pauper tracker
 
-**9,036 / 10,986 unique Pauper-legal cards implemented · 82.3%**
+**9,065 / 10,986 unique Pauper-legal cards implemented · 82.5%**
 
-`████████████████░░░░`
+`█████████████████░░░`
 
 All 112 distinct cards in the eight [Spellbench Pauper decks](tests/pauper_scenarios/spellbench.txt)
 are supported. The [game tests](tests/pauper_scenarios/games.rs) play each deck
