@@ -7,6 +7,13 @@ fn passes(game: &mut Game) {
     act(game, Action::Pass);
 }
 
+fn clear_library(game: &mut Game, player: Player) {
+    let original = game.state.players[player.index()].library.clone();
+    for &card in &original {
+        game.move_object(card, Zone::Exile);
+    }
+}
+
 fn target(card: CardId) -> Action {
     Action::ChooseTarget {
         target: Target::Card(card),
@@ -159,6 +166,7 @@ fn the_revealed_top_land_enters_and_the_nonland_goes_to_hand_without_a_draw() {
         None,
     ] {
         let mut game = scenario(player);
+        clear_library(&mut game, player);
         let card = top.map(|name| put(&mut game, player, name, Zone::Library));
         let source = spawn(&mut game, player, spell, Zone::Hand);
         cast(&mut game, source, None);
@@ -210,6 +218,7 @@ fn creature_stats_come_from_the_exact_public_card_after_scry_before_drawing() {
         ("Forest", 0, 20),
     ] {
         let mut game = scenario(player);
+        clear_library(&mut game, player);
         for _ in 0..3 {
             put(&mut game, player, "Forest", Zone::Battlefield);
         }
@@ -289,6 +298,7 @@ fn the_revealed_land_batch_untaps_only_actual_entrants_with_two_graveyard_spells
         (true, 0, false),
     ] {
         let mut game = scenario(player);
+        clear_library(&mut game, player);
         let existing = put(&mut game, player, "Island", Zone::Battlefield);
         game.state.objects[existing as usize].tapped = true;
         put(&mut game, player, "Shock", Zone::Graveyard);
