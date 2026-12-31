@@ -17,8 +17,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     4,
                     &[ChoiceColor::Red; 2],
                 ))],
-                1,
+                2,
             ),
+            Instruction::If {
+                guard: StepGuard::SourceInYourGraveyard,
+                skip: 1,
+            },
             Instruction::ReturnSource(ReturnSpec::OWNER),
         ],
     )],

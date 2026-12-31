@@ -310,3 +310,43 @@ fn black_and_red_awaken_spells_keep_their_ordinary_effects_and_printed_land_coun
         }
     }
 }
+
+#[test]
+fn a_copied_firebird_trigger_does_not_return_it_from_another_players_graveyard() {
+    let p = Player::P0;
+    let q = p.other();
+    let mut game = scenario(p);
+    let bird = put(&mut game, p, "Akoum Firebird", Zone::Graveyard);
+    let original_bird = game.object_ref(bird);
+    let favor = put(&mut game, q, "Return the Favor", Zone::Hand);
+    play_land(&mut game, p, "Mountain");
+    let original_trigger = game.state.stack.last().unwrap().id;
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::AnnounceCast { card: favor });
+    act(&mut game, Action::ChooseMode { mode: 0 });
+    aim(&mut game, Target::Stack(original_trigger));
+    pay(&mut game);
+    passes(&mut game);
+    let copy = game.state.stack.last().unwrap();
+    assert!(copy.is_copy);
+    assert_eq!(copy.controller, q);
+    passes(&mut game);
+    assert_eq!(game.actor(), Some(q));
+
+    let payment = [0, 0, 0, 2, 0, 4];
+    let balance = game.state.players[q.index()].mana;
+    let expected = std::array::from_fn(|i| balance[i] - payment[i]);
+    act(&mut game, Action::PayResolutionMana { payment });
+    assert_eq!(game.state.players[q.index()].mana, expected);
+    assert_eq!(game.object_ref(bird), original_bird);
+    assert_eq!(game.object_view(bird).zone, Zone::Graveyard);
+
+    assert_eq!(game.state.stack.last().unwrap().id, original_trigger);
+    passes(&mut game);
+    assert_eq!(game.actor(), Some(p));
+    act(&mut game, Action::PayResolutionMana { payment });
+    settle(&mut game);
+    assert_eq!(game.object_view(bird).zone, Zone::Battlefield);
+    assert_eq!(game.object_view(bird).controller, p);
+    assert_ne!(game.object_ref(bird), original_bird);
+}

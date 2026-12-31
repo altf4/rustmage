@@ -108,6 +108,7 @@
     }
   ],
   "rules_tests": [
-    "bfz_br_lands_and_allies::akoum_firebird_pays_to_return_from_the_graveyard_and_must_attack"
+    "bfz_br_lands_and_allies::akoum_firebird_pays_to_return_from_the_graveyard_and_must_attack",
+    "bfz_br_lands_and_allies::a_copied_firebird_trigger_does_not_return_it_from_another_players_graveyard"
   ]
 }
