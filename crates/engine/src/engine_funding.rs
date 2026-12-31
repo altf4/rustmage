@@ -5623,7 +5623,7 @@ impl Game {
         let Some(choice) = world.contributors.as_ref() else {
             return false;
         };
-        let ordinary = goal.nonmana_activation() && a.activation_generic_increase == 0;
+        let ordinary = goal.nonmana_activation() && a.generic_cost_increase == 0;
         if ordinary
             && !(goal.activation_life_payable(&world)
                 && world.obligations(&goal)
@@ -5729,7 +5729,7 @@ impl Game {
             selection.loyalty = crew::LoyaltyCrewCost::Selected(walker);
         }
         world.set_purpose(self.purpose_for_item(&a.item));
-        if goal.nonmana_activation() && a.activation_generic_increase == 0 {
+        if goal.nonmana_activation() && a.generic_cost_increase == 0 {
             return world.nonmana_obligations_payable(&goal);
         }
         world.reachable(&goal)
@@ -7228,7 +7228,7 @@ impl Game {
         let mut world = FundingState::from_game(self, &goal);
         world.set_purpose(self.purpose_for_item(&candidate.item));
         world.set_payment_context(candidate);
-        if goal.nonmana_activation() && candidate.activation_generic_increase == 0 {
+        if goal.nonmana_activation() && candidate.generic_cost_increase == 0 {
             // A full proposal still has no mana-ability window when its total
             // contains only nonmana costs. Complete those costs in this world.
             return world.nonmana_obligations_payable(&goal) && world.cost_completion();

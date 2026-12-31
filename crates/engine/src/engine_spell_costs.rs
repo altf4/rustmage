@@ -743,7 +743,7 @@ impl Game {
                 .generic
                 .checked_add(a.behold_decline_generic())
                 .and_then(|generic| generic.checked_add(a.exile_play_surcharge()))
-                .and_then(|generic| generic.checked_add(a.origin_graveyard_generic_increase))
+                .and_then(|generic| generic.checked_add(a.generic_cost_increase))
                 .and_then(|generic| generic.checked_add(a.fixed_waterbend_addition()))
                 .capacity("spell generic cost exhausted");
         }

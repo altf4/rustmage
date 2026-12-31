@@ -226,7 +226,7 @@ impl Game {
         let mut total = minimum.or_rollback("validated activation total");
         let order_costs = alternate.and_then(|alternate| {
             let mut candidate = a.clone();
-            candidate.activation_generic_increase = increase;
+            candidate.generic_cost_increase = increase;
             candidate.total_cost = Some(alternate);
             if !self.activation_total_fundable(&candidate) {
                 return None;
@@ -240,7 +240,7 @@ impl Game {
             }
         });
         let a = self.state.active_announcement_mut();
-        a.activation_generic_increase = increase;
+        a.generic_cost_increase = increase;
         a.activation_discount = u32::try_from(discount.ordinary).unwrap_or(u32::MAX);
         if let Some(totals) = order_costs {
             a.activation_reductions
@@ -762,7 +762,7 @@ impl Game {
                 .flatten()
                 .any(|total| {
                     let mut selected = choice.clone();
-                    selected.activation_generic_increase = increase;
+                    selected.generic_cost_increase = increase;
                     selected.total_cost = Some(total);
                     selected.add_origin_life_cost(self.equip_hand_life_cost(choice));
                     if selected

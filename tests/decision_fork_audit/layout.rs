@@ -707,10 +707,10 @@ check_record!(
         resolution_madness_card,
         spectacle_cost, item, spec, plan, group,
         trigger, payment, cost, equip_zero_available, cycling_zero_mana_available, exhaust_reuse_authorized,
-        activation_cost_route, total_cost, activation_discount, activation_generic_increase,
+        activation_cost_route, total_cost, activation_discount, generic_cost_increase,
         activation_choice, activation_reductions, spell_order_costs, foretold_face,
         limited_cast_permission, zero_cast_provider, origin_counter_cost, origin_additional_cost,
-        origin_graveyard_generic_increase, counter_payment,
+        counter_payment,
         attempt_id, pay_window, production, mana_output, additional, additional_life, defiler_selection,
         additional_group_complete, additional_group, creature_counter_cost, forage, casualty,
         conspire, cast_costs, evidence, convoke, harmonizer, harmonize_discount, additional_paid

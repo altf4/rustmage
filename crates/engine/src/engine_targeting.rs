@@ -330,8 +330,9 @@ pub(super) struct Announcement {
     pub total_cost: Option<ManaCost>,
     /// Locked before mana abilities or any nonmana payment changes the source.
     pub activation_discount: u32,
-    /// Provisional while declaring; resampled at total-cost determination.
-    pub activation_generic_increase: u32,
+    /// An activation surcharge is resampled at total-cost determination.
+    /// A spell here retains the selected graveyard permission fee.
+    pub generic_cost_increase: u32,
     /// Only explicit alternative choices allocate this cold pre-reduction receipt.
     pub activation_choice: Option<Box<ActivationCostChoice>>,
     pub activation_reductions: Option<Box<power_up::ActivationCostReductions>>,
@@ -346,8 +347,6 @@ pub(super) struct Announcement {
     pub origin_counter_cost: Option<u16>,
     /// Immutable definition supplying mandatory costs for the chosen origin route.
     pub origin_additional_cost: Option<Card>,
-    /// Fee locked for the chosen self-graveyard permission before paying costs.
-    pub origin_graveyard_generic_increase: u32,
     pub counter_payment: Counters,
     /// Zero until a payment announcement becomes an observable decision.
     pub attempt_id: u64,
@@ -845,6 +844,11 @@ impl Announcement {
         cost
     }
     fn apply_cost_declarations(&self, cost: ManaCost) -> Option<ManaCost> {
+        let graveyard_fee = if self.item.kind == StackKind::Spell {
+            self.generic_cost_increase
+        } else {
+            0
+        };
         let mut cost = Game::with_tiered_mana(
             Game::with_flash_surcharge(
                 cost,
@@ -857,7 +861,7 @@ impl Announcement {
             .generic
             .checked_add(self.behold_decline_generic())?
             .checked_add(self.exile_play_surcharge())?
-            .checked_add(self.origin_graveyard_generic_increase)?
+            .checked_add(graveyard_fee)?
             .checked_add(self.fixed_waterbend_addition())?;
         Some(cost)
     }
@@ -1352,17 +1356,16 @@ impl Announcement {
                             reduction,
                             route,
                         };
-                        self.activation_totals(choice, discounts, self.activation_generic_increase)
-                            [0]
-                        .map(|reduced| {
-                            (
-                                reduced,
-                                route,
-                                matches!(self.item.kind, StackKind::ActivatedAbility { .. })
-                                    .then_some(choice),
-                                alternative,
-                            )
-                        })
+                        self.activation_totals(choice, discounts, self.generic_cost_increase)[0]
+                            .map(|reduced| {
+                                (
+                                    reduced,
+                                    route,
+                                    matches!(self.item.kind, StackKind::ActivatedAbility { .. })
+                                        .then_some(choice),
+                                    alternative,
+                                )
+                            })
                     })
             })
             .filter(|(cost, _, _, alternative)| {
@@ -1462,12 +1465,13 @@ impl Announcement {
         discounts: power_up::ActivationDiscounts,
         increase: u32,
     ) -> [Option<ManaCost>; 2] {
-        let (x, snow) = match self.item.kind {
+        let (x_and_increase, snow) = match self.item.kind {
             StackKind::ActivatedAbility { ability } if !choice.route.waives_printed_mana() => {
                 let definition = self.item.source.or_rollback("activation source").card;
                 (
                     u64::from(self.item.x.unwrap_or(0))
-                        * u64::from(definition.activation_x_symbols(ability)),
+                        * u64::from(definition.activation_x_symbols(ability))
+                        + u64::from(increase),
                     definition.activation_snow_cost(ability),
                 )
             }
@@ -1477,7 +1481,7 @@ impl Announcement {
             choice.base,
             choice.reduction,
             discounts,
-            x + u64::from(increase),
+            x_and_increase,
             snow,
         )
     }
@@ -1485,7 +1489,7 @@ impl Announcement {
         self.activation_totals(
             self.raw_activation_choice(),
             self.activation_discounts(),
-            self.activation_generic_increase,
+            self.generic_cost_increase,
         )
     }
     pub(super) fn activation_order_costs(&self) -> Option<[ManaCost; 2]> {
@@ -5909,7 +5913,7 @@ impl Game {
             exhaust_reuse_authorized: self.item_exhaust_reuse_available(&item),
             activation_cost_route: ActivationCostRoute::Printed,
             activation_discount,
-            activation_generic_increase: self.item_activation_generic_increase(&item, false),
+            generic_cost_increase: self.item_activation_generic_increase(&item, false),
             activation_choice: None,
             mana_output: None,
             activation_reductions,
@@ -5919,7 +5923,6 @@ impl Game {
             zero_cast_provider: None,
             origin_counter_cost: None,
             origin_additional_cost: None,
-            origin_graveyard_generic_increase: 0,
             origin_alternative_cost: self.origin_alternative_cost_for(&item),
             resolution_cast_x_symbols: self.resolution_cast_x_symbols(&item),
             resolution_madness_card: self.resolution_madness_card(&item),
@@ -6095,8 +6098,10 @@ impl Game {
         let mut announcement =
             self.payment_announcement(item, counters, production, origin_counter_cost);
         configure(&mut announcement);
-        announcement.origin_graveyard_generic_increase =
-            self.graveyard_cast_increase(&announcement.item, announcement.origin_additional_cost);
+        if announcement.item.kind == StackKind::Spell {
+            announcement.generic_cost_increase = self
+                .graveyard_cast_increase(&announcement.item, announcement.origin_additional_cost);
+        }
         self.mark_emerge_announcement(&announcement.item);
         announcement.maximum_timing_x = self.announcement_timing_maximum_x(&announcement);
         if matches!(
@@ -6172,7 +6177,7 @@ impl Game {
             exhaust_reuse_authorized: self.item_exhaust_reuse_available(&item),
             activation_cost_route: ActivationCostRoute::Printed,
             activation_discount,
-            activation_generic_increase: self
+            generic_cost_increase: self
                 .item_activation_generic_increase(&item, production.is_some()),
             activation_choice: None,
             mana_output,
@@ -6183,7 +6188,6 @@ impl Game {
             zero_cast_provider: None,
             origin_counter_cost,
             origin_additional_cost: None,
-            origin_graveyard_generic_increase: 0,
             origin_alternative_cost: self.origin_alternative_cost_for(&item),
             resolution_cast_x_symbols: self.resolution_cast_x_symbols(&item),
             resolution_madness_card: self.resolution_madness_card(&item),

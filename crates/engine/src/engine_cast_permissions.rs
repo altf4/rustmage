@@ -1821,7 +1821,7 @@ impl Game {
             exhaust_reuse_authorized: false,
             activation_cost_route: ActivationCostRoute::Printed,
             activation_discount: 0,
-            activation_generic_increase: 0,
+            generic_cost_increase: origin_graveyard_generic_increase,
             activation_choice: None,
             mana_output: None,
             activation_reductions: None,
@@ -1835,7 +1835,6 @@ impl Game {
                 .map(Box::new),
             origin_counter_cost,
             origin_additional_cost,
-            origin_graveyard_generic_increase,
             origin_alternative_cost: granted_warp
                 .or(mana_base)
                 .or_else(|| self.origin_alternative_cost_for(&item)),
