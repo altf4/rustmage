@@ -947,7 +947,8 @@ impl Game {
         let company =
             selected_count == 1 && needs.is_empty() && self.combat_requires_company(blocker);
         if needs.is_empty() && !company {
-            return (taxes.any() || self.block_requirements_preserved(blocker, attacker))
+            return self
+                .block_requirements_preserved(blocker, attacker, taxes)
                 .then_some(selected_cost);
         }
         legality_work::charge(self.state.objects.len());
@@ -986,11 +987,12 @@ impl Game {
                     && self.can_block_pair(id, target)
             })?
         };
-        (taxes.any() || self.block_requirements_preserved(blocker, attacker)).then(|| {
-            selected_cost
-                .checked_add(u32::try_from(extra).capacity("block tax exhausted"))
-                .capacity("block tax exhausted")
-        })
+        self.block_requirements_preserved(blocker, attacker, taxes)
+            .then(|| {
+                selected_cost
+                    .checked_add(u32::try_from(extra).capacity("block tax exhausted"))
+                    .capacity("block tax exhausted")
+            })
     }
 }
 

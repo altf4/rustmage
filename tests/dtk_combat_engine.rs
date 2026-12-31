@@ -296,3 +296,46 @@ fn each_attacking_behemoth_stacks_its_own_tax_with_the_chosen_defender_tax() {
         Some(CombatDefender::Player(Q))
     );
 }
+
+#[test]
+fn a_source_tax_does_not_hide_a_free_blockers_lure_requirement() {
+    const LURE: CardRules = CardRules {
+        effect: Effect::Creature(2, 2),
+        static_groups: &[StaticAbilityGroup {
+            line: 1,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[StaticAbilityFragment::MustBeBlockedByAll],
+        }],
+        ..CardRules::EMPTY
+    };
+    let behemoth_card = Card::from_name("Bear Cub").unwrap();
+    let _rules = fixture_rules::activate(&[(behemoth_card, &BEHEMOTH), (Card::GoblinPiker, &LURE)]);
+    for tapped in [false, true] {
+        let mut game = scenario(P);
+        let lure = spawn(&mut game, P, Card::GoblinPiker, Zone::Battlefield);
+        let ordinary = put(&mut game, P, "Hill Giant", Zone::Battlefield);
+        let required = put(&mut game, Q, "Grizzly Bears", Zone::Battlefield);
+        let irrelevant = spawn(&mut game, Q, behemoth_card, Zone::Battlefield);
+        game.state.objects[irrelevant as usize].tapped = tapped;
+        declare_attackers(&mut game, &[lure, ordinary]);
+        game.state.players[Q.index()].mana = [0; 6];
+
+        reject(
+            &mut game,
+            Action::Block {
+                blocker: required,
+                attacker: ordinary,
+            },
+        );
+        act(
+            &mut game,
+            Action::Block {
+                blocker: required,
+                attacker: lure,
+            },
+        );
+        act(&mut game, Action::FinishBlockers);
+        assert_eq!(game.state.blocks.as_slice(), &[(required, lure)]);
+        assert!(game.observe(Q).block_payment.is_none());
+    }
+}

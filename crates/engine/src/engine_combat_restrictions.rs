@@ -59,7 +59,11 @@ pub(super) struct BlockTaxes {
 
 impl BlockTaxes {
     pub(super) fn any(&self) -> bool {
-        self.uniform != 0 || !self.by_blocker.values().is_empty()
+        self.uniform != 0 || self.has_source_tax()
+    }
+
+    pub(super) fn has_source_tax(&self) -> bool {
+        !self.by_blocker.values().is_empty()
     }
 
     pub(super) fn for_blocker(&self, id: CardId) -> u32 {
@@ -284,6 +288,7 @@ impl Game {
             let object = &self.state.objects[id as usize];
             if object.zone == Zone::Battlefield
                 && object.controller != self.state.active
+                && !object.tapped
                 && let amount @ 1.. = self.source_declaration_tax(id)
             {
                 *by_blocker.entry(u128::from(id)) = amount;

@@ -748,18 +748,24 @@ impl Game {
         &self,
         blocker: CardId,
         attacker: CardId,
+        taxes: &combat_restrictions::BlockTaxes,
     ) -> bool {
-        if !self.any_block_requirement() {
-            return true;
-        }
-        let global = self.block_score(&[], None);
-        if !global.complete {
+        if !self.any_block_requirement() || taxes.uniform != 0 && !taxes.has_source_tax() {
             return true;
         }
         let mut selected = self.state.selected_blocks.clone();
         selected.push((blocker, attacker));
-        let extension = self.block_score(&selected, None);
-        !extension.complete || extension.possible == global.possible
+        let paid = taxes.any().then(|| BlockSelections::from_pairs(&selected));
+        let allowed = paid.as_ref().map(|rows| (taxes, rows));
+        let global = self.block_score(&[], allowed);
+        if !global.complete {
+            return true;
+        }
+        let extension = self.block_score(&selected, allowed);
+        !extension.complete
+            || extension.possible == global.possible
+            // An unfinished menace bundle can still add a voluntary taxed blocker.
+            || taxes.any() && extension.possible.is_none()
     }
 
     // Each blocker has already been checked against its target, with no
