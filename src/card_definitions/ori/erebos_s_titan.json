@@ -136,5 +136,8 @@
     "response_sha256": "5e627cf2bcdd08e4884f1e106e4e0f37e1f9cb9eb6405036b61867d65ad45f5e",
     "oracle_text_sha256": "44bbba6f7acc4fea3654484ed511293d34d7842b77e7df926412d1ceb5abb2e2"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_black_red_cards::erebos_remains_indestructible_until_an_opponent_has_a_creature_and_can_recur"
+  ]
 }

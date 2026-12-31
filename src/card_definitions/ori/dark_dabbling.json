@@ -91,5 +91,8 @@
     "response_sha256": "5e627cf2bcdd08e4884f1e106e4e0f37e1f9cb9eb6405036b61867d65ad45f5e",
     "oracle_text_sha256": "0e73e7861ea6048487a3b073a794a00fa2a2a48cc31e5140592ce8997b5fae6c"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_black_red_cards::black_spell_mastery_regenerates_other_creatures_and_adds_counters_during_entry"
+  ]
 }

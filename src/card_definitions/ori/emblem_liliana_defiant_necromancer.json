@@ -91,5 +91,8 @@
     "response_sha256": "68a8d21676e27bbc4d111b3a520e3c7cf03fe9f47d9091dd8579fa0a651ab93f",
     "oracle_text_sha256": "cd9291200820ebaf2f13849c7bc577a6f9e83e33d5b39a5b7690a5f918c8830a"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_black_red_cards::liliana_transforms_on_another_nontoken_death_and_her_back_modes_work"
+  ]
 }

@@ -126,10 +126,13 @@
     "response_sha256": "5e627cf2bcdd08e4884f1e106e4e0f37e1f9cb9eb6405036b61867d65ad45f5e",
     "oracle_text_sha256": "345a23995bcb8a1ab04cd1fa5967355997ea673809df42fbb5dcd90ab242bb89"
   },
-  "complete": false,
+  "complete": true,
   "oracle_face": {
     "oracle_id": "b96a8ad2-3d86-459b-a34f-19c9dc07c3c4",
     "index": 0,
     "sha256": "09e40f10c15df37a2e8147e7c2580b6bb899b10f0f39682dd1b0aa737023c7a4"
-  }
+  },
+  "rules_tests": [
+    "ori_black_red_cards::liliana_transforms_on_another_nontoken_death_and_her_back_modes_work"
+  ]
 }

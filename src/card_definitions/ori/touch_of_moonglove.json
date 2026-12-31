@@ -121,5 +121,8 @@
     "response_sha256": "5e627cf2bcdd08e4884f1e106e4e0f37e1f9cb9eb6405036b61867d65ad45f5e",
     "oracle_text_sha256": "8261db6ff0e8b852d9dc9ace81dd8fecb6a1e80305d7ea99defa93e2a1fcf920"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_black_red_cards::moonglove_gives_deathtouch_and_the_dying_creatures_controller_loses_life"
+  ]
 }

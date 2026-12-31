@@ -116,5 +116,8 @@
     "response_sha256": "5e627cf2bcdd08e4884f1e106e4e0f37e1f9cb9eb6405036b61867d65ad45f5e",
     "oracle_text_sha256": "b75dba2ca1799d2f63323d6e22b6a192b56fc8d4b73fdcad30c802b073f98fb5"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_black_red_cards::flameshadow_copies_a_departed_nontoken_and_exiles_the_copy_at_the_next_end_step"
+  ]
 }

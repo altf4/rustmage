@@ -136,10 +136,13 @@
     "response_sha256": "5e627cf2bcdd08e4884f1e106e4e0f37e1f9cb9eb6405036b61867d65ad45f5e",
     "oracle_text_sha256": "8f2740c0d5a075496b2826cb7c61334b97fd549093dcb8d41751e44fcfa91253"
   },
-  "complete": false,
+  "complete": true,
   "oracle_face": {
     "oracle_id": "6f6b8e14-c247-4dfd-8b39-38c7a5f2f354",
     "index": 1,
     "sha256": "546e32003f3a3cb64aa8ab68eb6d7ac7a9bcacfa499c97ddc250b722ca4ecd04"
-  }
+  },
+  "rules_tests": [
+    "ori_black_red_cards::chandra_uses_combat_damage_then_transforms_on_a_ping_and_keeps_all_loyalty_modes"
+  ]
 }

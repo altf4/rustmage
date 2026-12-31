@@ -51,5 +51,8 @@
     "response_sha256": "68a8d21676e27bbc4d111b3a520e3c7cf03fe9f47d9091dd8579fa0a651ab93f",
     "oracle_text_sha256": "63d3be95019b7d211bb8cdbc2aa3c619ba942ad2bcc2de037318c5e55ca19272"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_black_red_cards::chandra_uses_combat_damage_then_transforms_on_a_ping_and_keeps_all_loyalty_modes"
+  ]
 }
