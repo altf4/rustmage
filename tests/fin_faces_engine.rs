@@ -554,6 +554,15 @@ fn damage_threshold_uses_settled_hits_across_control_changes_but_not_zone_change
             combat: card == creature,
             preventable: true,
         }));
+        game.advance_replacements(false);
+        while matches!(game.state.pending, Pending::Replacement { .. }) {
+            choose(&mut game, |action| {
+                matches!(
+                    action,
+                    Action::ChooseDamageEvent { .. } | Action::ChooseReplacement { .. }
+                )
+            });
+        }
         assert_eq!(game.object_view(creature).damage, i128::from(!prevented));
         let settled_amount = 1 + u128::from(!prevented);
         assert_eq!(
