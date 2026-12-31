@@ -581,6 +581,18 @@ impl Game {
                 })
                 .count()
                 as i128,
+            StatValue::ControlledAurasOnCreatures => {
+                legality_work::rows(world.attachment_sources()).iter().filter(|&&id| {
+                    let aura = world.object(id);
+                    aura.zone == Zone::Battlefield
+                        && aura.controller == owner
+                        && world.is_aura(id)
+                        && aura.attached_to.is_some_and(|target| {
+                            world.attachment_link(world.reference(id), target)
+                                && kinds(target.card, world.object(target.card)) & 1 != 0
+                        })
+                }).count() as i128
+            }
             StatValue::ControlledEnchantedCreatures => {
                 // Multiple Auras on one creature count once.
                 let mut seen = linear::IdSet::default();

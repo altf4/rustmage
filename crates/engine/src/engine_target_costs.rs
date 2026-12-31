@@ -18,6 +18,7 @@ use crate::cards::{CREATURE_TYPES, CreatureType};
 
 #[derive(Clone, Copy)]
 enum BundleFilter {
+    ControllerOrPermanent,
     Kinds(u16),
     CreatureType(CreatureType),
 }
@@ -40,6 +41,10 @@ impl Default for TargetBundle {
 impl TargetBundle {
     fn matches(self, game: &Game, types: &TargetCostIndex, actor: Player, id: CardId) -> bool {
         match self.filter {
+            BundleFilter::ControllerOrPermanent => {
+                let object = &game.state.objects[id as usize];
+                object.zone == Zone::Battlefield && object.controller != actor
+            }
             BundleFilter::Kinds(kinds) => {
                 kinds != 0
                     && game.state.objects[id as usize].controller != actor
@@ -294,12 +299,13 @@ impl Game {
         actor: Player,
         targets_source: impl Fn(ObjectRef) -> bool,
     ) -> (i64, u64, u64) {
-        self.visit_target_mana_rates(actor, targets_source, |_, _| {}, None)
+        self.visit_target_mana_rates(actor, true, targets_source, |_, _| {}, None)
     }
 
     fn visit_target_mana_rates(
         &self,
         actor: Player,
+        targets_opponent: bool,
         targets_source: impl Fn(ObjectRef) -> bool,
         mut charge: impl FnMut(CardId, u64),
         bundle_quotes: Option<&mut Vec<TargetBundle>>,
@@ -316,6 +322,7 @@ impl Game {
         // A provider contributes a rate, not a new traversal of all
         // recipients. Aggregate duplicate keyword conditions first.
         let mut taxes: Vec<(Keywords, u64)> = Vec::new();
+        let mut controller_tax = 0u64;
         let mut bundle_taxes = linear::IdMap::<(u16, u64)>::default();
         let mut query = None;
         for &id in &self.state.static_sources {
@@ -358,6 +365,17 @@ impl Game {
                                     source_increase = source_increase.saturating_add(fee);
                                     charge(target, fee);
                                 }
+                            }
+                            continue;
+                        }
+                        crate::cards::StaticAbilityFragment::OpponentSpellTargetingControllerOrPermanentTax(generic)
+                            if object.controller != actor
+                                && object.zone == Zone::Battlefield
+                                && generic != 0 =>
+                        {
+                            let query = query.get_or_insert_with(|| self.characteristic_query());
+                            if query.continuous_group_available(self.object_ref(id), index, group) {
+                                controller_tax = controller_tax.saturating_add(u64::from(generic));
                             }
                             continue;
                         }
@@ -413,7 +431,23 @@ impl Game {
             }
         }
         let bundle_taxes = bundle_taxes.values();
+        if controller_tax != 0
+            && (targets_opponent
+                || self.state.objects.iter().enumerate().any(|(id, object)| {
+                    object.zone == Zone::Battlefield
+                        && object.controller != actor
+                        && targets_source(self.object_ref(id as CardId))
+                }))
+        {
+            source_increase = source_increase.saturating_add(controller_tax);
+        }
         if let Some(quotes) = bundle_quotes {
+            if controller_tax != 0 {
+                quotes.push(TargetBundle {
+                    filter: BundleFilter::ControllerOrPermanent,
+                    generic: controller_tax,
+                });
+            }
             quotes.extend(
                 legality_work::rows(bundle_taxes)
                     .iter()
@@ -522,10 +556,19 @@ impl Game {
             return (0, 0);
         }
         let targeted = Self::target_objects(targets);
-        let (rate, creature_discount, source_increase) = self.target_mana_rates(actor, |source| {
-            extra == Some(Target::Card(source.card))
-                || targeted.contains(linear::identity(Some(source)))
-        });
+        let opponent = Target::Player(actor.other());
+        let targets_opponent =
+            extra == Some(opponent) || targets.iter().any(|bound| bound.target == opponent);
+        let (rate, creature_discount, source_increase) = self.visit_target_mana_rates(
+            actor,
+            targets_opponent,
+            |source| {
+                extra == Some(Target::Card(source.card))
+                    || targeted.contains(linear::identity(Some(source)))
+            },
+            |_, _| {},
+            None,
+        );
         let prices = ability_evaluation::target_cost_index(self, actor);
         let source_increase =
             source_increase.saturating_add(prices.subtype_tax(self, actor, targets, extra));
@@ -792,9 +835,17 @@ impl Game {
         let bundle_bit = |index: usize| 1usize << (groups.len() + index);
         let mut covered = 0usize;
         let mut already_bound = linear::IdSet::default();
-        let bundle_bits = |id| {
+        let bundle_bits = |target| {
             bundles.iter().enumerate().fold(0, |bits, (index, bundle)| {
-                if bundle.matches(self, types, item.controller, id) {
+                let taxed = match target {
+                    Target::Card(id) => bundle.matches(self, types, item.controller, id),
+                    Target::Player(player) => {
+                        player != item.controller
+                            && matches!(bundle.filter, BundleFilter::ControllerOrPermanent)
+                    }
+                    _ => false,
+                };
+                if taxed {
                     bits | bundle_bit(index)
                 } else {
                     bits
@@ -819,9 +870,7 @@ impl Game {
             }
             covered |= 1 << bound.group;
             already_bound.insert(linear::target(bound.target));
-            if let Target::Card(id) = bound.target {
-                covered |= bundle_bits(id);
-            }
+            covered |= bundle_bits(bound.target);
         }
 
         let mut membership = legality_work::table(0usize, self.state.objects.len());
@@ -858,9 +907,10 @@ impl Game {
             if roles == 0 {
                 continue;
             }
-            let (taxes, base) = match target {
-                Target::Card(id) => (bundle_bits(id), mana[id as usize]),
-                _ => (0, 0),
+            let taxes = bundle_bits(target);
+            let base = match target {
+                Target::Card(id) => mana[id as usize],
+                _ => 0,
             };
             let signature = roles | taxes;
             let fee = if already_bound.contains(linear::target(target)) {
@@ -1096,6 +1146,7 @@ impl Game {
         let rate = if completion.item.kind == StackKind::Spell {
             self.visit_target_mana_rates(
                 completion.item.controller,
+                true,
                 |_| true,
                 |id, amount| {
                     let fee = &mut mana[id as usize];
@@ -1259,6 +1310,18 @@ impl Game {
         }
         let exact_discounts =
             completion.item.kind == StackKind::Spell && subtype_taxes.has_discounts();
+        let controller_tax = bundles
+            .iter()
+            .find(|bundle| matches!(bundle.filter, BundleFilter::ControllerOrPermanent))
+            .map_or(0, |bundle| bundle.generic);
+        let protected = |target| match target {
+            Target::Player(p) => p != completion.item.controller,
+            Target::Card(id) => {
+                self.on_battlefield(id)
+                    && self.state.objects[id as usize].controller != completion.item.controller
+            }
+            _ => false,
+        };
         let mut distinct = linear::IdSet::default();
         for bound in targets.iter() {
             distinct.insert(linear::target(bound.target));
@@ -1284,6 +1347,8 @@ impl Game {
                 selected.insert(linear::target(t.target));
             }
             let mut count = selected.len();
+            let charge_controller =
+                controller_tax != 0 && !targets.iter().any(|bound| protected(bound.target));
             let reduced_already = reduction != 0
                 && legality_work::rows(targets)
                     .iter()
@@ -1353,7 +1418,12 @@ impl Game {
                                 -i128::from(controller == Some(player))
                                     * i128::from(completion.discount_for_own_creature),
                             ];
-                            let net = i128::from(mana_fee)
+                            let additional_tax = if charge_controller && protected(candidate) {
+                                controller_tax
+                            } else {
+                                0
+                            };
+                            let net = i128::from(mana_fee.saturating_add(additional_tax))
                                 + if exact_discounts && new_target {
                                     i128::from(rate) - i128::from(subtype_taxes.discount(candidate))
                                 } else {

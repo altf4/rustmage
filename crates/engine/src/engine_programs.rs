@@ -4736,7 +4736,16 @@ impl Game {
                             EventObjectFacts::DamageActor(self.damage_source(attacker.card))
                         };
                         if self.queue_attack_trigger(&source, index) {
+                            let defender = self.defending_player_for_attack(attacker.defender);
                             let trigger = self.state.pending_trigger_mut();
+                            if matches!(
+                                condition,
+                                TriggerCondition::ControlledCreatureAttacks
+                                    | TriggerCondition::ControlledCreatureAttacksWithCounter(_)
+                                    | TriggerCondition::ControlledSubtypeAttacks { .. }
+                            ) {
+                                trigger.event_player = Some(defender);
+                            }
                             if matches!(
                                 condition,
                                 TriggerCondition::ControlledSubtypeAttacksAny(_)
@@ -8726,6 +8735,23 @@ impl Game {
                 Instruction::DamageTargetAndTakeItsPowerDamage(amount) => {
                     self.damage_target_and_take_its_power_damage(&item, amount);
                 }
+                Instruction::DamageTargetAndControllerByRandomHandManaValue => {
+                    if let Some(player) = item.targets.iter().find_map(|bound| {
+                        let Target::Card(id) = bound.target else { return None };
+                        (self.same_target_object(*bound) && self.on_battlefield(id))
+                            .then(|| self.state.objects[id as usize].controller)
+                    }) {
+                        let mut selected = Vec::new();
+                        self.select_random_hand_cards(player, 1, &mut selected);
+                        if let Some(&card) = selected.first() {
+                            self.remember_public_hand(self.object_ref(card));
+                            let amount = i128::from(self.object_mana_value(card));
+                            if amount > 0 {
+                                self.damage_with_target_controller(&item, amount, amount);
+                            }
+                        }
+                    }
+                }
                 Instruction::DamageTargetAndController {
                     damage,
                     controller_damage,
@@ -9902,6 +9928,9 @@ impl Game {
                             }
                             crate::cards::LiveTargetPredicate::KindsWithSubtype { kinds, subtype } => {
                                 self.current_kinds(id) & kinds != 0 && self.has_subtype(id, subtype)
+                            }
+                            crate::cards::LiveTargetPredicate::PowerLessThanSourcePower => {
+                                self.is_creature(id) && self.stats(id).power < self.signed_source_power(&item)
                             }
                             crate::cards::LiveTargetPredicate::PowerAtMost(maximum) => {
                                 self.is_creature(id)
@@ -11190,6 +11219,14 @@ impl Game {
                         .collect();
                     if !moves.is_empty() {
                         self.stage_entries(moves, None);
+                    }
+                }
+                Instruction::ReturnExiledSourceTapped => {
+                    let source = item.source.ok_or("return requires a source")?;
+                    if self.is_exact_face_up_exile_card(source.object) {
+                        let mut entry = self.entry_move(source.id, Zone::Battlefield, true);
+                        entry.controller = item.controller;
+                        self.stage_entries(vec![entry], None);
                     }
                 }
                 Instruction::ReturnSourceAndTargetsTapped => {

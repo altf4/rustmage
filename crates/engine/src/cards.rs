@@ -676,6 +676,7 @@ pub enum TargetRule {
     },
     /// A spell with no colors in its effective stack characteristics.
     ColorlessSpell,
+    MulticoloredSpell,
     /// Recount all controlled permanents of this subtype at targeting and resolution.
     SpellManaValueAtMostControlledSubtype(&'static str),
     SpellCharacteristics {
@@ -881,6 +882,7 @@ pub enum LiveTargetPredicate {
     /// This exact permanent was declared as an attacker or blocker during this turn.
     AttackedOrBlockedThisTurn,
     PowerAtMost(AmountValue),
+    PowerLessThanSourcePower,
     ToughnessAtLeast(i32),
     ToughnessAtMost(AmountValue),
     /// The permanent has at least one of these live card types.
@@ -7078,6 +7080,7 @@ pub enum Instruction {
     GrantControlledTransformedPermanentsThisTurn(Keywords),
     /// The source damages the target creature as that creature deals its power to your player.
     DamageTargetAndTakeItsPowerDamage(u16),
+    DamageTargetAndControllerByRandomHandManaValue,
     DamageTargetAndController {
         damage: i32,
         controller_damage: i32,
@@ -8491,6 +8494,7 @@ pub enum Instruction {
     },
     /// Return the exact graveyard source and legal targets together, tapped.
     ReturnSourceAndTargetsTapped,
+    ReturnExiledSourceTapped,
     /// Return this card from your graveyard with the effects of CR 702.84a.
     Unearth,
     /// Return the source only if its exact graveyard incarnation remains.
@@ -12461,6 +12465,7 @@ pub enum StatValue {
         other: bool,
     },
     ControlledEnchantedCreatures,
+    ControlledAurasOnCreatures,
     ControlledCreaturesWithToughnessGreaterThanPower,
     /// Signed totals for guards, costs and resolving effects. Never use final
     /// creature stats to define those same stats in an earlier layer.
@@ -14900,6 +14905,8 @@ pub enum CastFlashDuration {
 pub enum SelfCastTiming {
     /// Cast as though it had flash while controlling this subtype.
     ControlSubtype(&'static str),
+    /// Cast as though it had flash while controlling a permanent of any of these colors.
+    ControlPermanentColors(u8),
     /// Cast as though it had flash if the announced X does not exceed this value.
     AsThoughFlashAtMostX(u32),
     /// Cast as though it had flash while enough cards of this subtype are in your graveyard.
@@ -17103,6 +17110,8 @@ pub enum ActivationOrigin {
     BattlefieldAnyPlayer,
     /// Only an opponent of the permanent's current controller, at sorcery timing.
     OpponentBattlefieldAsSorcery,
+    /// An owner may activate a face-up card in exile.
+    Exile,
     Hand,
     Graveyard,
     /// A graveyard ability that puts its exact source below its owner's library as a cost.

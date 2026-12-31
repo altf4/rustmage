@@ -39,6 +39,7 @@ fn stack_only_target_rule(mut rule: TargetRule) -> bool {
             | TargetRule::SpellTargetsPermanent { .. }
             | TargetRule::SpellTypes { .. }
             | TargetRule::ColorlessSpell
+            | TargetRule::MulticoloredSpell
             | TargetRule::SpellManaValueAtMostControlledSubtype(_)
             | TargetRule::SpellCharacteristics { .. } => return true,
             TargetRule::Filtered { base, .. }

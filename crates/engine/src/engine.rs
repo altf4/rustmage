@@ -8415,6 +8415,17 @@ impl Game {
                                     && self.top_library_card(actor) == Some(card))
                         }
                         Zone::Exile => {
+                            if obj.owner == actor
+                                && obj
+                                    .card
+                                    .activations()
+                                    .iter()
+                                    .any(|a| a.origin == crate::cards::ActivationOrigin::Exile)
+                                && self.is_exact_face_up_exile_card(self.object_ref(card))
+                                && self.visit_activations(card, actor, sorcery, proposed, &mut emit)
+                            {
+                                return true;
+                            }
                             plotted = sorcery && self.has_plotted_permission(actor, card);
                             self.can_play_exiled(actor, card)
                                 || (obj.card.is_land() && self.can_play_exiled_land(actor, card))

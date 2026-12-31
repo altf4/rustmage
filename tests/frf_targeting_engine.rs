@@ -1,0 +1,207 @@
+use crate::support::*;
+use rustmage_core::{
+    cards::{
+        authored::{CardExtras, CardRules, one},
+        *,
+    },
+    engine::*,
+};
+
+const P: Player = Player::P0;
+const Q: Player = Player::P1;
+
+const PROTECT: CardRules = CardRules {
+    effect: Effect::Permanent,
+    extras: &CardExtras {
+        entry_choice: Some(EntryChoiceKind::NamedModes(&["First", "Second"])),
+        ..CardExtras::EMPTY
+    },
+    static_groups: &[StaticAbilityGroup {
+        line: 1,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[
+            StaticAbilityFragment::EntryMode(1),
+            StaticAbilityFragment::OpponentSpellTargetingControllerOrPermanentTax(2),
+        ],
+    }],
+    ..CardRules::EMPTY
+};
+
+const BOTH: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Groups(&[
+            TargetSpec::one(TargetRule::OPPONENT),
+            TargetSpec::one(TargetRule::Any),
+        ]),
+        &[Instruction::gain_life(1)],
+    ),
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn provider_charges_once_for_player_and_permanent_even_across_groups() {
+    let provider = Card::from_name("Candy Trail").unwrap();
+    let _fixture = fixture_rules::activate(&[(provider, &PROTECT), (Card::Shock, &BOTH)]);
+    for providers in [0, 1, 2] {
+        let mut game = scenario(P);
+        for (player, mode) in [(Q, 0), (P, 1)]
+            .into_iter()
+            .chain(std::iter::repeat_n((Q, 1), providers))
+        {
+            let id = spawn(&mut game, player, provider, Zone::Battlefield);
+            game.set_entry_value(game.object_ref(id), EntryChoiceValue::NamedMode(mode));
+        }
+        let land = put(&mut game, Q, "Island", Zone::Battlefield);
+        let card = spawn(&mut game, P, Card::Shock, Zone::Hand);
+        let generic = 2 * providers as u32;
+        game.state.players[0].mana = [0, 0, 0, 1, 0, generic.saturating_sub(1)];
+        if providers > 0 {
+            reject(&mut game, Action::AnnounceCast { card });
+        }
+        game.state.players[0].mana[5] = generic;
+        for second in [Target::Card(land), Target::Player(Q), Target::Player(P)] {
+            let mut branch = game.clone();
+            announce(&mut branch, card, &[Target::Player(Q), second]);
+            settle(&mut branch);
+            assert_eq!(branch.state.players[0].mana, [0; 6]);
+            assert_eq!(branch.state.players[0].life, 21);
+        }
+    }
+}
+
+#[test]
+fn protected_player_and_permanents_are_filtered_without_suppressing_unprotected_targets() {
+    let provider = Card::from_name("Candy Trail").unwrap();
+    let _fixture = fixture_rules::activate(&[(provider, &PROTECT)]);
+    let mut game = scenario(P);
+    let id = spawn(&mut game, Q, provider, Zone::Battlefield);
+    game.set_entry_value(game.object_ref(id), EntryChoiceValue::NamedMode(1));
+    let other = put(&mut game, Q, "Bear Cub", Zone::Battlefield);
+    let card = spawn(&mut game, P, Card::Shock, Zone::Hand);
+    game.state.players[0].mana = [0, 0, 0, 1, 0, 0];
+    act(&mut game, Action::AnnounceCast { card });
+    for target in [Target::Card(other), Target::Player(Q)] {
+        reject(&mut game, Action::ChooseTarget { target });
+    }
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Player(P),
+        },
+    );
+    pay(&mut game);
+    settle(&mut game);
+    assert_eq!(game.state.players[0].life, 18);
+}
+
+#[test]
+fn a_paid_sorcery_activation_needs_the_owners_public_exile_incarnation() {
+    const RETURN: CardRules = CardRules {
+        effect: Effect::Creature(2, 2),
+        activated: &[ActivatedAbility {
+            sorcery: true,
+            origin: ActivationOrigin::Exile,
+            ..ActivatedAbility::untargeted(
+                ActivationCost::mana(ManaCost::BLUE),
+                &[Instruction::ReturnExiledSourceTapped],
+            )
+        }],
+        ..CardRules::EMPTY
+    };
+    let definition = Card::from_name("Bear Cub").unwrap();
+    let _fixture = fixture_rules::activate(&[(definition, &RETURN)]);
+    let mut game = scenario(P);
+    let card = spawn(&mut game, P, definition, Zone::Exile);
+    let other = spawn(&mut game, Q, definition, Zone::Exile);
+    let start = |card| Action::AnnounceActivate {
+        card,
+        ability: 0,
+        counter_payment: Counters::default(),
+    };
+    reject(&mut game, start(other));
+    let mut hidden = game.clone();
+    hidden.remember_face_down_exile(hidden.object_ref(card), 1, None);
+    reject(&mut hidden, start(card));
+    game.state.step = Step::Upkeep;
+    reject(&mut game, start(card));
+    game.state.step = Step::Main1;
+    game.state.players[0].mana = [0; 6];
+    reject(&mut game, start(card));
+    game.state.players[0].mana[1] = 1;
+    act(&mut game, start(card));
+    pay(&mut game);
+    let mut stale = game.clone();
+    stale.move_object(card, Zone::Graveyard);
+    stale.move_object(card, Zone::Exile);
+    settle(&mut stale);
+    assert_eq!(stale.object_view(card).zone, Zone::Exile);
+    settle(&mut game);
+    assert_eq!(game.object_view(card).zone, Zone::Battlefield);
+    assert!(game.object_view(card).tapped);
+    assert_eq!(game.state.players[0].mana, [0; 6]);
+}
+
+#[test]
+fn random_reveal_publishes_exactly_one_card_then_hits_both_recipients() {
+    const REVEAL: CardRules = CardRules {
+        effect: Effect::Spell(
+            one(TargetRule::CREATURE),
+            &[Instruction::DamageTargetAndControllerByRandomHandManaValue],
+        ),
+        ..CardRules::EMPTY
+    };
+    let _fixture = fixture_rules::activate(&[(Card::Shock, &REVEAL)]);
+    let mut game = scenario(P);
+    let target = put(&mut game, Q, "Colossal Dreadmaw", Zone::Battlefield);
+    let spell = spawn(&mut game, P, Card::Shock, Zone::Hand);
+    cast(&mut game, spell, Some(Target::Card(target)));
+    let mut empty = game.clone();
+    settle(&mut empty);
+    assert_eq!(empty.state.players[1].life, 20);
+    let a = put(&mut game, Q, "Bear Cub", Zone::Hand);
+    let b = put(&mut game, Q, "Hill Giant", Zone::Hand);
+    let mut fork = game.clone();
+    settle(&mut game);
+    settle(&mut fork);
+    assert_eq!(game.snapshot(), fork.snapshot());
+    let view = game.observe(P);
+    let revealed: Vec<_> = [a, b]
+        .into_iter()
+        .filter(|&id| view.known_hand.contains(&game.object_ref(id)))
+        .collect();
+    assert_eq!(revealed.len(), 1);
+    let amount = if revealed[0] == a { 2 } else { 4 };
+    assert_eq!(game.state.players[1].life, 20 - amount);
+    assert_eq!(game.object_view(target).damage, amount);
+    assert_eq!(game.object_view(revealed[0]).zone, Zone::Hand);
+}
+
+#[test]
+fn aura_scaling_counts_each_controlled_aura_on_either_players_creature() {
+    const AURA: CardRules = CardRules {
+        effect: Effect::Aura(one(TargetRule::CREATURE)),
+        aura: Some(AuraSpec::CREATURE),
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Modify,
+            fragments: &[StaticAbilityFragment::ScalingModifier(
+                ScalingModifier::attached(StatValue::ControlledAurasOnCreatures, 1, 1),
+            )],
+        }],
+        ..CardRules::EMPTY
+    };
+    let definition = Card::from_name("Ethereal Armor").unwrap();
+    let _fixture = fixture_rules::activate(&[(definition, &AURA)]);
+    let mut game = scenario(P);
+    let bear = put(&mut game, Q, "Bear Cub", Zone::Battlefield);
+    let other = put(&mut game, P, "Hill Giant", Zone::Battlefield);
+    let first = spawn(&mut game, P, definition, Zone::Battlefield);
+    let second = spawn(&mut game, P, definition, Zone::Battlefield);
+    let theirs = spawn(&mut game, Q, definition, Zone::Battlefield);
+    for (aura, target) in [(first, bear), (second, other), (theirs, other)] {
+        game.state.objects[aura as usize].attached_to = Some(game.object_ref(target));
+    }
+    assert_eq!(stats(&game, bear), (4, 4));
+    game.move_object(second, Zone::Graveyard);
+    assert_eq!(stats(&game, bear), (3, 3));
+}

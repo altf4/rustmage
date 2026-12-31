@@ -639,10 +639,15 @@ impl Game {
             | ActivationOrigin::BattlefieldBottomLibrary
             | ActivationOrigin::Emblem => object.controller,
             ActivationOrigin::Hand
+            | ActivationOrigin::Exile
             | ActivationOrigin::Graveyard
             | ActivationOrigin::GraveyardBottomLibrary => object.owner,
         };
         if object.zone != ability.source_zone()
+            || (object.zone == Zone::Exile
+                && !world
+                    .game()
+                    .is_exact_face_up_exile_card(world.reference(card)))
             || (object.zone == Zone::Command && !object.card.is_emblem())
             || activator != actor
             || ((ability.sorcery

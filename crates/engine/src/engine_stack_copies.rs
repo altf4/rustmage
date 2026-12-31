@@ -452,6 +452,10 @@ impl Game {
                     && !excluded_subtypes.iter().any(matches)
                     && (!targets_controlled_permanent || targets_permanent(CastRelation::You, 0))
             }
+            TargetRule::MulticoloredSpell => {
+                item.kind == StackKind::Spell
+                    && spell_colors().is_some_and(|colors| colors.count_ones() >= 2)
+            }
             TargetRule::ColorlessSpell => {
                 item.kind == StackKind::Spell && spell_colors() == Some(0)
             }

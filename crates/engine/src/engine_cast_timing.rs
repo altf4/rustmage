@@ -32,6 +32,15 @@ pub(super) fn self_cast_timing_applies<W: ability_world::CharacteristicWorld + ?
     match condition {
         SelfCastTiming::AsThoughFlashAtMostX(_)
         | SelfCastTiming::AsThoughFlashWithGraveyardKinds { .. } => false,
+        SelfCastTiming::ControlPermanentColors(mask) => {
+            (0..world.game().state.objects.len()).any(|index| {
+                let id = index as CardId;
+                let object = world.object(id);
+                object.zone == Zone::Battlefield
+                    && object.controller == actor
+                    && world.colors(id) & mask != 0
+            })
+        }
         SelfCastTiming::ControlSubtype(subtype)
         | SelfCastTiming::FlashWhileControlSubtype(subtype) => {
             (0..world.game().state.objects.len()).any(|id| {

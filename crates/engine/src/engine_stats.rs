@@ -739,6 +739,7 @@ impl Game {
                 | F::ExileUncastCreatureEntries
                 | F::CastFromGraveyardOrLibraryProhibited
                 | F::OpponentNonhandCastProhibited
+                | F::AttackingSourceProhibitsDefenderCasting
                 | F::ControllerHandPlayProhibited
                 | F::NoncreatureGraveyardOrExileCastsProhibited
                 | F::ControllerCannotCastPermanentSpells
@@ -750,6 +751,7 @@ impl Game {
                 | F::OpposingSpellTaxPerControlledKeywordCreature { .. }
                 | F::ControlledPermanentTargetTax { .. }
                 | F::OpponentSpellTargetBundleTax { .. }
+                | F::OpponentSpellTargetingControllerOrPermanentTax(_)
                 | F::OpponentTargetSubtypeBundleTax { .. }
                 | F::SpellCostPerTarget { .. }
                 | F::ControlledSpellsTargetingCreatureReduction(_)
