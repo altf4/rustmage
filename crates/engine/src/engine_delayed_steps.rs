@@ -253,6 +253,23 @@ impl Game {
         self.finish_zone_events(&events, &[]);
     }
 
+    pub(super) fn return_delayed_graveyard_objects_under_control(&mut self, item: &SpellView) {
+        let moves: Vec<_> = self
+            .delayed_objects_in_zone(item, Zone::Graveyard)
+            .filter_map(|id| {
+                self.source_return_entry(
+                    self.object_ref(id),
+                    Zone::Graveyard,
+                    false,
+                    Some(item.controller),
+                )
+            })
+            .collect();
+        if !moves.is_empty() {
+            self.stage_entries(moves, None);
+        }
+    }
+
     pub(super) fn return_delayed_objects_transformed(&mut self, item: &SpellView) {
         let moves: Vec<_> = [Zone::Graveyard, Zone::Exile]
             .into_iter()

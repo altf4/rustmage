@@ -6217,6 +6217,8 @@ pub enum Instruction {
     },
     /// Move the exact surviving delayed graveyard objects into their owners’ hands.
     ReturnDelayedGraveyardObjectsToHand,
+    /// Return the exact delayed graveyard cards under the resolving ability controller.
+    ReturnDelayedGraveyardObjectsUnderControl,
     /// Remove one counter from the exact exiled source. Return it under its owner if that was the last.
     RemoveExileSourceCounterThenReturn(CounterKind),
     ReturnDelayedExiledObjectsToHand,
