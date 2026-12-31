@@ -190,6 +190,20 @@ fn the_revealed_top_land_enters_and_the_nonland_goes_to_hand_without_a_draw() {
             assert!(public.zone_reveals.is_empty());
         }
     }
+
+    let mut game = scenario(player);
+    let pool = put(&mut game, player, "Breeding Pool", Zone::Library);
+    let source = spawn(&mut game, player, spell, Zone::Hand);
+    cast(&mut game, source, None);
+    passes(&mut game);
+    let public = game.observe(player.other());
+    let choice = public.entry_life.unwrap();
+    assert_eq!(choice.object, game.object_ref(pool));
+    assert_eq!(choice.card, game.object_view(pool).card);
+    assert_eq!(choice.cost, 2);
+    act(&mut game, Action::ChooseEntryLife { pay: false });
+    assert_eq!(game.object_view(pool).zone, Zone::Battlefield);
+    assert!(game.object_view(pool).tapped);
 }
 
 #[test]

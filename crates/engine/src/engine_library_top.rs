@@ -1118,7 +1118,10 @@ impl Game {
         };
         let id = revealed.object.card;
         if revealed.card.is_land() {
-            self.stage_entries(vec![self.entry_move(id, Zone::Battlefield, false)], None);
+            let mut movement = self.entry_move(id, Zone::Battlefield, false);
+            movement.public_origin = true;
+            movement.reveal_hand = true;
+            self.stage_entries(vec![movement], None);
         } else {
             self.move_revealed_top_to_hand(id);
         }
