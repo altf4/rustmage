@@ -105,6 +105,8 @@ pub enum StaticAbilityFragment {
     PlayLinkedExileOnOwnTurnAfterOpponentLifeLoss,
     /// One play among all cards exiled with this source on each of its controller’s turns.
     PlayLinkedExileFreeOnceOnOwnTurn,
+    /// Play face-up linked lands normally and cast one linked spell per player per turn.
+    PlayLinkedExileWithOneSpellEachTurn,
     /// While this Class has the required level, its controller may play linked cards using any color.
     PlayLinkedExileAnyColorAtClassLevel(u8),
     /// Instants and sorceries without this subtype gain printed-cost flashback.

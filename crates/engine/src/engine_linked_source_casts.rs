@@ -9,6 +9,9 @@ pub(super) enum LinkedExilePaidUse {
     Collection {
         ability_origin: Option<u64>,
     },
+    SpellOnce {
+        ability_origin: Option<u64>,
+    },
     Class {
         ability_origin: Option<u64>,
         minimum_class_level: u8,
@@ -190,6 +193,18 @@ impl Game {
                     matches!(f, StaticAbilityFragment::PlayLinkedExileFreeOnceOnOwnTurn)
                 })
                 && !self.linked_free_used(source, player, link.ability_origin);
+            if wanted_marker.is_none()
+                && self.is_exact_face_up_exile_card(object)
+                && self.active_rule_fragment(source.card, |fragment| {
+                    matches!(
+                        fragment,
+                        StaticAbilityFragment::PlayLinkedExileWithOneSpellEachTurn
+                    )
+                })
+                && self.visit_linked_paid_lands(player, source, object, emit)
+            {
+                return true;
+            }
             if !class && !free {
                 continue;
             }
@@ -199,7 +214,7 @@ impl Game {
                 }
                 if class {
                     // Paid spells are enumerated by the regular linked casting routes.
-                    if self.visit_linked_class_lands(player, source, object, emit) {
+                    if self.visit_linked_paid_lands(player, source, object, emit) {
                         return true;
                     }
                     continue;
@@ -358,7 +373,7 @@ impl Game {
                     > self.state.continuous_land_plays_used)
     }
 
-    fn visit_linked_class_lands(
+    fn visit_linked_paid_lands(
         &self,
         player: Player,
         source: ObjectRef,
@@ -398,7 +413,7 @@ impl Game {
         )
         .is_some()
         {
-            if self.visit_linked_class_lands(player, source, object, emit) {
+            if self.visit_linked_paid_lands(player, source, object, emit) {
                 return true;
             }
             if self.casting_prohibited_for(player) || self.nonhand_cast_prohibited(player) {
@@ -700,6 +715,23 @@ impl Game {
                         free: false,
                         exile_on_graveyard: false,
                         usage: None,
+                    }
+                }
+                StaticAbilityFragment::PlayLinkedExileWithOneSpellEachTurn
+                    if self.is_exact_face_up_exile_card(object)
+                        && !self.linked_paid_spell_used(source, player, origin) =>
+                {
+                    LinkedExilePaidCast {
+                        source,
+                        entry_counter: None,
+                        grants_flash: false,
+                        spend_any_mana: false,
+                        life_instead_of_mana: false,
+                        free: false,
+                        exile_on_graveyard: false,
+                        usage: Some(LinkedExilePaidUse::SpellOnce {
+                            ability_origin: origin,
+                        }),
                     }
                 }
                 StaticAbilityFragment::LinkedExilePaidCastOnOwnTurnWithFlash

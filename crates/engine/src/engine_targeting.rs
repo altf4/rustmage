@@ -6658,6 +6658,14 @@ impl Game {
                                     ability_origin,
                                 );
                             }
+                            Some(linked_source_casts::LinkedExilePaidUse::SpellOnce {
+                                ability_origin,
+                            }) => self.use_source_play_with_origin(
+                                player,
+                                permission.source,
+                                SourcePlayKind::LinkedExileSpellOnce,
+                                ability_origin,
+                            ),
                             Some(linked_source_casts::LinkedExilePaidUse::Class { .. }) | None => {}
                         }
                         if let Some(kind) = permission.entry_counter {

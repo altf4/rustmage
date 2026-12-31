@@ -10178,6 +10178,8 @@ pub enum Instruction {
     /// Copy the legal target onto the exact original attachment recipient until detachment.
     CopyTargetUntilAttachmentEnds,
     ExileGraveyard(PlayerSet),
+    /// Link each actual face-up arrival to the resolving source and ability origin.
+    ExileGraveyardLinked(PlayerSet),
     /// Exile the exact source and the selected players’ graveyards in the same event.
     ExileSourceAndGraveyards(PlayerSet),
     ExileGraveyardRememberCount(PlayerSet),

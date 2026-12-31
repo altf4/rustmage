@@ -54,6 +54,7 @@ pub(super) fn is_cast_origin_effect(fragment: &StaticAbilityFragment) -> bool {
             | F::OwnTurnGraveyardSubtypeFlashback { .. }
             | F::LinkedExilePaidCastOnOwnTurnWithFlash
             | F::LinkedExilePaidCastAnyOwner(_)
+            | F::PlayLinkedExileWithOneSpellEachTurn
             | F::PlayLinkedExileAnyColorAtClassLevel(_)
             | F::PlayCollectedExileOnceEachTurn
             | F::PlayOwnedExileWithCounter(_)

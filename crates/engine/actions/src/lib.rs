@@ -410,6 +410,7 @@ pub enum SourcePlayKind {
     FilteredGraveyardPlay,
     GraveyardCastSacrificeCreature,
     CollectedExile,
+    LinkedExileSpellOnce,
 }
 
 /// A land play that must preserve the specific grant used for it.

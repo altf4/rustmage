@@ -18927,6 +18927,7 @@ impl Game {
                     }
                 }
                 Instruction::ExileGraveyard(set)
+                | Instruction::ExileGraveyardLinked(set)
                 | Instruction::ExileSourceAndGraveyards(set)
                 | Instruction::ExileGraveyardRememberCount(set)
                 | Instruction::ExileGraveyardRememberCards(set) => {
@@ -18959,6 +18960,9 @@ impl Game {
                         })
                         .flat_map(ZoneChange::objects_after);
                     match instruction {
+                        Instruction::ExileGraveyardLinked(_) => {
+                            self.remember_linked_exile_events(&item, &events);
+                        }
                         Instruction::ExileGraveyardRememberCount(_) => {
                             self.state
                                 .resolving

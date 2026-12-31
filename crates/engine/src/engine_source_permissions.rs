@@ -35,6 +35,9 @@ impl SourcePlayRules for SourcePlayKind {
             ) | (
                 Self::CollectedExile,
                 StaticAbilityFragment::PlayCollectedExileOnceEachTurn
+            ) | (
+                Self::LinkedExileSpellOnce,
+                StaticAbilityFragment::PlayLinkedExileWithOneSpellEachTurn
             )
         )
     }
@@ -45,6 +48,7 @@ impl SourcePlayRules for SourcePlayKind {
             Self::FilteredGraveyardPlay
                 | Self::GraveyardCastSacrificeCreature
                 | Self::CollectedExile
+                | Self::LinkedExileSpellOnce
         )
     }
 
@@ -60,12 +64,14 @@ impl SourcePlayRules for SourcePlayKind {
                 definition.has_subtype("Aura") || definition.has_subtype("Equipment")
             }
             Self::CollectedExile => true,
-            Self::FilteredGraveyardPlay | Self::GraveyardCastSacrificeCreature => false,
+            Self::FilteredGraveyardPlay
+            | Self::GraveyardCastSacrificeCreature
+            | Self::LinkedExileSpellOnce => false,
         }
     }
 
     fn player_scope(self, player: Player) -> Option<Player> {
-        (self == Self::CollectedExile).then_some(player)
+        matches!(self, Self::CollectedExile | Self::LinkedExileSpellOnce).then_some(player)
     }
 }
 
