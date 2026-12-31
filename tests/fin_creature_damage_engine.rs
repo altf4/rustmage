@@ -433,3 +433,48 @@ fn disjoint_target_groups_can_use_players_without_permanents() {
     assert_eq!(game.state.players[player.index()].life, 19);
     assert_eq!(game.state.players[player.other().index()].life, 18);
 }
+
+#[test]
+fn a_creature_sweeps_other_creatures_and_opponents_with_one_lifelink_gain() {
+    const SWEEP_AND_OPPONENTS: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Single(TargetSpec::one(TargetRule::YOUR_CREATURE)),
+            &[Instruction::PowerDamage {
+                sources: &[0],
+                recipients: CreaturePowerDamageRecipients::OtherCreaturesAndOpponents,
+                factor: 1,
+            }],
+        ),
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[(card("Opt"), &SWEEP_AND_OPPONENTS)]);
+    let caster = Player::P0;
+    let opponent = caster.other();
+    let mut game = scenario(caster);
+    let dealer = put(&mut game, caster, "Healer's Hawk", Zone::Battlefield);
+    let ally = put(&mut game, caster, "Bear Cub", Zone::Battlefield);
+    let enemy = put(&mut game, opponent, "Grizzly Bears", Zone::Battlefield);
+    let walker = put(
+        &mut game,
+        opponent,
+        "Elspeth, Storm Slayer",
+        Zone::Battlefield,
+    );
+    game.add_counter(walker, CounterKind::Loyalty, 6);
+    let spell = put(&mut game, caster, "Opt", Zone::Hand);
+    cast(&mut game, spell, Some(Target::Card(dealer)));
+    let pump = put(&mut game, opponent, "Giant Growth", Zone::Hand);
+    give_priority(&mut game, opponent);
+    cast(&mut game, pump, Some(Target::Card(dealer)));
+    settle(&mut game);
+    assert_eq!(game.object_view(dealer).damage, 0);
+    assert_eq!(game.object_view(ally).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(enemy).zone, Zone::Graveyard);
+    assert_eq!(game.counter_count(walker, CounterKind::Loyalty), 6);
+    assert_eq!(game.state.players[opponent.index()].life, 16);
+    assert_eq!(game.state.players[caster.index()].life, 32);
+    assert_eq!(
+        game.state.players[caster.index()].life_gain_events_this_turn,
+        1
+    );
+}

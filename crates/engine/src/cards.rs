@@ -4637,6 +4637,7 @@ pub enum DamageRecord {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum CreaturePowerDamageRecipients {
     OtherCreatures,
+    OtherCreaturesAndOpponents,
     TargetGroup(u16),
     /// The source creature is hit even if every target in this group is illegal.
     TargetGroupAndSelf(u16),
