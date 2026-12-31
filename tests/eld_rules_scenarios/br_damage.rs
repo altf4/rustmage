@@ -217,7 +217,13 @@ fn simultaneous_champion_prevention_visits_only_each_recipients_hits() {
             }
         }
         Game::take_damage_redirection_suffix_rows();
+        Game::take_damage_prohibition_provider_rows();
         deal(&mut game, &hits);
+        let providers = Game::take_damage_prohibition_provider_rows();
+        assert!(
+            providers <= 8 * width,
+            "{providers} prohibition provider rows for {width} Champions"
+        );
         let rows = Game::take_damage_redirection_suffix_rows();
         assert!(
             rows <= 6 * width,

@@ -410,6 +410,7 @@ pub(super) fn damage_prohibitions(game: &Game) -> DamageProhibitions {
     if !rules.all {
         let query = std::cell::LazyCell::new(|| game.characteristic_query());
         'providers: for &id in legality_work::rows(&game.state.static_sources) {
+            legality_work::damage_prohibition_provider_row();
             let object = &game.state.objects[id as usize];
             if object.zone != Zone::Battlefield {
                 continue;
