@@ -1130,6 +1130,11 @@ pub enum StaticAbilityFragment {
     },
     /// Add card types to this battlefield source while retaining its other characteristics.
     SourceAdditionalCardTypes(u16),
+    /// While controlling enough enchantments, animate each other non-Aura enchantment
+    /// and set its base power and toughness to its mana value.
+    OtherNonAuraEnchantmentsBecomeCreatures {
+        minimum: u16,
+    },
     /// Add artifact and creature while controlling enough permanents with this name.
     SourceArtifactCreatureWhileControlNamed {
         name: &'static str,

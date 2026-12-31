@@ -13268,7 +13268,17 @@ impl Game {
     }
 
     fn object_view(&self, id: CardId) -> ObjectView {
-        self.characteristic_query().object_view(id)
+        let view = || self.characteristic_query().object_view(id);
+        if self
+            .state
+            .roles
+            .as_ref()
+            .is_some_and(|roles| !roles.characteristic_sources.is_empty())
+        {
+            ability_evaluation::during_visit(self, view)
+        } else {
+            view()
+        }
     }
 
     /// Move an object to a zone, placing cards on top by default in the library.
@@ -14088,6 +14098,7 @@ impl Game {
             card.kind_mask(),
             card.starting_loyalty(),
             true,
+            card.has_subtype("Aura"),
         );
         self.external_entry_kinds_require_tapped(
             kinds,
@@ -14131,6 +14142,7 @@ impl Game {
             kinds,
             object.card.starting_loyalty(),
             !object.is_token(),
+            object.card.has_subtype("Aura"),
         );
         let basic = object.card.is_basic_land();
         if entry_tap::subtype_entry_tap_needed(self) {

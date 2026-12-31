@@ -495,3 +495,203 @@ fn two_token_only_empty_library_draws_lose_at_the_same_state_based_boundary() {
     assert_eq!(game.outcome(), Some(Outcome::Draw));
     assert_eq!(game.object_view(source).zone, Zone::Exile);
 }
+
+const ENCHANTMENT_ANIMATION: StaticAbilityGroup = StaticAbilityGroup {
+    line: 0,
+    first_layer: AbilityLayer::Type,
+    fragments: &[StaticAbilityFragment::OtherNonAuraEnchantmentsBecomeCreatures { minimum: 5 }],
+};
+
+const ENCHANTMENT_ANIMATOR: CardRules = CardRules {
+    effect: Effect::Permanent,
+    static_groups: &[ENCHANTMENT_ANIMATION],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn the_enchantment_animation_counts_auras_and_existing_creatures_but_excludes_itself() {
+    let source = Card::from_name("Leyline of Hope").unwrap();
+    let _rules = fixture_rules::activate(&[(source, &ENCHANTMENT_ANIMATOR)]);
+    let player = Player::P0;
+    let other = player.other();
+    let mut game = scenario(player);
+    let source = spawn(&mut game, player, source, Zone::Battlefield);
+    let class = put(&mut game, player, "Paladin Class", Zone::Battlefield);
+    let guardian = put(&mut game, player, "Grim Guardian", Zone::Battlefield);
+    let opposing = put(&mut game, other, "Phyrexian Arena", Zone::Battlefield);
+    let giant = put(&mut game, other, "Hill Giant", Zone::Battlefield);
+    let pacifism = put(&mut game, player, "Pacifism", Zone::Hand);
+    cast(&mut game, pacifism, Some(Target::Card(giant)));
+    settle(&mut game);
+
+    assert_eq!(game.object_view(class).kinds, ENCHANTMENT_KIND);
+    assert_eq!(stats(&game, guardian), (1, 4));
+    let fifth = put(&mut game, player, "Phyrexian Arena", Zone::Hand);
+    cast(&mut game, fifth, None);
+    settle(&mut game);
+
+    assert_eq!(
+        game.object_view(class).kinds,
+        ENCHANTMENT_KIND | CREATURE_KIND
+    );
+    assert_eq!(game.object_view(source).kinds, ENCHANTMENT_KIND);
+    assert_eq!(game.object_view(pacifism).kinds, ENCHANTMENT_KIND);
+    assert!(game.object_view(pacifism).has_subtype("Aura"));
+    assert_eq!(game.object_view(opposing).kinds, ENCHANTMENT_KIND);
+    assert_eq!(
+        game.object_view(guardian).kinds,
+        ENCHANTMENT_KIND | CREATURE_KIND
+    );
+    assert!(game.object_view(guardian).has_subtype("Zombie"));
+    assert_eq!(stats(&game, guardian), (3, 3));
+    game.set_counters(guardian, Counters::of(CounterKind::PlusOne, 1));
+    assert_eq!(stats(&game, guardian), (4, 4));
+
+    let mut copy_branch = game.clone();
+    let copied = put(&mut copy_branch, player, "Forest", Zone::Battlefield);
+    let arena = Card::from_name("Phyrexian Arena").unwrap();
+    copy_branch.set_copy_recipe(copy_branch.object_ref(copied), CopyRecipe::new(arena));
+    assert_eq!(stats(&copy_branch, copied), (3, 3));
+    let free = put(&mut copy_branch, player, "Ornithopter", Zone::Battlefield);
+    copy_branch.add_characteristics_to(
+        &[copy_branch.object_ref(free)],
+        CharacteristicAddition {
+            card_types: ENCHANTMENT_KIND,
+            creature_types: &[],
+            colors: 0,
+            duration: AnimationDuration::Permanent,
+        },
+    );
+    assert_eq!(
+        copy_branch.object_view(free).kinds,
+        ARTIFACT_KIND | CREATURE_KIND | ENCHANTMENT_KIND
+    );
+    assert!(copy_branch.object_view(free).has_subtype("Thopter"));
+    assert_eq!(stats(&copy_branch, free), (0, 0));
+
+    game.change_controller(game.object_ref(fifth), other);
+    assert_eq!(game.object_view(class).kinds, ENCHANTMENT_KIND);
+    assert_eq!(stats(&game, guardian), (2, 5));
+    game.change_controller(game.object_ref(fifth), player);
+    assert_eq!(
+        game.object_view(class).kinds,
+        ENCHANTMENT_KIND | CREATURE_KIND
+    );
+    game.move_object(source, Zone::Exile);
+    assert_eq!(game.object_view(class).kinds, ENCHANTMENT_KIND);
+}
+
+#[test]
+fn the_enchantment_animation_reads_live_types_and_survives_later_ability_removal() {
+    const CREATURE_ANIMATOR: CardRules = CardRules {
+        effect: Effect::Creature(1, 4),
+        ..ENCHANTMENT_ANIMATOR
+    };
+    const REMOVE_ABILITIES: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
+            &[Instruction::RemoveAbilities {
+                subject: Subject::Targets,
+                duration: AnimationDuration::Permanent,
+            }],
+        ),
+        ..CardRules::EMPTY
+    };
+    let guardian = Card::from_name("Grim Guardian").unwrap();
+    let opt = Card::from_name("Opt").unwrap();
+    let _rules =
+        fixture_rules::activate(&[(guardian, &CREATURE_ANIMATOR), (opt, &REMOVE_ABILITIES)]);
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(opponent);
+    let source = spawn(&mut game, player, guardian, Zone::Battlefield);
+    let class = put(&mut game, player, "Paladin Class", Zone::Battlefield);
+    put(&mut game, player, "Phyrexian Arena", Zone::Battlefield);
+    put(&mut game, player, "Harvestguard Alseids", Zone::Battlefield);
+    let giant = put(&mut game, player, "Hill Giant", Zone::Battlefield);
+    let conversion = put(&mut game, opponent, "One with the Stars", Zone::Hand);
+    assert_eq!(game.object_view(class).kinds, ENCHANTMENT_KIND);
+
+    cast(&mut game, conversion, Some(Target::Card(giant)));
+    settle(&mut game);
+    assert_eq!(
+        game.object_view(giant).kinds,
+        ENCHANTMENT_KIND | CREATURE_KIND
+    );
+    assert_eq!(stats(&game, giant), (4, 4));
+    assert_eq!(stats(&game, class), (1, 1));
+    let removal = spawn(&mut game, player, opt, Zone::Hand);
+    act(&mut game, Action::Pass);
+    cast(&mut game, removal, Some(Target::Card(source)));
+    settle(&mut game);
+
+    assert!(!ability_world::CharacteristicWorld::printed_abilities_available(&game, source));
+    assert_eq!(stats(&game, giant), (4, 4));
+    assert_eq!(stats(&game, class), (1, 1));
+    game.move_object(conversion, Zone::Exile);
+    assert_eq!(game.object_view(giant).kinds, CREATURE_KIND);
+    assert_eq!(game.object_view(class).kinds, ENCHANTMENT_KIND);
+    assert_eq!(stats(&game, giant), (3, 3));
+}
+
+#[test]
+fn enchantment_animation_counts_each_board_once_and_uses_projected_control() {
+    use rustmage_core::engine::{
+        ability_world::CharacteristicWorld as _,
+        funding::{FundingGoal, FundingState},
+    };
+
+    let source = Card::from_name("Leyline of Hope").unwrap();
+    let _rules = fixture_rules::activate(&[(source, &ENCHANTMENT_ANIMATOR)]);
+    let player = Player::P0;
+    let goal = FundingGoal {
+        actor: player,
+        required: [0; 6],
+        generic: 0,
+        reserve: None,
+        source: None,
+    };
+    for width in [8, 24] {
+        let mut game = scenario(player);
+        for _ in 0..width {
+            spawn(&mut game, player, source, Zone::Battlefield);
+        }
+        let recipients: Vec<_> = (0..width)
+            .map(|_| put(&mut game, player, "Paladin Class", Zone::Battlefield))
+            .collect();
+        let count = game.state.objects.len();
+        Game::take_enchantment_threshold_rows();
+        let observation = game.observe(player.other());
+        assert_eq!(Game::take_enchantment_threshold_rows(), count);
+        for &id in &recipients {
+            assert!(
+                observation
+                    .objects
+                    .iter()
+                    .any(|row| { row.id == id && row.kinds == ENCHANTMENT_KIND | CREATURE_KIND })
+            );
+        }
+        Game::take_characteristic_provider_rows();
+        assert_eq!(
+            game.object_view(recipients[0]).kinds,
+            ENCHANTMENT_KIND | CREATURE_KIND
+        );
+        assert_eq!(Game::take_enchantment_threshold_rows(), count);
+        assert!(Game::take_characteristic_provider_rows() <= width);
+        let mut projected = FundingState::from_game(&game, &goal);
+        for row in projected.resources.iter_mut() {
+            if row.object.card == source {
+                row.object.controller = player.other();
+            }
+        }
+        Game::take_enchantment_threshold_rows();
+        ability_evaluation::during_visit(&projected, || {
+            assert!(
+                recipients
+                    .iter()
+                    .all(|&id| projected.kinds(id) == ENCHANTMENT_KIND)
+            );
+        });
+        assert_eq!(Game::take_enchantment_threshold_rows(), 0);
+    }
+}

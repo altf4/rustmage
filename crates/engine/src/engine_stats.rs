@@ -1082,7 +1082,17 @@ impl Game {
     }
 
     pub(super) fn stats(&self, id: CardId) -> Stats {
-        self.characteristic_query().stats(id)
+        let stats = || self.characteristic_query().stats(id);
+        if self
+            .state
+            .roles
+            .as_ref()
+            .is_some_and(|roles| !roles.characteristic_sources.is_empty())
+        {
+            ability_evaluation::during_visit(self, stats)
+        } else {
+            stats()
+        }
     }
     // CR208.4b: characteristic definitions and setters, before modifiers/counters.
 

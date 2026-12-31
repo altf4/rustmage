@@ -5,8 +5,8 @@ use super::*;
 pub use crate::cards::AnimationTypeMode;
 use crate::cards::{
     AnimationCreatureTypes, AnimationDuration, AnimationSpec, AttachedCharacteristics,
-    CharacteristicAddition, PermanentForm, SourceCreatureForm, StaticAbilityFragment,
-    nonland_permanent,
+    CREATURE_KIND, CharacteristicAddition, ENCHANTMENT_KIND, PermanentForm, SourceCreatureForm,
+    StaticAbilityFragment, nonland_permanent,
 };
 use std::rc::Rc;
 
@@ -20,6 +20,7 @@ thread_local! {
     static LOYALTY_KIND_PROVIDER_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
     static CHARACTERISTIC_RELATION_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
     static CHARACTERISTIC_PROVIDER_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+    static ENCHANTMENT_THRESHOLD_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
     static ANIMATION_READS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
     static LEGENDARY_GRANT_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
@@ -62,6 +63,10 @@ impl Game {
 
     pub fn take_characteristic_provider_rows() -> usize {
         CHARACTERISTIC_PROVIDER_ROWS.replace(0)
+    }
+
+    pub fn take_enchantment_threshold_rows() -> usize {
+        ENCHANTMENT_THRESHOLD_ROWS.replace(0)
     }
 
     pub fn take_type_reads() -> usize {
@@ -620,6 +625,7 @@ pub(super) struct TypeProviders {
     pub(super) land_setters: Vec<(ObjectRef, u64, crate::cards::BasicLandType)>,
     food: Vec<(u64, CardId)>,
     controlled: [ControlledTypes; 2],
+    enchantment_animation: std::cell::OnceCell<[EnchantmentAnimation; 2]>,
 }
 
 #[derive(Default)]
@@ -631,9 +637,108 @@ struct ControlledTypes {
     creature_lands: Vec<(u64, CardTypeChange)>,
     nonland_artifacts: Vec<(u64, CardTypeChange)>,
     artifact_lands: Vec<(u64, CardTypeChange)>,
+    enchantment_animators: Vec<(u64, ObjectRef, u16)>,
+}
+
+#[derive(Default)]
+struct EnchantmentAnimation {
+    /// Ordered by the timestamp at which each provider can begin applying in layer four.
+    types: Vec<(u64, ObjectRef)>,
+    /// The newest two distinct sources at their unmodified layer-7b timestamps.
+    bases: [Option<(u64, ObjectRef)>; 2],
+}
+
+impl EnchantmentAnimation {
+    fn other_source_after(&self, recipient: ObjectRef, start: u64) -> Option<u64> {
+        let position = self.types.partition_point(|&(time, _)| {
+            legality_work::charge(1);
+            time < start
+        });
+        self.types[position..]
+            .iter()
+            .take(2)
+            .find_map(|&(time, source)| (source != recipient).then_some(time))
+    }
+
+    fn base_time(&self, recipient: ObjectRef) -> Option<u64> {
+        self.bases
+            .into_iter()
+            .flatten()
+            .find_map(|(time, source)| (source != recipient).then_some(time))
+    }
 }
 
 impl TypeProviders {
+    fn enchantment_animation<W: CharacteristicWorld + ?Sized>(
+        &self,
+        world: &W,
+        controller: Player,
+    ) -> Option<&EnchantmentAnimation> {
+        if self.controlled[controller.index()]
+            .enchantment_animators
+            .is_empty()
+        {
+            return None;
+        }
+        Some(
+            &self.enchantment_animation.get_or_init(|| {
+                let mut enchantment_times = [Vec::new(), Vec::new()];
+                for id in 0..world.game().state.objects.len() {
+                    legality_work::charge(1);
+                    #[cfg(feature = "test-support")]
+                    ENCHANTMENT_THRESHOLD_ROWS
+                        .set(ENCHANTMENT_THRESHOLD_ROWS.get().saturating_add(1));
+                    let id = id as CardId;
+                    let object = world.object(id);
+                    if object.zone != Zone::Battlefield
+                        || world.prospective_entrant() == Some(id)
+                        || self.controlled[object.controller.index()]
+                            .enchantment_animators
+                            .is_empty()
+                    {
+                        continue;
+                    }
+                    // None of these providers changes which objects are enchantments.
+                    // Applying only the earlier type facts breaks the dependency cycle.
+                    let (initial, changes) = kind_timeline_with_providers(
+                        world,
+                        id,
+                        original_kinds(world, id, object),
+                        TypeDetail::Enchantment,
+                        Some(self),
+                    );
+                    if let Some(time) = kind_scope_timestamp(initial, &changes, ENCHANTMENT_KIND) {
+                        enchantment_times[object.controller.index()].push(time);
+                    }
+                }
+
+                std::array::from_fn(|seat| {
+                    let mut animation = EnchantmentAnimation::default();
+                    let enchantments = &mut enchantment_times[seat];
+                    linear::order(enchantments, |&time| u128::from(time));
+                    let mut bases = Vec::new();
+                    for &(time, source, minimum) in &self.controlled[seat].enchantment_animators {
+                        let threshold = if minimum == 0 {
+                            0
+                        } else if let Some(&threshold) = enchantments.get(usize::from(minimum) - 1)
+                        {
+                            threshold
+                        } else {
+                            continue;
+                        };
+                        animation.types.push((time.max(threshold), source));
+                        bases.push((time, source));
+                    }
+                    linear::order(&mut animation.types, |&(time, _)| u128::from(time));
+                    linear::order(&mut bases, |&(time, _)| u128::from(time));
+                    for (slot, source) in animation.bases.iter_mut().zip(bases.into_iter().rev()) {
+                        *slot = Some(source);
+                    }
+                    animation
+                })
+            })[controller.index()],
+        )
+    }
     pub(super) fn artifact_food(&self, controller: Player) -> bool {
         self.controlled[controller.index()].artifact_food
     }
@@ -703,6 +808,7 @@ pub(super) fn type_providers<W: CharacteristicWorld + ?Sized>(
             let groups = object.card.static_ability_groups();
             legality_work::charge(groups.len());
             let mut has_setter = false;
+            let mut has_enchantment_animator = false;
             for group in groups {
                 let enabled =
                     std::cell::LazyCell::new(|| entry_modes::group_enabled(world, source, group));
@@ -740,6 +846,17 @@ pub(super) fn type_providers<W: CharacteristicWorld + ?Sized>(
                             providers.loyalty.push(
                                 (*time).or_rollback("continuous type effect needs a timestamp"),
                             );
+                            continue;
+                        }
+                        F::OtherNonAuraEnchantmentsBecomeCreatures { minimum }
+                            if !has_enchantment_animator && *enabled =>
+                        {
+                            if let Some(time) = *time {
+                                controller
+                                    .enchantment_animators
+                                    .push((time, source, minimum));
+                            }
+                            has_enchantment_animator = true;
                             continue;
                         }
                         F::OtherCreaturesFood(_) if *enabled => {
@@ -818,6 +935,12 @@ fn type_grants(
     grants
 }
 
+/// Layer-four Aura membership has no dependency on gaining the creature type.
+fn is_layer_four_aura<W: CharacteristicWorld + ?Sized>(world: &W, id: CardId) -> bool {
+    returned_auras::row(world, id).is_some()
+        || subtypes::token_recipe_has_subtype(world.recipe(id), "Aura")
+}
+
 pub(super) fn add_nonland_permanent_artifact<W: CharacteristicWorld + ?Sized>(
     world: &W,
     controller: Player,
@@ -879,6 +1002,7 @@ enum TypeDetail {
     Creature,
     Kinds,
     LandEvents,
+    Enchantment,
 }
 
 impl TypeDetail {
@@ -892,8 +1016,18 @@ impl TypeDetail {
 fn kind_timeline<W: CharacteristicWorld + ?Sized>(
     world: &W,
     id: CardId,
+    result: u16,
+    detail: TypeDetail,
+) -> (u16, Vec<(u64, CardTypeChange)>) {
+    kind_timeline_with_providers(world, id, result, detail, None)
+}
+
+fn kind_timeline_with_providers<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    id: CardId,
     mut result: u16,
     detail: TypeDetail,
+    existing_providers: Option<&TypeProviders>,
 ) -> (u16, Vec<(u64, CardTypeChange)>) {
     let auras = aura_effects(world, id);
     let mut vehicle_auras = Vec::new();
@@ -985,11 +1119,44 @@ fn kind_timeline<W: CharacteristicWorld + ?Sized>(
         result |= 17;
     }
     linear::order(&mut changes, |c| u128::from(c.0));
-    let providers = std::cell::LazyCell::new(|| type_providers(world));
+    let providers = std::cell::LazyCell::new(|| {
+        existing_providers
+            .is_none()
+            .then(|| type_providers(world))
+            .flatten()
+    });
+    let index = || existing_providers.or_else(|| providers.as_deref());
     if world.counter_count(id, CounterKind::Loyalty) != 0
-        && let Some(index) = providers.as_ref()
+        && let Some(index) = index()
     {
         insert_loyalty_type_changes(result, &mut changes, &index.loyalty);
+    }
+    if detail == TypeDetail::Enchantment {
+        return (result, changes);
+    }
+    if let Some(since) = kind_scope_timestamp(result, &changes, ENCHANTMENT_KIND)
+        && let Some(animation) = index()
+            .and_then(|index| index.enchantment_animation(world, world.object(id).controller))
+        && !animation.types.is_empty()
+        && !is_layer_four_aura(world, id)
+    {
+        let recipient = world.reference(id);
+        if let Some(time) = animation.other_source_after(recipient, 0) {
+            let mut last = time.max(since);
+            let mut grants = vec![(last, CardTypeChange::Add(CREATURE_KIND))];
+            for &(start, _) in legality_work::rows(&changes) {
+                if start <= last {
+                    continue;
+                }
+                let Some(next) = animation.other_source_after(recipient, start) else {
+                    break;
+                };
+                last = next;
+                grants.push((last, CardTypeChange::Add(CREATURE_KIND)));
+            }
+            changes.extend(grants);
+            linear::order(&mut changes, |row| u128::from(row.0));
+        }
     }
     if !vehicle_auras.is_empty()
         && let Some(vehicle_since) =
@@ -1005,7 +1172,7 @@ fn kind_timeline<W: CharacteristicWorld + ?Sized>(
     if detail == TypeDetail::Creature {
         return (result, changes);
     }
-    let Some(index) = providers.as_ref() else {
+    let Some(index) = index() else {
         return (result, changes);
     };
     if let Some(timestamp) = index.food_time(id)
@@ -1188,6 +1355,7 @@ pub(super) fn fast_entry_kinds<W: CharacteristicWorld + ?Sized>(
     mut kinds: u16,
     starting_loyalty: u64,
     nontoken: bool,
+    aura: bool,
 ) -> u16 {
     let Some(index) = type_providers(world) else {
         return kinds;
@@ -1195,10 +1363,22 @@ pub(super) fn fast_entry_kinds<W: CharacteristicWorld + ?Sized>(
     if kinds & 64 != 0 && starting_loyalty > 0 && !index.loyalty.is_empty() {
         kinds = 1;
     }
-    if kinds & (1 | 16) == 1 && index.food_time(entrant).is_some() {
+    let controlled = &index.controlled[controller.index()];
+    if kinds & ENCHANTMENT_KIND != 0
+        && kinds & CREATURE_KIND == 0
+        && !aura
+        && let Some(animation) = index.enchantment_animation(world, controller)
+        && animation
+            .types
+            .iter()
+            .take(2)
+            .any(|&(_, source)| source.card != entrant)
+    {
+        kinds |= CREATURE_KIND;
+    }
+    if kinds & (1 | 16) == CREATURE_KIND && index.food_time(entrant).is_some() {
         kinds |= 16;
     }
-    let controlled = &index.controlled[controller.index()];
     if nontoken && kinds & 1 != 0 && !controlled.creature_lands.is_empty() {
         kinds |= 2;
     }
@@ -1510,6 +1690,15 @@ fn changed_base<W: CharacteristicWorld + ?Sized>(
     if let Some(timestamp) = loyalty_creature_applications(world, id).last() {
         let loyalty = i128::from(world.counter_count(id, CounterKind::Loyalty));
         changes.push((timestamp, (loyalty, loyalty)));
+    }
+    if let Some(time) = type_providers(world)
+        .and_then(|index| index.enchantment_animation(world, world.object(id).controller))
+        .and_then(|animation| animation.base_time(world.reference(id)))
+        && world.kinds(id) & ENCHANTMENT_KIND != 0
+        && !is_layer_four_aura(world, id)
+    {
+        let value = i128::from(world.mana_value(id));
+        changes.push((time, (value, value)));
     }
     changes
 }

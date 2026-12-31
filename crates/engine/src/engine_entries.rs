@@ -696,6 +696,7 @@ impl EntryMove {
                 self.entry_kinds(),
                 self.counters.loyalty,
                 !self.before.is_token(),
+                self.returns_as_blank_aura() || self.before.has_subtype("Aura"),
             ) != self.entry_kinds()
             || (self.entry_kinds() & 1 != 0
                 && characteristic_layers::other_creatures_food_timestamp(world, self.before.id)

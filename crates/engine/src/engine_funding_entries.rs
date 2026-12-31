@@ -261,6 +261,7 @@ impl EntryProjection {
                         | F::ControlledArtifactFood(_)
                         | F::OtherCreaturesFood(_)
                         | F::ControlledLandsAllBasicTypes
+                        | F::OtherNonAuraEnchantmentsBecomeCreatures { .. }
                         | F::ControlledNontokenArtifactsAreLands
                         | F::ControlledNontokenCreaturesGainLandType(_)
                         | F::ControlledNonlandPermanentsAreArtifacts
