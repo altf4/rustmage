@@ -62,6 +62,105 @@ fn sire_exiles_from_the_land_entrant_after_that_land_changes_control() {
 }
 
 #[test]
+fn return_the_favor_copies_sires_draw_but_both_triggers_exile_from_the_land_entrant() {
+    let entrant = Player::P0;
+    let owner = entrant.other();
+    let mut game = scenario(entrant);
+    let sire = put(&mut game, owner, "Sire of Stagnation", Zone::Battlefield);
+    let source = game.object_ref(sire);
+    let land = put(&mut game, entrant, "Island", Zone::Hand);
+    let favor = put(&mut game, entrant, "Return the Favor", Zone::Hand);
+    let [
+        entrant_next,
+        original_exile_a,
+        original_exile_b,
+        copy_draw_a,
+        copy_draw_b,
+        copy_exile_a,
+        copy_exile_b,
+    ] = [
+        "Opt", "Forest", "Island", "Plains", "Swamp", "Mountain", "Shock",
+    ]
+    .map(|name| put(&mut game, entrant, name, Zone::Library));
+    let original_exiles = [original_exile_a, original_exile_b];
+    let copy_draws = [copy_draw_a, copy_draw_b];
+    let copy_exiles = [copy_exile_a, copy_exile_b];
+    let [owner_next, owner_draw_a, owner_draw_b] = ["Grizzly Bears", "Island", "Forest"]
+        .map(|name| put(&mut game, owner, name, Zone::Library));
+    let owner_draws = [owner_draw_a, owner_draw_b];
+    let library_counts = |game: &Game| {
+        [entrant, owner].map(|player| game.state.players[player.index()].library.len())
+    };
+    let [entrant_library, owner_library] = library_counts(&game);
+
+    act(&mut game, Action::PlayLand { card: land });
+    assert_eq!(game.state.stack.len(), 1);
+    let trigger = &game.state.stack[0];
+    assert_eq!(trigger.controller, owner);
+    assert_eq!(trigger.source.unwrap().object, source);
+    let original = trigger.id;
+
+    act(&mut game, Action::AnnounceCast { card: favor });
+    act(&mut game, Action::ChooseMode { mode: 0 });
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Stack(original),
+        },
+    );
+    pay(&mut game);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    assert_eq!(game.object_view(favor).zone, Zone::Graveyard);
+    assert_eq!(game.state.stack.len(), 2);
+    assert_eq!(game.state.stack[0].id, original);
+    let copy = &game.state.stack[1];
+    assert!(copy.is_copy);
+    assert_eq!(copy.controller, entrant);
+    assert_eq!(copy.source.unwrap().object, source);
+    assert_eq!(library_counts(&game), [entrant_library, owner_library]);
+    for id in copy_exiles
+        .into_iter()
+        .chain(copy_draws)
+        .chain(original_exiles)
+        .chain(owner_draws)
+    {
+        assert_eq!(game.object_view(id).zone, Zone::Library);
+    }
+
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    assert_eq!(game.state.stack.len(), 1);
+    assert_eq!(game.state.stack[0].id, original);
+    for id in copy_exiles {
+        assert_eq!(game.object_view(id).zone, Zone::Exile);
+    }
+    for id in copy_draws {
+        assert_eq!(game.object_view(id).zone, Zone::Hand);
+    }
+    for id in original_exiles.into_iter().chain(owner_draws) {
+        assert_eq!(game.object_view(id).zone, Zone::Library);
+    }
+    assert_eq!(library_counts(&game), [entrant_library - 4, owner_library]);
+
+    settle(&mut game);
+    for id in original_exiles.into_iter().chain(copy_exiles) {
+        assert_eq!(game.object_view(id).zone, Zone::Exile);
+        assert_eq!(game.object_view(id).owner, entrant);
+    }
+    for id in owner_draws {
+        assert_eq!(game.object_view(id).zone, Zone::Hand);
+    }
+    assert_eq!(
+        library_counts(&game),
+        [entrant_library - 6, owner_library - 2]
+    );
+    assert_eq!(game.top_library_card(entrant), Some(entrant_next));
+    assert_eq!(game.top_library_card(owner), Some(owner_next));
+    assert_eq!(game.object_view(sire).controller, owner);
+}
+
+#[test]
 fn sire_triggers_once_per_land_in_an_opposing_batch_and_ignores_own_lands() {
     let opponent = Player::P1;
     let player = opponent.other();
