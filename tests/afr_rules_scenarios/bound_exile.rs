@@ -4,6 +4,71 @@ use rustmage as _;
 use rustmage_core::cards::authored::{CardExtras, CardRules};
 use rustmage_core::{cards::*, engine::*};
 
+const DEPLOY_EXILED_LANDS: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT)),
+        &[Instruction::PutTargetPlayersExiledLandsOntoBattlefield],
+    ),
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn exiled_land_selection_scales_with_public_lands_and_unrelated_hidden_exile() {
+    let spell = Card::from_name("Divination").unwrap();
+    let _rules = fixture_rules::activate(&[(spell, &DEPLOY_EXILED_LANDS)]);
+    let player = Player::P0;
+    for width in [128, 256] {
+        let mut game = scenario(player);
+        let mut public = Vec::new();
+        let mut hidden = Vec::new();
+        for _ in 0..width {
+            let land = spawn(&mut game, player.other(), Card::Forest, Zone::Exile);
+            public.push(game.object_ref(land));
+            let secret = spawn(&mut game, player.other(), Card::Island, Zone::Exile);
+            let secret = game.object_ref(secret);
+            game.remember_face_down_exile(secret, 0, None);
+            hidden.push(secret);
+        }
+        let source = spawn(&mut game, player, spell, Zone::Hand);
+        cast(&mut game, source, Some(Target::Player(player.other())));
+        act(&mut game, Action::Pass);
+        act(&mut game, Action::Pass);
+
+        let budget = 80 * width + 4096;
+        Game::limit_next_legality_check(budget);
+        let observation = game
+            .check_work(|| game.observe(player))
+            .expect("linear observation");
+        let offered = observation.milled_choice.unwrap();
+        assert_eq!(offered.candidates, public);
+        assert_eq!(offered.milled, public);
+        reject(&mut game, Action::SelectMilled { object: hidden[0] });
+
+        let chosen: Vec<_> = public.iter().rev().take(17).copied().collect();
+        let mut branch = game.clone();
+        for object in &chosen {
+            Game::limit_next_legality_check(budget);
+            assert_eq!(
+                game.check_work(|| branch.apply(player, Action::SelectMilled { object: *object })),
+                Some(Ok(())),
+                "linear exact selection"
+            );
+        }
+        Game::limit_next_legality_check(budget);
+        assert_eq!(
+            game.check_work(|| branch.apply(player, Action::FinishMilledSelection)),
+            Some(Ok(())),
+            "linear batch movement"
+        );
+        for land in chosen {
+            let row = branch.object_view(land.card);
+            assert_eq!(row.zone, Zone::Battlefield);
+            assert_eq!((row.owner, row.controller), (player.other(), player));
+        }
+        assert!(hidden.iter().all(|&object| branch.exiled_face_down(object)));
+    }
+}
+
 const EXILE_HIGH_POWER: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility::enters(&[

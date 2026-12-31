@@ -131,41 +131,43 @@ impl Game {
             .as_deref()
             .or_rollback("milled selection");
         let chosen = linear::IdSet::objects(&choice.selected);
-        frame.milled.iter().copied().filter(move |&object| {
-            choice.selected.len() < choice.maximum
-                && !chosen.contains(linear::identity(Some(object)))
-                && self.milled_matches(choice.owner, choice.spec.filter, object)
-        })
+        legality_work::rows(&frame.milled)
+            .iter()
+            .copied()
+            .filter(move |&object| {
+                choice.selected.len() < choice.maximum
+                    && !chosen.contains(linear::identity(Some(object)))
+                    && self.milled_matches(choice.owner, choice.spec.filter, object)
+            })
     }
     pub(super) fn can_finish_milled_selection(&self) -> bool {
         let Some(choice) = self.milled_selection() else {
             return false;
         };
         choice.selected.len() >= usize::from(choice.minimum)
-            || self.milled_candidates().next().is_none()
+            || ability_evaluation::during_visit(self, || self.milled_candidates().next().is_none())
     }
     pub(super) fn milled_selection_view(&self, viewer: Player) -> Option<MilledSelectionView> {
         let choice = self.milled_selection()?;
         if !self.shares_information(viewer, choice.player) {
             return None;
         }
-        Some(MilledSelectionView {
-            player: choice.player,
-            filter: choice.spec.filter,
-            destination: choice.spec.destination,
-            minimum: choice.minimum,
-            maximum: choice.maximum,
-            milled: self
-                .state
-                .resolving
-                .as_ref()?
-                .milled
-                .iter()
-                .copied()
-                .filter(|&object| self.public_milled_object(object))
-                .collect(),
-            selected: choice.selected.to_vec(),
-            candidates: self.choice_hint(|| self.milled_candidates().collect()),
+        let frame = self.state.resolving.as_ref()?;
+        ability_evaluation::during_visit(self, || {
+            Some(MilledSelectionView {
+                player: choice.player,
+                filter: choice.spec.filter,
+                destination: choice.spec.destination,
+                minimum: choice.minimum,
+                maximum: choice.maximum,
+                milled: legality_work::rows(&frame.milled)
+                    .iter()
+                    .copied()
+                    .filter(|&object| self.public_milled_object(object))
+                    .collect(),
+                selected: legality_work::rows(&choice.selected).to_vec(),
+                candidates: self.choice_hint(|| self.milled_candidates().collect()),
+            })
         })
     }
     pub(super) fn start_milled_selection(&mut self, spec: MilledSelectionSpec) -> bool {
@@ -257,10 +259,10 @@ impl Game {
         true
     }
     pub(super) fn select_milled(&mut self, object: ObjectRef) {
-        assert!(
+        assert!(ability_evaluation::during_visit(self, || {
             self.milled_candidates()
                 .any(|candidate| candidate == object)
-        );
+        }));
         let choice = self
             .state
             .resolving
@@ -284,11 +286,13 @@ impl Game {
             .milled_selection
             .take()
             .or_rollback("milled selection");
-        let selected: Vec<_> = choice
-            .selected
-            .into_iter()
-            .filter(|&object| self.milled_matches(choice.owner, choice.spec.filter, object))
-            .collect();
+        let selected: Vec<_> = ability_evaluation::during_visit(self, || {
+            legality_work::rows(&choice.selected)
+                .iter()
+                .copied()
+                .filter(|&object| self.milled_matches(choice.owner, choice.spec.filter, object))
+                .collect()
+        });
         self.move_milled_selection(choice.player, &selected, choice.spec.destination);
         self.run_program();
     }
@@ -331,12 +335,15 @@ impl Game {
         // A public replacement destination can be the stack. Removing its spell
         // packet is movement, not a counter event. Hidden destinations never enter
         // this continuation and no old-generation object can be recovered.
+        let selected_refs = linear::IdSet::objects(selected);
+        legality_work::charge(self.state.stack.len());
         let departing = self
             .state
             .stack
             .extract_if(.., |item| {
-                item.source
-                    .is_some_and(|source| selected.contains(&source.object))
+                item.source.is_some_and(|source| {
+                    selected_refs.contains(linear::identity(Some(source.object)))
+                })
             })
             .collect::<Vec<_>>();
         for item in &departing {
@@ -418,9 +425,11 @@ impl Game {
                     .map(|event| event.after.card)
                     .collect();
                 if let Some(&id) = ordered.first() {
+                    let ordered_ids = linear::IdSet::cards(&ordered);
                     self.forget_library_top(player);
                     let library = &mut self.state.players[player.index()].library;
-                    library.retain(|id| !ordered.contains(id));
+                    legality_work::charge(library.len());
+                    library.retain(|&id| !ordered_ids.contains(id));
                     library.extend(ordered.into_iter().rev());
                     let top = self.object_ref(id);
                     if selected.len() == 1 {
