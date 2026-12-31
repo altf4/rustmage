@@ -19932,7 +19932,16 @@ impl Game {
                             }
                         }
                     } else if let Some(id) = self.single_permanent_subject(&item, subject)
-                        && (subject != Subject::Attached || self.is_creature(id))
+                        && (subject != Subject::Attached
+                            || self.is_creature(id)
+                            // CR 608.2k follows the exact attacker captured by the trigger.
+                            || item.attachment_trigger.is_some()
+                                && matches!(item.kind, StackKind::TriggeredAbility { .. })
+                                && matches!(
+                                    item.triggered_ability().condition.event(),
+                                    TriggerCondition::EquippedAttacks
+                                        | TriggerCondition::EquippedAttacksAlone
+                                ))
                     {
                         self.state.objects[id as usize].growth += stats;
                     }
