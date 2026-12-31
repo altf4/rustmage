@@ -107,6 +107,54 @@ fn a_single_counter_covers_simultaneous_hits_and_source_specific_bypass_still_re
 }
 
 #[test]
+fn champion_or_shield_prevents_both_simultaneous_hits_without_spending_the_other_counter() {
+    let mut game = scenario(P0);
+    let champion = put(&mut game, P1, "Undergrowth Champion", Zone::Battlefield);
+    game.add_counter(champion, CounterKind::PlusOne, 1);
+    game.add_counter(champion, CounterKind::Shield, 1);
+    let hits = ["Bear Cub", "Grizzly Bears"].map(|name| {
+        let dealer = put(&mut game, P0, name, Zone::Battlefield);
+        DamageEvent {
+            source: game.damage_source(dealer),
+            target: Target::Card(champion),
+            amount: 2,
+            combat: true,
+            preventable: true,
+        }
+    });
+    game.apply_damage_batch(&hits);
+    game.advance_replacements(false);
+    if let Some(order) = game
+        .legal_actions()
+        .into_iter()
+        .find(|action| matches!(action, Action::ChooseDamageEvent { .. }))
+    {
+        act(&mut game, order);
+    }
+    assert_eq!(game.actor(), Some(P1));
+    let source = game.object_ref(champion);
+    let champion_first = Action::ChooseReplacement { source, ability: 0 };
+    let shield_first = Action::ChooseDamagePrevention {
+        source,
+        prevention: DamagePreventionKind::ShieldCounter,
+    };
+    for (action, plus_one, shields) in [(champion_first, 0, 1), (shield_first, 1, 0)] {
+        let mut selected = game.clone();
+        branch(&mut selected, action);
+        assert_eq!(selected.state.pending, Pending::Priority);
+        assert_eq!(selected.object_view(champion).damage, 0);
+        assert_eq!(
+            selected.counter_count(champion, CounterKind::PlusOne),
+            plus_one
+        );
+        assert_eq!(
+            selected.counter_count(champion, CounterKind::Shield),
+            shields
+        );
+    }
+}
+
+#[test]
 fn recipient_color_checks_follow_redirection_and_only_positive_damage() {
     const CONDITIONAL: CardRules = CardRules {
         effect: Effect::Spell(
