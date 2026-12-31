@@ -2254,6 +2254,7 @@ impl Game {
             | EffectChoiceKind::DeployAttachmentToSource
             | EffectChoiceKind::GraveyardPermanentFromEachPlayer { .. }
             | EffectChoiceKind::ReturnOwnGraveyardLands
+            | EffectChoiceKind::ReturnGraveyardSourceFaceUpOrDown
             | EffectChoiceKind::ExileOnePerGraveyardLinked { .. }
             | EffectChoiceKind::ShuffleFromEachGraveyard
             | EffectChoiceKind::KeepGraveyardCardsThenExileOthers

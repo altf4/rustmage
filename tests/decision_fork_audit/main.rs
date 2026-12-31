@@ -499,7 +499,9 @@ fn ori_storage_mana_forks() {
 
 mod dtk_bolster;
 mod dtk_dash;
+mod dtk_entry_link;
 mod dtk_morph;
+mod dtk_turn_up_observers;
 
 #[test]
 fn dtk_bolster_replay() {
@@ -520,6 +522,20 @@ fn dtk_morph_replay() {
     let mut audit = Audit::default();
     dtk_morph::exercise(&mut audit);
     audit.check(&[K::FaceUpPayment]);
+}
+
+#[test]
+fn dtk_entry_link_replay() {
+    let mut audit = Audit::default();
+    dtk_entry_link::exercise(&mut audit);
+    audit.check(&[K::EntryExile, K::EffectChoice, K::ResolutionCasts]);
+}
+
+#[test]
+fn dtk_turn_up_observers_replay() {
+    let mut audit = Audit::default();
+    dtk_turn_up_observers::exercise(&mut audit);
+    audit.check(&[K::EffectChoice]);
 }
 
 #[test]
