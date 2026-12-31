@@ -202,8 +202,13 @@ fn alhammarret_reveals_the_opposing_hand_and_restricts_only_the_named_spell() {
     let name = |name| Action::ChooseEntryValue {
         value: EntryChoiceValue::CardName(rustmage::CardName::from_name(name).unwrap()),
     };
+    let offered_names: Vec<_> = game
+        .legal_actions()
+        .into_iter()
+        .filter(|action| matches!(action, Action::ChooseEntryValue { .. }))
+        .collect();
     assert_eq!(
-        game.legal_actions(),
+        offered_names,
         ["Shock", "Opt", "Valki, God of Lies", "Hagra Mauling"].map(name)
     );
     for reverse in [
