@@ -1136,6 +1136,23 @@ impl Game {
         {
             return true;
         }
+        if specific && taxed && !company {
+            // A free companion can also be the creature required to occupy
+            // an exact slot. Try the full extension before reserving a slot
+            // for a chosen taxable companion.
+            let required = self.maximum_attack_requirements(
+                actor,
+                &chosen,
+                false,
+                true,
+                defender_requirements,
+            );
+            if self.maximum_attack_requirements(actor, &chosen, true, true, defender_requirements)
+                == required
+            {
+                return self.attackers_fundable(actor, &chosen);
+            }
+        }
         if taxed && !company {
             // One other attacker suffices. Commit to one legal route, then
             // charge the actual pair once, with both attackers tapped.
