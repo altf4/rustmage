@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     filter: SacrificeFilter {
                         subtype: Some("Eldrazi"),
                         additional_subtype: Some("Scion"),
-                        ..SacrificeFilter::CREATURE
+                        ..SacrificeFilter::ANY
                     },
                 }),
                 ..ActivationCost::ZERO

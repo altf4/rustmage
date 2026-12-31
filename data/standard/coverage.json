@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "cc9952f95a458453690b32a08005539b2653bdf324b0b436f522b8a858f1461d",
+  "catalogue_version": "4e1c4332fa8b712d4b8bced70f20f5ef0db4b66adc9449239a6813d99eca0a50",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 17278,
+  "implemented_total": 17396,
   "token_definitions": 466,
   "emblem_definitions": 60,
   "adventure_definitions": 116,
@@ -138002,40 +138002,40 @@
     {
       "name": "Adverse Conditions",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/adverse_conditions.rs",
       "set": "bfz"
     },
     {
       "name": "Akoum Firebird",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/akoum_firebird.rs",
       "set": "bfz"
     },
     {
       "name": "Akoum Hellkite",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/akoum_hellkite.rs",
       "set": "bfz"
     },
     {
       "name": "Akoum Stonewaker",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/akoum_stonewaker.rs",
       "set": "bfz"
     },
     {
       "name": "Aligned Hedron Network",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/aligned_hedron_network.rs",
       "set": "bfz"
     },
@@ -138050,56 +138050,56 @@
     {
       "name": "Angel of Renewal",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/angel_of_renewal.rs",
       "set": "bfz"
     },
     {
       "name": "Angelic Captain",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/angelic_captain.rs",
       "set": "bfz"
     },
     {
       "name": "Bane of Bala Ged",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/bane_of_bala_ged.rs",
       "set": "bfz"
     },
     {
       "name": "Barrage Tyrant",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/barrage_tyrant.rs",
       "set": "bfz"
     },
     {
       "name": "Beastcaller Savant",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/beastcaller_savant.rs",
       "set": "bfz"
     },
     {
       "name": "Benthic Infiltrator",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/benthic_infiltrator.rs",
       "set": "bfz"
     },
     {
       "name": "Blight Herder",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/blight_herder.rs",
       "set": "bfz"
     },
@@ -138162,24 +138162,24 @@
     {
       "name": "Boiling Earth",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/boiling_earth.rs",
       "set": "bfz"
     },
     {
       "name": "Breaker of Armies",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/breaker_of_armies.rs",
       "set": "bfz"
     },
     {
       "name": "Bring to Light",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/bring_to_light.rs",
       "set": "bfz"
     },
@@ -138202,8 +138202,8 @@
     {
       "name": "Brutal Expulsion",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/brutal_expulsion.rs",
       "set": "bfz"
     },
@@ -138234,8 +138234,8 @@
     {
       "name": "Chasm Guide",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/chasm_guide.rs",
       "set": "bfz"
     },
@@ -138266,16 +138266,16 @@
     {
       "name": "Complete Disregard",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/complete_disregard.rs",
       "set": "bfz"
     },
     {
       "name": "Conduit of Ruin",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/conduit_of_ruin.rs",
       "set": "bfz"
     },
@@ -138290,8 +138290,8 @@
     {
       "name": "Cryptic Cruiser",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/cryptic_cruiser.rs",
       "set": "bfz"
     },
@@ -138306,16 +138306,16 @@
     {
       "name": "Dampening Pulse",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/dampening_pulse.rs",
       "set": "bfz"
     },
     {
       "name": "Deathless Behemoth",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/deathless_behemoth.rs",
       "set": "bfz"
     },
@@ -138330,8 +138330,8 @@
     {
       "name": "Desolation Twin",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/desolation_twin.rs",
       "set": "bfz"
     },
@@ -138346,24 +138346,24 @@
     {
       "name": "Drana's Emissary",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/drana_s_emissary.rs",
       "set": "bfz"
     },
     {
       "name": "Drana, Liberator of Malakir",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/drana_liberator_of_malakir.rs",
       "set": "bfz"
     },
     {
       "name": "Drowner of Hope",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/drowner_of_hope.rs",
       "set": "bfz"
     },
@@ -138378,24 +138378,24 @@
     {
       "name": "Earthen Arms",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/earthen_arms.rs",
       "set": "bfz"
     },
     {
       "name": "Eldrazi Skyspawner",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/eldrazi_skyspawner.rs",
       "set": "bfz"
     },
     {
       "name": "Emeria Shepherd",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/emeria_shepherd.rs",
       "set": "bfz"
     },
@@ -138410,24 +138410,24 @@
     {
       "name": "Endless One",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/endless_one.rs",
       "set": "bfz"
     },
     {
       "name": "Exert Influence",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/exert_influence.rs",
       "set": "bfz"
     },
     {
       "name": "Expedition Envoy",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/expedition_envoy.rs",
       "set": "bfz"
     },
@@ -138450,8 +138450,8 @@
     {
       "name": "Felidar Sovereign",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/felidar_sovereign.rs",
       "set": "bfz"
     },
@@ -138466,8 +138466,8 @@
     {
       "name": "Firemantle Mage",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/firemantle_mage.rs",
       "set": "bfz"
     },
@@ -138490,8 +138490,8 @@
     {
       "name": "Gideon, Ally of Zendikar",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/gideon_ally_of_zendikar.rs",
       "set": "bfz"
     },
@@ -138506,56 +138506,56 @@
     {
       "name": "Greenwarden of Murasa",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/greenwarden_of_murasa.rs",
       "set": "bfz"
     },
     {
       "name": "Grip of Desolation",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/grip_of_desolation.rs",
       "set": "bfz"
     },
     {
       "name": "Grove Rumbler",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/grove_rumbler.rs",
       "set": "bfz"
     },
     {
       "name": "Grovetender Druids",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/grovetender_druids.rs",
       "set": "bfz"
     },
     {
       "name": "Gruesome Slaughter",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/gruesome_slaughter.rs",
       "set": "bfz"
     },
     {
       "name": "Guardian of Tazeem",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/guardian_of_tazeem.rs",
       "set": "bfz"
     },
     {
       "name": "Guul Draz Overseer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/guul_draz_overseer.rs",
       "set": "bfz"
     },
@@ -138570,16 +138570,16 @@
     {
       "name": "Halimar Tidecaller",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/halimar_tidecaller.rs",
       "set": "bfz"
     },
     {
       "name": "Hedron Blade",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/hedron_blade.rs",
       "set": "bfz"
     },
@@ -138594,88 +138594,88 @@
     {
       "name": "Hero of Goma Fada",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/hero_of_goma_fada.rs",
       "set": "bfz"
     },
     {
       "name": "Horribly Awry",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/horribly_awry.rs",
       "set": "bfz"
     },
     {
       "name": "Incubator Drone",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/incubator_drone.rs",
       "set": "bfz"
     },
     {
       "name": "Infuse with the Elements",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/infuse_with_the_elements.rs",
       "set": "bfz"
     },
     {
       "name": "Kalastria Healer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/kalastria_healer.rs",
       "set": "bfz"
     },
     {
       "name": "Kiora, Master of the Depths",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/kiora_master_of_the_depths.rs",
       "set": "bfz"
     },
     {
       "name": "Kor Bladewhirl",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/kor_bladewhirl.rs",
       "set": "bfz"
     },
     {
       "name": "Kor Entanglers",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/kor_entanglers.rs",
       "set": "bfz"
     },
     {
       "name": "Kozilek's Sentinel",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/kozilek_s_sentinel.rs",
       "set": "bfz"
     },
     {
       "name": "Lantern Scout",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/lantern_scout.rs",
       "set": "bfz"
     },
     {
       "name": "Lithomancer's Focus",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/lithomancer_s_focus.rs",
       "set": "bfz"
     },
@@ -138690,8 +138690,8 @@
     {
       "name": "Makindi Patrol",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/makindi_patrol.rs",
       "set": "bfz"
     },
@@ -138706,8 +138706,8 @@
     {
       "name": "March from the Tomb",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/march_from_the_tomb.rs",
       "set": "bfz"
     },
@@ -138722,104 +138722,104 @@
     {
       "name": "Mire's Malice",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/mire_s_malice.rs",
       "set": "bfz"
     },
     {
       "name": "Mist Intruder",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/mist_intruder.rs",
       "set": "bfz"
     },
     {
       "name": "Molten Nursery",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/molten_nursery.rs",
       "set": "bfz"
     },
     {
       "name": "Munda, Ambush Leader",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/munda_ambush_leader.rs",
       "set": "bfz"
     },
     {
       "name": "Murasa Ranger",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/murasa_ranger.rs",
       "set": "bfz"
     },
     {
       "name": "Murk Strider",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/murk_strider.rs",
       "set": "bfz"
     },
     {
       "name": "Nettle Drone",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/nettle_drone.rs",
       "set": "bfz"
     },
     {
       "name": "Nissa's Renewal",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/nissa_s_renewal.rs",
       "set": "bfz"
     },
     {
       "name": "Noyan Dar, Roil Shaper",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/noyan_dar_roil_shaper.rs",
       "set": "bfz"
     },
     {
       "name": "Ob Nixilis Reignited",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/ob_nixilis_reignited.rs",
       "set": "bfz"
     },
     {
       "name": "Oblivion Sower",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/oblivion_sower.rs",
       "set": "bfz"
     },
     {
       "name": "Omnath, Locus of Rage",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/omnath_locus_of_rage.rs",
       "set": "bfz"
     },
     {
       "name": "Ondu Champion",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/ondu_champion.rs",
       "set": "bfz"
     },
@@ -138834,24 +138834,24 @@
     {
       "name": "Oracle of Dust",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/oracle_of_dust.rs",
       "set": "bfz"
     },
     {
       "name": "Oran-Rief Hydra",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/oran_rief_hydra.rs",
       "set": "bfz"
     },
     {
       "name": "Painful Truths",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/painful_truths.rs",
       "set": "bfz"
     },
@@ -138866,8 +138866,8 @@
     {
       "name": "Pathway Arrows",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/pathway_arrows.rs",
       "set": "bfz"
     },
@@ -138882,8 +138882,8 @@
     {
       "name": "Plated Crusher",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/plated_crusher.rs",
       "set": "bfz"
     },
@@ -138898,8 +138898,8 @@
     {
       "name": "Prism Array",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/prism_array.rs",
       "set": "bfz"
     },
@@ -138914,112 +138914,112 @@
     {
       "name": "Quarantine Field",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/quarantine_field.rs",
       "set": "bfz"
     },
     {
       "name": "Radiant Flames",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/radiant_flames.rs",
       "set": "bfz"
     },
     {
       "name": "Resolute Blademaster",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/resolute_blademaster.rs",
       "set": "bfz"
     },
     {
       "name": "Retreat to Coralhelm",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/retreat_to_coralhelm.rs",
       "set": "bfz"
     },
     {
       "name": "Retreat to Emeria",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/retreat_to_emeria.rs",
       "set": "bfz"
     },
     {
       "name": "Retreat to Hagra",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/retreat_to_hagra.rs",
       "set": "bfz"
     },
     {
       "name": "Retreat to Kazandu",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/retreat_to_kazandu.rs",
       "set": "bfz"
     },
     {
       "name": "Retreat to Valakut",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/retreat_to_valakut.rs",
       "set": "bfz"
     },
     {
       "name": "Rising Miasma",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/rising_miasma.rs",
       "set": "bfz"
     },
     {
       "name": "Roil Spout",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/roil_spout.rs",
       "set": "bfz"
     },
     {
       "name": "Roil's Retribution",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/roil_s_retribution.rs",
       "set": "bfz"
     },
     {
       "name": "Ruin Processor",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/ruin_processor.rs",
       "set": "bfz"
     },
     {
       "name": "Ruination Guide",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/ruination_guide.rs",
       "set": "bfz"
     },
     {
       "name": "Ruinous Path",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/ruinous_path.rs",
       "set": "bfz"
     },
@@ -139034,8 +139034,8 @@
     {
       "name": "Salvage Drone",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/salvage_drone.rs",
       "set": "bfz"
     },
@@ -139058,16 +139058,16 @@
     {
       "name": "Scythe Leopard",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/scythe_leopard.rs",
       "set": "bfz"
     },
     {
       "name": "Serene Steward",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/serene_steward.rs",
       "set": "bfz"
     },
@@ -139130,16 +139130,16 @@
     {
       "name": "Skyrider Elf",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/skyrider_elf.rs",
       "set": "bfz"
     },
     {
       "name": "Slab Hammer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/slab_hammer.rs",
       "set": "bfz"
     },
@@ -139178,8 +139178,8 @@
     {
       "name": "Spell Shrivel",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/spell_shrivel.rs",
       "set": "bfz"
     },
@@ -139194,56 +139194,56 @@
     {
       "name": "Swarm Surge",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/swarm_surge.rs",
       "set": "bfz"
     },
     {
       "name": "Sylvan Scrying",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/sylvan_scrying.rs",
       "set": "bfz"
     },
     {
       "name": "Tajuru Beastmaster",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/tajuru_beastmaster.rs",
       "set": "bfz"
     },
     {
       "name": "Tajuru Warcaller",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/tajuru_warcaller.rs",
       "set": "bfz"
     },
     {
       "name": "Tide Drifter",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/tide_drifter.rs",
       "set": "bfz"
     },
     {
       "name": "Titan's Presence",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/titan_s_presence.rs",
       "set": "bfz"
     },
     {
       "name": "Touch of the Void",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/touch_of_the_void.rs",
       "set": "bfz"
     },
@@ -139258,32 +139258,32 @@
     {
       "name": "Tunneling Geopede",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/tunneling_geopede.rs",
       "set": "bfz"
     },
     {
       "name": "Turn Against",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/turn_against.rs",
       "set": "bfz"
     },
     {
       "name": "Ugin's Insight",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/ugin_s_insight.rs",
       "set": "bfz"
     },
     {
       "name": "Ulamog's Despoiler",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/ulamog_s_despoiler.rs",
       "set": "bfz"
     },
@@ -139298,56 +139298,56 @@
     {
       "name": "Ulamog's Reclaimer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/ulamog_s_reclaimer.rs",
       "set": "bfz"
     },
     {
       "name": "Ulamog, the Ceaseless Hunger",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/ulamog_the_ceaseless_hunger.rs",
       "set": "bfz"
     },
     {
       "name": "Undergrowth Champion",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/undergrowth_champion.rs",
       "set": "bfz"
     },
     {
       "name": "Unified Front",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/unified_front.rs",
       "set": "bfz"
     },
     {
       "name": "Unnatural Aggression",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/unnatural_aggression.rs",
       "set": "bfz"
     },
     {
       "name": "Vestige of Emrakul",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/vestige_of_emrakul.rs",
       "set": "bfz"
     },
     {
       "name": "Veteran Warleader",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/veteran_warleader.rs",
       "set": "bfz"
     },
@@ -139370,8 +139370,8 @@
     {
       "name": "Void Winnower",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/void_winnower.rs",
       "set": "bfz"
     },
@@ -139386,24 +139386,24 @@
     {
       "name": "Windrider Patrol",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/windrider_patrol.rs",
       "set": "bfz"
     },
     {
       "name": "Woodland Wanderer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/woodland_wanderer.rs",
       "set": "bfz"
     },
     {
       "name": "Zada, Hedron Grinder",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/zada_hedron_grinder.rs",
       "set": "bfz"
     },

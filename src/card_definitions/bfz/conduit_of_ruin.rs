@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility::untargeted(
         TriggerCondition::SelfCast,
         &[
-            Instruction::may_if(OptionalCondition::LibraryNotEmpty, 1),
+            Instruction::may(1),
             Instruction::search(SearchSpec {
                 filter: SearchFilter::AllOf(&[
                     SearchFilter::CreatureColorCount(0),
