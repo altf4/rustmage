@@ -19,7 +19,7 @@
     "oracle_text_sha256": "2051a9dcb9fc151d286d2c9347ed224b2dd547fec88eb6b1bf3de2c698ddbbce"
   },
   "official_rules_source": "https://magic.wizards.com/en/news/feature/battle-for-zendikar-mechanics",
-  "complete": false,
+  "complete": true,
   "xmage_dependencies": [
     {
       "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
@@ -146,5 +146,8 @@
       "path": "Mage/src/main/java/mage/target/targetpointer/FixedTarget.java",
       "sha256": "ca18f88e54fc4900ca4ccf7f677caba3a537fcfb5a6cf598a8368640a46ee3dd"
     }
+  ],
+  "rules_tests": [
+    "bfz_gg_landfall::noyan_dar_animates_only_when_the_optional_counter_placement_is_paid"
   ]
 }

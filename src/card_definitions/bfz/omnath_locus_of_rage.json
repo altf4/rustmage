@@ -19,7 +19,7 @@
     "oracle_text_sha256": "4ba3e4a5a97fbecd87cb66be2fcb457fe0606d096c042686ebdbd97982940783"
   },
   "official_rules_source": "https://magic.wizards.com/en/news/feature/battle-for-zendikar-mechanics",
-  "complete": false,
+  "complete": true,
   "xmage_dependencies": [
     {
       "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
@@ -96,5 +96,8 @@
       "path": "Mage/src/main/java/mage/target/common/TargetAnyTarget.java",
       "sha256": "94f28b8a4a9908ef9b7599805c0ac39faf0aae249231969cd51373db206ebf34"
     }
+  ],
+  "rules_tests": [
+    "bfz_gg_landfall::omnath_creates_red_green_elementals_and_two_deaths_deal_three_each"
   ]
 }

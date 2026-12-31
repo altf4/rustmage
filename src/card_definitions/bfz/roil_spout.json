@@ -19,7 +19,7 @@
     "oracle_text_sha256": "18941e844a554c4d219221c07deff812386e3bf47e05e4c341c7169676512487"
   },
   "official_rules_source": "https://magic.wizards.com/en/news/feature/battle-for-zendikar-mechanics",
-  "complete": false,
+  "complete": true,
   "xmage_dependencies": [
     {
       "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
@@ -51,5 +51,8 @@
       "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
       "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
     }
+  ],
+  "rules_tests": [
+    "bfz_gg_landfall::earthen_arms_can_choose_one_land_twice_and_roil_spout_still_awakes_when_only_its_land_is_legal"
   ]
 }
