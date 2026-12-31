@@ -409,3 +409,59 @@ fn keeping_a_mana_activation_replays_the_frozen_converted_gain_once() {
         assert_eq!(raw.snapshot(), indexed.snapshot());
     }
 }
+
+#[test]
+fn simultaneous_converted_lifelink_reaches_one_lethal_life_total_replacement() {
+    let remedy = Card::from_name("Rest in Peace").unwrap();
+    let _rules = fixture_rules::activate(&[(remedy, &CONVERT_GAIN)]);
+    let player = Player::P0;
+    let opponent = player.other();
+    for prevent_one in [false, true] {
+        let mut game = scenario(player);
+        game.state.players[player.index()].life = 3;
+        put(&mut game, opponent, remedy.name(), Zone::Battlefield);
+        let angel = put(&mut game, player, "Enduring Angel", Zone::Battlefield);
+        let first = put(&mut game, player, "Vampire Nighthawk", Zone::Battlefield);
+        let second = put(&mut game, player, "Vampire Nighthawk", Zone::Battlefield);
+        if prevent_one {
+            let shield = put(&mut game, player, "Mending Hands", Zone::Hand);
+            cast(&mut game, shield, Some(Target::Card(first)));
+            settle(&mut game);
+        }
+
+        let fight = put(&mut game, player, "Pit Fight", Zone::Hand);
+        act(&mut game, Action::AnnounceCast { card: fight });
+        act(&mut game, Action::ChooseSpellCost { cost: 0 });
+        for creature in [first, second] {
+            act(
+                &mut game,
+                Action::ChooseTarget {
+                    target: Target::Card(creature),
+                },
+            );
+        }
+        pay(&mut game);
+        act(&mut game, Action::Pass);
+        let index = game
+            .legal_actions()
+            .iter()
+            .position(|action| *action == Action::Pass)
+            .unwrap();
+        let mut indexed = game.clone();
+        indexed
+            .apply_index(opponent, game.revision(), index)
+            .unwrap();
+        act(&mut game, Action::Pass);
+        assert_eq!(game.snapshot(), indexed.snapshot());
+
+        assert_eq!(game.outcome(), None);
+        assert_eq!(life(&game, opponent), 20);
+        assert_eq!(life(&game, player), if prevent_one { 1 } else { 3 });
+        assert_eq!(game.is_transformed(angel), !prevent_one);
+        assert_eq!(game.state.players[player.index()].life_gained_this_turn, 0);
+        assert_eq!(
+            game.state.players[player.index()].life_lost_this_turn,
+            if prevent_one { 2 } else { 0 }
+        );
+    }
+}
