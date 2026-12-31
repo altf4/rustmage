@@ -171,17 +171,26 @@ impl Game {
                     components: row
                         .components
                         .iter()
-                        .map(|part| MergedComponentView {
-                            object: part.object,
-                            card: (!part.face_down
-                                || self.state.outcome.is_some()
-                                || self.manifest_viewers(part.object).unwrap_or(part.known_to)
-                                    & (1 << viewer.index())
-                                    != 0
-                                || self.shares_information(viewer, controller))
-                            .then_some(part.card),
-                            token: part.token,
-                            face_down: part.face_down,
+                        .enumerate()
+                        .map(|(index, part)| {
+                            // The face-down registry describes the top face.
+                            // Even when the slot belongs to a lower component,
+                            // top-face knowledge cannot reveal that component.
+                            let known = if index == 0 {
+                                self.manifest_viewers(row.object).unwrap_or(part.known_to)
+                            } else {
+                                part.known_to
+                            };
+                            MergedComponentView {
+                                object: part.object,
+                                card: (!part.face_down
+                                    || self.state.outcome.is_some()
+                                    || known & (1 << viewer.index()) != 0
+                                    || self.shares_information(viewer, controller))
+                                .then_some(part.card),
+                                token: part.token,
+                                face_down: part.face_down,
+                            }
                         })
                         .collect(),
                 }
@@ -335,8 +344,10 @@ impl Game {
             return;
         };
         for part in &mut row.components {
-            part.face_down = true;
-            part.known_to = 0b11;
+            if !part.face_down {
+                part.face_down = true;
+                part.known_to = 0b11;
+            }
         }
     }
 
