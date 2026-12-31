@@ -1733,14 +1733,13 @@ pub(crate) struct SourceDetailsLki {
     mana_value: u64,
 }
 
-/// Rare last-known facts that survive the referenced objects leaving.
+/// Rare targeting facts that survive the referenced objects leaving.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(crate) struct TargetingLki {
     source_details: Option<SourceDetailsLki>,
     source_combat_opponents: Option<SharedVec<SourceCombatOpponent>>,
     target_types: legality_work::Rows<(ObjectRef, TargetTypeLki)>,
-    attached_copy: Option<Box<(ObjectRef, CopyRecipe)>>,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -2090,10 +2089,7 @@ impl SpellView {
                     });
             } else if let Some(facts) = &mut self.targeting_lki {
                 facts.source_details = None;
-                if facts.target_types.is_empty()
-                    && facts.source_combat_opponents.is_none()
-                    && facts.attached_copy.is_none()
-                {
+                if facts.target_types.is_empty() && facts.source_combat_opponents.is_none() {
                     self.targeting_lki = None;
                 }
             }
@@ -2173,12 +2169,12 @@ impl SpellView {
             .find_map(|(reference, player)| (*reference == object).then_some(*player))
     }
 
-    fn needs_copy_lki(&self, subject: Subject) -> bool {
+    fn needs_source_copy_lki(&self) -> bool {
         if !self.has_typed_ability() {
             return false;
         }
         let copies_source =
-            |program: &[Instruction]| program.iter().any(|op| op.copies_subject(subject));
+            |program: &[Instruction]| program.iter().any(|op| op.copies_subject(Subject::Source));
         // A trigger can be waiting for its mode choice when its source leaves.
         self.program()
             .is_some_and(|(_, program)| copies_source(program))
@@ -2194,10 +2190,7 @@ impl SpellView {
     }
     pub(super) fn clear_target_type_lki(&mut self) {
         if let Some(facts) = &mut self.targeting_lki {
-            if facts.source_details.is_some()
-                || facts.source_combat_opponents.is_some()
-                || facts.attached_copy.is_some()
-            {
+            if facts.source_details.is_some() || facts.source_combat_opponents.is_some() {
                 facts.target_types = Default::default();
             } else {
                 self.targeting_lki = None;
@@ -2287,10 +2280,6 @@ impl SpellView {
             + self.targeting_lki.as_ref().map_or(0, |facts| {
                 std::mem::size_of::<TargetingLki>()
                     + facts.target_types.len() * std::mem::size_of::<(ObjectRef, TargetTypeLki)>()
-                    + facts
-                        .attached_copy
-                        .as_deref()
-                        .map_or(0, std::mem::size_of_val)
                     + facts.source_combat_opponents.as_ref().map_or(0, |rows| {
                         std::mem::size_of::<Vec<SourceCombatOpponent>>()
                             + rows.len() * std::mem::size_of::<SourceCombatOpponent>()
@@ -15314,7 +15303,6 @@ impl Game {
             }
         }
         if before.zone == Zone::Battlefield {
-            let attached_copy = self.departing_attachment_copy_recipe(before.reference);
             self.capture_delayed_copy_source_departure(&before);
             self.capture_waiting_source_types(&before, false);
             self.forget_temporary_control(before.reference);
@@ -15375,16 +15363,10 @@ impl Game {
                     item.remember_departed_controller(&before);
                 }
                 item.visit_with_captured_copies_mut(|item| {
-                    if item.attachment_reference(&self.state.objects) == Some(before.reference) {
-                        if item.reads_attached_controller() {
-                            item.remember_departed_controller(&before);
-                        }
-                        if let Some(recipe) = attached_copy
-                            && item.needs_copy_lki(Subject::Attached)
-                        {
-                            item.targeting_lki.get_or_insert_default().attached_copy =
-                                Some(Box::new((before.reference, recipe)));
-                        }
+                    if item.attachment_reference(&self.state.objects) == Some(before.reference)
+                        && item.reads_attached_controller()
+                    {
+                        item.remember_departed_controller(&before);
                     }
                     if item
                         .source
@@ -15398,7 +15380,7 @@ impl Game {
                             DamageFacts::from_view(&before);
                         // Opt-in copy continuations read the last battlefield blueprint,
                         // not the blueprint from when the ability originally triggered.
-                        if item.needs_copy_lki(Subject::Source) {
+                        if item.needs_source_copy_lki() {
                             let recipe = before
                                 .copy_recipe
                                 .unwrap_or_else(|| CopyRecipe::new(before.card));

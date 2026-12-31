@@ -1,4 +1,4 @@
-//! Temporary copies read the current or last exact Aura bearer.
+//! Temporary copies read the exact attacker that triggered the Aura.
 use crate::support::*;
 use rustmage as _;
 use rustmage_core::{
@@ -18,7 +18,7 @@ const MIRROR: CardRules = CardRules {
             &[
                 Instruction::may(1),
                 Instruction::CreateCopyTokenUntilEndOfCombat {
-                    subject: Subject::Attached,
+                    subject: Subject::Event,
                     amount: 1,
                     ability: 1,
                 },
@@ -51,7 +51,7 @@ fn copy_tokens(game: &Game, player: Player, skip: ObjectRef) -> Vec<ObjectView> 
 }
 
 #[test]
-fn mirror_uses_changed_or_last_bearer_and_exiles_only_its_actual_combat_cohort() {
+fn mirror_copies_the_triggering_attacker_and_exiles_only_its_actual_combat_cohort() {
     let mirror = Card::from_name("Curious Obsession").unwrap();
     let _fixture = fixture_rules::activate(&[(mirror, &MIRROR)]);
     let defender = Player::P0;
@@ -65,7 +65,6 @@ fn mirror_uses_changed_or_last_bearer_and_exiles_only_its_actual_combat_cohort()
     settle(&mut game);
     let aura_ref = game.object_ref(aura);
     let original = game.object_view(old).card;
-    let replacement = game.object_view(new).card;
     let existing = game.state.objects.len() as CardId;
     game.stage_copy_creation(defender, CopyRecipe::new(original), 1);
     game.advance_replacements(true);
@@ -99,18 +98,18 @@ fn mirror_uses_changed_or_last_bearer_and_exiles_only_its_actual_combat_cohort()
     act(&mut live, Action::ChooseOptional { accept: true });
     let changed = copy_tokens(&live, defender, existing);
     assert_eq!(changed.len(), 2);
-    assert!(changed.iter().all(|token| token.card == replacement));
+    assert!(changed.iter().all(|token| token.card == original));
 
     let mut departed = game.clone();
     departed.move_exact_source_aura(aura_ref, new_ref);
     departed.move_object(aura, Zone::Exile);
-    departed.move_object(new, Zone::Graveyard);
+    departed.move_object(old, Zone::Graveyard);
     passes(&mut departed);
     assert_eq!(departed.actor(), Some(defender));
     act(&mut departed, Action::ChooseOptional { accept: true });
     let copies = copy_tokens(&departed, defender, existing);
     assert_eq!(copies.len(), 2);
-    assert!(copies.iter().all(|token| token.card == replacement));
+    assert!(copies.iter().all(|token| token.card == original));
 
     passes(&mut game);
     act(&mut game, Action::ChooseOptional { accept: false });

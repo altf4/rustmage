@@ -104,7 +104,7 @@
       "sha256": "ca18f88e54fc4900ca4ccf7f677caba3a537fcfb5a6cf598a8368640a46ee3dd"
     }
   ],
-  "official_rules_source": "https://mtgdissected.com/wp-content/uploads/2015/03/dragons-of-tarkir-faq.pdf",
+  "official_rules_source": "https://media.wizards.com/2026/downloads/MagicCompRules%2020261106.pdf#page=106",
   "scryfall_reference": {
     "scryfall_id": "f837b050-70a6-46f0-963d-4badb37a42a1",
     "set": "dtk",
@@ -119,6 +119,6 @@
   "complete": true,
   "rules_tests": [
     "dtk_white_blue_cards::mirror_mockery_copies_an_attacker_and_cleans_up_at_end_of_combat",
-    "dtk_attached_copy_engine::mirror_uses_changed_or_last_bearer_and_exiles_only_its_actual_combat_cohort"
+    "dtk_attached_copy_engine::mirror_copies_the_triggering_attacker_and_exiles_only_its_actual_combat_cohort"
   ]
 }

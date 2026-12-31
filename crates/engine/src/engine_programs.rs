@@ -5797,15 +5797,30 @@ impl Game {
                     let event = Some(Box::new(event));
                     if blocking {
                         self.queue_trigger_from(source, index, event);
-                    } else if self.queue_attack_trigger_from(source, index, event)
-                        && ability.program.iter().any(|instruction| {
+                    } else if self.queue_attack_trigger_from(source, index, event) {
+                        if ability.program.iter().any(|instruction| {
                             matches!(
                                 instruction,
                                 Instruction::PutCountersOnAttackBearerAndSharedCreatureTypes { .. }
                             )
-                        })
-                    {
-                        self.bind_trigger_damage_actor(recipient);
+                        }) {
+                            self.bind_trigger_damage_actor(recipient);
+                        } else if ability
+                            .program
+                            .iter()
+                            .any(|instruction| instruction.copies_subject(Subject::Event))
+                        {
+                            let recipe = self.copiable_recipe(recipient);
+                            self.state
+                                .pending_trigger_mut()
+                                .set_event_object(EventObjectView {
+                                    object: recipient,
+                                    facts: EventObjectFacts::Copiable(recipe),
+                                    semantic_objects: None,
+                                    conniver_creature: None,
+                                    subtype_lki: None,
+                                });
+                        }
                     }
                 }
             }
