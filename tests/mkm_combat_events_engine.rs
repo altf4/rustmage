@@ -2250,3 +2250,70 @@ fn event_aura_destruction_checks_the_exact_bearer_and_subtype_damage_uses_a_unio
     settle(&mut game);
     assert_eq!(game.state.players[p.index()].life, 21);
 }
+
+#[test]
+fn regeneration_group_shields_other_current_creatures_once_and_ignores_hexproof() {
+    const MAGIC: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
+            &[
+                Instruction::Regenerate(Subject::Targets),
+                Instruction::draw(1),
+                Instruction::IfAmountAtLeast {
+                    value: AmountValue::Stat(StatValue::Count(CountFilter::in_your_graveyard(
+                        INSTANT_KIND | SORCERY_KIND,
+                    ))),
+                    minimum: 2,
+                    skip: 1,
+                },
+                Instruction::AffectBattlefieldGroup {
+                    group: BattlefieldGroup::YourCreaturesExceptTargets,
+                    predicates: &[],
+                    effect: BattlefieldGroupEffect::Regenerate,
+                },
+            ],
+        ),
+        ..CardRules::EMPTY
+    };
+    let spell = named("Opt");
+    let _rules = fixture_rules::activate(&[(spell, &MAGIC)]);
+    let caster = Player::P0;
+    let opponent = caster.other();
+    for (target_owner, mastery) in [(caster, true), (opponent, true), (caster, false)] {
+        let mut game = scenario(caster);
+        let primary = put(&mut game, target_owner, "Bear Cub", Zone::Battlefield);
+        let another = put(&mut game, caster, "Hill Giant", Zone::Battlefield);
+        let foe = put(&mut game, opponent, "Grizzly Bears", Zone::Battlefield);
+        let ref_another = game.object_ref(another);
+        game.grant_keyword_effects(&[another], ref_another, Keywords::SHROUD);
+        put(&mut game, caster, "Shock", Zone::Graveyard);
+        if mastery {
+            put(&mut game, caster, "Divination", Zone::Graveyard);
+        }
+        put(&mut game, caster, "Forest", Zone::Library);
+        let spell = put(&mut game, caster, spell.name(), Zone::Hand);
+        cast(&mut game, spell, Some(Target::Card(primary)));
+        settle(&mut game);
+        assert_eq!(game.hand_count(caster), 1);
+        let mut expected = vec![game.object_ref(primary)];
+        if mastery {
+            expected.push(ref_another);
+        }
+        let shields = game.observe(caster).regeneration_shields;
+        assert_eq!(
+            shields
+                .iter()
+                .map(|shield| shield.recipient)
+                .collect::<Vec<_>>(),
+            expected
+        );
+        let late = put(&mut game, caster, "Bear Cub", Zone::Battlefield);
+        let batch = [primary, another, foe, late].map(|id| game.object_ref(id));
+        game.destroy_objects_outcome(batch);
+        assert!(game.on_battlefield(primary) && game.object_view(primary).tapped);
+        assert_eq!(game.on_battlefield(another), mastery);
+        assert!(!game.on_battlefield(foe));
+        assert!(!game.on_battlefield(late));
+        assert!(game.observe(caster).regeneration_shields.is_empty());
+    }
+}

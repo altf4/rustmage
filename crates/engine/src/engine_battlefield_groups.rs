@@ -889,6 +889,7 @@ impl Game {
                     .collect();
                 self.effect_counters(changes, replacements::ResumeMode::Program);
             }
+            Regenerate => self.grant_regeneration_to(item, ids),
             Destroy | Exile => self.move_battlefield_ids(ids, effect == Exile),
             ReturnToHand => self.return_battlefield_ids(&ids, None),
         }

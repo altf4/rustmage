@@ -4900,6 +4900,7 @@ pub enum BattlefieldGroupEffect {
     },
     DoubleEachCounter,
     DoubleCounters(CounterKind),
+    Regenerate,
     Destroy,
     Exile,
     ReturnToHand,
