@@ -377,6 +377,7 @@ impl Game {
                     | TriggerCondition::OpponentCreatureBlocksSmall
                     | TriggerCondition::SourceOrEquippedCreatureBecomesBlocked
                     | TriggerCondition::EquippedCreatureBecomesBlocked
+                    | TriggerCondition::EquippedCreatureBecomesBlockedByColorless
                     | TriggerCondition::ControlledSubtypeBecomesBlocked(_)
                     | TriggerCondition::ControlledCreatureBecomesBlocked
                     | TriggerCondition::ControlledKeywordCreatureBecomesBlocked(_)

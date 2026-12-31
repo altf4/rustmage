@@ -16060,6 +16060,8 @@ pub enum TriggerCondition {
     SourceOrEquippedCreatureBecomesBlocked,
     /// The object wearing this Equipment becomes blocked, once for all its blockers.
     EquippedCreatureBecomesBlocked,
+    /// The exact equipped attacker acquires one or more colorless blockers in one event.
+    EquippedCreatureBecomesBlockedByColorless,
     /// One event for each controlled attacker of this subtype newly blocked.
     ControlledSubtypeBecomesBlocked(&'static str),
     ControlledCreatureBecomesBlocked,

@@ -2047,6 +2047,7 @@ impl Game {
                     | TriggerCondition::AttackExerted
                     | TriggerCondition::SourceOrEquippedCreatureBecomesBlocked
                     | TriggerCondition::EquippedCreatureBecomesBlocked
+                    | TriggerCondition::EquippedCreatureBecomesBlockedByColorless
                     | TriggerCondition::ControlledSubtypeBecomesBlocked(_)
                     | TriggerCondition::ControlledCreatureBecomesBlocked
                     | TriggerCondition::ControlledKeywordCreatureBecomesBlocked(_)
@@ -5180,7 +5181,7 @@ impl Game {
                 }
             }
         }
-        if newly_blocked.is_empty() {
+        if newly_blocked.is_empty() && first_new_block == self.state.blocks.len() {
             return;
         }
         for &id in newly_blocked {
@@ -5205,6 +5206,7 @@ impl Game {
                             ability.condition.event(),
                             TriggerCondition::SourceOrEquippedCreatureBecomesBlocked
                                 | TriggerCondition::EquippedCreatureBecomesBlocked
+                                | TriggerCondition::EquippedCreatureBecomesBlockedByColorless
                                 | TriggerCondition::ControlledSubtypeBecomesBlocked(_)
                                 | TriggerCondition::ControlledCreatureBecomesBlocked
                                 | TriggerCondition::ControlledKeywordCreatureBecomesBlocked(_)
@@ -5213,9 +5215,25 @@ impl Game {
             })
             .map(|id| self.object_view(id))
             .collect();
+        let mut colorless_blocked = None;
         for source in sources {
             for (index, ability) in source.trigger_templates() {
                 let event = ability.condition.event();
+                if event == TriggerCondition::EquippedCreatureBecomesBlockedByColorless {
+                    if let Some(bearer) = source.attached_to
+                        && ability_world::CharacteristicWorld::equipment_attached_to(
+                            self, source.id, bearer,
+                        )
+                        && colorless_blocked
+                            .get_or_insert_with(|| {
+                                self.attackers_with_new_colorless_blockers(first_new_block)
+                            })
+                            .contains(bearer.card)
+                    {
+                        self.queue_blocked_bearer(&source, index, bearer, defender);
+                    }
+                    continue;
+                }
                 if matches!(
                     event,
                     TriggerCondition::SourceOrEquippedCreatureBecomesBlocked
@@ -5231,16 +5249,8 @@ impl Game {
                             }
                             _ => object == source.reference || source.attached_to == Some(object),
                         };
-                        if matches && self.queue_trigger(&source, index) {
-                            self.bind_trigger_damage_actor(object);
-                            let trigger = self
-                                .state
-                                .pending_triggers
-                                .last_mut()
-                                .or_rollback("pending trigger");
-                            // The opponent of the attacking player defends players, planeswalkers, and battles.
-                            trigger.event_player = Some(defender);
-                            trigger.refer_objects([object]);
+                        if matches {
+                            self.queue_blocked_bearer(&source, index, object, defender);
                         }
                     }
                     continue;
@@ -5265,6 +5275,42 @@ impl Game {
                     }
                 }
             }
+        }
+    }
+
+    fn attackers_with_new_colorless_blockers(&self, first_new_block: usize) -> linear::IdSet {
+        use ability_world::CharacteristicWorld;
+
+        let world = self.characteristic_query();
+        let mut blockers = linear::IdMap::<Option<bool>>::default();
+        let mut attackers = linear::IdSet::default();
+        for &(blocker, attacker) in legality_work::rows(&self.state.blocks)
+            .iter()
+            .skip(first_new_block)
+        {
+            let colorless = blockers
+                .entry(u128::from(blocker))
+                .get_or_insert_with(|| world.is_creature(blocker) && world.colors(blocker) == 0);
+            if *colorless {
+                attackers.insert(attacker);
+            }
+        }
+        attackers
+    }
+
+    fn queue_blocked_bearer(
+        &mut self,
+        source: &ObjectView,
+        index: usize,
+        object: ObjectRef,
+        defender: Player,
+    ) {
+        if self.queue_trigger(source, index) {
+            self.bind_trigger_damage_actor(object);
+            let trigger = self.state.pending_trigger_mut();
+            // The opposing player defends players, planeswalkers, and battles.
+            trigger.event_player = Some(defender);
+            trigger.refer_objects([object]);
         }
     }
 
