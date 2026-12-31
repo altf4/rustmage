@@ -328,8 +328,8 @@ impl Game {
         let revealed = self
             .state
             .linked_choices
-            .as_mut()
-            .and_then(|choices| choices.library_cast.take())
+            .as_ref()
+            .and_then(|choices| choices.library_cast.as_ref())
             .is_some_and(|looked| looked.public);
         let ids: Vec<_> = remaining
             .iter()
@@ -340,17 +340,34 @@ impl Game {
             })
             .map(|object| object.card)
             .collect();
-        if !ids.is_empty() {
-            let events = self.move_objects_raw(&ids, destination);
-            if revealed && destination == Zone::Hand {
-                for event in &events {
-                    if event.moved && event.destination == Zone::Hand {
-                        self.remember_public_hand(event.after);
-                    }
+        // The exact reveal remains visible if this batch suspends for a
+        // replacement choice. Clear it when all its movements are committed.
+        let events = if ids.is_empty() {
+            Vec::new()
+        } else {
+            self.move_objects_raw(&ids, destination)
+        };
+        if let Some(choices) = &mut self.state.linked_choices {
+            choices.library_cast = None;
+        }
+        if revealed && destination == Zone::Hand {
+            for event in &events {
+                if event.moved && event.destination == Zone::Hand {
+                    self.remember_public_hand(event.after);
                 }
             }
+        }
+        if !events.is_empty() {
             self.finish_zone_events(&events, &[]);
         }
+    }
+
+    pub(super) fn public_library_cast_contains(&self, object: ObjectRef) -> bool {
+        self.state
+            .linked_choices
+            .as_ref()
+            .and_then(|choices| choices.library_cast.as_ref())
+            .is_some_and(|looked| looked.public && looked.objects.contains(&object))
     }
 
     pub(super) fn finish_library_cast_look(&mut self) {

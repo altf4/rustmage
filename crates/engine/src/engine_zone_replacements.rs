@@ -1784,9 +1784,13 @@ impl Game {
                     return finalize(pick.effect);
                 }
                 let affected = affected_player(before);
+                let revealed_library_card = before.zone == Zone::Library
+                    && self.public_library_cast_contains(before.reference);
                 let can_view_card = match before.zone {
                     Zone::Library => {
-                        self.visible_library_top(affected, before.owner) == Some(before.reference)
+                        revealed_library_card
+                            || self.visible_library_top(affected, before.owner)
+                                == Some(before.reference)
                     }
                     Zone::Exile => self.can_view_hideaway(affected, before.reference),
                     _ => true,
@@ -1797,6 +1801,7 @@ impl Game {
                     affected,
                     public: match before.zone {
                         Zone::Battlefield | Zone::Stack | Zone::Graveyard | Zone::Command => true,
+                        Zone::Library => revealed_library_card,
                         Zone::Exile => !self.exiled_face_down(before.reference),
                         _ => false,
                     },
