@@ -2,12 +2,12 @@ use crate::support::*;
 use rustmage as _;
 use rustmage_core::{cards::*, engine::*};
 
-fn equip(game: &mut Game, equipment: CardId, bearer: CardId) {
+fn equip(game: &mut Game, equipment: CardId, ability: u16, bearer: CardId) {
     act(
         game,
         Action::AnnounceActivate {
             card: equipment,
-            ability: 0,
+            ability,
             counter_payment: Counters::default(),
         },
     );
@@ -69,7 +69,7 @@ fn pathway_arrows_grants_the_bearer_an_ability_and_taps_only_a_colorless_creatur
     let bearer = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
     let colorless = put(&mut game, player.other(), "Ornithopter", Zone::Battlefield);
     let colored = put(&mut game, player.other(), "Hill Giant", Zone::Battlefield);
-    equip(&mut game, arrows, bearer);
+    equip(&mut game, arrows, 1, bearer);
     for (target, shielded, tapped, damage) in [
         (colorless, false, true, 1),
         (colored, false, false, 1),
@@ -79,9 +79,13 @@ fn pathway_arrows_grants_the_bearer_an_ability_and_taps_only_a_colorless_creatur
         if shielded {
             branch.add_counter(target, CounterKind::Shield, 1);
         }
-        choose(
+        let grantor = branch.object_ref(arrows);
+        act(
             &mut branch,
-            |action| matches!(action, Action::AnnounceActivate { card, .. } if *card == bearer),
+            Action::AnnounceAttachedAbility {
+                grantor,
+                ability: 0,
+            },
         );
         act(
             &mut branch,
@@ -109,7 +113,7 @@ fn slab_hammer_returns_a_controlled_land_and_modifies_the_original_wearer() {
     let borrowed_land = put(&mut game, opponent, "Forest", Zone::Battlefield);
     game.record_control(game.object_ref(borrowed_land), player, None);
     let opponent_land = put(&mut game, opponent, "Forest", Zone::Battlefield);
-    equip(&mut game, hammer, bearer);
+    equip(&mut game, hammer, 0, bearer);
     assert_eq!(stats(&game, bearer), (2, 2));
     game.state.step = Step::Attackers;
     game.state.pending = Pending::Attackers;

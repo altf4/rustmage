@@ -282,3 +282,75 @@ fn shrine_counts_all_controlled_lands_and_its_two_mana_pay_only_for_colorless_sp
     assert!(game.on_battlefield(devoid));
     assert!(game.observe(player).mana_lots.is_empty());
 }
+
+#[test]
+fn lumbering_falls_and_shambling_vent_keep_land_types_and_mana_during_animation() {
+    let player = Player::P0;
+    for (name, payment, allowed, size, keyword) in [
+        (
+            "Lumbering Falls",
+            [0, 1, 0, 0, 1, 2],
+            [1, 4],
+            (3, 3),
+            Keywords::HEXPROOF,
+        ),
+        (
+            "Shambling Vent",
+            [1, 0, 1, 0, 0, 1],
+            [0, 2],
+            (2, 3),
+            Keywords::LIFELINK,
+        ),
+    ] {
+        let mut game = scenario(player);
+        let land = put(&mut game, player, name, Zone::Hand);
+        act(&mut game, Action::PlayLand { card: land });
+        assert!(game.object_view(land).tapped);
+        let activate = Action::AnnounceActivate {
+            card: land,
+            ability: 1,
+            counter_payment: Counters::default(),
+        };
+        let mut short = payment;
+        short[allowed[0]] -= 1;
+        short[5] += 1;
+        game.state.players[player.index()].mana = short;
+        reject(&mut game, activate.clone());
+        game.state.players[player.index()].mana = payment;
+        act(&mut game, activate);
+        act(&mut game, Action::PayCosts { payment });
+        settle(&mut game);
+        let animated = game.object_view(land);
+        assert_eq!(animated.kinds, LAND_KIND | CREATURE_KIND);
+        assert_eq!((animated.power, animated.toughness), size);
+        assert_eq!(animated.colors, (1 << allowed[0]) | (1 << allowed[1]));
+        assert!(animated.has_subtype("Elemental"));
+        assert!(animated.keywords.contains(keyword));
+        assert!(animated.tapped);
+
+        game.state.objects[land as usize].tapped = false;
+        game.state.objects[land as usize].summoning_sick = false;
+        for color in allowed {
+            let mut branch = game.clone();
+            let mut production = [0; 6];
+            production[color] = 1;
+            act(
+                &mut branch,
+                Action::ActivateMana {
+                    card: land,
+                    ability: 0,
+                    production,
+                    payment: [0; 6],
+                    counter_payment: Counters::default(),
+                },
+            );
+            assert_eq!(branch.state.players[player.index()].mana, production);
+        }
+        game.finish_cleanup();
+        let land = game.object_view(land);
+        assert_eq!(land.kinds, LAND_KIND);
+        assert_eq!(land.colors, 0);
+        assert!(!land.has_subtype("Elemental"));
+        assert!(!land.keywords.contains(keyword));
+    }
+}

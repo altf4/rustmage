@@ -341,6 +341,66 @@ fn blight_herder_and_ruin_processor_use_their_printed_payment_sizes_and_rewards(
 }
 
 #[test]
+fn gruesome_slaughter_grants_a_tap_ability_only_to_its_colorless_cohort() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let spell = put(&mut game, player, "Gruesome Slaughter", Zone::Hand);
+    let receiver = put(&mut game, player, "Circuit Mender", Zone::Battlefield);
+    let colored = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+    let victim = put(&mut game, player.other(), "Aegis Turtle", Zone::Battlefield);
+    let opposing = put(&mut game, player.other(), "Ornithopter", Zone::Battlefield);
+    cast(&mut game, spell, None);
+    settle(&mut game);
+    let newer = put(&mut game, player, "Circuit Mender", Zone::Battlefield);
+    let eligible = game.object_ref(receiver);
+    let grants = game
+        .legal_actions()
+        .into_iter()
+        .filter_map(|action| match action {
+            Action::AnnounceSelfGrantedAbility { source, .. } => Some(source),
+            _ => None,
+        })
+        .collect::<Vec<_>>();
+    assert_eq!(grants, [eligible]);
+    let observation = game.observe(player);
+    assert!(
+        observation
+            .objects
+            .iter()
+            .any(|row| row.id == colored && row.colors != 0)
+    );
+    assert!(!grants.contains(&game.object_ref(newer)));
+    assert!(!grants.contains(&game.object_ref(opposing)));
+    choose(
+        &mut game,
+        |action| matches!(action, Action::AnnounceSelfGrantedAbility { source, .. } if *source == eligible),
+    );
+    reject(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Player(player.other()),
+        },
+    );
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(victim),
+        },
+    );
+    if matches!(game.state.pending, Pending::PayCosts { .. }) {
+        pay(&mut game);
+    }
+    settle(&mut game);
+    assert!(game.object_view(receiver).tapped);
+    assert_eq!(game.object_view(victim).damage, 2);
+    game.finish_cleanup();
+    game.state.objects[receiver as usize].tapped = false;
+    assert!(game.legal_actions().iter().all(|action| {
+        !matches!(action, Action::AnnounceSelfGrantedAbility { source, .. } if *source == eligible)
+    }));
+}
+
+#[test]
 fn void_winnower_rejects_even_spells_and_blockers_including_zero() {
     let player = Player::P0;
     let opponent = player.other();
