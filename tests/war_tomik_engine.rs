@@ -455,7 +455,26 @@ fn single_retarget_of_graceful_takedown_lists_an_unbounded_group_in_linear_work(
             })
             .collect::<Vec<_>>();
         assert_eq!(changed_slots, (0..=width as u32).collect::<Vec<_>>());
-        let (work, _) = check_partial_menu(&game, &last);
+        let mut low = 0;
+        let mut high = 1 << 24;
+        while low < high {
+            let midpoint = (low + high) / 2;
+            Game::limit_next_legality_check(midpoint);
+            if game.legal_actions() == menu {
+                high = midpoint;
+            } else {
+                low = midpoint + 1;
+            }
+        }
+        let work = low;
+        let index = menu.iter().position(|action| *action == last).unwrap();
+        let checkpoint = game.snapshot();
+        let mut indexed = game.clone();
+        indexed.apply_index(player, game.revision(), index).unwrap();
+        act(&mut game, last);
+        assert_eq!(game.snapshot(), indexed.snapshot());
+        indexed.restore(&checkpoint).unwrap();
+        assert_eq!(indexed.snapshot(), checkpoint);
         if let Some(before) = previous {
             // Four times the bound targets can cost at most five times the work.
             assert!(
