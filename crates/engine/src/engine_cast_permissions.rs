@@ -196,22 +196,33 @@ impl Game {
 
     fn noncreature_cast_limit(&self, actor: Player) -> NoncreatureCastLimit {
         use StaticAbilityFragment::{
-            ControllerCannotCastNoncreatureSpells, OpponentNoncreatureSpellManaValueLimitedByLands,
+            ControllerCannotCastNoncreatureSpells, EmblemOpponentsCannotCastNoncreatureSpells,
+            OpponentNoncreatureSpellManaValueLimitedByLands,
         };
         ability_evaluation::noncreature_cast_limit(self, actor, || {
             let mut limited_by_lands = false;
             for &source in legality_work::rows(&self.state.static_sources) {
-                let same_controller = self.state.objects[source as usize].controller == actor;
-                if same_controller {
+                let provider = &self.state.objects[source as usize];
+                if provider.controller == actor {
                     if self.active_rule_fragment(source, |f| {
                         matches!(f, ControllerCannotCastNoncreatureSpells)
                     }) {
                         return NoncreatureCastLimit::Forbidden;
                     }
-                } else if !limited_by_lands {
-                    limited_by_lands = self.active_rule_fragment(source, |f| {
-                        matches!(f, OpponentNoncreatureSpellManaValueLimitedByLands)
-                    });
+                } else {
+                    if provider.zone == Zone::Command
+                        && provider.card.is_emblem()
+                        && provider
+                            .card
+                            .static_fragments()
+                            .any(|f| matches!(f, EmblemOpponentsCannotCastNoncreatureSpells))
+                    {
+                        return NoncreatureCastLimit::Forbidden;
+                    }
+                    limited_by_lands = limited_by_lands
+                        || self.active_rule_fragment(source, |f| {
+                            matches!(f, OpponentNoncreatureSpellManaValueLimitedByLands)
+                        });
                 }
             }
             if !limited_by_lands {

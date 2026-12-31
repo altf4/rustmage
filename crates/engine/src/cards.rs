@@ -7302,6 +7302,11 @@ pub enum Instruction {
         token: Card,
         size: AmountValue,
     },
+    /// One tapped token with the sampled copiable base power and toughness.
+    CreateTappedSizedToken {
+        token: Card,
+        size: AmountValue,
+    },
     /// The surviving player target creates a token with a sampled copiable base size.
     /// Sample the size once. The resulting tokens each deal that amount to their creator.
     CreateSizedTokenThenDamageController {
@@ -11541,6 +11546,7 @@ impl Instruction {
             | Self::CreateHastyCopiesWithDelayedSacrifice(value)
             | Self::CreateHastyTokensDestroyedAtEnd { amount: value, .. }
             | Self::CreateSizedToken { size: value, .. }
+            | Self::CreateTappedSizedToken { size: value, .. }
             | Self::CreateSizedTokenForTargetPlayer { size: value, .. }
             | Self::CreateSizedTokenThenCleanup { power: value, .. }
             | Self::CreateSizedTokenThenDamageController { size: value, .. }

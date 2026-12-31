@@ -792,6 +792,7 @@ fn can_attach_with_target_kinds<W: ability_world::CharacteristicWorld + ?Sized>(
         && world.object(target.card).zone == Zone::Battlefield
         && world.reference(target.card) == target
         && world.kinds(target.card) & target_kinds != 0
+        && equipment_recipient_toughness_legal(world, source.card, target.card)
         && !characteristic_query::CharacteristicQuery::in_world(world)
             .keywords(target.card)
             .protects_from_controller(
@@ -820,4 +821,21 @@ fn can_attach_with_target_kinds<W: ability_world::CharacteristicWorld + ?Sized>(
                 },
             )
             .any()
+}
+
+fn equipment_recipient_toughness_legal<W: ability_world::CharacteristicWorld + ?Sized>(
+    world: &W,
+    source: CardId,
+    target: CardId,
+) -> bool {
+    let query = std::cell::OnceCell::new();
+    world.definition(source).static_fragments().all(|fragment| {
+        let StaticAbilityFragment::EquipmentRecipientToughnessAtLeast(minimum) = *fragment else {
+            return true;
+        };
+        let query =
+            query.get_or_init(|| characteristic_query::CharacteristicQuery::in_world(world));
+        !query.continuous_fragment_available(source, |candidate| std::ptr::eq(candidate, fragment))
+            || query.stats(target).toughness >= i128::from(minimum)
+    })
 }

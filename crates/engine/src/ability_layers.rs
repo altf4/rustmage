@@ -965,6 +965,8 @@ pub enum StaticAbilityFragment {
     ReplaceGameLossWithExileAndStartingLife,
     /// An emblem protects its controller while they control a planeswalker of this subtype.
     EmblemCantLoseGameAndOpponentsCantWinWhileControlsPlaneswalkerSubtype(&'static str),
+    /// An emblem prohibits every opposing noncreature cast.
+    EmblemOpponentsCannotCastNoncreatureSpells,
     CantLoseGameAndOpponentsCantWin,
     /// The controller does not lose the state-based action for life at or below zero.
     CantLoseFromNonpositiveLife,
@@ -1174,6 +1176,8 @@ pub enum StaticAbilityFragment {
     AttachedSubtype(&'static str),
     AttachedLegendary,
     AttachedSnow,
+    /// This Equipment can attach only to a creature at or above this live toughness.
+    EquipmentRecipientToughnessAtLeast(i32),
     AttachmentStats(Stats),
     /// +1/+1 for each other creature the attachment controller controls
     /// that shares one or more creature types with the recipient.

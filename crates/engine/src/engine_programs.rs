@@ -17811,6 +17811,22 @@ impl Game {
                     let size = self.item_amount(size, &item);
                     self.create_sized_token(item.controller, token, size);
                 }
+                Instruction::CreateTappedSizedToken { token, size } => {
+                    let size = self.item_amount(size, &item);
+                    self.stage_program_tokens(
+                        &item,
+                        PlayerSet::Controller,
+                        TokenGroupView {
+                            token,
+                            amount: 1,
+                            tapped: true,
+                        },
+                        Some(
+                            CopyRecipe::new(token)
+                                .with_sampled_size(copies::SampledTokenSize::new(size)),
+                        ),
+                    );
+                }
                 Instruction::CreateSizedTokenThenDamageController { token, size } => {
                     let size = self.item_amount(size, &item);
                     let amount = i128::try_from(size).capacity("sized token damage exhausted");

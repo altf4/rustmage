@@ -617,6 +617,7 @@ impl Game {
                 | F::OpponentSpellMinimumManaValue(_)
                 | F::OpponentSpellsMustHaveOddManaValue
                 | F::ControllerCannotCastNoncreatureSpells
+                | F::EmblemOpponentsCannotCastNoncreatureSpells
                 | F::Storied
                 | F::Ascend
                 | F::StartYourEngines
@@ -636,6 +637,7 @@ impl Game {
                 | F::ChosenPlaneswalkerHexproof
                 | F::ChosenPlaneswalkerDamageLoyaltyFloor
                 | F::LoyaltyPlaneswalkerCreature
+                | F::EquipmentRecipientToughnessAtLeast(_)
                 | F::ControlledLandTapManaBonus(_)
                 | F::ControlledLandSubtypeTapManaBonus { .. }
                 | F::ControlledCreatureTapManaBonus(_)
