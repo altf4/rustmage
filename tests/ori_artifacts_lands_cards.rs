@@ -148,6 +148,7 @@ fn anointer_only_targets_an_attacker_and_grows_it() {
         },
     );
     target(&mut game, bear);
+    pay(&mut game);
     settle(&mut game);
     assert!(game.object_view(anointer).tapped);
     assert_eq!(stats(&game, bear), (3, 3));
@@ -170,6 +171,10 @@ fn avaricious_dragon_draws_on_own_draw_step_and_discards_at_own_end_step() {
     assert_eq!(game.state.players[P.index()].cards_drawn_this_turn, 2);
     game.begin_step(Step::End);
     game.prepare_triggers();
+    passes(&mut game);
+    while matches!(game.state.pending, Pending::EffectDiscard { .. }) {
+        choose(&mut game, |action| matches!(action, Action::Discard { .. }));
+    }
     settle(&mut game);
     assert_eq!(game.hand_count(P), 0);
     assert_eq!(game.object_view(held).zone, Zone::Graveyard);
@@ -204,7 +209,7 @@ fn equipment_costs_and_layers_follow_its_exact_recipient_and_controller() {
         let equipment = put(&mut game, P, name, Zone::Battlefield);
         let bear = put(&mut game, P, "Grizzly Bears", Zone::Battlefield);
         let opposing = put(&mut game, Q, "Bear Cub", Zone::Battlefield);
-        let enchantment = put(&mut game, P, "Shadows of the Past", Zone::Battlefield);
+        let enchantment = put(&mut game, P, "Fertile Ground", Zone::Battlefield);
         game.state.players[P.index()].mana = [0, 0, 0, 0, 0, mana - 1];
         reject(&mut game, activation(equipment, 0));
         game.state.players[P.index()].mana[5] += 1;
@@ -274,18 +279,25 @@ fn clash_of_wills_uses_chosen_x_and_accepts_opposing_payment() {
         game.state.players[Q.index()].mana = [0, 0, 0, 0, 0, if paid { 2 } else { 1 }];
         act(&mut game, Action::Pass);
         act(&mut game, Action::AnnounceCast { card: counter });
-        act(&mut game, Action::ChooseX { value: 2 });
         act(
             &mut game,
             Action::ChooseTarget {
                 target: Target::Spell(opponent_spell),
             },
         );
+        act(&mut game, Action::ChooseX { value: 2 });
         pay(&mut game);
         passes(&mut game);
         if paid {
             assert_eq!(game.actor(), Some(Q));
-            pay(&mut game);
+            choose(&mut game, |action| {
+                matches!(action, Action::PayResolutionMana { .. })
+            });
+        } else if game
+            .legal_actions()
+            .contains(&Action::DeclineResolutionMana)
+        {
+            act(&mut game, Action::DeclineResolutionMana);
         }
         settle(&mut game);
         assert_eq!(game.on_battlefield(opponent_spell), paid);
@@ -873,7 +885,7 @@ fn throwing_knife_targets_before_resolution_then_pays_with_the_original_equipmen
         act(&mut declined, Action::ChooseOptional { accept: false });
     } else {
         choose(&mut declined, |action| {
-            matches!(action, Action::FinishEffectChoice)
+            matches!(action, Action::DeclineEffectPayment)
         });
     }
     settle(&mut declined);
