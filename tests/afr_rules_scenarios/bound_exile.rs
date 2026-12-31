@@ -115,10 +115,7 @@ fn recovering_an_exiled_land_leaves_its_suspend_trigger_on_the_stack() {
 
     act(&mut game, Action::Pass);
     assert_eq!(game.actor(), Some(chooser));
-    choose(
-        &mut game,
-        |a| matches!(a, Action::ActivateMana { card, .. } if *card == island),
-    );
+    act(&mut game, Action::TapMana { card: island });
     cast(&mut game, recovery, Some(Target::Player(owner)));
     passes(&mut game);
     let view = game.observe(chooser).milled_choice.unwrap();
@@ -136,7 +133,11 @@ fn recovering_an_exiled_land_leaves_its_suspend_trigger_on_the_stack() {
         (Zone::Battlefield, owner, chooser)
     );
     assert_ne!(land.reference, exiled);
-    let pending = game.state.stack.last().unwrap();
+    let pending = game
+        .state
+        .stack
+        .last()
+        .expect("the independent suspend tick remains on the stack");
     assert_eq!((pending.id, pending.kind), (tick, StackKind::SuspendTick));
     assert_eq!(pending.source_identity().unwrap().0, exiled);
     settle(&mut game);
