@@ -304,6 +304,7 @@ pub enum CreatureDamageShieldScope {
         remaining: u64,
     },
     ToPermanent(ObjectRef),
+    ToPermanentFromColorless(ObjectRef),
     FromPermanent {
         object: ObjectRef,
         combat_only: bool,
@@ -320,6 +321,7 @@ pub enum CreatureDamageShieldScope {
     OpposingCreatureSources,
     ControlledCreaturesFromColors(u8),
     CombatSourcesWithPowerAtMost(i128),
+    CombatFromCreaturesControlledBy(Player),
     CombatFromAttackers,
     CombatToPlayers,
     CombatExceptEnchantedOrEnchantmentCreatures,
@@ -3527,6 +3529,11 @@ impl Game {
                             matches!(event.target, Target::Card(id) if self.object_ref(id) == object),
                             DamagePreventionKind::ControlledCreaturesThisTurn(shield.id),
                         ),
+                        CreatureDamageShieldScope::ToPermanentFromColorless(object) => (
+                            event.source.facts.colors() == 0
+                                && matches!(event.target, Target::Card(id) if self.object_ref(id) == object),
+                            DamagePreventionKind::ControlledCreaturesThisTurn(shield.id),
+                        ),
                         CreatureDamageShieldScope::FromPermanent { object, combat_only } => (
                             event.source.reference==object && (!combat_only || event.combat),
                             DamagePreventionKind::CreatureSourcesThisTurn(shield.id),
@@ -3578,6 +3585,10 @@ impl Game {
                         ),
                         CreatureDamageShieldScope::CombatSourcesWithPowerAtMost(maximum) => (
                             event.combat && creature_source && event.source.facts.power <= maximum,
+                            DamagePreventionKind::CreatureSourcesThisTurn(shield.id),
+                        ),
+                        CreatureDamageShieldScope::CombatFromCreaturesControlledBy(player) => (
+                            event.combat && creature_source && event.source.controller == player,
                             DamagePreventionKind::CreatureSourcesThisTurn(shield.id),
                         ),
                         CreatureDamageShieldScope::CombatExceptEnchantedOrEnchantmentCreatures => (

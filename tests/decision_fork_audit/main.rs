@@ -34,6 +34,7 @@ mod announcements;
 mod batches;
 mod bfz_awaken;
 mod bfz_isolation;
+mod bfz_prevention;
 mod combat;
 mod components;
 mod counters;
@@ -108,6 +109,13 @@ fn bfz_isolation_targets_replay() {
     let mut audit = Audit::default();
     bfz_isolation::exercise(&mut audit);
     audit.check(&[K::X, K::Targets, K::PayCosts]);
+}
+
+#[test]
+fn bfz_prevention_ordering_replay() {
+    let mut audit = Audit::default();
+    bfz_prevention::exercise(&mut audit);
+    audit.check(&[K::Replacement]);
 }
 
 #[test]

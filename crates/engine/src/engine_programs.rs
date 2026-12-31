@@ -10175,6 +10175,14 @@ impl Game {
                         &item,
                         CreatureDamageShieldScope::CombatSourcesWithPowerAtMost(maximum),
                     ),
+                Instruction::PreventCombatDamageFromCreaturesControlledByThisTurn(players) => {
+                    for player in self.program_players(players, &item) {
+                        self.prevent_creature_damage_this_turn(
+                            &item,
+                            CreatureDamageShieldScope::CombatFromCreaturesControlledBy(player),
+                        );
+                    }
+                }
                 Instruction::PreventCombatDamageExceptEnchantedOrEnchantmentCreaturesThisTurn => {
                     self.prevent_creature_damage_this_turn(
                         &item,
@@ -10283,6 +10291,7 @@ impl Game {
                     }
                 }
                 Instruction::PreventDamageToTargetsThisTurn
+                | Instruction::PreventColorlessDamageToTargetsThisTurn
                 | Instruction::PreventDamageFromTargetsThisTurn { .. }
                 | Instruction::PreventCombatDamageFromAndTo(_) => {
                     let subject = match instruction {
@@ -10300,6 +10309,9 @@ impl Game {
                             }
                             Instruction::PreventCombatDamageFromAndTo(_) => {
                                 CreatureDamageShieldScope::CombatFromOrTo(object)
+                            }
+                            Instruction::PreventColorlessDamageToTargetsThisTurn => {
+                                CreatureDamageShieldScope::ToPermanentFromColorless(object)
                             }
                             _ => CreatureDamageShieldScope::ToPermanent(object),
                         };
