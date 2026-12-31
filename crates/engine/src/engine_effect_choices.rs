@@ -1411,10 +1411,7 @@ impl Game {
                 && (o.owner == player || self.graveyard_return_allows_either_owner())
                 && o.is_card()
                 && self.current_kinds(object.card) & kinds != 0
-                && choice
-                    .filter
-                    .subtype
-                    .is_none_or(|subtype| self.has_subtype(object.card, subtype))
+                && self.matches_sacrifice_subtypes(object.card, o.card, choice.filter)
                 && self.object_ref(object.card) == object
                 && filter.is_none_or(|filter| {
                     self.card_search_filter_matches(*filter, player, object.card)
@@ -1652,10 +1649,7 @@ impl Game {
                     EffectChoiceKind::HandCreatureAttacking { maximum } => {
                         o.card.is_creature()
                             && o.card.fixed_mana_value() <= u64::from(maximum)
-                            && choice
-                                .filter
-                                .subtype
-                                .is_none_or(|subtype| self.has_subtype(object.card, subtype))
+                            && self.matches_sacrifice_subtypes(object.card, o.card, choice.filter)
                     }
                     EffectChoiceKind::HandCreatureHasteSacrifice {
                         maximum_total_stats,
@@ -1773,8 +1767,7 @@ impl Game {
             && self.keywords(object.card).contains(f.keywords)
             && (!f.source_only || object == choice.source)
             && (!f.other || object != choice.source)
-            && f.subtype
-                .is_none_or(|subtype| self.has_subtype(object.card, subtype))
+            && self.matches_sacrifice_subtypes(object.card, o.card, f)
             && (!matches!(
                 choice.kind,
                 EffectChoiceKind::RemoveLoreForSourceCounters(_)
@@ -2804,10 +2797,11 @@ impl Game {
                     && (self.state.objects[r.card as usize].owner == player || either_owner)
                     && self.state.objects[r.card as usize].is_card()
                     && self.current_kinds(r.card) & kinds != 0
-                    && choice
-                        .filter
-                        .subtype
-                        .is_none_or(|subtype| self.has_subtype(r.card, subtype))
+                    && self.matches_sacrifice_subtypes(
+                        r.card,
+                        self.state.objects[r.card as usize].card,
+                        choice.filter,
+                    )
                     && filter.is_none_or(|filter| {
                         self.card_search_filter_matches(*filter, player, r.card)
                     })

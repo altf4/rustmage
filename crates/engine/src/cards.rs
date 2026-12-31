@@ -4050,6 +4050,9 @@ pub struct SacrificeFilter {
     /// Whether an artifact, enchantment, or token is required.
     pub artifact_enchantment_or_token: bool,
     pub subtype: Option<&'static str>,
+    /// A second subtype which the same object must also have.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub additional_subtype: Option<&'static str>,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -4063,6 +4066,7 @@ impl SacrificeFilter {
         tokens: None,
         artifact_enchantment_or_token: false,
         subtype: None,
+        additional_subtype: None,
     };
     pub const SOURCE: Self = Self {
         source_only: true,
@@ -4092,6 +4096,16 @@ impl SacrificeFilter {
         kinds: CREATURE_KIND | ARTIFACT_KIND,
         ..Self::ANY
     };
+
+    #[doc(hidden)]
+    pub const fn has_subtype_requirements(self) -> bool {
+        self.subtype.is_some() || self.additional_subtype.is_some()
+    }
+
+    #[doc(hidden)]
+    pub fn matches_subtypes(self, mut has: impl FnMut(&str) -> bool) -> bool {
+        self.subtype.is_none_or(&mut has) && self.additional_subtype.is_none_or(has)
+    }
 
     #[doc(hidden)]
     pub fn matches_kinds_and_token(self, kinds: u16, token: bool) -> bool {

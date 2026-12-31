@@ -749,8 +749,7 @@ impl Game {
         }) == actor
             && o.zone == zone
             && f.matches_kinds_and_token(kinds, o.is_token())
-            && f.subtype
-                .is_none_or(|subtype| subtypes.has(o.card, subtype))
+            && f.matches_subtypes(|subtype| subtypes.has(o.card, subtype))
             && (f.keywords == Keywords::NONE || keywords().contains(f.keywords))
     }
 

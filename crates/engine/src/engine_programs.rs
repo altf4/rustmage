@@ -1488,8 +1488,7 @@ impl Game {
                                 && event.before.keywords.contains(f.keywords)
                                 && f.tokens
                                     .is_none_or(|token| event.before.is_token() == token)
-                                && f.subtype
-                                    .is_none_or(|subtype| event.before.has_subtype(subtype))
+                                && f.matches_subtypes(|subtype| event.before.has_subtype(subtype))
                         }
                         condition @ (TriggerCondition::CreatureDiesWithMaximumStat {
                             relation,

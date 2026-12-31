@@ -733,7 +733,7 @@ impl FundingState<'_> {
         spec.kind == EffectChoiceKind::ExileControlledOrGraveyard
             && spec.filter.other
             && spec.filter.keywords == Keywords::NONE
-            && spec.filter.subtype.is_none()
+            && !spec.filter.has_subtype_requirements()
             && c.clauses.iter().filter(|row| !row.paid).all(|row| {
                 matches!(
                     row.clause,
