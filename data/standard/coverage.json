@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "dfac1a6d671e8e9bbfb36b833c76cfa065d37df20006d339bf185444c4089cac",
+  "catalogue_version": "fbc724f19707608a5a41b70b0b47047a16e102f617e7a59ee33fe38d00d8b398",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 17658,
+  "implemented_total": 17703,
   "token_definitions": 470,
   "emblem_definitions": 64,
   "adventure_definitions": 116,
@@ -140938,8 +140938,8 @@
     {
       "name": "Crater Elemental",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/crater_elemental.rs",
       "set": "dtk"
     },
@@ -140954,8 +140954,8 @@
     {
       "name": "Damnable Pact",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/damnable_pact.rs",
       "set": "dtk"
     },
@@ -140970,16 +140970,16 @@
     {
       "name": "Deadly Wanderings",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/deadly_wanderings.rs",
       "set": "dtk"
     },
     {
       "name": "Deathbringer Regent",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/deathbringer_regent.rs",
       "set": "dtk"
     },
@@ -141002,8 +141002,8 @@
     {
       "name": "Descent of the Dragons",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/descent_of_the_dragons.rs",
       "set": "dtk"
     },
@@ -141026,8 +141026,8 @@
     {
       "name": "Draconic Roar",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/draconic_roar.rs",
       "set": "dtk"
     },
@@ -141042,16 +141042,16 @@
     {
       "name": "Dragon Tempest",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/dragon_tempest.rs",
       "set": "dtk"
     },
     {
       "name": "Dragon Whisperer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/dragon_whisperer.rs",
       "set": "dtk"
     },
@@ -141074,40 +141074,40 @@
     {
       "name": "Dragonlord Atarka",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/dragonlord_atarka.rs",
       "set": "dtk"
     },
     {
       "name": "Dragonlord Dromoka",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/dragonlord_dromoka.rs",
       "set": "dtk"
     },
     {
       "name": "Dragonlord Kolaghan",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/dragonlord_kolaghan.rs",
       "set": "dtk"
     },
     {
       "name": "Dragonlord Ojutai",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/dragonlord_ojutai.rs",
       "set": "dtk"
     },
     {
       "name": "Dragonlord Silumgar",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/dragonlord_silumgar.rs",
       "set": "dtk"
     },
@@ -141138,8 +141138,8 @@
     {
       "name": "Dromoka's Command",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/dromoka_s_command.rs",
       "set": "dtk"
     },
@@ -141170,8 +141170,8 @@
     {
       "name": "Enduring Scalelord",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/enduring_scalelord.rs",
       "set": "dtk"
     },
@@ -141194,32 +141194,32 @@
     {
       "name": "Foe-Razer Regent",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/foe_razer_regent.rs",
       "set": "dtk"
     },
     {
       "name": "Foul Renewal",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/foul_renewal.rs",
       "set": "dtk"
     },
     {
       "name": "Foul-Tongue Invocation",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/foul_tongue_invocation.rs",
       "set": "dtk"
     },
     {
       "name": "Foul-Tongue Shriek",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/foul_tongue_shriek.rs",
       "set": "dtk"
     },
@@ -141274,16 +141274,16 @@
     {
       "name": "Harbinger of the Hunt",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/harbinger_of_the_hunt.rs",
       "set": "dtk"
     },
     {
       "name": "Hardened Berserker",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/hardened_berserker.rs",
       "set": "dtk"
     },
@@ -141298,8 +141298,8 @@
     {
       "name": "Hedonist's Trove",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/hedonist_s_trove.rs",
       "set": "dtk"
     },
@@ -141378,8 +141378,8 @@
     {
       "name": "Kolaghan's Command",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/kolaghan_s_command.rs",
       "set": "dtk"
     },
@@ -141434,8 +141434,8 @@
     {
       "name": "Minister of Pain",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/minister_of_pain.rs",
       "set": "dtk"
     },
@@ -141474,16 +141474,16 @@
     {
       "name": "Narset Transcendent",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/narset_transcendent.rs",
       "set": "dtk"
     },
     {
       "name": "Necromaster Dragon",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/necromaster_dragon.rs",
       "set": "dtk"
     },
@@ -141522,8 +141522,8 @@
     {
       "name": "Ojutai's Command",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/ojutai_s_command.rs",
       "set": "dtk"
     },
@@ -141562,8 +141562,8 @@
     {
       "name": "Pristine Skywise",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/pristine_skywise.rs",
       "set": "dtk"
     },
@@ -141586,8 +141586,8 @@
     {
       "name": "Qal Sisma Behemoth",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/qal_sisma_behemoth.rs",
       "set": "dtk"
     },
@@ -141610,8 +141610,8 @@
     {
       "name": "Rakshasa Gravecaller",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/rakshasa_gravecaller.rs",
       "set": "dtk"
     },
@@ -141626,8 +141626,8 @@
     {
       "name": "Rending Volley",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/rending_volley.rs",
       "set": "dtk"
     },
@@ -141642,24 +141642,24 @@
     {
       "name": "Risen Executioner",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/risen_executioner.rs",
       "set": "dtk"
     },
     {
       "name": "Roast",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/roast.rs",
       "set": "dtk"
     },
     {
       "name": "Ruthless Deathfang",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/ruthless_deathfang.rs",
       "set": "dtk"
     },
@@ -141706,16 +141706,16 @@
     {
       "name": "Sarkhan Unbroken",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/sarkhan_unbroken.rs",
       "set": "dtk"
     },
     {
       "name": "Sarkhan's Triumph",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/sarkhan_s_triumph.rs",
       "set": "dtk"
     },
@@ -141762,8 +141762,8 @@
     {
       "name": "Self-Inflicted Wound",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/self_inflicted_wound.rs",
       "set": "dtk"
     },
@@ -141802,8 +141802,8 @@
     {
       "name": "Sidisi, Undead Vizier",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/sidisi_undead_vizier.rs",
       "set": "dtk"
     },
@@ -141866,8 +141866,8 @@
     {
       "name": "Silumgar's Command",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/silumgar_s_command.rs",
       "set": "dtk"
     },
@@ -141962,8 +141962,8 @@
     {
       "name": "Swift Warkite",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/swift_warkite.rs",
       "set": "dtk"
     },
@@ -141978,32 +141978,32 @@
     {
       "name": "Thunderbreak Regent",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/thunderbreak_regent.rs",
       "set": "dtk"
     },
     {
       "name": "Ukud Cobra",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/ukud_cobra.rs",
       "set": "dtk"
     },
     {
       "name": "Ultimate Price",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/ultimate_price.rs",
       "set": "dtk"
     },
     {
       "name": "Virulent Plague",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/virulent_plague.rs",
       "set": "dtk"
     },
@@ -142018,8 +142018,8 @@
     {
       "name": "Volcanic Vision",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/volcanic_vision.rs",
       "set": "dtk"
     },
