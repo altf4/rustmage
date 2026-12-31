@@ -12499,6 +12499,9 @@ pub enum StatValue {
         kinds: u16,
         kind: CounterKind,
     },
+    /// Total counters of this kind on creatures the Aura's controller controls,
+    /// excluding the exact enchanted permanent.
+    ControlledCreatureCountersExceptEnchanted(CounterKind),
     /// Total individual counters of all kinds on the controller’s creatures.
     ControlledCreatureCounterTotal,
     /// Union of positive counter kinds among current controlled creatures.
@@ -12609,6 +12612,8 @@ pub enum StatValue {
     DistinctControlledCreatureTypesExcept(&'static str),
     SourceEquipmentCount,
     SourceEnchanted,
+    /// Current Auras attached to the exact source, regardless of their controllers.
+    SourceAuraCount,
     SourceAuraOrEquipmentCount,
     /// Number of live creatures currently blocking this exact attacker.
     SourceBlockingCreatureCount,

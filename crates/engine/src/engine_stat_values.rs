@@ -908,6 +908,21 @@ impl Game {
                     .map(|(id, _)| i128::from(counter_count(id, kind)))
                     .sum()
             }
+            StatValue::ControlledCreatureCountersExceptEnchanted(kind) => {
+                if !case::is_live(world, source) {
+                    return 0;
+                }
+                let enchanted = world.object(source.card).attached_to;
+                objects()
+                    .filter(|&(id, object)| {
+                        object.zone == Zone::Battlefield
+                            && object.controller == owner
+                            && kinds(id, object) & 1 != 0
+                            && Some(world.reference(id)) != enchanted
+                    })
+                    .map(|(id, _)| i128::from(counter_count(id, kind)))
+                    .sum()
+            }
             StatValue::ControlledCreatureCounterTotal => objects()
                 .filter(|&(id, object)| {
                     object.zone == Zone::Battlefield
@@ -1065,7 +1080,9 @@ impl Game {
             StatValue::SourceEnchanted => {
                 i128::from(case::is_live(world, source) && world.enchanted(source.card))
             }
-            StatValue::SourceEquipmentCount | StatValue::SourceAuraOrEquipmentCount => {
+            StatValue::SourceAuraCount
+            | StatValue::SourceEquipmentCount
+            | StatValue::SourceAuraOrEquipmentCount => {
                 if source.card as usize >= world.game().state.objects.len()
                     || !case::is_live(world, source)
                 {
@@ -1073,6 +1090,9 @@ impl Game {
                 }
                 ability_evaluation::attached_objects(world, source)
                     .filter(|&id| {
+                        if value == StatValue::SourceAuraCount {
+                            return world.is_aura(id);
+                        }
                         let card = world.object(id).card;
                         let types = subtypes(id);
                         types.has(card, "Equipment")
