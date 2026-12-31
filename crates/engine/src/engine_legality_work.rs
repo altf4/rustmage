@@ -427,6 +427,12 @@ pub(super) fn damage_redirection_suffix_rows(_count: usize) {
     DAMAGE_REDIRECTION_SUFFIX_ROWS.set(DAMAGE_REDIRECTION_SUFFIX_ROWS.get().saturating_add(_count));
 }
 
+#[inline]
+pub(super) fn damage_prohibition_provider_row() {
+    #[cfg(feature = "test-support")]
+    DAMAGE_PROHIBITION_PROVIDER_ROWS.set(DAMAGE_PROHIBITION_PROVIDER_ROWS.get().saturating_add(1));
+}
+
 #[cfg(feature = "test-support")]
 pub(super) fn flying_attack_provider_row() {
     FLYING_ATTACK_PROVIDER_ROWS.set(FLYING_ATTACK_PROVIDER_ROWS.get() + 1);
