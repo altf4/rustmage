@@ -87,3 +87,56 @@ fn a_color_targeting_restriction_can_apply_to_either_controllers_spells_and_abil
         assert!(game.object_view(protected).tapped);
     }
 }
+
+#[test]
+fn a_private_tutor_can_exclude_legendary_cards_without_narrowing_green_or_mana_value_by_itself() {
+    const FILTER: SearchFilter = SearchFilter::AllOf(&[
+        SearchFilter::Creature,
+        SearchFilter::Nonlegendary,
+        SearchFilter::ColorsAtMostManaValue {
+            colors: colors::GREEN,
+            maximum: 3,
+        },
+    ]);
+    const TUTOR: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::NONE,
+            &[Instruction::search(SearchSpec::to_battlefield(
+                FILTER, 1, false,
+            ))],
+        ),
+        ..CardRules::EMPTY
+    };
+    let named = Card::from_name("Opt").unwrap();
+    let _rules = fixture_rules::activate(&[(named, &TUTOR)]);
+    let player = Player::P1;
+    let mut game = scenario(player);
+    let [elf, x_creature, legendary, pricey, wrong_color, wrong_kind] = [
+        "Llanowar Elves",
+        "Wildwood Scourge",
+        "Kinnan, Bonder Prodigy",
+        "Colossal Dreadmaw",
+        "Goblin Piker",
+        "Giant Growth",
+    ]
+    .map(|name| put(&mut game, player, name, Zone::Library));
+    let tutor = spawn(&mut game, player, named, Zone::Hand);
+    cast(&mut game, tutor, None);
+    passes(&mut game);
+
+    assert!(game.observe(player).search_choice.is_some());
+    assert!(game.observe(player.other()).search_choice.is_none());
+    assert!(
+        game.legal_actions()
+            .contains(&Action::ChooseSearch { card: x_creature })
+    );
+    for card in [legendary, pricey, wrong_color, wrong_kind] {
+        reject(&mut game, Action::ChooseSearch { card });
+    }
+    act(&mut game, Action::ChooseSearch { card: elf });
+    act(&mut game, Action::FinishSearch);
+    settle(&mut game);
+    assert_eq!(game.object_view(elf).zone, Zone::Battlefield);
+    assert!(!game.object_view(elf).tapped);
+    assert_eq!(game.object_view(legendary).zone, Zone::Library);
+}

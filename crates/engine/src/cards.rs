@@ -2567,6 +2567,7 @@ pub enum SearchFilter {
     CreatureColorCount(u8),
     Historic,
     Legendary,
+    Nonlegendary,
     Artifact,
     Enchantment,
     Subtype(&'static str),
@@ -2744,6 +2745,7 @@ impl SearchFilter {
                     kinds() & CREATURE_KIND != 0 && card.colors().count_ones() == u32::from(count)
                 }
                 Self::Legendary => card.is_legendary(),
+                Self::Nonlegendary => !card.is_legendary(),
                 Self::Historic => {
                     historic(kinds(), || card.is_legendary(), |t| card.has_subtype(t))
                 }
