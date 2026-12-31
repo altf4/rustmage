@@ -6477,6 +6477,8 @@ pub enum Instruction {
     CopyCastSpellToOtherCreature,
     /// The original caster copies their spell once per other legal creature they control.
     CopyCastSpellToEachOtherCreature,
+    /// This ability’s controller copies the causing spell for their other legal creatures.
+    CopyCastSpellToEachOtherCreatureYouControl,
     MayBlightCopyAttacking,
     /// Exile legal graveyard targets together, then copy the exiled cards and offer free casts.
     ExileTargetsCopyFreeWithBudget {

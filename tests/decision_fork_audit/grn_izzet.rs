@@ -4,6 +4,7 @@ pub(super) fn exercise(audit: &mut Audit) {
     cast_creature_type(audit);
     fixed_destination_copy(audit);
     ordered_copy_cohort(audit);
+    copied_ability_copy_cohort(audit);
 }
 
 fn cast_creature_type(audit: &mut Audit) {
@@ -113,4 +114,78 @@ fn ordered_copy_cohort(audit: &mut Audit) {
     assert_eq!(t.game().object_view(cub).power, 2);
     t.pass();
     assert_eq!(t.game().object_view(cub).power, 5);
+}
+
+fn copied_ability_copy_cohort(audit: &mut Audit) {
+    const OBSERVER: CardRules = CardRules {
+        triggers: &[TriggeredAbility::untargeted(
+            TriggerCondition::SpellCast {
+                relation: CastRelation::You,
+                filter: CastFilter::OnlyTargeted {
+                    filter: &CastFilter::InstantSorcery,
+                    target: CastTarget::Source,
+                },
+                ordinal: None,
+            },
+            &[Instruction::CopyCastSpellToEachOtherCreatureYouControl],
+        )],
+        ..opener(2, 2)
+    };
+    const OTHER_FUEL: CardRules = CardRules {
+        effect: Effect::Permanent,
+        extras: &CardExtras {
+            opening_hand_battlefield: true,
+            ..CardExtras::EMPTY
+        },
+        activated: &[ActivatedAbility::untargeted(
+            ActivationCost::TAP,
+            &[Instruction::AddMana(ManaProduction::Fixed([
+                0, 0, 0, 2, 0, 1,
+            ]))],
+        )],
+        ..CardRules::EMPTY
+    };
+    const CUB: CardRules = opener(2, 2);
+    const GIANT: CardRules = opener(3, 3);
+    let mut t = Deal::new(&["Grizzly Bears", "Giant Growth"])
+        .other(&[
+            "Leyline of Anticipation",
+            "Bear Cub",
+            "Hill Giant",
+            "Return the Favor",
+        ])
+        .rules("Grizzly Bears", &OBSERVER)
+        .rules("Leyline of Anticipation", &OTHER_FUEL)
+        .rules("Bear Cub", &CUB)
+        .rules("Hill Giant", &GIANT)
+        .start(audit);
+    t.cast("Giant Growth", Some(t.target("Grizzly Bears")));
+    let trigger = t.game().state.stack.last().unwrap().id;
+    t.act(Action::Pass);
+    let fuel = t.id("Leyline of Anticipation");
+    t.pick(|a| matches!(a, Action::ActivateMana { card, .. } if *card == fuel));
+    t.announce("Return the Favor");
+    t.act(Action::ChooseMode { mode: 0 });
+    t.act(Action::ChooseTarget {
+        target: Target::Stack(trigger),
+    });
+    t.pay();
+    t.pass();
+    t.pass();
+
+    assert_eq!(t.kind(), K::EffectChoice);
+    assert_eq!(t.game().actor(), Some(P1));
+    let bear = t.game().object_ref(t.id("Bear Cub"));
+    let giant = t.game().object_ref(t.id("Hill Giant"));
+    t.act(Action::ChooseEffectObject { object: bear });
+    t.reject(Action::ChooseEffectObject { object: bear });
+    t.act(Action::ChooseEffectObject { object: giant });
+    t.pass();
+    assert_eq!(t.game().object_view(giant.card).power, 6);
+    assert_eq!(t.game().object_view(bear.card).power, 2);
+    t.pass();
+    assert_eq!(t.game().object_view(bear.card).power, 5);
+    t.pass();
+    t.pass();
+    assert_eq!(t.game().object_view(t.id("Grizzly Bears")).power, 5);
 }

@@ -803,7 +803,8 @@ impl Game {
                 | Instruction::MayCopyCastSpellTargetingSource
                 | Instruction::CopyOneOtherControlledCastTarget
                 | Instruction::CopyCastSpellToOtherCreature
-                | Instruction::CopyCastSpellToEachOtherCreature => Some(1),
+                | Instruction::CopyCastSpellToEachOtherCreature
+                | Instruction::CopyCastSpellToEachOtherCreatureYouControl => Some(1),
                 _ => None,
             }) {
                 trigger.copy_event = Some(Box::new(CopyEvent {

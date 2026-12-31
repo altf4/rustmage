@@ -8292,8 +8292,16 @@ impl Game {
                         return Ok(());
                     }
                 }
-                Instruction::CopyCastSpellToEachOtherCreature => {
-                    if self.start_mandatory_cast_copy_order(&item) {
+                Instruction::CopyCastSpellToEachOtherCreature
+                | Instruction::CopyCastSpellToEachOtherCreatureYouControl => {
+                    let controller = if instruction == Instruction::CopyCastSpellToEachOtherCreature {
+                        item.captured_caster()
+                    } else {
+                        Some(item.controller)
+                    };
+                    if let Some(controller) = controller
+                        && self.start_mandatory_cast_copy_order(&item, controller)
+                    {
                         return Ok(());
                     }
                 }

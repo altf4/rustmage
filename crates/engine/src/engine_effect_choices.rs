@@ -2047,25 +2047,26 @@ impl Game {
         )
     }
 
-    pub(super) fn start_mandatory_cast_copy_order(&mut self, item: &SpellView) -> bool {
+    pub(super) fn start_mandatory_cast_copy_order(
+        &mut self,
+        item: &SpellView,
+        controller: Player,
+    ) -> bool {
         let Some(source) = item.source else {
-            return false;
-        };
-        let Some(caster) = item.captured_caster() else {
             return false;
         };
         let Some(template) = self.captured_copy_template(item) else {
             return false;
         };
         let mut recipients = Vec::new();
-        self.visit_cast_copy_creature_destinations(template, caster, source.object, |object| {
+        self.visit_cast_copy_creature_destinations(template, controller, source.object, |object| {
             recipients.push(object);
             false
         });
         match recipients.as_slice() {
             [] => return false,
             [_] => {
-                self.copy_cast_spell_to_creatures(item, caster, &recipients);
+                self.copy_cast_spell_to_creatures(item, controller, &recipients);
                 return false;
             }
             _ => {}
@@ -2076,11 +2077,11 @@ impl Game {
             EffectChoiceKind::CopyCastSpellToEachOtherCreature,
             amount,
         );
-        choice.required[caster.index()] = amount;
+        choice.required[controller.index()] = amount;
         let resolution = self.state.active_resolution_mut();
         resolution.remembered_objects = Some(recipients.into());
         resolution.choice = Some(Box::new(choice));
-        self.state.pending = Pending::EffectChoice { player: caster };
+        self.state.pending = Pending::EffectChoice { player: controller };
         true
     }
 
@@ -4767,8 +4768,16 @@ impl Game {
             let resolution = self.state.active_resolution_mut();
             resolution.remembered_objects = None;
             let item = resolution.item.clone();
-            let caster = item.captured_caster().or_rollback("original spell caster");
-            self.copy_cast_spell_to_creatures(&item, caster, &choice.selected[caster.index()]);
+            // The sole required seat already records who ordered and controls the copies.
+            let controller = [Player::P0, Player::P1]
+                .into_iter()
+                .find(|player| choice.required[player.index()] != 0)
+                .or_rollback("controller of the ordered spell copies");
+            self.copy_cast_spell_to_creatures(
+                &item,
+                controller,
+                &choice.selected[controller.index()],
+            );
             return false;
         }
         if matches!(
