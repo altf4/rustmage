@@ -1,7 +1,7 @@
 //! Rules outcomes in complete constructed games using only Battle for Zendikar cards.
 use rustmage::*;
 use serde_json::{Value, json};
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 #[path = "support/complete_games.rs"]
 mod complete_games;
@@ -23,7 +23,7 @@ const DEVOID: &str = "A colored payment cast a devoid card that entered colorles
 #[derive(Default)]
 struct Zendikar {
     seen: BTreeSet<&'static str>,
-    ingested: BTreeSet<ObjectRef>,
+    ingested: BTreeMap<ObjectRef, ObjectRef>,
     receipts: Vec<Value>,
 }
 
@@ -130,7 +130,12 @@ impl Zendikar {
             && let Some(bound) = packet.targets.iter().max_by_key(|target| target.group)
             && let Some(land) = bound.object
             && let (Some(old), Some(new)) = (exact(before, land), exact(after, land))
+            && old.zone == Zone::Battlefield
+            && old.controller == cast.caster
             && old.kinds & PermanentType::Land.mask() != 0
+            && !old.is_creature()
+            && new.zone == Zone::Battlefield
+            && new.controller == cast.caster
             && new.is_creature()
             && new.kinds & PermanentType::Land.mask() != 0
             && new.has_subtype("Elemental")
@@ -206,7 +211,7 @@ impl Mechanics for Zendikar {
         if !self.seen.contains(PROCESS)
             && let Some(index) = actions.iter().position(|action| {
                 matches!(action, Action::ProcessExiledCard { object }
-                    if self.ingested.contains(object))
+                    if self.ingested.contains_key(object))
             })
         {
             return Some(index);
@@ -230,18 +235,22 @@ impl Mechanics for Zendikar {
         if matches!(
             action,
             Action::ProcessExiledCard { .. } | Action::ProcessExiledPile { .. }
-        ) && let Some(new) = after.objects.iter().find(|row| {
-            row.zone == Zone::Graveyard
-                && object(before, row.id).is_some_and(|old| {
-                    old.zone == Zone::Exile
-                        && old.owner == row.owner
-                        && self.ingested.contains(&old.reference)
-                })
+        ) && let Some((old, new, ingest_source)) = after.objects.iter().find_map(|new| {
+            let old = object(before, new.id)?;
+            let ingest_source = self.ingested.get(&old.reference).copied()?;
+            (new.zone == Zone::Graveyard
+                && old.zone == Zone::Exile
+                && old.owner == new.owner
+                && old.reference != new.reference)
+                .then_some((old, new, ingest_source))
         }) {
             self.note(
                 coverage,
                 PROCESS,
-                json!({"graveyard_card": new.reference, "owner": new.owner}),
+                json!({
+                    "ingest_source": ingest_source, "exiled_card": old.reference,
+                    "graveyard_card": new.reference, "owner": new.owner,
+                }),
             );
         }
         let Some(packet) = resolved(before, after, action) else {
@@ -268,7 +277,7 @@ impl Mechanics for Zendikar {
                         && row.owner == damage.player
                         && exact(before, row.reference).is_none()
                 }) {
-                    self.ingested.insert(row.reference);
+                    self.ingested.insert(row.reference, source);
                     self.note(
                         coverage,
                         INGEST,
