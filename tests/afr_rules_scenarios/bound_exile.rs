@@ -28,7 +28,8 @@ fn creature_exile_until_source_leaves_uses_current_power_without_targeting() {
     );
     let below_cutoff = put(&mut game, player.other(), "Hill Giant", Zone::Battlefield);
     cast(&mut game, source, None);
-    pass_pair(&mut game);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
     assert_eq!(game.state.stack.len(), 1);
 
     let mut source_left = game.clone();
