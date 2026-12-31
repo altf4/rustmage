@@ -267,9 +267,20 @@ impl<'g> Search<'_, 'g> {
                 reserved[r.card as usize] = true;
             }
         }
-        let modes = w.moves(self.goal);
+        // Eligibility, tap receipts, reservations and the chosen assignment
+        // below still depend on this particular proposal.
+        // Contribution mechanics can change how SourceClasses groups lands.
+        let shared = self.modes.filter(|_| !inventory.contributions);
+        let local;
+        let modes = match shared {
+            Some(cache) => cache.get_or_init(|| w.moves(self.goal)),
+            None => {
+                local = w.moves(self.goal);
+                &local
+            }
+        };
         if let Some(context) = &w.cast_costs {
-            context.reserve_taps(w, &modes, &mut taps);
+            context.reserve_taps(w, modes, &mut taps);
         }
         if let Some((spec, refs)) = &w.cost_group {
             for r in refs {
@@ -290,7 +301,7 @@ impl<'g> Search<'_, 'g> {
         // All color choices of the same tap have one event. Whether
         // the producer sacrifices itself can change that event.
         let mut receipts = [None, None];
-        for (index, step) in modes.into_iter().enumerate() {
+        for (index, step) in modes.iter().enumerate() {
             let source = step.resource;
             let entry = &w.resources[source];
             let production = step.production;

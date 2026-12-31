@@ -3160,7 +3160,6 @@ fn equivalent_spells_after_the_first_eight_share_one_affordability_check() {
         put(&mut game, p, name, Zone::Hand);
     }
     let mut bears = Vec::new();
-    let mut baseline = None;
     for count in [1, 32, 192] {
         while bears.len() < count {
             bears.push(put(&mut game, p, "Grizzly Bears", Zone::Hand));
@@ -3170,10 +3169,9 @@ fn equivalent_spells_after_the_first_eight_share_one_affordability_check() {
         let space = game.legal_action_space();
         let probes = TEST_SOURCE_PROBES.get();
         assert!(!space.manual_actions, "incomplete menu for {count} copies");
-        let first = *baseline.get_or_insert(probes);
-        assert!(
-            first > 0 && probes == first,
-            "{probes} source checks for {count} copies, first {first}"
+        assert_eq!(
+            probes, 1,
+            "one Forest class for the entire menu with {count} copies"
         );
         let offered = space
             .choices
@@ -3186,4 +3184,80 @@ fn equivalent_spells_after_the_first_eight_share_one_affordability_check() {
         assert_eq!(offered, bears);
         assert_eq!(game.snapshot(), before);
     }
+}
+
+#[test]
+fn priority_inventory_prices_restricted_mana_for_each_spell() {
+    use rustmage_core::cards::CreatureType;
+    use rustmage_core::engine::funding::TEST_SOURCE_PROBES;
+    let p = Player::P0;
+    for bear_first in [false, true] {
+        let mut g = scenario(p);
+        g.state.players[p.index()].mana = [0; 6];
+        let cavern = put(&mut g, p, "Cavern of Souls", Zone::Battlefield);
+        g.set_entry_value(
+            g.object_ref(cavern),
+            EntryChoiceValue::CreatureType(CreatureType::from_name("Bear").unwrap()),
+        );
+        let plains = put(&mut g, p, "Plains", Zone::Battlefield);
+        let mut spells = ["Grizzly Bears", "Llanowar Elves"];
+        if !bear_first {
+            spells.reverse();
+        }
+        let cards = spells.map(|name| put(&mut g, p, name, Zone::Hand));
+        let bear = Action::AnnounceCast {
+            card: cards[usize::from(!bear_first)],
+        };
+        let elf = Action::AnnounceCast {
+            card: cards[usize::from(bear_first)],
+        };
+        let before = g.snapshot();
+        TEST_SOURCE_PROBES.set(0);
+        let menu = g.legal_action_space();
+        let probes = TEST_SOURCE_PROBES.get();
+        assert!(!menu.manual_actions);
+        assert!(menu.choices.contains(&bear));
+        assert!(!menu.choices.contains(&elf));
+        assert_eq!(g.snapshot(), before);
+        iko::branch(&mut g.clone(), bear.clone());
+        reject(&mut g, elf);
+        let mut child = g.clone();
+        act(&mut child, Action::TapMana { card: plains });
+        child.state.players[p.index()].mana = [0; 6];
+        assert!(!child.legal_actions().contains(&bear));
+        assert_eq!(g.legal_actions(), menu.choices);
+        assert_eq!(probes, 2, "one inventory of two lands for both spells");
+    }
+}
+
+#[test]
+fn priority_activations_share_only_the_unmodified_characteristics() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let bear = put(&mut game, p, "Grizzly Bears", Zone::Battlefield);
+    let aura = put(&mut game, p, "Kenrith's Transformation", Zone::Hand);
+    cast(&mut game, aura, Some(Target::Card(bear)));
+    settle(&mut game);
+    game.state.players[p.index()].mana = [0; 6];
+    let forest = put(&mut game, p, "Forest", Zone::Battlefield);
+    let lands = [(); 4].map(|_| put(&mut game, p, "Mishra's Foundry", Zone::Battlefield));
+    use rustmage_core::engine::funding::TEST_SOURCE_PROBES;
+    TEST_SOURCE_PROBES.set(0);
+    let before = ability_evaluation::EVALUATION_COUNT.get();
+    let actions = game.legal_actions();
+    let reads = ability_evaluation::EVALUATION_COUNT.get() - before;
+    assert_eq!(
+        TEST_SOURCE_PROBES.get(),
+        7,
+        "one pass over the seven permanents"
+    );
+    for card in lands {
+        assert!(
+            actions
+                .iter()
+                .any(|a| matches!(a,Action::AnnounceActivate {card:id,ability:1,..} if *id==card))
+        );
+    }
+    assert!(actions.contains(&Action::TapMana { card: forest }));
+    assert!(reads <= 2, "{reads} full evaluations for four activations");
 }

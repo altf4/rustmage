@@ -53,6 +53,7 @@ struct Layers {
     owner: LayerOwner,
     needed: Option<bool>,
     removal: Option<bool>,
+    priority_sources: Option<Rc<funding::PrioritySources>>,
     ordinary: Option<Rc<AbilityEvaluation>>,
     inherited: Option<Rc<AbilityEvaluation>>,
     controlled_subtypes: Vec<(Player, &'static [&'static str], bool)>,
@@ -175,6 +176,7 @@ pub(super) fn during_visit<T>(
             owner,
             needed: None,
             removal: None,
+            priority_sources: None,
             ordinary: None,
             inherited: None,
             controlled_subtypes: Vec::new(),
@@ -319,6 +321,14 @@ fn current<W: CharacteristicWorld + ?Sized, T>(
     use_layers: impl FnOnce(&mut Layers) -> T,
 ) -> Option<T> {
     current_owner(world.layer_owner()?, use_layers)
+}
+
+/// Retain the producer lists only on this immutable board, never on a
+/// projected payment or a copy of the game. Build them outside the TLS borrow.
+pub(super) fn priority_sources(game: &Game) -> Option<Rc<funding::PrioritySources>> {
+    current(game, |layers| {
+        Rc::clone(layers.priority_sources.get_or_insert_with(Default::default))
+    })
 }
 
 fn current_owner<T>(owner: LayerOwner, use_layers: impl FnOnce(&mut Layers) -> T) -> Option<T> {
