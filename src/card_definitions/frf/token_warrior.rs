@@ -1,2 +1,4 @@
-// Gated Fate Reforged catalogue definition.
-pub(in crate::cards) const RULES: CardRules = CardRules::EMPTY;
+pub(in crate::cards) const RULES: CardRules = CardRules {
+    effect: Effect::Creature(2, 1),
+    ..CardRules::EMPTY
+};

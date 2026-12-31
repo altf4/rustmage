@@ -51,5 +51,8 @@
     "response_sha256": "68763df287d52a9a2d6f947f2fae674c56b8aa04784991e655219fae2ec9ea24",
     "oracle_text_sha256": "6d0e188fc4eef3f13aa8427cadfe025a124ad7938be97875c3a91703f4e52a7a"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "frf_black_red_cards::dash_pays_each_exact_alternative_then_grants_haste_and_returns_at_end_step"
+  ]
 }

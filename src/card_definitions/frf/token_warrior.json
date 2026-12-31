@@ -36,5 +36,8 @@
     "response_sha256": "27aa7d16ff24563edf018e9ccefa0e44a24cd803b68499d6865c6c70d2a02f4c",
     "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "frf_black_red_cards::mardu_attackers_drain_once_and_leave_a_black_warrior_outside_combat"
+  ]
 }
