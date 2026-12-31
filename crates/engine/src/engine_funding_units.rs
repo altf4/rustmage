@@ -53,9 +53,9 @@ impl Slot {
 }
 
 #[derive(Clone)]
-struct Output {
+pub struct Output {
     source: usize,
-    life: u32,
+    pub life: u32,
     sacrifice: bool,
     // A color that requires the paid source itself to reach the actor's graveyard.
     arrival_color: u8,
@@ -64,6 +64,14 @@ struct Output {
     bonus: mana_tap_bonus::TapBonusOutput,
     quality: Option<mana_lots::Quality>,
 }
+
+impl Output {
+    pub fn production(&self) -> [u64; 6] {
+        std::array::from_fn(|i| u64::from(self.mana[i]) + u64::from(self.bonus.total[i]))
+    }
+}
+
+pub type ChooseBundle = fn(&[Output], [u64; 6], u64, Option<&[u128; 64]>) -> Option<usize>;
 
 pub struct Inventory {
     pub need: [u64; PRICES],
@@ -148,49 +156,10 @@ impl Inventory {
                 > 1
         });
         if bundled {
-            // Rank bundles against the joint capacity of all ordinary
-            // one-mana sources. Two U/B lands can cover U and B or BB,
-            // but cannot supply the R lost by committing a bundle to UB.
-            let required = outstanding.map(|amount| amount as u32);
-            let required_mask = required
-                .iter()
-                .enumerate()
-                .fold(0u8, |mask, (i, &n)| mask | (u8::from(n != 0) << i));
-            let (mode, output) = modes
-                .iter()
-                .enumerate()
-                .max_by_key(|(_, m)| {
-                    let colored = (0..6)
-                        .map(|i| {
-                            outstanding[i].min(u64::from(m.mana[i]) + u64::from(m.bonus.total[i]))
-                        })
-                        .sum::<u64>();
-                    let amount = m
-                        .mana
-                        .into_iter()
-                        .chain(m.bonus.total)
-                        .map(u64::from)
-                        .sum::<u64>();
-                    let remaining_payable = flexible.is_some_and(|sources| {
-                        let fixed = std::array::from_fn(|i| {
-                            u128::from(m.mana[i]) + u128::from(m.bonus.total[i])
-                        });
-                        (linked_planner().joint_colors_possible)(
-                            required,
-                            required_mask,
-                            fixed,
-                            sources,
-                        )
-                    });
-                    (
-                        remaining_payable,
-                        colored,
-                        amount.min(self.need[GENERIC]),
-                        std::cmp::Reverse(m.life),
-                        amount,
-                    )
-                })
-                .or_rollback("finish source");
+            let mode =
+                (linked_planner().choose_bundle)(modes, *outstanding, self.need[GENERIC], flexible)
+                    .or_rollback("finish source");
+            let output = &modes[mode];
             // Record triggered mana separately so it keeps its own snow
             // status and spending restriction.
             let mut plain = output.bonus.total;

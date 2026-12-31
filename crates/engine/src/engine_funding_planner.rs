@@ -25,6 +25,7 @@ pub struct Planner {
     pub reachable: fn(Search<'_, '_>) -> bool,
     pub visit_payments: VisitPayments,
     pub convoke_payable: fn([u128; 6], Mana, u32, &[u64; 32]) -> bool,
+    pub choose_bundle: units::ChooseBundle,
     pub joint_colors_possible: fn(Mana, u8, [u128; 6], &[u128; 64]) -> bool,
     pub paired_taps: fn(u128, u128) -> u128,
     pub tap_deficit: fn(&TapBounds) -> bool,

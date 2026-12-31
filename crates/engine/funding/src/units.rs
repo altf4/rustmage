@@ -3,8 +3,58 @@
 //! by that mode. No state transitions or permutations enter the allocator.
 use rustmage_core::engine::funding::planner::{
     Payment, Search,
-    units::{Inventory, PRICES, Price, UNAVAILABLE, record_allocation},
+    units::{Inventory, Output, PRICES, Price, UNAVAILABLE, record_allocation},
 };
+
+/// Count each ordinary source once in every subset it can help pay.
+/// Score a concrete bundle by the colored demand still left for later
+/// bundles, even when none of the individual choices can finish the cost.
+/// This is only a ranking. The allocator checks the complete assignment.
+pub(super) fn choose_bundle(
+    modes: &[Output],
+    outstanding: [u64; 6],
+    generic: u64,
+    flexible: Option<&[u128; 64]>,
+) -> Option<usize> {
+    let mut deficits = Vec::new();
+    if let Some(sources) = flexible {
+        let mask = outstanding
+            .iter()
+            .enumerate()
+            .fold(0u8, |mask, (i, &n)| mask | (u8::from(n != 0) << i));
+        deficits.extend(super::color_deficits(outstanding, mask, [0; 6], sources));
+    }
+    (0..modes.len()).max_by_key(|&mode| {
+        let output = &modes[mode];
+        let production = output.production();
+        let amount = production.into_iter().sum::<u64>();
+        let colored = production
+            .into_iter()
+            .zip(outstanding)
+            .map(|(n, due)| n.min(due))
+            .sum::<u64>();
+        let missing = deficits
+            .iter()
+            .map(|&(mask, demand)| {
+                let supplied = production
+                    .iter()
+                    .enumerate()
+                    .filter(|(i, _)| mask & (1 << i) != 0)
+                    .map(|(_, &n)| u128::from(n))
+                    .sum::<u128>();
+                demand.saturating_sub(supplied)
+            })
+            .max()
+            .unwrap_or(0);
+        (
+            std::cmp::Reverse(missing),
+            colored,
+            amount.min(generic),
+            std::cmp::Reverse(output.life),
+            amount,
+        )
+    })
+}
 
 type Counts = [u64; PRICES];
 
