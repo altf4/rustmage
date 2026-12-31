@@ -4210,6 +4210,7 @@ impl<'g> FundingState<'g> {
                         StaticAbilityFragment::CannotBeBlockedIfSourcePowerAtMost(_)
                         | StaticAbilityFragment::CannotBeBlockedAfterHistoricCast
                         | StaticAbilityFragment::CannotBeBlockedByCreaturesWithLessPower
+                        | StaticAbilityFragment::CannotBlockAttackersWithPowerAtLeast(_)
                         | StaticAbilityFragment::CannotBeBlockedByCreaturesWithPowerAtLeast(_)
                         | StaticAbilityFragment::CannotBeBlockedByCreaturesWithPowerAtMost(_)
                         | StaticAbilityFragment::AttachedCannotBeBlockedByPowerAtLeast(_)

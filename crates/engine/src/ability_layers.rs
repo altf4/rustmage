@@ -984,6 +984,8 @@ pub enum StaticAbilityFragment {
     CannotBeTargetedBySourcesWithoutColor(ChoiceColor),
     CannotBeBlockedByArtifactCreatures,
     CannotBlockArtifactCreatures,
+    /// This source cannot block an attacker at or above the live power floor.
+    CannotBlockAttackersWithPowerAtLeast(i128),
     /// Opposing creatures with even mana values cannot be declared as blockers.
     OpponentBlockersMustHaveOddManaValue,
     /// Opponents' creatures can be targeted through hexproof and their ward doesn't trigger.

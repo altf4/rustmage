@@ -847,6 +847,7 @@ impl Game {
                 | F::CannotBeBlockedIfSourcePowerAtMost(_)
                 | F::CannotBeBlockedAfterHistoricCast
                 | F::CannotBeBlockedByCreaturesWithLessPower
+                | F::CannotBlockAttackersWithPowerAtLeast(_)
                 | F::CannotBeBlockedByCreaturesWithPowerAtLeast(_)
                 | F::CannotBeBlockedByCreaturesWithPowerAtMost(_)
                 | F::CannotBeBlockedByCreaturesWithKeyword(_)

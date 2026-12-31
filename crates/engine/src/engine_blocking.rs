@@ -241,13 +241,15 @@ impl StaticBlockRules {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
     fn source_forbids_block(&self, attacker: CardId, blocker: CardId) -> bool {
-        if self.active_rule_fragment(blocker, |fragment| {
-            matches!(
-                fragment,
-                StaticAbilityFragment::CannotBlockArtifactCreatures
-            )
-        }) && self.current_kinds(attacker) & 16 != 0
-        {
+        if self.active_rule_fragment(blocker, |fragment| match *fragment {
+            StaticAbilityFragment::CannotBlockArtifactCreatures => {
+                self.current_kinds(attacker) & crate::cards::ARTIFACT_KIND != 0
+            }
+            StaticAbilityFragment::CannotBlockAttackersWithPowerAtLeast(minimum) => {
+                self.stats(attacker).power >= minimum
+            }
+            _ => false,
+        }) {
             return true;
         }
         self.state.objects[attacker as usize]
