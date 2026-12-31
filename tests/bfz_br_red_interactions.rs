@@ -215,3 +215,51 @@ fn zada_copies_a_spell_its_controller_cast_for_each_other_creature_in_the_chosen
     assert_eq!(stats(&root, zada), (6, 6));
     assert_eq!(stats(&root, enemy), (2, 2));
 }
+
+#[test]
+fn dragonmaster_outcast_checks_six_lands_twice_before_creating_a_flying_five_five() {
+    let p = Player::P1;
+    let q = p.other();
+    let mut root = scenario(p);
+    let outcast = put(&mut root, p, "Dragonmaster Outcast", Zone::Hand);
+    cast(&mut root, outcast, None);
+    settle(&mut root);
+    assert_eq!(stats(&root, outcast), (1, 1));
+    for _ in 0..5 {
+        put(&mut root, p, "Mountain", Zone::Battlefield);
+        put(&mut root, q, "Island", Zone::Battlefield);
+    }
+    let upkeep = |game: &mut Game| {
+        game.begin_step(Step::Upkeep);
+        game.prepare_triggers();
+    };
+
+    let mut five = root.clone();
+    upkeep(&mut five);
+    assert!(five.state.stack.is_empty());
+    assert_eq!(five.controlled_token_ids(p).count(), 0);
+
+    let sixth = put(&mut root, p, "Mountain", Zone::Battlefield);
+    upkeep(&mut root);
+    assert_eq!(root.state.stack.len(), 1);
+    let mut interrupted = root.clone();
+    act(&mut interrupted, Action::Pass);
+    let gift = put(&mut interrupted, q, "Generous Gift", Zone::Hand);
+    cast(&mut interrupted, gift, Some(Target::Card(sixth)));
+    settle(&mut interrupted);
+    assert_eq!(interrupted.object_view(sixth).zone, Zone::Graveyard);
+    assert!(
+        interrupted
+            .controlled_token_ids(p)
+            .all(|id| !interrupted.has_subtype(id, "Dragon"))
+    );
+
+    settle(&mut root);
+    let dragons: Vec<_> = root.controlled_token_ids(p).collect();
+    assert_eq!(dragons.len(), 1);
+    let dragon = dragons[0];
+    assert!(root.has_subtype(dragon, "Dragon"));
+    assert_eq!(stats(&root, dragon), (5, 5));
+    assert_eq!(root.object_view(dragon).colors, colors::RED);
+    assert!(root.keywords(dragon).contains(Keywords::FLYING));
+}

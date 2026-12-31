@@ -193,3 +193,43 @@ fn transgress_the_mind_reveals_the_hand_and_selects_three_or_greater_even_from_i
         }
     }
 }
+
+#[test]
+fn vampiric_rites_pays_black_mana_and_sacrifices_a_creature_to_gain_life_and_draw() {
+    let p = Player::P0;
+    let q = p.other();
+    let mut game = scenario(p);
+    let rites = put(&mut game, p, "Vampiric Rites", Zone::Hand);
+    let opposing = put(&mut game, q, "Grizzly Bears", Zone::Battlefield);
+    let noncreature = put(&mut game, p, "Manalith", Zone::Battlefield);
+    let drawn = put(&mut game, p, "Island", Zone::Library);
+    cast(&mut game, rites, None);
+    settle(&mut game);
+
+    let announce = Action::AnnounceActivate {
+        card: rites,
+        ability: 0,
+        counter_payment: Counters::default(),
+    };
+    reject(&mut game, announce.clone());
+    let donor = put(&mut game, p, "Bear Cub", Zone::Battlefield);
+    game.state.players[p.index()].mana = [0, 0, 0, 0, 0, 2];
+    reject(&mut game, announce.clone());
+    game.state.players[p.index()].mana = [0, 0, 1, 0, 0, 1];
+    act(&mut game, announce);
+    for card in [opposing, noncreature] {
+        let object = game.object_ref(card);
+        reject(&mut game, Action::ChooseAdditionalCost { object });
+    }
+    let object = game.object_ref(donor);
+    act(&mut game, Action::ChooseAdditionalCost { object });
+    pay(&mut game);
+    assert_eq!(game.object_view(donor).zone, Zone::Graveyard);
+    assert_eq!(game.state.players[p.index()].mana, [0; 6]);
+    assert_eq!(game.state.players[p.index()].life, 20);
+    assert_eq!(game.object_view(drawn).zone, Zone::Library);
+    settle(&mut game);
+    assert_eq!(game.state.players[p.index()].life, 21);
+    assert_eq!(game.object_view(drawn).zone, Zone::Hand);
+    assert!(game.on_battlefield(opposing));
+}
