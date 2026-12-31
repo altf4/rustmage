@@ -182,3 +182,122 @@ fn force_can_choose_zero_or_skip_the_damage_target_and_uses_one_discard_batch() 
         assert_eq!(child.state.players[p.index()].cards_discarded_this_turn, 2);
     }
 }
+
+const COLORLESS_CREATURE_REVEAL: authored::CardRules = authored::CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
+        &[Instruction::ExileTargetsAtMostRevealedCreaturePower],
+    ),
+    extras: &authored::CardExtras {
+        additional_cost: Some(AdditionalCost {
+            kind: EffectChoiceKind::RevealCreatureCardWithColors(ColorCount::Exactly(0)),
+            filter: SacrificeFilter::CREATURE,
+        }),
+        ..authored::CardExtras::EMPTY
+    },
+    ..authored::CardRules::EMPTY
+};
+
+#[test]
+fn colorless_creature_reveal_uses_live_or_last_hand_power_at_resolution() {
+    let printed = Card::from_name("Unsummon").unwrap();
+    let _fixture = fixture_rules::activate(&[(printed, &COLORLESS_CREATURE_REVEAL)]);
+    let player = Player::P1;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let spell = spawn(&mut game, player, printed, Zone::Hand);
+    let victim = put(&mut game, opponent, "Grizzly Bears", Zone::Battlefield);
+    let foreign = put(&mut game, opponent, "Ornithopter", Zone::Hand);
+    let colored = put(&mut game, player, "Hill Giant", Zone::Hand);
+    let noncreature = put(&mut game, player, "Mind Stone", Zone::Hand);
+    let permanent = put(&mut game, player, "Ornithopter", Zone::Battlefield);
+    let announce = Action::AnnounceCast { card: spell };
+    reject(&mut game, announce.clone());
+    let reveal = put(&mut game, player, "Karn, Legacy Reforged", Zone::Hand);
+    act(&mut game, announce);
+    aim(&mut game, Target::Card(victim));
+    pay_additional(&mut game);
+    assert!(game.observe(opponent).additional_cost.is_none());
+    assert!(game.observe(opponent).known_hand.is_empty());
+    for card in [foreign, colored, noncreature, permanent] {
+        let unavailable = cost(&game, card);
+        reject(&mut game, unavailable);
+    }
+    assert_eq!(
+        game.observe(player).additional_cost.unwrap().candidates,
+        [game.object_ref(reveal)]
+    );
+    let payment = cost(&game, reveal);
+    branch(&mut game, payment);
+    assert!(
+        game.observe(opponent)
+            .known_hand
+            .contains(&game.object_ref(reveal))
+    );
+    assert_eq!(stats(&game, reveal).0, 0);
+
+    let mut missed = game.clone();
+    settle(&mut missed);
+    assert_eq!(missed.object_view(victim).zone, Zone::Battlefield);
+    assert_eq!(missed.object_view(spell).zone, Zone::Graveyard);
+
+    let artifact = put(&mut game, player, "Ichor Wellspring", Zone::Battlefield);
+    assert_eq!(stats(&game, reveal).0, 2);
+    let mut left_hand = game.clone();
+    left_hand.move_object(reveal, Zone::Library);
+    left_hand.move_object(artifact, Zone::Graveyard);
+    left_hand.move_object(reveal, Zone::Hand);
+    assert_eq!(stats(&left_hand, reveal).0, 0);
+    assert!(
+        !left_hand
+            .observe(opponent)
+            .known_hand
+            .contains(&left_hand.object_ref(reveal))
+    );
+    duplicate(&mut game, player, spell);
+    assert_eq!(stats(&game, reveal).0, 4);
+    let mut stronger_target = game.clone();
+    stronger_target.add_counter(victim, CounterKind::PlusOne, 3);
+    settle(&mut stronger_target);
+    assert_eq!(stronger_target.object_view(victim).zone, Zone::Battlefield);
+
+    for branch in [&mut game, &mut left_hand] {
+        settle(branch);
+        assert_eq!(branch.object_view(victim).zone, Zone::Exile);
+        assert_eq!(branch.object_view(reveal).zone, Zone::Hand);
+    }
+}
+
+#[test]
+fn revealing_negative_power_does_not_meet_a_greater_negative_threshold() {
+    const NEGATIVE_ONE: authored::CardRules = authored::CardRules {
+        effect: Effect::Creature(-1, 3),
+        ..authored::CardRules::EMPTY
+    };
+    const NEGATIVE_TWO: authored::CardRules = authored::CardRules {
+        effect: Effect::Creature(-2, 3),
+        ..authored::CardRules::EMPTY
+    };
+    let printed = Card::from_name("Unsummon").unwrap();
+    let donor = Card::from_name("Ornithopter").unwrap();
+    let victim = Card::from_name("Grizzly Bears").unwrap();
+    let _fixture = fixture_rules::activate(&[
+        (printed, &COLORLESS_CREATURE_REVEAL),
+        (donor, &NEGATIVE_TWO),
+        (victim, &NEGATIVE_ONE),
+    ]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let spell = spawn(&mut game, player, printed, Zone::Hand);
+    let donor = spawn(&mut game, player, donor, Zone::Hand);
+    let victim = spawn(&mut game, player.other(), victim, Zone::Battlefield);
+    act(&mut game, Action::AnnounceCast { card: spell });
+    aim(&mut game, Target::Card(victim));
+    pay_additional(&mut game);
+    let payment = cost(&game, donor);
+    act(&mut game, payment);
+    assert_eq!(stats(&game, donor).0, -2);
+    assert_eq!(stats(&game, victim).0, -1);
+    settle(&mut game);
+    assert_eq!(game.object_view(victim).zone, Zone::Battlefield);
+}

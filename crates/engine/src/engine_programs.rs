@@ -18185,6 +18185,19 @@ impl Game {
                         return Ok(());
                     }
                 }
+                Instruction::ExileTargetsAtMostRevealedCreaturePower => {
+                    if !item.event_object.as_ref().is_some_and(|event| {
+                        matches!(event.facts, EventObjectFacts::RevealedCostCreature { .. })
+                    }) {
+                        continue;
+                    }
+                    let power = self.chosen_cost_creature_power(&item);
+                    item.targets.retain(|bound| {
+                        matches!(bound.target, Target::Card(id)
+                            if self.same_target_object(*bound) && self.stats(id).power <= power)
+                    });
+                    self.move_target_batch(&item, TargetMove::Exile);
+                }
                 Instruction::ExileIfDiesThisTurn => {
                     self.register_exile_if_dies(&item);
                 }

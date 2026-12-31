@@ -4578,7 +4578,7 @@ impl Game {
         let ordered_material_mana = printed_discard.is_some()
             || additional.is_some_and(|s| {
                 matches!(
-                    s.kind,
+                    s.kind.payment_kind(),
                     EffectChoiceKind::BeholdMany(_)
                         | EffectChoiceKind::BeholdAndExile
                         | EffectChoiceKind::ChooseControlledOrWarpedCreature

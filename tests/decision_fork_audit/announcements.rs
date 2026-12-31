@@ -260,3 +260,48 @@ fn sacrifice_or_life(audit: &mut Audit) {
     );
     assert_eq!(t.game().object_view(t.id("Bear Cub")).zone, Zone::Graveyard);
 }
+
+#[test]
+fn colorless_hand_reveal_preserves_private_candidates_and_public_payment() {
+    const REVEAL: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
+            &[Instruction::ExileTargetsAtMostRevealedCreaturePower],
+        ),
+        extras: &CardExtras {
+            additional_cost: Some(AdditionalCost {
+                kind: EffectChoiceKind::RevealCreatureCardWithColors(ColorCount::Exactly(0)),
+                filter: SacrificeFilter::CREATURE,
+            }),
+            ..CardExtras::EMPTY
+        },
+        ..CardRules::EMPTY
+    };
+    const TARGET: CardRules = opener(3, 4);
+    let mut audit = Audit::default();
+    {
+        let revealed = "Kozilek's Shrieker";
+        let mut t = Deal::new(&["Unsummon", revealed, "Hill Giant"])
+            .other(&["Grizzly Bears"])
+            .rules("Unsummon", &REVEAL)
+            .rules("Grizzly Bears", &TARGET)
+            .start(&mut audit);
+        let card = t.game().object_ref(t.id(revealed));
+        let target = t.id("Grizzly Bears");
+        t.announce("Unsummon");
+        t.target_card("Grizzly Bears");
+        t.pay();
+        t.first(K::CastCosts);
+        assert_eq!(t.kind(), K::AdditionalCost);
+        assert_eq!(
+            t.game().observe(P0).additional_cost.unwrap().candidates,
+            [card]
+        );
+        assert!(t.game().observe(P1).additional_cost.is_none());
+        t.act(Action::ChooseAdditionalCost { object: card });
+        assert!(t.game().observe(P1).known_hand.contains(&card));
+        t.pass();
+        assert_eq!(t.game().object_view(target).zone, Zone::Exile);
+    }
+    audit.check(&[K::CastCosts, K::AdditionalCost]);
+}

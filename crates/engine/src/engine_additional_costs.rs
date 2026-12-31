@@ -12,22 +12,30 @@ pub(super) fn chosen_cost_creature_matches<W: ability_world::CharacteristicWorld
     choice: EffectChoiceKind,
 ) -> bool {
     let object = world.object(reference.card);
+    let payment_kind = choice.payment_kind();
     world.reference(reference.card) == reference
         && world.kinds(reference.card) & 1 != 0
         && match object.zone {
             Zone::Battlefield => {
-                choice != EffectChoiceKind::RevealCreatureCard && object.controller == actor
+                payment_kind != EffectChoiceKind::RevealCreatureCard && object.controller == actor
             }
             Zone::Hand
                 if matches!(
-                    choice,
+                    payment_kind,
                     EffectChoiceKind::ChooseControlledOrRevealCreature
                         | EffectChoiceKind::RevealCreatureCard
                 ) =>
             {
-                object.owner == actor && object.is_card()
+                object.owner == actor
+                    && object.is_card()
+                    && match choice {
+                        EffectChoiceKind::RevealCreatureCardWithColors(colors) => {
+                            colors.matches(world.colors(reference.card))
+                        }
+                        _ => true,
+                    }
             }
-            Zone::Exile if choice == EffectChoiceKind::ChooseControlledOrWarpedCreature => {
+            Zone::Exile if payment_kind == EffectChoiceKind::ChooseControlledOrWarpedCreature => {
                 object.owner == actor
                     && world
                         .game()
@@ -2207,7 +2215,8 @@ impl Game {
         match spec.kind.payment_kind() {
             EffectChoiceKind::ChooseControlledOrWarpedCreature
             | EffectChoiceKind::ChooseControlledOrRevealCreature
-            | EffectChoiceKind::RevealCreatureCard => {
+            | EffectChoiceKind::RevealCreatureCard
+            | EffectChoiceKind::RevealCreatureCardWithColors(_) => {
                 a.item
                     .set_event_object(self.chosen_cost_power_event(object));
             }

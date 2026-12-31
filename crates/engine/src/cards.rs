@@ -3127,6 +3127,8 @@ pub enum EffectChoiceKind {
     ChooseControlledOrRevealCreature,
     /// Reveal an owned creature card in hand. This never permits a permanent.
     RevealCreatureCard,
+    /// Reveal an owned creature card in hand that meets the color-count restriction.
+    RevealCreatureCardWithColors(ColorCount),
     /// Non-targeted Army selection during amass.
     AmassArmy {
         amount: u64,
@@ -3654,7 +3656,7 @@ impl EffectChoiceKind {
     #[doc(hidden)]
     pub fn chooses_cost_creature(self) -> bool {
         matches!(
-            self,
+            self.payment_kind(),
             Self::ChooseControlledOrWarpedCreature
                 | Self::ChooseControlledOrRevealCreature
                 | Self::RevealCreatureCard
@@ -3866,6 +3868,7 @@ impl EffectChoiceKind {
     pub fn payment_kind(self) -> Self {
         match self {
             Self::BlightXCost => Self::BlightCost(0),
+            Self::RevealCreatureCardWithColors(_) => Self::RevealCreatureCard,
             Self::DiscardTwoIncludingSubtype(_) => {
                 Self::DiscardCards(std::num::NonZeroU16::MIN.saturating_add(1))
             }
@@ -6971,6 +6974,8 @@ pub enum Instruction {
     },
     /// Register an exact current target for a direct exile replacement until cleanup.
     ExileIfDiesThisTurn,
+    /// Exile surviving creature targets whose signed power is at most the revealed cost creature’s.
+    ExileTargetsAtMostRevealedCreaturePower,
     /// Until cleanup, opposing creatures that would die are exiled instead.
     ExileOpposingCreaturesThatWouldDieThisTurn,
     /// Exile creatures that would die this turn, including creatures entering later.
