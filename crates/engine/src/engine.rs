@@ -669,6 +669,10 @@ pub type BlockPaymentView = AttackPaymentView;
 #[path = "engine_effect_choices.rs"]
 pub mod effect_choices;
 #[doc(hidden)]
+#[path = "engine_processor.rs"]
+pub mod processor;
+pub use processor::{ProcessorChoiceView, ProcessorPileView};
+#[doc(hidden)]
 #[path = "engine_exile.rs"]
 pub mod exile;
 #[doc(hidden)]
@@ -2468,6 +2472,7 @@ impl SpellView {
                 .filter(|cast| cast.method == CastMethod::Cleave)
                 .and_then(|_| self.source?.card.cleave())
                 .map(|spec| (spec.targets, spec.program))
+                .or_else(|| self.awakened().map(|spec| (spec.targets, spec.program)))
                 .or_else(|| self.source?.card.spell_program(self.mode))
                 .map(|(plan, program)| {
                     let promised = self
@@ -3171,6 +3176,10 @@ enum Pending {
     EntryDevour {
         player: Player,
     },
+    ProcessExile {
+        player: Player,
+        selection: Box<processor::Selection>,
+    },
     EntryRiot {
         player: Player,
     },
@@ -3369,6 +3378,7 @@ impl Pending {
         match self {
             Self::UntapStepChoice(choice) => choice.owned_bytes(),
             Self::UntapStepSelection(choice) => choice.owned_bytes(),
+            Self::ProcessExile { selection, .. } => selection.owned_bytes(),
             Self::AdjustTargetCounters { .. } => {
                 std::mem::size_of::<live_counters::CounterAdjustments>()
             }
@@ -5056,6 +5066,8 @@ pub struct Observation {
     pub search_destination_choice: Option<SearchDestinationChoiceView>,
     pub effect_choice: Option<EffectChoiceView>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    pub processor_choice: Option<ProcessorChoiceView>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub chosen_card_name: Option<crate::CardName>,
     pub entry_value: Option<entry_choices::EntryChoiceView>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -5883,6 +5895,7 @@ impl Game {
             | Pending::EntryCopy { player }
             | Pending::EntryExile { player }
             | Pending::EntryDevour { player }
+            | Pending::ProcessExile { player, .. }
             | Pending::EntryRiot { player }
             | Pending::LandCardName { player }
             | Pending::CardName { player, .. }
@@ -7078,6 +7091,12 @@ impl Game {
                         return true;
                     }
                 }
+            }
+            Pending::ProcessExile {
+                player,
+                ref selection,
+            } => {
+                return self.visit_processor_choices(player, selection, &mut emit);
             }
             Pending::EntryDevour { .. } => {
                 if emit(Action::FinishEntryDevour) {
@@ -10315,6 +10334,13 @@ impl Game {
             Action::FinishEntryExile => self.finish_entry_exile(),
             Action::ChooseEntryDevour { object } => self.choose_entry_devour(object),
             Action::FinishEntryDevour => self.finish_entry_devour(),
+            Action::ProcessExiledCard { object } => {
+                self.choose_processor_payment(Some(processor::Pick::Card(object)));
+            }
+            Action::ProcessExiledPile { pile } => {
+                self.choose_processor_payment(Some(processor::Pick::Pile(pile)));
+            }
+            Action::DeclineProcessing => self.choose_processor_payment(None),
             Action::ChooseEntryRiot { counter } => self.choose_entry_riot(counter),
             Action::ChooseEntryLife { pay } => self.choose_entry_life(pay),
             Action::ChooseEntryBehold { object } => self.choose_entry_behold(object),
@@ -14251,12 +14277,27 @@ impl Game {
                     || !(1..=3).contains(&self.state.players[controller.index()].turns_started)
             }
             EntryTapped::UnlessLowLife => self.state.players.iter().all(|p| p.life > 13),
-            EntryTapped::UnlessBasic => !self.state.objects.iter().enumerate().any(|(id, o)| {
-                o.zone == Zone::Battlefield
-                    && o.controller == controller
-                    && self.current_kinds(id as CardId) & 2 != 0
-                    && o.card.is_basic_land()
-            }),
+            entry @ (EntryTapped::UnlessBasic | EntryTapped::UnlessControlsBasicLands(_)) => {
+                let minimum = match entry {
+                    EntryTapped::UnlessControlsBasicLands(minimum) => usize::from(minimum),
+                    _ => 1,
+                };
+                legality_work::rows(&self.state.objects)
+                    .iter()
+                    .enumerate()
+                    .filter(|&(other, object)| {
+                        let other = other as CardId;
+                        other != id
+                            && object.zone == Zone::Battlefield
+                            && object.controller == controller
+                            && object.card.is_basic_land()
+                            && !self.is_face_down(self.object_ref(other))
+                            && self.current_kinds(other) & crate::cards::LAND_KIND != 0
+                    })
+                    .take(minimum)
+                    .count()
+                    < minimum
+            }
             entry @ (EntryTapped::UnlessAtMostTwo
             | EntryTapped::UnlessAtLeastTwo
             | EntryTapped::IfOtherLandsAtLeast(_)) => {
@@ -16643,13 +16684,19 @@ impl Game {
                     }
                     _ => 0,
                 };
-                let matches_subtype = self
+                let matches_record = self
                     .state
                     .active_resolution()
                     .facts
                     .as_ref()
                     .and_then(|facts| facts.damage.as_ref())
                     .is_none_or(|receipt| match receipt.record {
+                        crate::cards::DamageRecord::Creatures => {
+                            permanent.is_some_and(|hit| hit.was_creature)
+                        }
+                        crate::cards::DamageRecord::ColorlessCreatures => {
+                            missing_colors == 0x1f && permanent.is_some_and(|hit| hit.was_creature)
+                        }
                         crate::cards::DamageRecord::PermanentSubtype(subtype) => {
                             matches!(event.target, Target::Card(card) if self.has_subtype(card, subtype))
                         }
@@ -16677,11 +16724,9 @@ impl Game {
                 match event.target {
                     Target::Player(p) => receipt.players |= 1 << p.index(),
                     Target::Card(id) => {
-                        if matches_subtype
+                        if matches_record
                             && let Some(permanents) = &mut receipt.permanents
                             && let Some(permanent) = permanent
-                            && (receipt.record != crate::cards::DamageRecord::Creatures
-                                || permanent.was_creature)
                             && self.state.objects[id as usize].zone == Zone::Battlefield
                         {
                             let seen = remembered_hits.get_or_insert_with(|| {
@@ -18295,6 +18340,7 @@ impl Game {
                 Pending::EntryCopy { .. } => "entry_copy",
                 Pending::EntryExile { .. } => "entry_exile",
                 Pending::EntryDevour { .. } => "entry_devour",
+                Pending::ProcessExile { .. } => "process_exile",
                 Pending::EntryRiot { .. } if self.entry_riot_view(viewer).is_none() => {
                     "entry_choice"
                 }
@@ -18467,6 +18513,7 @@ impl Game {
                 _ => None,
             },
             effect_choice: self.effect_choice_view(viewer),
+            processor_choice: self.processor_choice_view(viewer),
             chosen_card_name: self
                 .state
                 .resolving

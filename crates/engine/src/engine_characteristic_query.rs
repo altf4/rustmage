@@ -137,6 +137,7 @@ fn supplies_additive_stats(fragment: &StaticAbilityFragment) -> bool {
             | StaticAbilityFragment::ControlledCreaturesWithCounterBonus { .. }
             | StaticAbilityFragment::ControlledCreaturesWithManaValueAtMostBonus { .. }
             | StaticAbilityFragment::ControlledMulticoloredCreatureBonus { .. }
+            | StaticAbilityFragment::OtherControlledColorlessCreatureBonus(_)
             | StaticAbilityFragment::CreatureGroupTapStateBonus { .. }
             | StaticAbilityFragment::CreatureGroupBonus { .. }
             | StaticAbilityFragment::CreatureGroupScaling { .. }
@@ -868,7 +869,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         }
         // Only the small live-source index is traversed. Central zone transitions
         // maintain it, and snapshots own it; no derived stat cache needs invalidation.
-        let mut multicolored = None;
+        let mut recipient_colors = None;
         for source in self.stat_providers_for(id) {
             #[cfg(feature = "test-support")]
             {
@@ -965,8 +966,19 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                             stats,
                         } if (!other || source != id)
                             && object.controller == self.object(id).controller
-                            && *multicolored
-                                .get_or_insert_with(|| self.world.colors(id).count_ones() >= 2) =>
+                            && recipient_colors
+                                .get_or_insert_with(|| self.world.colors(id))
+                                .count_ones()
+                                >= 2 =>
+                        {
+                            Some(stats)
+                        }
+                        StaticAbilityFragment::OtherControlledColorlessCreatureBonus(stats)
+                            if source != id
+                                && object.controller == self.object(id).controller
+                                && *recipient_colors
+                                    .get_or_insert_with(|| self.world.colors(id))
+                                    == 0 =>
                         {
                             Some(stats)
                         }

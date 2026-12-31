@@ -2,6 +2,48 @@ use super::*;
 
 const BODY: CardRules = opener(3, 4);
 
+#[test]
+fn distinct_damage_occurrences_reconstruct_each_choice_with_its_original_address() {
+    const TARGET: TargetSpec = TargetSpec::one(TargetRule::Grouped {
+        base: &TargetRule::CREATURE,
+        constraint: TargetGroupConstraint::DistinctOccurrences,
+    });
+    const DAMAGE: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Groups(&[TARGET; 3]),
+            &[Instruction::DamageByGroupAmounts {
+                amounts: &[2, 3, 4],
+                exile_if_dies: Some(DamageExile::Creatures),
+            }],
+        ),
+        ..CardRules::EMPTY
+    };
+    let mut audit = Audit::default();
+    let mut t = Deal::new(&["Divination"])
+        .other(&["Grizzly Bears", "Bear Cub", "Hill Giant"])
+        .rules("Divination", &DAMAGE)
+        .rules("Grizzly Bears", &BODY)
+        .rules("Bear Cub", &BODY)
+        .rules("Hill Giant", &BODY)
+        .start(&mut audit);
+    t.announce("Divination");
+    t.target_card("Hill Giant");
+    t.reject(Action::ChooseTarget {
+        target: t.target("Hill Giant"),
+    });
+    t.target_card("Grizzly Bears");
+    t.reject(Action::ChooseTarget {
+        target: t.target("Grizzly Bears"),
+    });
+    t.target_card("Bear Cub");
+    t.finish_payment();
+    t.pass();
+    assert_eq!(t.game().object_view(t.id("Hill Giant")).damage, 2);
+    assert_eq!(t.game().object_view(t.id("Grizzly Bears")).damage, 3);
+    assert_eq!(t.game().object_view(t.id("Bear Cub")).zone, Zone::Exile);
+    audit.check(&[K::Targets]);
+}
+
 pub(super) fn exercise(audit: &mut Audit) {
     dom_green::exercise(audit);
     super::grn_black::exercise(audit);
@@ -259,4 +301,49 @@ fn sacrifice_or_life(audit: &mut Audit) {
         Zone::Graveyard
     );
     assert_eq!(t.game().object_view(t.id("Bear Cub")).zone, Zone::Graveyard);
+}
+
+#[test]
+fn colorless_hand_reveal_preserves_private_candidates_and_public_payment() {
+    const REVEAL: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
+            &[Instruction::ExileTargetsAtMostRevealedCreaturePower],
+        ),
+        extras: &CardExtras {
+            additional_cost: Some(AdditionalCost {
+                kind: EffectChoiceKind::RevealCreatureCardWithColors(ColorCount::Exactly(0)),
+                filter: SacrificeFilter::CREATURE,
+            }),
+            ..CardExtras::EMPTY
+        },
+        ..CardRules::EMPTY
+    };
+    const TARGET: CardRules = opener(3, 4);
+    let mut audit = Audit::default();
+    {
+        let revealed = "Kozilek's Shrieker";
+        let mut t = Deal::new(&["Unsummon", revealed, "Hill Giant"])
+            .other(&["Grizzly Bears"])
+            .rules("Unsummon", &REVEAL)
+            .rules("Grizzly Bears", &TARGET)
+            .start(&mut audit);
+        let card = t.game().object_ref(t.id(revealed));
+        let target = t.id("Grizzly Bears");
+        t.announce("Unsummon");
+        t.target_card("Grizzly Bears");
+        t.pay();
+        t.first(K::CastCosts);
+        assert_eq!(t.kind(), K::AdditionalCost);
+        assert_eq!(
+            t.game().observe(P0).additional_cost.unwrap().candidates,
+            [card]
+        );
+        assert!(t.game().observe(P1).additional_cost.is_none());
+        t.act(Action::ChooseAdditionalCost { object: card });
+        assert!(t.game().observe(P1).known_hand.contains(&card));
+        t.pass();
+        assert_eq!(t.game().object_view(target).zone, Zone::Exile);
+    }
+    audit.check(&[K::CastCosts, K::AdditionalCost]);
 }

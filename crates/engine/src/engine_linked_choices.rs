@@ -172,6 +172,7 @@ pub struct CollectedExile {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 struct HiddenExile {
     public_marker: u64,
+    pile: u64,
     public_source: Option<ObjectRef>,
     viewers: u8,
     /// Only hideaway extends look permission to future controllers of the source.
@@ -548,6 +549,7 @@ impl Game {
                     pile.push(event.after);
                 }
             }
+            self.group_face_down_exiles(pile.iter().copied());
             self.finish_zone_events(&moves, &[]);
         }
         self.state.linked_choices.get_or_insert_default().piles = Some(Piles {
@@ -983,6 +985,7 @@ impl Game {
                 .capacity("face-down exile marker exhausted");
             HiddenExile {
                 public_marker: data.last_public_exile_marker,
+                pile: data.last_public_exile_marker,
                 public_source: None,
                 viewers: 0,
                 hideaway_source,
@@ -999,8 +1002,9 @@ impl Game {
             .and_then(|data| data.hidden.get(&from))
             .copied()
         {
-            self.record_hidden_exile(to, hidden.viewers, hidden.hideaway_source)
-                .public_source = hidden.public_source;
+            let row = self.record_hidden_exile(to, hidden.viewers, hidden.hideaway_source);
+            row.public_source = hidden.public_source;
+            row.pile = hidden.pile;
         }
     }
     /// Evaluate a proposed play with only this card turned face up (CR 406.3a).
@@ -1100,6 +1104,31 @@ impl Game {
     }
     pub(super) fn face_down_exile_marker(&self, object: ObjectRef) -> Option<u64> {
         Some(self.hidden_exile(object)?.public_marker)
+    }
+    pub(super) fn unseen_exile_pile(&self, object: ObjectRef, viewers: u8) -> Option<u64> {
+        let row = self.hidden_exile(object)?;
+        (row.viewers & viewers == 0).then_some(row.pile)
+    }
+    /// Keep the hidden arrivals of one exile event in the same pile (CR 406.4).
+    /// Its identity survives the departure of the first card.
+    pub(super) fn group_face_down_exiles(&mut self, objects: impl IntoIterator<Item = ObjectRef>) {
+        let Some(data) = self.state.linked_choices.as_mut() else {
+            return;
+        };
+        let mut pile = None;
+        for object in objects {
+            if let Some(hidden) = data.hidden.get_mut(&object) {
+                hidden.pile = *pile.get_or_insert(hidden.public_marker);
+            }
+        }
+    }
+    pub(super) fn group_face_down_exile_arrivals(&mut self, events: &[ZoneChange]) {
+        self.group_face_down_exiles(
+            events
+                .iter()
+                .filter(|event| event.was_card && event.moved && event.destination == Zone::Exile)
+                .flat_map(ZoneChange::objects_after),
+        );
     }
     pub(super) fn exiled_face_down(&self, object: ObjectRef) -> bool {
         self.hidden_exile(object).is_some()

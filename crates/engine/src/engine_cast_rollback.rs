@@ -343,6 +343,9 @@ impl Game {
                             | Action::FinishEntryExile
                             | Action::ChooseEntryDevour { .. }
                             | Action::FinishEntryDevour
+                            | Action::ProcessExiledCard { .. }
+                            | Action::ProcessExiledPile { .. }
+                            | Action::DeclineProcessing
                             | Action::ChooseEntryRiot { .. }
                             | Action::ChooseEntryBehold { .. }
                             | Action::ChooseEntryValue { .. }

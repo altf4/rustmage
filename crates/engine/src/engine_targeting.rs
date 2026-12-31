@@ -2644,6 +2644,35 @@ impl Game {
         };
         match plan {
             TargetPlan::Single(spec) => available(spec),
+            TargetPlan::Groups(groups)
+                if groups.first().is_some_and(|spec| {
+                    spec.rule.group_constraint() == Some(TargetGroupConstraint::DistinctOccurrences)
+                }) =>
+            {
+                let rule = groups[0].rule;
+                assert!(
+                    groups
+                        .iter()
+                        .all(|spec| { spec.rule == rule && spec.max == usize::from(spec.min) }),
+                    "distinct target occurrences must share a rule and have fixed counts"
+                );
+                let needed: usize = groups.iter().map(|spec| usize::from(spec.min)).sum();
+                let mut remaining = needed;
+                needed == 0
+                    || self.visit_targets_in_world(
+                        world,
+                        rule,
+                        actor,
+                        source,
+                        qualification,
+                        |target| {
+                            if !exclude_source || target != Target::Card(source.card) {
+                                remaining -= 1;
+                            }
+                            remaining == 0
+                        },
+                    )
+            }
             TargetPlan::Groups(groups) => {
                 groups.iter().copied().all(available)
                     && disjoint_target_pools(groups, &[], |rule, emit| {
@@ -2791,6 +2820,11 @@ impl Game {
                 {
                     excluded.insert(linear::target(bound.target));
                 }
+                Some(TargetGroupConstraint::DistinctOccurrences)
+                    if bound.group != a.group && self.same_target_object(*bound) =>
+                {
+                    excluded.insert(linear::target(bound.target));
+                }
                 Some(TargetGroupConstraint::OtherThanGroup(g))
                     if bound.group == g && self.same_target_object(*bound) =>
                 {
@@ -2814,6 +2848,7 @@ impl Game {
                 None
                 | Some(
                     TargetGroupConstraint::OptionalOtherThanEarlierGroups
+                    | TargetGroupConstraint::DistinctOccurrences
                     | TargetGroupConstraint::OtherThanGroup(_)
                     | TargetGroupConstraint::DistinctCardTypeSlots
                     | TargetGroupConstraint::DistinctColorSlots,
@@ -2924,6 +2959,11 @@ impl Game {
                 bound.group >= group || bound.target != target || !self.same_target_object(*bound)
             });
         }
+        if constraint == TargetGroupConstraint::DistinctOccurrences {
+            return chosen.iter().all(|bound| {
+                bound.group == group || bound.target != target || !self.same_target_object(*bound)
+            });
+        }
         if let TargetGroupConstraint::OtherThanGroup(first) = constraint {
             return chosen.iter().all(|bound| {
                 bound.group != first || bound.target != target || !self.same_target_object(*bound)
@@ -2937,6 +2977,7 @@ impl Game {
         };
         match constraint {
             TargetGroupConstraint::OtherThanGroup(_) | TargetGroupConstraint::OptionalOtherThanEarlierGroups
+                | TargetGroupConstraint::DistinctOccurrences
                 | TargetGroupConstraint::TotalManaValueAtMost(_)
                 | TargetGroupConstraint::TotalPowerAtMost(_)
                 | TargetGroupConstraint::DistinctCardTypeSlots
@@ -4533,6 +4574,7 @@ impl Game {
                     | TargetGroupConstraint::AttachedToGroup(_) => Some(Zone::Battlefield),
                     TargetGroupConstraint::OtherThanGroup(_)
                     | TargetGroupConstraint::OptionalOtherThanEarlierGroups
+                    | TargetGroupConstraint::DistinctOccurrences
                     | TargetGroupConstraint::SharedCreatureType
                     | TargetGroupConstraint::TotalPowerAtMost(_)
                     | TargetGroupConstraint::TotalManaValueAtMost(_) => None,
@@ -4605,6 +4647,10 @@ impl Game {
                     }
                     TargetPredicate::HasKicker => {
                         world.definition(id).has_kicker() && world.printed_abilities_available(id)
+                    }
+                    TargetPredicate::HasAwaken => {
+                        world.definition(id).awaken().is_some()
+                            && world.printed_abilities_available(id)
                     }
                     TargetPredicate::HasAdventure => self.is_adventurer_card(id, object),
                     TargetPredicate::CastChosenCreatureType => qualification.is_some_and(|facts| {

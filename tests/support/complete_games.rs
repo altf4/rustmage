@@ -256,6 +256,7 @@ fn check_privacy(view: &Observation, actor_view: &Observation) {
                 .as_ref()
                 .is_none_or(|look| look.public)
             && view.search_choice.is_none()
+            && view.processor_choice.is_none()
             && check_hand_choice(view, actor_view)
             && view.mana_payment.is_none()
             && view

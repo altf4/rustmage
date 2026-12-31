@@ -1,0 +1,63 @@
+{
+  "name": "Painful Truths",
+  "catalogue_id": 18621,
+  "oracle_id": "58a2d15f-1b4b-4303-b524-8cc0d1b3e7d2",
+  "facts_sha256": "3e31a69676ea50c7edaa7a0f1eca0651e5bb98a261738d7d9a15af7dd5b7de70",
+  "physical_metadata_sha256": "0b95231eeea48e9d13b2a7b5266b3f31ee6d250b24c17efa246beb2ea37380b0",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/p/PainfulTruths.java",
+  "java_sha256": "03bf5858ce148bf2b5e16b7404f69f8e01900567d62cbbacd444260b6349cc72",
+  "scryfall_reference": {
+    "scryfall_id": "46a3afdb-aeb2-4699-91f9-5c42284b3a4a",
+    "set": "bfz",
+    "collector_number": "120",
+    "uri": "https://scryfall.com/card/bfz/120/painful-truths?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/46a3afdb-aeb2-4699-91f9-5c42284b3a4a",
+    "type_line": "Sorcery",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Abfz+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "85e7d28ab50a0bf37cc0f1ea9b1ed69a6f56988499dd64bf90863143474e541b",
+    "oracle_text_sha256": "3188cca950f1fdb7b0a142d50f4a52dedbe12509b02a7d47a14a10aa1fbe726b"
+  },
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/battle-for-zendikar-mechanics",
+  "complete": true,
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/dynamicvalue/common/ColorsOfManaSpentToCastCount.java",
+      "sha256": "92b55d92985654d437785d464387ae3c981b4a2542a0f9780c8710b3b7819f8b"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/LoseLifeSourceControllerEffect.java",
+      "sha256": "d384378167b3ab4285c39d5bfba2281fa4481005d6a5e11f6ba81aa2c49c07be"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/AbilityWord.java",
+      "sha256": "d71138cdcee404732e2f78b64762f4c82dcc64d44324db381a40d113b08562a5"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "rules_tests": [
+    "bfz_br_spells::converge_counts_distinct_paid_colors_for_radiant_flames_and_painful_truths"
+  ]
+}

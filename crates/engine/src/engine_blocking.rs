@@ -172,6 +172,7 @@ impl Game {
 
 pub(super) struct StaticBlockRules {
     counter_evasion: [bool; 2],
+    odd_blockers_only: [bool; 2],
     attached_flying_only: linear::IdSet,
     pair_sources: Vec<CardId>,
 }
@@ -181,10 +182,11 @@ impl StaticBlockRules {
         use StaticAbilityFragment::*;
         let mut rules = Self {
             counter_evasion: [false; 2],
+            odd_blockers_only: [false; 2],
             attached_flying_only: linear::IdSet::default(),
             pair_sources: Vec::new(),
         };
-        for &source in &game.state.static_sources {
+        for &source in legality_work::rows(&game.state.static_sources) {
             #[cfg(feature = "test-support")]
             STATIC_BLOCK_RULE_ROWS.set(STATIC_BLOCK_RULE_ROWS.get().saturating_add(1));
             let object = &game.state.objects[source as usize];
@@ -209,6 +211,14 @@ impl StaticBlockRules {
                 rules
                     .attached_flying_only
                     .insert(linear::identity(Some(bearer)));
+            }
+            let opposing_rule = &mut rules.odd_blockers_only[object.controller.other().index()];
+            if !*opposing_rule
+                && game.active_rule_fragment(source, |fragment| {
+                    matches!(fragment, OpponentBlockersMustHaveOddManaValue)
+                })
+            {
+                *opposing_rule = true;
             }
             if object.card.static_fragments().any(|fragment| {
                 matches!(
@@ -476,6 +486,10 @@ impl Game {
                 && self.is_creature(id)
                 && self.current_kinds(id) & crate::cards::BATTLE_KIND == 0
                 && !b.tapped
+                && (self.state.static_sources.is_empty()
+                    || !ability_evaluation::static_block_rules(self).odd_blockers_only
+                        [b.controller.index()]
+                    || !self.object_mana_value(id).is_multiple_of(2))
                 && rules
                     .and_then(|rules| {
                         rules.blocker_power_ceiling_by_controller_this_turn[b.controller.index()]

@@ -1,0 +1,58 @@
+{
+  "name": "Scatter to the Winds",
+  "catalogue_id": 18646,
+  "oracle_id": "13d600e6-86b4-4813-8f34-75f23717f433",
+  "facts_sha256": "2ceadaa44eda7121aba9dda473221168d7c19223dc99983585f5594c554cce2b",
+  "physical_metadata_sha256": "b560226d4660f3375cde5dbdde8a5149f3553a3e5fb64a73b109595cb40a5061",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/s/ScatterToTheWinds.java",
+  "java_sha256": "5dd70634536c121dea2ef18486950f99fe5e505a6891a1af064406fb56793c6e",
+  "scryfall_reference": {
+    "scryfall_id": "d73ad49f-fe15-4fe5-9731-fd71d31c1e7f",
+    "set": "bfz",
+    "collector_number": "85",
+    "uri": "https://scryfall.com/card/bfz/85/scatter-to-the-winds?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/d73ad49f-fe15-4fe5-9731-fd71d31c1e7f",
+    "type_line": "Instant",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Abfz+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "85e7d28ab50a0bf37cc0f1ea9b1ed69a6f56988499dd64bf90863143474e541b",
+    "oracle_text_sha256": "0cecc9a7f446bb5e0fb5458edd82926c5ebb173f75ea97e0176bb7bbef3e4dc8"
+  },
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/battle-for-zendikar-mechanics",
+  "complete": true,
+  "rules_tests": [
+    "bfz_wu_awaken::scatter_to_the_winds_awakens_against_an_uncounterable_spell"
+  ],
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CounterTargetEffect.java",
+      "sha256": "49282767e8f8d631bb38ae1d35bc91a29ab2ae8173030e3a89d3da495c1cf233"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/AwakenAbility.java",
+      "sha256": "33a66859fdb7089b9fb46418995d6c1f20f222bf4ec60b5a2e59dd43d2b3599c"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/TargetSpell.java",
+      "sha256": "349d67f29235bc2e3ad846c3b177f18dc1097e87e80327a77c852667289f94cc"
+    }
+  ]
+}

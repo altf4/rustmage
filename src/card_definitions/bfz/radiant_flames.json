@@ -1,0 +1,63 @@
+{
+  "name": "Radiant Flames",
+  "catalogue_id": 18630,
+  "oracle_id": "cfc8372f-13b6-4628-84c7-066881b287f5",
+  "facts_sha256": "ad7c7d1726016ad87b3274be8d0d2fb60de5f45a5bdb4ec2ad496fe31c943ec3",
+  "physical_metadata_sha256": "bb6bedeb223c17d0490ccf60f88dd4e1975dfafc763fc9d5fd6308f859e89488",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/r/RadiantFlames.java",
+  "java_sha256": "7bd3d9aa35593f3e75cb54de0d6eb3f027230123f78cea57290fb025dca08ee2",
+  "scryfall_reference": {
+    "scryfall_id": "70f4fe69-c541-4320-9074-9c6a3bc70ea3",
+    "set": "bfz",
+    "collector_number": "151",
+    "uri": "https://scryfall.com/card/bfz/151/radiant-flames?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/70f4fe69-c541-4320-9074-9c6a3bc70ea3",
+    "type_line": "Sorcery",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Abfz+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "85e7d28ab50a0bf37cc0f1ea9b1ed69a6f56988499dd64bf90863143474e541b",
+    "oracle_text_sha256": "e3b3b9ae632f80461bef4ec357f012f94b366e23377aa6d5ac854fd71a799350"
+  },
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/battle-for-zendikar-mechanics",
+  "complete": true,
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/dynamicvalue/common/ColorsOfManaSpentToCastCount.java",
+      "sha256": "92b55d92985654d437785d464387ae3c981b4a2542a0f9780c8710b3b7819f8b"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageAllEffect.java",
+      "sha256": "0b4150468bb32f733a8cbc6485ae511b5141e87a1efc8b744911d62a7648c313"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/AbilityWord.java",
+      "sha256": "d71138cdcee404732e2f78b64762f4c82dcc64d44324db381a40d113b08562a5"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/common/FilterCreaturePermanent.java",
+      "sha256": "ebef79caab4f0b7d08462e2b0d78b942871d82dfe547d22ba9851b4a744c6952"
+    }
+  ],
+  "rules_tests": [
+    "bfz_br_spells::converge_counts_distinct_paid_colors_for_radiant_flames_and_painful_truths"
+  ]
+}

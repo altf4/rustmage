@@ -554,6 +554,9 @@ impl Game {
                 i128::from(devotion_in_world(world, owner, 1 << color.index()))
             }
             StatValue::PartySize => i128::from(party_size(world, owner)),
+            StatValue::ControlledColorlessCreatures => {
+                ability_evaluation::colorless_creatures(world)[owner.index()] as i128
+            }
             StatValue::OtherControlledColorlessCreatures => {
                 // Share the board count across providers but exclude only this
                 // generation, even when evaluating a trigger after a blink.

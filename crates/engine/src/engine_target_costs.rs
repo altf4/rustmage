@@ -605,6 +605,7 @@ impl Game {
             _ => false,
         } || card.kicked_targets().is_some_and(has_target)
             || card.bargain_targets().is_some_and(has_target)
+            || card.awaken().is_some()
             || card
                 .gift()
                 .is_some_and(|gift| has_target(gift.promised_targets))

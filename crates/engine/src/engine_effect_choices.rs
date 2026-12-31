@@ -10,6 +10,7 @@ pub(super) enum ExileNameSearch {
         owner: Player,
         name: &'static str,
         remember_exiles: bool,
+        draw_for_hand: bool,
     },
     OwnLibraryToHand(Card),
     RegisteredMatch {
@@ -1417,10 +1418,7 @@ impl Game {
                 && (o.owner == player || self.graveyard_return_allows_either_owner())
                 && o.is_card()
                 && self.current_kinds(object.card) & kinds != 0
-                && choice
-                    .filter
-                    .subtype
-                    .is_none_or(|subtype| self.has_subtype(object.card, subtype))
+                && self.matches_sacrifice_subtypes(object.card, o.card, choice.filter)
                 && self.object_ref(object.card) == object
                 && filter.is_none_or(|filter| {
                     self.card_search_filter_matches(*filter, player, object.card)
@@ -1658,10 +1656,7 @@ impl Game {
                     EffectChoiceKind::HandCreatureAttacking { maximum } => {
                         o.card.is_creature()
                             && o.card.fixed_mana_value() <= u64::from(maximum)
-                            && choice
-                                .filter
-                                .subtype
-                                .is_none_or(|subtype| self.has_subtype(object.card, subtype))
+                            && self.matches_sacrifice_subtypes(object.card, o.card, choice.filter)
                     }
                     EffectChoiceKind::HandCreatureHasteSacrifice {
                         maximum_total_stats,
@@ -1779,8 +1774,7 @@ impl Game {
             && self.keywords(object.card).contains(f.keywords)
             && (!f.source_only || object == choice.source)
             && (!f.other || object != choice.source)
-            && f.subtype
-                .is_none_or(|subtype| self.has_subtype(object.card, subtype))
+            && self.matches_sacrifice_subtypes(object.card, o.card, f)
             && (!matches!(
                 choice.kind,
                 EffectChoiceKind::RemoveLoreForSourceCounters(_)
@@ -2060,25 +2054,26 @@ impl Game {
         )
     }
 
-    pub(super) fn start_mandatory_cast_copy_order(&mut self, item: &SpellView) -> bool {
+    pub(super) fn start_mandatory_cast_copy_order(
+        &mut self,
+        item: &SpellView,
+        controller: Player,
+    ) -> bool {
         let Some(source) = item.source else {
-            return false;
-        };
-        let Some(caster) = item.captured_caster() else {
             return false;
         };
         let Some(template) = self.captured_copy_template(item) else {
             return false;
         };
         let mut recipients = Vec::new();
-        self.visit_cast_copy_creature_destinations(template, caster, source.object, |object| {
+        self.visit_cast_copy_creature_destinations(template, controller, source.object, |object| {
             recipients.push(object);
             false
         });
         match recipients.as_slice() {
             [] => return false,
             [_] => {
-                self.copy_cast_spell_to_creatures(item, caster, &recipients);
+                self.copy_cast_spell_to_creatures(item, controller, &recipients);
                 return false;
             }
             _ => {}
@@ -2089,11 +2084,11 @@ impl Game {
             EffectChoiceKind::CopyCastSpellToEachOtherCreature,
             amount,
         );
-        choice.required[caster.index()] = amount;
+        choice.required[controller.index()] = amount;
         let resolution = self.state.active_resolution_mut();
         resolution.remembered_objects = Some(recipients.into());
         resolution.choice = Some(Box::new(choice));
-        self.state.pending = Pending::EffectChoice { player: caster };
+        self.state.pending = Pending::EffectChoice { player: controller };
         true
     }
 
@@ -2810,10 +2805,11 @@ impl Game {
                     && (self.state.objects[r.card as usize].owner == player || either_owner)
                     && self.state.objects[r.card as usize].is_card()
                     && self.current_kinds(r.card) & kinds != 0
-                    && choice
-                        .filter
-                        .subtype
-                        .is_none_or(|subtype| self.has_subtype(r.card, subtype))
+                    && self.matches_sacrifice_subtypes(
+                        r.card,
+                        self.state.objects[r.card as usize].card,
+                        choice.filter,
+                    )
                     && filter.is_none_or(|filter| {
                         self.card_search_filter_matches(*filter, player, r.card)
                     })
@@ -4483,6 +4479,7 @@ impl Game {
                     owner,
                     name,
                     remember_exiles: false,
+                    draw_for_hand: true,
                 };
                 choice.selected[player.index()].clear();
                 self.state.pending = Pending::EffectChoice { player };
@@ -4778,8 +4775,16 @@ impl Game {
             let resolution = self.state.active_resolution_mut();
             resolution.remembered_objects = None;
             let item = resolution.item.clone();
-            let caster = item.captured_caster().or_rollback("original spell caster");
-            self.copy_cast_spell_to_creatures(&item, caster, &choice.selected[caster.index()]);
+            // The sole required seat already records who ordered and controls the copies.
+            let controller = [Player::P0, Player::P1]
+                .into_iter()
+                .find(|player| choice.required[player.index()] != 0)
+                .or_rollback("controller of the ordered spell copies");
+            self.copy_cast_spell_to_creatures(
+                &item,
+                controller,
+                &choice.selected[controller.index()],
+            );
             return false;
         }
         if matches!(
@@ -6132,7 +6137,7 @@ impl Game {
         };
         let object = &self.state.objects[id as usize];
         let expected_zone = match instruction {
-            Instruction::ExileTargetAndSearchItsController => Zone::Battlefield,
+            Instruction::ExileTargetAndSearchItsController { .. } => Zone::Battlefield,
             _ => Zone::Graveyard,
         };
         if !self.same_target_object(*bound) || object.zone != expected_zone {
@@ -6157,6 +6162,12 @@ impl Game {
                 },
                 name: self.object_name(id),
                 remember_exiles,
+                draw_for_hand: matches!(
+                    instruction,
+                    Instruction::ExileTargetAndSearchItsController {
+                        draw_for_hand: true
+                    }
+                ),
             }
         };
         self.state.active_resolution_mut().exile_name_search = Some(Box::new(search));
@@ -6208,6 +6219,7 @@ impl Game {
                 owner,
                 name: self.object_name(source.id),
                 remember_exiles: false,
+                draw_for_hand: true,
             })
         };
         self.state.active_resolution_mut().exile_name_search = search.map(Box::new);
@@ -6252,7 +6264,7 @@ impl Game {
         let Some(search) = resolution.exile_name_search.take() else {
             return false;
         };
-        let (owner, name, remember_exiles) = match *search {
+        let (owner, name, remember_exiles, draw_for_hand) = match *search {
             ExileNameSearch::OwnLibraryToHand(card) => {
                 let player = resolution.item.controller;
                 return self.start_library_search(
@@ -6307,7 +6319,8 @@ impl Game {
                 owner,
                 name,
                 remember_exiles,
-            } => (owner, name, remember_exiles),
+                draw_for_hand,
+            } => (owner, name, remember_exiles, draw_for_hand),
         };
         let item = resolution.item.clone();
         self.start_resolved_name_search(
@@ -6317,6 +6330,7 @@ impl Game {
                 owner,
                 name,
                 remember_exiles,
+                draw_for_hand,
             },
         )
     }
@@ -6384,9 +6398,9 @@ impl Game {
         let (owner, draws_for_hand, hand_exile_token) = match choice.kind.payment_kind() {
             EffectChoiceKind::CoverUpSearch {
                 owner,
-                remember_exiles,
+                draw_for_hand,
                 ..
-            } => (owner, !remember_exiles, None),
+            } => (owner, draw_for_hand, None),
             EffectChoiceKind::NamedSearch {
                 owner,
                 draw_for_hand,
