@@ -1789,6 +1789,18 @@ impl Game {
             item.source_tapped = source.tapped;
             item.source_attachment = source.attached_to;
             item.source_attached_player = source.attached_to_player;
+            if source.zone == Zone::Battlefield && item.needs_combat_opponents() {
+                let opponents = SourceCombatOpponent::capture(
+                    source.id,
+                    &self.state.blocks,
+                    &self.state.objects,
+                );
+                if !opponents.is_empty() {
+                    item.targeting_lki
+                        .get_or_insert_default()
+                        .source_combat_opponents = Some(opponents);
+                }
+            }
         }
         if definition.puts_source_on_library_bottom() {
             // A replacement can modify a legal cost action without undoing its payment (CR 118.11).

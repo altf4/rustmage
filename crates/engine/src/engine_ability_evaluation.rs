@@ -66,6 +66,7 @@ struct Layers {
     devotion: Vec<(Player, u8, u64)>,
     noncreature_artifact_mana_values: Option<[i128; 2]>,
     hand_card_counts: Option<[usize; 2]>,
+    hand_kinds: Option<[u16; 2]>,
     continuous_land_plays: [Option<u64>; 2],
     controlled_creature_powers: [Option<Rc<ControlledCreaturePowers>>; 2],
     zero_cycling_mana: [Option<bool>; 2],
@@ -187,6 +188,7 @@ pub(super) fn during_visit<T>(
             devotion: Vec::new(),
             noncreature_artifact_mana_values: None,
             hand_card_counts: None,
+            hand_kinds: None,
             continuous_land_plays: [None; 2],
             controlled_creature_powers: [None, None],
             zero_cycling_mana: [None; 2],
@@ -946,12 +948,17 @@ pub(super) fn named_land_effects<W: CharacteristicWorld + ?Sized>(
 
 #[cfg(feature = "test-support")]
 thread_local! {
+    static HAND_KIND_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
     static HAND_COUNT_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
     static NAMED_BATTLEFIELD_COUNT_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
 
 #[cfg(feature = "test-support")]
 impl Game {
+    pub fn take_hand_kind_rows() -> usize {
+        HAND_KIND_ROWS.replace(0)
+    }
+
     pub fn take_hand_count_rows() -> usize {
         HAND_COUNT_ROWS.replace(0)
     }
@@ -995,6 +1002,23 @@ pub(super) fn hand_card_counts<W: CharacteristicWorld + ?Sized>(world: &W) -> [u
     }
     current(world, |layers| layers.hand_card_counts = Some(counts));
     counts
+}
+
+/// Cache once per action traversal even if several spells have a hand guard.
+pub(super) fn hand_kinds(world: &Game, player: Player) -> u16 {
+    if let Some(kinds) = current(world, |layers| layers.hand_kinds).flatten() {
+        return kinds[player.index()];
+    }
+    #[cfg(feature = "test-support")]
+    HAND_KIND_ROWS.set(HAND_KIND_ROWS.get() + world.state.objects.len());
+    let mut kinds = [0; 2];
+    for (index, object) in legality_work::rows(&world.state.objects).iter().enumerate() {
+        if object.zone == Zone::Hand && object.is_card() {
+            kinds[object.owner.index()] |= world.current_kinds(index as CardId);
+        }
+    }
+    current(world, |layers| layers.hand_kinds = Some(kinds));
+    kinds[player.index()]
 }
 
 #[derive(Default)]

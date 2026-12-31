@@ -1342,6 +1342,17 @@ impl Game {
             limited_free_library_top,
         } = alternative;
         let object = &self.state.objects[card as usize];
+        // Checking a paid route does not also authorize an ordinary or free
+        // cast of the Aura. The bestow cost is inseparable from that face.
+        if face == CastFace::Bestow
+            && (!printed_mana_alternative
+                || !object
+                    .card
+                    .bestow()
+                    .is_some_and(|(_, cost)| mana_base == Some(cost)))
+        {
+            return false;
+        }
         let intrinsic_alternative = if method == CastMethod::GraveyardAdditionalCosts {
             object.card.self_graveyard_alternative_mana()
         } else {
@@ -1592,8 +1603,9 @@ impl Game {
         let flashback_counter_x =
             method == CastMethod::Flashback && definition.flashback_uses_counter_x();
         let resolution_cast_x_symbols = self.resolution_cast_x_symbols(&item);
-        let surge_x = item.surge_payment_symbols().is_some_and(|n| n > 0);
-        let fixed_x = source_alternative && !surge_x
+        let alternative_x = item.surge_payment_symbols().is_some_and(|n| n > 0)
+            || face == CastFace::Bestow && definition.x_symbols() > 0;
+        let fixed_x = source_alternative && !alternative_x
             || cleave.is_some_and(|spec| spec.x_symbols == 0)
             || method == CastMethod::Madness && resolution_cast_x_symbols == 0
             || matches!(
@@ -1664,7 +1676,7 @@ impl Game {
                 || definition.foretell_x_symbols() > 0,
                 |face| face.x_symbols() > 0,
             );
-        let scalar_x = surge_x
+        let scalar_x = alternative_x
             || foretell_x
             || flashback_counter_x
             || waterbend_x
@@ -1756,7 +1768,7 @@ impl Game {
         // A variable printed alternative may have fewer X symbols than
         // the normal cost. Test its own funded domain on the proposal below.
         if scalar_x
-            && !surge_x
+            && !alternative_x
             && resolution_cast_x_symbols == 0
             && !method.is_escape()
             && method != CastMethod::Foretell

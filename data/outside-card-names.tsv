@@ -42,6 +42,7 @@
 009a399b-c78e-475b-8bc3-7db2afc9d676	Airdrop Aeronauts
 009a4073-5946-4131-928c-c5c373745344	Mindlink Mech
 009a8e38-74d0-4b4a-b8ca-62c9f3183531	Scaled Wurm
+009e1638-9055-4872-93e1-85841bce4648	Refurbished Familiar
 00a15abc-bdac-4977-90a0-f08d41941d01	Yorvo, Lord of Garenbrig
 00ab9841-934f-4a66-a98d-68d01661b1c9	Squadron Hawk
 00abb43b-550f-42d2-9049-61ac56ff5d8d	Boros Recruit
@@ -3418,6 +3419,7 @@
 32de1b70-f993-4423-b0ef-0762c2b4d1b1	Gruff Triplets
 32e5339e-9e4f-46f8-b305-f9d6d3ba8bb5	Lotus Petal
 32e5a4ac-69c7-4de0-8b9f-dd86682f2ffd	Nimbleclaw Adept
+32e60fb4-e841-4f82-9c83-5e63766e8e6f	Spellstutter Sprite
 32e7385e-525e-4925-8cfd-bfea21fcd1bf	Asari Captain
 32e7befb-c083-4e17-aaeb-7247f317bbcf	Unchained Berserker
 32e915fb-3836-4bed-93b1-61c9c3951ad1	Sudden Storm
@@ -3883,6 +3885,7 @@
 399d19cd-e6fa-4959-8d2a-9f1cfd52dce7	Inscribed Tablet
 399ea8a4-55f5-4f14-ad7a-7af306959496	Spike-Tailed Ceratops
 399fba23-fc13-440b-ab67-192eede6ecab	Fire Nation Attacks
+39b4a47a-df51-4bd9-9a20-43ac80a5d352	Balustrade Spy
 39b51f62-8421-42d1-86d3-74fd6e6f31a2	Skull Prophet
 39bb051f-1ca7-4d9b-b33b-7f559f816e3e	Serra Redeemer
 39bbc4cf-53fe-47dd-8ba3-1a59b1fa7dd1	Nahiri, Heir of the Ancients
@@ -5235,6 +5238,7 @@
 4d1885d1-212e-47ae-865f-e6dc4148ddf2	Repeat Offender
 4d18bcba-a346-445e-a182-6cc30b7e066d	Ashnod's Altar
 4d19b4d1-49d1-44e9-a453-dcb08b5fa6e4	Trespassing Souleater
+4d1b655f-05b8-4b82-9cb9-67660f570a9b	Nyxborn Hydra
 4d23b22b-31a5-4eec-b894-2dd5a7138c5a	The Kami War
 4d27a90b-dae4-48a0-9eb2-e199ff548867	Starlight Invoker
 4d2abfe1-f5f8-4ed5-915d-bfe98c6321ee	Night Clubber
@@ -5301,6 +5305,7 @@
 4e3c3bdc-667d-42ec-b960-159a39c53cb3	Aura Blast
 4e40a68a-5e0c-4f4f-9757-02f8139797e2	Hooded Brawler
 4e473298-0b67-42b8-90a8-3bcdd73da473	Bigfin Bouncer
+4e48e76c-8756-4378-a722-2e2929feb74f	Winding Way
 4e4a21a8-9332-4aeb-8519-949feb211294	Frostfist Strider
 4e4e96aa-2f05-4f1d-96f8-6c42cd3be589	Norwood Archers
 4e552be1-0702-4e18-822f-98611f8a8e70	Enter the Avatar State
@@ -9258,6 +9263,7 @@
 8771e241-e69b-4e21-9108-223a9488e9c7	Wall of Resurgence
 877ab494-da90-4c26-a184-c6ba64ec30b5	Skyshroud Falcon
 8783533d-dd98-4b80-b348-29051e1b5c28	Blistering Barrier
+8785f42f-87b9-4a0a-89ce-ea423649ba9c	Chain Lightning
 8785f9b4-eea2-4b45-9ae4-194b9a715702	Diving Griffin
 87864421-505c-4bdb-b1e3-3e44e05f2beb	From Father to Son
 87890f04-b831-4869-a7de-72789a466c71	Tanglebloom
@@ -9700,6 +9706,7 @@
 8e33d6e5-30a2-48b4-826c-09aa75bbba27	Fleshless Gladiator
 8e3e5264-d472-41ce-ad65-a53f8b24fc40	Venomous Dragonfly
 8e3f4987-6f31-4bc5-8bcd-6adb0440ee7c	Ghitu Lavarunner
+8e414ad6-ba19-44a1-a291-2e420734a6dd	Prismatic Strands
 8e42ed82-8b56-46ad-a1ca-e29689a9d030	Rootwater Hunter
 8e4b8fe8-882c-4d0f-8fec-0256c62a0df0	Zof Shade
 8e4d0da0-c7d8-4a20-9bfd-02c1331a7a49	Primal Amulet
@@ -14255,6 +14262,7 @@ d2593334-ce0b-43e1-97ad-b00950bfae2b	Unwilling Vessel
 d2605782-09f1-4d52-b3e7-5ec1442bd9b5	Micromancer
 d262f3e1-b5bc-4dab-86c2-cd89c2419e54	Caught in the Crossfire
 d26d1cce-3bcf-48d4-abce-8b12ca7b7432	Rhox Oracle
+d27bebc9-348d-4b8e-816a-a4da66fb5618	Writhing Chrysalis
 d27f3338-4900-49eb-9d8b-994afd524abe	Urborg Scavengers
 d27ffb4c-3a34-41aa-b464-6b897132c4ea	Wily Goblin
 d2824464-963b-48db-a482-cc08a0a97332	Tendril of the Mycotyrant
@@ -15005,6 +15013,7 @@ dd1e7e89-72d7-44d7-922c-f08f0b7d5166	Obsidian Acolyte
 dd2510cd-356c-4d5a-8e5d-e44872eba60b	Faerie Miscreant
 dd27c5fa-4355-4e5c-8219-b74cfe209da0	High Perfect Morcant
 dd2b59b4-281e-4b51-8998-9b20a846ddbf	Merciless Javelineer
+dd2f698c-b3b4-4dc8-9950-9be03ca7dc9e	Tinder Wall
 dd33af3e-ab8c-486c-baae-a37cc857f180	See Red
 dd35a377-0865-4b25-bd0f-aaead29a9f0e	Doran, Besieged by Time
 dd36aea8-9f1c-4daf-86f6-ab9307279ce7	Minotaur Skullcleaver
@@ -15251,6 +15260,7 @@ e0965cd1-18fa-4ccc-8c5f-1414c6567d67	Armored Wolf-Rider
 e0a35a44-e56d-434e-8043-43d5031b2e84	Perigee Beckoner
 e0a508b5-0896-4620-a93e-60b958829703	Luxknight Breacher
 e0a9c4be-74fe-4984-9028-60380db1575b	Brazen Upstart
+e0aa5e3d-17c0-4ac7-9d76-9ce579d1eb2b	Avenging Hunter
 e0b15374-b4f6-48e0-8477-4eb5d5c2a938	Squad Rallier
 e0b5b3af-af89-4b91-8b55-947ec095d6f2	Ettercap
 e0b5c772-e029-4b8d-be67-b1584700e377	First Day of Class
@@ -15449,6 +15459,7 @@ e3638c54-e494-47d2-b614-94c9d9add85a	Mountain Bandit
 e365699a-bd77-473f-86b0-4e1ba0371cdc	Crippling Blight
 e366afb3-c447-4bde-b358-41c8568142d5	Sword of Vengeance
 e36b78ed-4e3e-406d-85b3-fe0deb493418	Ray of Ruin
+e36f4649-934d-4e8a-bd5f-39f164ea6937	Land Grant
 e37416cc-f343-44cd-8676-4ce4d4068e85	Ice Cage
 e380e37d-926b-4a4b-a275-7844bf4956d5	Titania, Rugged Rumbler
 e3886fe8-9b76-4613-8891-4ec74657c087	Glorious Anthem
@@ -17076,6 +17087,7 @@ fb3f2677-a31d-49ad-a9d1-7324733938d6	Eyekite
 fb3f5097-0da0-458c-8508-60823567e2da	Sunfall
 fb41ea1d-3491-4193-a390-8eb202fbae12	Verdigris
 fb42bade-4bbc-4119-b6cc-71695fe43dd9	Head of Security
+fb46b300-8a39-40d2-8bc7-31b90c822e22	Mesmeric Fiend
 fb49c7d2-d750-4676-b90e-76e7fae70a25	Adorned Crocodile
 fb4a044b-f25d-47ff-b272-754e577ce50a	Turret Ogre
 fb4d99c2-daec-430a-9ca2-5a178a96618b	Urza's Sylex

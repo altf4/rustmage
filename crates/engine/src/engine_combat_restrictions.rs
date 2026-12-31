@@ -386,7 +386,8 @@ impl Game {
         self.attached_controller_attack_requirements(actor) != 0
             || self.state.roles.as_ref().is_some_and(|roles| {
                 roles.source_linked_effects.iter().any(|row| {
-                    row.kind == SourceLinkedEffectKind::AttackPlayerUntilNextTurn
+                    (row.kind == SourceLinkedEffectKind::AttackPlayerUntilNextTurn
+                        || row.kind == SourceLinkedEffectKind::Goad && row.controller == actor)
                         && source_linked_effects::active(self, row)
                 })
             })
@@ -437,7 +438,11 @@ impl Game {
                 .source_linked_effects
                 .iter()
                 .filter(|row| {
-                    row.kind == SourceLinkedEffectKind::AttackPlayerUntilNextTurn
+                    // Only a goad by this creature's current controller can
+                    // prefer the sole opposing player to a planeswalker or battle.
+                    (row.kind == SourceLinkedEffectKind::AttackPlayerUntilNextTurn
+                        || row.kind == SourceLinkedEffectKind::Goad
+                            && row.controller == self.state.objects[id as usize].controller)
                         && row.recipient == recipient
                         && source_linked_effects::active(self, row)
                 })
@@ -476,6 +481,18 @@ impl Game {
                 )
                 .min(LIMIT)
         });
+        // Each distinct goader also requires an attack on any legal defender.
+        let goads = self.state.roles.as_ref().map_or(0, |roles| {
+            roles
+                .source_linked_effects
+                .iter()
+                .filter(|row| {
+                    row.kind == SourceLinkedEffectKind::Goad && row.recipient == recipient
+                })
+                .take(LIMIT - this_combat)
+                .count()
+        });
+        let this_combat = this_combat + goads;
         if this_combat == LIMIT {
             return this_combat;
         }
@@ -649,7 +666,11 @@ impl Game {
         }
         if let Some(roles) = &self.state.roles {
             for row in &roles.source_linked_effects {
-                if row.kind == SourceLinkedEffectKind::AttackPlayerUntilNextTurn {
+                if matches!(
+                    row.kind,
+                    SourceLinkedEffectKind::AttackPlayerUntilNextTurn
+                        | SourceLinkedEffectKind::Goad
+                ) {
                     let r = row.recipient;
                     named[r.card as usize] |= self.object_ref(r.card) == r;
                 }

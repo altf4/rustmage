@@ -37,6 +37,7 @@ def render(root, metadata, records, version, definition_lines, legacy_catalogue,
             raise ValueError('intrinsic Card alias changed; preserve existing catalogue IDs: ' + name)
     grouped = defaultdict(list)
     split_halves = defaultdict(dict)
+    bestow_ids = {card['oracle_id']: card['index'] for card in cards if card['category'] == 'bestow_face'}
     prototype_ids = {card['oracle_id']: card['index'] for card in cards if card['category'] == 'prototype_face'}
     physical_ids = {card['oracle_id']: card['index'] for card in cards if card['category'] == 'physical'}
     for card in cards:
@@ -111,7 +112,13 @@ rustmage-card-types = {{ path = "../../engine/card-types", version = "=0.1.0" }}
                     if layout == 'modal_dfc':
                         check = '!' + check
                     lines.append(f'const _: () = assert!({check}, "double-faced layout differs from provenance");')
-                if card['category'] == 'prototype_face':
+                if card['category'] == 'bestow_face':
+                    parent = physical_ids[oracle_id]
+                    lines.append(f'const _: () = assert!(matches!(RULES.extras.bestow_parent, Some(card) if card.index() == {parent}) && RULES.extras.bestow.is_none(), "bestow parent differs from provenance");')
+                elif card['category'] == 'physical' and oracle_id in bestow_ids:
+                    aura = bestow_ids[oracle_id]
+                    lines.append(f'const _: () = assert!(matches!(RULES.extras.bestow, Some((card, _)) if card.index() == {aura}) && RULES.extras.bestow_parent.is_none(), "bestow spell differs from provenance");')
+                elif card['category'] == 'prototype_face':
                     parent = physical_ids[oracle_id]
                     lines.append(f'const _: () = assert!(matches!(RULES.extras.prototype_parent, Some(card) if card.index() == {parent}) && RULES.extras.prototype.is_none(), "prototype parent differs from provenance");')
                 elif card['category'] == 'physical' and oracle_id in prototype_ids:
