@@ -40,7 +40,7 @@ pub(super) enum LifeGainAmount {
 pub(super) struct DamageLifelink {
     pub event: LifeTriggerView,
     pub result: LifeGainAmount,
-    pub applied: Vec<LifeGainReplacementEffect>,
+    pub applied: legality_work::Rows<LifeGainReplacementEffect>,
 }
 
 impl DamageLifelink {
@@ -456,7 +456,7 @@ impl Game {
         DamageLifelink {
             event,
             result,
-            applied,
+            applied: applied.into(),
         }
     }
 

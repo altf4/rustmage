@@ -16586,9 +16586,9 @@ impl Game {
         // Lifelink is simultaneous with the other damage results. Freeze
         // per-source gains after prevention, and settle their replacement
         // choices before exposing any of the damage results.
-        let mut gains: Vec<LifeTriggerView> = Vec::new();
+        let mut gains = legality_work::Rows::<LifeTriggerView>::default();
         let mut indices = std::collections::BTreeMap::<DamageSource, usize>::new();
-        for event in events {
+        for event in legality_work::rows(events) {
             if event.amount <= 0 || !event.source.keywords.contains(Keywords::LIFELINK) {
                 continue;
             }
@@ -16605,7 +16605,7 @@ impl Game {
                 });
             }
         }
-        let mut pending = vec![None; gains.len()];
+        let mut pending = legality_work::table(None, gains.len());
         for player in [self.state.active, self.state.active.other()] {
             for (&event, slot) in gains.iter().zip(&mut pending) {
                 if event.player == player {
