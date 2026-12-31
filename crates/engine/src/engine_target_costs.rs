@@ -215,6 +215,7 @@ struct CostedTargetCompletion<'a> {
     item: &'a SpellView,
     plan: TargetPlan,
     optional_targets_help: bool,
+    rank_without_controller_fee: bool,
     discount_for_creature: u64,
     discount_for_own_creature: u32,
 }
@@ -1347,8 +1348,9 @@ impl Game {
                 selected.insert(linear::target(t.target));
             }
             let mut count = selected.len();
-            let charge_controller =
-                controller_tax != 0 && !targets.iter().any(|bound| protected(bound.target));
+            let charge_controller = controller_tax != 0
+                && !completion.rank_without_controller_fee
+                && !targets.iter().any(|bound| protected(bound.target));
             let reduced_already = reduction != 0
                 && legality_work::rows(targets)
                     .iter()
@@ -1570,6 +1572,7 @@ impl Game {
             item: &a.item,
             plan: a.plan,
             optional_targets_help: true,
+            rank_without_controller_fee: false,
             discount_for_creature: 0,
             discount_for_own_creature: 0,
         };
@@ -1622,6 +1625,7 @@ impl Game {
         let completion = CostedTargetCompletion {
             item: &a.item,
             plan,
+            rank_without_controller_fee: false,
             optional_targets_help: source.card.target_cost_reduction().is_some()
                 || change_per_target < 0,
             discount_for_creature: creature_discount,
@@ -1687,7 +1691,23 @@ impl Game {
             }
             return targets.len() >= min && fund(&targets);
         }
-        self.costed_target_completion(&completion, &mut targets, a.group, finished, &mut fund)
+        let prefix = targets.len();
+        if self.costed_target_completion(&completion, &mut targets, a.group, finished, &mut fund) {
+            return true;
+        }
+        if source_increase == 0 || finished && plan.group(a.group.saturating_add(1)).is_none() {
+            return false;
+        }
+        // Compare the unprotected route with one that pays the controller
+        // fee once. Ranking each target as if it incurred the entire fee can
+        // hide net savings from several discounted targets. The final price
+        // always uses the full proposal, including all applicable fees.
+        targets.truncate(prefix);
+        let prepaid = CostedTargetCompletion {
+            rank_without_controller_fee: true,
+            ..completion
+        };
+        self.costed_target_completion(&prepaid, &mut targets, a.group, finished, &mut fund)
     }
 
     pub(super) fn target_payment_announcement_fundable(

@@ -554,11 +554,14 @@ fn visit_bonus_options(
             for option in options {
                 let mut mana = [0; 6];
                 match option.production.base() {
-                    ManaProduction::Choice { mask, amount }
-                    | ManaProduction::Combination { mask, amount }
-                        if mask & (1 << color) != 0 =>
-                    {
+                    ManaProduction::Choice { mask, amount } if mask & (1 << color) != 0 => {
                         mana[color] = amount
+                    }
+                    ManaProduction::Combination { mask, amount } if mask & (1 << color) != 0 => {
+                        let Ok(value) = u32::try_from(amount) else {
+                            return false;
+                        };
+                        mana[color] = value;
                     }
                     _ => return false,
                 }
@@ -746,7 +749,10 @@ impl ManaTapReceipt {
                         .capacity("mana representation exhausted");
                 } else {
                     options.push(TapBonusOption {
-                        production: ManaProduction::Combination { mask, amount },
+                        production: ManaProduction::Combination {
+                            mask,
+                            amount: u64::from(amount),
+                        },
                         quality,
                         occurrences,
                     });

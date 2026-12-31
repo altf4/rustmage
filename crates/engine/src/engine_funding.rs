@@ -2627,17 +2627,13 @@ impl<'g> FundingState<'g> {
                         [0; 6]
                     } else {
                         goal_specific = true;
-                        std::array::from_fn(|i| {
-                            receipt.unreplaced_required(
-                                u128::from(goal.required[i]).saturating_sub(self.mana[i]),
-                            ) as u32
-                        })
+                        self.preferred_mana_allocation(goal, &receipt)
                     };
                     let requested = match proposed {
                         Some(Action::ActivateMana { production, .. }) => Some(*production),
                         _ => None,
                     };
-                    let mut output_for = |amount: u32| {
+                    let mut output_for = |amount: u64| {
                         domain.visit(amount, requested, preferred, |production| {
                             offer(
                                 ManaProduction::Fixed(production),
@@ -2645,7 +2641,7 @@ impl<'g> FundingState<'g> {
                                 key(index, grant),
                                 false,
                                 None,
-                                Counters::of(kind, u64::from(amount)),
+                                Counters::of(kind, amount),
                             );
                             false
                         });
@@ -2660,10 +2656,8 @@ impl<'g> FundingState<'g> {
                     ) = proposed
                     {
                         let amount = counter_payment.get(kind);
-                        if amount <= u64::from(maximum)
-                            && *counter_payment == Counters::of(kind, amount)
-                        {
-                            output_for(amount as u32);
+                        if amount <= maximum && *counter_payment == Counters::of(kind, amount) {
+                            output_for(amount);
                         }
                     } else if maximum <= 64 {
                         (0..=maximum).rev().for_each(output_for);
@@ -2672,7 +2666,7 @@ impl<'g> FundingState<'g> {
                         // this payment's total and colored requirements.
                         goal_specific = true;
                         let amount_for = |needed| {
-                            receipt.unreplaced_required(needed).min(u128::from(maximum)) as u32
+                            receipt.unreplaced_required(needed).min(u128::from(maximum)) as u64
                         };
                         // The total requirement covers its color component, and
                         // zero and one already have their own representatives.
@@ -4360,8 +4354,8 @@ impl<'g> FundingState<'g> {
                 ManaProduction::Fixed(mana) => {
                     return Some((mana.map(u128::from), mana.into_iter().map(u128::from).sum()));
                 }
-                ManaProduction::Choice { mask, amount }
-                | ManaProduction::Combination { mask, amount } => (mask, amount),
+                ManaProduction::Choice { mask, amount } => (mask, u64::from(amount)),
+                ManaProduction::Combination { mask, amount } => (mask, amount),
                 _ => return None,
             };
             let amount = u128::from(amount);
@@ -4783,8 +4777,11 @@ impl<'g> FundingState<'g> {
                             *total = total.saturating_add(u128::from(amount));
                         }
                     }
-                    ManaProduction::Choice { mask, amount }
-                    | ManaProduction::Combination { mask, amount } => {
+                    ManaProduction::Choice { mask, amount } => {
+                        let total = &mut flexible[usize::from(mask & required_mask)];
+                        *total = total.saturating_add(u128::from(amount));
+                    }
+                    ManaProduction::Combination { mask, amount } => {
                         let total = &mut flexible[usize::from(mask & required_mask)];
                         *total = total.saturating_add(u128::from(amount));
                     }
@@ -5292,6 +5289,19 @@ impl<'g> FundingState<'g> {
     /// lost or gained while mana abilities are activated.
     fn payment_purpose(&self, goal: &FundingGoal) -> mana_lots::Purpose {
         self.projected_purpose(goal).with_required(goal.required)
+    }
+
+    /// Only lots eligible for the enclosing payment can reduce a colored
+    /// deficit. Use the same witness before and after paying the source cost.
+    pub(super) fn preferred_mana_allocation(
+        &self,
+        goal: &FundingGoal,
+        receipt: &mana_tap_bonus::ManaTapReceipt,
+    ) -> Mana {
+        let pool = mana_lots::available(self.mana, &self.lots, self.payment_purpose(goal));
+        std::array::from_fn(|i| {
+            receipt.unreplaced_required(u128::from(goal.required[i]).saturating_sub(pool[i])) as u32
+        })
     }
 
     fn projected_purpose(&self, goal: &FundingGoal) -> mana_lots::Purpose {
@@ -8597,13 +8607,10 @@ impl FundingState<'_> {
                     mask,
                     self.projected_mana_split_capacity(&bonus),
                 );
-                let preferred = self.game.mana_output_parent_goal().map_or([0; 6], |goal| {
-                    std::array::from_fn(|i| {
-                        bonus.unreplaced_required(
-                            u128::from(goal.required[i]).saturating_sub(self.mana[i]),
-                        ) as u32
-                    })
-                });
+                let preferred = self
+                    .game
+                    .mana_output_parent_goal()
+                    .map_or([0; 6], |goal| self.preferred_mana_allocation(&goal, &bonus));
                 return domain.visit(amount, selected, preferred, finish);
             }
             output.visit(self, amount, finish)
@@ -8792,6 +8799,9 @@ impl Game {
         } else {
             None
         };
+        // Candidate allocations for the same counter payment are contiguous.
+        // Expose each quantity only once, after finding a valid allocation.
+        let mut proven = None;
         Some(
             world
                 .mana_moves_for(&goal, Some(resource), proposed.as_ref())
@@ -8799,8 +8809,14 @@ impl Game {
                 .iter()
                 .filter(|step| step.ability == Some(key.ability))
                 .any(|step| {
-                    world.visit_applied(step, &mut |next| next.paid_mana_parent_fundable(a))
-                        && emit(step.counters.get(kind))
+                    let amount = step.counters.get(kind);
+                    if proven == Some(amount)
+                        || !world.visit_applied(step, &mut |next| next.paid_mana_parent_fundable(a))
+                    {
+                        return false;
+                    }
+                    proven = Some(amount);
+                    emit(amount)
                 }),
         )
     }

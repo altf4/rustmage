@@ -1992,7 +1992,7 @@ impl ManaUnit {
             Self::AnyColor => ManaProduction::any_color(single()),
             Self::Combination => ManaProduction::Combination {
                 mask: colors::ALL,
-                amount: single(),
+                amount: u64::try_from(amount).capacity("split mana quantity exhausted"),
             },
             Self::Split(..) if amount == 0 => return None,
             Self::Split(first, second) => ManaProduction::Split(ManaSplit {
@@ -2094,10 +2094,11 @@ pub enum ManaProduction {
         color: u8,
         subtype: &'static str,
     },
-    /// Split an exact small amount among allowed mana colors, including repetitions.
+    /// Split an exact amount among allowed mana colors, including repetitions.
+    /// The total can exceed the capacity of any single column.
     Combination {
         mask: u8,
-        amount: u32,
+        amount: u64,
     },
     /// Add this much mana of each of two different colors.
     DistinctColorPair {
@@ -2279,14 +2280,12 @@ impl ManaProduction {
             Self::Combination { mask, amount } => {
                 let capacity = std::array::from_fn(|i| {
                     if mask & (1 << i) != 0 {
-                        u64::from(amount)
+                        amount.min(u64::from(u32::MAX))
                     } else {
                         0
                     }
                 });
-                visit_mana_splits(capacity, u64::from(amount), |mana| {
-                    emit(mana.map(|n| n as u32))
-                })
+                visit_mana_splits(capacity, amount, |mana| emit(mana.map(|n| n as u32)))
             }
             Self::Choice { mask, amount } => {
                 for index in 0..6 {

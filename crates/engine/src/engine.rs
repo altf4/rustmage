@@ -112,7 +112,7 @@ pub use mana_tap_bonus::{
 pub mod mana_output;
 #[path = "engine_reflected_mana.rs"]
 mod reflected_mana;
-pub use mana_output::ManaSplitChoiceView;
+pub use mana_output::{ManaCombinationChoiceView, ManaSplitChoiceView};
 #[doc(hidden)]
 #[path = "engine_investigate.rs"]
 pub mod investigate;
@@ -4584,6 +4584,8 @@ pub struct LegalActionSpace {
     pub special_mana_payments: Vec<ManaPaymentChoice>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub mana_split: Option<ManaSplitChoiceView>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub mana_combination: Option<ManaCombinationChoiceView>,
     /// Indexed suggestions may be incomplete. Callers can submit a
     /// specific raw action for independent validation.
     #[serde(skip_serializing_if = "is_false")]
@@ -5129,6 +5131,8 @@ pub struct Observation {
     pub announcing_payment: Option<PendingPaymentView>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub mana_split: Option<ManaSplitChoiceView>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub mana_combination: Option<ManaCombinationChoiceView>,
     pub mana_choices: Vec<Mana>,
     /// Exact public provider of the current triggered mana choice.
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -6105,6 +6109,7 @@ impl Game {
             mana_payment: self.mana_payment_domain(),
             special_mana_payments: special_mana_payments(&choices),
             mana_split: self.mana_split_choice(),
+            mana_combination: self.mana_combination_choice(),
             manual_actions,
             choices,
             x_choice: self.x_choice(),
@@ -6139,7 +6144,17 @@ impl Game {
                 })
             })
         }) {
-            Ok(visited) => visited.is_none() || self.manual_combat(),
+            Ok(visited) => {
+                visited.is_none()
+                    || self.manual_combat()
+                    || matches!(
+                        self.state.pending,
+                        Pending::EffectMana {
+                            production: ManaProduction::Combination { amount: 6.., .. },
+                            ..
+                        }
+                    )
+            }
             Err(_) => {
                 // Only work exhaustion permits a partial menu. Do not offer
                 // a speculative index or imply that a raw action is available.
@@ -19220,6 +19235,9 @@ impl Game {
                 Vec::new()
             },
             mana_split: owns_choice.then(|| self.mana_split_choice()).flatten(),
+            mana_combination: owns_choice
+                .then(|| self.mana_combination_choice())
+                .flatten(),
             mana_tap_bonus_source: self.mana_tap_bonus_source(),
             mana_choices: if owns_choice && matches!(s.pending, Pending::EffectMana { .. }) {
                 detail_rows

@@ -6,7 +6,7 @@ use super::*;
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy)]
 pub(super) struct CounterMana {
-    capacity: Mana,
+    pub(super) capacity: Mana,
 }
 
 impl CounterMana {
@@ -22,14 +22,12 @@ impl CounterMana {
         }
     }
 
-    pub(super) fn limit(self, counters: u64) -> u32 {
-        counters.min(u64::from(
-            self.capacity.into_iter().fold(0u32, u32::saturating_add),
-        )) as u32
+    pub(super) fn limit(self, counters: u64) -> u64 {
+        counters.min(self.capacity.into_iter().map(u64::from).sum())
     }
 
-    pub(super) fn contains(self, amount: u32, output: Mana) -> bool {
-        output.iter().map(|&n| u64::from(n)).sum::<u64>() == u64::from(amount)
+    pub(super) fn contains(self, amount: u64, output: Mana) -> bool {
+        output.iter().map(|&n| u64::from(n)).sum::<u64>() == amount
             && output
                 .into_iter()
                 .zip(self.capacity)
@@ -41,7 +39,7 @@ impl CounterMana {
     /// the enclosing payment's unmet colored requirements before generic mana.
     pub(super) fn visit(
         self,
-        amount: u32,
+        amount: u64,
         requested: Option<Mana>,
         preferred: Mana,
         mut emit: impl FnMut(Mana) -> bool,
@@ -50,11 +48,18 @@ impl CounterMana {
             return self.contains(amount, output) && emit(output);
         }
         if amount <= 5 {
-            return crate::cards::visit_mana_splits(
-                self.capacity.map(u64::from),
-                u64::from(amount),
-                |m| emit(m.map(|n| n as u32)),
-            );
+            return crate::cards::visit_mana_splits(self.capacity.map(u64::from), amount, |m| {
+                emit(m.map(|n| n as u32))
+            });
+        }
+        // With a partial payment of a colored cost, the other sources
+        // may be able to supply only a particular subset of symbols.
+        // Enumerate only the outstanding colored pips, never a large X.
+        let due: [u64; 6] = std::array::from_fn(|i| u64::from(preferred[i].min(self.capacity[i])));
+        let total = due.iter().sum::<u64>();
+        let partial = amount < total && total <= 12;
+        if partial && crate::cards::visit_mana_splits(due, amount, |m| emit(m.map(|n| n as u32))) {
+            return true;
         }
         let mut seen = [[0; 6]; 12];
         let mut count = 0;
@@ -68,10 +73,13 @@ impl CounterMana {
                 for plan in [needs, self.capacity] {
                     for offset in 0..6 {
                         let i = (start + offset) % 6;
-                        let units = left.min(plan[i]).min(self.capacity[i] - output[i]);
-                        output[i] += units;
+                        let units = left.min(u64::from(plan[i].min(self.capacity[i] - output[i])));
+                        output[i] += units as u32;
                         left -= units;
                     }
+                }
+                if partial && output.iter().zip(due).all(|(&n, cap)| u64::from(n) <= cap) {
+                    continue;
                 }
                 if left == 0 && !seen[..count].contains(&output) {
                     if emit(output) {
@@ -151,11 +159,11 @@ impl Game {
         }) = proposed
         {
             let amount = counter_payment.get(kind);
-            return amount <= u64::from(maximum)
+            return amount <= maximum
                 && *counter_payment == Counters::of(kind, amount)
                 && visit(counter_payment.clone());
         }
-        let visit_amount = |amount| visit(Counters::of(kind, u64::from(amount)));
+        let visit_amount = |amount| visit(Counters::of(kind, amount));
         if maximum <= 64 {
             (0..=maximum).any(visit_amount)
         } else {
@@ -260,10 +268,9 @@ impl Game {
         };
         let definition = source.card.activation(ability);
         if let Some((_, mask)) = definition.variable_counter_mana() {
-            maximum = u64::from(
-                self.counter_mana_domain(a.item.controller, source.id, mask)
-                    .limit(maximum),
-            );
+            maximum = self
+                .counter_mana_domain(a.item.controller, source.id, mask)
+                .limit(maximum);
         }
         let mut minimum = if let Some((_, base)) = definition.counter_target_ceiling() {
             self.counter_target_minimum(&a.item, base)?
@@ -419,10 +426,10 @@ impl Game {
         };
         let exact = legality_work::rows(definition.program).contains(&Instruction::TargetsExactlyX);
         if let Some((_, mask)) = definition.variable_counter_mana() {
-            let amount = u32::try_from(amount).capacity("selected mana amount");
             let mut production = [0; 6];
             if mask.is_power_of_two() {
-                production[mask.trailing_zeros() as usize] = amount;
+                production[mask.trailing_zeros() as usize] =
+                    u32::try_from(amount).capacity("selected mana amount");
             }
             a.production = Some(production);
             if let Some(output) = a.mana_output.as_mut() {

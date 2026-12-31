@@ -7,7 +7,7 @@ const STORAGE: CardRules = CardRules {
             &[Instruction::put_counters(
                 Subject::Source,
                 CounterKind::Storage,
-                3,
+                6,
             )],
         ),
         ActivatedAbility::tap(&[
@@ -35,7 +35,7 @@ pub(super) fn exercise(audit: &mut Audit) {
     let land = trial.id("Rogue's Passage");
     trial.activate("Rogue's Passage", 0);
     trial.pass();
-    assert_eq!(trial.game().counter_count(land, CounterKind::Storage), 3);
+    assert_eq!(trial.game().counter_count(land, CounterKind::Storage), 6);
 
     trial.announce("Sprite Dragon");
     trial.act(Action::AnnounceMana {
@@ -45,19 +45,38 @@ pub(super) fn exercise(audit: &mut Audit) {
         production: [0; 6],
     });
     assert_eq!(trial.kind(), K::SourceCounterAmount);
-    assert_eq!(trial.game().source_counter_choice().unwrap().maximum, 3);
-    trial.reject(Action::ChooseSourceCounterAmount { amount: 4 });
-    trial.act(Action::ChooseSourceCounterAmount { amount: 2 });
+    assert_eq!(trial.game().source_counter_choice().unwrap().maximum, 6);
+    trial.reject(Action::ChooseSourceCounterAmount { amount: 7 });
+    trial.act(Action::ChooseSourceCounterAmount { amount: 6 });
     if !trial.game().object_view(land).tapped {
         trial.pay();
     }
-    assert_eq!(trial.game().counter_count(land, CounterKind::Storage), 1);
+    assert_eq!(trial.game().counter_count(land, CounterKind::Storage), 0);
     assert_eq!(trial.kind(), K::EffectMana);
+    let choice = trial.game().mana_combination_choice().unwrap();
+    assert_eq!(choice.amount, 6);
+    assert!(choice.guided);
+    assert_eq!(trial.game().observe(P0).mana_combination, Some(choice));
+    assert!(trial.game().observe(P1).mana_combination.is_none());
+    assert!(trial.game().legal_action_space().manual_actions);
+    let mixed = [1, 1, 1, 1, 2, 0];
+    assert!(trial.game().mana_combination_production_legal(mixed));
+    assert!(
+        !trial
+            .game()
+            .mana_combination_production_legal([1, 1, 1, 0, 3, 0])
+    );
+    trial.raw(
+        Action::ChooseMana { production: mixed },
+        Action::ChooseMana {
+            production: [1, 1, 1, 0, 3, 0],
+        },
+    );
     trial.reject(Action::ChooseMana {
-        production: [0, 0, 0, 2, 0, 0],
+        production: [0, 0, 0, 6, 0, 0],
     });
     trial.act(Action::ChooseMana {
-        production: [0, 1, 0, 1, 0, 0],
+        production: [0, 1, 0, 5, 0, 0],
     });
     assert_eq!(trial.kind(), K::PayCosts);
     trial.pay();

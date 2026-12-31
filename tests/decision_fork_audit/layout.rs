@@ -343,7 +343,7 @@ check_record!(
     switch [],
     replay [
         choices, manual_actions, target_amount, counter_removal, player_counter_removal, source_counter_choice, player_counter_choice, mana_lot_spend,
-        mana_payment, special_mana_payments, mana_split, x_choice, damage_assignment
+        mana_payment, special_mana_payments, mana_split, mana_combination, x_choice, damage_assignment
     ]
 );
 

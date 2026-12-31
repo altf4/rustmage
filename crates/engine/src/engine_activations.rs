@@ -1195,7 +1195,7 @@ impl Game {
                                     _ => None,
                                 };
                                 return self.counter_mana_domain(actor, card, mask).visit(
-                                    counter_payment.get(kind) as u32,
+                                    counter_payment.get(kind),
                                     requested,
                                     [0; 6],
                                     |production| {
