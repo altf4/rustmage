@@ -73,6 +73,78 @@ fn exiled_land_selection_scales_with_public_lands_and_unrelated_hidden_exile() {
     }
 }
 
+#[test]
+fn recovering_an_exiled_land_leaves_its_suspend_trigger_on_the_stack() {
+    let spell = Card::from_name("Opt").unwrap();
+    let _rules = fixture_rules::activate(&[(spell, &DEPLOY_EXILED_LANDS)]);
+    let chooser = Player::P0;
+    let owner = chooser.other();
+    let mut game = scenario(owner);
+    let island = spawn(&mut game, chooser, Card::Island, Zone::Battlefield);
+    let recovery = spawn(&mut game, chooser, spell, Zone::Hand);
+    let taigam = put(&mut game, owner, "Taigam, Master Opportunist", Zone::Hand);
+    cast(&mut game, taigam, None);
+    settle(&mut game);
+    let land = put(&mut game, owner, "Branch of Vitu-Ghazi", Zone::Hand);
+    announce_hand_disguise(&mut game, land);
+    pay(&mut game);
+    settle(&mut game);
+
+    let suspended = game.observe(owner).suspend_cards.unwrap();
+    assert_eq!(suspended.len(), 1);
+    let exiled = suspended[0];
+    assert_eq!(game.object_view(exiled.card).name(), "Branch of Vitu-Ghazi");
+    assert!(!game.exiled_face_down(exiled));
+    assert_eq!(game.counter_count(exiled.card, CounterKind::Time), 4);
+    for _ in 0..64 {
+        if game.state.active == owner && game.state.step == Step::Upkeep {
+            break;
+        }
+        choose(&mut game, |a| {
+            matches!(
+                a,
+                Action::Pass | Action::FinishAttackers | Action::FinishBlockers
+            )
+        });
+    }
+    assert_eq!((game.state.active, game.state.step), (owner, Step::Upkeep));
+    let tick = game.state.stack.last().unwrap();
+    assert_eq!(tick.kind, StackKind::SuspendTick);
+    assert_eq!(tick.source_identity().unwrap().0, exiled);
+    let tick = tick.id;
+
+    act(&mut game, Action::Pass);
+    assert_eq!(game.actor(), Some(chooser));
+    choose(
+        &mut game,
+        |a| matches!(a, Action::ActivateMana { card, .. } if *card == island),
+    );
+    cast(&mut game, recovery, Some(Target::Player(owner)));
+    passes(&mut game);
+    let view = game.observe(chooser).milled_choice.unwrap();
+    assert_eq!(view.candidates, [exiled]);
+
+    let mut left_exiled = game.clone();
+    act(&mut left_exiled, Action::FinishMilledSelection);
+    settle(&mut left_exiled);
+    assert_eq!(left_exiled.counter_count(exiled.card, CounterKind::Time), 3);
+
+    branch(&mut game, Action::SelectMilled { object: exiled });
+    let land = game.object_view(exiled.card);
+    assert_eq!(
+        (land.zone, land.owner, land.controller),
+        (Zone::Battlefield, owner, chooser)
+    );
+    assert_ne!(land.reference, exiled);
+    let pending = game.state.stack.last().unwrap();
+    assert_eq!((pending.id, pending.kind), (tick, StackKind::SuspendTick));
+    assert_eq!(pending.source_identity().unwrap().0, exiled);
+    settle(&mut game);
+    assert!(game.state.stack.is_empty());
+    assert_eq!(game.object_ref(exiled.card), land.reference);
+    assert_eq!(game.counter_count(exiled.card, CounterKind::Time), 0);
+}
+
 const EXILE_HIGH_POWER: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility::enters(&[

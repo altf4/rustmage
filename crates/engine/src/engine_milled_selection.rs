@@ -332,22 +332,37 @@ impl Game {
             }
             return;
         }
-        // A public replacement destination can be the stack. Removing its spell
-        // packet is movement, not a counter event. Hidden destinations never enter
-        // this continuation and no old-generation object can be recovered.
-        let selected_refs = linear::IdSet::objects(selected);
-        legality_work::charge(self.state.stack.len());
-        let departing = self
-            .state
-            .stack
-            .extract_if(.., |item| {
-                item.source.is_some_and(|source| {
-                    selected_refs.contains(linear::identity(Some(source.object)))
+        // A public replacement destination can be the stack. Only the spell
+        // for a selected stack object moves. Abilities from the same source
+        // remain independent, including abilities from a card still in exile.
+        let mut selected_spells = linear::IdSet::default();
+        for &object in legality_work::rows(selected) {
+            if self
+                .state
+                .objects
+                .get(object.card as usize)
+                .is_some_and(|card| {
+                    card.zone == Zone::Stack && card.generation == object.generation
                 })
-            })
-            .collect::<Vec<_>>();
-        for item in &departing {
-            self.retain_departing_stack_for_triggers(item);
+            {
+                selected_spells.insert(linear::identity(Some(object)));
+            }
+        }
+        if selected_spells.len() != 0 {
+            legality_work::charge(self.state.stack.len());
+            let departing = self
+                .state
+                .stack
+                .extract_if(.., |item| {
+                    item.kind == StackKind::Spell
+                        && item.source.is_some_and(|source| {
+                            selected_spells.contains(linear::identity(Some(source.object)))
+                        })
+                })
+                .collect::<Vec<_>>();
+            for item in &departing {
+                self.retain_departing_stack_for_triggers(item);
+            }
         }
         let count_hand = matches!(
             destination,
