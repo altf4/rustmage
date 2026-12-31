@@ -245,7 +245,11 @@ impl Game {
         self.stage_copy_creation(controller, recipe, 1);
         self.run_program();
     }
-    pub(super) fn capture_owned_event_object_departures(&mut self, before: &[&ObjectView]) {
+    pub(super) fn capture_owned_event_object_departures(
+        &mut self,
+        before: &[&ObjectView],
+        departing_controller: impl Fn(ObjectRef) -> Option<Player>,
+    ) {
         let mut equipment_subjects = Vec::new();
         let mut blocked_subjects = Vec::new();
         let mut attack_subjects = Vec::new();
@@ -277,6 +281,12 @@ impl Game {
                     })
                 {
                     blocked_subjects.push(event.object);
+                }
+                if let EventObjectFacts::DamageDealtWithController { controller, .. } =
+                    &mut event.facts
+                    && let Some(last) = departing_controller(event.object)
+                {
+                    *controller = last;
                 }
                 event.capture_subject_characteristics(before);
                 if let EventObjectFacts::DefenderAttackDepartures(saved) = &mut event.facts {
@@ -593,6 +603,7 @@ impl Game {
             EntryPredicate::CreatureWithColor(color) => {
                 entered.is_creature() && entered.colors & (1 << color.index()) != 0
             }
+            EntryPredicate::ColorlessCreature => entered.is_creature() && entered.colors == 0,
             EntryPredicate::CreatureWithKeyword(keyword) => {
                 entered.is_creature() && entered.keywords.contains(keyword)
             }

@@ -1,0 +1,89 @@
+{
+  "name": "Consuming Sinkhole",
+  "catalogue_id": 18443,
+  "oracle_id": "03fde598-5b6b-4c7f-ba13-c06ed1fa918a",
+  "facts_sha256": "9b0c6b0b71a1ab45782564db4f95efc672136927a166cd444ee7631940b88edd",
+  "physical_metadata_sha256": "5131d315fe5b5740641a9d80ee834b3a5f151df8dba953ee04ca80eaef290c41",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/c/ConsumingSinkhole.java",
+  "java_sha256": "fcf0549cb65a2b6d086e2eac188d2aaf142e0431c1735649dce725f1264eb6bd",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/Mode.java",
+      "sha256": "cc76afebfd09b423d561e7d4b02efc38e7cd2f90ee24aee1d450075b961853cc"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/Effect.java",
+      "sha256": "92f49363848fa1b18215e3a0d516923e10d917638a38e5bbad73f274f6a1e917"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageTargetEffect.java",
+      "sha256": "92a79e273683635fa00ad89fa36b3792b6ac1c6b050d879025d0b0dc97f20f25"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ExileTargetEffect.java",
+      "sha256": "de16f6773a323217ce61b5af02b0d191ff4f68a53102c88b9297d6096ccfa756"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/DevoidAbility.java",
+      "sha256": "5bebddc1fe63d83247d62266bd08698a48a10f9a0cc76927582a8ffdb8cc8778"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/common/FilterCreaturePermanent.java",
+      "sha256": "ebef79caab4f0b7d08462e2b0d78b942871d82dfe547d22ba9851b4a744c6952"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/TargetPermanent.java",
+      "sha256": "1287b2516023fe0a65202c59b9c8cfde8144239d0fbaf8b2a8da636b55a4d2fb"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetPlayerOrPlaneswalker.java",
+      "sha256": "e05224f8b5bbf03407c6c708400df618075841bc7c2123b25b941540abb820d8"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/oath-gatewatch-mechanics-2015-12-28",
+  "scryfall_reference": {
+    "scryfall_id": "82a42b28-3d1b-4432-b8c9-2d42e4d0e1c5",
+    "set": "ogw",
+    "collector_number": "94",
+    "uri": "https://scryfall.com/card/ogw/94/consuming-sinkhole?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/82a42b28-3d1b-4432-b8c9-2d42e4d0e1c5",
+    "type_line": "Instant",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+    "oracle_text_sha256": "a07c607279f8d74c800cae2770e6cf861880a3201486c6d87a616d278ef19bd6"
+  },
+  "complete": true,
+  "rules_tests": [
+    "ogw_br_spells::sinkhole_exiles_only_a_land_creature_or_hits_a_player_or_planeswalker",
+    "ogw_br_cards::devoid_keeps_colorless_characteristics_and_the_printed_colored_price_across_zones"
+  ]
+}

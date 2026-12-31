@@ -330,6 +330,45 @@ impl Game {
         self.finish_zone_events(&events, &[]);
     }
 
+    pub(super) fn reveal_hand_check_owned_name(
+        &mut self,
+        player: Player,
+        name: &'static str,
+    ) -> bool {
+        let hand = self.exact_hand(player);
+        self.reveal_hand_refs(&hand);
+        // A face-down exiled card has no name even if its owner can look at it.
+        let hidden = self.face_down_exile_identities();
+        let query = self.characteristic_query();
+        let mut found = [false; 4];
+        for (index, object) in self.state.objects.iter().enumerate() {
+            legality_work::relation_reads(1);
+            if object.owner != player || !object.is_card() {
+                continue;
+            }
+            let id = index as CardId;
+            let zone = match object.zone {
+                Zone::Hand => 0,
+                Zone::Graveyard => 1,
+                Zone::Battlefield => 2,
+                Zone::Exile if !hidden.contains(linear::identity(Some(self.object_ref(id)))) => 3,
+                _ => continue,
+            };
+            if !found[zone]
+                && crate::card_names::same_name(
+                    ability_world::CharacteristicWorld::name(&query, id),
+                    name,
+                )
+            {
+                found[zone] = true;
+                if found == [true; 4] {
+                    return true;
+                }
+            }
+        }
+        false
+    }
+
     pub(super) fn reveal_hand_distinct_mana_values(&mut self, player: Player) -> usize {
         let cards = self.exact_hand(player);
         self.reveal_hand_refs(&cards);

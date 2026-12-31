@@ -1,0 +1,59 @@
+{
+  "name": "Oblivion Strike",
+  "catalogue_id": 18467,
+  "oracle_id": "ad3564f5-11f7-456b-8881-4db00a18a2ed",
+  "facts_sha256": "882d634b0abb991cd96a9dfda63504fb78c1c950c60d5a50d49889dcd9976d94",
+  "physical_metadata_sha256": "712fd766eb07eb90a20dd02ebee4f5d2295a2303f9db409ce7c138735289f6a7",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/o/OblivionStrike.java",
+  "java_sha256": "defe58be29bfc78c983f1c62166b0bedf93c100c0cf6e03fbd92245ed13c5dcc",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ExileTargetEffect.java",
+      "sha256": "de16f6773a323217ce61b5af02b0d191ff4f68a53102c88b9297d6096ccfa756"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/DevoidAbility.java",
+      "sha256": "5bebddc1fe63d83247d62266bd08698a48a10f9a0cc76927582a8ffdb8cc8778"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/oath-gatewatch-mechanics-2015-12-28",
+  "scryfall_reference": {
+    "scryfall_id": "24e30acf-b30f-4bb3-b80e-dc7e9559da51",
+    "set": "ogw",
+    "collector_number": "75",
+    "uri": "https://scryfall.com/card/ogw/75/oblivion-strike?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/24e30acf-b30f-4bb3-b80e-dc7e9559da51",
+    "type_line": "Sorcery",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+    "oracle_text_sha256": "1584d1ec7272382755fc31e9e8e72d641ee02f804151120e0016d470519f401c"
+  },
+  "complete": true,
+  "rules_tests": [
+    "ogw_br_spells::strike_exiles_indestructible_creatures_but_leaves_a_new_incarnation_alone",
+    "ogw_br_cards::devoid_keeps_colorless_characteristics_and_the_printed_colored_price_across_zones"
+  ]
+}

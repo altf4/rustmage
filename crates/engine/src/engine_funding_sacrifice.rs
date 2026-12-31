@@ -75,8 +75,8 @@ impl FundingState<'_> {
                 ability,
                 sacrifice,
             }) => {
-                if source.card as usize >= self.game.state.objects.len()
-                    || sacrifice.card as usize >= self.game.state.objects.len()
+                if source.card as usize >= self.resource_by_id.len()
+                    || sacrifice.card as usize >= self.resource_by_id.len()
                     || self.reference(source.card) != *source
                 {
                     return false;

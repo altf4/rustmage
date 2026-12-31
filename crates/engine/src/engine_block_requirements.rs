@@ -495,7 +495,7 @@ impl Game {
                     break 'inventory;
                 }
                 inspected += 1;
-                if self.can_be_blocker(blocker) {
+                if self.can_be_blocker_with(blocker, || query.stats(blocker)) {
                     blockers.push((blocker, used, capacity, types));
                 }
             }
@@ -622,7 +622,7 @@ impl Game {
                 .iter()
                 .filter(|target| {
                     !selections.contains(blocker, target.card)
-                        && self.can_block_pair(blocker, target.card)
+                        && self.can_block_eligible_pair(blocker, target.card)
                 })
                 .map(|target| {
                     let target_checks = if target.late {

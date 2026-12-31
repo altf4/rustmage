@@ -1,0 +1,83 @@
+{
+  "name": "Crush of Tentacles",
+  "catalogue_id": 18402,
+  "oracle_id": "4ede153c-89cb-4121-bf23-a1d213d6f238",
+  "facts_sha256": "b6dafe857d02ee58c0f20b14e2cfeabe21d3d7facee8c8f4da8e0a2beb5949d1",
+  "physical_metadata_sha256": "9b7b446ffb317e75c66f636bc00f55847c8e61f3ee529643c8ca0c1f591c2b2f",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/c/CrushOfTentacles.java",
+  "java_sha256": "ee4a8f43df726a05975cce7a73b91f0e978a2497ce9a318a0977d16c9766f0cb",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/condition/common/SurgedCondition.java",
+      "sha256": "ad3b3da0fc185e732c618572540be2143af7172f81575799c7efbc3d0b1c4b2e"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/decorator/ConditionalOneShotEffect.java",
+      "sha256": "f2c65781fd6b4afa9420ae66cad6d37dfa52e0bcfd6fb0ae6ad91ae6f3929c7c"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/Effect.java",
+      "sha256": "92f49363848fa1b18215e3a0d516923e10d917638a38e5bbad73f274f6a1e917"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CreateTokenEffect.java",
+      "sha256": "3e8f27f61963a5e18ee548f257aebd310e6fd141c1a5798beb9f8c53f838ece3"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ReturnToHandFromBattlefieldAllEffect.java",
+      "sha256": "f8ea6d746634b1c78d29e989867a33b2f66c883130595784f62fb04f8e447d5f"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/SurgeAbility.java",
+      "sha256": "14975c9ea114eebed2dd5578a3b4c4ea47ea3c0396e866c143398555c946d8c6"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/common/FilterNonlandPermanent.java",
+      "sha256": "451cffb8d2af71777225c79e09772339e74603483d0f32ad2cc65c88e3a73cb9"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/permanent/token/OctopusToken.java",
+      "sha256": "d686f2f4077c138467225addb8105a1aee607ae9ba031b8c4427daad9d24d7aa"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/oath-gatewatch-mechanics-2015-12-28",
+  "scryfall_reference": {
+    "scryfall_id": "be1434e1-a0d6-4028-918b-1e2d17d3a227",
+    "set": "ogw",
+    "collector_number": "53",
+    "uri": "https://scryfall.com/card/ogw/53/crush-of-tentacles?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/be1434e1-a0d6-4028-918b-1e2d17d3a227",
+    "type_line": "Sorcery",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+    "oracle_text_sha256": "475fbda61a046d4d42233c3abad23c7053a337da20cddf79d3a33c1a94d76db2"
+  },
+  "complete": true,
+  "rules_tests": [
+    "ogw_wu_surge::crush_returns_nonlands_to_owners_and_only_actual_surge_leaves_an_octopus"
+  ]
+}

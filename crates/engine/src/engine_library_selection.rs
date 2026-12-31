@@ -304,11 +304,12 @@ impl Game {
             },
         )
     }
-    pub(super) fn start_private_top_type_selection(
+    pub(super) fn start_top_type_selection(
         &mut self,
         item: &SpellView,
         destination: LibraryPickDestination,
         selected_kinds: u16,
+        public: bool,
     ) -> bool {
         let stage = match destination {
             LibraryPickDestination::Hand => TopLandStage::Hand,
@@ -330,7 +331,9 @@ impl Game {
                 || !ability_world::CharacteristicWorld::battlefield_entry_prohibited(
                     self, id, kinds, false,
                 ));
-        self.remember_private_library_top(owner, owner, object);
+        if !public {
+            self.remember_private_library_top(owner, owner, object);
+        }
         self.state.active_resolution_mut().selection = Some(Box::new(LibrarySelection {
             // Ineligible hidden cards still take the same first decision. The
             // opponent must not infer the hidden card type from resolution pacing.
@@ -341,7 +344,7 @@ impl Game {
                 count: LibrarySelectionCount::Fixed(1),
                 filter: LibrarySelectionFilter::Any,
                 optional: true,
-                reveal: matches_type && !battlefield,
+                reveal: public || matches_type && !battlefield,
                 remainder: LibraryRemainder::Keep,
             },
             owner,
@@ -350,7 +353,7 @@ impl Game {
             transform_pending: false,
             destination,
             exclude_selected_from_remainder: true,
-            public: false,
+            public,
             entering: false,
             remaining: vec![object].into(),
             eligible: if eligible {
@@ -2231,11 +2234,12 @@ impl Game {
                 _ => (&[][..], None),
             };
             let resolution = self.state.active_resolution_mut();
-            let public_origin = matches!(
-                f.completion,
-                LibrarySelectionCompletion::BattlefieldFallbackToHand { .. }
-                    | LibrarySelectionCompletion::RememberRevealedCount
-            );
+            let public_origin = f.public && f.top_land == Some(TopLandStage::BattlefieldOrHand)
+                || matches!(
+                    f.completion,
+                    LibrarySelectionCompletion::BattlefieldFallbackToHand { .. }
+                        | LibrarySelectionCompletion::RememberRevealedCount
+                );
             let keywords_after = match f.completion {
                 LibrarySelectionCompletion::BattlefieldFallbackToHand { keywords, .. }
                     if keywords != Keywords::NONE =>

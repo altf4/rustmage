@@ -56,6 +56,7 @@ rustmage-cards-mom = { path = "../cards/mom", version = "=0.1.0" }
 rustmage-cards-msc = { path = "../cards/msc", version = "=0.1.0" }
 rustmage-cards-msh = { path = "../cards/msh", version = "=0.1.0" }
 rustmage-cards-neo = { path = "../cards/neo", version = "=0.1.0" }
+rustmage-cards-ogw = { path = "../cards/ogw", version = "=0.1.0" }
 rustmage-cards-one = { path = "../cards/one", version = "=0.1.0" }
 rustmage-cards-otj = { path = "../cards/otj", version = "=0.1.0" }
 rustmage-cards-pauper = { path = "../cards/pauper", version = "=0.1.0" }

@@ -839,9 +839,43 @@ impl TokenCompletion {
         }
     }
 }
+/// Printed replacement abilities that were active immediately before a
+/// simultaneous departure. The exact source and any copy information can
+/// disappear before a player chooses the order of the modified event.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(super) struct FrozenTokenSource {
+    player: Player,
+    effect: ReplacementEffectView,
+    attached: Option<Box<CopyRecipe>>,
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(super) struct TokenSources {
+    printed: legality_work::Rows<FrozenTokenSource>,
+    pub(super) entries: death_entries::Sources,
+}
+
+impl TokenSources {
+    pub(super) fn bytes(&self) -> usize {
+        std::mem::size_of::<Self>()
+            + self.entries.bytes()
+            + self.printed.len() * std::mem::size_of::<FrozenTokenSource>()
+            + self
+                .printed
+                .iter()
+                .filter(|row| row.attached.is_some())
+                .count()
+                * std::mem::size_of::<CopyRecipe>()
+    }
+}
+pub(super) type FrozenTokenSources = std::sync::Arc<TokenSources>;
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct TokenBatch {
+    frozen: Option<FrozenTokenSources>,
     first_this_turn: Option<bool>,
     optional: Option<ReplacementEffectView>,
     /// Exact applicable effects for this suspended decision, in menu order.
@@ -868,6 +902,7 @@ impl TokenBatch {
             first_this_turn: None,
             optional: None,
             offered: None,
+            frozen: None,
             recipes: Default::default(),
             player,
             original_player: player,
@@ -893,6 +928,7 @@ impl TokenBatch {
             first_this_turn: None,
             optional: None,
             offered: None,
+            frozen: None,
             recipes: vec![Some(recipe)].into(),
             player,
             original_player: player,
@@ -1334,6 +1370,9 @@ enum Event {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
 enum Work {
+    /// Exact links captured on departure. Build their entry previews only once
+    /// the preceding token batch has committed every entry replacement.
+    LinkedExileReturns(legality_work::Rows<ExileLink>),
     SimultaneousTokens {
         ready: legality_work::Rows<TokenBatch>,
         remaining: VecDeque<TokenBatch>,
@@ -1398,6 +1437,10 @@ pub(super) struct ReplacementState {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl ReplacementState {
+    pub(super) fn defer_linked_exile_returns(&mut self, links: Vec<ExileLink>) {
+        self.work.push_back(Work::LinkedExileReturns(links.into()));
+    }
+
     pub(super) fn visit_owned_packets(&mut self, visit: &mut impl FnMut(&mut SpellView)) {
         if let Some(Event::Tokens(batch)) = &mut self.active {
             batch.completion.visit_owned_packets(visit);
@@ -1475,6 +1518,7 @@ impl ReplacementState {
                 + b.recipes.len() * std::mem::size_of::<Option<CopyRecipe>>()
                 + (b.used.len() + b.offered.as_ref().map_or(0, |offered| offered.len()))
                     * std::mem::size_of::<TokenReplacement>()
+                + b.frozen.as_ref().map_or(0, |sources| sources.bytes())
                 + b.completion.owned_bytes()
         };
         std::mem::size_of::<Self>()
@@ -1526,6 +1570,9 @@ impl ReplacementState {
                     Work::Proliferate(b) => b.used.len() * std::mem::size_of::<(ObjectRef, u16)>(),
                     Work::Counters(b) => counter_bytes(b),
                     Work::Tokens(b) => token_bytes(b),
+                    Work::LinkedExileReturns(links) => {
+                        links.len() * std::mem::size_of::<ExileLink>()
+                    }
                     Work::SimultaneousTokens { ready, remaining } => {
                         (ready.len() + remaining.len()) * std::mem::size_of::<TokenBatch>()
                             + ready
@@ -1590,6 +1637,20 @@ pub(super) fn entry_power_sensitive<W: super::ability_world::CharacteristicWorld
             }
         )
     };
+    if let Some(frozen) = world
+        .game()
+        .state
+        .entry_batch
+        .as_ref()
+        .and_then(|batch| batch.frozen.as_ref())
+    {
+        return incoming.replacement_effects().any(has_filter)
+            || frozen
+                .entries
+                .counters
+                .iter()
+                .any(|&(player, effect)| player == controller && has_filter(&effect.spec()));
+    }
     incoming.replacement_effects().any(has_filter)
         || world.static_sources().iter().any(|&id| {
             let object = world.object(id);
@@ -1672,6 +1733,19 @@ pub(super) fn entry_counter_kind_prohibited<
 pub(super) fn entry_kind_sensitive<W: super::ability_world::CharacteristicWorld + ?Sized>(
     world: &W,
 ) -> bool {
+    if let Some(frozen) = world
+        .game()
+        .state
+        .entry_batch
+        .as_ref()
+        .and_then(|batch| batch.frozen.as_ref())
+    {
+        return frozen.entries.kind_sensitive()
+            || world.roles().is_some_and(|roles| {
+                !roles.creature_counter_increases.is_empty()
+                    || !roles.permanent_counter_increases.is_empty()
+            });
+    }
     global_counters_prohibited(world, u16::MAX)
         || [Player::P0, Player::P1].into_iter().any(|player| {
             prohibited_permanent_counter_kinds(world, u16::MAX, player)
@@ -1773,6 +1847,21 @@ fn remove_prohibited_counters<W: super::ability_world::CharacteristicWorld + ?Si
     if !placement.amount.has_any() {
         return;
     }
+    if placement.entry_index.is_some()
+        && let Some(sources) = world
+            .game()
+            .state
+            .entry_batch
+            .as_ref()
+            .and_then(|batch| batch.frozen.as_ref())
+    {
+        sources.entries.remove_prohibited(
+            placement.kind,
+            placement.controller,
+            &mut placement.amount,
+        );
+        return;
+    }
     if global_counters_prohibited(world, placement.kind)
         || (placement.entry_index.is_none()
             && targeted_counters_prohibited(world, placement.object))
@@ -1797,7 +1886,7 @@ fn matches_filter(filter: ReplacementFilter, p: &CounterPlacement) -> bool {
         p.controller,
     )
 }
-fn matches_filter_values(
+pub(super) fn matches_filter_values(
     filter: ReplacementFilter,
     kinds: u16,
     subtypes: GrantedSubtypes,
@@ -1979,45 +2068,69 @@ pub(super) fn counter_replacements<W: super::ability_world::CharacteristicWorld 
         CounterReplacementId::Resolved(id) => resolved_key(id),
     });
     let mut out = Vec::new();
-    for id in world.static_source_candidates() {
-        let provider = world.object(id);
-        if provider.zone != Zone::Battlefield {
-            continue;
-        }
-        let reference = world.reference(id);
-        let definition = world.recipe(id).definition;
-        for (index, &spec) in definition.replacement_effects().enumerate() {
-            let applies = match spec {
-                ReplacementSpec::SelfCounters { .. } => {
-                    p.entry_index.is_none() && reference == p.object && counter_applies(spec, p)
-                }
-                ReplacementSpec::DoubleCountersPlacedByController { condition } => {
-                    provider.controller == p.placed_by
-                        && p.amount.has_any()
-                        && world.value(condition, id) != 0
+    if p.entry_index.is_some()
+        && let Some(sources) = world
+            .game()
+            .state
+            .entry_batch
+            .as_ref()
+            .and_then(|batch| batch.frozen.as_ref())
+    {
+        for &(controller, effect) in &sources.entries.counters {
+            let applies = match effect.spec() {
+                ReplacementSpec::DoubleCountersPlacedByController { .. } => {
+                    controller == p.placed_by && p.amount.has_any()
                 }
                 ReplacementSpec::HalveCountersPlacedByOpponents => {
-                    provider.controller != p.placed_by && p.amount.has_any()
+                    controller != p.placed_by && p.amount.has_any()
                 }
-                _ => provider.controller == p.controller && counter_applies(spec, p),
+                spec => controller == p.controller && counter_applies(spec, p),
             };
-            let ability = u16::try_from(index).capacity("immutable replacement index");
-            if applies
-                && !applied(CounterReplacementId::Printed(reference, ability))
-                && (if definition != provider.card {
-                    world.printed_abilities_available(id)
-                } else {
-                    world.fragment_available(id, |fragment| {
+            if applies && !applied(CounterReplacementId::Printed(effect.source, effect.ability)) {
+                out.push(CounterReplacement::Printed(effect));
+            }
+        }
+    } else {
+        for id in world.static_source_candidates() {
+            let provider = world.object(id);
+            if provider.zone != Zone::Battlefield {
+                continue;
+            }
+            let reference = world.reference(id);
+            let definition = world.recipe(id).definition;
+            for (index, &spec) in definition.replacement_effects().enumerate() {
+                let applies = match spec {
+                    ReplacementSpec::SelfCounters { .. } => {
+                        p.entry_index.is_none() && reference == p.object && counter_applies(spec, p)
+                    }
+                    ReplacementSpec::DoubleCountersPlacedByController { condition } => {
+                        provider.controller == p.placed_by
+                            && p.amount.has_any()
+                            && world.value(condition, id) != 0
+                    }
+                    ReplacementSpec::HalveCountersPlacedByOpponents => {
+                        provider.controller != p.placed_by && p.amount.has_any()
+                    }
+                    _ => provider.controller == p.controller && counter_applies(spec, p),
+                };
+                let ability = u16::try_from(index).capacity("immutable replacement index");
+                if applies
+                    && !applied(CounterReplacementId::Printed(reference, ability))
+                    && (if definition != provider.card {
+                        world.printed_abilities_available(id)
+                    } else {
+                        world.fragment_available(id, |fragment| {
                         matches!(fragment,
                         crate::cards::StaticAbilityFragment::Replacement(slot, _) if *slot == ability)
                     })
-                })
-            {
-                out.push(CounterReplacement::Printed(ReplacementEffectView {
-                    source: reference,
-                    source_card: definition,
-                    ability,
-                }));
+                    })
+                {
+                    out.push(CounterReplacement::Printed(ReplacementEffectView {
+                        source: reference,
+                        source_card: definition,
+                        ability,
+                    }));
+                }
             }
         }
     }
@@ -5298,6 +5411,58 @@ impl Game {
                 counter_added,
             });
     }
+    fn visit_printed_token_sources(
+        &self,
+        player: Option<Player>,
+        visit: &mut dyn FnMut(Player, ReplacementEffectView, Option<CopyRecipe>),
+    ) {
+        for &id in self.state.token_replacement_sources.as_slice() {
+            let o = &self.state.objects[id as usize];
+            if o.zone != Zone::Battlefield || player.is_some_and(|player| o.controller != player) {
+                continue;
+            }
+            let source = self.object_ref(id);
+            for (i, &spec) in o.card.replacement_effects().enumerate() {
+                if !spec.is_token_replacement()
+                    || !self.continuous_fragment_available(id, |fragment| matches!(fragment,
+                        crate::cards::StaticAbilityFragment::Replacement(slot, _) if usize::from(*slot) == i))
+                {
+                    continue;
+                }
+                let ability = u16::try_from(i).capacity("immutable replacement index");
+                let attached = if spec == ReplacementSpec::FirstTokensCopyAttached {
+                    self.attached_copy_recipe(source)
+                } else {
+                    None
+                };
+                visit(
+                    o.controller,
+                    ReplacementEffectView {
+                        source,
+                        source_card: o.card,
+                        ability,
+                    },
+                    attached,
+                );
+            }
+        }
+    }
+
+    pub(super) fn freeze_token_sources(&self) -> FrozenTokenSources {
+        let mut sources = legality_work::Rows::default();
+        self.visit_printed_token_sources(None, &mut |player, effect, attached| {
+            sources.push(FrozenTokenSource {
+                player,
+                effect,
+                attached: attached.map(Box::new),
+            });
+        });
+        std::sync::Arc::new(TokenSources {
+            printed: sources,
+            entries: death_entries::Sources::freeze(self),
+        })
+    }
+
     fn token_replacements(&self, b: &TokenBatch) -> Vec<TokenReplacement> {
         let mut out = Vec::new();
         if b.groups.iter().all(|g| g.amount == 0) {
@@ -5322,50 +5487,42 @@ impl Game {
                 return out;
             }
         }
-        for &id in self.state.token_replacement_sources.as_slice() {
-            let o = &self.state.objects[id as usize];
-            if o.zone != Zone::Battlefield || o.controller != b.player {
-                continue;
+        let mut check = |player, effect: ReplacementEffectView, attached: Option<CopyRecipe>| {
+            if player != b.player {
+                return;
             }
-            let source = self.object_ref(id);
-            for (i, &spec) in o.card.replacement_effects().enumerate() {
-                if !spec.is_token_replacement()
-                    || !self.continuous_fragment_available(id, |fragment| matches!(fragment,
-                        crate::cards::StaticAbilityFragment::Replacement(slot, _) if usize::from(*slot) == i))
-                {
-                    continue;
+            let spec = effect.spec();
+            let applicable = match spec {
+                ReplacementSpec::DoubleTokens { effects_only } => !effects_only || b.effect,
+                ReplacementSpec::MultiplyTokens { kinds, .. } => b.has_matching_group(kinds),
+                ReplacementSpec::AddToken(_) => true,
+                ReplacementSpec::AddCreatureToken(_) => b.has_matching_group(1),
+                ReplacementSpec::AddTokenForSubtype { subtype, .. } => {
+                    b.first_group_with_subtype(subtype).is_some()
                 }
-                let ability = u16::try_from(i).capacity("immutable replacement index");
-                let applicable = match spec {
-                    ReplacementSpec::DoubleTokens { effects_only } => !effects_only || b.effect,
-                    ReplacementSpec::MultiplyTokens { kinds, .. } => b.has_matching_group(kinds),
-                    ReplacementSpec::AddToken(_) => true,
-                    ReplacementSpec::AddCreatureToken(_) => b.has_matching_group(1),
-                    ReplacementSpec::AddTokenForSubtype { subtype, .. } => {
-                        b.first_group_with_subtype(subtype).is_some()
-                    }
-                    ReplacementSpec::ReplaceTokens(_) => true,
-                    ReplacementSpec::ReplaceCreatureTokens(_) => b.has_matching_group(1),
-                    ReplacementSpec::MayReplaceTokensWithOneOf(choices) => !choices.is_empty(),
-                    ReplacementSpec::FirstTokensCopyAttached => {
-                        b.first_this_turn.unwrap_or(
-                            !self.state.players[b.player.index()]
-                                .token_creation_attempted_this_turn,
-                        ) && self.attached_copy_recipe(source).is_some()
-                    }
-                    ReplacementSpec::AddArtifactToken(_)
-                    | ReplacementSpec::ReplaceArtifactTokens(_) => b.has_matching_group(16),
-                    _ => false,
-                };
-                let choice = TokenReplacement::Printed(ReplacementEffectView {
-                    source,
-                    source_card: o.card,
-                    ability,
-                });
-                if applicable && !applied(choice) {
-                    out.push(choice);
+                ReplacementSpec::ReplaceTokens(_) => true,
+                ReplacementSpec::ReplaceCreatureTokens(_) => b.has_matching_group(1),
+                ReplacementSpec::MayReplaceTokensWithOneOf(choices) => !choices.is_empty(),
+                ReplacementSpec::FirstTokensCopyAttached => {
+                    b.first_this_turn.unwrap_or(
+                        !self.state.players[b.player.index()].token_creation_attempted_this_turn,
+                    ) && attached.is_some()
                 }
+                ReplacementSpec::AddArtifactToken(_)
+                | ReplacementSpec::ReplaceArtifactTokens(_) => b.has_matching_group(16),
+                _ => false,
+            };
+            let choice = TokenReplacement::Printed(effect);
+            if applicable && !applied(choice) {
+                out.push(choice);
             }
+        };
+        if let Some(sources) = &b.frozen {
+            for row in sources.printed.iter() {
+                check(row.player, row.effect, row.attached.as_deref().copied());
+            }
+        } else {
+            self.visit_printed_token_sources(Some(b.player), &mut check);
         }
         if let Some(roles) = &self.state.roles {
             out.extend(
@@ -5396,9 +5553,15 @@ impl Game {
         };
         match choice.spec() {
             ReplacementSpec::FirstTokensCopyAttached => {
-                let recipe = self
-                    .attached_copy_recipe(choice.source)
-                    .or_rollback("applicable attached permanent");
+                let recipe = match &b.frozen {
+                    Some(sources) => sources
+                        .printed
+                        .iter()
+                        .find(|row| row.effect == choice)
+                        .and_then(|row| row.attached.as_deref().copied()),
+                    None => self.attached_copy_recipe(choice.source),
+                }
+                .or_rollback("applicable attached permanent");
                 b.replace_embalmed_group();
                 b.recipes = b
                     .groups
@@ -5481,6 +5644,195 @@ impl Game {
         );
     }
 
+    fn death_token_groups(
+        &self,
+        tokens: &[(Player, Card)],
+    ) -> linear::IdMap<Option<(Player, TokenGroupView)>> {
+        // Each permanent contributes at most one result, independent of how
+        // many cards represented it. Use the same group order for payments.
+        let mut groups = linear::IdMap::<Option<(Player, TokenGroupView)>>::default();
+        for player in [self.state.active, self.state.active.other()] {
+            for &(controller, token) in tokens {
+                if controller == player {
+                    let key = ((token.index() as u128) << 1) | player.index() as u128;
+                    let (_, group) = groups.entry(key).get_or_insert((
+                        player,
+                        TokenGroupView {
+                            token,
+                            amount: 0,
+                            tapped: false,
+                        },
+                    ));
+                    group.amount += 1;
+                }
+            }
+        }
+        groups
+    }
+
+    /// A death replacement can introduce token ordering or entry choices
+    /// during payment. Resume the owning cost only once the batch drains.
+    pub(super) fn wait_for_cost_tokens(&mut self, mode: ResumeMode) -> bool {
+        let Some(state) = self.state.replacements.as_mut() else {
+            return false;
+        };
+        if state.mode != ResumeMode::Program
+            || !matches!(
+                state.work.back(),
+                Some(
+                    Work::Tokens(_) | Work::SimultaneousTokens { .. } | Work::LinkedExileReturns(_)
+                )
+            )
+        {
+            return false;
+        }
+        state.mode = mode;
+        true
+    }
+
+    pub(super) fn create_death_replacement_tokens(
+        &mut self,
+        tokens: &[(Player, Card)],
+        sources: FrozenTokenSources,
+    ) {
+        let groups = self.death_token_groups(tokens);
+        if let [Some((player, group))] = groups.values()
+            && sources.printed.is_empty()
+            && sources.entries.is_empty()
+            && self.state.token_replacement_sources.as_slice().is_empty()
+        {
+            self.create_tokens(*player, group.token, group.amount, false);
+        } else {
+            self.stage_token_groups_with_sources(
+                groups.values().iter().flatten().copied(),
+                None,
+                Some(sources),
+            );
+        }
+    }
+
+    /// Follow one legal replacement order for a payment preview. The actual
+    /// player still makes each choice during payment. Bound both replacement
+    /// passes and expanded token counts before allocating any object slots.
+    pub(super) fn project_death_replacement_tokens(
+        &mut self,
+        tokens: &[(Player, Card)],
+        sources: &FrozenTokenSources,
+        limit: usize,
+    ) -> bool {
+        let groups = self.death_token_groups(tokens);
+        let mut passes = limit;
+        let mut capacity = limit as u128;
+        let mut moves = Vec::new();
+        for &(player, group) in groups.values().iter().flatten() {
+            let mut batch = TokenBatch::fixed(
+                player,
+                group.token,
+                group.amount,
+                group.tapped,
+                TokenCompletion::None,
+            );
+            batch.frozen = Some(sources.clone());
+            batch.recipes.push(None);
+            loop {
+                let choices = self.token_replacements(&batch);
+                if !matches!(choices.first(), Some(TokenReplacement::Redirect(_))) {
+                    self.begin_token_batch(&mut batch);
+                }
+                let Some(&choice) = choices.first() else {
+                    break;
+                };
+                if passes == 0 {
+                    return false;
+                }
+                passes -= 1;
+                if matches!(choice, TokenReplacement::Printed(effect) if effect.spec().optional_token_replacement())
+                {
+                    batch.used.push(choice);
+                } else {
+                    self.modify_tokens(choice, &mut batch);
+                }
+                if batch.groups.iter().any(|g| g.amount > capacity) {
+                    return false;
+                }
+            }
+            for group in &batch.groups {
+                let Some(left) = capacity.checked_sub(group.amount) else {
+                    return false;
+                };
+                capacity = left;
+            }
+            moves.extend(self.allocate_copy_group_entries(
+                batch.player,
+                &batch.groups,
+                &batch.recipes,
+            ));
+        }
+        if !moves.is_empty() {
+            self.track_nightmare_copy_entries(&moves);
+            self.stage_simultaneous_entries(moves, Some(sources.clone()));
+            // Pick a legal witness for effect order, Riot and attacking entries.
+            // The live payment still offers all choices to the affected player.
+            let mut waiting = self.advance_entries_with_resume(false);
+            while waiting {
+                if passes == 0 {
+                    return false;
+                }
+                passes -= 1;
+                match self.state.pending {
+                    Pending::EntryRiot { .. } => self.choose_entry_riot(false),
+                    Pending::EntryAttackingDefender { player } => {
+                        self.choose_entry_attacking_defender(CombatDefender::Player(
+                            player.other(),
+                        ));
+                    }
+                    Pending::EntryReplacement { .. } => {
+                        let choices = self.entry_tap_candidates();
+                        let Some(first) = choices.first() else {
+                            return false;
+                        };
+                        if !choices.iter().all(|effect| {
+                            matches!(effect.kind, EntryTapKind::Tapped | EntryTapKind::Untapped)
+                        }) {
+                            return false;
+                        }
+                        self.choose_entry_tap_effect(first.source, first.intrinsic);
+                    }
+                    Pending::Replacement { .. } => {
+                        let Some(mut state) = self.state.replacements.take() else {
+                            return false;
+                        };
+                        let Some(Event::Counters(batch)) = state.active.as_mut() else {
+                            return false;
+                        };
+                        if state.mode != ResumeMode::Entry {
+                            return false;
+                        }
+                        let Some(placement) = batch.placements.get_mut(batch.next) else {
+                            return false;
+                        };
+                        let Some(choice) = self
+                            .counter_replacements(placement, &batch.used)
+                            .into_iter()
+                            .next()
+                        else {
+                            return false;
+                        };
+                        choice.apply(placement);
+                        batch.used.push(choice.id());
+                        self.state.replacements = Some(state);
+                        if self.advance_replacements(false) {
+                            continue;
+                        }
+                    }
+                    _ => return false,
+                }
+                waiting = self.advance_entries_with_resume(false);
+            }
+        }
+        true
+    }
+
     pub(super) fn stage_simultaneous_token_creation(
         &mut self,
         players: &[Player],
@@ -5495,6 +5847,15 @@ impl Game {
         groups: impl IntoIterator<Item = (Player, TokenGroupView)>,
         recipe: Option<CopyRecipe>,
     ) {
+        self.stage_token_groups_with_sources(groups, recipe, None);
+    }
+
+    fn stage_token_groups_with_sources(
+        &mut self,
+        groups: impl IntoIterator<Item = (Player, TokenGroupView)>,
+        recipe: Option<CopyRecipe>,
+        frozen: Option<FrozenTokenSources>,
+    ) {
         let remaining: VecDeque<_> = groups
             .into_iter()
             .filter(|(_, group)| group.amount != 0)
@@ -5502,6 +5863,7 @@ impl Game {
                 first_this_turn: None,
                 optional: None,
                 offered: None,
+                frozen: frozen.clone(),
                 recipes: vec![recipe].into(),
                 player,
                 original_player: player,
@@ -5718,6 +6080,7 @@ impl Game {
             first_this_turn: None,
             optional: None,
             offered: None,
+            frozen: None,
             recipes: recipes.into_iter().map(Some).collect(),
             player,
             original_player: player,
@@ -5805,6 +6168,7 @@ impl Game {
             first_this_turn: None,
             optional: None,
             offered: None,
+            frozen: None,
             recipes: Default::default(),
             player,
             original_player: player,
@@ -5825,6 +6189,7 @@ impl Game {
             first_this_turn: None,
             optional: None,
             offered: None,
+            frozen: None,
             recipes: legality_work::table(None, groups.len()).into(),
             player,
             original_player: player,
@@ -6003,6 +6368,15 @@ impl Game {
             }
             if state.active.is_none() {
                 match state.work.pop_front() {
+                    Some(Work::LinkedExileReturns(links)) => {
+                        self.return_linked_exiles(&links);
+                        if let Some(entry) = self.state.entry_batch.as_mut() {
+                            assert!(entry.replacement_resume.is_none());
+                            entry.replacement_resume = Some(state);
+                            return self.advance_entries_with_resume(resume_program);
+                        }
+                        continue;
+                    }
                     Some(Work::SimultaneousTokens {
                         mut ready,
                         mut remaining,
@@ -6014,6 +6388,7 @@ impl Game {
                             state.active = Some(Event::Tokens(batch));
                         } else {
                             let mut moves = Vec::new();
+                            let frozen = ready.first().and_then(|batch| batch.frozen.clone());
                             for batch in ready.drain(..) {
                                 moves.extend(self.allocate_copy_group_entries(
                                     batch.player,
@@ -6023,7 +6398,7 @@ impl Game {
                             }
                             if !moves.is_empty() {
                                 self.track_nightmare_copy_entries(&moves);
-                                self.stage_entries(moves, None);
+                                self.stage_simultaneous_entries(moves, frozen);
                                 if let Some(entry) = self.state.entry_batch.as_mut() {
                                     assert!(entry.replacement_resume.is_none());
                                     entry.replacement_resume = Some(state);
@@ -6240,6 +6615,7 @@ impl Game {
                                     first_this_turn: None,
                                     optional: None,
                                     offered: None,
+                                    frozen: None,
                                     recipes: Default::default(),
                                     player,
                                     original_player: player,
@@ -6253,6 +6629,16 @@ impl Game {
                                     used: Default::default(),
                                     completion: TokenCompletion::None,
                                 }));
+                                // This destruction may itself have staged token creation.
+                                // Finish that replacement before the spell's own tokens.
+                                if let Some(mut nested) = self.state.replacements.take() {
+                                    debug_assert!(
+                                        nested.resume.is_none() && nested.active.is_none()
+                                    );
+                                    while let Some(work) = nested.work.pop_back() {
+                                        state.work.push_front(work);
+                                    }
+                                }
                                 // Leaving may immediately return an exiled permanent.
                                 // Finish its entry (including private/replacement choices)
                                 // before the next token event of the resolving effect.
@@ -6532,6 +6918,18 @@ impl Game {
                             p.subtypes = view.granted_subtypes;
                             p.kind = view.kinds;
                             p.power = view.power;
+                            if let Some(frozen) = self
+                                .state
+                                .entry_batch
+                                .as_ref()
+                                .and_then(|b| b.frozen.as_ref())
+                            {
+                                frozen.entries.apply_types(
+                                    p.controller,
+                                    &mut p.kind,
+                                    &mut p.subtypes,
+                                );
+                            }
                         }
                     }
                     remove_prohibited_counters(self, p);
@@ -8208,6 +8606,7 @@ impl Game {
             first_this_turn: None,
             optional: None,
             offered: None,
+            frozen: None,
             recipes: vec![Some(*recipe)].into(),
             player,
             original_player: player,

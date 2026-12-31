@@ -1,0 +1,63 @@
+{
+  "name": "Jwar Isle Avenger",
+  "catalogue_id": 18417,
+  "oracle_id": "2db8fc61-13af-4227-83f9-9f426ab978d3",
+  "facts_sha256": "97c4ef4a008228894d489383ee813c7cc93b951933850559da055aefd7b01975",
+  "physical_metadata_sha256": "b2af0db1011d54140c2ae04ace581b73ed3f9b4dee021d3d5346780f31abaa32",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/j/JwarIsleAvenger.java",
+  "java_sha256": "b5625a41952f582b63b00e84a072ce2e51a3b6e14556ff54e9ac38dbfd59b1cc",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/FlyingAbility.java",
+      "sha256": "09562a8c8f00bf210252fa0449f9e729404937cfabd5d3664527ddc6e10b8ecb"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/SurgeAbility.java",
+      "sha256": "14975c9ea114eebed2dd5578a3b4c4ea47ea3c0396e866c143398555c946d8c6"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/oath-gatewatch-mechanics-2015-12-28",
+  "scryfall_reference": {
+    "scryfall_id": "0a5b059f-2fa3-474f-9c74-6d4021703add",
+    "set": "ogw",
+    "collector_number": "58",
+    "uri": "https://scryfall.com/card/ogw/58/jwar-isle-avenger?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/0a5b059f-2fa3-474f-9c74-6d4021703add",
+    "type_line": "Creature — Sphinx",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+    "oracle_text_sha256": "f175357a161fe228f7ea84ae155c57ac6de932fad1b5b92231a4f81581a2d9a1"
+  },
+  "complete": true,
+  "rules_tests": [
+    "ogw_wu_surge::avenger_costs_five_normally_and_three_after_another_spell"
+  ]
+}

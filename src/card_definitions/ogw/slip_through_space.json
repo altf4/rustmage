@@ -1,0 +1,64 @@
+{
+  "name": "Slip Through Space",
+  "catalogue_id": 18428,
+  "oracle_id": "2516949d-75bb-4aea-a41d-0298bb129471",
+  "facts_sha256": "89c25e6a6697b7f87ee648702d12d11dd61c12600eb7c45f8c1fb3f9f12a507a",
+  "physical_metadata_sha256": "bb4e238f5501716cf6181262f2f2b977737f8a68e00de2b587384968deccf199",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/s/SlipThroughSpace.java",
+  "java_sha256": "951af4c35a25cacca15475b37ddbd9f3b0dbc10624c791810b992976b9982a32",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/combat/CantBeBlockedTargetEffect.java",
+      "sha256": "da9a306340321c49e565ce8f33756a1a381653588f886780089b31ee236adcee"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/DevoidAbility.java",
+      "sha256": "5bebddc1fe63d83247d62266bd08698a48a10f9a0cc76927582a8ffdb8cc8778"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/oath-gatewatch-mechanics-2015-12-28",
+  "scryfall_reference": {
+    "scryfall_id": "2dee6dca-9c7e-4347-bea7-7fecc69e5827",
+    "set": "ogw",
+    "collector_number": "47",
+    "uri": "https://scryfall.com/card/ogw/47/slip-through-space?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/2dee6dca-9c7e-4347-bea7-7fecc69e5827",
+    "type_line": "Sorcery",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+    "oracle_text_sha256": "4813a973f5232f1c5c802f4c9452904ef516987cfa5280caf44be4a8ae3d7009"
+  },
+  "complete": true,
+  "rules_tests": [
+    "ogw_wu_devoid::slip_draws_and_prevents_blocks_only_if_its_target_remains_legal",
+    "ogw_wu_devoid::devoid_spells_are_colorless_with_their_own_colored_printed_prices"
+  ]
+}

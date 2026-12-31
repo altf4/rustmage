@@ -630,7 +630,8 @@ impl Game {
         if spec.kind == EffectChoiceKind::SacrificeSnowLand && (kinds & 2 == 0 || !snow()) {
             return false;
         }
-        if let EffectChoiceKind::SacrificeManaValue { value } = spec.kind
+        if let EffectChoiceKind::SacrificeManaValue { value }
+        | EffectChoiceKind::DiscardManaValue { value } = spec.kind
             && value != Some(mana_value)
         {
             return false;
@@ -2302,6 +2303,7 @@ impl Game {
             | EffectChoiceKind::ExileGraveyardAsCostMatching(_)
             | EffectChoiceKind::ExileGraveyardCreatureForZombieCopy
             | EffectChoiceKind::SacrificeManaValue { .. }
+            | EffectChoiceKind::DiscardManaValue { .. }
             | EffectChoiceKind::DiscardHand
             | EffectChoiceKind::DiscardRandomCard
             | EffectChoiceKind::DiscardCards(_)

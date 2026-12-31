@@ -1,0 +1,64 @@
+{
+  "name": "Goblin Freerunner",
+  "catalogue_id": 18454,
+  "oracle_id": "372094f8-86dc-4c78-a5d0-444ffbf02630",
+  "facts_sha256": "8387ad5cb687f9a6e50c43139a155c0902631b9b3ca5fa6572b601a6b8238af7",
+  "physical_metadata_sha256": "25b6a113863fb945d2f49598bf851266c8c25aac1ac7ab3311c79d89c39dcc63",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/g/GoblinFreerunner.java",
+  "java_sha256": "cdc96537ecab90cbcbf18f0e6d17e40b147440e8391e748bd5d52ab2e91a27f4",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/MenaceAbility.java",
+      "sha256": "e9d08dba8430a640c7cf3f2d13bdad8af1f1c877f4b866e9535b797783aaaae2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/SurgeAbility.java",
+      "sha256": "14975c9ea114eebed2dd5578a3b4c4ea47ea3c0396e866c143398555c946d8c6"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/oath-gatewatch-mechanics-2015-12-28",
+  "scryfall_reference": {
+    "scryfall_id": "5082e0a1-5c3e-4b8c-ba88-290151564133",
+    "set": "ogw",
+    "collector_number": "111",
+    "uri": "https://scryfall.com/card/ogw/111/goblin-freerunner?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/5082e0a1-5c3e-4b8c-ba88-290151564133",
+    "type_line": "Creature — Goblin Warrior Ally",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+    "oracle_text_sha256": "0d6f29349d317fe7c974498814e9df21c2e339edfcbe60bf5715d2887b4f864a"
+  },
+  "complete": true,
+  "rules_tests": [
+    "ogw_br_surge::fixed_prices_keep_printed_value_and_only_surged_entries_reward_the_caster",
+    "ogw_br_surge::pyromancers_assault_counts_itself_and_ignores_the_opponents_second_spell"
+  ]
+}

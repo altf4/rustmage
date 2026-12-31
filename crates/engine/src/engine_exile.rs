@@ -1804,6 +1804,18 @@ impl Game {
         self.discard_linked_exile_return_watches(events);
         self.bind_first_public_source_moves(events);
         self.sync_bound_faces();
+        // Complete the replacement before the resolving program, payment or
+        // state-based action can continue. No trigger goes on the stack for it.
+        let mut tokens = events
+            .iter()
+            .filter_map(|event| event.replacement_token.as_ref())
+            .peekable();
+        let creates_tokens = tokens.peek().is_some();
+        if let Some((_, _, sources)) = tokens.peek() {
+            let sources = sources.clone();
+            let groups: Vec<_> = tokens.map(|(player, token, _)| (*player, *token)).collect();
+            self.create_death_replacement_tokens(&groups, sources);
+        }
         if self.state.exile_links.is_empty()
             || !events
                 .iter()
@@ -1812,31 +1824,60 @@ impl Game {
             return;
         }
         let mut returning = Vec::new();
+        // Charge the link inventory once, keeping the existing swap order.
+        let mut links: Vec<_> = std::mem::take(&mut self.state.exile_links).into();
         let mut index = 0;
-        while index < self.state.exile_links.len() {
-            let link = self.state.exile_links[index];
+        while index < links.len() {
+            let link = links[index];
             let valid = self.object_ref(link.exiled.card) == link.exiled
                 && self.state.objects[link.exiled.card as usize].zone == Zone::Exile;
             if valid && self.has_not_left_battlefield(link.source) {
                 index += 1;
             } else {
-                self.state.exile_links.swap_remove(index);
+                links.swap_remove(index);
                 if valid && !self.state.objects[link.exiled.card as usize].is_token() {
                     returning.push(link);
                 }
             }
         }
-        if !returning.is_empty() && auto_tap::limits::active() {
+        self.state.exile_links = links.into();
+        if returning.is_empty() {
+            return;
+        }
+        if auto_tap::limits::active() {
             auto_tap::limits::hand_off();
         }
-        // All effects created by the same departure batch return simultaneously.
-        // They use no stack and offer no intervening choice or priority.
-        let moves = returning
+        // Ending exile follows the whole departure event. In particular, the
+        // returning permanents cannot modify or observe its replacement tokens.
+        if creates_tokens && let Some(state) = self.state.replacements.as_mut() {
+            state.defer_linked_exile_returns(returning);
+            return;
+        }
+        self.return_linked_exiles(&returning);
+    }
+
+    pub(super) fn return_linked_exiles(&mut self, returning: &[ExileLink]) {
+        // A suspended replacement may have changed the battlefield. Recheck
+        // the exact exiled incarnations and build one simultaneous entry now.
+        let query = self.characteristic_query();
+        let moves: Vec<_> = returning
             .iter()
-            .map(|link| self.entry_move(link.exiled.card, link.return_zone, false))
+            .filter(|link| {
+                self.object_ref(link.exiled.card) == link.exiled
+                    && self.state.objects[link.exiled.card as usize].zone == Zone::Exile
+            })
+            .map(|link| {
+                entries::EntryMove::from_view(
+                    query.object_view(link.exiled.card),
+                    link.return_zone,
+                    false,
+                )
+            })
             .collect();
-        let triggers = self.take_linked_exile_return_triggers(&returning);
-        self.stage_linked_exile_returns(moves, triggers);
+        let triggers = self.take_linked_exile_return_triggers(returning);
+        if !moves.is_empty() {
+            self.stage_linked_exile_returns(moves, triggers);
+        }
     }
 }
 
@@ -2084,10 +2125,13 @@ impl Game {
         }
         self.finish_zone_events(&events, &[]);
     }
-    pub(super) fn exile_each_library_except_bottom_face_down(&mut self, keep: u16) {
-        // Freeze both selections before planning any replacements.
-        let cards: Vec<_> = [self.state.active, self.state.active.other()]
-            .into_iter()
+    pub(super) fn exile_libraries_face_down(
+        &mut self,
+        players: impl Iterator<Item = Player>,
+        keep: u16,
+    ) {
+        // Freeze the entire selection before planning any replacements.
+        let cards: Vec<_> = players
             .flat_map(|player| {
                 let count = self
                     .library_card_count(player)

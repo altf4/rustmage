@@ -1,0 +1,68 @@
+{
+  "name": "Gift of Tusks",
+  "catalogue_id": 18411,
+  "oracle_id": "c0307f8d-b39a-4180-8a45-ddc019ee39f6",
+  "facts_sha256": "76b5d3374cf2349d8a9009bfff125f3e0c0de1bcfe08d1801cd91ac2d047e93b",
+  "physical_metadata_sha256": "9fbab33aca1d774be508836f54831eca2555e8dfa6c50e5020510de264957441",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/g/GiftOfTusks.java",
+  "java_sha256": "34f7f966a3e93d3d4795d37d14240d93fbe2b0939aea2a2cf4f1580c49a0a7e0",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/Effect.java",
+      "sha256": "92f49363848fa1b18215e3a0d516923e10d917638a38e5bbad73f274f6a1e917"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BecomesCreatureTargetEffect.java",
+      "sha256": "434e8c33e1b80342d01dc8475ebc78920a314f3265bae6e16da7902d4e40c4f8"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/permanent/token/ElephantToken.java",
+      "sha256": "9c774663cbc0f8b6399e0bb72a1bf02490a2b394b129ea227bf0938985519aab"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/oath-gatewatch-mechanics-2015-12-28",
+  "scryfall_reference": {
+    "scryfall_id": "3821122c-c495-42b0-b8f6-3f469967f16d",
+    "set": "ogw",
+    "collector_number": "55",
+    "uri": "https://scryfall.com/card/ogw/55/gift-of-tusks?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/3821122c-c495-42b0-b8f6-3f469967f16d",
+    "type_line": "Instant",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+    "oracle_text_sha256": "3d79e73fe0d7036ed77accae12aa2f2ae3eaafca6aaaaf15a1a9b4f746f57c9b"
+  },
+  "complete": true,
+  "rules_tests": [
+    "ogw_wu_blue::tusks_preserves_artifact_type_and_counters_and_allows_a_later_flying_grant"
+  ]
+}

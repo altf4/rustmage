@@ -4022,27 +4022,27 @@ use super::{CardRules, CardExtras, generic, one, object};
 include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/synthetic/pauper_sound_the_call.rs"));
 const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
 }
-pub(super) mod card_18384 {
+pub(super) mod card_18527 {
 use crate::cards::*;
 use crate::cards::InitialCounters as Counters;
 use super::{CardRules, CardExtras, generic, one, object};
 include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/synthetic/dungeon_clb_undercity.rs"));
 const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
 }
-pub(super) mod card_18385 {
+pub(super) mod card_18528 {
 use crate::cards::*;
 use crate::cards::InitialCounters as Counters;
 use super::{CardRules, CardExtras, generic, one, object};
 include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/synthetic/token_clb_skeleton_menace.rs"));
 const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
 }
-pub(super) mod card_18386 {
+pub(super) mod card_18529 {
 use crate::cards::*;
 use crate::cards::InitialCounters as Counters;
 use super::{CardRules, CardExtras, generic, one, object};
 include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/synthetic/bestow_nyxborn_hydra.rs"));
 const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
-const _: () = assert!(matches!(RULES.extras.bestow_parent, Some(card) if card.index() == 18377) && RULES.extras.bestow.is_none(), "bestow parent differs from provenance");
+const _: () = assert!(matches!(RULES.extras.bestow_parent, Some(card) if card.index() == 18520) && RULES.extras.bestow.is_none(), "bestow parent differs from provenance");
 }
 }
 #[rustfmt::skip]
@@ -4620,9 +4620,9 @@ CatalogueEntry { definition: Definition { info: CardInfo { name: "@token/pauper-
 CatalogueEntry { definition: Definition { info: CardInfo { name: "@token/pauper-spark-elemental", oracle_id: None, mana_cost: "", type_line: "Creature — Elemental", oracle_keywords: &["Trample", "Haste"], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_16010::RULES.keywords, deck_limit: authored::card_16010::RULES.deck_limit }, effect: authored::card_16010::RULES.checked_effect(), triggers: authored::card_16010::RULES.triggers, activated: authored::card_16010::RULES.activated, enters: authored::card_16010::RULES.enters, entry: authored::card_16010::RULES.entry, kind: 1, basic: false, mana_color: None, colored: [0, 0, 0, 0, 0, 0], generic: 0 }, rules: &authored::card_16010::RULES },
 CatalogueEntry { definition: Definition { info: CardInfo { name: "@token/pauper-pegasus", oracle_id: None, mana_cost: "", type_line: "Creature — Pegasus", oracle_keywords: &["Flying"], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_16565::RULES.keywords, deck_limit: authored::card_16565::RULES.deck_limit }, effect: authored::card_16565::RULES.checked_effect(), triggers: authored::card_16565::RULES.triggers, activated: authored::card_16565::RULES.activated, enters: authored::card_16565::RULES.enters, entry: authored::card_16565::RULES.entry, kind: 1, basic: false, mana_color: None, colored: [0, 0, 0, 0, 0, 0], generic: 0 }, rules: &authored::card_16565::RULES },
 CatalogueEntry { definition: Definition { info: CardInfo { name: "@token/pauper-sound-the-call", oracle_id: None, mana_cost: "", type_line: "Creature — Wolf", oracle_keywords: &[], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_16946::RULES.keywords, deck_limit: authored::card_16946::RULES.deck_limit }, effect: authored::card_16946::RULES.checked_effect(), triggers: authored::card_16946::RULES.triggers, activated: authored::card_16946::RULES.activated, enters: authored::card_16946::RULES.enters, entry: authored::card_16946::RULES.entry, kind: 1, basic: false, mana_color: None, colored: [0, 0, 0, 0, 0, 0], generic: 0 }, rules: &authored::card_16946::RULES },
-CatalogueEntry { definition: Definition { info: CardInfo { name: "Undercity", oracle_id: None, mana_cost: "", type_line: "Dungeon — Undercity", oracle_keywords: &["Goad", "Treasure", "Scry"], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_18384::RULES.keywords, deck_limit: authored::card_18384::RULES.deck_limit }, effect: authored::card_18384::RULES.checked_effect(), triggers: authored::card_18384::RULES.triggers, activated: authored::card_18384::RULES.activated, enters: authored::card_18384::RULES.enters, entry: authored::card_18384::RULES.entry, kind: 0, basic: false, mana_color: None, colored: [0, 0, 0, 0, 0, 0], generic: 0 }, rules: &authored::card_18384::RULES },
-CatalogueEntry { definition: Definition { info: CardInfo { name: "@token/clb-skeleton-menace", oracle_id: None, mana_cost: "", type_line: "Creature — Skeleton", oracle_keywords: &["Menace"], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_18385::RULES.keywords, deck_limit: authored::card_18385::RULES.deck_limit }, effect: authored::card_18385::RULES.checked_effect(), triggers: authored::card_18385::RULES.triggers, activated: authored::card_18385::RULES.activated, enters: authored::card_18385::RULES.enters, entry: authored::card_18385::RULES.entry, kind: 1, basic: false, mana_color: None, colored: [0, 0, 0, 0, 0, 0], generic: 0 }, rules: &authored::card_18385::RULES },
-CatalogueEntry { definition: Definition { info: CardInfo { name: "Nyxborn Hydra", oracle_id: Some("4d1b655f-05b8-4b82-9cb9-67660f570a9b"), mana_cost: "{X}{G}", type_line: "Enchantment — Aura", oracle_keywords: &["Reach", "Trample", "Bestow"], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_18386::RULES.keywords, deck_limit: authored::card_18386::RULES.deck_limit }, effect: authored::card_18386::RULES.checked_effect(), triggers: authored::card_18386::RULES.triggers, activated: authored::card_18386::RULES.activated, enters: authored::card_18386::RULES.enters, entry: authored::card_18386::RULES.entry, kind: 32, basic: false, mana_color: None, colored: [0, 0, 0, 0, 1, 0], generic: 0 }, rules: &authored::card_18386::RULES },
+CatalogueEntry { definition: Definition { info: CardInfo { name: "Undercity", oracle_id: None, mana_cost: "", type_line: "Dungeon — Undercity", oracle_keywords: &["Goad", "Treasure", "Scry"], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_18527::RULES.keywords, deck_limit: authored::card_18527::RULES.deck_limit }, effect: authored::card_18527::RULES.checked_effect(), triggers: authored::card_18527::RULES.triggers, activated: authored::card_18527::RULES.activated, enters: authored::card_18527::RULES.enters, entry: authored::card_18527::RULES.entry, kind: 0, basic: false, mana_color: None, colored: [0, 0, 0, 0, 0, 0], generic: 0 }, rules: &authored::card_18527::RULES },
+CatalogueEntry { definition: Definition { info: CardInfo { name: "@token/clb-skeleton-menace", oracle_id: None, mana_cost: "", type_line: "Creature — Skeleton", oracle_keywords: &["Menace"], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_18528::RULES.keywords, deck_limit: authored::card_18528::RULES.deck_limit }, effect: authored::card_18528::RULES.checked_effect(), triggers: authored::card_18528::RULES.triggers, activated: authored::card_18528::RULES.activated, enters: authored::card_18528::RULES.enters, entry: authored::card_18528::RULES.entry, kind: 1, basic: false, mana_color: None, colored: [0, 0, 0, 0, 0, 0], generic: 0 }, rules: &authored::card_18528::RULES },
+CatalogueEntry { definition: Definition { info: CardInfo { name: "Nyxborn Hydra", oracle_id: Some("4d1b655f-05b8-4b82-9cb9-67660f570a9b"), mana_cost: "{X}{G}", type_line: "Enchantment — Aura", oracle_keywords: &["Reach", "Trample", "Bestow"], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_18529::RULES.keywords, deck_limit: authored::card_18529::RULES.deck_limit }, effect: authored::card_18529::RULES.checked_effect(), triggers: authored::card_18529::RULES.triggers, activated: authored::card_18529::RULES.activated, enters: authored::card_18529::RULES.enters, entry: authored::card_18529::RULES.entry, kind: 32, basic: false, mana_color: None, colored: [0, 0, 0, 0, 1, 0], generic: 0 }, rules: &authored::card_18529::RULES },
 ];
 }
 pub use cards::ENTRIES;

@@ -71,7 +71,7 @@ impl FundingState<'_> {
     }
 
     pub(super) fn projected_event_game(&self) -> Game {
-        let mut game = self.game.clone();
+        let mut game = self.game().clone();
         game.state.day_night = self.day_night;
         if let Some(history) = &self.damage_history {
             history.write_to(&mut game);
@@ -180,6 +180,66 @@ impl FundingState<'_> {
             .players
             .each_ref()
             .map(|p| p.life_gained_this_turn);
+        next
+    }
+
+    /// Keep earlier resource indices stable when a token consumes a free slot
+    /// or extends the object table. Free slots can be absent from the overlay.
+    pub(super) fn after_projected_tokens(&self, result: &Game) -> Self {
+        let mut next = self.after_projected_event(result);
+        let existing = next.resource_by_id.len();
+        let free = &self.game().state.free_tokens;
+        let reused = free.len().saturating_sub(result.state.free_tokens.len());
+        let recycled = free.iter().rev().take(reused).map(|&id| id as usize);
+        for index in recycled.chain(existing..result.state.objects.len()) {
+            let object = &result.state.objects[index];
+            if index >= existing {
+                next.resource_by_id.push(usize::MAX);
+                next.unblocked.push(false);
+            } else {
+                next.unblocked[index] = false;
+                let slot = next.resource_by_id[index];
+                if slot != usize::MAX {
+                    // after_projected_event already updated this slot and its count.
+                    next.resources[slot].attacking = false;
+                    continue;
+                }
+            }
+            if object.zone == Zone::Battlefield {
+                next.controlled_permanents[object.controller.index()] += 1;
+            }
+            next.push_resource(Resource {
+                id: index as CardId,
+                object: object.clone(),
+                attacking: false,
+            });
+        }
+        for attacker in &result.state.attackers {
+            let id = attacker.card as usize;
+            if id >= existing || self.object(attacker.card).zone == Zone::Outside {
+                let slot = next.resource_by_id[id];
+                next.resources[slot].attacking = true;
+                next.unblocked[id] = !attacker.blocked;
+            }
+        }
+        let projected = next
+            .entry_projection
+            .as_mut()
+            .or_rollback("entry projection");
+        projected.entered = result
+            .state
+            .entered_this_turn
+            .as_ref()
+            .map_or_else(Default::default, |rows| rows.as_slice().into());
+        projected.entry_values = result.state.entry_values.clone();
+        projected.lands_entered = result
+            .state
+            .players
+            .each_ref()
+            .map(|p| p.lands_entered_this_turn);
+        projected.token_game = Some(Rc::new(result.clone()));
+        next.zone_change_turn_history = result.zone_change_turn_history();
+        next.enduring_story = result.state.players.each_ref().map(|p| p.enduring_story);
         next
     }
 

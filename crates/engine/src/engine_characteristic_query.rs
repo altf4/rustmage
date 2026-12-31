@@ -69,7 +69,13 @@ pub(super) struct ContributorProviders {
 }
 
 impl ContributorProviders {
-    pub(super) fn new(world: &(impl CharacteristicWorld + ?Sized)) -> std::rc::Rc<Self> {
+    pub(super) fn attachments_for(&self, target: ObjectRef) -> &[CardId] {
+        self.attachments
+            .get(linear::identity(Some(target)))
+            .map_or(&[], |sources| legality_work::rows(sources))
+    }
+
+    fn attachment_index(world: &(impl CharacteristicWorld + ?Sized)) -> linear::IdMap<Vec<CardId>> {
         let mut attachments: linear::IdMap<Vec<CardId>> = linear::IdMap::default();
         for &source in legality_work::rows(world.attachment_sources()) {
             let object = world.object(source);
@@ -81,6 +87,10 @@ impl ContributorProviders {
                     .push(source);
             }
         }
+        attachments
+    }
+    pub(super) fn new(world: &(impl CharacteristicWorld + ?Sized)) -> std::rc::Rc<Self> {
+        let attachments = Self::attachment_index(world);
         let keywords = world
             .static_source_candidates()
             .into_iter()
@@ -168,6 +178,16 @@ fn supplies_battlefield_keywords(fragment: &StaticAbilityFragment) -> bool {
     )
 }
 
+/// Count identical effective creature type sets together. Multiple matching
+/// subtypes still identify one creature. Controller changes invalidate the
+/// whole borrowed query, including the two per-seat totals.
+#[derive(Default)]
+struct SharedTypeCounts {
+    by_object: Vec<subtypes::CreatureTypeSet>,
+    population: std::collections::HashMap<subtypes::CreatureTypeSet, [usize; 2]>,
+    totals: RefCell<std::collections::HashMap<subtypes::CreatureTypeSet, [usize; 2]>>,
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) struct CharacteristicQuery<'a, W: CharacteristicWorld + ?Sized = Game> {
     world: &'a W,
@@ -175,9 +195,12 @@ pub(super) struct CharacteristicQuery<'a, W: CharacteristicWorld + ?Sized = Game
     evaluation: Option<std::rc::Rc<AbilityEvaluation>>,
     attackers: OnceCell<linear::IdIndex>,
     source_terms: RefCell<linear::IdMap<Vec<(StatValue, i128)>>>,
-    stat_providers: Option<StatProviderIndex>,
+    read_stat_sources: std::cell::Cell<bool>,
+    stat_providers: OnceCell<Option<StatProviderIndex>>,
     contributor_providers: Option<std::rc::Rc<ContributorProviders>>,
     live_stat_index: OnceCell<LiveStatIndex>,
+    attachment_index: OnceCell<Box<linear::IdMap<Vec<CardId>>>>,
+    shared_types: OnceCell<Box<SharedTypeCounts>>,
     legendary_creature_counts: [OnceCell<i128>; 2],
     hand_card_counts: OnceCell<[usize; 2]>,
     sacrifice_prohibitions: [[OnceCell<bool>; 2]; 2],
@@ -214,9 +237,12 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
             evaluation: ability_evaluation::evaluate_if_needed(world),
             attackers: OnceCell::new(),
             source_terms: Default::default(),
-            stat_providers: None,
+            read_stat_sources: std::cell::Cell::new(false),
+            stat_providers: OnceCell::new(),
             contributor_providers: None,
             live_stat_index: OnceCell::new(),
+            attachment_index: OnceCell::new(),
+            shared_types: OnceCell::new(),
             legendary_creature_counts: Default::default(),
             hand_card_counts: OnceCell::new(),
             sacrifice_prohibitions: Default::default(),
@@ -292,10 +318,20 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
     /// For a whole-board stat query, retain only each exact source's own
     /// source-only modifiers in its recipient traversal. Preserve the
     /// original provider order for signed stats and capacity checks.
-    pub(super) fn with_stat_provider_index(mut self) -> Self {
+    pub(super) fn with_stat_provider_index(self) -> Self {
+        self.index_stat_providers();
+        self
+    }
+
+    fn index_stat_providers(&self) {
+        self.stat_providers
+            .get_or_init(|| self.build_stat_providers());
+    }
+
+    fn build_stat_providers(&self) -> Option<StatProviderIndex> {
         let sources = self.world.static_sources();
         if sources.len() < 2 {
-            return self;
+            return None;
         }
         let mut index: Option<StatProviderIndex> = None;
         for (slot, &source) in legality_work::rows(sources).iter().enumerate() {
@@ -325,11 +361,10 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                 index.shared.push(source);
             }
         }
-        self.stat_providers = index;
-        self
+        index
     }
 
-    /// Crew and saddle use the same derived characteristics for a whole exact cohort.
+    /// Crew, saddle and trigger cohorts read many objects from the same immutable world.
     pub(super) fn with_contributor_index(self) -> Self {
         let mut query = self.with_stat_provider_index();
         query.contributor_providers = Some(
@@ -342,16 +377,25 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
     }
 
     fn stat_providers_for(&self, id: CardId) -> impl Iterator<Item = CardId> + '_ {
-        let (sources, local) = self.stat_providers.as_ref().map_or_else(
-            || (self.world.static_sources(), None),
-            |index| {
-                let key = linear::identity(Some(self.world.reference(id)));
-                (
-                    index.shared.as_slice(),
-                    index.local_positions.get(key).copied(),
-                )
-            },
-        );
+        // Keep a single read cheap. Once a query visits a second recipient,
+        // index even if the first equipped creature has yet to be visited.
+        if self.stat_providers.get().is_none() && self.read_stat_sources.replace(true) {
+            self.index_stat_providers();
+        }
+        let (sources, local) = self
+            .stat_providers
+            .get()
+            .and_then(Option::as_ref)
+            .map_or_else(
+                || (self.world.static_sources(), None),
+                |index| {
+                    let key = linear::identity(Some(self.world.reference(id)));
+                    (
+                        index.shared.as_slice(),
+                        index.local_positions.get(key).copied(),
+                    )
+                },
+            );
         let (before, after) = sources.split_at(local.unwrap_or(sources.len()));
         before
             .iter()
@@ -469,7 +513,8 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         let counts = match filter.zone {
             CountZone::Battlefield => self
                 .stat_providers
-                .as_ref()
+                .get()
+                .and_then(Option::as_ref)
                 .map(|providers| &providers.battlefield_counts[owner.index()]),
             CountZone::Graveyard => Some(&self.graveyard_counts[owner.index()]),
             CountZone::Exile => None,
@@ -539,7 +584,9 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                 count
             });
         }
-        if self.stat_providers.is_some() && value == StatValue::LegendaryCreaturesYouControl {
+        if self.stat_providers.get().is_some_and(Option::is_some)
+            && value == StatValue::LegendaryCreaturesYouControl
+        {
             *self.legendary_creature_counts[owner.index()].get_or_init(evaluate)
         } else {
             evaluate()
@@ -1071,6 +1118,73 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         }
         (base, stats)
     }
+    fn attachment_sources_for<'b>(
+        &'b self,
+        contributors: Option<&'b ContributorProviders>,
+        id: CardId,
+    ) -> &'b [CardId] {
+        if !self.world.has_attachment_sources() {
+            return &[];
+        }
+        let target = self.reference(id);
+        if let Some(providers) = contributors {
+            return providers.attachments_for(target);
+        }
+        self.attachment_index
+            .get_or_init(|| Box::new(ContributorProviders::attachment_index(self.world)))
+            .get(linear::identity(Some(target)))
+            .map_or(&[], |sources| legality_work::rows(sources))
+    }
+
+    fn shared_creature_type_bonus(&self, recipient: CardId, controller: Player) -> i128 {
+        let index = self.shared_types.get_or_init(|| {
+            // The immutable underlying world owns the same layer-four facts.
+            // Share its attachment and subtype indexes for the whole census.
+            ability_evaluation::during_visit(self.world, || {
+                let mut groups = Box::new(SharedTypeCounts {
+                    by_object: legality_work::table(
+                        Default::default(),
+                        self.game.state.objects.len(),
+                    ),
+                    ..Default::default()
+                });
+                for (id, types) in groups.by_object.iter_mut().enumerate() {
+                    let id = id as CardId;
+                    let object = self.world.object(id);
+                    if object.zone == Zone::Battlefield && self.world.kinds(id) & 1 != 0 {
+                        *types = self
+                            .world
+                            .subtypes(id)
+                            .creature_type_set(self.world.definition(id));
+                        if !types.is_empty() {
+                            groups.population.entry(*types).or_default()
+                                [object.controller.index()] += 1;
+                        }
+                    }
+                }
+                groups
+            })
+        });
+        let types = index.by_object[recipient as usize];
+        if types.is_empty() {
+            return 0;
+        }
+        let mut cache = index.totals.borrow_mut();
+        let counts = cache.entry(types).or_insert_with(|| {
+            let mut result = [0; 2];
+            legality_work::charge(index.population.len());
+            for (&other, counts) in &index.population {
+                if types.intersects(other) {
+                    result[0] += counts[0];
+                    result[1] += counts[1];
+                }
+            }
+            result
+        });
+        let included = self.object(recipient).controller == controller;
+        (counts[controller.index()] - usize::from(included)) as i128
+    }
+
     pub(super) fn attachment_bonus(&self, id: CardId) -> (Stats, Keywords) {
         let mut keywords = Keywords::NONE;
         if !self.on_battlefield(id) {
@@ -1082,16 +1196,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
             stats += evaluation.equipped_creature_bonus(id);
         }
         let contributors = self.contributor_providers();
-        let sources = contributors.as_deref().map_or_else(
-            || self.attachment_sources(),
-            |index| {
-                let key = linear::identity(Some(self.reference(id)));
-                index
-                    .attachments
-                    .get(key)
-                    .map_or(&[][..], |sources| legality_work::rows(sources))
-            },
-        );
+        let sources = self.attachment_sources_for(contributors.as_deref(), id);
         for &source in sources {
             let object = self.object(source);
             if object.zone != Zone::Battlefield {
@@ -1107,6 +1212,13 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                     for fragment in group.fragments {
                         match *fragment {
                             StaticAbilityFragment::AttachmentStats(value) => stats += value,
+                            StaticAbilityFragment::AttachmentBonusForSharedCreatureTypes => {
+                                let bonus = self.shared_creature_type_bonus(id, object.controller);
+                                stats += Stats {
+                                    power: bonus,
+                                    toughness: bonus,
+                                };
+                            }
                             StaticAbilityFragment::AttachmentConditionalBonus {
                                 condition,
                                 bonus,
@@ -1768,34 +1880,6 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                 .as_ref()
                 .is_none_or(|evaluation| evaluation.group_available(source, index))
     }
-    pub(super) fn printed_qualified_hexproof_keywords(
-        &self,
-        id: CardId,
-        allowed: Keywords,
-    ) -> Keywords {
-        let object = self.object_ref(id);
-        let mut found = Keywords::NONE;
-        for (index, group) in self
-            .recipe(id)
-            .definition
-            .static_ability_groups()
-            .iter()
-            .enumerate()
-        {
-            let mut group_keywords = Keywords::NONE;
-            for fragment in group.fragments {
-                if let StaticAbilityFragment::QualifiedHexproof(filter) = *fragment {
-                    group_keywords = group_keywords.union(filter.hexproof_keyword());
-                }
-            }
-            let eligible = group_keywords.intersection(allowed);
-            if eligible != Keywords::NONE && self.continuous_group_available(object, index, group) {
-                found = found.union(eligible);
-            }
-        }
-        found
-    }
-
     pub(super) fn continuous_fragment_available(
         &self,
         source: CardId,
@@ -2180,8 +2264,13 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         let kinds = self.current_kinds(id);
         let entry_controller_this_turn = self.entry_controller_this_turn(self.object_ref(id));
         let loyalty_usage = self.source_loyalty_usage(id, kinds);
-        let (enchanted_or_equipped, modifying_attachment) =
-            self.attachment_status(self.reference(id));
+        let reference = self.reference(id);
+        let (enchanted_or_equipped, modifying_attachment) = if obj.zone == Zone::Battlefield {
+            let links = self.attachment_sources_for(self.contributor_providers.as_deref(), id);
+            self.attachment_status_from(reference, links)
+        } else {
+            (false, false)
+        };
         let counters = self.counter_amounts(id);
         ObjectView {
             commander: self.game.is_commander(obj.owner, self.reference(id)),
@@ -2460,6 +2549,13 @@ impl<W: CharacteristicWorld + ?Sized> CharacteristicWorld for CharacteristicQuer
     }
     fn trigger_multiplier_sources(&self) -> &[CardId] {
         self.world.trigger_multiplier_sources()
+    }
+    fn equipped(&self, id: CardId) -> bool {
+        self.object(id).zone == Zone::Battlefield
+            && self
+                .attachment_sources_for(self.contributor_providers().as_deref(), id)
+                .iter()
+                .any(|&source| self.is_equipment(source))
     }
     fn attachment_sources(&self) -> &[CardId] {
         self.world.attachment_sources()

@@ -18,6 +18,24 @@ pub use rustmage_actions::PaidCastOrigin;
 pub use rustmage_actions::WebSlingingOrigin;
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+impl SpellView {
+    /// A copied spell keeps its announced alternative even though no mana
+    /// was spent on the copy. An equal external price has no printed receipt.
+    pub(super) fn surge_payment_symbols(&self) -> Option<u32> {
+        let selected = self.cast?.printed_mana_alternative?;
+        self.source?
+            .card
+            .static_fragments()
+            .find_map(|fragment| match *fragment {
+                StaticAbilityFragment::Surge { mana, x_symbols } if mana == selected => {
+                    Some(u32::from(x_symbols))
+                }
+                _ => None,
+            })
+    }
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(super) enum PaidCastAlternative {
     Free,
@@ -76,6 +94,19 @@ impl PaidCastAlternative {
         }
     }
 
+    fn set_alternative_x(self, item: &mut SpellView) {
+        if let Self::Printed(cost) = self {
+            item.cast
+                .as_mut()
+                .or_rollback("cast record")
+                .printed_mana_alternative = Some(cost);
+            if item.surge_payment_symbols().is_some_and(|n| n > 0) {
+                return;
+            }
+        }
+        Game::set_fixed_alternative_x(item);
+    }
+
     pub(super) fn configure_announcement(self, announcement: &mut Announcement) {
         if self == Self::Free {
             // CastMethod::Free already fixes X and replaces only the printed mana cost.
@@ -93,7 +124,7 @@ impl PaidCastAlternative {
         }
         let cast = announcement.item.cast.as_mut().or_rollback("cast record");
         cast.treasure_mana_only = matches!(self, Self::Treasure(_));
-        if let Self::Printed(cost) | Self::PrintedGraveyardExile { mana: cost, .. } = self {
+        if let Self::PrintedGraveyardExile { mana: cost, .. } = self {
             cast.printed_mana_alternative = Some(cost);
         }
         if let Self::Emerge { mana, donor } = self {
@@ -649,6 +680,12 @@ impl Game {
                 {
                     PaidCastAlternative::Printed(mana)
                 }
+                StaticAbilityFragment::Surge { mana, .. }
+                    if offers_normal_mana
+                        && self.state.players[actor.index()].spells_cast_this_turn != 0 =>
+                {
+                    PaidCastAlternative::Printed(mana)
+                }
                 StaticAbilityFragment::SelfAlternativeManaCost(cost)
                 | StaticAbilityFragment::SelfAlternativeManaAndTapPermanents {
                     mana: cost, ..
@@ -944,7 +981,7 @@ impl Game {
                 |game, item| {
                     if method != CastMethod::WebSlinging {
                         game.configure_paid_resolution_offer(item);
-                        Self::set_fixed_alternative_x(item);
+                        choice.set_alternative_x(item);
                     }
                 },
             );
@@ -991,7 +1028,7 @@ impl Game {
             self.state.objects[card as usize].flashback = true;
         }
         if !matches!(method, CastMethod::BeamMeUpGranted(_)) {
-            Self::set_fixed_alternative_x(&mut item);
+            choice.set_alternative_x(&mut item);
         }
         if method == CastMethod::Free && item.cast.or_rollback("cast record").origin == Zone::Exile
         {

@@ -505,7 +505,10 @@ impl Game {
                 return;
             }
             self.commit_sba_batch(batch);
-            if self.state.outcome.is_some() || self.state.entry_batch.is_some() {
+            if self.state.outcome.is_some()
+                || self.state.entry_batch.is_some()
+                || self.state.replacements.is_some()
+            {
                 return;
             }
         }

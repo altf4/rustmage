@@ -1,9 +1,9 @@
 {
   "name": "Balustrade Spy",
-  "catalogue_id": 18373,
+  "catalogue_id": 18516,
   "oracle_id": "39b4a47a-df51-4bd9-9a20-43ac80a5d352",
   "facts_sha256": "365c5f82d4803662cc7ba737ecf9a20321b205c9bdf5f150b8825232f86eae99",
-  "physical_metadata_sha256": "3f7b5c37e0a8b0aa28e6a05e0c39471ed1acce63bdaf6f652c22d906e5a5bb44",
+  "physical_metadata_sha256": "547779e846bd8c236331a8052ae97b703d13ba05b3888245c6a6b8f30b10a407",
   "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
   "java_source": "Mage.Sets/src/mage/cards/b/BalustradeSpy.java",
   "java_sha256": "75207aa849ee39667ddf5cfdd7287e6790a6560894d4443963856f93311c02e9",

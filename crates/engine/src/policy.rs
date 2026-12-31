@@ -247,7 +247,7 @@ fn choose(observation: &Observation, actions: &[Action], attempts: &AttackAttemp
                 Instruction::Draw(PlayerSet::Targeted, _)
                 | Instruction::GainLife(PlayerSet::Targeted, _) => Some(true),
                 Instruction::MoveTargets {
-                    movement: TargetMove::Hand,
+                    movement: TargetMove::Hand | TargetMove::HandProhibitNameUntilNextTurn,
                     ..
                 } => Some(match target {
                     Target::Card(id) => observation

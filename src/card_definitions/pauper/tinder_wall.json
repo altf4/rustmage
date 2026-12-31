@@ -1,9 +1,9 @@
 {
   "name": "Tinder Wall",
-  "catalogue_id": 18381,
+  "catalogue_id": 18524,
   "oracle_id": "dd2f698c-b3b4-4dc8-9950-9be03ca7dc9e",
   "facts_sha256": "2c4d4500ae9362a58530aee05def50711d6f044526cfa579e7ac443c44bbcdd3",
-  "physical_metadata_sha256": "960c0bb1bff36dca64170d5f8ae4877d7f271173dd3647a06b4935409e164a97",
+  "physical_metadata_sha256": "d37c7d66f7b9267638c31037b9a2526c3335042092934765cd934a4aec7bfd5c",
   "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
   "java_source": "Mage.Sets/src/mage/cards/t/TinderWall.java",
   "java_sha256": "ee22734d9c01632ebc947a04620e62b33bb0aaefca024454639f72c4b84c6a43",

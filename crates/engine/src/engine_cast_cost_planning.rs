@@ -18,7 +18,12 @@ thread_local! {
 pub(in crate::engine) const MAX_COST_CLAUSES: usize = 16;
 pub(in crate::engine) const MAX_DEPARTURES: usize = 32;
 
-type CostMoveDestination = (Option<Zone>, Option<(Player, u8)>);
+#[derive(Clone, Copy)]
+enum CostMoveCompletion {
+    GainLife(Player, u8),
+    CreateToken(Player, Card),
+}
+type CostMoveDestination = (Option<Zone>, Option<CostMoveCompletion>);
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy)]
@@ -758,7 +763,7 @@ impl FundingState<'_> {
                         CastCostClause::Mana | CastCostClause::Additional
                     )
             })
-            && !self.game.state.objects.iter().enumerate().any(|(id, _)| {
+            && !self.game().state.objects.iter().enumerate().any(|(id, _)| {
                 let id = id as CardId;
                 let object = self.object(id);
                 object.zone == Zone::Battlefield
@@ -1357,22 +1362,36 @@ impl FundingState<'_> {
         }
         if o.zone == Zone::Battlefield && kinds & 1 != 0 && !o.is_token() {
             let mut gains = linear::IdSet::default();
+            let mut token = None;
             for &id in self.static_sources() {
                 let provider = self.object(id);
-                let Some(ZoneReplacementRule::ExileOpposingNontokenCreatureDeathLinked { life }) =
-                    provider.card.zone_replacement()
-                else {
+                if provider.zone != Zone::Battlefield || provider.controller == o.controller {
                     continue;
-                };
-                if provider.zone == Zone::Battlefield
-                    && provider.controller != o.controller
-                    && self.printed_abilities_available(id)
-                {
-                    let choice = (Some(Zone::Exile), Some((provider.controller, life)));
-                    if gains.insert((u128::from(life) << 1) | provider.controller.index() as u128) {
-                        choices.push(choice);
-                    }
                 }
+                let controller = provider.controller;
+                match provider.card.zone_replacement() {
+                    Some(ZoneReplacementRule::ExileOpposingNontokenCreatureDeathLinked {
+                        life,
+                    }) if self.printed_abilities_available(id)
+                        && gains.insert((u128::from(life) << 1) | controller.index() as u128) =>
+                    {
+                        choices.push((
+                            Some(Zone::Exile),
+                            Some(CostMoveCompletion::GainLife(controller, life)),
+                        ));
+                    }
+                    Some(ZoneReplacementRule::ExileOpposingNontokenCreatureDeathCreateToken(
+                        card,
+                    )) if token.is_none() && self.printed_abilities_available(id) => {
+                        token = Some(CostMoveCompletion::CreateToken(controller, card));
+                    }
+                    _ => {}
+                }
+            }
+            // The live menu offers plain and linked exile before token creation.
+            // Keep the first result for this single-witness payment preview.
+            if let Some(token) = token {
+                choices.push((Some(Zone::Exile), Some(token)));
             }
         }
         if prevented {
@@ -1450,6 +1469,7 @@ impl FundingState<'_> {
         }
         let mut n = initial;
         let mut gains = Vec::new();
+        let mut tokens = Vec::new();
         for (
             (r, choices),
             &(
@@ -1466,7 +1486,7 @@ impl FundingState<'_> {
         {
             // Replacement ordering is a player choice. Follow one result
             // for this preview, without forking the entire departure batch.
-            let Some(&(zone, gain)) = choices.first() else {
+            let Some(&(zone, completion)) = choices.first() else {
                 return false;
             };
             let Some(zone) = zone else {
@@ -1503,6 +1523,7 @@ impl FundingState<'_> {
                     .checked_add(1)
                     .capacity("virtual death history exhausted");
                 if !self.object(r.card).is_token() {
+                    n.zone_change_turn_history.record_nontoken_death(controller);
                     let count = &mut n.nontoken_creatures_died;
                     *count = count
                         .checked_add(1)
@@ -1531,12 +1552,46 @@ impl FundingState<'_> {
                 debug_assert_eq!(n.object(entry.companion.card).zone, Zone::Outside);
                 n.project_nonbattlefield_move(entry.companion, zone, Some(entry.front_cards[1]));
             }
-            gains.extend(gain.map(|(player, amount)| (player, u16::from(amount))));
+            match completion {
+                Some(CostMoveCompletion::GainLife(player, amount)) => {
+                    gains.push((player, u16::from(amount)))
+                }
+                Some(CostMoveCompletion::CreateToken(player, token)) => {
+                    tokens.push((player, token))
+                }
+                None => {}
+            }
         }
         n.refresh_control_projection();
         n.prune_source_linked_projection();
         n.refresh_designation_projection();
-        n.visit_projected_life_gains(&gains, &mut |next| next.visit_linked_returns(emit))
+        n.visit_projected_life_gains(&gains, &mut |next| {
+            if tokens.is_empty() {
+                return next.visit_linked_returns(emit);
+            }
+            auto_tap::limits::manual_only();
+            let sources = self.projected_event_game().freeze_token_sources();
+            let projected = next.projected_event_game();
+            let complete = std::cell::Cell::new(false);
+            projected.visit_projected_event(
+                &|game| {
+                    complete.set(game.project_death_replacement_tokens(
+                        &tokens,
+                        &sources,
+                        MAX_DEPARTURES,
+                    ));
+                },
+                &mut |game| {
+                    complete.get()
+                        && game.state.pending == Pending::Priority
+                        && game.state.replacements.is_none()
+                        && game.state.entry_batch.is_none()
+                        && game.state.transform_choices.is_none()
+                        && game.outcome().is_none()
+                        && next.after_projected_tokens(game).visit_linked_returns(emit)
+                },
+            )
+        })
     }
     pub(super) fn project_nonbattlefield_move(
         &mut self,
@@ -1904,7 +1959,7 @@ impl FundingState<'_> {
         };
         // In this packet neither evidence nor mana contributors can add a
         // graveyard card. Ignore prohibitions for a conservative upper bound.
-        let mut spent = legality_work::table(false, self.game.state.objects.len());
+        let mut spent = legality_work::table(false, self.resource_by_id.len());
         for paid in &c.paid_evidence {
             spent[paid.card as usize] = true;
         }
@@ -2058,6 +2113,7 @@ impl FundingState<'_> {
                     StaticAbilityFragment::SpellImprovise(_) => improvise = true,
                     StaticAbilityFragment::SpendManaAsAnyColor
                     | StaticAbilityFragment::SpendAnyManaForCreatures
+                    | StaticAbilityFragment::SpendAnyColorForSpellKinds(_)
                     | StaticAbilityFragment::SpendAnyColorForSpellSubtype(_) => flexible = true,
                     _ => {}
                 }
@@ -2587,7 +2643,7 @@ impl FundingState<'_> {
         }
         let mut next = self.clone();
         let mut sum = saddle::PowerSum::default();
-        let mut selected = legality_work::table(false, self.game.state.objects.len());
+        let mut selected = legality_work::table(false, self.resource_by_id.len());
         for &r in &c.teammates {
             if std::mem::replace(&mut selected[r.card as usize], true) {
                 return false;
@@ -2715,6 +2771,7 @@ impl FundingState<'_> {
                         | crate::cards::StaticAbilityFragment::MaximumHandSize(_)
                         | crate::cards::StaticAbilityFragment::AdjustMaximumHandSize { .. }
                         | crate::cards::StaticAbilityFragment::SpendAnyManaForCreatures
+                        | crate::cards::StaticAbilityFragment::SpendAnyColorForSpellKinds(_)
                         | crate::cards::StaticAbilityFragment::SpendAnyColorForSpellSubtype(_)
                 )
             }) {
@@ -2757,7 +2814,7 @@ impl FundingState<'_> {
         let Some(cost) = c.mana else {
             return false;
         };
-        let purpose = self.live_mana_purpose();
+        let purpose = self.live_mana_purpose().with_required(cost.colored);
         let mut masks = self.contribution_masks(c.tap_payment_used);
         // Delve draws on exactly the same pool of other cards as escape.
         // Reserve the entire group, including any selected prefix. A short
@@ -3210,7 +3267,7 @@ impl FundingState<'_> {
         }
         // A printed cost can already own a specific permanent while a
         // different clause (e.g. forage) still needs its own witness.
-        let mut spent = legality_work::table(false, self.game.state.objects.len());
+        let mut spent = legality_work::table(false, self.resource_by_id.len());
         if collecting_evidence {
             for r in &c.paid_evidence {
                 spent[r.card as usize] = true;
@@ -3338,7 +3395,7 @@ impl FundingState<'_> {
                 candidates.swap(0, best);
             }
         }
-        let mut eligible = legality_work::table(None, self.game.state.objects.len());
+        let mut eligible = legality_work::table(None, self.resource_by_id.len());
         for &r in &candidates {
             eligible[r.card as usize] = Some(r);
         }
@@ -3441,7 +3498,7 @@ impl FundingState<'_> {
         {
             return false;
         }
-        let mut used = legality_work::table(false, self.game.state.objects.len());
+        let mut used = legality_work::table(false, self.resource_by_id.len());
         let distinct = matches!(
             spec.kind.payment_kind(),
             EffectChoiceKind::SacrificeDifferentNames(_)

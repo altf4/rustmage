@@ -485,6 +485,10 @@ pub enum ZoneReplacementKind {
         source: ObjectRef,
         ability: u16,
     },
+    /// This provider replaces the death itself, including the token creation.
+    ExileCreateToken {
+        source: ObjectRef,
+    },
     /// Distinct from other exile replacements: this source receives the link.
     ExileLinked {
         source: ObjectRef,

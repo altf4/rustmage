@@ -1,0 +1,58 @@
+{
+  "name": "Relief Captain",
+  "catalogue_id": 18425,
+  "oracle_id": "97e088a3-65eb-42f5-85b8-6aeb770a3f56",
+  "facts_sha256": "9c9b4415988bf3f7446d9601daf9e629dfed4e152d405008cdf14a4f02d622f5",
+  "physical_metadata_sha256": "f40b83a0611fa06976a11bfbc0df2bd838212c2fc999eb4e194530f944739cab",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/r/ReliefCaptain.java",
+  "java_sha256": "c1f03fe80fb9f0dda622a9da3370134f41adf47b69a66dff337dcf1f737a7442",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/SupportAbility.java",
+      "sha256": "eb94186884e48decff6178e69c9817657eeb7af7e66d95a9e0c1773802b53cd0"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/oath-gatewatch-mechanics-2015-12-28",
+  "scryfall_reference": {
+    "scryfall_id": "2ecacff4-87b9-4cc1-bfbe-019cfda82d17",
+    "set": "ogw",
+    "collector_number": "32",
+    "uri": "https://scryfall.com/card/ogw/32/relief-captain?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/2ecacff4-87b9-4cc1-bfbe-019cfda82d17",
+    "type_line": "Creature — Kor Knight Ally",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+    "oracle_text_sha256": "7dcb15ca65327579635c7b9c2f0fc417e6041356f69adbe9fb14b68958ee70dd"
+  },
+  "complete": true,
+  "rules_tests": [
+    "ogw_wu_support::entry_support_excludes_the_source_and_accepts_zero_or_distinct_creatures_up_to_the_limit"
+  ]
+}

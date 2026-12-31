@@ -29,6 +29,14 @@ pub(super) fn same_inert_loop_timestamps(before: &State, after: &State, ids: &[C
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+pub struct OwnerCastProhibitionView {
+    pub player: Player,
+    pub name: &'static str,
+    pub until_next_turn_of: Player,
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct RoleTimestampView {
     pub aura: ObjectRef,
@@ -69,6 +77,8 @@ pub(super) struct RoleState {
     pub prohibited_opponent_cast_values: Option<Box<[legality_work::Rows<u64>; 2]>>,
     /// Each named spell restriction expires with its resolving controller's next turn.
     pub prohibited_opponent_cast_names: Option<SharedVec<(Player, crate::CardName)>>,
+    /// The target's owner and the player ending this effect may be the same.
+    pub owner_cast_prohibitions: Option<SharedVec<OwnerCastProhibitionView>>,
     pub attached: legality_work::Rows<RoleTimestampView>,
     /// Cold rows only for attachments that have dispatched a duration trigger.
     pub attachment_origins: legality_work::Rows<(ObjectRef, u64)>,
@@ -175,6 +185,10 @@ impl RoleState {
                     std::mem::size_of::<Vec<(Player, crate::CardName)>>()
                         + names.len() * std::mem::size_of::<(Player, crate::CardName)>()
                 })
+            + self.owner_cast_prohibitions.as_ref().map_or(0, |rows| {
+                std::mem::size_of::<Vec<OwnerCastProhibitionView>>()
+                    + rows.len() * std::mem::size_of::<OwnerCastProhibitionView>()
+            })
             + self.land_entry_tap_sources.as_ref().map_or(0, |rows| {
                 std::mem::size_of::<Vec<(Player, ObjectRef)>>()
                     + rows.len() * std::mem::size_of::<(Player, ObjectRef)>()
@@ -317,6 +331,26 @@ impl Game {
         if !rows.contains(&(controller, name)) {
             rows.push((controller, name));
         }
+    }
+    pub(super) fn prohibit_owner_casting_name(
+        &mut self,
+        controller: Player,
+        owner: Player,
+        name: &'static str,
+    ) {
+        if name.is_empty() {
+            return;
+        }
+        self.state
+            .roles
+            .get_or_insert_default()
+            .owner_cast_prohibitions
+            .get_or_insert_default()
+            .push(OwnerCastProhibitionView {
+                player: owner,
+                name,
+                until_next_turn_of: controller,
+            });
     }
     pub(super) fn nonhand_cast_prohibited(&self, player: Player) -> bool {
         self.state

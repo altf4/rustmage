@@ -1,9 +1,9 @@
 {
   "name": "Avenging Hunter",
-  "catalogue_id": 18372,
+  "catalogue_id": 18515,
   "oracle_id": "e0aa5e3d-17c0-4ac7-9d76-9ce579d1eb2b",
   "facts_sha256": "20b9f935b344dec9b0445e9e0c118446647cf6df70422e56078bcfe32e1a4e93",
-  "physical_metadata_sha256": "be562102005a100018a2ebf745800af0f49ebd8bf3a10674c58bfc750965c86a",
+  "physical_metadata_sha256": "4a53b754b51c2d161caad90c72323c5a20d831e991f9b70a38d74c97d13d26f4",
   "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
   "java_source": "Mage.Sets/src/mage/cards/a/AvengingHunter.java",
   "java_sha256": "87a1508de2c05cf4cb1e2cd4a718d20fc9c0d39af1f9618ead4695e5a5618636",

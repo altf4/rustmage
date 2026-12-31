@@ -1,0 +1,53 @@
+{
+  "name": "Allied Reinforcements",
+  "catalogue_id": 18397,
+  "oracle_id": "2baf2ee6-e290-4a2b-89a0-0e725edde06d",
+  "facts_sha256": "45ab4d32ad1e999b6eedba514a950b9f47c04921175481a25cc656f0e54f4b40",
+  "physical_metadata_sha256": "d98c8b3c9c7f9e6c38e8fe10afeffadbffde4577e640867e468dd07f2374a69c",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/a/AlliedReinforcements.java",
+  "java_sha256": "1142028adcc88534de465ef9383f900462b709d936dfe0728ad31511b3e5308a",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CreateTokenEffect.java",
+      "sha256": "3e8f27f61963a5e18ee548f257aebd310e6fd141c1a5798beb9f8c53f838ece3"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/permanent/token/KnightAllyToken.java",
+      "sha256": "4d0a5ba9a5049acbc125f57823fb9da3fd1a79eb9653d642557096ad55273c5e"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/oath-gatewatch-mechanics-2015-12-28",
+  "scryfall_reference": {
+    "scryfall_id": "fd7d7c93-5622-45ca-9359-110685d9162c",
+    "set": "ogw",
+    "collector_number": "15",
+    "uri": "https://scryfall.com/card/ogw/15/allied-reinforcements?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/fd7d7c93-5622-45ca-9359-110685d9162c",
+    "type_line": "Sorcery",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+    "oracle_text_sha256": "9fc18a1140f770276d3485ea4c49b4a101db29aade11ac643012c77e61604946"
+  },
+  "complete": true,
+  "rules_tests": [
+    "ogw_wu_allies::new_knight_allies_can_help_the_cleric_but_cannot_replace_its_tap_symbol"
+  ]
+}

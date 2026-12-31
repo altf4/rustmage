@@ -1,0 +1,48 @@
+{
+  "name": "Lead by Example",
+  "catalogue_id": 18495,
+  "oracle_id": "9a50418c-3cdc-4e3e-b02c-6da646093120",
+  "facts_sha256": "20cda97fd2bc8bc61f75a4ad46ea0c0742c6c06b72c92dbadc76d9e0f93967b1",
+  "physical_metadata_sha256": "d65b8b3e39d0d567fbfcaf56dc2c6f8fab433c4c3285a3e2303401ab4a1f68de",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/l/LeadByExample.java",
+  "java_sha256": "ad0e1bef61fbc59be0bc40517f68d988e55c42f19af08e5f18a4a073d9b94dcb",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/keyword/SupportEffect.java",
+      "sha256": "de6d31136a42b23376cad0fe82316a36444a9b8b2a2f69f043dc25ada35a5fc4"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/oath-gatewatch-mechanics-2015-12-28",
+  "scryfall_reference": {
+    "scryfall_id": "2cdcb985-b0bb-4921-a7e4-3ee6e8f8992b",
+    "set": "ogw",
+    "collector_number": "134",
+    "uri": "https://scryfall.com/card/ogw/134/lead-by-example?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/2cdcb985-b0bb-4921-a7e4-3ee6e8f8992b",
+    "type_line": "Instant",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+    "oracle_text_sha256": "2017d1cc1214556514b1e0d4cefa9a80e8fbf841b31f0344787131d732a6db73"
+  },
+  "complete": true,
+  "rules_tests": [
+    "ogw_gg_cards::auxiliary_pays_for_repeatable_support_and_lead_by_example_works_in_response"
+  ]
+}

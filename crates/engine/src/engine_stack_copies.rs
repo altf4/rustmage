@@ -214,7 +214,12 @@ impl Game {
                                 subject: crate::cards::CounterSubject::RelatedAbilityController,
                                 ..
                             } | Instruction::DamagePlayers(PlayerSet::RelatedStackController, _)
-                        )
+                        ) || matches!(instruction, Instruction::CounterRelatedUnlessDiscard { .. })
+                            && matches!(packet.kind, StackKind::TriggeredAbility { .. })
+                            && matches!(
+                                packet.triggered_ability().condition.event(),
+                                TriggerCondition::SelfTargeted { .. }
+                            )
                     })
                 })
             {

@@ -384,6 +384,7 @@ pub(super) struct FrozenRules {
     pub granted_madness: bool,
     pub reflexive_exiles: Vec<(u16, ObjectView)>,
     pub linked_graveyard_exiles: Vec<LinkedGraveyardExile>,
+    pub token_exiles: legality_work::Rows<(ObjectRef, Player, Card)>,
     pub countered_graveyard_exiles: Vec<(ObjectRef, CounterKind, u16)>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -411,6 +412,7 @@ pub(super) enum ZoneMoveCompletion {
     LibraryBottom,
     RevealDiscardToLibraryTop,
     LinkedGraveyardExile(LinkedGraveyardExile),
+    ExileCreateToken(Player, Card),
     ExileWithCounter(CounterKind, u16),
     Madness,
     GrantedMadness,
@@ -419,6 +421,7 @@ pub(super) enum ZoneMoveCompletion {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct Plan {
     pub completion: Option<ZoneMoveCompletion>,
+    pub token_sources: Option<replacements::FrozenTokenSources>,
     pub destination: Zone,
     pub prevented: bool,
     pub shuffle: Option<ZoneShuffle>,
@@ -450,6 +453,7 @@ impl Plan {
             meld_companion_first: false,
             merge_order: None,
             library_index: None,
+            token_sources: None,
         }
     }
 }
@@ -1128,6 +1132,7 @@ impl Game {
         let spell = before.kinds & 12 != 0 && !before.is_token() && card_or_token;
         let creature_departure = before.zone == Zone::Battlefield && before.is_creature();
         let mut exile_from_providers = false;
+        let mut token_exiles = Vec::new();
         let mut reflexive_exiles = Vec::new();
         let mut linked_graveyard_exiles = Vec::new();
         let mut countered_graveyard_exiles = Vec::new();
@@ -1209,6 +1214,12 @@ impl Game {
                 {
                     Some((source.controller, life))
                 }
+                ZoneReplacementRule::ExileOpposingNontokenCreatureDeathCreateToken(token)
+                    if opposing_creature && !before.is_token() =>
+                {
+                    token_exiles.push((self.object_ref(id), source.controller, token));
+                    continue;
+                }
                 ZoneReplacementRule::ExileOpposingNontokenCreatureDeathWithCounter(counter)
                     if opposing_creature && is_card && !before.is_token() =>
                 {
@@ -1259,6 +1270,7 @@ impl Game {
             exile_on_entry: false,
             reflexive_exiles,
             linked_graveyard_exiles,
+            token_exiles: token_exiles.into(),
             countered_graveyard_exiles,
             shuffle_spell: false,
             bottom_spell: before.zone == Zone::Stack
@@ -1331,6 +1343,7 @@ impl Game {
                     || rules.granted_madness
                     || !rules.reflexive_exiles.is_empty()
                     || !rules.linked_graveyard_exiles.is_empty()
+                    || !rules.token_exiles.is_empty()
                     || !rules.countered_graveyard_exiles.is_empty()
             })
             && {
@@ -1339,13 +1352,29 @@ impl Game {
                     .map(|(before, _, _, _)| affected_player(before));
                 order.any(|player| player != active) && order.any(|player| player == active)
             };
+        // CR 614.16. A replacement modifying the same death event can
+        // create tokens. Capture eligible sources only once for this batch.
+        let token_sources = std::cell::OnceCell::new();
+        let plan_for = |game: &mut Self, before: &ObjectView, requested, rules| {
+            let mut plan = game.plan_zone_move(before, requested, rules);
+            if matches!(
+                plan.completion,
+                Some(ZoneMoveCompletion::ExileCreateToken(..))
+            ) {
+                plan.token_sources = Some(
+                    token_sources
+                        .get_or_init(|| game.freeze_token_sources())
+                        .clone(),
+                );
+            }
+            plan
+        };
         if requires_apnap {
             let mut plans = legality_work::table(None, frozen.len());
             for player in [active, active.other()] {
                 for ((before, requested, rules, _), plan) in frozen.iter_mut().zip(&mut plans) {
                     if affected_player(before) == player {
-                        *plan =
-                            Some(self.plan_zone_move(before, *requested, std::mem::take(rules)));
+                        *plan = Some(plan_for(self, before, *requested, std::mem::take(rules)));
                     }
                 }
             }
@@ -1364,7 +1393,7 @@ impl Game {
         frozen
             .into_iter()
             .map(|(before, requested, rules, data)| {
-                let plan = self.plan_zone_move(&before, requested, rules);
+                let plan = plan_for(self, &before, requested, rules);
                 (before, plan, data)
             })
             .collect()
@@ -1562,6 +1591,7 @@ impl Game {
                 meld_companion_first: false,
                 merge_order: None,
                 library_index: None,
+                token_sources: None,
             };
         }
         #[cfg(feature = "test-support")]
@@ -1625,6 +1655,7 @@ impl Game {
                 meld_companion_first: false,
                 merge_order: None,
                 library_index: None,
+                token_sources: None,
             };
         }
         let mut choices = Vec::new();
@@ -1675,6 +1706,9 @@ impl Game {
                 source: replacement.source,
             });
         }
+        for &(source, _, _) in &rules.token_exiles {
+            choices.push(ZoneReplacementKind::ExileCreateToken { source });
+        }
         for &(source, counter, _) in &rules.countered_graveyard_exiles {
             choices.push(ZoneReplacementKind::ExileWithCounter { source, counter });
         }
@@ -1722,6 +1756,7 @@ impl Game {
                     meld_companion_first: false,
                     merge_order: None,
                     library_index: None,
+                    token_sources: None,
                 };
             }
             [effect] => *effect,
@@ -1812,6 +1847,14 @@ impl Game {
                             .or_rollback("frozen linked replacement source"),
                     ))
                 }
+                ZoneReplacementKind::ExileCreateToken { source } => {
+                    let &(_, controller, token) = rules
+                        .token_exiles
+                        .iter()
+                        .find(|&&(provider, _, _)| provider == source)
+                        .or_rollback("frozen token replacement source");
+                    Some(ZoneMoveCompletion::ExileCreateToken(controller, token))
+                }
                 ZoneReplacementKind::ExileWithCounter { source, counter } => {
                     let (_, _, amount) = rules
                         .countered_graveyard_exiles
@@ -1848,6 +1891,7 @@ impl Game {
                 | ZoneReplacementKind::Madness
                 | ZoneReplacementKind::MadnessForPrintedMana
                 | ZoneReplacementKind::ExileReflexive { .. }
+                | ZoneReplacementKind::ExileCreateToken { .. }
                 | ZoneReplacementKind::ExileLinked { .. }
                 | ZoneReplacementKind::ExileWithCounter { .. } => Zone::Exile,
                 ZoneReplacementKind::Battlefield => Zone::Battlefield,
@@ -1863,6 +1907,7 @@ impl Game {
             meld_companion_first: false,
             merge_order: None,
             library_index: None,
+            token_sources: None,
             reflexive: if let ZoneReplacementKind::ExileReflexive { source, ability } = effect {
                 Some((
                     ability,

@@ -64,6 +64,7 @@ pub(super) fn is_cast_origin_effect(fragment: &StaticAbilityFragment) -> bool {
             | F::CastFromGraveyardWithLife { .. }
             | F::CastFromGraveyardWithLifeDuringOwnTurn { .. }
             | F::SpendAnyManaForCreatures
+            | F::SpendAnyColorForSpellKinds(_)
             | F::SpendAnyColorForSpellSubtype(_)
             | F::GraveyardPermanentTypes
             | F::GraveyardSmallCreaturesWithFinality
@@ -523,6 +524,9 @@ pub(super) fn spends_any_color<W: ability_world::CharacteristicWorld + ?Sized>(
                 })
                 || has_fragment(world, player, |fragment| match *fragment {
                     StaticAbilityFragment::SpendManaAsAnyColor => true,
+                    StaticAbilityFragment::SpendAnyColorForSpellKinds(kinds) => {
+                        source.kinds & kinds != 0
+                    }
                     StaticAbilityFragment::SpendAnyColorForSpellSubtype(subtype) => {
                         subtypes::spell_subtypes(world, player, source.card, source.subtypes)
                             .has(source.card, subtype)

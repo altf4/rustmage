@@ -86,6 +86,7 @@ pub(super) struct CombatRulesState {
     pub nonflying_cannot_block_this_turn: bool,
     pub blocker_colors_prohibited_this_turn: u8,
     pub monocolored_cannot_block_this_turn: bool,
+    pub greater_toughness_cannot_block_this_turn: bool,
     pub blocker_subtypes_prohibited_this_turn: legality_work::Rows<&'static str>,
     pub blocker_keywords_prohibited_this_turn: Option<Keywords>,
     pub damaged_players: legality_work::Rows<CombatDamagePlayerView>,
@@ -119,11 +120,13 @@ pub struct BlockerSubtypeProhibitionView {
     pub attacker: ObjectRef,
     pub subtype: &'static str,
 }
-/// Subtypes required to block this exact attacker until cleanup.
+/// Blocker constraints on this exact attacker until cleanup.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct BlockerRestrictionView {
     pub attacker: ObjectRef,
     pub required_subtypes: Vec<&'static str>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub excluded_blockers: Vec<ObjectRef>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -205,7 +208,10 @@ impl CombatRulesState {
                 .blocker_restrictions
                 .iter()
                 .flatten()
-                .map(|row| std::mem::size_of_val(row.required_subtypes.as_slice()))
+                .map(|row| {
+                    std::mem::size_of_val(row.required_subtypes.as_slice())
+                        + std::mem::size_of_val(row.excluded_blockers.as_slice())
+                })
                 .sum::<usize>()
             + self.sneak_entries.as_ref().map_or(0, |rows| {
                 std::mem::size_of::<Vec<ObjectRef>>()
@@ -835,6 +841,44 @@ impl Game {
         }
     }
 
+    fn blocker_restriction(&mut self, attacker: ObjectRef) -> &mut BlockerRestrictionView {
+        let rows = &mut self
+            .state
+            .combat_rules
+            .get_or_insert_with(Default::default)
+            .blocker_restrictions;
+        let slot = attacker.card as usize;
+        if rows.len() <= slot {
+            rows.resize(slot + 1, None);
+        }
+        let row = &mut rows[slot];
+        if row
+            .as_ref()
+            .is_none_or(|stored| stored.attacker != attacker)
+        {
+            *row = Some(BlockerRestrictionView {
+                attacker,
+                required_subtypes: Vec::new(),
+                excluded_blockers: Vec::new(),
+            });
+        }
+        row.as_mut().or_rollback("blocker restriction")
+    }
+
+    pub(super) fn prohibit_targets_blocking_source(&mut self, item: &SpellView) {
+        let Some(source) = self.single_permanent_subject(item, Subject::Source) else {
+            return;
+        };
+        let attacker = self.object_ref(source);
+        for id in self.permanent_subjects(item, Subject::Targets) {
+            let blocker = self.object_ref(id);
+            let excluded = &mut self.blocker_restriction(attacker).excluded_blockers;
+            if let Err(index) = excluded.binary_search(&blocker) {
+                excluded.insert(index, blocker);
+            }
+        }
+    }
+
     pub(super) fn require_blocker_subtype(
         &mut self,
         item: &SpellView,
@@ -847,26 +891,7 @@ impl Game {
                 continue;
             }
             let attacker = self.object_ref(id);
-            let rows = &mut self
-                .state
-                .combat_rules
-                .get_or_insert_with(Default::default)
-                .blocker_restrictions;
-            let slot = id as usize;
-            if rows.len() <= slot {
-                rows.resize(slot + 1, None);
-            }
-            let row = &mut rows[slot];
-            if row
-                .as_ref()
-                .is_none_or(|stored| stored.attacker != attacker)
-            {
-                *row = Some(BlockerRestrictionView {
-                    attacker,
-                    required_subtypes: Vec::new(),
-                });
-            }
-            let row = row.as_mut().or_rollback("blocker restriction");
+            let row = self.blocker_restriction(attacker);
             if !row.required_subtypes.contains(&subtype) {
                 row.required_subtypes.push(subtype);
             }

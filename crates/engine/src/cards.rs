@@ -869,6 +869,7 @@ pub enum ActivationManaCondition {
 pub enum LiveTargetPredicate {
     /// Condition sampled when the instruction runs, after targets were rechecked.
     EnchantedOrEnchantment,
+    Attacking,
     Blocking,
     /// This exact permanent was declared as an attacker or blocker during this turn.
     AttackedOrBlockedThisTurn,
@@ -1806,6 +1807,10 @@ pub struct ChosenModifier {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ManaRestriction {
+    /// The spell must actually have devoid, independent of its current color.
+    DevoidSpell,
+    /// A colorless spell, an activation of a colorless permanent, or a cost including {C}.
+    ColorlessSpellOrPermanentActivationOrColorlessCost,
     /// Only the nongeneric portion of any mana payment, including special actions.
     Nongeneric,
     SpellManaValueAtLeast(u64),
@@ -2763,6 +2768,9 @@ pub enum SearchDestination {
     HandOrGraveyard,
     /// Private, unrestricted search: the chosen artifact may enter, otherwise it goes to hand.
     HandOrBattlefieldIfArtifact,
+    /// Reveal the selected card. A land with this name under the searcher's control
+    /// lets that player choose the battlefield instead of their hand.
+    HandOrBattlefieldIfControlledLandNamed(Card),
     BeheldCreatureType,
     /// Face-up exile linked to this exact source incarnation, without an automatic return.
     LinkedExile,
@@ -3486,6 +3494,10 @@ pub enum EffectChoiceKind {
     SacrificeManaValue {
         value: Option<u64>,
     },
+    /// Discard one card whose mana value equals the activation's declared X.
+    DiscardManaValue {
+        value: Option<u64>,
+    },
     /// One controlled Equipment attached to this exact activated source.
     SacrificeAttachedEquipment,
     /// One controlled permanent attached to this exact source and matching the cost filter.
@@ -3862,7 +3874,9 @@ impl EffectChoiceKind {
             Self::ExileFromHandLinked | Self::ExileFromHandLinkedFaceDownLook => {
                 Self::ExileFromHand
             }
-            Self::DiscardOneMatchingOr { .. } | Self::DiscardRandomCard => Self::Discard,
+            Self::DiscardOneMatchingOr { .. }
+            | Self::DiscardRandomCard
+            | Self::DiscardManaValue { .. } => Self::Discard,
             Self::BottomHandRememberCount => Self::BottomHand,
             Self::ExileSourceAndNamedArtifacts(_) => Self::ExileSourceAndOtherPermanents {
                 count: 2,
@@ -4868,6 +4882,8 @@ pub enum BattlefieldGroupEffect {
         toughness: i32,
         keywords: Keywords,
     },
+    /// Each qualifying permanent deals its own power to the selected target.
+    DealPowerDamageToTarget,
     /// Each permanent and listed player takes one hit. Damage to a target
     /// already in that group is added to the same hit before prevention.
     Damage {
@@ -5265,6 +5281,9 @@ pub enum TargetMove {
     Hand,
     /// Count physical cards that reach the resolving object's controller's hand.
     HandCountedForController,
+    /// Also bar each owner's spells sharing the target's battlefield name
+    /// until the resolving controller's next turn.
+    HandProhibitNameUntilNextTurn,
     Battlefield(ReturnSpec),
 }
 
@@ -5625,6 +5644,8 @@ pub enum Instruction {
     },
     /// Exile every card above the retained bottom of each library in one face-down event.
     ExileEachLibraryExceptBottomFaceDown(u16),
+    /// Move these libraries to one opaque exile batch without a look permission.
+    ExileLibrariesFaceDown(PlayerSet),
     ExileTopFaceDownPlay {
         amount: u16,
         subtype: &'static str,
@@ -6306,6 +6327,16 @@ pub enum Instruction {
     /// Reveal the top card publicly. If it is a creature, copy it on the
     /// exact source until cleanup with the specified additional keywords.
     RevealTopCopyCreatureOnSourceUntilEnd(Keywords),
+    /// Reveal and remember the exact top object. Skip the copy offer for a noncreature.
+    RevealTopIfCreature {
+        skip: usize,
+    },
+    CopyRevealedTopToOtherCreaturesUntilEnd,
+    MayBottomRevealedTop,
+    /// Public reveal, optional eligible entry, otherwise move the revealed card to hand.
+    RevealTopMayDeployPermanent {
+        maximum: u64,
+    },
     /// Grant a distinct, expiring graveyard activation to each exact targeted creature card.
     GrantEmbalmTargets,
     /// Create the immutable printed source copy with copiable white/Zombie/no-cost exceptions.
@@ -6762,6 +6793,8 @@ pub enum Instruction {
     PreventNextSourceDamageToAll {
         color: ChoiceColor,
     },
+    /// Prevent the exact target's next damage event this turn, including simultaneous hits.
+    PreventNextDamageFromTarget,
     PreventNextChosenSourceDamage {
         ability: u16,
     },
@@ -8725,6 +8758,8 @@ pub enum Instruction {
     /// Attach the resolving Equipment to an exact, previously determined permanent.
     AttachSourceTo(AttachmentRecipient),
     AttachTargetEquipmentToEntering,
+    /// The Equipment is targeted. Its intended bearer is the exact ability source.
+    AttachTargetEquipmentToSource,
     /// Attach the exact Equipment that caused this entry trigger to its target.
     AttachEnteringEquipmentToTarget,
     UnattachEventObject,
@@ -9538,6 +9573,12 @@ pub enum Instruction {
         minimum: u16,
     },
     RevealHandForControlledCast(AmountValue),
+    /// Reveal the controller's hand. Skip unless they own a card with this
+    /// name in each of hand, graveyard, face-up exile and battlefield.
+    RevealHandCheckOwnedName {
+        name: &'static str,
+        skip: usize,
+    },
     /// Reveal the controller's hand, then skip unless it contains enough distinct mana values.
     RevealHandCheckDistinctManaValues {
         minimum: u16,
@@ -10449,6 +10490,10 @@ pub enum Instruction {
     ProhibitNonflyingBlocksThisTurn,
     ProhibitBlocksWithColorsThisTurn(u8),
     ProhibitMonocoloredBlocksThisTurn,
+    /// Check each would-be blocker's live characteristics at declaration.
+    ProhibitBlocksByGreaterToughnessThisTurn,
+    /// Only these exact targets cannot block the exact source this turn.
+    TargetsCannotBlockSourceThisTurn,
     ProhibitBlocksWithSubtypeThisTurn(&'static str),
     /// Creatures with any of these live abilities cannot block until cleanup.
     ProhibitBlocksWithKeywordsThisTurn(Keywords),
@@ -12039,6 +12084,7 @@ pub enum ResolvedStatValue {
     },
     /// Current exact event object, or its signed departure LKI.
     EnteringPower,
+    EnteringToughness,
     /// Signed current power of the exact source, or its departure LKI.
     SourcePower,
     /// Signed current toughness of the exact source, or its departure LKI.
@@ -12108,6 +12154,8 @@ pub enum StatValue {
     ControlledCreatureKeywordCount(Keywords),
     /// The same count excluding this exact source incarnation.
     OtherControlledCreatureKeywordCount(Keywords),
+    /// Colorless creatures you control excluding this exact object.
+    OtherControlledColorlessCreatures,
     /// Current controlled creatures meeting the power threshold.
     ControlledCreaturePowerAtLeast {
         minimum: i32,
@@ -12363,6 +12411,7 @@ pub enum StatValue {
     ReturnLinkedExileCardCount,
     CreaturesDiedThisTurn,
     NontokenCreaturesDiedThisTurn,
+    ControlledNontokenCreaturesDiedThisTurn,
     LifeGainedThisTurn,
     /// Number of distinct colors among the cards still exiled by this Craft.
     CraftMaterialColorCount,
@@ -14857,6 +14906,7 @@ pub enum EntryPredicate {
     CreatureNamed(&'static str),
     /// A creature whose effective colors at entry include this color.
     CreatureWithColor(ChoiceColor),
+    ColorlessCreature,
     CreatureWithKeyword(Keywords),
     CreatureWithCounter(CounterKind),
     NonbasicLand,
@@ -15008,6 +15058,7 @@ pub enum DepartureSubject {
     Other,
     /// "Another creature or a land" allows the source if it was a land.
     OtherOrSourceKinds(u16),
+    Equipped,
     EnchantedOrEquipped {
         other: bool,
     },
@@ -15426,6 +15477,8 @@ pub enum TriggerCondition {
     SelfEvokedEnters,
     /// The selected alternative cost belongs to this exact spell or spell copy.
     SelfSpectacleEnters,
+    /// Entry of the exact permanent spell whose surge alternative was selected.
+    SelfSurged,
     /// One event for qualifying actual colored mana, independent of symbols in the cost.
     SelfEntersSameColorManaSpent(u32),
     SelfEntersManaSpent {
@@ -15547,6 +15600,9 @@ pub enum TriggerCondition {
     SourceCombatDamagePlayerOrBattle,
     /// One occurrence per player or Battle damaged by controlled creatures of this subtype.
     ControlledCombatDamageCohort(&'static str),
+    /// One occurrence per simultaneous event, combining all the attached
+    /// creature's positive combat and noncombat damage.
+    AttachedDealtDamage,
     AttachedDealtCombatDamage,
     /// One event per creature the bearer dealt positive combat damage to.
     AttachedDealtCombatDamageToCreature,
@@ -17382,6 +17438,8 @@ pub enum ZoneReplacementRule {
     ExileOpposingNontokenCreatureDeath {
         ability: u16,
     },
+    /// Replace one opposing nontoken creature death, creating a token immediately.
+    ExileOpposingNontokenCreatureDeathCreateToken(Card),
     ExileOpposingCreatureDeathPlain,
     /// Track creatures actually exiled by this replacement and its exact source.
     ExileOpposingCreatureDeathLinked,
@@ -17785,6 +17843,11 @@ impl Card {
     /// and token colors. Unsupported multiple-face identities describe the front.
     #[inline]
     pub fn colors(self) -> u8 {
+        // Production masks come from Oracle. A test fixture can give a colored face devoid.
+        #[cfg(feature = "test-support")]
+        if fixture_rules::rules(self).is_some_and(|rules| rules.extras.devoid) {
+            return 0;
+        }
         generated::catalogue().colors[self.index()]
     }
     /// Printed color identity of a physical deck card, as a WUBRG bitmask.
@@ -17865,6 +17928,9 @@ impl Card {
     }
     pub fn is_legendary(self) -> bool {
         self.info().legendary
+    }
+    pub fn has_devoid(self) -> bool {
+        authored::rules(self).is_some_and(|rules| rules.extras.devoid)
     }
     pub fn is_snow(self) -> bool {
         authored::rules(self).is_some_and(|rules| rules.extras.snow)

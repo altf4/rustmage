@@ -819,13 +819,11 @@ impl Announcement {
             | StackKind::SiegeDefeat => None,
         }
         .map(|mut cost| {
-            if matches!(
-                cost.kind,
-                EffectChoiceKind::SacrificeManaValue { value: None }
-            ) {
-                cost.kind = EffectChoiceKind::SacrificeManaValue {
-                    value: self.item.x.map(u64::from),
-                };
+            if let EffectChoiceKind::SacrificeManaValue { value }
+            | EffectChoiceKind::DiscardManaValue { value } = &mut cost.kind
+                && value.is_none()
+            {
+                *value = self.item.x.map(u64::from);
             }
             cost
         })
@@ -3838,15 +3836,6 @@ impl Game {
         if object.zone != Zone::Battlefield || object.controller == controller {
             return false;
         }
-        let filters = || {
-            object.card.static_fragments().filter_map(|f| {
-                if let crate::cards::StaticAbilityFragment::QualifiedHexproof(filter) = f {
-                    Some(*filter)
-                } else {
-                    None
-                }
-            })
-        };
         let monocolored = keywords.contains(Keywords::HEXPROOF_MONOCOLORED);
         let multicolored = keywords.contains(Keywords::HEXPROOF_MULTICOLORED);
         let instants = keywords.contains(Keywords::HEXPROOF_INSTANTS);
@@ -3857,13 +3846,7 @@ impl Game {
             } else {
                 0
             };
-        if filters().next().is_none()
-            && !monocolored
-            && !multicolored
-            && !instants
-            && !planeswalkers
-            && hexproof_colors == 0
-        {
+        if !monocolored && !multicolored && !instants && !planeswalkers && hexproof_colors == 0 {
             return false;
         }
         let Some((colors, kinds)) =
@@ -3871,30 +3854,11 @@ impl Game {
         else {
             return false;
         };
-        if (monocolored && colors.count_ones() == 1)
+        (monocolored && colors.count_ones() == 1)
             || (multicolored && colors.count_ones() >= 2)
             || (instants && Card::kinds_are_instant(kinds))
             || (planeswalkers && kinds & 64 != 0)
             || hexproof_colors & colors != 0
-        {
-            return true;
-        }
-        let query = characteristic_query::CharacteristicQuery::in_world(world);
-        filters().any(|filter| {
-            let matches = match filter {
-                crate::cards::SourceCharacteristicFilter::Color(color) => {
-                    colors & (1u8 << color.index()) != 0
-                }
-                crate::cards::SourceCharacteristicFilter::Instant => Card::kinds_are_instant(kinds),
-                crate::cards::SourceCharacteristicFilter::Multicolored => colors.count_ones() >= 2,
-                crate::cards::SourceCharacteristicFilter::Planeswalker => kinds & 64 != 0,
-            };
-            matches
-                && query.continuous_fragment_available(id, |fragment| {
-                    matches!(fragment,
-                crate::cards::StaticAbilityFragment::QualifiedHexproof(found) if *found == filter)
-                })
-        })
     }
 
     pub(super) fn item_target_matches(
@@ -6493,7 +6457,7 @@ impl Game {
     }
 
     /// Finish the remaining external cost and announcement after an owned
-    /// activation payment resumes from a counter-replacement choice.
+    /// activation payment resumes from a replacement choice.
     pub(super) fn resume_activation_announcement(&mut self, item: SpellView) {
         let mut announcement = self
             .state
@@ -6526,11 +6490,14 @@ impl Game {
         // Costs may synchronously return exiled Auras/lands. Finish their entry
         // choices before the spell becomes cast and cast observers are collected.
         announcement.payment = None;
-        if self.state.entry_batch.is_some() {
+        if self.wait_for_cost_tokens(replacements::ResumeMode::CastCosts)
+            || self.state.entry_batch.is_some()
+        {
             self.state.announcing = Some(announcement);
             return;
         }
         if self.continue_cast_cost_payment(&mut announcement) {
+            self.wait_for_cost_tokens(replacements::ResumeMode::CastCosts);
             self.state.announcing = Some(announcement);
             return;
         }
@@ -6539,7 +6506,10 @@ impl Game {
             && !announcement.additional_paid
         {
             self.pay_additional_cost(&mut announcement);
-            if self.state.entry_batch.is_some() {
+            if self.wait_for_cost_tokens(replacements::ResumeMode::CastCosts)
+                || self.state.entry_batch.is_some()
+            {
+                announcement.additional_paid = true;
                 self.state.announcing = Some(announcement);
                 return;
             }
@@ -6715,6 +6685,7 @@ impl Game {
             }
             TargetMove::Hand
             | TargetMove::HandCountedForController
+            | TargetMove::HandProhibitNameUntilNextTurn
             | TargetMove::Exile
             | TargetMove::ExileCounting { .. } => {
                 let counted_hand = movement == TargetMove::HandCountedForController;
@@ -6723,7 +6694,8 @@ impl Game {
                     .target_batch_cards(&item.targets)
                     .filter(|&id| !counted_hand || seen.insert(id))
                     .collect();
-                let destination = if movement == TargetMove::Hand || counted_hand {
+                let prohibit_name = movement == TargetMove::HandProhibitNameUntilNextTurn;
+                let destination = if movement == TargetMove::Hand || counted_hand || prohibit_name {
                     Zone::Hand
                 } else {
                     Zone::Exile
@@ -6745,6 +6717,18 @@ impl Game {
                         .count();
                     self.state.active_resolution_mut().moved_count =
                         Some(count.try_into().capacity("exile count exhausted"));
+                } else if prohibit_name {
+                    // This is a separate instruction from the return. The spell
+                    // ban applies even when the target did not reach a hand.
+                    for event in &events {
+                        if event.before.zone == Zone::Battlefield {
+                            self.prohibit_owner_casting_name(
+                                item.controller,
+                                event.before.owner,
+                                event.before.name(),
+                            );
+                        }
+                    }
                 } else if counted_hand {
                     // A melded or merged permanent can return multiple
                     // physical cards. Follow its exact arrivals before any

@@ -144,6 +144,9 @@ impl Game {
         if members.is_empty() {
             return false;
         }
+        // Share provider and equipment indexes across this visit only when a
+        // blocker restriction actually consults live power or toughness.
+        let query = std::cell::LazyCell::new(|| self.characteristic_query());
         let mut blockers = Groups::default();
         let mut rows: Vec<Vec<CardId>> = Vec::new();
         let mut extra = 0;
@@ -166,10 +169,10 @@ impl Game {
             };
             if index == rows.len() {
                 let mut allowed = [false; CLASSES];
-                if self.can_be_blocker(blocker) {
+                if self.can_be_blocker_with(blocker, || query.stats(blocker)) {
                     for (j, &attacker) in attackers.first.iter().enumerate() {
                         allowed[j] = (used == 0 || !selected.contains(blocker, attacker))
-                            && self.can_block_pair(blocker, attacker)
+                            && self.can_block_eligible_pair(blocker, attacker)
                             && self
                                 .minimum_block_declaration_with(blocker, attacker, &selected, taxed)
                                 .is_some_and(&mut *fundable);

@@ -714,7 +714,7 @@ pub mod roles;
 #[doc(hidden)]
 #[path = "engine_sba.rs"]
 pub mod sba;
-pub use roles::{RoleGroupView, RoleTimestampView};
+pub use roles::{OwnerCastProhibitionView, RoleGroupView, RoleTimestampView};
 #[doc(hidden)]
 #[path = "engine_faces.rs"]
 pub mod faces;
@@ -3919,6 +3919,7 @@ pub struct ZoneChange {
     pub(super) was_face_down: bool,
     /// Additional life gain from the exact chosen death replacement.
     pub(super) linked_exile_life: Option<(Player, u8)>,
+    replacement_token: Option<(Player, Card, replacements::FrozenTokenSources)>,
     /// Physical result cards of one battlefield object, in chosen zone order.
     pub(super) melded_after: Option<[ObjectRef; 2]>,
     pub(super) merged_after: Option<Box<Vec<ObjectRef>>>,
@@ -3942,6 +3943,7 @@ pub struct ZoneChange {
     pub(super) cast_origin: Option<Zone>,
     pub evoked: bool,
     pub(super) spectacle: bool,
+    pub(super) surged: bool,
     pub before: ObjectView,
     pub after: ObjectRef,
     pub destination: Zone,
@@ -4109,6 +4111,8 @@ pub struct PlayerView {
     pub controlled_creature_died_this_turn: bool,
     #[serde(skip_serializing_if = "is_zero_u64")]
     pub controlled_creatures_died_this_turn: u64,
+    #[serde(skip_serializing_if = "is_zero_u64")]
+    pub controlled_nontoken_creatures_died_this_turn: u64,
     #[serde(skip_serializing_if = "is_zero_u64")]
     pub controlled_creature_departures_this_turn: u64,
     #[serde(skip_serializing_if = "is_zero_u64")]
@@ -4744,6 +4748,8 @@ pub struct Observation {
     pub blocker_colors_prohibited_this_turn: Option<u8>,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub monocolored_cannot_block_this_turn: bool,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub greater_toughness_cannot_block_this_turn: bool,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub blocker_subtypes_prohibited_this_turn: Vec<&'static str>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -4767,6 +4773,8 @@ pub struct Observation {
     pub prohibited_opponent_cast_values: Option<Box<[Vec<u64>; 2]>>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub prohibited_opponent_cast_names: Vec<(Player, crate::CardName)>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub owner_cast_prohibitions: Vec<OwnerCastProhibitionView>,
     pub damage_prevention_prohibited: bool,
     /// Both players are barred from gaining life until cleanup.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
@@ -6368,7 +6376,10 @@ impl Game {
                     && !matches!(self.state.pending, Pending::ManaRollback { .. })
                 {
                     self.state_based_actions();
-                    if self.state.entry_batch.is_some() || self.state.transform_choices.is_some() {
+                    if self.state.entry_batch.is_some()
+                        || self.state.transform_choices.is_some()
+                        || self.state.replacements.is_some()
+                    {
                         continue;
                     }
                     if self.continue_ending_turn() {
@@ -9103,7 +9114,16 @@ impl Game {
                         Some(_) => continue,
                     };
                     let purpose = *purpose;
-                    let pool = self.available_mana(actor, purpose);
+                    // Generate the union of candidate payments here. The exact
+                    // route is checked by mana_action_payable before emission.
+                    let pool_purpose = if !self.mana_lots(actor).is_empty()
+                        && obj.card.cost_options().any(|cost| cost.colored[5] != 0)
+                    {
+                        purpose.with_colorless_cost(true)
+                    } else {
+                        purpose
+                    };
+                    let pool = self.available_mana(actor, pool_purpose);
                     let payment_cost = |cost: ManaCost| {
                         let adjusted = cast_origins::payment_requirements(
                             self,
@@ -14667,6 +14687,16 @@ impl Game {
             private_library_hand_pick,
             stack_departures_prepared,
         } = observers;
+        let replacement_token = match plan.completion {
+            Some(zone_replacements::ZoneMoveCompletion::ExileCreateToken(player, token)) => {
+                let sources = plan
+                    .token_sources
+                    .take()
+                    .unwrap_or_else(|| self.freeze_token_sources());
+                Some((player, token, sources))
+            }
+            _ => None,
+        };
         let id = before.id;
         let was_card = self.merged_permanent(before.reference).map_or_else(
             || self.state.objects[id as usize].is_card(),
@@ -14689,6 +14719,7 @@ impl Game {
                 was_card,
                 was_face_down: false,
                 linked_exile_life: None,
+                replacement_token: None,
                 melded_after: None,
                 merged_after: None,
                 token_created: false,
@@ -14704,6 +14735,7 @@ impl Game {
                 cast_origin: None,
                 evoked: false,
                 spectacle: false,
+                surged: false,
                 gift: None,
                 after: before.reference,
                 destination: before.zone,
@@ -14754,6 +14786,7 @@ impl Game {
                 was_card,
                 was_face_down: false,
                 linked_exile_life: None,
+                replacement_token: None,
                 melded_after: None,
                 merged_after: None,
                 token_created: false,
@@ -14769,6 +14802,7 @@ impl Game {
                 cast_origin: None,
                 evoked: false,
                 spectacle: false,
+                surged: false,
                 gift: None,
                 after: before.reference,
                 destination: before.zone,
@@ -14792,6 +14826,7 @@ impl Game {
                 was_card,
                 was_face_down: false,
                 linked_exile_life: None,
+                replacement_token: None,
                 melded_after: None,
                 merged_after: None,
                 token_created: false,
@@ -14807,6 +14842,7 @@ impl Game {
                 cast_origin: None,
                 evoked: false,
                 spectacle: false,
+                surged: false,
                 gift: None,
                 after: before.reference,
                 destination,
@@ -14966,6 +15002,8 @@ impl Game {
                 .checked_add(1)
                 .capacity("creature death history exhausted");
             if !before.is_token() {
+                // One death per permanent, including a meld or merge with multiple cards.
+                self.record_nontoken_death(before.controller);
                 let count = &mut self.state.nontoken_creatures_died_this_turn;
                 *count = count
                     .checked_add(1)
@@ -14988,7 +15026,7 @@ impl Game {
                     .capacity("controlled creature departure history exhausted");
             }
             self.state.void_active_this_turn |= before.kinds & 2 == 0;
-            self.capture_stat_subject_battlefield_power(&before);
+            self.capture_stat_subject_battlefield_stats(&before);
             self.forget_vehicle_animation(before.reference);
             self.forget_exertions(before.reference);
             self.forget_next_untap_locks(before.reference);
@@ -15590,6 +15628,7 @@ impl Game {
             was_card,
             was_face_down,
             linked_exile_life,
+            replacement_token,
             melded_after,
             merged_after,
             token_created: false,
@@ -15607,6 +15646,7 @@ impl Game {
             cast_origin: None,
             evoked: false,
             spectacle: false,
+            surged: false,
             gift: None,
             before,
             after,
@@ -15756,6 +15796,12 @@ impl Game {
                 names.retain(|(controller, _)| *controller != self.state.active);
                 if names.is_empty() {
                     roles.prohibited_opponent_cast_names = None;
+                }
+            }
+            if let Some(rows) = &mut roles.owner_cast_prohibitions {
+                rows.retain(|row| row.until_next_turn_of != self.state.active);
+                if rows.is_empty() {
+                    roles.owner_cast_prohibitions = None;
                 }
             }
             roles.creature_flash_and_entry_counters[self.state.active.index()] = 0;
@@ -16122,6 +16168,7 @@ impl Game {
             rules.nonflying_cannot_block_this_turn = false;
             rules.blocker_colors_prohibited_this_turn = 0;
             rules.monocolored_cannot_block_this_turn = false;
+            rules.greater_toughness_cannot_block_this_turn = false;
             rules.blocker_subtypes_prohibited_this_turn.clear();
             rules.blocker_keywords_prohibited_this_turn = None;
         }
@@ -17288,6 +17335,7 @@ impl Game {
             }
             &shared_rows
         };
+        let zone_history = self.zone_change_turn_history();
         Observation {
             special_mana_payments: special_mana_payments(&actions),
             outside_choice: self.outside_choice_view(viewer),
@@ -17452,6 +17500,11 @@ impl Game {
                 .as_ref()
                 .and_then(|roles| roles.prohibited_opponent_cast_names.as_ref())
                 .map_or_else(Vec::new, |names| names.to_vec()),
+            owner_cast_prohibitions: s
+                .roles
+                .as_ref()
+                .and_then(|roles| roles.owner_cast_prohibitions.as_ref())
+                .map_or_else(Vec::new, |rows| rows.to_vec()),
             opposing_noncreature_tax_until_next_turn: s
                 .roles
                 .as_ref()
@@ -17870,6 +17923,10 @@ impl Game {
                 .as_ref()
                 .map(|r| r.blocker_colors_prohibited_this_turn)
                 .filter(|&c| c != 0),
+            greater_toughness_cannot_block_this_turn: s
+                .combat_rules
+                .as_ref()
+                .is_some_and(|r| r.greater_toughness_cannot_block_this_turn),
             monocolored_cannot_block_this_turn: s
                 .combat_rules
                 .as_ref()
@@ -17990,11 +18047,7 @@ impl Game {
             void_active_this_turn: s.void_active_this_turn,
             creatures_died_this_turn: s.creatures_died_this_turn,
             nontoken_creatures_died_this_turn: s.nontoken_creatures_died_this_turn,
-            names_shared_by_dead_creatures: self
-                .zone_change_turn_history()
-                .death_names
-                .shared()
-                .to_vec(),
+            names_shared_by_dead_creatures: zone_history.death_names.shared().to_vec(),
             non_zombie_creature_died_this_turn: s.non_zombie_creature_died_this_turn,
             mayhem_discards_this_turn: s
                 .mayhem_discards
@@ -18232,9 +18285,7 @@ impl Game {
                     .as_ref()
                     .map_or(0, |r| r.next_enchantment_creature_entry_counters[i]),
                 permanent_types_put_into_graveyard: {
-                    let kinds = self
-                        .zone_change_turn_history()
-                        .owned_permanent_graveyard_types[i];
+                    let kinds = zone_history.owned_permanent_graveyard_types[i];
                     (kinds != 0).then_some(kinds)
                 },
                 colored_spell_reductions: self.colored_spell_reductions_view(i),
@@ -18308,6 +18359,8 @@ impl Game {
                 controlled_creature_died_this_turn: s.players[i].controlled_creature_died_this_turn,
                 controlled_creatures_died_this_turn: s.players[i]
                     .controlled_creatures_died_this_turn,
+                controlled_nontoken_creatures_died_this_turn: zone_history
+                    .controlled_nontoken_creature_deaths[i],
                 controlled_creature_departures_this_turn: s.players[i]
                     .controlled_creature_departures_this_turn,
                 controlled_creatures_exiled_this_turn: s.players[i]
@@ -19756,6 +19809,9 @@ pub mod entry_counter_events;
 pub mod entry_modes;
 pub use entry_choices::EntryChoiceView;
 
+#[doc(hidden)]
+#[path = "engine_death_entries.rs"]
+pub mod death_entries;
 #[doc(hidden)]
 #[path = "engine_entries.rs"]
 pub mod entries;

@@ -643,7 +643,20 @@ fn keyword_snapshot_preserves_printed_qualified_hexproof_and_ability_loss() {
     let mut suppressed = game.clone();
     cast(&mut suppressed, witness, Some(Target::Card(knight)));
     settle(&mut suppressed);
-    for branch in [&mut game, &mut suppressed] {
+    let mut stripped = game.clone();
+    let spear = put(&mut stripped, opponent, "Shadowspear", Zone::Battlefield);
+    act(
+        &mut stripped,
+        Action::Activate {
+            card: spear,
+            ability: 0,
+            payment: [0, 0, 0, 0, 0, 1],
+            target: None,
+            counter_payment: Counters::default(),
+        },
+    );
+    settle(&mut stripped);
+    for branch in [&mut game, &mut suppressed, &mut stripped] {
         branch.begin_step(Step::BeginCombat);
         branch.prepare_triggers();
         settle(branch);
@@ -657,6 +670,11 @@ fn keyword_snapshot_preserves_printed_qualified_hexproof_and_ability_loss() {
     );
     assert!(
         !suppressed
+            .keywords(source)
+            .intersects(Keywords::HEXPROOF_ABILITIES)
+    );
+    assert!(
+        !stripped
             .keywords(source)
             .intersects(Keywords::HEXPROOF_ABILITIES)
     );

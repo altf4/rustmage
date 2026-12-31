@@ -90,7 +90,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility::untargeted(
             TriggerCondition::DungeonRoom,
             &[Instruction::create_tokens(
-                Card::from_catalogue_id(18385),
+                Card::from_catalogue_id(18528),
                 1,
             )],
         ),

@@ -1,0 +1,58 @@
+{
+  "name": "Boulder Salvo",
+  "catalogue_id": 18441,
+  "oracle_id": "16df20e2-5228-4543-84b7-74a3170d9d31",
+  "facts_sha256": "c18520288abcada2f7b5c37808155c8e41834a58003ac358099e159c69f182e6",
+  "physical_metadata_sha256": "e98e8c9b195dd57318fe981310a13d1561c55607ce37224466533f8e5b18cd69",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/b/BoulderSalvo.java",
+  "java_sha256": "8f47ba858a431a3c7e7275150da476b52b0aed5b422deec13fcd8e63b1b1fab5",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageTargetEffect.java",
+      "sha256": "92a79e273683635fa00ad89fa36b3792b6ac1c6b050d879025d0b0dc97f20f25"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/SurgeAbility.java",
+      "sha256": "14975c9ea114eebed2dd5578a3b4c4ea47ea3c0396e866c143398555c946d8c6"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/oath-gatewatch-mechanics-2015-12-28",
+  "scryfall_reference": {
+    "scryfall_id": "4e269989-bb22-4da4-a374-434a572e8e8f",
+    "set": "ogw",
+    "collector_number": "102",
+    "uri": "https://scryfall.com/card/ogw/102/boulder-salvo?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/4e269989-bb22-4da4-a374-434a572e8e8f",
+    "type_line": "Sorcery",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+    "oracle_text_sha256": "f14112fc8393b4a1315488b9f7f535039efafddf1a8cad817f2ad5f9e2b035d6"
+  },
+  "complete": true,
+  "rules_tests": [
+    "ogw_br_surge::fixed_prices_keep_printed_value_and_only_surged_entries_reward_the_caster"
+  ]
+}

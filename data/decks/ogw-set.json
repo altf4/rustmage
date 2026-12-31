@@ -1,0 +1,842 @@
+{
+  "decks": [
+    {
+      "id": "rw_cohort",
+      "name": "Red-white cohort",
+      "cards": [
+        {
+          "name": "Needle Spires",
+          "oracle_id": "e7bb8160-0a4b-4e46-b196-7a19fb388d8e",
+          "count": 4
+        },
+        {
+          "name": "Tranquil Expanse",
+          "oracle_id": "a5478263-47c9-447f-9c7a-c77ce0752947",
+          "count": 4
+        },
+        {
+          "name": "Meandering River",
+          "oracle_id": "2d9663be-c466-4191-85e2-a69ce0965432",
+          "count": 4
+        },
+        {
+          "name": "Cinder Barrens",
+          "oracle_id": "f155a05f-9f5e-4875-a407-103b85ce30ee",
+          "count": 4
+        },
+        {
+          "name": "Timber Gorge",
+          "oracle_id": "00b34fab-5a80-4a4d-b6cf-72479197677a",
+          "count": 4
+        },
+        {
+          "name": "Holdout Settlement",
+          "oracle_id": "e6b77545-de5c-4f4a-b7ea-83498fb33ba8",
+          "count": 4
+        },
+        {
+          "name": "Ondu War Cleric",
+          "oracle_id": "d011153e-d12a-4eb1-b105-64729e37be12",
+          "count": 4
+        },
+        {
+          "name": "Zada's Commando",
+          "oracle_id": "d57d1988-5962-4df9-8342-cf04233fd6c7",
+          "count": 4
+        },
+        {
+          "name": "Makindi Aeronaut",
+          "oracle_id": "9f980829-90c1-43e2-a103-915f38317ed0",
+          "count": 4
+        },
+        {
+          "name": "Kor Scythemaster",
+          "oracle_id": "21083222-12b6-4892-8078-1859140b7cc3",
+          "count": 4
+        },
+        {
+          "name": "Spawnbinder Mage",
+          "oracle_id": "2d49c50b-3e2d-4e74-9b8a-c2f9a495e470",
+          "count": 4
+        },
+        {
+          "name": "Shoulder to Shoulder",
+          "oracle_id": "4ffa7cc8-4774-430d-b898-5bd26366e124",
+          "count": 4
+        },
+        {
+          "name": "Allied Reinforcements",
+          "oracle_id": "2baf2ee6-e290-4a2b-89a0-0e725edde06d",
+          "count": 4
+        },
+        {
+          "name": "Munda's Vanguard",
+          "oracle_id": "1d7ee372-3a3d-4e23-a1ce-b8b8cdd4bdae",
+          "count": 4
+        },
+        {
+          "name": "Brute Strength",
+          "oracle_id": "b7a16caa-96e0-40c5-8fcb-81e06d26f92a",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "ur_surge",
+      "name": "Blue-red surge",
+      "cards": [
+        {
+          "name": "Wandering Fumarole",
+          "oracle_id": "741c51f1-cfbe-4c29-ac8f-ca6bcd2652f9",
+          "count": 4
+        },
+        {
+          "name": "Submerged Boneyard",
+          "oracle_id": "f27d52e6-aab9-4f95-ae46-33d1173bf4fe",
+          "count": 4
+        },
+        {
+          "name": "Meandering River",
+          "oracle_id": "2d9663be-c466-4191-85e2-a69ce0965432",
+          "count": 4
+        },
+        {
+          "name": "Timber Gorge",
+          "oracle_id": "00b34fab-5a80-4a4d-b6cf-72479197677a",
+          "count": 4
+        },
+        {
+          "name": "Needle Spires",
+          "oracle_id": "e7bb8160-0a4b-4e46-b196-7a19fb388d8e",
+          "count": 4
+        },
+        {
+          "name": "Crumbling Vestige",
+          "oracle_id": "3c1fe86a-3696-4634-bc26-cd45846529ec",
+          "count": 4
+        },
+        {
+          "name": "Bone Saw",
+          "oracle_id": "16e555f2-5aa8-4100-a036-eed48db0e84a",
+          "count": 4
+        },
+        {
+          "name": "Hedron Crawler",
+          "oracle_id": "0b9a4e06-b21d-4cbe-906f-9dbd08dbe5d3",
+          "count": 4
+        },
+        {
+          "name": "Umara Entangler",
+          "oracle_id": "d32cf19d-a974-4161-851d-dcbf37069e26",
+          "count": 4
+        },
+        {
+          "name": "Stormchaser Mage",
+          "oracle_id": "32902854-2c64-431e-9d9c-9a23e52afb1b",
+          "count": 4
+        },
+        {
+          "name": "Reckless Bushwhacker",
+          "oracle_id": "4fb83127-00cf-4ce7-aedf-cb0b2740c66f",
+          "count": 4
+        },
+        {
+          "name": "Goblin Freerunner",
+          "oracle_id": "372094f8-86dc-4c78-a5d0-444ffbf02630",
+          "count": 4
+        },
+        {
+          "name": "Jwar Isle Avenger",
+          "oracle_id": "2db8fc61-13af-4227-83f9-9f426ab978d3",
+          "count": 4
+        },
+        {
+          "name": "Expedite",
+          "oracle_id": "3501a839-eef5-44e4-8637-b5754780454e",
+          "count": 4
+        },
+        {
+          "name": "Boulder Salvo",
+          "oracle_id": "16df20e2-5228-4543-84b7-74a3170d9d31",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "c_wastes",
+      "name": "Wastes and Eldrazi",
+      "cards": [
+        {
+          "name": "Wastes",
+          "oracle_id": "05d24b0c-904a-46b6-b42a-96a4d91a0dd4",
+          "count": 16
+        },
+        {
+          "name": "Ruins of Oran-Rief",
+          "oracle_id": "7140f396-1bfa-4b28-ba28-fa15eba74652",
+          "count": 4
+        },
+        {
+          "name": "Sea Gate Wreckage",
+          "oracle_id": "91f34686-cb96-49c0-b4a7-49dd1fd076e2",
+          "count": 4
+        },
+        {
+          "name": "Eldrazi Mimic",
+          "oracle_id": "cddb3ec4-01a2-4f4d-a690-3486c73c3df8",
+          "count": 4
+        },
+        {
+          "name": "Hedron Crawler",
+          "oracle_id": "0b9a4e06-b21d-4cbe-906f-9dbd08dbe5d3",
+          "count": 4
+        },
+        {
+          "name": "Matter Reshaper",
+          "oracle_id": "38538aff-b6f9-4c30-992e-7fd78da3c44a",
+          "count": 4
+        },
+        {
+          "name": "Thought-Knot Seer",
+          "oracle_id": "cef7396d-2168-4282-bf38-670ca9eebd91",
+          "count": 4
+        },
+        {
+          "name": "Walker of the Wastes",
+          "oracle_id": "fb818376-6e87-4aa3-a050-4b5f82942593",
+          "count": 4
+        },
+        {
+          "name": "Reality Smasher",
+          "oracle_id": "17c651c7-da4e-45e9-9a64-fad3e873123d",
+          "count": 4
+        },
+        {
+          "name": "Endbringer",
+          "oracle_id": "db1ea6e0-4076-49dd-92f7-7e6d7eb65a27",
+          "count": 4
+        },
+        {
+          "name": "Spatial Contortion",
+          "oracle_id": "7346337e-ac12-4dd2-826d-77ec0013e74f",
+          "count": 4
+        },
+        {
+          "name": "Warping Wail",
+          "oracle_id": "c8b9fa02-0a0c-4a87-9a00-3c1c7e2f4bfd",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "gw_support",
+      "name": "Green-white support",
+      "cards": [
+        {
+          "name": "Tranquil Expanse",
+          "oracle_id": "a5478263-47c9-447f-9c7a-c77ce0752947",
+          "count": 4
+        },
+        {
+          "name": "Hissing Quagmire",
+          "oracle_id": "7fff5224-c002-4a32-86fe-9a4b18d78b50",
+          "count": 4
+        },
+        {
+          "name": "Timber Gorge",
+          "oracle_id": "00b34fab-5a80-4a4d-b6cf-72479197677a",
+          "count": 4
+        },
+        {
+          "name": "Meandering River",
+          "oracle_id": "2d9663be-c466-4191-85e2-a69ce0965432",
+          "count": 4
+        },
+        {
+          "name": "Needle Spires",
+          "oracle_id": "e7bb8160-0a4b-4e46-b196-7a19fb388d8e",
+          "count": 4
+        },
+        {
+          "name": "Holdout Settlement",
+          "oracle_id": "e6b77545-de5c-4f4a-b7ea-83498fb33ba8",
+          "count": 4
+        },
+        {
+          "name": "Baloth Pup",
+          "oracle_id": "cb06cf58-3cc6-429a-9bb0-be4b1c53de30",
+          "count": 4
+        },
+        {
+          "name": "Makindi Aeronaut",
+          "oracle_id": "9f980829-90c1-43e2-a103-915f38317ed0",
+          "count": 4
+        },
+        {
+          "name": "Joraga Auxiliary",
+          "oracle_id": "b74082da-435c-4e45-9424-1188ad7ef5b3",
+          "count": 4
+        },
+        {
+          "name": "Ondu War Cleric",
+          "oracle_id": "d011153e-d12a-4eb1-b105-64729e37be12",
+          "count": 4
+        },
+        {
+          "name": "Shoulder to Shoulder",
+          "oracle_id": "4ffa7cc8-4774-430d-b898-5bd26366e124",
+          "count": 4
+        },
+        {
+          "name": "Saddleback Lagac",
+          "oracle_id": "3d720d55-3df8-40fd-bc93-ad99c1105249",
+          "count": 4
+        },
+        {
+          "name": "Expedition Raptor",
+          "oracle_id": "0a44da1d-7914-4592-a00f-7e40e0d07f91",
+          "count": 4
+        },
+        {
+          "name": "Lead by Example",
+          "oracle_id": "9a50418c-3cdc-4e3e-b02c-6da646093120",
+          "count": 4
+        },
+        {
+          "name": "Relief Captain",
+          "oracle_id": "97e088a3-65eb-42f5-85b8-6aeb770a3f56",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "br_devoid",
+      "name": "Black-red devoid",
+      "cards": [
+        {
+          "name": "Cinder Barrens",
+          "oracle_id": "f155a05f-9f5e-4875-a407-103b85ce30ee",
+          "count": 4
+        },
+        {
+          "name": "Submerged Boneyard",
+          "oracle_id": "f27d52e6-aab9-4f95-ae46-33d1173bf4fe",
+          "count": 4
+        },
+        {
+          "name": "Wandering Fumarole",
+          "oracle_id": "741c51f1-cfbe-4c29-ac8f-ca6bcd2652f9",
+          "count": 4
+        },
+        {
+          "name": "Corrupted Crossroads",
+          "oracle_id": "6276a985-7630-476d-a94f-6c6adc88f6c4",
+          "count": 4
+        },
+        {
+          "name": "Crumbling Vestige",
+          "oracle_id": "3c1fe86a-3696-4634-bc26-cd45846529ec",
+          "count": 4
+        },
+        {
+          "name": "Wastes",
+          "oracle_id": "05d24b0c-904a-46b6-b42a-96a4d91a0dd4",
+          "count": 4
+        },
+        {
+          "name": "Reaver Drone",
+          "oracle_id": "6dd887be-484b-4ecc-8c02-8cce7e43ec89",
+          "count": 4
+        },
+        {
+          "name": "Sky Scourer",
+          "oracle_id": "d816df03-c79b-4c63-913f-41b38afc173c",
+          "count": 4
+        },
+        {
+          "name": "Slaughter Drone",
+          "oracle_id": "047e09c0-cbd9-45ba-9729-bf35ebe24e69",
+          "count": 4
+        },
+        {
+          "name": "Flayer Drone",
+          "oracle_id": "9e275428-3562-4ed6-8a49-3bb202a5130a",
+          "count": 4
+        },
+        {
+          "name": "Eldrazi Mimic",
+          "oracle_id": "cddb3ec4-01a2-4f4d-a690-3486c73c3df8",
+          "count": 4
+        },
+        {
+          "name": "Eldrazi Aggressor",
+          "oracle_id": "aa0c6fea-c90c-4b65-aa1e-18e5b34ea6e3",
+          "count": 4
+        },
+        {
+          "name": "Maw of Kozilek",
+          "oracle_id": "11b529f0-e365-4500-b54a-44e2ac6e709f",
+          "count": 4
+        },
+        {
+          "name": "Essence Depleter",
+          "oracle_id": "19ea37cc-e715-4a3c-87f3-5ed9d44f42d9",
+          "count": 4
+        },
+        {
+          "name": "Reality Hemorrhage",
+          "oracle_id": "21465dcd-c93a-4a2c-ae10-e22ebd5cae2f",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "g_scions",
+      "name": "Green Scions",
+      "cards": [
+        {
+          "name": "Hissing Quagmire",
+          "oracle_id": "7fff5224-c002-4a32-86fe-9a4b18d78b50",
+          "count": 4
+        },
+        {
+          "name": "Timber Gorge",
+          "oracle_id": "00b34fab-5a80-4a4d-b6cf-72479197677a",
+          "count": 4
+        },
+        {
+          "name": "Tranquil Expanse",
+          "oracle_id": "a5478263-47c9-447f-9c7a-c77ce0752947",
+          "count": 4
+        },
+        {
+          "name": "Crumbling Vestige",
+          "oracle_id": "3c1fe86a-3696-4634-bc26-cd45846529ec",
+          "count": 4
+        },
+        {
+          "name": "Wastes",
+          "oracle_id": "05d24b0c-904a-46b6-b42a-96a4d91a0dd4",
+          "count": 8
+        },
+        {
+          "name": "Oath of Nissa",
+          "oracle_id": "c4efdbab-711d-4269-9b24-b05d36f7e5c7",
+          "count": 4
+        },
+        {
+          "name": "Ruin in Their Wake",
+          "oracle_id": "68adbc52-34dd-47c4-bb1c-0c51033fe7cc",
+          "count": 4
+        },
+        {
+          "name": "Stalking Drone",
+          "oracle_id": "2659cc53-d20d-476f-bc64-4b35a4288d0e",
+          "count": 4
+        },
+        {
+          "name": "Scion Summoner",
+          "oracle_id": "fa60f3a6-5834-4059-adea-dd17366b7885",
+          "count": 4
+        },
+        {
+          "name": "Loam Larva",
+          "oracle_id": "528a19d7-ee79-45a5-b27f-e0bff4213193",
+          "count": 4
+        },
+        {
+          "name": "Matter Reshaper",
+          "oracle_id": "38538aff-b6f9-4c30-992e-7fd78da3c44a",
+          "count": 4
+        },
+        {
+          "name": "Birthing Hulk",
+          "oracle_id": "33899675-0de2-4adb-bf3f-55e18b493015",
+          "count": 4
+        },
+        {
+          "name": "Walker of the Wastes",
+          "oracle_id": "fb818376-6e87-4aa3-a050-4b5f82942593",
+          "count": 4
+        },
+        {
+          "name": "World Breaker",
+          "oracle_id": "deeb7e22-b207-42de-b9d4-f790403d52a9",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "r_bushwhacker",
+      "name": "Red surge",
+      "cards": [
+        {
+          "name": "Needle Spires",
+          "oracle_id": "e7bb8160-0a4b-4e46-b196-7a19fb388d8e",
+          "count": 4
+        },
+        {
+          "name": "Cinder Barrens",
+          "oracle_id": "f155a05f-9f5e-4875-a407-103b85ce30ee",
+          "count": 4
+        },
+        {
+          "name": "Wandering Fumarole",
+          "oracle_id": "741c51f1-cfbe-4c29-ac8f-ca6bcd2652f9",
+          "count": 4
+        },
+        {
+          "name": "Timber Gorge",
+          "oracle_id": "00b34fab-5a80-4a4d-b6cf-72479197677a",
+          "count": 4
+        },
+        {
+          "name": "Crumbling Vestige",
+          "oracle_id": "3c1fe86a-3696-4634-bc26-cd45846529ec",
+          "count": 4
+        },
+        {
+          "name": "Wastes",
+          "oracle_id": "05d24b0c-904a-46b6-b42a-96a4d91a0dd4",
+          "count": 4
+        },
+        {
+          "name": "Bone Saw",
+          "oracle_id": "16e555f2-5aa8-4100-a036-eed48db0e84a",
+          "count": 4
+        },
+        {
+          "name": "Hedron Crawler",
+          "oracle_id": "0b9a4e06-b21d-4cbe-906f-9dbd08dbe5d3",
+          "count": 4
+        },
+        {
+          "name": "Eldrazi Mimic",
+          "oracle_id": "cddb3ec4-01a2-4f4d-a690-3486c73c3df8",
+          "count": 4
+        },
+        {
+          "name": "Zada's Commando",
+          "oracle_id": "d57d1988-5962-4df9-8342-cf04233fd6c7",
+          "count": 4
+        },
+        {
+          "name": "Reckless Bushwhacker",
+          "oracle_id": "4fb83127-00cf-4ce7-aedf-cb0b2740c66f",
+          "count": 4
+        },
+        {
+          "name": "Goblin Freerunner",
+          "oracle_id": "372094f8-86dc-4c78-a5d0-444ffbf02630",
+          "count": 4
+        },
+        {
+          "name": "Expedite",
+          "oracle_id": "3501a839-eef5-44e4-8637-b5754780454e",
+          "count": 4
+        },
+        {
+          "name": "Immobilizer Eldrazi",
+          "oracle_id": "416f9656-9247-4ef2-971b-1515fc8e031b",
+          "count": 4
+        },
+        {
+          "name": "Boulder Salvo",
+          "oracle_id": "16df20e2-5228-4543-84b7-74a3170d9d31",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "wb_allies",
+      "name": "White-black Allies",
+      "cards": [
+        {
+          "name": "Needle Spires",
+          "oracle_id": "e7bb8160-0a4b-4e46-b196-7a19fb388d8e",
+          "count": 4
+        },
+        {
+          "name": "Meandering River",
+          "oracle_id": "2d9663be-c466-4191-85e2-a69ce0965432",
+          "count": 4
+        },
+        {
+          "name": "Cinder Barrens",
+          "oracle_id": "f155a05f-9f5e-4875-a407-103b85ce30ee",
+          "count": 4
+        },
+        {
+          "name": "Submerged Boneyard",
+          "oracle_id": "f27d52e6-aab9-4f95-ae46-33d1173bf4fe",
+          "count": 4
+        },
+        {
+          "name": "Hissing Quagmire",
+          "oracle_id": "7fff5224-c002-4a32-86fe-9a4b18d78b50",
+          "count": 4
+        },
+        {
+          "name": "Holdout Settlement",
+          "oracle_id": "e6b77545-de5c-4f4a-b7ea-83498fb33ba8",
+          "count": 4
+        },
+        {
+          "name": "Ondu War Cleric",
+          "oracle_id": "d011153e-d12a-4eb1-b105-64729e37be12",
+          "count": 4
+        },
+        {
+          "name": "Zulaport Chainmage",
+          "oracle_id": "017f4471-db5a-4ad0-97b3-b1f12b52578a",
+          "count": 4
+        },
+        {
+          "name": "Drana's Chosen",
+          "oracle_id": "185b3b9f-f798-4ca4-af99-b17a24fcc1c6",
+          "count": 4
+        },
+        {
+          "name": "Vampire Envoy",
+          "oracle_id": "cfc50aef-b17b-4fc1-af07-fe43b89689b7",
+          "count": 4
+        },
+        {
+          "name": "Cliffhaven Vampire",
+          "oracle_id": "1915a311-209b-4628-8122-af3055a78fed",
+          "count": 4
+        },
+        {
+          "name": "Kor Scythemaster",
+          "oracle_id": "21083222-12b6-4892-8078-1859140b7cc3",
+          "count": 4
+        },
+        {
+          "name": "Makindi Aeronaut",
+          "oracle_id": "9f980829-90c1-43e2-a103-915f38317ed0",
+          "count": 4
+        },
+        {
+          "name": "Malakir Soothsayer",
+          "oracle_id": "6ebfce76-82a2-4168-bd64-99cf16882dee",
+          "count": 4
+        },
+        {
+          "name": "Oblivion Strike",
+          "oracle_id": "ad3564f5-11f7-456b-8881-4db00a18a2ed",
+          "count": 4
+        }
+      ]
+    }
+  ],
+  "pairings": [
+    {
+      "p0": "rw_cohort",
+      "p1": "br_devoid",
+      "runs": [
+        {
+          "seed": 2003,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 2003,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 2011,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 2011,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "ur_surge",
+      "p1": "g_scions",
+      "runs": [
+        {
+          "seed": 2017,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 2017,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 2027,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 2027,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "c_wastes",
+      "p1": "gw_support",
+      "runs": [
+        {
+          "seed": 2029,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 2029,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 2039,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 2039,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "r_bushwhacker",
+      "p1": "wb_allies",
+      "runs": [
+        {
+          "seed": 2053,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 2053,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 2063,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 2063,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "gw_support",
+      "p1": "ur_surge",
+      "runs": [
+        {
+          "seed": 2069,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 2069,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 2081,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 2081,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "g_scions",
+      "p1": "r_bushwhacker",
+      "runs": [
+        {
+          "seed": 2083,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 2083,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 2087,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 2087,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "br_devoid",
+      "p1": "c_wastes",
+      "runs": [
+        {
+          "seed": 2089,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 2089,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 2099,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 2099,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "wb_allies",
+      "p1": "rw_cohort",
+      "runs": [
+        {
+          "seed": 2111,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 2111,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 2113,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 2113,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    }
+  ]
+}

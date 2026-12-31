@@ -726,9 +726,7 @@ impl Game {
                     );
                 }
                 self.state.announcing = Some(a);
-                if self.state.entry_batch.is_none() && self.state.replacements.is_none() {
-                    self.finish_announcement();
-                }
+                self.finish_after_departure_cost();
             }
             CastCostClause::CraftSource => {
                 let source = a.item.source.or_rollback("craft has source");
@@ -912,9 +910,7 @@ impl Game {
             }
             _ => unreachable!(),
         }
-        if self.state.entry_batch.is_none() && self.state.replacements.is_none() {
-            self.finish_announcement();
-        }
+        self.finish_after_departure_cost();
     }
 
     pub(super) fn pay_conspire_clause(&mut self, objects: [ObjectRef; 2]) {
@@ -948,7 +944,12 @@ impl Game {
         let from_white_spell =
             self.white_instant_or_sorcery(&self.state.active_announcement().item);
         self.sacrifice_payment_batch_caused_by(&[(player, object.card)], from_white_spell);
-        if self.state.entry_batch.is_none() {
+        self.finish_after_departure_cost();
+    }
+
+    fn finish_after_departure_cost(&mut self) {
+        self.wait_for_cost_tokens(replacements::ResumeMode::CastCosts);
+        if self.state.entry_batch.is_none() && self.state.replacements.is_none() {
             self.finish_announcement();
         }
     }
