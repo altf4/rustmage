@@ -13,7 +13,17 @@ fn passes(g: &mut Game) {
 }
 fn branch(g: &mut Game, action: Action) {
     let before = g.snapshot();
-    let ix = g.legal_actions().iter().position(|a| *a == action).unwrap();
+    let ix = g
+        .legal_actions()
+        .iter()
+        .position(|a| *a == action)
+        .unwrap_or_else(|| {
+            panic!(
+                "missing {action:?} in {:?} pending {:?}",
+                g.legal_actions(),
+                g.state.pending
+            )
+        });
     let mut other = scenario(Q);
     other.restore(&before).unwrap();
     other

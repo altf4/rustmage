@@ -11,6 +11,7 @@ mod frf_delayed_return_engine;
 mod frf_delve_engine;
 mod frf_green_gold_engine;
 mod frf_manifest_engine;
+mod frf_reprint_interactions;
 mod frf_sacrifice_engine;
 mod frf_spell_return_engine;
 mod frf_storage_engine;

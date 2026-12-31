@@ -312,3 +312,72 @@ fn total_storage_output_can_exceed_one_pool_column() {
     assert_eq!(g.state.players[0].mana, mixed);
     assert_eq!(g.counter_count(land, STORAGE), 0);
 }
+
+fn storage_and_two_duals(activate: bool) {
+    let _fixture = fixture_rules::activate(&[(Card::from_name("Rogue's Passage").unwrap(), &LAND)]);
+    let (mut game, land) = game_with_land(2);
+    let duals = ["Dismal Backwater"; 2].map(|name| put(&mut game, P, name, Zone::Battlefield));
+    let zone = if activate {
+        Zone::Battlefield
+    } else {
+        Zone::Hand
+    };
+    let dragon = put(&mut game, P, "Nicol Bolas, the Ravager", zone);
+    let action = if activate {
+        game.state.players[0].mana[5] = 3;
+        Action::AnnounceActivate {
+            card: dragon,
+            ability: 0,
+            counter_payment: Counters::default(),
+        }
+    } else {
+        Action::AnnounceCast { card: dragon }
+    };
+    let mut announced = game.clone();
+    // Independently prove this payment with an explicit pre-float.
+    let ur = tap(land, 2, [0, 1, 0, 1, 0, 0]);
+    act(&mut game, ur.clone());
+    let black = |card| Action::ActivateMana {
+        card,
+        ability: 0,
+        counter_payment: Counters::default(),
+        payment: [0; 6],
+        production: [0, 0, 1, 0, 0, 0],
+    };
+    for dual in duals {
+        act(&mut game, black(dual));
+    }
+    act(&mut game, action.clone());
+    pay(&mut game);
+    assert!(announced.legal_actions().contains(&action), "{action:?}");
+    act(&mut announced, action);
+    reject(&mut announced, tap(land, 2, [0, 1, 1, 0, 0, 0]));
+    act(&mut announced, ur);
+    for dual in duals {
+        act(&mut announced, black(dual));
+    }
+    pay(&mut announced);
+    for g in [&mut game, &mut announced] {
+        assert_eq!(g.state.players[0].mana, [0; 6]);
+        assert_eq!(g.counter_count(land, STORAGE), 0);
+        settle(g);
+        assert_eq!(
+            g.object_view(dragon).name(),
+            if activate {
+                "Nicol Bolas, the Arisen"
+            } else {
+                "Nicol Bolas, the Ravager"
+            }
+        );
+    }
+}
+
+#[test]
+fn storage_can_provide_a_color_missing_from_dual_lands_for_a_spell() {
+    storage_and_two_duals(false);
+}
+
+#[test]
+fn storage_can_provide_a_color_missing_from_dual_lands_for_an_activation() {
+    storage_and_two_duals(true);
+}
