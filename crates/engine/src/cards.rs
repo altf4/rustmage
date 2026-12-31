@@ -3237,6 +3237,8 @@ pub enum EffectChoiceKind {
         name: &'static str,
         #[serde(skip_serializing_if = "std::ops::Not::not")]
         remember_exiles: bool,
+        #[serde(skip)]
+        draw_for_hand: bool,
     },
     /// Optionally choose a creature card captured by an exile-batch trigger.
     CopyExiledTriggerCreature,
@@ -5744,7 +5746,9 @@ pub enum Instruction {
     /// Uncapped named search; the searched player creates one token per actual hand exile.
     ExileTargetNamedCardsCreateHandExileTokens(Card),
     /// Exile the exact target, then search its controller's zones by its prior rules name.
-    ExileTargetAndSearchItsController,
+    ExileTargetAndSearchItsController {
+        draw_for_hand: bool,
+    },
     /// Optionally move exactly this many opposing cards from exile to their owners' graveyards.
     MayProcessExiled {
         amount: u16,
@@ -8704,6 +8708,8 @@ pub enum Instruction {
         kinds: u16,
         exile: bool,
     },
+    /// Reveal the targeted hand and exile one card meeting the mana-value floor.
+    RevealTargetHandExileManaValueAtLeast(u64),
     /// Reveal the targeted hand. If a matching card is chosen, skip the fallback and discard it.
     RevealTargetHandMayDiscard {
         kinds: u16,

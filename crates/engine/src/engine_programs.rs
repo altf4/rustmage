@@ -7534,7 +7534,7 @@ impl Game {
                         return Ok(());
                     }
                 }
-                Instruction::ExileTargetAndSearchItsController
+                Instruction::ExileTargetAndSearchItsController { .. }
                 | Instruction::ExileGraveTargetAndRememberSameNameSearch
                 | Instruction::ExileGraveTargetAndSearchOwnLibraryForSameName => {
                     self.exile_then_search_same_name(&item, instruction);
@@ -12848,6 +12848,14 @@ impl Game {
                         _ => hand_choices::HandChoiceKind::DiscardRevealedKinds { kinds },
                     };
                     if self.start_revealed_hand_kind_choice(&item, kind) {
+                        return Ok(());
+                    }
+                }
+                Instruction::RevealTargetHandExileManaValueAtLeast(minimum) => {
+                    if self.start_revealed_hand_kind_choice(
+                        &item,
+                        hand_choices::HandChoiceKind::ExileRevealedManaValueAtLeast(minimum),
+                    ) {
                         return Ok(());
                     }
                 }

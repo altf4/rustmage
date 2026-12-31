@@ -10,6 +10,7 @@ pub(super) enum ExileNameSearch {
         owner: Player,
         name: &'static str,
         remember_exiles: bool,
+        draw_for_hand: bool,
     },
     OwnLibraryToHand(Card),
     RegisteredMatch {
@@ -4476,6 +4477,7 @@ impl Game {
                     owner,
                     name,
                     remember_exiles: false,
+                    draw_for_hand: true,
                 };
                 choice.selected[player.index()].clear();
                 self.state.pending = Pending::EffectChoice { player };
@@ -6125,7 +6127,7 @@ impl Game {
         };
         let object = &self.state.objects[id as usize];
         let expected_zone = match instruction {
-            Instruction::ExileTargetAndSearchItsController => Zone::Battlefield,
+            Instruction::ExileTargetAndSearchItsController { .. } => Zone::Battlefield,
             _ => Zone::Graveyard,
         };
         if !self.same_target_object(*bound) || object.zone != expected_zone {
@@ -6150,6 +6152,12 @@ impl Game {
                 },
                 name: self.object_name(id),
                 remember_exiles,
+                draw_for_hand: matches!(
+                    instruction,
+                    Instruction::ExileTargetAndSearchItsController {
+                        draw_for_hand: true
+                    }
+                ),
             }
         };
         self.state.active_resolution_mut().exile_name_search = Some(Box::new(search));
@@ -6201,6 +6209,7 @@ impl Game {
                 owner,
                 name: self.object_name(source.id),
                 remember_exiles: false,
+                draw_for_hand: true,
             })
         };
         self.state.active_resolution_mut().exile_name_search = search.map(Box::new);
@@ -6245,7 +6254,7 @@ impl Game {
         let Some(search) = resolution.exile_name_search.take() else {
             return false;
         };
-        let (owner, name, remember_exiles) = match *search {
+        let (owner, name, remember_exiles, draw_for_hand) = match *search {
             ExileNameSearch::OwnLibraryToHand(card) => {
                 let player = resolution.item.controller;
                 return self.start_library_search(
@@ -6300,7 +6309,8 @@ impl Game {
                 owner,
                 name,
                 remember_exiles,
-            } => (owner, name, remember_exiles),
+                draw_for_hand,
+            } => (owner, name, remember_exiles, draw_for_hand),
         };
         let item = resolution.item.clone();
         self.start_resolved_name_search(
@@ -6310,6 +6320,7 @@ impl Game {
                 owner,
                 name,
                 remember_exiles,
+                draw_for_hand,
             },
         )
     }
@@ -6377,9 +6388,9 @@ impl Game {
         let (owner, draws_for_hand, hand_exile_token) = match choice.kind.payment_kind() {
             EffectChoiceKind::CoverUpSearch {
                 owner,
-                remember_exiles,
+                draw_for_hand,
                 ..
-            } => (owner, !remember_exiles, None),
+            } => (owner, draw_for_hand, None),
             EffectChoiceKind::NamedSearch {
                 owner,
                 draw_for_hand,

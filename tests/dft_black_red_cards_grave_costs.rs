@@ -1,6 +1,7 @@
 //! Complete graveyard, sacrifice and public hand-choice cards.
 use crate::support::*;
 use rustmage as _;
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::cards::*;
 use rustmage_core::engine::*;
 fn activation(card: CardId, ability: u16) -> Action {
@@ -281,6 +282,61 @@ fn intimidation_tactics_reveals_all_cards_and_exiles_the_chosen_artifact_or_crea
             );
         }
     }
+}
+
+#[test]
+fn revealed_hand_exile_requires_the_minimum_mana_value_and_can_target_either_player() {
+    const EXILE_HIGH_VALUE: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Single(TargetSpec::one(TargetRule::PLAYER)),
+            &[Instruction::RevealTargetHandExileManaValueAtLeast(3)],
+        ),
+        ..CardRules::EMPTY
+    };
+    let spell = Card::from_name("Intimidation Tactics").unwrap();
+    let _rules = fixture_rules::activate(&[(spell, &EXILE_HIGH_VALUE)]);
+    for victim in [Player::P0, Player::P1] {
+        let mut g = scenario(Player::P0);
+        let under = put(&mut g, victim, "Bear Cub", Zone::Hand);
+        let equal = put(&mut g, victim, "Divination", Zone::Hand);
+        let above = put(&mut g, victim, "Hill Giant", Zone::Hand);
+        let land = put(&mut g, victim, "Mountain", Zone::Hand);
+        let spell = spawn(&mut g, Player::P0, spell, Zone::Hand);
+        cast(&mut g, spell, Some(Target::Player(victim)));
+        reach(&mut g, |pending| {
+            matches!(pending, Pending::HandCardChoice { .. })
+        });
+        for viewer in [Player::P0, Player::P1] {
+            let observation = g.observe(viewer);
+            for id in [under, equal, above, land] {
+                assert!(observation.known_hand.contains(&g.object_ref(id)));
+            }
+        }
+        let action = |id| Action::ChooseHandCard {
+            object: Some(g.object_ref(id)),
+        };
+        let [under_action, equal_action, above_action, land_action] =
+            [under, equal, above, land].map(action);
+        reject(&mut g, Action::ChooseHandCard { object: None });
+        reject(&mut g, under_action);
+        reject(&mut g, land_action);
+        assert!(g.legal_actions().contains(&above_action));
+        act(&mut g, equal_action);
+        drain(&mut g);
+        assert_eq!(g.object_view(equal).zone, Zone::Exile);
+        assert_eq!(g.object_view(above).zone, Zone::Hand);
+    }
+    let mut g = scenario(Player::P0);
+    let under = put(&mut g, Player::P1, "Bear Cub", Zone::Hand);
+    let spell = spawn(&mut g, Player::P0, spell, Zone::Hand);
+    cast(&mut g, spell, Some(Target::Player(Player::P1)));
+    drain(&mut g);
+    assert!(
+        g.observe(Player::P0)
+            .known_hand
+            .contains(&g.object_ref(under))
+    );
+    assert_eq!(g.object_view(under).zone, Zone::Hand);
 }
 
 #[test]

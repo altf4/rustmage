@@ -8,7 +8,19 @@ use rustmage_core::{cards::*, engine::*};
 const EXILE_SEARCH: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
-        &[Instruction::ExileTargetAndSearchItsController],
+        &[Instruction::ExileTargetAndSearchItsController {
+            draw_for_hand: true,
+        }],
+    ),
+    ..CardRules::EMPTY
+};
+
+const LAND_EXILE_SEARCH: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Single(TargetSpec::one(TargetRule::LAND)),
+        &[Instruction::ExileTargetAndSearchItsController {
+            draw_for_hand: false,
+        }],
     ),
     ..CardRules::EMPTY
 };
@@ -32,23 +44,32 @@ const BODYGUARD: CardRules = CardRules {
 
 #[test]
 fn exile_search_uses_the_pre_exile_controller_and_draws_for_actual_hand_exiles() {
-    let _rules = fixture_rules::activate(&[(Card::from_name("Murder").unwrap(), &EXILE_SEARCH)]);
+    assert_target_controller_search(&EXILE_SEARCH, "Bear Cub", 1);
+}
+
+#[test]
+fn exile_search_can_remove_a_hand_match_without_a_replacement_draw() {
+    assert_target_controller_search(&LAND_EXILE_SEARCH, "Evolving Wilds", 0);
+}
+
+fn assert_target_controller_search(rules: &'static CardRules, name: &str, hand_draws: u64) {
+    let _rules = fixture_rules::activate(&[(Card::from_name("Murder").unwrap(), rules)]);
     for player in [Player::P0, Player::P1] {
         let mut game = scenario(player);
         let other = player.other();
-        let creature = put(&mut game, player, "Bear Cub", Zone::Battlefield);
-        game.state.objects[creature as usize].controller = other;
-        let own_match = put(&mut game, player, "Bear Cub", Zone::Hand);
-        let hand_match = put(&mut game, other, "Bear Cub", Zone::Hand);
-        let grave_match = put(&mut game, other, "Bear Cub", Zone::Graveyard);
-        let library_match = put(&mut game, other, "Bear Cub", Zone::Library);
+        let target = put(&mut game, player, name, Zone::Battlefield);
+        game.state.objects[target as usize].controller = other;
+        let own_match = put(&mut game, player, name, Zone::Hand);
+        let hand_match = put(&mut game, other, name, Zone::Hand);
+        let grave_match = put(&mut game, other, name, Zone::Graveyard);
+        let library_match = put(&mut game, other, name, Zone::Library);
         let other_name = put(&mut game, other, "Hill Giant", Zone::Hand);
         let spell = put(&mut game, player, "Murder", Zone::Hand);
-        cast(&mut game, spell, Some(Target::Card(creature)));
+        cast(&mut game, spell, Some(Target::Card(target)));
         act(&mut game, Action::Pass);
         act(&mut game, Action::Pass);
 
-        assert_eq!(game.object_view(creature).zone, Zone::Exile);
+        assert_eq!(game.object_view(target).zone, Zone::Exile);
         assert_eq!(game.actor(), Some(player));
         assert!(game.observe(player).effect_choice.is_some());
         assert!(game.observe(other).effect_choice.is_none());
@@ -77,7 +98,10 @@ fn exile_search_uses_the_pre_exile_controller_and_draws_for_actual_hand_exiles()
         index.apply_index(player, revision, finish).unwrap();
         act(&mut game, Action::FinishSearch);
         assert_eq!(game.snapshot(), index.snapshot());
-        assert_eq!(game.state.players[other.index()].cards_drawn_this_turn, 1);
+        assert_eq!(
+            game.state.players[other.index()].cards_drawn_this_turn,
+            hand_draws
+        );
         assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 0);
         for id in [hand_match, grave_match, library_match] {
             assert_eq!(game.object_view(id).zone, Zone::Exile);

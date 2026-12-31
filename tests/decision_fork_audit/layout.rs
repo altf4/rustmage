@@ -601,6 +601,7 @@ const _: fn(&effect_choices::ExileNameSearch) = |search| match search {
         owner: _,
         name: _,
         remember_exiles: _,
+        draw_for_hand: _,
     }
     | effect_choices::ExileNameSearch::RegisteredMatch {
         owner: _,
