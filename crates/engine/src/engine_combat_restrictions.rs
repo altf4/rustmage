@@ -770,11 +770,24 @@ impl Game {
         })
     }
 
-    fn specific_attack_inventory(&self, actor: Player) -> SpecificAttackInventory {
+    fn specific_attack_inventory(
+        &self,
+        actor: Player,
+        excluded_attackers: &[bool],
+    ) -> SpecificAttackInventory {
         use ability_world::CharacteristicWorld;
+        let eligible = |id: CardId| {
+            !excluded_attackers
+                .get(id as usize)
+                .copied()
+                .unwrap_or(false)
+        };
         let mut required_attackers = linear::IdSet::default();
         let mut required_walkers = linear::IdSet::default();
-        for row in self.active_planeswalker_attack_requirements() {
+        for row in self
+            .active_planeswalker_attack_requirements()
+            .filter(|row| eligible(row.attacker.card))
+        {
             required_attackers.insert(linear::identity(Some(row.attacker)));
             required_walkers.insert(linear::identity(Some(row.defender)));
         }
@@ -791,7 +804,11 @@ impl Game {
             let id = index as CardId;
             let reference = self.object_ref(id);
             let kinds = query.kinds(id);
-            if object.controller == actor && !object.tapped && kinds & CREATURE_KIND != 0 {
+            if object.controller == actor
+                && !object.tapped
+                && kinds & CREATURE_KIND != 0
+                && eligible(id)
+            {
                 let candidates = if required_attackers.contains(linear::identity(Some(reference))) {
                     &mut preferred_attackers
                 } else {
@@ -846,6 +863,82 @@ impl Game {
             }
         }
         inventory
+    }
+
+    /// Prove one more exact, untaxed attack without counting any prospective
+    /// mana activation or changing a submitted attacker or defender.
+    fn funded_exact_attack_extension(
+        &self,
+        actor: Player,
+        chosen: &[Attacker],
+        inventory: &SpecificAttackInventory,
+    ) -> bool {
+        if chosen.is_empty() || self.attack_controller_taxes(actor.other()).1 != 0 {
+            return false;
+        }
+        let floating = |game: &Game| {
+            game.available_mana(actor, mana_lots::Purpose::Other)
+                .into_iter()
+                .map(u64::from)
+                .sum::<u64>()
+        };
+        let chosen_tax = self.projected_attack_tax();
+        if floating(self) < u64::from(chosen_tax) {
+            return false;
+        }
+        let mut occupied = linear::IdSet::default();
+        let mut player_attacks = 0u32;
+        for attack in legality_work::rows(chosen) {
+            match attack.defender {
+                Some(CombatDefender::Planeswalker(walker)) => {
+                    occupied.insert(linear::identity(Some(walker)));
+                }
+                Some(CombatDefender::Player(_)) => player_attacks += 1,
+                _ => (),
+            }
+        }
+        let mut free_slots = linear::IdSet::default();
+        for &(walker, limited) in &inventory.walkers {
+            let key = linear::identity(Some(walker));
+            if !limited || !occupied.contains(key) {
+                free_slots.insert(key);
+            }
+        }
+        let attackers = linear::IdSet::cards(&inventory.attackers);
+        let mut pairs = linear::IdSet::default();
+        let mut extended = legality_work::rows(chosen).to_vec();
+        self.active_planeswalker_attack_requirements()
+            .filter(|row| {
+                attackers.contains(u128::from(row.attacker.card))
+                    && self.object_ref(row.attacker.card) == row.attacker
+                    && free_slots.contains(linear::identity(Some(row.defender)))
+                    && pairs
+                        .insert((u64::from(row.attacker.card) << 32) | u64::from(row.defender.card))
+            })
+            .take(COMBATANTS)
+            .any(|row| {
+                let card = row.attacker.card;
+                let defender = CombatDefender::Planeswalker(row.defender);
+                if !self.can_declare_attacker(actor, card)
+                    || !self.can_attack_defender(card, defender)
+                {
+                    return false;
+                }
+                extended.push(Attacker {
+                    card,
+                    defender: Some(defender),
+                    blocked: false,
+                });
+                let funded = self.after_attacker_taps(&extended, |preview| {
+                    let (player_cost, walker_cost) = preview.attack_controller_taxes(actor.other());
+                    let tax = player_cost
+                        .checked_mul(player_attacks)
+                        .capacity("attack tax exhausted");
+                    walker_cost == 0 && tax <= chosen_tax && floating(preview) >= u64::from(tax)
+                });
+                extended.pop();
+                funded
+            })
     }
 
     fn attack_requirement_score(&self, actor: Player, attacks: &[Attacker]) -> usize {
@@ -1248,7 +1341,7 @@ impl Game {
                 });
         }
         let taxed = self.has_attack_tax_provider();
-        let inventory = specific.then(|| self.specific_attack_inventory(actor));
+        let inventory = specific.then(|| self.specific_attack_inventory(actor, &[]));
         if inventory.as_ref().is_some_and(|rows| !rows.complete) {
             // The bounded alternatives cannot disprove an extension of
             // this partial declaration. Finish still checks its full score,
@@ -1575,7 +1668,7 @@ impl Game {
         }
         let actual_defender =
             defender_requirements * usize::from(Self::attacks_player_or_planeswalker(chosen));
-        let inventory = specific.then(|| self.specific_attack_inventory(actor));
+        let inventory = specific.then(|| self.specific_attack_inventory(actor, &[]));
         let score = self.attack_requirement_score(actor, chosen) + actual_defender;
         let partial = inventory.as_ref().is_some_and(|rows| !rows.complete);
         // When alternatives are incomplete, rely on an all-free alternative
@@ -1593,18 +1686,24 @@ impl Game {
         if alternative.is_some_and(|alternative| alternative > score) {
             return false;
         }
-        !partial
-            || has_tax
-            || self
-                .maximum_attack_requirements(
-                    actor,
-                    chosen,
-                    true,
-                    company,
-                    defender_requirements,
-                    inventory.as_ref(),
-                )
-                .is_none_or(|extended| extended <= score)
+        if !partial {
+            return true;
+        }
+        // Already submitted attackers do not consume space in the bounded
+        // extension, and their required walkers need not claim priority.
+        let remaining = self.specific_attack_inventory(actor, &selected);
+        if has_tax {
+            return !self.funded_exact_attack_extension(actor, chosen, &remaining);
+        }
+        self.maximum_attack_requirements(
+            actor,
+            chosen,
+            true,
+            company,
+            defender_requirements,
+            Some(&remaining),
+        )
+        .is_none_or(|extended| extended <= score)
     }
 
     fn combat_restriction_from(&self, source: CardId, subject: CardId, attack: bool) -> bool {
