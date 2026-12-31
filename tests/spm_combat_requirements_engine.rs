@@ -755,6 +755,14 @@ fn selected_attackers_do_not_hide_a_remaining_exact_walker_requirement() {
         act(&mut game, Action::AttackPlaneswalker { card, defender });
     }
     reject(&mut game, Action::FinishAttackers);
+    let mut misassigned = game.clone();
+    act(
+        &mut misassigned,
+        Action::Attack {
+            card: candidates[64],
+        },
+    );
+    reject(&mut misassigned, Action::FinishAttackers);
     act(
         &mut game,
         Action::AttackPlaneswalker {
@@ -767,7 +775,7 @@ fn selected_attackers_do_not_hide_a_remaining_exact_walker_requirement() {
 }
 
 #[test]
-fn partial_taxed_attack_uses_only_floating_mana_that_can_pay_for_company() {
+fn partial_taxed_attack_requires_company_when_the_extended_attack_can_be_funded() {
     const MANA_COMPANY: CardRules = CardRules {
         activated: &[ActivatedAbility::tap(&[Instruction::AddMana(
             ManaProduction::colored(ChoiceColor::Green, 2),
@@ -781,7 +789,7 @@ fn partial_taxed_attack_uses_only_floating_mana_that_can_pay_for_company() {
     ]);
     let owner = Player::P0;
     let attacker = owner.other();
-    for restricted in [false, true] {
+    for (restricted, use_lands) in [(false, false), (true, false), (false, true)] {
         let mut game = scenario(owner);
         let defender = walker(&mut game, owner);
         put(&mut game, owner, "Tomik, Orzhov Lawmage", Zone::Battlefield);
@@ -791,9 +799,19 @@ fn partial_taxed_attack_uses_only_floating_mana_that_can_pay_for_company() {
         for _ in 0..64 {
             put(&mut game, attacker, "Grizzly Bears", Zone::Battlefield);
         }
+        let lands = use_lands.then(|| {
+            [
+                put(&mut game, attacker, "Plains", Zone::Battlefield),
+                put(&mut game, attacker, "Plains", Zone::Battlefield),
+            ]
+        });
         require_exact_defender(&mut game, defender, Some(company));
         advance_to_attackers_for(&mut game, attacker);
-        let mana = [0, 0, 0, 0, 2, 0];
+        let mana = if use_lands {
+            [0; 6]
+        } else {
+            [0, 0, 0, 0, 2, 0]
+        };
         game.state.players[attacker.index()].mana = mana;
         if restricted {
             game.add_produced_mana_lot(
@@ -825,6 +843,11 @@ fn partial_taxed_attack_uses_only_floating_mana_that_can_pay_for_company() {
                 &mut game,
                 |action| matches!(action, Action::TapMana { card } | Action::ActivateMana { card, .. } if *card == company),
             );
+        }
+        if let Some(lands) = lands {
+            for card in lands {
+                act(&mut game, Action::TapMana { card });
+            }
         }
         choose(&mut game, |action| {
             matches!(action, Action::PayAttackCost { .. })
