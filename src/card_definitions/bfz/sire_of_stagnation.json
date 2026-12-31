@@ -88,6 +88,7 @@
     }
   ],
   "rules_tests": [
-    "bfz_gg_eldrazi::sire_exiles_from_the_land_entrant_after_that_land_changes_control"
+    "bfz_gg_eldrazi::sire_exiles_from_the_land_entrant_after_that_land_changes_control",
+    "bfz_gg_eldrazi::return_the_favor_copies_sires_draw_but_both_triggers_exile_from_the_land_entrant"
   ]
 }

@@ -7,10 +7,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             predicate: EntryPredicate::kinds(LAND_KIND),
         },
         &[
-            // The two-player opponent of the captured trigger controller is the entrant's
-            // controller at the event, even if control of the land changes in response.
+            // A copy keeps the original land's controller but draws for the copy's controller.
             Instruction::ExileTopLibrary {
-                players: PlayerSet::Opponent,
+                players: PlayerSet::EventPlayer,
                 amount: AmountValue::Fixed(2),
                 result: LibraryExile::Only,
             },
