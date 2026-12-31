@@ -81,5 +81,9 @@
     "response_sha256": "c02d8bcd9274c04b45eb220e73b5e7708c17d864183cbaa23aa9bb943d216cae",
     "oracle_text_sha256": "984d477832aa059cd7eefcdac756cbe63c50dadaa80344dcd76b7a39bbdbbeff"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "dtk_black_red_cards::actual_dash_cards_pay_their_printed_price_and_return_with_owned_haste",
+    "dtk_black_red_cards::warbringer_reduces_dash_only_and_forerunners_count_friendlies_in_every_zone"
+  ]
 }

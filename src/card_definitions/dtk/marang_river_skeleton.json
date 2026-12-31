@@ -71,5 +71,9 @@
     "response_sha256": "c02d8bcd9274c04b45eb220e73b5e7708c17d864183cbaa23aa9bb943d216cae",
     "oracle_text_sha256": "c0e2f3aa5c7a0e6b4d6d4219dfcffcc63ef2536f145610d5ee5f2f08713ac771"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "dtk_black_red_cards::actual_megamorph_cards_turn_up_without_ward_and_get_one_counter",
+    "dtk_black_red_cards::skeleton_regenerates_without_changing_incarnation"
+  ]
 }

@@ -86,5 +86,9 @@
     "response_sha256": "c02d8bcd9274c04b45eb220e73b5e7708c17d864183cbaa23aa9bb943d216cae",
     "oracle_text_sha256": "c07e80ce37229991e06d1a8192196922ff7b059b6a21a294b97ee1d494a46085"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "dtk_black_red_cards::actual_megamorph_cards_turn_up_without_ward_and_get_one_counter",
+    "dtk_black_red_cards::turned_up_stormsinger_and_stormwing_affect_the_exact_target_or_cohort"
+  ]
 }

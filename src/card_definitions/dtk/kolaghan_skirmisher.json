@@ -51,5 +51,8 @@
     "response_sha256": "c02d8bcd9274c04b45eb220e73b5e7708c17d864183cbaa23aa9bb943d216cae",
     "oracle_text_sha256": "9bee63b10ee273fddbe4e56a887bd39bd941980e9d106b69b9b50f952973adfa"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "dtk_black_red_cards::actual_dash_cards_pay_their_printed_price_and_return_with_owned_haste"
+  ]
 }

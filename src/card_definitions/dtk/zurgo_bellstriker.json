@@ -61,5 +61,9 @@
     "response_sha256": "c02d8bcd9274c04b45eb220e73b5e7708c17d864183cbaa23aa9bb943d216cae",
     "oracle_text_sha256": "3987a28399bed8b0a6ad89993993922af0f236fdac7244a65d594f39b31558c6"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "dtk_black_red_cards::actual_dash_cards_pay_their_printed_price_and_return_with_owned_haste",
+    "dtk_black_red_cards::assassin_and_zurgo_recompute_their_opposite_power_restrictions"
+  ]
 }
