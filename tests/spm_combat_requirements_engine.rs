@@ -732,9 +732,18 @@ fn a_required_walker_companion_cannot_also_pay_the_lone_attackers_tax() {
         advance_to_attackers_for(&mut game, attacker);
         game.state.players[attacker.index()].mana = [0; 6];
         let paid_attack = Action::Attack { card: giant };
+        let free_attack = Action::AttackPlaneswalker {
+            card: elf,
+            defender: source,
+        };
         if lands == 1 {
             assert!(!game.legal_actions().contains(&paid_attack));
+            reject(&mut game, paid_attack.clone());
+            act(&mut game, free_attack);
             reject(&mut game, paid_attack);
+            finish_combat_choice(&mut game);
+            assert_eq!(game.state.attackers.len(), 1);
+            assert_eq!(game.state.attackers[0].card, elf);
         } else {
             let index = game
                 .legal_actions()
@@ -747,13 +756,7 @@ fn a_required_walker_companion_cannot_also_pay_the_lone_attackers_tax() {
                 .unwrap();
             act(&mut game, paid_attack);
             assert_eq!(game.snapshot(), indexed.snapshot());
-            act(
-                &mut game,
-                Action::AttackPlaneswalker {
-                    card: elf,
-                    defender: source,
-                },
-            );
+            act(&mut game, free_attack);
             act(&mut game, Action::FinishAttackers);
             assert_eq!(game.observe(attacker).attack_payment.unwrap().generic, 2);
             assert!(game.object_view(elf).tapped);

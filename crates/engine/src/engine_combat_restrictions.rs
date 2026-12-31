@@ -1136,26 +1136,15 @@ impl Game {
         {
             return true;
         }
-        if specific && taxed && !company {
-            // A free companion can also be the creature required to occupy
-            // an exact slot. Try the full extension before reserving a slot
-            // for a chosen taxable companion.
-            let required = self.maximum_attack_requirements(
-                actor,
-                &chosen,
-                false,
-                true,
-                defender_requirements,
-            );
-            if self.maximum_attack_requirements(actor, &chosen, true, true, defender_requirements)
+        let requirements_can_finish = |chosen: &[Attacker]| {
+            let required =
+                self.maximum_attack_requirements(actor, chosen, false, true, defender_requirements);
+            self.maximum_attack_requirements(actor, chosen, true, true, defender_requirements)
                 == required
-            {
-                return self.attackers_fundable(actor, &chosen);
-            }
-        }
+        };
         if taxed && !company {
-            // One other attacker suffices. Commit to one legal route, then
-            // charge the actual pair once, with both attackers tapped.
+            // Company needs one other legal attacker. An exact requirement
+            // can make both the companion's identity and their defender matter.
             let mut routes = vec![CombatDefender::Player(actor.other())];
             for (i, o) in self.state.objects.iter().enumerate() {
                 if o.zone != Zone::Battlefield {
@@ -1173,19 +1162,39 @@ impl Game {
                     routes.push(CombatDefender::Planeswalker(r));
                 }
             }
+            let mut companions = self.state.objects.iter().enumerate().filter_map(|(i, o)| {
+                let other = i as CardId;
+                (other != card
+                    && o.zone == Zone::Battlefield
+                    && self.can_declare_attacker(actor, other))
+                .then_some(other)
+            });
+            if specific {
+                // Check requirements and payment on the same pair. A
+                // companion tapped for combat may be unavailable for mana.
+                return companions.any(|other| {
+                    routes.iter().copied().any(|route| {
+                        if !self.can_attack_defender(other, route) {
+                            return false;
+                        }
+                        let pair = [
+                            chosen[0].clone(),
+                            Attacker {
+                                card: other,
+                                defender: Some(route),
+                                blocked: false,
+                            },
+                        ];
+                        requirements_can_finish(&pair) && self.attackers_fundable(actor, &pair)
+                    })
+                });
+            }
             let (player_cost, walker_cost) = self.attack_controller_taxes(actor.other());
             let mut companion = None;
             let mut best_price = (u32::MAX, true);
             let prefer_qualifier =
                 defender_requirements != 0 && matches!(defender, CombatDefender::Battle(_));
-            for (i, o) in self.state.objects.iter().enumerate() {
-                let other = i as CardId;
-                if other == card
-                    || o.zone != Zone::Battlefield
-                    || !self.can_declare_attacker(actor, other)
-                {
-                    continue;
-                }
+            for other in companions {
                 for &d in &routes {
                     let tax = match d {
                         CombatDefender::Player(_) => player_cost,
@@ -1213,11 +1222,7 @@ impl Game {
             };
             chosen.push(other);
         }
-        let required =
-            self.maximum_attack_requirements(actor, &chosen, false, true, defender_requirements);
-        self.maximum_attack_requirements(actor, &chosen, true, true, defender_requirements)
-            == required
-            && (!taxed || self.attackers_fundable(actor, &chosen))
+        requirements_can_finish(&chosen) && (!taxed || self.attackers_fundable(actor, &chosen))
     }
 
     // Above the assignment bound, use the same bounded class inventory
