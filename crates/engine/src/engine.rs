@@ -440,9 +440,9 @@ pub use replacements::{
     CreatureDamageShieldScope, CreatureDamageShieldView, DamageDoublerView, DamageEventOrderView,
     DamagePreventionKind, DamagePreventionView, DamageSourceCounterView,
     NoncombatDamageIncreaseView, PermanentCounterIncreaseView, PlayerCounterPlacementView,
-    PlayerOrBattleDamageIncreaseView, ProliferateReplacementView, ReplacementChoiceView,
-    ReplacementEffectView, SelfPlayerCounterReplacement, TokenDoublerView, TokenGroupView,
-    TokenRedirectionView,
+    PlayerOrBattleDamageIncreaseView, PreventionDamageShieldView, ProliferateReplacementView,
+    ReplacementChoiceView, ReplacementEffectView, SelfPlayerCounterReplacement, TokenDoublerView,
+    TokenGroupView, TokenRedirectionView,
 };
 
 use crate::shared_vec::SharedVec;
@@ -5074,6 +5074,8 @@ pub struct Observation {
     pub player_damage_shields: Vec<return_links::PlayerDamageShieldView>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub creature_damage_shields: Vec<CreatureDamageShieldView>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub prevention_damage_shields: Vec<PreventionDamageShieldView>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub damage_doublers: Vec<DamageDoublerView>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -12794,7 +12796,7 @@ impl Game {
             Action::ChooseToken { token }
                 if matches!(self.state.pending, Pending::Replacement { .. }) =>
             {
-                self.choose_optional_token_replacement(true, Some(token));
+                self.choose_optional_replacement(true, Some(token));
             }
             Action::ChooseToken { token } => {
                 self.create_tokens(actor, token, 1, false);
@@ -13191,7 +13193,7 @@ impl Game {
             Action::ChooseOptional { accept }
                 if matches!(self.state.pending, Pending::Replacement { .. }) =>
             {
-                self.choose_optional_token_replacement(accept, None);
+                self.choose_optional_replacement(accept, None);
             }
             Action::ChooseOptional { accept: false }
                 if matches!(self.state.pending, Pending::LinkedExile { .. }) =>
@@ -16468,6 +16470,7 @@ impl Game {
                 .creature_damage_shields
                 .retain(|shield| shield.scope.lasts_until_next_turn());
             roles.nonhuman_source_damage_shields.clear();
+            roles.prevention_damage_shields = None;
             if let Some(rows) = &mut roles.creature_damage_redirections {
                 rows.retain(|effect| !effect.player_and_permanents_this_turn);
                 if rows.is_empty() {
@@ -18957,6 +18960,11 @@ impl Game {
                 .roles
                 .as_ref()
                 .map_or_else(Vec::new, |roles| roles.token_doublers.to_vec()),
+            prevention_damage_shields: s
+                .roles
+                .as_ref()
+                .and_then(|roles| roles.prevention_damage_shields.as_ref())
+                .map_or_else(Vec::new, |rows| rows.to_vec()),
             creature_damage_redirections: s
                 .roles
                 .as_ref()

@@ -126,6 +126,8 @@ pub(super) struct RoleState {
     pub damage_life_floors: legality_work::Rows<life_loss::DamageLifeFloorView>,
     pub player_damage_shields: legality_work::Rows<return_links::PlayerDamageShieldView>,
     pub creature_damage_shields: legality_work::Rows<CreatureDamageShieldView>,
+    /// The spell has left the stack when it deals additional damage.
+    pub prevention_damage_shields: Option<SharedVec<PreventionDamageShieldView>>,
     /// A Human source cannot see any candidate from this independent family.
     pub nonhuman_source_damage_shields: legality_work::Rows<CreatureDamageShieldView>,
     pub damage_doublers: legality_work::Rows<DamageDoublerView>,
@@ -236,6 +238,10 @@ impl RoleState {
             + self.creature_damage_shields.len() * std::mem::size_of::<CreatureDamageShieldView>()
             + self.nonhuman_source_damage_shields.len()
                 * std::mem::size_of::<CreatureDamageShieldView>()
+            + self.prevention_damage_shields.as_ref().map_or(0, |rows| {
+                std::mem::size_of::<Vec<PreventionDamageShieldView>>()
+                    + rows.len() * std::mem::size_of::<PreventionDamageShieldView>()
+            })
             + self.damage_doublers.len() * std::mem::size_of::<DamageDoublerView>()
             + self.controlled_damage_doublers.len()
                 * std::mem::size_of::<ControlledDamageDoublerView>()

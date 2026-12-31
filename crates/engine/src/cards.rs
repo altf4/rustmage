@@ -6295,6 +6295,9 @@ pub enum Instruction {
     PreventControlledCreatureDamageFromColorsThisTurn(u8),
     /// Prevent creature damage to the controller and their current creatures this turn.
     PreventCreatureDamageToControllerAndCreaturesThisTurn,
+    /// Prevent opposing damage to the controller and their permanents this turn.
+    /// For each event, this spell may deal the prevented amount to its exact target.
+    PreventOpposingDamageAndMayDealToTargetThisTurn,
     /// Prevent damage from opposing creatures, regardless of recipient or combat status.
     PreventOpposingCreatureDamageThisTurn,
     /// Until your next turn, double damage to the damaged player or their permanents.

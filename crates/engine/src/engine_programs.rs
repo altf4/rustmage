@@ -10631,6 +10631,9 @@ impl Game {
                         &item,
                         CreatureDamageShieldScope::OpposingCreatureSources,
                     ),
+                Instruction::PreventOpposingDamageAndMayDealToTargetThisTurn => {
+                    self.prevent_opposing_damage_with_follow_up(&item);
+                }
                 Instruction::PreventCreatureDamageToControllerAndCreaturesThisTurn => self
                     .prevent_creature_damage_this_turn(
                         &item,

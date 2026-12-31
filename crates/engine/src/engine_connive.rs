@@ -236,6 +236,7 @@ impl Game {
             damage_source_counters: Vec::new(),
             damage_counter_removals: Vec::new(),
             damage_mills: Vec::new(),
+            prevented_for_damage: Vec::new(),
             damage_event_order: Vec::new(),
         })
     }
