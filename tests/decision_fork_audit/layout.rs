@@ -130,7 +130,7 @@ check_record!(
 check_record!(
     TargetingLki,
     switch [],
-    replay [source_details, source_combat_opponents, target_types]
+    replay [source_details, source_combat_opponents, target_types, attached_copy]
 );
 
 check_record!(

@@ -49,6 +49,31 @@ impl Game {
         }
     }
 
+    pub(super) fn departing_attachment_copy_recipe(&self, object: ObjectRef) -> Option<CopyRecipe> {
+        let state = &self.state;
+        state
+            .stack
+            .iter()
+            .chain(&state.pending_triggers)
+            .chain(&state.ordering_triggers)
+            .chain(state.resolving.iter().map(|r| &r.item))
+            .chain(state.announcing.iter().map(|a| &a.item))
+            .chain(state.activation_payment.iter().map(|p| &p.item))
+            .chain(
+                state
+                    .mana_announcement_stack
+                    .iter()
+                    .flat_map(|frames| frames.iter())
+                    .map(|frame| &frame.announcement.item),
+            )
+            .flat_map(SpellView::with_captured_copies)
+            .any(|item| {
+                item.attachment_reference(&state.objects) == Some(object)
+                    && item.needs_copy_lki(Subject::Attached)
+            })
+            .then(|| self.copiable_recipe(object))
+    }
+
     pub(super) fn recipe_for_subject(
         &self,
         item: &SpellView,
@@ -70,8 +95,22 @@ impl Game {
                 )
             }
             Subject::Attached => {
-                if let Some(id) = self.attached_permanent(item) {
-                    return Some(self.copiable_recipe(self.object_ref(id)));
+                let attachment = item.attachment_reference(&self.state.objects)?;
+                if self.object_ref(attachment.card) == attachment
+                    && matches!(
+                        self.state.objects[attachment.card as usize].zone,
+                        Zone::Battlefield | Zone::PhasedOut
+                    )
+                {
+                    return Some(self.copiable_recipe(attachment));
+                }
+                if let Some(&(object, recipe)) = item
+                    .targeting_lki
+                    .as_ref()
+                    .and_then(|facts| facts.attached_copy.as_deref())
+                    && object == attachment
+                {
+                    return Some(recipe);
                 }
                 let source = item.source?;
                 if self.on_battlefield(source.id) && self.object_ref(source.id) == source.object {

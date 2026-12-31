@@ -14896,8 +14896,19 @@ impl Game {
                     subject,
                     amount,
                     ability,
+                }
+                | Instruction::CreateCopyTokenUntilEndOfCombat {
+                    subject,
+                    amount,
+                    ability,
                 } => {
                     if let Some(recipe) = self.recipe_for_subject(&item, subject) {
+                        use temporary_tokens::TokenCleanup;
+                        let cleanup = if matches!(instruction, Instruction::CreateCopyTokenUntilEndOfCombat { .. }) {
+                            TokenCleanup::EndCombatExile { ability }
+                        } else {
+                            TokenCleanup::NextEndStepExile { ability }
+                        };
                         self.stage_copy_creation_inner(
                             item.controller,
                             recipe,
@@ -14910,9 +14921,7 @@ impl Game {
                                     death_trigger: None,
                                     post_entry_counters_from_source: None,
                                     attack: temporary_tokens::TokenAttack::None,
-                                    cleanup: temporary_tokens::TokenCleanup::NextEndStepExile {
-                                        ability,
-                                    },
+                                    cleanup,
                                 },
                             )),
                         );

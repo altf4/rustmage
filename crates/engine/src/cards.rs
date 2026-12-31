@@ -7779,6 +7779,12 @@ pub enum Instruction {
         amount: u16,
         ability: u16,
     },
+    /// Copy the subject and schedule an end-of-combat exile for the actual created group.
+    CreateCopyTokenUntilEndOfCombat {
+        subject: Subject,
+        amount: u16,
+        ability: u16,
+    },
     CreateCounteredCopyToken {
         subject: Subject,
         exceptions: CopyExceptions,
@@ -11406,7 +11412,8 @@ impl Instruction {
         match self {
             Self::CreateCopyToken { subject, .. }
             | Self::CreateCounteredCopyToken { subject, .. }
-            | Self::CreateCopyTokenUntilNextEndStep { subject, .. } => *subject == expected,
+            | Self::CreateCopyTokenUntilNextEndStep { subject, .. }
+            | Self::CreateCopyTokenUntilEndOfCombat { subject, .. } => *subject == expected,
             Self::CreateSourceCopyWithStartingLoyalty { .. }
             | Self::CopySourceOntoCombatDamageRecipient => expected == Subject::Source,
             _ => false,
