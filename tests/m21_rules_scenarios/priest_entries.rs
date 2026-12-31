@@ -97,6 +97,26 @@ fn inclusive_entry_exile_replaces_tokens_without_erasing_creation_or_real_casts(
         act(&mut game, Action::Pass);
     }
     cast(&mut game, duplicate, Some(Target::Spell(actual)));
+    for _ in 0..2 {
+        act(&mut game, Action::Pass);
+        act(&mut game, Action::Pass);
+    }
+    // Double Major and its copy have resolved, with no creature entry.
+    assert_eq!(game.state.pending, Pending::Priority);
+    assert_eq!(game.object_view(actual).zone, Zone::Stack);
+    assert!(!has_creature_token(&game));
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    // The actual Inspector has an investigate trigger as well as Tremors.
+    assert!(matches!(
+        game.state.pending,
+        Pending::OrderTriggers { player: Player::P0 }
+    ));
+    while matches!(game.state.pending, Pending::OrderTriggers { .. }) {
+        choose(&mut game, |action| {
+            matches!(action, Action::PutTrigger { .. })
+        });
+    }
     settle(&mut game);
     assert_eq!(game.object_view(actual).zone, Zone::Battlefield);
     assert!(game.state.objects[actual as usize].entered_from_cast_spell);
