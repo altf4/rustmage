@@ -128,6 +128,7 @@
     }
   ],
   "rules_tests": [
-    "bfz_br_red_interactions::zada_copies_a_spell_its_controller_cast_for_each_other_creature_in_the_chosen_order"
+    "bfz_br_red_interactions::zada_copies_a_spell_its_controller_cast_for_each_other_creature_in_the_chosen_order",
+    "bfz_br_red_interactions::return_the_favor_uses_zadas_copied_ability_controller_and_mirrorwings_original_caster"
   ]
 }

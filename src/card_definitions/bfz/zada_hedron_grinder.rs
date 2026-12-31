@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             ordinal: None,
         },
-        &[Instruction::CopyCastSpellToEachOtherCreature],
+        &[Instruction::CopyCastSpellToEachOtherCreatureYouControl],
     )],
     ..CardRules::EMPTY
 };

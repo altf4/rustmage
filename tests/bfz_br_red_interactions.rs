@@ -263,3 +263,105 @@ fn dragonmaster_outcast_checks_six_lands_twice_before_creating_a_flying_five_fiv
     assert_eq!(root.object_view(dragon).colors, colors::RED);
     assert!(root.keywords(dragon).contains(Keywords::FLYING));
 }
+
+#[test]
+fn return_the_favor_uses_zadas_copied_ability_controller_and_mirrorwings_original_caster() {
+    let p = Player::P0;
+    let q = Player::P1;
+    for (name, copy_controller) in [("Zada, Hedron Grinder", q), ("Mirrorwing Dragon", p)] {
+        let mut game = scenario(p);
+        let source = put(&mut game, p, name, Zone::Battlefield);
+        let own = ["Bear Cub", "Hill Giant"].map(|card| put(&mut game, p, card, Zone::Battlefield));
+        let opposing = ["Grizzly Bears", "Colossal Dreadmaw"]
+            .map(|card| put(&mut game, q, card, Zone::Battlefield));
+        let [eligible, ineligible] = if copy_controller == q {
+            [opposing, own]
+        } else {
+            [own, opposing]
+        };
+        let growth = put(&mut game, p, "Giant Growth", Zone::Hand);
+        let favor = put(&mut game, q, "Return the Favor", Zone::Hand);
+        cast(&mut game, growth, Some(Target::Card(source)));
+        let original = game.state.stack.last().unwrap().id;
+        act(&mut game, Action::Pass);
+        act(&mut game, Action::AnnounceCast { card: favor });
+        act(&mut game, Action::ChooseMode { mode: 0 });
+        act(
+            &mut game,
+            Action::ChooseTarget {
+                target: Target::Stack(original),
+            },
+        );
+        pay(&mut game);
+        passes(&mut game);
+        let copy = game.state.stack.last().unwrap();
+        assert!(copy.is_copy);
+        assert_eq!(copy.controller, q);
+        passes(&mut game);
+
+        assert_eq!(game.actor(), Some(copy_controller));
+        let pick = |game: &Game, card| Action::ChooseEffectObject {
+            object: game.object_ref(card),
+        };
+        for card in [source, ineligible[0], ineligible[1]] {
+            let invalid = pick(&game, card);
+            reject(&mut game, invalid);
+        }
+        let before = game.snapshot();
+        let mut reverse = game.clone();
+        let [first, second] = eligible;
+        let [first_power, second_power] = eligible.map(|card| stats(&game, card).0);
+        for card in eligible {
+            let action = pick(&game, card);
+            let slot = game
+                .legal_actions()
+                .iter()
+                .position(|candidate| *candidate == action)
+                .unwrap();
+            let mut indexed = game.clone();
+            indexed
+                .apply_index(copy_controller, indexed.revision(), slot)
+                .unwrap();
+            act(&mut game, action);
+            assert_eq!(game.snapshot(), indexed.snapshot());
+        }
+        for card in [second, first] {
+            let action = pick(&reverse, card);
+            act(&mut reverse, action);
+        }
+        assert_ne!(game.snapshot(), reverse.snapshot());
+        for branch in [&game, &reverse] {
+            assert!(branch.state.stack.iter().rev().take(2).all(|spell| {
+                spell.kind == StackKind::Spell
+                    && spell.is_copy
+                    && spell.controller == copy_controller
+            }));
+        }
+        passes(&mut game);
+        passes(&mut reverse);
+        assert_eq!(stats(&game, first).0, first_power);
+        assert_eq!(stats(&game, second).0, second_power + 3);
+        assert_eq!(stats(&reverse, first).0, first_power + 3);
+        assert_eq!(stats(&reverse, second).0, second_power);
+        reverse.restore(&before).unwrap();
+        assert_eq!(reverse.actor(), Some(copy_controller));
+
+        passes(&mut game);
+        passes(&mut game);
+        assert_eq!(game.actor(), Some(p));
+        for card in own {
+            let action = pick(&game, card);
+            act(&mut game, action);
+        }
+        settle(&mut game);
+        let extra = if copy_controller == p { 3 } else { 0 };
+        assert_eq!(stats(&game, own[0]).0, 5 + extra);
+        assert_eq!(stats(&game, own[1]).0, 6 + extra);
+        assert_eq!(stats(&game, opposing[0]).0, 5 - extra);
+        assert_eq!(stats(&game, opposing[1]).0, 9 - extra);
+        assert_eq!(
+            stats(&game, source).0,
+            if copy_controller == q { 6 } else { 7 }
+        );
+    }
+}
