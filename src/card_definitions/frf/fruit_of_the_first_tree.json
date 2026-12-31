@@ -91,5 +91,8 @@
     "response_sha256": "68763df287d52a9a2d6f947f2fae674c56b8aa04784991e655219fae2ec9ea24",
     "oracle_text_sha256": "ab8c94c5890d00e07bd342a4eea5306df6b399b566ca4eebd82dcdb052ab17d8"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "frf_green_gold_cards::fruit_of_the_first_tree_rewards_the_aura_controller_for_the_last_known_toughness"
+  ]
 }

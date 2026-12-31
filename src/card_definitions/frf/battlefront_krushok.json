@@ -81,5 +81,8 @@
     "response_sha256": "68763df287d52a9a2d6f947f2fae674c56b8aa04784991e655219fae2ec9ea24",
     "oracle_text_sha256": "f82a28d466131cfbf6dabc92c9cacddf720e65883c358ee9606f2d6e11b63259"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "frf_green_gold_cards::battlefront_krushok_limits_blocks_on_itself_and_allies_with_plus_one_counters"
+  ]
 }

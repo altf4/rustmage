@@ -516,3 +516,161 @@ fn silumgar_keeps_the_defending_player_even_when_the_attacked_planeswalker_leave
     assert_eq!(stats(&game, late), (2, 2));
     assert_eq!(stats(&game, dragon), (5, 5));
 }
+
+#[test]
+fn abzan_kin_guard_rechecks_its_controllers_white_and_black_permanents() {
+    let mut game = scenario(P);
+    let guard = put(&mut game, P, "Abzan Kin-Guard", Zone::Battlefield);
+    put(&mut game, Q, "Sengir Vampire", Zone::Battlefield);
+    put(&mut game, P, "Plains", Zone::Battlefield);
+    assert!(!game.keywords(guard).contains(Keywords::LIFELINK));
+    for name in ["Glorious Anthem", "Sengir Vampire"] {
+        let enabler = put(&mut game, P, name, Zone::Battlefield);
+        assert!(game.keywords(guard).contains(Keywords::LIFELINK));
+        game.move_object(enabler, Zone::Graveyard);
+        assert!(!game.keywords(guard).contains(Keywords::LIFELINK));
+    }
+}
+
+#[test]
+fn battlefront_krushok_limits_blocks_on_itself_and_allies_with_plus_one_counters() {
+    let mut game = scenario(P);
+    let source = put(&mut game, P, "Battlefront Krushok", Zone::Battlefield);
+    let ally = put(&mut game, P, "Bear Cub", Zone::Battlefield);
+    let other = put(&mut game, P, "Grizzly Bears", Zone::Battlefield);
+    let a = put(&mut game, Q, "Bear Cub", Zone::Battlefield);
+    let b = put(&mut game, Q, "Grizzly Bears", Zone::Battlefield);
+    for card in [ally, a] {
+        game.set_counters(card, Counters::of(CounterKind::PlusOne, 1));
+    }
+    game.set_counters(other, Counters::of(CounterKind::Charge, 1));
+    assert!(!game.keywords(a).contains(Keywords::MAX_ONE_BLOCKER));
+    for attacker in [source, ally, other] {
+        let mut fork = game.clone();
+        attack(&mut fork, &[attacker]);
+        passes(&mut fork);
+        act(
+            &mut fork,
+            Action::Block {
+                attacker,
+                blocker: a,
+            },
+        );
+        let second = Action::Block {
+            attacker,
+            blocker: b,
+        };
+        if attacker == other {
+            act(&mut fork, second);
+        } else {
+            reject(&mut fork, second);
+        }
+    }
+    game.move_object(source, Zone::Exile);
+    assert!(!game.keywords(ally).contains(Keywords::MAX_ONE_BLOCKER));
+}
+
+#[test]
+fn destructor_dragon_dies_and_can_destroy_either_players_noncreature_permanent() {
+    let mut game = scenario(P);
+    let source = put(&mut game, P, "Destructor Dragon", Zone::Battlefield);
+    assert!(game.keywords(source).contains(Keywords::FLYING));
+    let land = put(&mut game, P, "Forest", Zone::Battlefield);
+    let equipment = put(&mut game, Q, "Short Bow", Zone::Battlefield);
+    let creature = put(&mut game, Q, "Bear Cub", Zone::Battlefield);
+    let removal = put(&mut game, P, "Murder", Zone::Hand);
+    cast(&mut game, removal, Some(Target::Card(source)));
+    passes(&mut game);
+    reject(&mut game, target(creature));
+    for victim in [land, equipment] {
+        let mut fork = game.clone();
+        act(&mut fork, target(victim));
+        settle(&mut fork);
+        assert_eq!(fork.object_view(victim).zone, Zone::Graveyard);
+    }
+}
+
+#[test]
+fn fruit_of_the_first_tree_rewards_the_aura_controller_for_the_last_known_toughness() {
+    let mut game = scenario(P);
+    let bear = put(&mut game, Q, "Bear Cub", Zone::Battlefield);
+    let aura = put(&mut game, P, "Fruit of the First Tree", Zone::Hand);
+    cast(&mut game, aura, Some(Target::Card(bear)));
+    settle(&mut game);
+    assert_eq!(
+        game.object_view(aura).attached_to,
+        Some(game.object_ref(bear))
+    );
+    game.set_counters(bear, Counters::of(CounterKind::PlusOne, 2));
+    let mut exiled = game.clone();
+    exiled.move_object(bear, Zone::Exile);
+    exiled.state_based_actions();
+    exiled.give_priority();
+    exiled.prepare_triggers();
+    settle(&mut exiled);
+    assert_eq!(exiled.state.players[0].life, 20);
+    assert_eq!(exiled.state.players[0].cards_drawn_this_turn, 0);
+
+    let removal = put(&mut game, P, "Murder", Zone::Hand);
+    cast(&mut game, removal, Some(Target::Card(bear)));
+    settle(&mut game);
+    assert_eq!(game.object_view(aura).zone, Zone::Graveyard);
+    assert_eq!(game.state.players[0].life, 24);
+    assert_eq!(game.state.players[0].cards_drawn_this_turn, 4);
+    assert_eq!(game.state.players[1].life, 20);
+    assert_eq!(game.state.players[1].cards_drawn_this_turn, 0);
+}
+
+#[test]
+fn shamanic_revelation_draws_for_every_ally_but_gains_four_only_for_power_four_or_greater() {
+    let mut game = scenario(Q);
+    put(&mut game, P, "Shivan Dragon", Zone::Battlefield);
+    let spell = put(&mut game, Q, "Shamanic Revelation", Zone::Hand);
+    cast(&mut game, spell, None);
+    let mut empty = game.clone();
+    settle(&mut empty);
+    assert_eq!(empty.state.players[1].cards_drawn_this_turn, 0);
+    assert_eq!(empty.state.players[1].life, 20);
+    for name in ["Hill Giant", "Air Elemental", "Shivan Dragon"] {
+        put(&mut game, Q, name, Zone::Battlefield);
+    }
+    settle(&mut game);
+    assert_eq!(game.state.players[1].cards_drawn_this_turn, 3);
+    assert_eq!(game.state.players[1].life, 28);
+}
+
+#[test]
+fn winds_of_qal_sisma_fixes_its_ferocious_branch_at_resolution_for_both_sides_of_a_block() {
+    let mut game = scenario(P);
+    let attacker = put(&mut game, P, "Bear Cub", Zone::Battlefield);
+    let blocker = put(&mut game, Q, "Grizzly Bears", Zone::Battlefield);
+    let enabler = put(&mut game, P, "Air Elemental", Zone::Battlefield);
+    attack(&mut game, &[attacker]);
+    passes(&mut game);
+    act(&mut game, Action::Block { attacker, blocker });
+    act(&mut game, Action::FinishBlockers);
+    game.state.players[0].mana = [0, 0, 0, 0, 1, 1];
+    let spell = put(&mut game, P, "Winds of Qal Sisma", Zone::Hand);
+    cast(&mut game, spell, None);
+    for ferocious in [false, true] {
+        let mut fork = game.clone();
+        if !ferocious {
+            fork.move_object(enabler, Zone::Exile);
+        }
+        settle(&mut fork);
+        if ferocious {
+            fork.move_object(enabler, Zone::Exile);
+        }
+        advance_to(&mut fork, |g| g.state.step == Step::EndCombat);
+        assert_eq!(fork.object_view(attacker).zone, Zone::Battlefield);
+        assert_eq!(fork.object_view(attacker).damage, 0);
+        assert_eq!(
+            fork.object_view(blocker).zone,
+            if ferocious {
+                Zone::Graveyard
+            } else {
+                Zone::Battlefield
+            }
+        );
+    }
+}

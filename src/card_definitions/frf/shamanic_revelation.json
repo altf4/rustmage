@@ -81,5 +81,8 @@
     "response_sha256": "68763df287d52a9a2d6f947f2fae674c56b8aa04784991e655219fae2ec9ea24",
     "oracle_text_sha256": "f9508c301bb10873ef4f100a735b2ad4f52a73df4650647e3d2ff3273a2a92a7"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "frf_green_gold_cards::shamanic_revelation_draws_for_every_ally_but_gains_four_only_for_power_four_or_greater"
+  ]
 }

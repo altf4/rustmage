@@ -101,5 +101,8 @@
     "response_sha256": "68763df287d52a9a2d6f947f2fae674c56b8aa04784991e655219fae2ec9ea24",
     "oracle_text_sha256": "5425f2fd919f73683ebdc775c3b83ca4c5497b29a8ddfffe39868ec405a5d956"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "frf_green_gold_cards::abzan_kin_guard_rechecks_its_controllers_white_and_black_permanents"
+  ]
 }
