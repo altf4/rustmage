@@ -60,6 +60,7 @@ impl CombatPayment {
 
 /// Costs frozen from the current declaration window, keyed by the exact
 /// potential blocker. A creature can block several attackers for one charge.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) struct BlockTaxes {
     pub uniform: u32,
     by_blocker: linear::IdMap<(CardId, u32)>,
