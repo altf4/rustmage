@@ -339,3 +339,48 @@ fn entry_modes_do_not_multiply_color_and_exact_permanent_bonus_work() {
     game.move_object(chosen, Zone::Battlefield);
     assert_eq!(stats(&game, chosen), (3, 2));
 }
+
+#[test]
+fn active_player_target_checks_live_control_for_either_caster() {
+    const TAP: CardRules = CardRules {
+        effect: Effect::Spell(
+            one(TargetRule::permanent(
+                CREATURE_KIND,
+                TargetRelation::ActivePlayer,
+            )),
+            &[Instruction::Tap(Subject::Targets)],
+        ),
+        ..CardRules::EMPTY
+    };
+    let _fixture = fixture_rules::activate(&[(Card::Shock, &TAP)]);
+    for active in [P, Q] {
+        let mut game = scenario(active);
+        let legal = put(&mut game, active, "Bear Cub", Zone::Battlefield);
+        let other = put(&mut game, active.other(), "Hill Giant", Zone::Battlefield);
+        let card = spawn(&mut game, P, Card::Shock, Zone::Hand);
+        if active != P {
+            act(&mut game, Action::Pass);
+        }
+        act(&mut game, Action::AnnounceCast { card });
+        reject(
+            &mut game,
+            Action::ChooseTarget {
+                target: Target::Card(other),
+            },
+        );
+        act(
+            &mut game,
+            Action::ChooseTarget {
+                target: Target::Card(legal),
+            },
+        );
+        pay(&mut game);
+        let mut stolen = game.clone();
+        stolen.change_controller(stolen.object_ref(legal), active.other());
+        settle(&mut stolen);
+        assert!(!stolen.object_view(legal).tapped);
+        settle(&mut game);
+        assert!(game.object_view(legal).tapped);
+        assert!(!game.object_view(other).tapped);
+    }
+}

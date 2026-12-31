@@ -505,6 +505,8 @@ pub enum TargetRelation {
     Any,
     You,
     Opponent,
+    /// The player whose turn it is, independent of who controls a copy.
+    ActivePlayer,
     DefendingPlayer,
     DamagedPlayer,
 }

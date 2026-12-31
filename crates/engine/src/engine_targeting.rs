@@ -5274,6 +5274,7 @@ impl Game {
                             TargetRelation::Any => true,
                             TargetRelation::You => player == controller,
                             TargetRelation::Opponent => player != controller,
+                            TargetRelation::ActivePlayer => player == self.state.active,
                             TargetRelation::DefendingPlayer => {
                                 qualification.and_then(|facts| facts.defending_player)
                                     == Some(player)
