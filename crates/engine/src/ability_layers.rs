@@ -1006,6 +1006,7 @@ pub enum StaticAbilityFragment {
     },
     LifeGainAdditional(u16),
     LifeGainDouble,
+    OpponentLifeGainBecomesLoss,
     OpponentLifeLossDoubleOnOwnTurn,
     /// Replace a reduction to zero or less by transforming this source and
     /// setting its controller's life total. A failed transform loses the game.

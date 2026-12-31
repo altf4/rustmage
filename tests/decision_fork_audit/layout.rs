@@ -217,6 +217,18 @@ check_record!(
 );
 
 check_record!(
+    cast_rollback_mana::LifeGainReceipt,
+    switch [],
+    replay [player, base, plan]
+);
+
+check_record!(
+    DamageResults,
+    switch [],
+    replay [gains, from_white_spell, excess_recipients, excess_damage_controllers]
+);
+
+check_record!(
     cast_rollback_mana::ActiveManaReplay,
     switch [],
     replay [

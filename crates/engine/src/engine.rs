@@ -2821,7 +2821,7 @@ pub struct CounterPlacementView {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct DamageResults {
-    gains: legality_work::Rows<LifeTriggerView>,
+    gains: legality_work::Rows<(Player, life_gain::LifeGainPlan)>,
     from_white_spell: bool,
     excess_recipients: legality_work::Rows<ExcessDamageRecipient>,
     excess_damage_controllers: u8,
@@ -16510,9 +16510,12 @@ impl Game {
                 });
             }
         }
+        let mut settled_gains = vec![life_gain::LifeGainPlan::default(); gains.len()];
         for player in [self.state.active, self.state.active.other()] {
-            for gain in gains.iter_mut().filter(|gain| gain.player == player) {
-                gain.amount = self.plan_life_gain(player, gain.amount);
+            for (event, settled) in gains.iter().zip(&mut settled_gains) {
+                if event.player == player {
+                    *settled = self.plan_life_gain(player, event.amount);
+                }
             }
         }
         self.refresh_excess_threshold(events);
@@ -16532,7 +16535,11 @@ impl Game {
             excess()
         };
         DamageResults {
-            gains: gains.into(),
+            gains: gains
+                .into_iter()
+                .map(|gain| gain.player)
+                .zip(settled_gains)
+                .collect(),
             from_white_spell,
             excess_recipients: excess_recipients.into(),
             excess_damage_controllers,
@@ -16565,9 +16572,11 @@ impl Game {
             let gain = results
                 .gains
                 .iter()
-                .filter(|e| e.player == player)
-                .try_fold(0i128, |n, e| n.checked_add(e.amount))
-                .capacity("simultaneous life gains exhausted");
+                .filter(|(recipient, _)| *recipient == player)
+                .try_fold(0i128, |total, (_, plan)| {
+                    total.checked_add(plan.net_change())
+                })
+                .capacity("simultaneous life changes exhausted");
             plans[player.index()] =
                 self.plan_damage_life_loss(player, losses[player.index()], gain);
         }
@@ -16680,8 +16689,8 @@ impl Game {
             [Player::P0, Player::P1],
             results.from_white_spell,
         );
-        for gain in &results.gains {
-            self.commit_life_gain_caused_by(gain.player, gain.amount, results.from_white_spell);
+        for (player, plan) in &results.gains {
+            self.commit_life_gain_plan_caused_by(*player, plan, results.from_white_spell);
         }
         self.record_combat_and_excess_damage(events);
         // Cohort guards see the actual life lost to this completed damage batch.

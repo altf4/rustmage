@@ -233,3 +233,174 @@ fn ambiguous_life_gains_require_a_real_player_choice() {
         assert_eq!(branch.hand_count(player), 1);
     }
 }
+
+const CONVERT_GAIN: CardRules = CardRules {
+    effect: Effect::Permanent,
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::OpponentLifeGainBecomesLoss],
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn gain_to_loss_ends_gain_replacements_and_keeps_ordered_life_events_across_forks() {
+    let remedy = Card::from_name("Rest in Peace").unwrap();
+    let doubler = Card::from_name("Swiftfoot Boots").unwrap();
+    let _rules = fixture_rules::activate(&[
+        (remedy, &CONVERT_GAIN),
+        (doubler, &DOUBLE),
+        (Card::from_name("Opt").unwrap(), &GAIN),
+    ]);
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let convert = put(&mut game, opponent, remedy.name(), Zone::Battlefield);
+    let duplicate = put(&mut game, opponent, remedy.name(), Zone::Battlefield);
+    let double = put(&mut game, player, doubler.name(), Zone::Battlefield);
+    let witness = put(&mut game, player, "Ajani's Pridemate", Zone::Battlefield);
+    put(&mut game, player, "Island", Zone::Library);
+    resolve_spell(&mut game, player, "Opt");
+    let view = game.observe(player).life_gain_replacement_choice.unwrap();
+    assert_eq!(view.amount, 3);
+    assert_eq!(view.effects.len(), 3);
+    assert!(
+        game.observe(opponent)
+            .life_gain_replacement_choice
+            .is_none()
+    );
+    let saved = game.snapshot();
+    for (source, loss) in [(convert, 3), (duplicate, 3), (double, 6)] {
+        let action = choose_effect(&game, source);
+        let index = game
+            .legal_actions()
+            .iter()
+            .position(|a| a == &action)
+            .unwrap();
+        let mut raw = game.clone();
+        let mut indexed = game.clone();
+        indexed.apply_index(player, game.revision(), index).unwrap();
+        act(&mut raw, action.clone());
+        settle(&mut raw);
+        settle(&mut indexed);
+        assert_eq!(raw.snapshot(), indexed.snapshot());
+        let state = &raw.state.players[player.index()];
+        assert_eq!(state.life, 20 - i128::from(loss));
+        assert_eq!(state.life_lost_this_turn, loss as u128);
+        assert_eq!(state.life_gained_this_turn, 0);
+        assert_eq!(state.life_gain_events_this_turn, 0);
+        assert_eq!(raw.counter_count(witness, CounterKind::PlusOne), 0);
+        assert_eq!(raw.hand_count(player), 1);
+        indexed.restore(&saved).unwrap();
+        act(&mut indexed, action);
+        settle(&mut indexed);
+        assert_eq!(raw.snapshot(), indexed.snapshot());
+    }
+}
+
+#[test]
+fn converted_gains_use_loss_replacements_but_a_gain_prohibition_still_prevents_the_event() {
+    let remedy = Card::from_name("Rest in Peace").unwrap();
+    let _rules = fixture_rules::activate(&[(remedy, &CONVERT_GAIN), (Card::HillGiant, &PROHIBIT)]);
+    let provider = Player::P1;
+    let gainer = provider.other();
+    let mut game = scenario(provider);
+    put(&mut game, provider, remedy.name(), Zone::Battlefield);
+    put(
+        &mut game,
+        provider,
+        "Bloodletter of Aclazotz",
+        Zone::Battlefield,
+    );
+    game.gain_life(gainer, 3);
+    game.gain_life(provider, 3);
+    assert_eq!(life(&game, gainer), 14);
+    assert_eq!(life(&game, provider), 23);
+    assert_eq!(game.state.players[gainer.index()].life_lost_this_turn, 6);
+    assert_eq!(
+        game.state.players[provider.index()].life_gain_events_this_turn,
+        1
+    );
+    put(&mut game, provider, "Hill Giant", Zone::Battlefield);
+    game.gain_life(gainer, 3);
+    game.gain_life(provider, 3);
+    assert_eq!(life(&game, gainer), 14);
+    assert_eq!(life(&game, provider), 23);
+}
+
+#[test]
+fn lifelink_converted_to_loss_preserves_both_players_damage_and_the_single_gain_event() {
+    let remedy = Card::from_name("Rest in Peace").unwrap();
+    let _rules = fixture_rules::activate(&[(remedy, &CONVERT_GAIN), (Card::Shock, &BATCH_DAMAGE)]);
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    put(&mut game, opponent, remedy.name(), Zone::Battlefield);
+    resolve_spell(&mut game, player, "Shock");
+    assert_eq!(life(&game, player), 14);
+    assert_eq!(life(&game, opponent), 18);
+    let player = &game.state.players[player.index()];
+    assert_eq!(
+        (player.life_lost_this_turn, player.life_gained_this_turn),
+        (6, 0)
+    );
+    assert_eq!(player.life_gain_events_this_turn, 0);
+}
+
+#[test]
+fn keeping_a_mana_activation_replays_the_frozen_converted_gain_once() {
+    const GAIN_LAND: CardRules = CardRules {
+        effect: Effect::Land,
+        activated: &[ActivatedAbility::tap(&[
+            Instruction::AddMana(ManaProduction::colored(ChoiceColor::Blue, 1)),
+            Instruction::gain_life(2),
+        ])],
+        ..CardRules::EMPTY
+    };
+    let remedy = Card::from_name("Rest in Peace").unwrap();
+    let land = Card::from_name("Radiant Fountain").unwrap();
+    let _rules = fixture_rules::activate(&[(remedy, &CONVERT_GAIN), (land, &GAIN_LAND)]);
+    let caster = Player::P0;
+    let mut game = scenario(caster);
+    put(&mut game, caster.other(), remedy.name(), Zone::Battlefield);
+    let producer = put(&mut game, caster, land.name(), Zone::Battlefield);
+    let spell = put(&mut game, caster, "Opt", Zone::Hand);
+    game.state.players[caster.index()].mana = [0; 6];
+    game.state.cast_rollback = Some(Box::new(CastRollback::new(
+        game.state.clone(),
+        caster,
+        spell,
+    )));
+    act(&mut game, Action::AnnounceCast { card: spell });
+    choose(
+        &mut game,
+        |action| matches!(action, Action::ActivateMana { card, .. } if *card == producer),
+    );
+    assert_eq!(life(&game, caster), 18);
+    game.finish_cast_rollback(false);
+    assert_eq!(game.state.pending, Pending::ManaRollback { player: caster });
+    let snapshot = game.snapshot();
+    for keep in [true, false] {
+        let action = Action::ChooseManaRollback { keep };
+        let index = game
+            .legal_actions()
+            .iter()
+            .position(|a| a == &action)
+            .unwrap();
+        let mut raw = game.clone();
+        let mut indexed = game.clone();
+        indexed.apply_index(caster, game.revision(), index).unwrap();
+        act(&mut raw, action.clone());
+        assert_eq!(raw.snapshot(), indexed.snapshot());
+        let state = &raw.state.players[caster.index()];
+        assert_eq!(state.life, if keep { 18 } else { 20 });
+        assert_eq!(state.life_lost_this_turn, if keep { 2 } else { 0 });
+        assert_eq!(state.life_gained_this_turn, 0);
+        assert_eq!(raw.object_view(producer).tapped, keep);
+        assert_eq!(raw.object_view(spell).zone, Zone::Hand);
+        indexed.restore(&snapshot).unwrap();
+        act(&mut indexed, action);
+        assert_eq!(raw.snapshot(), indexed.snapshot());
+    }
+}

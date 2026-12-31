@@ -875,6 +875,7 @@ impl Game {
                 | F::PlayerCounterProhibition { .. }
                 | F::LifeGainAdditional(_)
                 | F::LifeGainDouble
+                | F::OpponentLifeGainBecomesLoss
                 | F::TransformOnLethalLifeLoss { .. }
                 | F::OpponentLifeLossDoubleOnOwnTurn
                 | F::OpponentMillAdditional(_)

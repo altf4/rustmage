@@ -436,7 +436,12 @@ impl Game {
             capture.event.gain_followup = amount;
         }
     }
-    pub(super) fn record_cast_mana_life_gain(&mut self, player: Player, base: i128, amount: i128) {
+    pub(super) fn record_cast_mana_life_gain(
+        &mut self,
+        player: Player,
+        base: i128,
+        plan: &life_gain::LifeGainPlan,
+    ) {
         if let Some(capture) = self
             .state
             .cast_rollback
@@ -446,7 +451,7 @@ impl Game {
             capture.event.life_gains.push(LifeGainReceipt {
                 player,
                 base,
-                amount,
+                plan: plan.clone(),
             });
         }
     }

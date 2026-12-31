@@ -53,11 +53,17 @@ pub(super) struct LifePaymentReceipt {
     pub exiled: Option<legality_work::Rows<ObjectRef>>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct LifeGainReceipt {
     pub player: Player,
     pub base: i128,
-    pub amount: i128,
+    pub plan: life_gain::LifeGainPlan,
+}
+
+impl LifeGainReceipt {
+    fn bytes(&self) -> usize {
+        std::mem::size_of::<Self>() + self.plan.heap_bytes()
+    }
 }
 /// Settled consequences of damage from a completed mana ability. A later
 /// rollback can retain the producer while reversing a different mana ability
@@ -198,7 +204,11 @@ impl ManaEvent {
                     })
                 })
                 .sum::<usize>()
-            + self.life_gains.len() * std::mem::size_of::<LifeGainReceipt>()
+            + self
+                .life_gains
+                .iter()
+                .map(LifeGainReceipt::bytes)
+                .sum::<usize>()
             + self
                 .life_payments
                 .iter()
@@ -291,7 +301,11 @@ impl ManaReplay {
                             })
                         })
                         .sum::<usize>()
-                    + active.life_gains.len() * std::mem::size_of::<LifeGainReceipt>()
+                    + active
+                        .life_gains
+                        .iter()
+                        .map(LifeGainReceipt::bytes)
+                        .sum::<usize>()
                     + active
                         .life_payments
                         .iter()
@@ -578,7 +592,10 @@ impl Game {
                     let Some(gain) = gain else {
                         return false;
                     };
-                    self.commit_life_gain_caused_by(gain.player, gain.amount, false);
+                    if !self.retained_life_gain_possible(&gain.plan) {
+                        return false;
+                    }
+                    self.commit_life_gain_plan_caused_by(gain.player, &gain.plan, false);
                 }
             }
             ManaDamageStep::ExcessControllers(controllers) => {
@@ -1164,7 +1181,7 @@ impl Game {
         &mut self,
         player: Player,
         base: i128,
-    ) -> Option<i128> {
+    ) -> Option<life_gain::LifeGainPlan> {
         let active = self
             .state
             .cast_rollback
@@ -1174,12 +1191,16 @@ impl Game {
             .active
             .as_mut()?;
         match active.life_gains.pop_front() {
-            Some(receipt) if receipt.player == player && receipt.base == base => {
-                Some(receipt.amount)
+            Some(receipt)
+                if receipt.player == player
+                    && receipt.base == base
+                    && self.retained_life_gain_possible(&receipt.plan) =>
+            {
+                Some(receipt.plan)
             }
             _ => {
-                active.failed = true;
-                Some(0)
+                self.fail_frozen_mana_replay();
+                Some(life_gain::LifeGainPlan::default())
             }
         }
     }

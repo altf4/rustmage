@@ -1589,7 +1589,7 @@ impl Game {
         // Keep one gain event per actual linked exile, even for the same controller.
         for (player, amount) in events.iter().filter_map(|event| event.linked_exile_life) {
             let gain = self.plan_life_gain(player, i128::from(amount));
-            self.commit_life_gain_caused_by(player, gain, from_white_spell);
+            self.commit_life_gain_plan_caused_by(player, &gain, from_white_spell);
         }
         self.queue_earthbend_returns(events);
         self.record_entry_turn_facts(events);

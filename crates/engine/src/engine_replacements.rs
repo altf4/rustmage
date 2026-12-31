@@ -1563,7 +1563,11 @@ impl ReplacementState {
                         ..
                     } => {
                         events.len() * std::mem::size_of::<DamageEvent>()
-                            + results.gains.len() * std::mem::size_of::<LifeTriggerView>()
+                            + results
+                                .gains
+                                .iter()
+                                .map(|row| std::mem::size_of_val(row) + row.1.heap_bytes())
+                                .sum::<usize>()
                             + results.excess_recipients.len()
                                 * std::mem::size_of::<ExcessDamageRecipient>()
                             + prevention_trigger_bytes(prevention_triggers)

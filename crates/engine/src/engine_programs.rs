@@ -1273,14 +1273,6 @@ impl Game {
         }
     }
 
-    pub(super) fn commit_life_gain(&mut self, player: Player, amount: i128) {
-        self.commit_life_gain_caused_by(
-            player,
-            amount,
-            self.resolving_white_spell_causes_life_gain(),
-        );
-    }
-
     pub(super) fn commit_life_gain_caused_by(
         &mut self,
         player: Player,
@@ -19361,7 +19353,7 @@ impl Game {
                         .map(|player| (player, self.plan_life_gain(player, amount)))
                         .collect();
                     for (player, gain) in gains {
-                        self.commit_life_gain(player, gain);
+                        self.commit_life_gain_plan(player, &gain);
                     }
                 }
                 Instruction::GainLifeForDamageEventPlayers => {
