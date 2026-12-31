@@ -272,10 +272,7 @@ fn a_partial_colored_payment_can_reserve_nonadjacent_symbols_for_basic_lands() {
                 act(&mut g, allocation);
             } else {
                 for basic in basics {
-                    choose(
-                        &mut g,
-                        |a| matches!(a,Action::ActivateMana{card,..} if *card==basic),
-                    );
+                    act(&mut g, Action::TapMana { card: basic });
                 }
             }
         }
