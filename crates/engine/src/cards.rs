@@ -17470,13 +17470,14 @@ impl ActivatedAbility {
                 players: PlayerSet::Controller,
                 unit,
                 amount: AmountValue::PaidSourceCounterQuantity(paid),
-                quality: &ManaQuality::ORDINARY,
+                quality,
             },
         ] = self.program
         else {
             return None;
         };
         if kind != paid
+            || **quality != ManaQuality::ORDINARY
             || self.targets.has_targets()
             || !self.cost.tap
             || self.origin != ActivationOrigin::Battlefield
