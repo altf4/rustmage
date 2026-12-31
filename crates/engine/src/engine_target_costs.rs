@@ -308,6 +308,27 @@ impl Game {
         actor: Player,
         targets_opponent: bool,
         targets_source: impl Fn(ObjectRef) -> bool,
+        charge: impl FnMut(CardId, u64),
+        bundle_quotes: Option<&mut Vec<TargetBundle>>,
+    ) -> (i64, u64, u64) {
+        // Standalone price checks also need one shared entry-mode index
+        // across all tax and discount providers in this immutable world.
+        ability_evaluation::during_visit(self, || {
+            self.target_mana_rates_in_world(
+                actor,
+                targets_opponent,
+                targets_source,
+                charge,
+                bundle_quotes,
+            )
+        })
+    }
+
+    fn target_mana_rates_in_world(
+        &self,
+        actor: Player,
+        targets_opponent: bool,
+        targets_source: impl Fn(ObjectRef) -> bool,
         mut charge: impl FnMut(CardId, u64),
         bundle_quotes: Option<&mut Vec<TargetBundle>>,
     ) -> (i64, u64, u64) {

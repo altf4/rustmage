@@ -211,6 +211,31 @@ fn aura_scaling_counts_each_controlled_aura_on_either_players_creature() {
 }
 
 #[test]
+fn indexed_modifiers_keep_stacked_auras_self_bonuses_and_shared_providers() {
+    let aura = Card::from_name("Ethereal Armor").unwrap();
+    let _rules = fixture_rules::activate(&[(aura, &AURA)]);
+    let mut game = scenario(P);
+    let bearer = put(&mut game, P, "Rat Colony", Zone::Battlefield);
+    let other = put(&mut game, P, "Rat Colony", Zone::Battlefield);
+    let first = spawn(&mut game, P, aura, Zone::Battlefield);
+    put(&mut game, P, "Glorious Anthem", Zone::Battlefield);
+    let second = spawn(&mut game, P, aura, Zone::Battlefield);
+    let third = spawn(&mut game, P, aura, Zone::Battlefield);
+    let current = game.object_ref(bearer);
+    let mut stale = current;
+    stale.generation += 1;
+    for (id, target) in [(first, current), (second, current), (third, stale)] {
+        game.state.objects[id as usize].attached_to = Some(target);
+    }
+    let query = game.characteristic_query().with_stat_provider_index();
+    for (id, expected) in [(bearer, (8, 6)), (other, (4, 2))] {
+        assert_eq!(stats(&game, id), expected);
+        let indexed = query.stats(id);
+        assert_eq!((indexed.power, indexed.toughness), expected);
+    }
+}
+
+#[test]
 fn repeated_aura_modifiers_and_controller_taxes_share_one_inventory_per_query() {
     let aura = Card::from_name("Ethereal Armor").unwrap();
     let provider = Card::from_name("Candy Trail").unwrap();
@@ -235,6 +260,7 @@ fn repeated_aura_modifiers_and_controller_taxes_share_one_inventory_per_query() 
             game.set_entry_value(game.object_ref(tax), EntryChoiceValue::NamedMode(1));
             sources.push(tax);
         }
+        Game::take_layered_stat_work();
         Game::limit_next_legality_check(200 * game.state.objects.len());
         game.check_work(|| {
             let query = game.characteristic_query();
@@ -249,11 +275,24 @@ fn repeated_aura_modifiers_and_controller_taxes_share_one_inventory_per_query() 
             }
         })
         .expect("bounded Aura inventory");
+        let (visits, _) = Game::take_layered_stat_work();
+        // One initial scan of both sets of providers, then each Aura only
+        // for its bearer. The count is independent of unenchanted creatures.
+        assert!(
+            visits <= 3 * providers,
+            "{visits} visits for {providers} Auras"
+        );
         for extra in [None, Some(Target::Player(Q))] {
+            ability_world::TEST_ENTRY_READS.set(0);
             Game::limit_next_legality_check(100 * game.state.objects.len());
             assert_eq!(
                 game.check_work(|| game.per_target_adjustments(P, &recipients, extra)),
                 Some((2 * providers as u64, 0))
+            );
+            let reads = ability_world::TEST_ENTRY_READS.replace(0);
+            assert!(
+                reads <= providers,
+                "{reads} mode reads for {providers} providers"
             );
         }
         for tax in sources {
