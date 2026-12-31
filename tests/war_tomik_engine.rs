@@ -370,3 +370,99 @@ fn opponent_graveyard_land_plays_are_denied_for_ordinary_and_modal_land_faces() 
         }
     }
 }
+
+#[test]
+fn single_retarget_of_graceful_takedown_lists_an_unbounded_group_in_linear_work() {
+    use rustmage_core::engine::replacements::TokenGroupView;
+
+    const WICKED_ROLE: Card = Card::from_catalogue_id(5248);
+    let _rules = fixture_rules::activate(&[(named("Merfolk Trickster"), &RETARGET_SOURCE)]);
+    let player = Player::P0;
+    let rival = player.other();
+    let mut previous = None;
+    for width in [16, 64] {
+        let mut game = scenario(player);
+        let cohort: Vec<_> = (0..width)
+            .map(|_| put(&mut game, player, "Grizzly Bears", Zone::Battlefield))
+            .collect();
+        for &id in &cohort {
+            let recipient = game.object_ref(id);
+            let _ = game.create_token_groups_attached(
+                rival,
+                &[TokenGroupView {
+                    token: WICKED_ROLE,
+                    amount: 1,
+                    tapped: false,
+                }],
+                None,
+                true,
+                Some(recipient),
+            );
+        }
+        let other = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+        let enemy = put(&mut game, rival, "Hill Giant", Zone::Battlefield);
+        let original = spawn(&mut game, player, named("Graceful Takedown"), Zone::Hand);
+        act(&mut game, Action::AnnounceCast { card: original });
+        for &id in &cohort {
+            act(&mut game, target(id));
+        }
+        act(&mut game, Action::FinishTargets);
+        act(&mut game, target(other));
+        act(&mut game, target(enemy));
+        pay(&mut game);
+
+        let source = put(&mut game, player, "Merfolk Trickster", Zone::Hand);
+        cast(&mut game, source, None);
+        pass_pair(&mut game);
+        act(
+            &mut game,
+            Action::ChooseTarget {
+                target: Target::Spell(original),
+            },
+        );
+        let aura = put(&mut game, player, "Feral Invocation", Zone::Hand);
+        cast(&mut game, aura, Some(Target::Card(source)));
+        pass_pair(&mut game);
+
+        let mut conflicting = game.clone();
+        let exact = conflicting.object_ref(source);
+        conflicting.state.stack[0].targets[width] = BoundTarget {
+            group: 1,
+            target: Target::Card(source),
+            object: Some(exact),
+        };
+        pass_pair(&mut conflicting);
+        assert_eq!(conflicting.state.pending, Pending::Priority);
+        assert_eq!(
+            conflicting.state.stack[0].targets[width].object,
+            Some(exact)
+        );
+
+        pass_pair(&mut game);
+        assert_eq!(game.state.pending, Pending::Retarget { player });
+        let last = Action::SetStackTarget {
+            index: width as u32,
+            target: Target::Card(source),
+        };
+        let menu = game.legal_actions();
+        let changed_slots = menu
+            .iter()
+            .filter_map(|action| match action {
+                Action::SetStackTarget { index, target } if *target == Target::Card(source) => {
+                    Some(*index)
+                }
+                _ => None,
+            })
+            .collect::<Vec<_>>();
+        assert_eq!(changed_slots, (0..=width as u32).collect::<Vec<_>>());
+        let (work, _) = check_partial_menu(&game, &last);
+        if let Some(before) = previous {
+            // Four times the bound targets can cost at most five times the work.
+            assert!(
+                work <= before * 5,
+                "{width} targets used {work} units; 16 used {before}"
+            );
+        }
+        previous = Some(work);
+    }
+}
