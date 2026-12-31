@@ -270,6 +270,98 @@ fn archfiend_lets_only_the_opponent_keep_up_to_two_at_their_end_step() {
     }
 }
 
+fn copy_opponents_trigger(g: &mut Game) {
+    assert_eq!(g.actor(), Some(P));
+    let trigger = g.state.stack.last().unwrap();
+    assert_eq!(trigger.controller, Q);
+    let target = Target::Stack(trigger.id);
+    let card = put(g, P, "Return the Favor", Zone::Hand);
+    g.state.players[P.index()].mana = [0, 0, 0, 2, 0, 1];
+    act(g, Action::AnnounceCast { card });
+    act(g, Action::ChooseMode { mode: 0 });
+    act(g, Action::ChooseTarget { target });
+    if g.legal_actions().contains(&Action::FinishTargets) {
+        act(g, Action::FinishTargets);
+    }
+    pay(g);
+    passes(g);
+}
+
+#[test]
+fn copied_archfiend_still_makes_the_active_player_choose_and_sacrifice() {
+    let mut g = scenario(P);
+    let demon = put(&mut g, Q, "Archfiend of Depravity", Zone::Battlefield);
+    let [first, second, third] = ["Bear Cub", "Grizzly Bears", "Hill Giant"]
+        .map(|name| put(&mut g, P, name, Zone::Battlefield));
+    advance(&mut g, |g| g.state.step == Step::End);
+    copy_opponents_trigger(&mut g);
+    let copy = g.state.stack.last().unwrap();
+    assert!(copy.is_copy);
+    assert_eq!(copy.controller, P);
+    passes(&mut g);
+    assert_eq!(g.state.pending, Pending::EffectChoice { player: P });
+    let object = g.object_ref(demon);
+    reject(&mut g, Action::ChooseEffectObject { object });
+    for card in [first, second] {
+        let object = g.object_ref(card);
+        act(&mut g, Action::ChooseEffectObject { object });
+    }
+    assert_eq!(g.object_view(third).zone, Zone::Graveyard);
+    assert!(g.on_battlefield(first) && g.on_battlefield(second));
+    passes(&mut g);
+    assert_eq!(g.state.pending, Pending::EffectChoice { player: P });
+    act(&mut g, Action::FinishEffectChoice);
+    settle(&mut g);
+    assert_eq!(g.object_view(first).zone, Zone::Graveyard);
+    assert_eq!(g.object_view(second).zone, Zone::Graveyard);
+    assert!(g.on_battlefield(demon));
+}
+
+#[test]
+fn copied_citadel_siege_dragons_can_retarget_only_the_active_players_creatures() {
+    let mut g = scenario(Q);
+    let [first, second] =
+        ["Bear Cub", "Grizzly Bears"].map(|name| put(&mut g, P, name, Zone::Battlefield));
+    let rival = put(&mut g, Q, "Hill Giant", Zone::Battlefield);
+    let siege = put(&mut g, Q, "Citadel Siege", Zone::Hand);
+    cast(&mut g, siege, None);
+    passes(&mut g);
+    act(
+        &mut g,
+        Action::ChooseEntryValue {
+            value: EntryChoiceValue::NamedMode(1),
+        },
+    );
+    settle(&mut g);
+    advance(&mut g, |g| {
+        g.state.active == P && g.state.step == Step::BeginCombat
+    });
+    act(&mut g, target(first));
+    if g.legal_actions().contains(&Action::FinishTargets) {
+        act(&mut g, Action::FinishTargets);
+    }
+    copy_opponents_trigger(&mut g);
+    assert_eq!(g.state.pending, Pending::Retarget { player: P });
+    let retarget = |id| Action::SetStackTarget {
+        index: 0,
+        target: Target::Card(id),
+    };
+    reject(&mut g, retarget(rival));
+    let mut inherited = g.clone();
+    act(&mut inherited, Action::FinishStackTargets);
+    passes(&mut inherited);
+    assert!(inherited.object_view(first).tapped);
+    assert!(!inherited.object_view(second).tapped);
+    act(&mut g, retarget(second));
+    act(&mut g, Action::FinishStackTargets);
+    passes(&mut g);
+    assert!(!g.object_view(first).tapped);
+    assert!(g.object_view(second).tapped);
+    settle(&mut g);
+    assert!(g.object_view(first).tapped);
+    assert!(!g.object_view(rival).tapped);
+}
+
 #[test]
 fn dark_deal_discards_both_hands_before_each_player_draws_one_fewer() {
     for (own, enemy) in [(0usize, 1usize), (2, 3)] {
