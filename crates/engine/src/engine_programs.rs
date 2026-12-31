@@ -20360,6 +20360,7 @@ impl Game {
                 }
                 Instruction::Damage { .. }
                 | Instruction::DamageByObject { .. }
+                | Instruction::EventObjectDamagesOtherCreaturesAndPlayers(_)
                 | Instruction::DamagePlayers(_, _)
                 | Instruction::DamageOpponentsRecordPlayers(_) => {
                     use crate::cards::{DamageActor, DamageMode};
@@ -20382,6 +20383,13 @@ impl Game {
                             Some(PlayerSet::Opponent),
                             value(amount),
                             DamageMode::Record(crate::cards::DamageRecord::Players),
+                        ),
+                        Instruction::EventObjectDamagesOtherCreaturesAndPlayers(n) => (
+                            self.damage_actor(&item, DamageActor::Event(n))
+                                .ok_or("missing event damage actor")?,
+                            Some(PlayerSet::Each),
+                            value(n),
+                            DamageMode::Normal,
                         ),
                         Instruction::DamageByObject { actor, players } => {
                             let Some(source) = self.damage_actor(&item, actor) else {
@@ -20423,7 +20431,7 @@ impl Game {
                         amount,
                         combat: false,
                     };
-                    let events: Vec<_> = if let Some(players) = players {
+                    let mut events: Vec<_> = if let Some(players) = players {
                         self.program_players(players, &item)
                             .map(|player| event(Target::Player(player)))
                             .collect()
@@ -20435,6 +20443,16 @@ impl Game {
                             .map(|bound| event(bound.target))
                             .collect()
                     };
+                    if matches!(instruction, Instruction::EventObjectDamagesOtherCreaturesAndPlayers(_)) {
+                        let world = self.characteristic_query();
+                        events.extend(self.state.objects.iter().enumerate().filter_map(|(index, object)| {
+                            let id = index as CardId;
+                            (object.zone == Zone::Battlefield
+                                && self.object_ref(id) != source.reference
+                                && world.kinds(id) & 1 != 0)
+                                .then(|| event(Target::Card(id)))
+                        }));
+                    }
                     let remembering = if let DamageMode::Record(record) = mode {
                         Some(self.begin_damage_record(record))
                     } else {

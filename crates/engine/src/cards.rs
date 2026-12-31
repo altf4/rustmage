@@ -2936,6 +2936,8 @@ pub enum DelayedTargetEvent {
     ControlLostWhileAttached,
     /// Each batch in which this exact permanent actually deals positive damage.
     DealsDamage,
+    /// Each positive damage batch to the exact subject, retaining its actual total.
+    ReceivesDamage,
     /// This turn, a creature that took actual damage from the watched exact dealer dies.
     CreatureDamagedBySubjectDies,
 }
@@ -9920,6 +9922,8 @@ pub enum Instruction {
     /// A lasting prohibition for actual player recipients of the remembered batch.
     DamagedPlayersCannotGainLifeForGame,
     DamagePlayers(PlayerSet, AmountValue),
+    /// The event object deals simultaneous damage using live or last-known characteristics.
+    EventObjectDamagesOtherCreaturesAndPlayers(AmountValue),
     /// Deal one damage batch to opponents, retaining its actual player recipients.
     DamageOpponentsRecordPlayers(AmountValue),
     /// Damage the player or planeswalker the source is attacking.
@@ -11292,7 +11296,8 @@ impl Instruction {
     pub fn uses_event_damage_actor(&self) -> bool {
         matches!(
             self,
-            Self::DamageByObject {
+            Self::EventObjectDamagesOtherCreaturesAndPlayers(_)
+            | Self::DamageByObject {
                 actor: DamageActor::Event(_) | DamageActor::EventPower,
                 ..
             }
@@ -11751,6 +11756,7 @@ impl Instruction {
             | Self::DamageDivided { total: value, .. }
             | Self::DamageForExcess(value)
             | Self::DamagePlayers(_, value)
+            | Self::EventObjectDamagesOtherCreaturesAndPlayers(value)
             | Self::DamageOpponentsRecordPlayers(value)
             | Self::Damage { amount: value, .. }
             | Self::DamageToEventObject { amount: value, .. }
