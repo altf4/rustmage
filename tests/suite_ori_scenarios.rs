@@ -4,5 +4,6 @@ use rustmage as _;
 mod iko;
 mod support;
 
+mod ori_artifact_engine;
 mod ori_gg_engine;
 mod ori_renown_engine;
