@@ -400,7 +400,7 @@ fn declared_pairs_score_duplicate_and_stale_requirements_once_per_row() {
             game.record_block(id, if i < 63 { first } else { second });
         }
         Game::take_relation_reads();
-        assert!(!game.block_requirements_complete());
+        assert!(!game.block_requirements_complete(&game.block_taxes()));
         let visits = Game::take_relation_reads();
         assert_eq!(visits, 3 * n + 2);
         game.clear_block_declaration();
@@ -408,7 +408,7 @@ fn declared_pairs_score_duplicate_and_stale_requirements_once_per_row() {
             game.record_block(id, if i < 63 || i + 1 == n { first } else { second });
         }
         // Attaining the known score suffices when no higher score is proved.
-        assert!(game.block_requirements_complete());
+        assert!(game.block_requirements_complete(&game.block_taxes()));
     }
 }
 

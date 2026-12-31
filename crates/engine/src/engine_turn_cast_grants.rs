@@ -541,7 +541,7 @@ impl Game {
             generic = generic.saturating_add(row.ordinary.next_instant_sorcery_generic_reduction);
         }
         if row.ordinary.face_down_generic_reduction != 0
-            && card == manifest::FaceDownCause::Disguise.definition()
+            && manifest::FaceDownCause::is_creature_spell_definition(card)
         {
             generic = generic.saturating_add(row.ordinary.face_down_generic_reduction);
         }

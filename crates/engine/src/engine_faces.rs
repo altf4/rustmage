@@ -280,19 +280,26 @@ impl Game {
         item: &SpellView,
         transformed: bool,
         under_owner: bool,
+        entry_state: Option<crate::cards::SourceReturnState>,
     ) {
+        use crate::cards::SourceReturnState;
         if let Some(source) = item.source
             && let Some(event) = self.exile_moving_source(source.object, Zone::Battlefield)
         {
             let entries: Vec<_> = event
                 .objects_after()
                 .filter_map(|object| {
-                    self.source_return_entry(
+                    if entry_state == Some(SourceReturnState::FaceDown) {
+                        return self.public_exile_return_face_down(object);
+                    }
+                    let mut entry = self.source_return_entry(
                         object,
                         Zone::Exile,
                         transformed,
                         (!under_owner).then_some(item.controller),
-                    )
+                    )?;
+                    entry.tapped |= entry_state == Some(SourceReturnState::Tapped);
+                    Some(entry)
                 })
                 .collect();
             if let Some(frame) = self
@@ -310,6 +317,19 @@ impl Game {
             }
             self.stage_entries(entries, None);
         }
+    }
+
+    fn public_exile_return_face_down(&self, object: ObjectRef) -> Option<entries::EntryMove> {
+        let exiled = self.state.objects.get(object.card as usize)?;
+        if exiled.zone != Zone::Exile {
+            return None;
+        }
+        self.face_down_entry(
+            object,
+            exiled.owner,
+            manifest::FaceDownCause::OtherEffect,
+            true,
+        )
     }
 
     pub(super) fn return_graveyard_source_transformed(&mut self, item: &SpellView) {

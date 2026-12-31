@@ -66,6 +66,18 @@ impl Game {
             ability.condition.origin() == Some(TargetZone::Graveyard)
                 && matches!(
                     ability.condition.event(),
+                    TriggerCondition::PermanentYouControlTurnedFaceUp
+                        | TriggerCondition::OtherControlledCreatureTurnedFaceUp
+                        | TriggerCondition::AnyPermanentTurnedFaceUp
+                        | TriggerCondition::YouTurnPermanentFaceUp
+                )
+        }) {
+            self.register_graveyard_turn_up_source(id);
+        }
+        if triggers.iter().any(|ability| {
+            ability.condition.origin() == Some(TargetZone::Graveyard)
+                && matches!(
+                    ability.condition.event(),
                     TriggerCondition::SpellCast { .. }
                         | TriggerCondition::InstantSorceryCastOrCopied(_)
                         | TriggerCondition::SpellCastOrLandPlayed
@@ -75,6 +87,7 @@ impl Game {
                         | TriggerCondition::EnchantedPlayerCastsNonfirstOrCopiesSpell
                         | TriggerCondition::OpponentCastsOrActivatesChosenName
                         | TriggerCondition::OpponentCastsChosenName
+                        | TriggerCondition::OpponentCastsMatchingOwnGraveyardName { .. }
                         | TriggerCondition::ModalSpellCastByYou
                         | TriggerCondition::FaceDilemma(_)
                         | TriggerCondition::FirstSpellKindOrOtherCreatureType { .. }
@@ -178,6 +191,7 @@ impl Game {
     /// Ceasing a token/card copy is not a zone change, but must release its
     /// graveyard observer indexes before the reusable object slot is occupied.
     pub(super) fn unregister_graveyard_sources(&mut self, id: CardId) {
+        self.unregister_graveyard_turn_up_source(id);
         self.forget_ability_target_source(id);
         if self.state.cast_sources.contains(&id) {
             self.state.cast_sources.retain(|&source| source != id);
@@ -289,6 +303,7 @@ impl Game {
                     | TriggerCondition::CounterPlacedByYou { .. }
                     | TriggerCondition::ControlledCreatureCountersPlaced { .. }
                     | TriggerCondition::ControlledCreatureCounterPlaced(_)
+                    | TriggerCondition::OtherControlledCreatureCounterPlaced(_)
                     | TriggerCondition::ControlledPermanentPlusOneCountersPlaced
                     | TriggerCondition::CounterBatchOnControlledSubtype { .. }
                     | TriggerCondition::LoyaltyPlacedOnControlledPlaneswalkers
@@ -411,6 +426,15 @@ impl Game {
                     .control_change_sources
                     .get_or_insert_default(),
             );
+        }
+        if triggers()
+            .any(|ability| ability.condition.event() == TriggerCondition::ControlledCreatureFights)
+        {
+            self.state
+                .roles
+                .get_or_insert_default()
+                .fight_sources
+                .register(id, already_registered);
         }
         if triggers().any(|ability| {
             ability.condition.origin() != Some(TargetZone::Graveyard)
@@ -588,6 +612,7 @@ impl Game {
                         | TriggerCondition::EnchantedPlayerCastsNonfirstOrCopiesSpell
                         | TriggerCondition::OpponentCastsOrActivatesChosenName
                         | TriggerCondition::OpponentCastsChosenName
+                        | TriggerCondition::OpponentCastsMatchingOwnGraveyardName { .. }
                         | TriggerCondition::ModalSpellCastByYou
                         | TriggerCondition::FaceDilemma(_)
                         | TriggerCondition::FirstSpellKindOrOtherCreatureType { .. }
@@ -617,6 +642,7 @@ impl Game {
                 | F::OpponentSpellMinimumManaValue(_)
                 | F::OpponentSpellsMustHaveOddManaValue
                 | F::ControllerCannotCastNoncreatureSpells
+                | F::EmblemOpponentsCannotCastNoncreatureSpells
                 | F::Storied
                 | F::Ascend
                 | F::StartYourEngines
@@ -636,6 +662,7 @@ impl Game {
                 | F::ChosenPlaneswalkerHexproof
                 | F::ChosenPlaneswalkerDamageLoyaltyFloor
                 | F::LoyaltyPlaneswalkerCreature
+                | F::EquipmentRecipientToughnessAtLeast(_)
                 | F::ControlledLandTapManaBonus(_)
                 | F::ControlledLandSubtypeTapManaBonus { .. }
                 | F::ControlledCreatureTapManaBonus(_)
@@ -670,6 +697,7 @@ impl Game {
                 | F::AttackControllerTax { .. }
                 | F::AttackControllerOrPlaneswalkerTax { .. }
                 | F::BlockTaxWhileAttacking(_)
+                | F::SourceCombatDeclarationTax(_)
                 | F::OpponentNoncreatureSpellTax(_)
                 | F::OpponentNoncreatureSpellTaxAtManaValue { .. }
                 | F::OpponentSpellTaxDuringOwnTurn(_)
@@ -820,6 +848,7 @@ impl Game {
                 | F::CannotBeBlockedIfSourcePowerAtMost(_)
                 | F::CannotBeBlockedAfterHistoricCast
                 | F::CannotBeBlockedByCreaturesWithLessPower
+                | F::CannotBlockAttackersWithPowerAtLeast(_)
                 | F::CannotBeBlockedByCreaturesWithPowerAtLeast(_)
                 | F::CannotBeBlockedByCreaturesWithPowerAtMost(_)
                 | F::CannotBeBlockedByCreaturesWithKeyword(_)

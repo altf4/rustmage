@@ -61,6 +61,7 @@ pub enum ManaRestrictionView {
     AbilityActivation,
     TurnFaceUp,
     FaceDownSpellOrTurnCreatureFaceUp,
+    FaceDownSpellOrManifestOrMorph,
     SpellColorCount(ColorCount),
     ColoredSpellWithoutX,
     SpellKinds(u16),
@@ -295,6 +296,9 @@ impl Quality {
                 ManaRestriction::FaceDownSpellOrTurnCreatureFaceUp => {
                     ManaRestrictionView::FaceDownSpellOrTurnCreatureFaceUp
                 }
+                ManaRestriction::FaceDownSpellOrManifestOrMorph => {
+                    ManaRestrictionView::FaceDownSpellOrManifestOrMorph
+                }
                 ManaRestriction::LegendarySpell => ManaRestrictionView::LegendarySpell,
                 ManaRestriction::ArtifactSpell => ManaRestrictionView::ArtifactSpell,
                 ManaRestriction::ArtifactActivation => ManaRestrictionView::ArtifactActivation,
@@ -509,7 +513,20 @@ impl Quality {
             ManaRestrictionView::FaceDownSpellOrTurnCreatureFaceUp => {
                 matches!(purpose, Purpose::FaceUp { creature: true, .. })
                     || matches!(purpose, Purpose::Spell(source)
-                        if source.card == manifest::FaceDownCause::Disguise.definition())
+                        if manifest::FaceDownCause::is_creature_spell_definition(source.card))
+            }
+            ManaRestrictionView::FaceDownSpellOrManifestOrMorph => {
+                use manifest::FaceUpMethod;
+                matches!(
+                    purpose,
+                    Purpose::FaceUp {
+                        method: FaceUpMethod::ManifestMana
+                            | FaceUpMethod::Morph
+                            | FaceUpMethod::Megamorph,
+                        ..
+                    }
+                ) || matches!(purpose, Purpose::Spell(source)
+                    if manifest::FaceDownCause::is_creature_spell_definition(source.card))
             }
             ManaRestrictionView::LegendarySpell => {
                 matches!(purpose, Purpose::Spell(facts) if facts.legendary)
@@ -653,6 +670,7 @@ pub(super) enum Purpose {
     FaceUp {
         object: ObjectRef,
         creature: bool,
+        method: manifest::FaceUpMethod,
         colorless_cost: bool,
     },
     Spell(Source),
@@ -677,10 +695,14 @@ impl Purpose {
                 Self::Activation(source)
             }
             Self::FaceUp {
-                object, creature, ..
+                object,
+                creature,
+                method,
+                ..
             } => Self::FaceUp {
                 object,
                 creature,
+                method,
                 colorless_cost: present,
             },
             Self::UnlockDoor | Self::UnlockDoorColorlessCost => {
@@ -747,6 +769,7 @@ impl Purpose {
     pub(super) fn face_up<W: ability_world::CharacteristicWorld + ?Sized>(
         world: &W,
         object: ObjectRef,
+        method: manifest::FaceUpMethod,
     ) -> Self {
         let creature = world.reference(object.card) == object
             && world.object(object.card).zone == Zone::Battlefield
@@ -754,6 +777,7 @@ impl Purpose {
         Self::FaceUp {
             object,
             creature,
+            method,
             colorless_cost: false,
         }
     }
@@ -780,9 +804,10 @@ impl Purpose {
             }
             Self::FaceUp {
                 object,
+                method,
                 colorless_cost,
                 ..
-            } => Self::face_up(world, object).with_colorless_cost(colorless_cost),
+            } => Self::face_up(world, object, method).with_colorless_cost(colorless_cost),
             _ => self,
         }
     }
@@ -798,6 +823,7 @@ pub(super) struct Source {
     /// The actual selected face and copiable legendary supertype for a spell.
     pub legendary: bool,
     pub kicked: bool,
+    pub dashed: bool,
     pub subtypes: GrantedSubtypes,
     pub foreign_stash: bool,
     /// Frozen cast origin; irrelevant for abilities and non-cast payments.
@@ -847,6 +873,7 @@ impl Source {
             colorless_cost: false,
             legendary: false,
             kicked: false,
+            dashed: false,
             subtypes: world.subtypes(id),
             foreign_stash: false,
             cast_from_hand: false,
@@ -879,6 +906,7 @@ impl Source {
             colorless_cost: card.cost().0[5] != 0,
             legendary: card.is_legendary(),
             kicked: false,
+            dashed: false,
             subtypes: GrantedSubtypes::default(),
             foreign_stash: false,
             cast_from_hand: false,
@@ -911,6 +939,7 @@ impl From<DamageFacts> for Source {
             colorless_cost: false,
             legendary: false,
             kicked: false,
+            dashed: false,
             subtypes: facts.granted_subtypes,
             foreign_stash: false,
             cast_from_hand: false,
@@ -2129,6 +2158,9 @@ impl Game {
             source.legendary = self.spell_face_legendary(identity.object, identity.card);
             source.mana_value = item.mana_value();
             source.kicked = item.cast.is_some_and(|cast| cast.kicker_count() != 0);
+            source.dashed = item
+                .cast
+                .is_some_and(|cast| cast.method == CastMethod::Dash);
             source.subtypes = identity.facts.granted_subtypes;
             source.foreign_stash = item.cast.is_some_and(|c| c.stash_origin);
             if let Some(cast) = item.cast {
@@ -2187,6 +2219,10 @@ impl Game {
         }) {
             source.mana_value = a.item.mana_value();
             source.kicked = a.item.cast.is_some_and(|cast| cast.kicker_count() != 0);
+            source.dashed = a
+                .item
+                .cast
+                .is_some_and(|cast| cast.method == CastMethod::Dash);
             source.treasure_mana_only = a.item.cast.is_some_and(|cast| cast.treasure_mana_only);
             source.subtypes = a
                 .item
@@ -2794,7 +2830,7 @@ impl Game {
         match pending {
             Pending::FaceUpPayment { .. } => {
                 self.face_up_payment().map_or(Purpose::Other, |request| {
-                    Purpose::face_up(self, request.object)
+                    Purpose::face_up(self, request.object, request.method)
                 })
             }
             Pending::RoomUnlockPayment { .. } => Purpose::UnlockDoor,

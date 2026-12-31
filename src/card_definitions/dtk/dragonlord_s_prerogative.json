@@ -1,0 +1,84 @@
+{
+  "name": "Dragonlord's Prerogative",
+  "catalogue_id": 18923,
+  "oracle_id": "46bc0aaf-987f-4c8d-b98b-50b90f97c9a3",
+  "facts_sha256": "5c9f5475e05e533bc550842551c03c8920829409847097c311e78c71041c5a51",
+  "physical_metadata_sha256": "37bb14b58fe93d70fa0b0e6c14e902d1d0d935fed94700f6f8d1b9cd15d93dec",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/d/DragonlordsPrerogative.java",
+  "java_sha256": "e6c918a0c71c44c6ccfeadb8d43f3ec97b5514e767d1d7fd8b5fece90bf3c54a",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/SimpleStaticAbility.java",
+      "sha256": "1c9a66a2159199adcaae9d4286a63b525791d4974175c39bba959fb1599fb789"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/condition/common/RevealedOrControlledDragonCondition.java",
+      "sha256": "548b2d8df72afa516e13228c1d9c55a2be74b35df20ad819c48ab9511d27d03a"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/costs/common/RevealDragonFromHandCost.java",
+      "sha256": "fc9a48f8a4d5d6cc3aa2a90f9dfd4efd1f118b77900c2a3272d1b8a94530f519"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/decorator/ConditionalContinuousRuleModifyingEffect.java",
+      "sha256": "d822b160d01aacacb0c183ec62157b801898d28999ac9f4f0d946ada21d6c8ae"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CantBeCounteredSourceEffect.java",
+      "sha256": "f682272dc5b296650d7dfffd0792fcf6508ee366cc67bf1f583d31017a94e9a2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/Zone.java",
+      "sha256": "4d8040e25af69a6e12c441a029b7cb44f1115d1016148738eafa4d2096f5610e"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/watchers/common/DragonOnTheBattlefieldWhileSpellWasCastWatcher.java",
+      "sha256": "9261d7bb73d06429fff74b4af3efc4008034c9d2cfec02b660bfc16e1d9c4798"
+    }
+  ],
+  "official_rules_source": "https://mtgdissected.com/wp-content/uploads/2015/03/dragons-of-tarkir-faq.pdf",
+  "scryfall_reference": {
+    "scryfall_id": "53f2d2b3-6e48-413e-ad8f-9ce40c7ff167",
+    "set": "dtk",
+    "collector_number": "52",
+    "uri": "https://scryfall.com/card/dtk/52/dragonlords-prerogative?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/53f2d2b3-6e48-413e-ad8f-9ce40c7ff167",
+    "type_line": "Instant",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Adtk+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "c02d8bcd9274c04b45eb220e73b5e7708c17d864183cbaa23aa9bb943d216cae",
+    "oracle_text_sha256": "dc4f7efadaf261611e7bc54819cf935f852930914411039b237aaaa3d7935d32"
+  },
+  "complete": true,
+  "rules_tests": [
+    "dtk_white_blue_cards::dragonlords_prerogative_and_silumgars_scorn_read_the_cast_witness",
+    "dtk_dragon_cast_engine::a_qualified_spell_remains_targetable_but_cannot_be_countered"
+  ]
+}

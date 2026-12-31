@@ -1,0 +1,89 @@
+{
+  "name": "Orator of Ojutai",
+  "catalogue_id": 18975,
+  "oracle_id": "fbed6f1a-e224-413c-b13e-3555caaef02a",
+  "facts_sha256": "47b425c20628fcb399017e52ff3f1c15faefe346449ad1769a311d32e3e19fac",
+  "physical_metadata_sha256": "19c995db1c0fcfd63e50160d301016bcd00320743f42bb06d71f68dc24441740",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/o/OratorOfOjutai.java",
+  "java_sha256": "38bdc861b53ce96748669cd82be5344f20f96a0e980c2853e1352ecc688890e6",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/EntersBattlefieldTriggeredAbility.java",
+      "sha256": "fe0f61e31ac694f619d2cc03ac5296abd75a7be102b7257f4a322ad5127b285f"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/condition/common/RevealedOrControlledDragonCondition.java",
+      "sha256": "548b2d8df72afa516e13228c1d9c55a2be74b35df20ad819c48ab9511d27d03a"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/costs/common/RevealDragonFromHandCost.java",
+      "sha256": "fc9a48f8a4d5d6cc3aa2a90f9dfd4efd1f118b77900c2a3272d1b8a94530f519"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/DefenderAbility.java",
+      "sha256": "ad5269c8613d7ef2e18e64fb3ea53099a4649870fae2cc0a54ad80a50ca0755e"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/FlyingAbility.java",
+      "sha256": "09562a8c8f00bf210252fa0449f9e729404937cfabd5d3664527ddc6e10b8ecb"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/watchers/common/DragonOnTheBattlefieldWhileSpellWasCastWatcher.java",
+      "sha256": "9261d7bb73d06429fff74b4af3efc4008034c9d2cfec02b660bfc16e1d9c4798"
+    }
+  ],
+  "official_rules_source": "https://mtgdissected.com/wp-content/uploads/2015/03/dragons-of-tarkir-faq.pdf",
+  "scryfall_reference": {
+    "scryfall_id": "fc68c7d8-60fa-4e55-92c1-43fcf5e9abf1",
+    "set": "dtk",
+    "collector_number": "28",
+    "uri": "https://scryfall.com/card/dtk/28/orator-of-ojutai?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/fc68c7d8-60fa-4e55-92c1-43fcf5e9abf1",
+    "type_line": "Creature — Bird Monk",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Adtk+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "c02d8bcd9274c04b45eb220e73b5e7708c17d864183cbaa23aa9bb943d216cae",
+    "oracle_text_sha256": "555dde035a295c4c8371ab3388492aff553bb23750df17349728fb48901f9b73"
+  },
+  "complete": true,
+  "rules_tests": [
+    "dtk_white_blue_cards::orator_uses_a_dragon_witness_from_cast_time",
+    "dtk_dragon_cast_engine::exact_entry_recognizes_control_or_reveal_and_blink_erases_the_receipt"
+  ]
+}

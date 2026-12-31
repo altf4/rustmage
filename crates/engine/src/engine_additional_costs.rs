@@ -2254,6 +2254,7 @@ impl Game {
             | EffectChoiceKind::DeployAttachmentToSource
             | EffectChoiceKind::GraveyardPermanentFromEachPlayer { .. }
             | EffectChoiceKind::ReturnOwnGraveyardLands
+            | EffectChoiceKind::ReturnGraveyardSourceFaceUpOrDown
             | EffectChoiceKind::ExileOnePerGraveyardLinked { .. }
             | EffectChoiceKind::ShuffleFromEachGraveyard
             | EffectChoiceKind::KeepGraveyardCardsThenExileOthers
@@ -2300,6 +2301,7 @@ impl Game {
             | EffectChoiceKind::SacrificeBlockingEventAttacker
             | EffectChoiceKind::SacrificeSelection
             | EffectChoiceKind::SacrificeAndCount
+            | EffectChoiceKind::SacrificeColorsAndCount(_)
             | EffectChoiceKind::SacrificeElseDiscard
             | EffectChoiceKind::SacrificeSelectionForPower
             | EffectChoiceKind::SacrificeExceptAttackingAttachment

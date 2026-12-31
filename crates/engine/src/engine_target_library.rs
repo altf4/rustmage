@@ -1,4 +1,4 @@
-//! Exact target-owner destinations suspended inside the owned resolution.
+//! Exact library destinations suspended inside the owned resolution.
 use super::*;
 use crate::cards::TriggerObject;
 use crate::cards::{LibraryPosition, OwnerLibraryChoice};
@@ -14,14 +14,42 @@ fn destination_at(position: LibraryPosition) -> LibraryDestination {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
+pub(super) enum LibraryChoiceSubject {
+    Targets(legality_work::Rows<BoundTarget>),
+    /// One representative exact arrival for an untargeted source departure.
+    DepartedSource(ObjectRef),
+}
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct TargetLibraryChoice {
     pub source: ObjectRef,
     pub controller: Player,
     pub choice: OwnerLibraryChoice,
-    pub targets: legality_work::Rows<BoundTarget>,
+    pub subject: LibraryChoiceSubject,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl TargetLibraryChoice {
+    pub(super) fn library_choice_object(&self) -> Option<ObjectRef> {
+        match &self.subject {
+            LibraryChoiceSubject::Targets(targets) => targets.first()?.object,
+            LibraryChoiceSubject::DepartedSource(object) => Some(*object),
+        }
+    }
+
+    fn first_target(&self) -> Option<BoundTarget> {
+        match &self.subject {
+            LibraryChoiceSubject::Targets(targets) => targets.first().copied(),
+            LibraryChoiceSubject::DepartedSource(_) => None,
+        }
+    }
+
+    fn remove_first_target(&mut self) {
+        let LibraryChoiceSubject::Targets(targets) = &mut self.subject else {
+            unreachable!("an untargeted library choice has no target list");
+        };
+        targets.remove(0);
+    }
+
     pub fn destinations(&self) -> [LibraryDestination; 2] {
         [
             if self.choice == OwnerLibraryChoice::SecondOrBottom {
@@ -33,7 +61,13 @@ impl TargetLibraryChoice {
         ]
     }
     pub fn bytes(&self) -> usize {
-        std::mem::size_of::<Self>() + self.targets.len() * std::mem::size_of::<BoundTarget>()
+        std::mem::size_of::<Self>()
+            + match &self.subject {
+                LibraryChoiceSubject::Targets(targets) => {
+                    targets.len() * std::mem::size_of::<BoundTarget>()
+                }
+                LibraryChoiceSubject::DepartedSource(_) => 0,
+            }
     }
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -62,6 +96,15 @@ impl Game {
         item: &SpellView,
         from: TriggerObject,
     ) -> bool {
+        self.put_death_at_library_destination(item, from, LibraryDestination::Bottom)
+    }
+
+    fn put_death_at_library_destination(
+        &mut self,
+        item: &SpellView,
+        from: TriggerObject,
+        destination: LibraryDestination,
+    ) -> bool {
         let (before, merged) = match from {
             TriggerObject::Source => {
                 let Some(movement) = item.source_move.as_ref() else {
@@ -80,7 +123,7 @@ impl Game {
             }
         };
         let cards = self.surviving_graveyard_arrivals(item, from).collect();
-        self.put_departed_components_in_library(before, merged, cards, LibraryDestination::Bottom)
+        self.put_departed_components_in_library(before, merged, cards, destination)
     }
 
     pub(super) fn departed_source_public_cards<'a>(
@@ -369,15 +412,35 @@ impl Game {
             source: item.target_source(),
             controller: item.controller,
             choice,
-            targets: targets.into(),
+            subject: LibraryChoiceSubject::Targets(targets.into()),
         }));
         self.advance_target_library()
     }
+
+    pub(super) fn choose_departed_source_library_position(&mut self, item: &SpellView) -> bool {
+        let Some(object) = self
+            .departed_source_in_graveyard(item)
+            .next()
+            .map(|id| self.object_ref(id))
+        else {
+            return false;
+        };
+        let player = item.controller;
+        self.state.active_resolution_mut().target_library = Some(Box::new(TargetLibraryChoice {
+            source: item.target_source(),
+            controller: player,
+            choice: OwnerLibraryChoice::ControllerChoosesTopOrBottom,
+            subject: LibraryChoiceSubject::DepartedSource(object),
+        }));
+        self.state.pending = Pending::TargetLibrary { player };
+        true
+    }
+
     fn advance_target_library(&mut self) -> bool {
         loop {
             let r = self.state.active_resolution();
             let f = r.target_library.as_ref().or_rollback("target library");
-            let Some(&bound) = f.targets.first() else {
+            let Some(bound) = f.first_target() else {
                 self.state.active_resolution_mut().target_library = None;
                 return false;
             };
@@ -398,8 +461,7 @@ impl Game {
                 .target_library
                 .as_mut()
                 .or_rollback("target library")
-                .targets
-                .remove(0);
+                .remove_first_target();
         }
     }
     pub(super) fn choose_library_destination(
@@ -409,8 +471,14 @@ impl Game {
     ) {
         let r = self.state.active_resolution();
         let selection = r.target_library.as_ref().or_rollback("target library");
-        let bound = selection.targets[0];
-        assert_eq!(bound.object, Some(object));
+        assert_eq!(selection.library_choice_object(), Some(object));
+        let Some(bound) = selection.first_target() else {
+            let item = r.item.clone();
+            self.state.active_resolution_mut().target_library = None;
+            self.put_death_at_library_destination(&item, TriggerObject::Source, destination);
+            self.run_program();
+            return;
+        };
         if self.valid_library_target(&r.item, bound) {
             let source = selection.source;
             let choice = selection.choice;
@@ -440,8 +508,7 @@ impl Game {
             .target_library
             .as_mut()
             .or_rollback("target library")
-            .targets
-            .remove(0);
+            .remove_first_target();
         if !self.advance_target_library() {
             self.run_program();
         }
@@ -454,7 +521,7 @@ impl Game {
             return None;
         }
         let f = self.state.resolving.as_ref()?.target_library.as_ref()?;
-        let target = f.targets.first()?.object?;
+        let target = f.library_choice_object()?;
         Some(TargetLibraryView {
             source: f.source,
             target,

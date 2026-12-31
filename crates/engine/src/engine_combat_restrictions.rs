@@ -58,6 +58,40 @@ impl CombatPayment {
     }
 }
 
+/// Costs frozen from the current declaration window, keyed by the exact
+/// potential blocker. A creature can block several attackers for one charge.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+pub(super) struct BlockTaxes {
+    pub uniform: u32,
+    by_blocker: linear::IdMap<(CardId, u32)>,
+}
+
+impl BlockTaxes {
+    pub(super) fn any(&self) -> bool {
+        self.uniform != 0 || self.has_source_tax()
+    }
+
+    pub(super) fn has_source_tax(&self) -> bool {
+        !self.by_blocker.values().is_empty()
+    }
+
+    pub(super) fn for_blocker(&self, id: CardId) -> u32 {
+        self.uniform
+            .checked_add(
+                self.by_blocker
+                    .get(u128::from(id))
+                    .map_or(0, |&(_, cost)| cost),
+            )
+            .capacity("block tax exhausted")
+    }
+
+    pub(super) fn source_blockers(&self) -> impl Iterator<Item = CardId> + '_ {
+        legality_work::rows(self.by_blocker.values())
+            .iter()
+            .map(|&(id, _)| id)
+    }
+}
+
 fn attack_tax(fragment: &crate::cards::StaticAbilityFragment) -> Option<(u32, StatValue, bool)> {
     use crate::cards::StaticAbilityFragment::*;
     match *fragment {
@@ -75,6 +109,67 @@ struct SpecificAttackInventory {
     walkers: Vec<(ObjectRef, bool)>,
     battles: Vec<ObjectRef>,
     complete: bool,
+}
+
+struct AttackRouteChoices {
+    card: CardId,
+    routes: Vec<(CombatDefender, bool)>,
+    already_paying: bool,
+}
+
+impl AttackRouteChoices {
+    fn option_count(&self, allow_paid_omission: bool) -> usize {
+        self.routes.len() + usize::from(allow_paid_omission || !self.already_paying)
+    }
+}
+
+fn funded_attack_combination(
+    choices: &[AttackRouteChoices],
+    combinations: usize,
+    allow_paid_omission: bool,
+    chosen: &[Attacker],
+    improves: &dyn Fn(&[Attacker]) -> bool,
+) -> bool {
+    let mut regrouped = linear::IdSet::default();
+    for choice in legality_work::rows(choices) {
+        regrouped.insert(choice.card);
+    }
+    let mut selected: Vec<_> = legality_work::rows(chosen)
+        .iter()
+        .filter(|attack| !regrouped.contains(attack.card))
+        .cloned()
+        .collect();
+    let fixed = selected.len();
+    legality_work::product(combinations, choices.len());
+    for mut combination in 0..combinations {
+        selected.truncate(fixed);
+        let mut legal = true;
+        for choice in choices {
+            let options = choice.option_count(allow_paid_omission);
+            let index = combination % options;
+            combination /= options;
+            let Some(&(defender, limited)) = choice.routes.get(index) else {
+                continue;
+            };
+            if limited
+                && legality_work::rows(&selected)
+                    .iter()
+                    .any(|attack| attack.defender == Some(defender))
+            {
+                legal = false;
+                break;
+            }
+            selected.push(Attacker {
+                card: choice.card,
+                defender: Some(defender),
+                blocked: false,
+            });
+        }
+        if legal && improves(&selected) {
+            return true;
+        }
+    }
+    false
 }
 
 fn push_attack_candidate<T>(candidates: &mut Vec<T>, candidate: T, overflowed: &mut bool) {
@@ -188,22 +283,61 @@ impl Game {
         (player_cost, walker_cost)
     }
 
+    pub(super) fn source_declaration_tax(&self, card: CardId) -> u32 {
+        use crate::cards::StaticAbilityFragment::SourceCombatDeclarationTax;
+        self.state.objects[card as usize]
+            .card
+            .static_fragments()
+            .filter_map(|fragment| {
+                let SourceCombatDeclarationTax(amount) = *fragment else {
+                    return None;
+                };
+                self.continuous_fragment_available(card, |candidate| {
+                    std::ptr::eq(candidate, fragment)
+                })
+                .then_some(amount)
+            })
+            .try_fold(0u32, u32::checked_add)
+            .capacity("combat declaration tax exhausted")
+    }
+
+    pub(super) fn has_source_declaration_tax(&self, actor: Player) -> bool {
+        legality_work::rows(&self.state.static_sources)
+            .iter()
+            .any(|&id| {
+                let object = &self.state.objects[id as usize];
+                object.zone == Zone::Battlefield
+                    && object.controller == actor
+                    && object.card.static_fragments().any(|fragment| {
+                        matches!(
+                            fragment,
+                            crate::cards::StaticAbilityFragment::SourceCombatDeclarationTax(_)
+                        )
+                    })
+            })
+    }
+
     pub(super) fn selected_attack_tax(&self) -> u32 {
         let (player_cost, walker_cost) = self.attack_controller_taxes(self.state.active.other());
         self.state
             .selected_attackers
             .iter()
-            .map(|attack| match attack.defender {
-                Some(CombatDefender::Player(_)) => player_cost,
-                Some(CombatDefender::Planeswalker(_)) => walker_cost,
-                _ => 0,
+            .map(|attack| {
+                let destination = match attack.defender {
+                    Some(CombatDefender::Player(_)) => player_cost,
+                    Some(CombatDefender::Planeswalker(_)) => walker_cost,
+                    _ => 0,
+                };
+                destination
+                    .checked_add(self.source_declaration_tax(attack.card))
+                    .capacity("attack tax exhausted")
             })
             .fold(0u32, |a, b| {
                 a.checked_add(b).capacity("attack tax exhausted")
             })
     }
 
-    pub(super) fn block_tax_per_creature(&self) -> u32 {
+    fn block_tax_per_creature(&self) -> u32 {
         use crate::cards::StaticAbilityFragment::BlockTaxWhileAttacking;
         self.state
             .attackers
@@ -228,11 +362,33 @@ impl Game {
             })
     }
 
-    pub(super) fn block_declaration_tax(&self, per_blocker: u32, blocker_count: usize) -> u32 {
-        u32::try_from(blocker_count)
-            .capacity("blocker count exhausted")
-            .checked_mul(per_blocker)
-            .capacity("block tax exhausted")
+    pub(super) fn block_taxes(&self) -> BlockTaxes {
+        let mut by_blocker = linear::IdMap::default();
+        for &id in legality_work::rows(&self.state.static_sources) {
+            let object = &self.state.objects[id as usize];
+            if object.zone == Zone::Battlefield
+                && object.controller != self.state.active
+                && !object.tapped
+                && let amount @ 1.. = self.source_declaration_tax(id)
+            {
+                *by_blocker.entry(u128::from(id)) = (id, amount);
+            }
+        }
+        BlockTaxes {
+            uniform: self.block_tax_per_creature(),
+            by_blocker,
+        }
+    }
+
+    pub(super) fn block_declaration_tax(&self, taxes: &BlockTaxes) -> u32 {
+        if !taxes.any() {
+            return 0;
+        }
+        self.selected_blockers()
+            .into_iter()
+            .map(|id| taxes.for_blocker(id))
+            .try_fold(0u32, u32::checked_add)
+            .capacity("block declaration tax exhausted")
     }
 
     pub(super) fn start_combat_payment(
@@ -309,6 +465,7 @@ impl Game {
     /// A printed provider may become active as a result of tapping attackers.
     pub(super) fn has_attack_tax_provider(&self) -> bool {
         self.temporary_attack_tax(self.state.active.other()) != 0
+            || self.has_source_declaration_tax(self.state.active)
             || self.state.static_sources.iter().any(|&id| {
                 self.on_battlefield(id)
                     && self.state.objects[id as usize]
@@ -1005,14 +1162,11 @@ impl Game {
                         blocked: false,
                     });
                 }
-                let player_attacks =
-                    player_attacks - u32::from(matches!(old, Some(CombatDefender::Player(_))));
                 let funded = self.after_attacker_taps(alternative, |preview| {
-                    let (player_cost, walker_cost) = preview.attack_controller_taxes(actor.other());
-                    let tax = player_cost
-                        .checked_mul(player_attacks)
-                        .capacity("attack tax exhausted");
+                    let (_, walker_cost) = preview.attack_controller_taxes(actor.other());
+                    let tax = preview.selected_attack_tax();
                     walker_cost == 0
+                        && (position.is_some() || preview.source_declaration_tax(card) == 0)
                         && tax <= *chosen_tax.get_or_init(|| self.projected_attack_tax())
                         && preview.combat_tax_fundable(actor, tax)
                 });
@@ -1128,6 +1282,8 @@ impl Game {
                     || company
                     || defender_requirements != 0)
                     && (!extending || declarations[id as usize].is_none())
+                    && (declarations[id as usize].is_some()
+                        || self.source_declaration_tax(id) == 0)
                     && self.can_declare_attacker(actor, id))
                 .then_some((id, count, player_count))
             })
@@ -1373,6 +1529,21 @@ impl Game {
                 && self.global_attack_requirements()[actor.index()] != 0
     }
 
+    pub(super) fn attack_cost_with_selection_fundable(
+        &self,
+        actor: Player,
+        card: CardId,
+        defender: CombatDefender,
+    ) -> bool {
+        let mut attackers = self.state.selected_attackers.clone();
+        attackers.push(Attacker {
+            card,
+            defender: Some(defender),
+            blocked: false,
+        });
+        self.attackers_fundable(actor, &attackers)
+    }
+
     pub(super) fn attack_choice_extendable(
         &self,
         actor: Player,
@@ -1386,11 +1557,15 @@ impl Game {
             blocked: false,
         });
         let company = self.attack_declaration_has_company(&chosen);
+        let source_tax = legality_work::rows(&chosen)
+            .iter()
+            .any(|attack| self.source_declaration_tax(attack.card) != 0);
         let specific = self
             .active_planeswalker_attack_requirements()
             .next()
             .is_some();
-        if !specific && !self.bounded_attack_assignment(actor) {
+        let taxed_company = !company && self.has_source_declaration_tax(actor);
+        if !specific && !taxed_company && !self.bounded_attack_assignment(actor) {
             // Switching this creature to an untaxed, legal attack on
             // the player costs no other creature a defender slot.
             let player = CombatDefender::Player(actor.other());
@@ -1403,7 +1578,7 @@ impl Game {
                 return false;
             }
             if company {
-                return true;
+                return !source_tax || self.attackers_fundable(actor, &chosen);
             }
             // A lone attacker must have a potential companion. Inspect
             // a bounded prefix, including animated permanents. Beyond it
@@ -1425,7 +1600,8 @@ impl Game {
                 });
         }
         let taxed = self.has_attack_tax_provider();
-        let inventory = specific.then(|| self.specific_attack_inventory(actor, &[]));
+        let inventory =
+            (specific || taxed_company).then(|| self.specific_attack_inventory(actor, &[]));
         if inventory.as_ref().is_some_and(|rows| !rows.complete) {
             // The bounded alternatives cannot disprove an extension of
             // this partial declaration. Finish still checks its full score,
@@ -1497,11 +1673,12 @@ impl Game {
                                     blocked: false,
                                 },
                             ];
-                            let free = match route {
-                                CombatDefender::Player(_) => player_cost == 0,
-                                CombatDefender::Planeswalker(_) => walker_cost == 0,
-                                CombatDefender::Battle(_) => true,
-                            };
+                            let free = self.source_declaration_tax(other) == 0
+                                && match route {
+                                    CombatDefender::Player(_) => player_cost == 0,
+                                    CombatDefender::Planeswalker(_) => walker_cost == 0,
+                                    CombatDefender::Battle(_) => true,
+                                };
                             // A free route changes the fixed extension, but
                             // adds no voluntary taxed route to the baseline.
                             let required = if free {
@@ -1551,7 +1728,8 @@ impl Game {
                         CombatDefender::Battle(_) => 0,
                     };
                     let price = (
-                        tax,
+                        tax.checked_add(self.source_declaration_tax(other))
+                            .capacity("attack tax exhausted"),
                         prefer_qualifier && matches!(d, CombatDefender::Battle(_)),
                     );
                     if (companion.is_none() || price < best_price)
@@ -1571,8 +1749,9 @@ impl Game {
             };
             chosen.push(other);
         }
-        declarable_score(&chosen, false) == declarable_score(&chosen, true)
-            && (!taxed || self.attackers_fundable(actor, &chosen))
+        (!taxed || self.attackers_fundable(actor, &chosen))
+            && (declarable_score(&chosen, false) == declarable_score(&chosen, true)
+                || source_tax && self.paid_source_attack_requirements_complete(actor, &chosen))
     }
 
     // Above the assignment bound, use the same bounded class inventory
@@ -1604,7 +1783,7 @@ impl Game {
             })
             .take(COMBATANTS)
         {
-            if !self.can_declare_attacker(actor, id) {
+            if !self.can_declare_attacker(actor, id) || self.source_declaration_tax(id) != 0 {
                 continue;
             }
             let (battles, walkers) = defenders.get_or_init(|| {
@@ -1661,6 +1840,186 @@ impl Game {
         false
     }
 
+    fn paid_source_attack_requirements_complete(&self, actor: Player, chosen: &[Attacker]) -> bool {
+        let defender_requirements = self.defender_attack_requirements(actor);
+        let score = |attacks: &[Attacker]| {
+            self.attack_requirement_score(actor, attacks)
+                + defender_requirements * usize::from(Self::attacks_player_or_planeswalker(attacks))
+        };
+        let submitted_score = score(chosen);
+        let company = self.has_combat_company_rule(actor);
+        let inventory = self.specific_attack_inventory(actor, &[]);
+        let maximum = |selected| {
+            self.maximum_attack_requirements(
+                actor,
+                selected,
+                false,
+                company,
+                defender_requirements,
+                Some(&inventory),
+            )
+        };
+        if maximum(&[]).is_some_and(|best| best > submitted_score) {
+            return false;
+        }
+        let (player_cost, walker_cost) = self.attack_controller_taxes(actor.other());
+        // This is an upper bound on a complete, destination-tax-free
+        // inventory. Chosen attackers are eligible, so the matcher can
+        // include or leave them out independently of funding.
+        if inventory.complete
+            && player_cost == 0
+            && walker_cost == 0
+            && maximum(chosen).is_none_or(|best| best <= submitted_score)
+        {
+            return true;
+        }
+
+        // Compare against the provided declaration, including a new pair
+        // which may not yet appear in state.selected_attackers.
+        let payer_ceiling = self.after_attacker_taps(chosen, Game::selected_attack_tax);
+        let improves = |attacks: &[Attacker]| {
+            score(attacks) > submitted_score
+                && self.attack_declaration_has_company(attacks)
+                && self.after_attacker_taps(attacks, |preview| {
+                    let cost = preview.selected_attack_tax();
+                    cost <= payer_ceiling && preview.combat_tax_fundable(actor, cost)
+                })
+        };
+        let mut alternative = legality_work::rows(chosen).to_vec();
+        let mut positions = legality_work::table(None, self.state.objects.len());
+        let mut occupied = linear::IdMap::<CardId>::default();
+        for (position, attack) in chosen.iter().enumerate() {
+            positions[attack.card as usize] = Some(position);
+            if let Some(CombatDefender::Planeswalker(walker)) = attack.defender {
+                *occupied.entry(linear::identity(Some(walker))) = attack.card;
+            }
+        }
+        let destination_price = |route| match route {
+            CombatDefender::Player(_) => player_cost,
+            CombatDefender::Planeswalker(_) => walker_cost,
+            CombatDefender::Battle(_) => 0,
+        };
+        let player = CombatDefender::Player(actor.other());
+        let routes = std::iter::once((player, false))
+            .chain(
+                inventory
+                    .battles
+                    .iter()
+                    .copied()
+                    .map(|battle| (CombatDefender::Battle(battle), false)),
+            )
+            .chain(
+                inventory
+                    .walkers
+                    .iter()
+                    .map(|&(walker, limited)| (CombatDefender::Planeswalker(walker), limited)),
+            )
+            .collect::<Vec<_>>();
+        legality_work::product(inventory.attackers.len(), routes.len());
+        let mut probes = 0;
+        let mut grouped = Vec::new();
+        let mut retaining_paid = 1usize;
+        let mut allowing_omissions = 1usize;
+        for &card in &inventory.attackers {
+            let position = positions[card as usize];
+            let source_price = self.source_declaration_tax(card);
+            if position.is_none() && source_price != 0 || !self.can_declare_attacker(actor, card) {
+                continue;
+            }
+            let already_paying = position.is_some_and(|index| {
+                source_price != 0
+                    || chosen[index]
+                        .defender
+                        .is_some_and(|defender| destination_price(defender) != 0)
+            });
+            let mut options = Vec::new();
+            for &(route, limited) in &routes {
+                if !already_paying && destination_price(route) != 0
+                    || !self.can_attack_defender(card, route)
+                {
+                    continue;
+                }
+                options.push((route, limited));
+                let occupied_by_another = limited
+                    && matches!(route, CombatDefender::Planeswalker(walker)
+                        if occupied.get(linear::identity(Some(walker))).is_some_and(|&other| other != card));
+                if position.is_some_and(|index| chosen[index].defender == Some(route))
+                    || occupied_by_another
+                    || probes == COMBATANTS
+                {
+                    continue;
+                }
+                probes += 1;
+                let attack = Attacker {
+                    card,
+                    defender: Some(route),
+                    blocked: false,
+                };
+                if let Some(index) = position {
+                    alternative[index] = attack;
+                } else {
+                    alternative.push(attack);
+                }
+                if improves(&alternative) {
+                    return false;
+                }
+                if let Some(index) = position {
+                    alternative[index] = chosen[index].clone();
+                } else {
+                    alternative.pop();
+                }
+            }
+            if !options.is_empty() {
+                let choice = AttackRouteChoices {
+                    card,
+                    routes: options,
+                    already_paying,
+                };
+                retaining_paid = retaining_paid.saturating_mul(choice.option_count(false));
+                allowing_omissions = allowing_omissions.saturating_mul(choice.option_count(true));
+                grouped.push(choice);
+            }
+        }
+        if allowing_omissions <= COMBATANTS {
+            return !funded_attack_combination(
+                &grouped,
+                allowing_omissions,
+                true,
+                chosen,
+                &improves,
+            );
+        }
+        // Preserve the full joint search for changes of destination.
+        if retaining_paid <= COMBATANTS
+            && funded_attack_combination(&grouped, retaining_paid, false, chosen, &improves)
+        {
+            return false;
+        }
+        if company || defender_requirements != 0 {
+            return true;
+        }
+        // Try omitting a priced attack without enumerating extra declarations
+        // by idle creatures that satisfy no attack requirement. All selected
+        // creatures retain their alternatives, including omission and swaps.
+        let all =
+            self.has_global_attack_requirement(actor) || self.player_attack_preference(actor) != 0;
+        let mut required = linear::IdSet::default();
+        for card in self.attack_requirement_sources(all) {
+            required.insert(card);
+        }
+        legality_work::charge(grouped.len());
+        grouped.retain(|choice| {
+            positions[choice.card as usize].is_some() || required.contains(choice.card)
+        });
+        let focused = legality_work::rows(&grouped)
+            .iter()
+            .fold(1usize, |count, choice| {
+                count.saturating_mul(choice.option_count(true))
+            });
+        focused > COMBATANTS
+            || !funded_attack_combination(&grouped, focused, true, chosen, &improves)
+    }
+
     pub(super) fn attack_declaration_complete(&self, actor: Player) -> bool {
         let chosen = &self.state.selected_attackers;
         // Pair legality, uniqueness and defender capacity were checked as
@@ -1673,6 +2032,12 @@ impl Game {
             if std::mem::replace(&mut selected[a.card as usize], true) {
                 return false;
             }
+        }
+        if legality_work::rows(chosen)
+            .iter()
+            .any(|attack| self.source_declaration_tax(attack.card) != 0)
+        {
+            return self.paid_source_attack_requirements_complete(actor, chosen);
         }
         let specific = self
             .active_planeswalker_attack_requirements()
@@ -1728,6 +2093,7 @@ impl Game {
                         && !player_required
                         && self.player_attack_requirement_count(id) == 0)
                         || !self.can_declare_attacker(actor, id)
+                        || self.source_declaration_tax(id) != 0
                         || chosen.is_empty() && self.attack_requires_company(id)
                     {
                         return true;

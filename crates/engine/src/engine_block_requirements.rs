@@ -419,8 +419,27 @@ impl Game {
     }
 }
 
+#[derive(Clone, Copy)]
+struct AllowedPaidBlockers<'a> {
+    taxes: &'a combat_restrictions::BlockTaxes,
+    selected: &'a BlockSelections,
+    additional: &'a [CardId],
+}
+
+impl AllowedPaidBlockers<'_> {
+    fn permits(self, blocker: CardId) -> bool {
+        self.taxes.for_blocker(blocker) == 0
+            || self.selected.used(blocker) != 0
+            || legality_work::rows(self.additional).contains(&blocker)
+    }
+}
+
 impl Game {
-    fn block_score(&self, selected: &[(CardId, CardId)], paid: Option<&BlockSelections>) -> Score {
+    fn block_score(
+        &self,
+        selected: &[(CardId, CardId)],
+        paid: Option<AllowedPaidBlockers<'_>>,
+    ) -> Score {
         let mut counts = legality_work::table(0usize, self.state.objects.len());
         if selected.len() > MAX_BLOCKERS {
             return Score {
@@ -458,7 +477,7 @@ impl Game {
                 continue;
             }
             for (i, o) in legality_work::rows(&self.state.objects).iter().enumerate() {
-                if paid.is_some_and(|rows| rows.used(i as CardId) == 0)
+                if paid.is_some_and(|allowed| !allowed.permits(i as CardId))
                     || o.zone != Zone::Battlefield
                     || o.tapped
                     || o.controller == self.state.active
@@ -743,18 +762,94 @@ impl Game {
         &self,
         blocker: CardId,
         attacker: CardId,
+        taxes: &combat_restrictions::BlockTaxes,
+        prefix_cost: u32,
+        fundable: &mut dyn FnMut(u32) -> bool,
     ) -> bool {
-        if !self.any_block_requirement() {
-            return true;
-        }
-        let global = self.block_score(&[], None);
-        if !global.complete {
+        if !self.any_block_requirement() || taxes.uniform != 0 && !taxes.has_source_tax() {
             return true;
         }
         let mut selected = self.state.selected_blocks.clone();
         selected.push((blocker, attacker));
-        let extension = self.block_score(&selected, None);
-        !extension.complete || extension.possible == global.possible
+        let payers = taxes.any().then(|| BlockSelections::from_pairs(&selected));
+        let allowed = payers.as_ref().map(|selected| AllowedPaidBlockers {
+            taxes,
+            selected,
+            additional: &[],
+        });
+        let global = self.block_score(&[], allowed);
+        if !global.complete {
+            return true;
+        }
+        let extension = self.block_score(&selected, allowed);
+        if !extension.complete || extension.possible == global.possible {
+            return true;
+        }
+        let Some(allowed) = allowed else {
+            return false;
+        };
+
+        // The prefix may leave a required block to a creature this player
+        // elects to pay for later. Check both its additional mana and the
+        // optimizer's exact witness for the same voluntary group.
+        let mut payable_completion = |additional: &[CardId], total| {
+            if !fundable(total) {
+                return false;
+            }
+            let expanded = Some(AllowedPaidBlockers {
+                additional,
+                ..allowed
+            });
+            let extension = self.block_score(&selected, expanded);
+            extension.complete
+                && extension.possible >= global.possible
+                && extension.possible.is_some()
+                && {
+                    let maximum = self.block_score(&[], expanded);
+                    maximum.complete && maximum.possible == extension.possible
+                }
+        };
+        const GROUP: usize = 6;
+        let mut candidates = Vec::new();
+        for id in taxes.source_blockers().take(MAX_BLOCKERS) {
+            if allowed.selected.used(id) != 0 || !self.can_be_blocker(id) {
+                continue;
+            }
+            let additional = taxes.for_blocker(id);
+            if payable_completion(
+                &[id],
+                prefix_cost
+                    .checked_add(additional)
+                    .capacity("block tax exhausted"),
+            ) {
+                return true;
+            }
+            candidates.push((id, additional));
+        }
+        if candidates.len() > GROUP {
+            return false;
+        }
+        let combinations = 1usize << candidates.len();
+        legality_work::product(combinations, candidates.len());
+        for mask in 1..combinations {
+            if mask.count_ones() < 2 {
+                continue;
+            }
+            let mut additional = [0; GROUP];
+            let mut count = 0;
+            let mut cost = prefix_cost;
+            for (index, &(id, extra)) in candidates.iter().enumerate() {
+                if mask & (1 << index) != 0 {
+                    additional[count] = id;
+                    count += 1;
+                    cost = cost.checked_add(extra).capacity("block tax exhausted");
+                }
+            }
+            if payable_completion(&additional[..count], cost) {
+                return true;
+            }
+        }
+        false
     }
 
     // Each blocker has already been checked against its target, with no
@@ -839,16 +934,25 @@ impl Game {
         score
     }
 
-    pub(in crate::engine) fn block_requirements_complete(&self) -> bool {
+    pub(in crate::engine) fn block_requirements_complete(
+        &self,
+        taxes: &combat_restrictions::BlockTaxes,
+    ) -> bool {
         if !self.any_block_requirement() {
             return true;
         }
-        let taxed = self.block_tax_per_creature() != 0;
-        if taxed && self.state.selected_blocks.is_empty() {
+        if taxes.uniform != 0 && self.state.selected_blocks.is_empty() {
             return true;
         }
-        let paid = taxed.then(|| BlockSelections::from_pairs(&self.state.selected_blocks));
-        let known = self.block_score(&[], paid.as_ref()).possible.unwrap_or(0);
+        let paid = taxes
+            .any()
+            .then(|| BlockSelections::from_pairs(&self.state.selected_blocks));
+        let allowed = paid.as_ref().map(|selected| AllowedPaidBlockers {
+            taxes,
+            selected,
+            additional: &[],
+        });
+        let known = self.block_score(&[], allowed).possible.unwrap_or(0);
         known == 0 || self.submitted_block_score(&self.state.selected_blocks) >= known
     }
 }

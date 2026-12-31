@@ -247,6 +247,19 @@ impl Game {
         }
     }
 
+    pub(super) fn put_delayed_object_counters(
+        &mut self,
+        item: &SpellView,
+        kind: CounterKind,
+        amount: u64,
+    ) {
+        let placements = self
+            .delayed_objects_in_zone(item, Zone::Battlefield)
+            .map(|id| (self.object_ref(id), Counters::of(kind, amount)))
+            .collect();
+        self.effect_counters(placements, replacements::ResumeMode::Program);
+    }
+
     pub(super) fn move_delayed_objects(&mut self, item: &SpellView, from: Zone, to: Zone) {
         let ids = self.delayed_objects_in_zone(item, from).collect::<Vec<_>>();
         let events = self.move_objects_raw(&ids, to);

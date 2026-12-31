@@ -1,6 +1,7 @@
 //! Pairwise evasion and incremental blocker declarations.
 use super::*;
 use crate::cards::StaticAbilityFragment;
+use combat_restrictions::BlockTaxes;
 
 // New bundles beyond this width must wait for an earlier bundle to finish.
 // This is independent of total army size. Each slot is one actual blocker.
@@ -68,8 +69,12 @@ fn cover_block_slots(
         return Some(0);
     }
     let n = available.len().min(PAIR_PROBES / slots.len());
-    if available.iter().all(|b| b.capacity == 1 && b.cost == 1) {
-        // Hall's condition is cheaper when each candidate fits one slot.
+    if let Some(first) = available.first()
+        && available
+            .iter()
+            .all(|b| b.capacity == 1 && b.cost == first.cost)
+    {
+        // Hall's condition is cheaper for uniform, capacity-one choices.
         let mut count = [0usize; 1 << OPEN_SLOTS];
         for candidate in &available[..n] {
             let mut mask = 0;
@@ -90,7 +95,12 @@ fn cover_block_slots(
         }
         return (n < available.len()
             || (1..size).all(|mask| n - count[size - 1 - mask] >= mask.count_ones() as usize))
-        .then_some(slots.len());
+        .then_some(
+            first
+                .cost
+                .checked_mul(slots.len())
+                .capacity("block tax exhausted"),
+        );
     }
 
     let size = 1usize << slots.len();
@@ -135,7 +145,9 @@ fn cover_block_slots(
             if best[occupied] == usize::MAX {
                 continue;
             }
-            let cost = best[occupied] + candidate.cost;
+            let cost = best[occupied]
+                .checked_add(candidate.cost)
+                .capacity("block tax exhausted");
             for &choice in &choices[..count] {
                 if occupied & choice == 0 {
                     let next = occupied | choice;
@@ -241,13 +253,15 @@ impl StaticBlockRules {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
     fn source_forbids_block(&self, attacker: CardId, blocker: CardId) -> bool {
-        if self.active_rule_fragment(blocker, |fragment| {
-            matches!(
-                fragment,
-                StaticAbilityFragment::CannotBlockArtifactCreatures
-            )
-        }) && self.current_kinds(attacker) & 16 != 0
-        {
+        if self.active_rule_fragment(blocker, |fragment| match *fragment {
+            StaticAbilityFragment::CannotBlockArtifactCreatures => {
+                self.current_kinds(attacker) & crate::cards::ARTIFACT_KIND != 0
+            }
+            StaticAbilityFragment::CannotBlockAttackersWithPowerAtLeast(minimum) => {
+                self.stats(attacker).power >= minimum
+            }
+            _ => false,
+        }) {
             return true;
         }
         self.state.objects[attacker as usize]
@@ -596,6 +610,15 @@ impl Game {
                 && !self
                     .keywords(blocker)
                     .intersects(Keywords::FLYING.union(Keywords::REACH))
+                && !b.card.static_fragments().any(|fragment| {
+                    let StaticAbilityFragment::CanBlockSubtypeAsThoughReach(subtype) = *fragment
+                    else {
+                        return false;
+                    };
+                    self.continuous_fragment_available(blocker, |candidate| {
+                        std::ptr::eq(candidate, fragment)
+                    }) && self.has_subtype(attacker, subtype)
+                })
         {
             return false;
         }
@@ -810,18 +833,18 @@ impl Game {
             })
     }
 
-    pub(super) fn blocks_complete(&self) -> bool {
+    pub(super) fn blocks_complete(&self, taxes: &BlockTaxes) -> bool {
         self.open_slots().next().is_none()
             && !self.sole_blocker_needs_company()
-            && self.block_requirements_complete()
+            && self.block_requirements_complete(taxes)
     }
 
-    pub(super) fn can_restart_blocks(&self, taxed: bool) -> bool {
+    pub(super) fn can_restart_blocks(&self, taxes: &BlockTaxes) -> bool {
         !self.state.selected_blocks.is_empty()
-            && (taxed
+            && (taxes.any()
                 || self.open_slots().next().is_some()
                 || self.sole_blocker_needs_company()
-                || !self.block_requirements_complete())
+                || !self.block_requirements_complete(taxes))
     }
 }
 
@@ -833,15 +856,20 @@ impl Game {
         available: &[BlockCandidate],
         selected: &BlockSelections,
     ) -> Option<usize> {
-        let other = available.iter().filter(|candidate| candidate.id != blocker);
-        other.clone().next()?;
+        let other = legality_work::rows(available)
+            .iter()
+            .filter(|candidate| candidate.id != blocker);
+        let lower_bound = other.clone().map(|candidate| candidate.cost).min()?;
         let mut best = None;
         let mut queries = 0;
-        for (i, attack) in self.state.attackers.iter().enumerate() {
+        for (i, attack) in legality_work::rows(&self.state.attackers)
+            .iter()
+            .enumerate()
+        {
             // A minimum or a restriction can inspect the whole board even
             // when no blocker could fill the bundle and we skip every pair.
             if i == PAIR_PROBES {
-                return best.or(Some(1));
+                return Some(lower_bound);
             }
             let one = self.attacker_at_most_one_blocker(attack.card);
             let needed = if attack.card == attacker
@@ -861,23 +889,36 @@ impl Game {
             if one && needed > 1 || available.len() < needed {
                 continue;
             }
-            let mut found = 0;
+            let mut cheapest = [usize::MAX; OPEN_SLOTS];
             for candidate in other.clone() {
                 if queries == PAIR_PROBES {
-                    return best.or(Some(1));
+                    return Some(lower_bound);
                 }
                 queries += 1;
                 if !selected.contains(candidate.id, attack.card)
                     && self.can_block_pair(candidate.id, attack.card)
                 {
-                    found += 1;
-                    if found == needed {
-                        best = Some(best.map_or(needed, |old: usize| old.min(needed)));
+                    let mut price = candidate.cost;
+                    legality_work::charge(needed);
+                    for slot in &mut cheapest[..needed] {
+                        if price < *slot {
+                            std::mem::swap(slot, &mut price);
+                        }
+                    }
+                    if cheapest[needed - 1] == 0 {
                         break;
                     }
                 }
             }
-            if best == Some(1) {
+            if cheapest[needed - 1] != usize::MAX {
+                let cost = legality_work::rows(&cheapest[..needed])
+                    .iter()
+                    .copied()
+                    .try_fold(0usize, usize::checked_add)
+                    .capacity("blocker company tax exhausted");
+                best = Some(best.map_or(cost, |previous: usize| previous.min(cost)));
+            }
+            if best == Some(0) {
                 break;
             }
         }
@@ -889,9 +930,19 @@ impl Game {
         blocker: CardId,
         attacker: CardId,
         selected: &BlockSelections,
-        taxed: bool,
-    ) -> Option<usize> {
-        let selected_count = selected.distinct_count() + usize::from(selected.used(blocker) == 0);
+        taxes: &BlockTaxes,
+        selected_cost: u32,
+        fundable: &mut dyn FnMut(u32) -> bool,
+    ) -> Option<u32> {
+        let is_new = selected.used(blocker) == 0;
+        let selected_count = selected.distinct_count() + usize::from(is_new);
+        let selected_cost = selected_cost
+            .checked_add(if is_new {
+                taxes.for_blocker(blocker)
+            } else {
+                0
+            })
+            .capacity("block tax exhausted");
         let needs: Vec<_> = self
             .block_slots_with(attacker)?
             .into_iter()
@@ -900,8 +951,9 @@ impl Game {
         let company =
             selected_count == 1 && needs.is_empty() && self.combat_requires_company(blocker);
         if needs.is_empty() && !company {
-            return (taxed || self.block_requirements_preserved(blocker, attacker))
-                .then_some(selected_count);
+            return self
+                .block_requirements_preserved(blocker, attacker, taxes, selected_cost, fundable)
+                .then_some(selected_cost);
         }
         legality_work::charge(self.state.objects.len());
         let available: Vec<_> = self
@@ -922,7 +974,11 @@ impl Game {
                 (capacity != 0).then_some(BlockCandidate {
                     id,
                     capacity,
-                    cost: usize::from(used == 0),
+                    cost: if used == 0 {
+                        taxes.for_blocker(id) as usize
+                    } else {
+                        0
+                    },
                 })
             })
             .collect();
@@ -935,8 +991,12 @@ impl Game {
                     && self.can_block_pair(id, target)
             })?
         };
-        (taxed || self.block_requirements_preserved(blocker, attacker))
-            .then_some(selected_count + extra)
+        self.block_requirements_preserved(blocker, attacker, taxes, selected_cost, fundable)
+            .then(|| {
+                selected_cost
+                    .checked_add(u32::try_from(extra).capacity("block tax exhausted"))
+                    .capacity("block tax exhausted")
+            })
     }
 }
 

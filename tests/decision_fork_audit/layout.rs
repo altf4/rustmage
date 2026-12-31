@@ -292,8 +292,9 @@ check_record!(
         attacking_entry_creature, skipped, reveal_hand, exile_free_until_end, public_origin,
         played_land, life_paid, early_entry_choice, entry_replacement_selected, offspring_paid,
         cast_payment, phyrexian_life, evoked, spectacle, surged, cast_for_impending, linked_cast_exile,
-        cast_event, convokers, cast_added_creature_types, cast_origin, warp_controller,
-        blitz_paid, kicker_count, bargained, x, evidence_collected, counters
+        cast_event, cast_with_revealed_or_controlled_subtype, convokers,
+        cast_added_creature_types, cast_origin, warp_controller,
+        blitz_paid, dash_paid, kicker_count, bargained, x, evidence_collected, counters
     ]
 );
 
@@ -442,13 +443,14 @@ check_record!(
         creature_flash_and_entry_counters, creature_entry_counters_this_turn,
         prohibit_opponent_nonhand_casts, uncast_creature_entry_exile, uncast_creature_token_entry_exile,
         opposing_noncreature_tax_until_next_turn,
-        prohibited_opponent_cast_values, prohibited_opponent_cast_names, owner_cast_prohibitions, attached,
+        prohibited_opponent_cast_values, opponent_spell_targeting_colors_this_turn,
+        prohibited_opponent_cast_names, owner_cast_prohibitions, attached,
         attachment_origins, base_stats, until_next_turn_stats, power_toughness_switches,
         live_static, stat_subjects, ability_timestamps, creature_types, basic_land_types,
         animations, returned_auras, attachment_copy_recipes, keyword_effects, source_linked_effects, counter_prohibitions, phase_in_holds,
         next_controller_untap_locks, next_players_untap_locks, next_untap_kind_locks, exile_grant_cast_history,
         resolved_ability_modifications, ability_removal_sources, characteristic_sources,
-        control_change_sources, spell_counter_sources, melded_permanents, merge_departure_orders, merged,
+        control_change_sources, spell_counter_sources, fight_sources, melded_permanents, merge_departure_orders, merged,
         merge_activations, meld_departure_orders, harnessed, regeneration_shields, source_prevention, damage_life_floors,
         player_damage_shields, creature_damage_shields, nonhuman_source_damage_shields, damage_doublers, controlled_damage_doublers,
         creature_damage_redirections, token_doublers, token_redirections, noncombat_damage_increases,
@@ -522,7 +524,7 @@ check_record!(
 check_record!(
     ReturnLinkView,
     switch [],
-    replay [private, exile_after, additional_returning, object, zone, controller, counter, tapped]
+    replay [private, exile_after, to_owner_hand, additional_returning, object, zone, controller, counter, tapped]
 );
 
 check_record!(
@@ -628,6 +630,17 @@ check_record!(
 check_record!(stats::SparseSources, switch [], replay [rows]);
 check_record!(investigate::InvestigationSequence, switch [], replay [recipients, remaining]);
 
+// Replaying the resolving instruction freezes its exact recipient cohort.
+check_record!(
+    effect_choices::EffectChoice,
+    switch [],
+    replay [
+        variable_discard, discarded, kind, filter, amount, source, required, selected,
+        frozen_candidates, skip_to, greatest_value, negative_power_totals, discard_mana_value_life,
+        hand_defender, entry_life_bonus, hand_entry_filter, equipment_recipient, blight_copy_attacking
+    ]
+);
+
 const _: fn(&effect_choices::ExileNameSearch) = |search| match search {
     effect_choices::ExileNameSearch::ExileMatches {
         owner: _,
@@ -657,7 +670,47 @@ const _: fn(&return_links::ExileContinuation) = |continuation| match continuatio
     },
 };
 
+// Paid turn-up retains the chosen route, exact hidden recipe, and event
+// continuation while a counter replacement decision is in flight.
+check_record!(
+    manifest::ManifestState,
+    switch [],
+    replay [
+        permanents, spells, masked_copy_recipes, choices, payment, deaths,
+        last_event, last_face_up, temporary_opposing_look, face_up_completion,
+        graveyard_turn_up_sources
+    ]
+);
+check_record!(
+    manifest::FaceUpPaymentView,
+    switch [],
+    replay [object, controller, cost, x, x_symbols, method]
+);
+check_record!(
+    manifest::FaceUpCompletion,
+    switch [],
+    replay [object, player, x, was_creature]
+);
+const _: fn(manifest::FaceUpMethod) = |method| match method {
+    manifest::FaceUpMethod::ManifestMana
+    | manifest::FaceUpMethod::CloakMana
+    | manifest::FaceUpMethod::Disguise
+    | manifest::FaceUpMethod::Morph
+    | manifest::FaceUpMethod::Megamorph => (),
+};
+
 check_record!(search::LibrarySearchWindow, switch [], replay [owner, cards]);
+
+check_record!(
+    target_library::TargetLibraryChoice,
+    switch [],
+    replay [source, controller, choice, subject]
+);
+
+const _: fn(target_library::LibraryChoiceSubject) = |subject| match subject {
+    target_library::LibraryChoiceSubject::Targets(_)
+    | target_library::LibraryChoiceSubject::DepartedSource(_) => (),
+};
 
 check_record!(
     search::SearchChoice,
@@ -683,9 +736,10 @@ check_record!(
         resolution_madness_card,
         spectacle_cost, item, spec, plan, group,
         trigger, payment, cost, equip_zero_available, cycling_zero_mana_available, exhaust_reuse_authorized,
-        activation_cost_route, total_cost, activation_discount, activation_generic_increase,
+        activation_cost_route, total_cost, activation_discount, generic_cost_increase,
         activation_choice, activation_reductions, spell_order_costs, foretold_face,
-        limited_cast_permission, zero_cast_provider, origin_counter_cost, origin_additional_cost, counter_payment,
+        limited_cast_permission, zero_cast_provider, origin_counter_cost, origin_additional_cost,
+        counter_payment,
         attempt_id, pay_window, production, mana_output, additional, additional_life, defiler_selection,
         additional_group_complete, additional_group, creature_counter_cost, forage, casualty,
         conspire, cast_costs, evidence, convoke, harmonizer, harmonize_discount, additional_paid

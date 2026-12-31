@@ -102,7 +102,7 @@ impl Game {
                         || card.enters_under_opponent_control()
                         || card.entry_copy().is_some()
                         || card.devour().is_some()
-                        || card.entry_exile_counters().is_some()
+                        || card.has_graveyard_entry_exile()
                         || card.entry_processor().is_some()
                         || card.entry_tapped() != EntryTapped::Never)
             })
@@ -345,6 +345,7 @@ impl Game {
                     returned_hand_observers: None,
                     battlefield_departure_observers: None,
                     was_cast: false,
+                    cast_with_revealed_or_controlled_subtype: false,
                     cast_origin: None,
                     evoked: false,
                     spectacle: false,

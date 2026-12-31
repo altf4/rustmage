@@ -129,12 +129,18 @@ pub enum CastMethod {
     LibraryLife,
     Madness,
     Blitz,
+    Dash,
     Cleave,
     Mutate,
+    Morph,
 }
 
 #[doc(hidden)]
 impl CastMethod {
+    pub fn is_face_down(self) -> bool {
+        matches!(self, Self::Disguise | Self::Morph)
+    }
+
     pub fn is_flashback(self) -> bool {
         matches!(
             self,
@@ -413,6 +419,7 @@ pub enum SourcePlayKind {
     FilteredGraveyardPlay,
     GraveyardCastSacrificeCreature,
     CollectedExile,
+    LinkedExileSpellOnce,
 }
 
 /// A land play that must preserve the specific grant used for it.
@@ -976,6 +983,7 @@ define_actions! {
     AnnounceGraveyardFlashSurcharge { card: CardId },
     AnnounceWarp { card: CardId },
     AnnounceBlitz { object: ObjectRef },
+    AnnounceDash { object: ObjectRef, face: CastFace, origin: PaidCastOrigin, flash_surcharge: bool },
     AnnounceBlitzWithOrigin { object: ObjectRef, origin: PaidCastOrigin, flash_surcharge: bool },
     AnnounceGrantedWarp {
         card: CardId,
@@ -1203,4 +1211,10 @@ define_actions! {
         object: ObjectRef,
     },
     Concede,
+    AnnounceMorph { card: CardId },
+    AnnounceMorphGraveyard { card: CardId, permission: ObjectRef, permanent_type: PermanentType },
+    AnnounceSourceGraveyardMorph { card: CardId, source: ObjectRef, play_kind: SourcePlayKind },
+    BeginMorphFaceUp { object: ObjectRef, cost: ManaCost },
+    AttemptHiddenLinkedMorph { source: ObjectRef, marker: u64 },
+    ChooseGraveyardSourceReturn { face_down: bool },
 }

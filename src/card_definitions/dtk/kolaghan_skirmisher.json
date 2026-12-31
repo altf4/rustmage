@@ -1,0 +1,58 @@
+{
+  "name": "Kolaghan Skirmisher",
+  "catalogue_id": 18954,
+  "oracle_id": "ade4ffa5-6609-44eb-8f1a-45e7203d90e3",
+  "facts_sha256": "e3ef2580ef6d0ab975e021a97aced88f2abc8ba3e1ca62f94284762875527031",
+  "physical_metadata_sha256": "292e9e85e68c00bb2a4226b43a37d4a638c75f24025d6c40fd1e6e7e9cb3de0e",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/k/KolaghanSkirmisher.java",
+  "java_sha256": "f14106bec6929232760f145569c469d4bcb6aa8acd9a38ebb124947212329ca5",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/DashAbility.java",
+      "sha256": "eaaf4405c7e3ca02973d12a990dfb06fa82c6d1084c7c0a8cde74b3f9316f8e2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://mtgdissected.com/wp-content/uploads/2015/03/dragons-of-tarkir-faq.pdf",
+  "scryfall_reference": {
+    "scryfall_id": "ced0adca-d11c-41b6-aec4-4799946425d3",
+    "set": "dtk",
+    "collector_number": "107",
+    "uri": "https://scryfall.com/card/dtk/107/kolaghan-skirmisher?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/ced0adca-d11c-41b6-aec4-4799946425d3",
+    "type_line": "Creature — Human Warrior",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Adtk+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "c02d8bcd9274c04b45eb220e73b5e7708c17d864183cbaa23aa9bb943d216cae",
+    "oracle_text_sha256": "9bee63b10ee273fddbe4e56a887bd39bd941980e9d106b69b9b50f952973adfa"
+  },
+  "complete": true,
+  "rules_tests": [
+    "dtk_black_red_cards::actual_dash_cards_pay_their_printed_price_and_return_with_owned_haste"
+  ]
+}

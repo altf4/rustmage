@@ -271,6 +271,7 @@ impl Game {
                             | TriggerCondition::EnchantedPlayerCastsNonfirstOrCopiesSpell
                             | TriggerCondition::OpponentCastsOrActivatesChosenName
                             | TriggerCondition::OpponentCastsChosenName
+                            | TriggerCondition::OpponentCastsMatchingOwnGraveyardName { .. }
                             | TriggerCondition::ModalSpellCastByYou
                             | TriggerCondition::FaceDilemma(_)
                             | TriggerCondition::FirstSpellKindOrOtherCreatureType { .. }
@@ -323,6 +324,7 @@ impl Game {
                             | TriggerCondition::PermanentYouControlTurnedFaceUp
                             | TriggerCondition::AnyPermanentTurnedFaceUp
                             | TriggerCondition::SelfOrControlledCreatureTurnedFaceUp
+                            | TriggerCondition::OtherControlledCreatureTurnedFaceUp
                             | TriggerCondition::YouTurnPermanentFaceUp
                             | TriggerCondition::FaceDownPermanentEntersOrTurnsUpYou
                             | TriggerCondition::YouManifestDread

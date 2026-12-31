@@ -1,0 +1,64 @@
+{
+  "name": "Sandcrafter Mage",
+  "catalogue_id": 18994,
+  "oracle_id": "6bf9c91f-f278-4b97-8517-d062118c4e56",
+  "facts_sha256": "6c049d5344f3b5cbce5ede4a895c08a8da48f9bede3c8d092154245f32296061",
+  "physical_metadata_sha256": "808dec322a84eb14ad3a3580e381fff3099ef561f8533ee20e23859f344451a2",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/s/SandcrafterMage.java",
+  "java_sha256": "759a456ee274fee0db6588688579ee000f62060da3f550c1c0eafc5971bcec45",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/EntersBattlefieldTriggeredAbility.java",
+      "sha256": "fe0f61e31ac694f619d2cc03ac5296abd75a7be102b7257f4a322ad5127b285f"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/keyword/BolsterEffect.java",
+      "sha256": "83061e114c517099e83deeb201c1b88abd8b2ec74a5019789cfa8275ee54a8ba"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://mtgdissected.com/wp-content/uploads/2015/03/dragons-of-tarkir-faq.pdf",
+  "scryfall_reference": {
+    "scryfall_id": "8998b4a5-d94b-45b3-b619-bd850e240ce0",
+    "set": "dtk",
+    "collector_number": "33",
+    "uri": "https://scryfall.com/card/dtk/33/sandcrafter-mage?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/8998b4a5-d94b-45b3-b619-bd850e240ce0",
+    "type_line": "Creature — Human Wizard",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Adtk+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "c02d8bcd9274c04b45eb220e73b5e7708c17d864183cbaa23aa9bb943d216cae",
+    "oracle_text_sha256": "1163251271cbf79ef57f97fe85cd2df2cbe6ceb58824cf0a93aee5b3c1d85a86"
+  },
+  "complete": true,
+  "rules_tests": [
+    "dtk_white_blue_cards::bolster_creatures_and_repeatable_enchantment_use_their_printed_events",
+    "dtk_bolster_engine::tied_bolster_freezes_the_amount_and_resumes_after_counter_replacement"
+  ]
+}

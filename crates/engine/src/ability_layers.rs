@@ -105,6 +105,8 @@ pub enum StaticAbilityFragment {
     PlayLinkedExileOnOwnTurnAfterOpponentLifeLoss,
     /// One play among all cards exiled with this source on each of its controller’s turns.
     PlayLinkedExileFreeOnceOnOwnTurn,
+    /// Play face-up linked lands normally and cast one linked spell per player per turn.
+    PlayLinkedExileWithOneSpellEachTurn,
     /// While this Class has the required level, its controller may play linked cards using any color.
     PlayLinkedExileAnyColorAtClassLevel(u8),
     /// Instants and sorceries without this subtype gain printed-cost flashback.
@@ -572,6 +574,8 @@ pub enum StaticAbilityFragment {
     },
     /// Generic cost per declared blocker while this permanent is attacking.
     BlockTaxWhileAttacking(u32),
+    /// Generic cost charged once when declaring this permanent as an attacker or blocker.
+    SourceCombatDeclarationTax(u32),
     /// Optional attack cost linked only to this static ability’s own trigger.
     AttackExert {
         trigger: Option<u16>,
@@ -971,6 +975,8 @@ pub enum StaticAbilityFragment {
     ReplaceGameLossWithExileAndStartingLife,
     /// An emblem protects its controller while they control a planeswalker of this subtype.
     EmblemCantLoseGameAndOpponentsCantWinWhileControlsPlaneswalkerSubtype(&'static str),
+    /// An emblem prohibits every opposing noncreature cast.
+    EmblemOpponentsCannotCastNoncreatureSpells,
     CantLoseGameAndOpponentsCantWin,
     /// The controller does not lose the state-based action for life at or below zero.
     CantLoseFromNonpositiveLife,
@@ -986,6 +992,8 @@ pub enum StaticAbilityFragment {
     CannotBeTargetedBySourcesWithoutColor(ChoiceColor),
     CannotBeBlockedByArtifactCreatures,
     CannotBlockArtifactCreatures,
+    /// This source cannot block an attacker at or above the live power floor.
+    CannotBlockAttackersWithPowerAtLeast(i128),
     /// Opposing creatures with even mana values cannot be declared as blockers.
     OpponentBlockersMustHaveOddManaValue,
     /// Opponents' creatures can be targeted through hexproof and their ward doesn't trigger.
@@ -1180,6 +1188,8 @@ pub enum StaticAbilityFragment {
     AttachedSubtype(&'static str),
     AttachedLegendary,
     AttachedSnow,
+    /// This Equipment can attach only to a creature at or above this live toughness.
+    EquipmentRecipientToughnessAtLeast(i32),
     AttachmentStats(Stats),
     /// +1/+1 for each other creature the attachment controller controls
     /// that shares one or more creature types with the recipient.
@@ -1537,6 +1547,8 @@ pub enum StaticAbilityFragment {
     ForbiddenBlocker(&'static [TargetPredicate]),
     /// This permanent can block only attacking creatures with flying.
     CanBlockOnlyFlying,
+    /// This permanent can block attackers of the specified subtype as though it had reach.
+    CanBlockSubtypeAsThoughReach(&'static str),
     /// This attachment restricts its bearer to blocking attacking creatures with flying.
     AttachedCanBlockOnlyFlying,
     /// Controlled creatures meeting either live stat bound cannot be blocked.

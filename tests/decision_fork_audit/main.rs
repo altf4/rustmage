@@ -497,6 +497,55 @@ fn ori_storage_mana_forks() {
     audit.check(&[K::SourceCounterAmount, K::PayCosts]);
 }
 
+mod dtk_bolster;
+mod dtk_dash;
+mod dtk_departed_source_library;
+mod dtk_entry_link;
+mod dtk_morph;
+mod dtk_turn_up_observers;
+
+#[test]
+fn dtk_bolster_replay() {
+    let mut audit = Audit::default();
+    dtk_bolster::exercise(&mut audit);
+    audit.check(&[K::EffectChoice]);
+}
+
+#[test]
+fn dtk_dash_replay() {
+    let mut audit = Audit::default();
+    dtk_dash::exercise(&mut audit);
+    audit.check(&[K::PayCosts, K::OrderTriggers]);
+}
+
+#[test]
+fn dtk_morph_replay() {
+    let mut audit = Audit::default();
+    dtk_morph::exercise(&mut audit);
+    audit.check(&[K::FaceUpPayment]);
+}
+
+#[test]
+fn dtk_entry_link_replay() {
+    let mut audit = Audit::default();
+    dtk_entry_link::exercise(&mut audit);
+    audit.check(&[K::EntryExile, K::EffectChoice, K::ResolutionCasts]);
+}
+
+#[test]
+fn dtk_turn_up_observers_replay() {
+    let mut audit = Audit::default();
+    dtk_turn_up_observers::exercise(&mut audit);
+    audit.check(&[K::EffectChoice]);
+}
+
+#[test]
+fn dtk_departed_source_library_replay() {
+    let mut audit = Audit::default();
+    dtk_departed_source_library::exercise(&mut audit);
+    audit.check(&[K::EffectOptional, K::TargetLibrary]);
+}
+
 #[test]
 fn xln_green_gold_forks() {
     let mut audit = Audit::default();

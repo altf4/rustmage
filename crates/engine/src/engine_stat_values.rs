@@ -908,6 +908,21 @@ impl Game {
                     .map(|(id, _)| i128::from(counter_count(id, kind)))
                     .sum()
             }
+            StatValue::ControlledCreatureCountersExceptEnchanted(kind) => {
+                if !case::is_live(world, source) {
+                    return 0;
+                }
+                let enchanted = world.object(source.card).attached_to;
+                objects()
+                    .filter(|&(id, object)| {
+                        object.zone == Zone::Battlefield
+                            && object.controller == owner
+                            && kinds(id, object) & 1 != 0
+                            && Some(world.reference(id)) != enchanted
+                    })
+                    .map(|(id, _)| i128::from(counter_count(id, kind)))
+                    .sum()
+            }
             StatValue::ControlledCreatureCounterTotal => objects()
                 .filter(|&(id, object)| {
                     object.zone == Zone::Battlefield
@@ -1065,7 +1080,9 @@ impl Game {
             StatValue::SourceEnchanted => {
                 i128::from(case::is_live(world, source) && world.enchanted(source.card))
             }
-            StatValue::SourceEquipmentCount | StatValue::SourceAuraOrEquipmentCount => {
+            StatValue::SourceAuraCount
+            | StatValue::SourceEquipmentCount
+            | StatValue::SourceAuraOrEquipmentCount => {
                 if source.card as usize >= world.game().state.objects.len()
                     || !case::is_live(world, source)
                 {
@@ -1073,6 +1090,9 @@ impl Game {
                 }
                 ability_evaluation::attached_objects(world, source)
                     .filter(|&id| {
+                        if value == StatValue::SourceAuraCount {
+                            return world.is_aura(id);
+                        }
                         let card = world.object(id).card;
                         let types = subtypes(id);
                         types.has(card, "Equipment")
@@ -1349,6 +1369,14 @@ impl Game {
                     && object.zone == Zone::Battlefield
                     && kinds(id, object) & 1 == 0
             })),
+            StatValue::SourceDashed => {
+                let object = world.object(source.card);
+                i128::from(
+                    world.reference(source.card) == source
+                        && object.zone == Zone::Battlefield
+                        && object.cast_marker == Some(CastMarker::Dash),
+                )
+            }
             StatValue::SourceBlitzed => {
                 let object = world.object(source.card);
                 i128::from(
@@ -1531,6 +1559,17 @@ impl Game {
                     }
                 }
                 i128::from(mask.count_ones())
+            }
+            StatValue::LinkedExileManaValue => {
+                if world.reference(source.card) != source
+                    || world.object(source.card).zone != Zone::Battlefield
+                {
+                    return 0;
+                }
+                let origin = world.ability_origin(source.card);
+                self.face_up_linked_cards(world, source, origin, None)
+                    .map(|card| i128::from(world.definition(card.card).fixed_mana_value()))
+                    .sum()
             }
             StatValue::ReturnLinkedExileCardCount => {
                 i128::from(ability_evaluation::return_linked_exile_count(world, source))
@@ -1878,6 +1917,7 @@ impl Game {
             StatValue::Parity { .. }
             | StatValue::Not(_)
             | StatValue::AtLeast { .. }
+            | StatValue::Exactly { .. }
             | StatValue::GroupsOf { .. }
             | StatValue::Sum(_) => unreachable!(),
         }

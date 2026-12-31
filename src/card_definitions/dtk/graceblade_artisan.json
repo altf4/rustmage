@@ -1,0 +1,79 @@
+{
+  "name": "Graceblade Artisan",
+  "catalogue_id": 18939,
+  "oracle_id": "2fa4e241-6b2f-4372-8bb6-a876e5ae7c50",
+  "facts_sha256": "44bd57de7839c996fd87bb2a954a43c91f3f2939086a73c48344b5216672cb80",
+  "physical_metadata_sha256": "f414f27b9dd1d05b4a87d4c3955d7a0bf714d8ec521e2f3e1501cd995b0ef065",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/g/GracebladeArtisan.java",
+  "java_sha256": "ecdb2d4a087449ae96f36873b6bdd5233f45533784b486de0c03765a8718ccdf",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/SimpleStaticAbility.java",
+      "sha256": "1c9a66a2159199adcaae9d4286a63b525791d4974175c39bba959fb1599fb789"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/dynamicvalue/common/AuraAttachedCount.java",
+      "sha256": "dfbe4b5df8bd6fdf1c91f8ec0e8c5ba8f9a020ca78afe64928f1c4b222c1972d"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostSourceEffect.java",
+      "sha256": "f70c5d44d10fe7ecc2e640530cdbf486b741ea8f559b5d5aad2c0324776ea950"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/Zone.java",
+      "sha256": "4d8040e25af69a6e12c441a029b7cb44f1115d1016148738eafa4d2096f5610e"
+    }
+  ],
+  "official_rules_source": "https://mtgdissected.com/wp-content/uploads/2015/03/dragons-of-tarkir-faq.pdf",
+  "scryfall_reference": {
+    "scryfall_id": "9eedcf6c-5796-4843-b6b8-df78e11e72c2",
+    "set": "dtk",
+    "collector_number": "20",
+    "uri": "https://scryfall.com/card/dtk/20/graceblade-artisan?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/9eedcf6c-5796-4843-b6b8-df78e11e72c2",
+    "type_line": "Creature — Human Monk",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Adtk+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "c02d8bcd9274c04b45eb220e73b5e7708c17d864183cbaa23aa9bb943d216cae",
+    "oracle_text_sha256": "9670dfbfcaffb738f92c660fb0614971bebb578eae96f925c55a99ec3c52af8f"
+  },
+  "complete": true,
+  "rules_tests": [
+    "dtk_white_blue_cards::gleam_and_graceblade_distinguish_bearer_auras_and_other_controlled_counters",
+    "dtk_attachment_stats_engine::aura_only_bonus_counts_attached_auras_of_both_players_and_ignores_equipment"
+  ]
+}

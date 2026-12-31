@@ -1,0 +1,63 @@
+{
+  "name": "Sarkhan's Triumph",
+  "catalogue_id": 18998,
+  "oracle_id": "c4f7cdb7-aef9-4ab8-995b-4e5180d47214",
+  "facts_sha256": "af9335e9c8be33ec0940ae85c4dd995cf1e7dbd4fadf0a6bef4b5a8bd1bb4969",
+  "physical_metadata_sha256": "a3cc56a3a34084680bbf7d00f9a6f98f68efd5f2dd2f2dd0ba16a4a3bc13c2c3",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/s/SarkhansTriumph.java",
+  "java_sha256": "29fc5a97caffcc154afebbdc0e13841eb883813941e35966ff69fa022cc02705",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/search/SearchLibraryPutInHandEffect.java",
+      "sha256": "d627ed22804c7861e4c4eba4a79711c429ab9a5ca2a975c26a0e174eca75a97a"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/common/FilterCreatureCard.java",
+      "sha256": "ee796c20588a1c0975306824c57d1c173bfa54b4afaf8c3526aaf32e15d02739"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetCardInLibrary.java",
+      "sha256": "aa232149829b5411c2a88ce033c7317b0043920accd12409aea42a1e3d5d71c4"
+    }
+  ],
+  "official_rules_source": "https://mtgdissected.com/wp-content/uploads/2015/03/dragons-of-tarkir-faq.pdf",
+  "scryfall_reference": {
+    "scryfall_id": "f9a0ff4d-060e-41dc-8b79-1fa42838adf2",
+    "set": "dtk",
+    "collector_number": "154",
+    "uri": "https://scryfall.com/card/dtk/154/sarkhans-triumph?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/f9a0ff4d-060e-41dc-8b79-1fa42838adf2",
+    "type_line": "Instant",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Adtk+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "c02d8bcd9274c04b45eb220e73b5e7708c17d864183cbaa23aa9bb943d216cae",
+    "oracle_text_sha256": "5a89b2e6d6437c5f4a6c53d3034ce66900afba305e8661dd10b1d9fae9f0e125"
+  },
+  "complete": true,
+  "rules_tests": [
+    "dtk_black_red_cards::sarkhans_triumph_reveals_only_a_dragon_creature_card_then_shuffles"
+  ]
+}

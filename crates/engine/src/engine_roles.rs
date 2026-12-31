@@ -76,6 +76,7 @@ pub(super) struct RoleState {
     pub opposing_noncreature_tax_until_next_turn: [u64; 2],
     /// Indexed by the controller whose next turn ends the prohibitions.
     pub prohibited_opponent_cast_values: Option<Box<[legality_work::Rows<u64>; 2]>>,
+    pub opponent_spell_targeting_colors_this_turn: [u8; 2],
     /// Each named spell restriction expires with its resolving controller's next turn.
     pub prohibited_opponent_cast_names: Option<SharedVec<(Player, crate::CardName)>>,
     /// The target's owner and the player ending this effect may be the same.
@@ -113,6 +114,7 @@ pub(super) struct RoleState {
     pub characteristic_sources: legality_work::Rows<ObjectRef>,
     pub control_change_sources: Option<SharedVec<CardId>>,
     pub spell_counter_sources: Option<SharedVec<CardId>>,
+    pub fight_sources: stats::SparseSources,
     pub melded_permanents: legality_work::Rows<meld::MeldedPermanent>,
     pub merge_departure_orders: legality_work::Rows<MergeDepartureOrder>,
     pub merged: Option<SharedVec<mutate::MergedPermanent>>,
@@ -266,6 +268,7 @@ impl RoleState {
             + self.spell_counter_sources.as_ref().map_or(0, |rows| {
                 std::mem::size_of::<Vec<CardId>>() + rows.len() * std::mem::size_of::<CardId>()
             })
+            + self.fight_sources.owned_bytes()
             + self.control_change_sources.as_ref().map_or(0, |rows| {
                 std::mem::size_of::<Vec<CardId>>() + rows.len() * std::mem::size_of::<CardId>()
             })

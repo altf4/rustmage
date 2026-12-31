@@ -224,6 +224,7 @@ pub(super) struct ChoiceState {
 pub(super) struct ExileIndex {
     objects: linear::IdMap<ExileGrants>,
     free_used: linear::IdMap<linear::IdSet>,
+    paid_used: linear::IdMap<linear::IdSet>,
 }
 #[derive(Default)]
 pub(super) struct ExileGrants {
@@ -249,7 +250,7 @@ impl ExileIndex {
         self.grants(object)
             .is_some_and(|row| row.collected_by & (1 << player.index()) != 0)
     }
-    fn free_key(player: Player, origin: Option<u64>) -> u128 {
+    fn usage_key(player: Player, origin: Option<u64>) -> u128 {
         ((player.index() as u128) << 65) | origin.map_or(0, |n| u128::from(n) + 1)
     }
 }
@@ -276,7 +277,20 @@ impl ChoiceState {
                 index
                     .free_used
                     .entry(linear::identity(Some(used.source)))
-                    .insert(ExileIndex::free_key(used.player, used.ability_origin));
+                    .insert(ExileIndex::usage_key(used.player, used.ability_origin));
+            }
+        }
+        if let Some(uses) = &game.state.source_play_uses {
+            for used in legality_work::rows(uses) {
+                if used.kind == SourcePlayKind::LinkedExileSpellOnce
+                    && used.turn == game.state.turn
+                    && let Some(player) = used.player
+                {
+                    index
+                        .paid_used
+                        .entry(linear::identity(Some(used.source)))
+                        .insert(ExileIndex::usage_key(player, used.ability_origin));
+                }
             }
         }
         if !self.links.is_empty() {
@@ -333,7 +347,7 @@ impl Game {
             return index
                 .free_used
                 .get(linear::identity(Some(source)))
-                .is_some_and(|used| used.contains(ExileIndex::free_key(player, origin)));
+                .is_some_and(|used| used.contains(ExileIndex::usage_key(player, origin)));
         }
         self.state.linked_choices.as_ref().is_some_and(|state| {
             state.free_cast_uses.iter().any(|used| {
@@ -344,6 +358,29 @@ impl Game {
             })
         })
     }
+    pub(super) fn linked_paid_spell_used(
+        &self,
+        source: ObjectRef,
+        player: Player,
+        origin: Option<u64>,
+    ) -> bool {
+        if let Some(index) = ability_evaluation::exile_index(self) {
+            return index
+                .paid_used
+                .get(linear::identity(Some(source)))
+                .is_some_and(|used| used.contains(ExileIndex::usage_key(player, origin)));
+        }
+        self.state.source_play_uses.as_ref().is_some_and(|uses| {
+            legality_work::rows(uses).iter().any(|used| {
+                used.source == source
+                    && used.kind == SourcePlayKind::LinkedExileSpellOnce
+                    && used.ability_origin == origin
+                    && used.player == Some(player)
+                    && used.turn == self.state.turn
+            })
+        })
+    }
+
     pub(super) fn any_exile_link(
         &self,
         object: ObjectRef,

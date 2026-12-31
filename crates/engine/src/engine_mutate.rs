@@ -171,17 +171,26 @@ impl Game {
                     components: row
                         .components
                         .iter()
-                        .map(|part| MergedComponentView {
-                            object: part.object,
-                            card: (!part.face_down
-                                || self.state.outcome.is_some()
-                                || self.manifest_viewers(part.object).unwrap_or(part.known_to)
-                                    & (1 << viewer.index())
-                                    != 0
-                                || self.shares_information(viewer, controller))
-                            .then_some(part.card),
-                            token: part.token,
-                            face_down: part.face_down,
+                        .enumerate()
+                        .map(|(index, part)| {
+                            // The face-down registry describes the top face.
+                            // Even when the slot belongs to a lower component,
+                            // top-face knowledge cannot reveal that component.
+                            let known = if index == 0 {
+                                self.manifest_viewers(row.object).unwrap_or(part.known_to)
+                            } else {
+                                part.known_to
+                            };
+                            MergedComponentView {
+                                object: part.object,
+                                card: (!part.face_down
+                                    || self.state.outcome.is_some()
+                                    || known & (1 << viewer.index()) != 0
+                                    || self.shares_information(viewer, controller))
+                                .then_some(part.card),
+                                token: part.token,
+                                face_down: part.face_down,
+                            }
                         })
                         .collect(),
                 }
@@ -322,6 +331,24 @@ impl Game {
             .find(|r| r.object == object)
             .or_rollback("mutate earlier copy layers");
         *stored = row;
+    }
+
+    pub(super) fn cover_merged_components(&mut self, object: ObjectRef) {
+        let Some(row) = self
+            .state
+            .roles
+            .as_mut()
+            .and_then(|state| state.merged.as_mut())
+            .and_then(|rows| rows.iter_mut().find(|row| row.object == object))
+        else {
+            return;
+        };
+        for part in &mut row.components {
+            if !part.face_down {
+                part.face_down = true;
+                part.known_to = 0b11;
+            }
+        }
     }
 
     pub(super) fn uncover_merged_components(&mut self, object: ObjectRef, physical: Card) {
@@ -538,6 +565,20 @@ pub(super) fn arrivals<'a>(
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl MergedPermanent {
+    pub(super) fn has_double_faced_component(&self) -> bool {
+        self.components.iter().any(|component| {
+            // A copied token's physical faces belong to its original recipe,
+            // independently of its printed-looking face or the current top.
+            if component.object == self.object
+                && let Some(recipe) = self.anchor_recipe.as_deref()
+            {
+                matches!(recipe.face_structure(), copies::CopyFaces::Double { .. })
+            } else {
+                component.card.other_face().is_some()
+            }
+        })
+    }
+
     pub(super) fn anchor(&self) -> Component {
         *self
             .components

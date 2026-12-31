@@ -374,6 +374,7 @@ impl CardRules {
                     && self.static_groups.is_empty()
                     && self.extras.entry_copy.is_none()
                     && self.extras.entry_exile_counters.is_none()
+                    && self.extras.entry_link_graveyard_exile.is_none()
                     && self.extras.entry_processor.is_none(),
                 "abilityless definition has rules abilities"
             );
@@ -698,6 +699,8 @@ pub struct CardExtras {
     /// Copiable keyword exceptions added by this as-entry copy replacement.
     pub entry_copy_keywords: Keywords,
     pub entry_exile_counters: Option<EntryExileCountersSpec>,
+    /// Exile one matching card from the entrant's controller's graveyard as it enters.
+    pub entry_link_graveyard_exile: Option<SearchFilter>,
     pub entry_processor: Option<EntryProcessorSpec>,
     pub devour: Option<DevourSpec>,
     pub chosen_entry_counters: Option<CounterKind>,
@@ -718,12 +721,14 @@ pub struct CardExtras {
     pub warp_cost: Option<ManaCost>,
     pub warp: Option<&'static WarpSpec>,
     pub blitz: Option<&'static BlitzSpec>,
+    pub dash_cost: Option<ManaCost>,
     pub cleave: Option<&'static CleaveSpec>,
     pub awaken: Option<&'static AwakenSpec>,
     pub mutate: Option<&'static MutateSpec>,
     pub impending: Option<ImpendingSpec>,
     pub disguise_cost: Option<ManaCost>,
     pub disguise: Option<DisguiseSpec>,
+    pub morph: Option<MorphSpec>,
     pub sneak_cost: Option<ManaCost>,
     pub sneak_costs: &'static [ManaCost],
     pub web_slinging_cost: Option<ManaCost>,
@@ -804,6 +809,8 @@ pub struct CardExtras {
     pub mana_alternative_replaces_additional: bool,
     /// Alternative mana cost of the source's own graveyard permission.
     pub self_graveyard_alternative_mana: Option<ManaCost>,
+    /// Additional generic mana to cast this card through its own graveyard permission.
+    pub self_graveyard_generic_increase: Option<StatValue>,
     pub guarded_graveyard_alternative: Option<GuardedGraveyardAlternative>,
     /// Mandatory alternative to the printed nonmana additional cost, independent of the spell's mana base.
     pub additional_mana_alternative: Option<ManaCost>,
@@ -825,6 +832,8 @@ pub struct CardExtras {
     pub uncounterable_x_minimum: Option<u32>,
     /// This spell cannot be countered while its controller meets this live threshold.
     pub uncounterable_stat_minimum: Option<(StatValue, u16)>,
+    /// This spell protects itself if its casting choices or history qualify by subtype.
+    pub uncounterable_if_cast_with_revealed_or_controlled_subtype: bool,
     /// This Aura may enchant an artifact or a non-Aura enchantment.
     pub aura_artifact_or_non_aura_enchantment: bool,
     /// Live subtype accepted in addition to the listed kinds, or alone when the kind mask is zero.
@@ -942,6 +951,7 @@ impl CardExtras {
         entry_copy_options: None,
         entry_copy_keywords: Keywords::NONE,
         entry_exile_counters: None,
+        entry_link_graveyard_exile: None,
         entry_processor: None,
         devour: None,
         chosen_entry_counters: None,
@@ -960,12 +970,14 @@ impl CardExtras {
         warp_cost: None,
         warp: None,
         blitz: None,
+        dash_cost: None,
         cleave: None,
         awaken: None,
         mutate: None,
         impending: None,
         disguise_cost: None,
         disguise: None,
+        morph: None,
         sneak_cost: None,
         sneak_costs: &[],
         web_slinging_cost: None,
@@ -1023,6 +1035,7 @@ impl CardExtras {
         cost_alternative_guard: None,
         mana_alternative_replaces_additional: false,
         self_graveyard_alternative_mana: None,
+        self_graveyard_generic_increase: None,
         guarded_graveyard_alternative: None,
         additional_mana_alternative: None,
         kicked_targets: None,
@@ -1037,6 +1050,7 @@ impl CardExtras {
         uncounterable: false,
         uncounterable_x_minimum: None,
         uncounterable_stat_minimum: None,
+        uncounterable_if_cast_with_revealed_or_controlled_subtype: false,
         aura_artifact_or_non_aura_enchantment: false,
         aura_kind_or_subtype: None,
         enchant_legendary: false,

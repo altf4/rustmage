@@ -1,0 +1,63 @@
+{
+  "name": "Sandsteppe Scavenger",
+  "catalogue_id": 18995,
+  "oracle_id": "747ee321-f2dc-4d27-90cd-c4e610086958",
+  "facts_sha256": "b0bf22a23cda51e75eb65ba3414213db24b60aa7164f37ad5f2f9b55191d459c",
+  "physical_metadata_sha256": "912322f5070ed5a6f20cc20d0395caf15d253d17b6ff87b8515ac09e32872885",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/s/SandsteppeScavenger.java",
+  "java_sha256": "b1ae6f1337d276c61f71dccd429d1f446fd7ae8afe8ce4981cc74258b411d849",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/EntersBattlefieldTriggeredAbility.java",
+      "sha256": "fe0f61e31ac694f619d2cc03ac5296abd75a7be102b7257f4a322ad5127b285f"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/keyword/BolsterEffect.java",
+      "sha256": "83061e114c517099e83deeb201c1b88abd8b2ec74a5019789cfa8275ee54a8ba"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://mtgdissected.com/wp-content/uploads/2015/03/dragons-of-tarkir-faq.pdf",
+  "scryfall_reference": {
+    "scryfall_id": "861f215b-4f3b-4aca-9664-3ef9a0ddea1a",
+    "set": "dtk",
+    "collector_number": "200",
+    "uri": "https://scryfall.com/card/dtk/200/sandsteppe-scavenger?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/861f215b-4f3b-4aca-9664-3ef9a0ddea1a",
+    "type_line": "Creature — Dog Scout",
+    "source_page": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=true&order=set&page=2&q=set%3Adtk+lang%3Aen+game%3Apaper&unique=prints",
+    "response_sha256": "74b8b61da61daf080d6e3f8bbe162bac6c9812b53343ba39e4ac31d75a2626cc",
+    "oracle_text_sha256": "66307df0b831e23a993735b53e68cb419c2a24ef6ae3327e9ca54c368158740b"
+  },
+  "complete": true,
+  "rules_tests": [
+    "dtk_green_gold_cards::bolster_cards_apply_their_printed_amounts_and_follow_up_after_placement"
+  ]
+}

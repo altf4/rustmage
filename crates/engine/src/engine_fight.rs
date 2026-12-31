@@ -348,7 +348,9 @@ impl Game {
         }
     }
     pub(super) fn attached_fighters(&self, item: &SpellView) -> Option<(CardId, CardId)> {
-        let source = self.attached_subject(item)?;
+        let source = self
+            .attached_subject(item)
+            .filter(|&id| self.is_creature(id))?;
         let target = item.targets.iter().find_map(|bound| {
             if self.same_target_object(*bound)
                 && let Target::Card(id) = bound.target
@@ -369,6 +371,9 @@ impl Game {
         }
     }
     fn fight_creatures(&mut self, source: CardId, recipient: CardId) {
+        // The fight is an event even if the ensuing damage is zero or prevented.
+        // Capture the fighters now, before damage and state-based actions.
+        self.queue_fight_triggers(source, recipient);
         let mut hit = power_damage_event(self.damage_source(source), Target::Card(recipient));
         if source == recipient {
             hit.amount = hit
@@ -380,6 +385,57 @@ impl Game {
             let return_hit =
                 power_damage_event(self.damage_source(recipient), Target::Card(source));
             self.apply_damage_batch(&[hit, return_hit]);
+        }
+    }
+
+    fn queue_fight_triggers(&mut self, source: CardId, recipient: CardId) {
+        let Some(roles) = &self.state.roles else {
+            return;
+        };
+        let observers = roles.fight_sources.as_slice();
+        if observers.is_empty() {
+            return;
+        }
+        let source_controller = self.state.objects[source as usize].controller;
+        let recipient_controller = self.state.objects[recipient as usize].controller;
+        let observers = ability_evaluation::during_visit(self, || {
+            let query = self.characteristic_query();
+            observers
+                .iter()
+                .copied()
+                .filter(|&id| {
+                    let permanent = &self.state.objects[id as usize];
+                    permanent.zone == Zone::Battlefield
+                        && (permanent.controller == source_controller
+                            || permanent.controller == recipient_controller)
+                })
+                .map(|id| query.object_view(id))
+                .collect::<Vec<_>>()
+        });
+        for (fighter, controller) in std::iter::once((source, source_controller))
+            .chain((source != recipient).then_some((recipient, recipient_controller)))
+        {
+            let object = self.object_ref(fighter);
+            for observer in observers
+                .iter()
+                .filter(|observer| observer.controller == controller)
+            {
+                for (index, ability) in observer.trigger_templates() {
+                    if ability.condition.event() == TriggerCondition::ControlledCreatureFights
+                        && self.queue_trigger(observer, index)
+                    {
+                        self.state
+                            .pending_trigger_mut()
+                            .set_event_object(EventObjectView {
+                                object,
+                                facts: EventObjectFacts::Identity,
+                                semantic_objects: None,
+                                conniver_creature: None,
+                                subtype_lki: None,
+                            });
+                    }
+                }
+            }
         }
     }
 }

@@ -65,6 +65,9 @@ pub struct ReturnLinkView {
     /// Exile this exact returned permanent at the next end step.
     #[serde(skip_serializing_if = "is_false")]
     pub exile_after: bool,
+    /// Move an exact battlefield arrival to its owner’s hand as the delayed trigger resolves.
+    #[serde(skip_serializing_if = "is_false")]
+    pub to_owner_hand: bool,
     /// The first card retains the legacy singleton shape; companions share ONE trigger.
     #[serde(skip_serializing_if = "Option::is_none")]
     #[allow(
@@ -107,6 +110,7 @@ impl ReturnLinkView {
         Self {
             private: false,
             exile_after,
+            to_owner_hand: false,
             additional_returning,
             object: event.after,
             zone: event.destination,
@@ -445,6 +449,11 @@ impl Game {
         let Some(source) = item.source else {
             return;
         };
+        let mut packet = item.clone();
+        if returning.to_owner_hand {
+            packet.cast = None;
+            packet.is_copy = false;
+        }
         let view = DelayedReturnView {
             own_end_step: false,
             end_step_player,
@@ -454,7 +463,6 @@ impl Game {
             controller: item.controller,
             returning,
         };
-        let mut packet = item.clone();
         packet.targets.clear();
         packet.clear_initiating_event_references();
         self.state
@@ -555,12 +563,34 @@ impl Game {
     }
 
     /// Register only an actually successful return, after its replacement choices.
+    pub(super) fn register_delayed_return_to_owner_hand(
+        &mut self,
+        item: &SpellView,
+        object: ObjectRef,
+    ) {
+        self.register_delayed_return(
+            item,
+            ReturnLinkView {
+                private: false,
+                exile_after: false,
+                to_owner_hand: true,
+                additional_returning: None,
+                object,
+                zone: Zone::Battlefield,
+                controller: self.state.objects[object.card as usize].owner,
+                counter: None,
+                tapped: false,
+            },
+        );
+    }
+
     pub(super) fn register_delayed_return_exile(&mut self, item: &SpellView, object: ObjectRef) {
         self.register_delayed_return(
             item,
             ReturnLinkView {
                 private: false,
                 exile_after: true,
+                to_owner_hand: false,
                 additional_returning: None,
                 object,
                 zone: Zone::Battlefield,
@@ -953,6 +983,7 @@ impl Game {
                 ReturnLinkView {
                     private: false,
                     exile_after: false,
+                    to_owner_hand: false,
                     object: first.object,
                     zone: first.zone,
                     controller: first.controller,
@@ -1164,7 +1195,14 @@ impl Game {
         let Some(link) = &item.return_link else {
             return;
         };
-        if link.exile_after {
+        if link.to_owner_hand {
+            let object = link.object;
+            // A spell copy that entered as a token can leave the battlefield.
+            if self.on_battlefield(object.card) && self.object_ref(object.card) == object {
+                let events = self.move_objects_raw(&[object.card], Zone::Hand);
+                self.finish_zone_events(&events, &[]);
+            }
+        } else if link.exile_after {
             let ids: Vec<_> = link
                 .cards()
                 .filter(|&card| self.can_follow_return(card))

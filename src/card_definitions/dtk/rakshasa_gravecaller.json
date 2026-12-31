@@ -1,0 +1,73 @@
+{
+  "name": "Rakshasa Gravecaller",
+  "catalogue_id": 18985,
+  "oracle_id": "1b57e9f8-68af-4f83-9062-6d715857dcef",
+  "facts_sha256": "500c3c75dad6f774c918dec732c43485623e88fc9efb4c1e1089a64d457ed1ce",
+  "physical_metadata_sha256": "8abedd94c676c976af652eeb2f3d63290bd87044d76ac56e472f19e0f52d81c6",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/r/RakshasaGravecaller.java",
+  "java_sha256": "141170c583418a9ad5b3a8e7315203168805fc49e9867bbd65e7a797cde95b70",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/ExploitCreatureTriggeredAbility.java",
+      "sha256": "ef1d60eab0b729b6f6f6bf4012b32affc40eeb840b7548edf1daa430c8aa9871"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CreateTokenEffect.java",
+      "sha256": "3e8f27f61963a5e18ee548f257aebd310e6fd141c1a5798beb9f8c53f838ece3"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/ExploitAbility.java",
+      "sha256": "e756be99c409144b881048e0254f67032adc651a5fa39d69f5091e74f5ca7451"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/permanent/token/ZombieToken.java",
+      "sha256": "5f597b5065b0c9b6edcef5cac9ca6a7a3018a1a7588ef4b983e700bc6a473e4d"
+    }
+  ],
+  "official_rules_source": "https://mtgdissected.com/wp-content/uploads/2015/03/dragons-of-tarkir-faq.pdf",
+  "scryfall_reference": {
+    "scryfall_id": "0bf584fd-b13b-4f86-9c9a-fa6514255aba",
+    "set": "dtk",
+    "collector_number": "114",
+    "uri": "https://scryfall.com/card/dtk/114/rakshasa-gravecaller?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/0bf584fd-b13b-4f86-9c9a-fa6514255aba",
+    "type_line": "Creature — Demon",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Adtk+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "c02d8bcd9274c04b45eb220e73b5e7708c17d864183cbaa23aa9bb943d216cae",
+    "oracle_text_sha256": "330aeb7973a28dd693e6d3a0826e4804aff538be3e3e380f884652159bb3fd71"
+  },
+  "complete": true,
+  "rules_tests": [
+    "dtk_black_red_cards::exploit_pays_only_for_an_actual_victim_and_resolves_a_distinct_black_payoff"
+  ]
+}

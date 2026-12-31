@@ -1,7 +1,7 @@
 //! Shared values that appear in both printed rules and live game state.
 //! Keep the original paths used by authored card definitions.
 pub use crate::cards::CopyExceptions;
-use crate::cards::{Keywords, ManaProduction};
+use crate::cards::{CounterKind, Keywords, ManaProduction};
 use serde::{Deserialize, Serialize};
 
 /// Read an object's current subtypes without depending on game state or layers.
@@ -118,6 +118,8 @@ pub enum SelfGrantedAbilityKind {
     ControllerHandPower,
     /// Self-granted layer7b setter for both axes, using current controlled lands.
     ControllerLandStats,
+    /// A gained layer-7b setter using the current number of this counter on its source.
+    SourceCounterStats(CounterKind),
     /// Source-owned layer7c bonus, counting current controlled artifacts.
     ControllerArtifactBonus,
     /// Source-independent granted attack requirement while this exact permanent remains.

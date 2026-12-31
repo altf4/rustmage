@@ -158,6 +158,7 @@ fn static_spell_tax(fragment: &StaticAbilityFragment) -> bool {
 pub(super) struct SpellCostTraits {
     subtypes: GrantedSubtypes,
     kicked: bool,
+    dashed: bool,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -166,6 +167,7 @@ impl SpellCostTraits {
         Self {
             subtypes: source.subtypes,
             kicked: source.kicked,
+            dashed: source.dashed,
         }
     }
     pub(super) fn from_item(item: &SpellView) -> Self {
@@ -176,6 +178,9 @@ impl SpellCostTraits {
                 .facts
                 .granted_subtypes,
             kicked: item.cast.is_some_and(|cast| cast.kicker_count() > 0),
+            dashed: item
+                .cast
+                .is_some_and(|cast| cast.method == CastMethod::Dash),
         }
     }
 }
@@ -653,10 +658,7 @@ impl Game {
                     .harmonize_cost()
                     .or_rollback("Harmonize cost");
             }
-            if a.item
-                .cast
-                .is_some_and(|c| c.method == CastMethod::Disguise)
-            {
+            if a.item.cast.is_some_and(|c| c.method.is_face_down()) {
                 return ManaCost {
                     colored: [0; 6],
                     generic: 3,
@@ -670,6 +672,7 @@ impl Game {
                     cast.method,
                     CastMethod::Airbend
                         | CastMethod::Blitz
+                        | CastMethod::Dash
                         | CastMethod::Cleave
                         | CastMethod::Escape
                         | CastMethod::Mutate
@@ -740,6 +743,7 @@ impl Game {
                 .generic
                 .checked_add(a.behold_decline_generic())
                 .and_then(|generic| generic.checked_add(a.exile_play_surcharge()))
+                .and_then(|generic| generic.checked_add(a.generic_cost_increase))
                 .and_then(|generic| generic.checked_add(a.fixed_waterbend_addition()))
                 .capacity("spell generic cost exhausted");
         }
@@ -1063,6 +1067,7 @@ impl Game {
         SpellCostTraits {
             subtypes,
             kicked: false,
+            dashed: false,
         }
     }
 
@@ -1126,6 +1131,9 @@ impl Game {
         let stats = |id| query.stats(id);
         let spell_keywords = std::cell::OnceCell::new();
         let applies = |rule: &crate::cards::SpellReduction, source: CardId| {
+            if matches!(rule.amount, SpellReductionAmount::Dash(_)) && !traits.dashed {
+                return false;
+            }
             let object = world.object(source);
             (match rule.filter {
                 CastFilter::SourceChosenCreatureType => {
@@ -1219,7 +1227,14 @@ impl Game {
                 );
                 u64::from((kinds & linked).count_ones())
             }
-            crate::cards::SpellReductionAmount::Fixed(n) => u64::from(n),
+            SpellReductionAmount::FaceDownCreature(amount) => {
+                if manifest::FaceDownCause::is_creature_spell_definition(definition) {
+                    u64::from(amount)
+                } else {
+                    0
+                }
+            }
+            SpellReductionAmount::Fixed(n) | SpellReductionAmount::Dash(n) => u64::from(n),
             SpellReductionAmount::MatchingColors(_) | SpellReductionAmount::Mana(_) => {
                 unreachable!("vector-valued reduction")
             }

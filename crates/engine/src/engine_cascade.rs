@@ -206,10 +206,7 @@ impl Game {
         let Some((id, controller, name)) = item.targets.iter().find_map(|bound| {
             let target = self.bound_stack_item(bound)?;
             let source = target.source?;
-            let name = if target
-                .cast
-                .is_some_and(|cast| cast.method == CastMethod::Disguise)
-            {
+            let name = if target.cast.is_some_and(|cast| cast.method.is_face_down()) {
                 ""
             } else {
                 self.copy_recipe(source.object)

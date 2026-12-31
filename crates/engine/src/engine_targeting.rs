@@ -330,8 +330,9 @@ pub(super) struct Announcement {
     pub total_cost: Option<ManaCost>,
     /// Locked before mana abilities or any nonmana payment changes the source.
     pub activation_discount: u32,
-    /// Provisional while declaring; resampled at total-cost determination.
-    pub activation_generic_increase: u32,
+    /// An activation surcharge is resampled at total-cost determination.
+    /// A spell here retains the selected graveyard permission fee.
+    pub generic_cost_increase: u32,
     /// Only explicit alternative choices allocate this cold pre-reduction receipt.
     pub activation_choice: Option<Box<ActivationCostChoice>>,
     pub activation_reductions: Option<Box<power_up::ActivationCostReductions>>,
@@ -520,12 +521,13 @@ impl Announcement {
             CastMethod::LinkedExileWaterbend => self.origin_alternative_cost,
             CastMethod::Warp => Some(self.warp_spec().mana),
             CastMethod::Blitz => Some(self.item.source?.card.blitz_spec()?.mana),
+            CastMethod::Dash => self.item.source?.card.dash_cost(),
             CastMethod::Cleave => Some(self.item.source?.card.cleave()?.mana),
             CastMethod::Airbend => Some(ManaCost {
                 colored: [0; 6],
                 generic: 2,
             }),
-            CastMethod::Disguise => Some(ManaCost {
+            CastMethod::Disguise | CastMethod::Morph => Some(ManaCost {
                 colored: [0; 6],
                 generic: 3,
             }),
@@ -842,6 +844,11 @@ impl Announcement {
         cost
     }
     fn apply_cost_declarations(&self, cost: ManaCost) -> Option<ManaCost> {
+        let graveyard_fee = if self.item.kind == StackKind::Spell {
+            self.generic_cost_increase
+        } else {
+            0
+        };
         let mut cost = Game::with_tiered_mana(
             Game::with_flash_surcharge(
                 cost,
@@ -854,6 +861,7 @@ impl Announcement {
             .generic
             .checked_add(self.behold_decline_generic())?
             .checked_add(self.exile_play_surcharge())?
+            .checked_add(graveyard_fee)?
             .checked_add(self.fixed_waterbend_addition())?;
         Some(cost)
     }
@@ -994,12 +1002,7 @@ impl Announcement {
             {
                 ManaCost::options(self.sneak_cost_options().next(), &[])
             }
-            StackKind::Spell
-                if self
-                    .item
-                    .cast
-                    .is_some_and(|c| c.method == CastMethod::Disguise) =>
-            {
+            StackKind::Spell if self.item.cast.is_some_and(|c| c.method.is_face_down()) => {
                 ManaCost::options(
                     Some(ManaCost {
                         generic: 3,
@@ -1018,6 +1021,7 @@ impl Announcement {
                         CastMethod::WebSlinging
                             | CastMethod::Escape
                             | CastMethod::Blitz
+                            | CastMethod::Dash
                             | CastMethod::Cleave
                             | CastMethod::Mutate
                             | CastMethod::BeamMeUp
@@ -1352,17 +1356,16 @@ impl Announcement {
                             reduction,
                             route,
                         };
-                        self.activation_totals(choice, discounts, self.activation_generic_increase)
-                            [0]
-                        .map(|reduced| {
-                            (
-                                reduced,
-                                route,
-                                matches!(self.item.kind, StackKind::ActivatedAbility { .. })
-                                    .then_some(choice),
-                                alternative,
-                            )
-                        })
+                        self.activation_totals(choice, discounts, self.generic_cost_increase)[0]
+                            .map(|reduced| {
+                                (
+                                    reduced,
+                                    route,
+                                    matches!(self.item.kind, StackKind::ActivatedAbility { .. })
+                                        .then_some(choice),
+                                    alternative,
+                                )
+                            })
                     })
             })
             .filter(|(cost, _, _, alternative)| {
@@ -1473,19 +1476,19 @@ impl Announcement {
             }
             _ => (0, 0),
         };
-        power_up::reduced_totals(
-            choice.base,
-            choice.reduction,
-            discounts,
-            x + u64::from(increase),
-            snow,
-        )
+        // Waiving printed mana does not waive independent activation taxes.
+        let increase = if matches!(self.item.kind, StackKind::ActivatedAbility { .. }) {
+            u64::from(increase)
+        } else {
+            0
+        };
+        power_up::reduced_totals(choice.base, choice.reduction, discounts, x + increase, snow)
     }
     pub(super) fn untargeted_activation_totals(&self) -> [Option<ManaCost>; 2] {
         self.activation_totals(
             self.raw_activation_choice(),
             self.activation_discounts(),
-            self.activation_generic_increase,
+            self.generic_cost_increase,
         )
     }
     pub(super) fn activation_order_costs(&self) -> Option<[ManaCost; 2]> {
@@ -1740,6 +1743,7 @@ impl Announcement {
 struct TargetPool {
     greatest_power: OnceCell<IdSet>,
     source_arrivals: OnceCell<IdSet>,
+    spell_targeting_colors: OnceCell<u8>,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -4187,6 +4191,25 @@ impl Game {
                 .map(|_| world.object(id))
         };
         if let Target::Card(id) = target
+            && let Some(spell) = qualification.filter(|source| source.spell.is_some())
+            && let Some(roles) = &self.state.roles
+        {
+            let protected = controller.other();
+            let colors = roles.opponent_spell_targeting_colors_this_turn[protected.index()];
+            if colors != 0
+                && lookup(id).is_some_and(|object| {
+                    object.zone == Zone::Battlefield && object.controller == protected
+                })
+                && *candidate.pool.spell_targeting_colors.get_or_init(|| {
+                    self.target_source_qualities(world, controller, source, Some(spell))
+                        .map_or(0, |(source_colors, _)| source_colors)
+                }) & colors
+                    != 0
+            {
+                return false;
+            }
+        }
+        if let Target::Card(id) = target
             && lookup(id).is_some_and(|object| {
                 object.zone == Zone::Battlefield
                     || object.zone == Zone::Graveyard && object.is_card()
@@ -5889,7 +5912,7 @@ impl Game {
             exhaust_reuse_authorized: self.item_exhaust_reuse_available(&item),
             activation_cost_route: ActivationCostRoute::Printed,
             activation_discount,
-            activation_generic_increase: self.item_activation_generic_increase(&item, false),
+            generic_cost_increase: self.item_activation_generic_increase(&item, false),
             activation_choice: None,
             mana_output: None,
             activation_reductions,
@@ -6074,6 +6097,10 @@ impl Game {
         let mut announcement =
             self.payment_announcement(item, counters, production, origin_counter_cost);
         configure(&mut announcement);
+        if announcement.item.kind == StackKind::Spell {
+            announcement.generic_cost_increase = self
+                .graveyard_cast_increase(&announcement.item, announcement.origin_additional_cost);
+        }
         self.mark_emerge_announcement(&announcement.item);
         announcement.maximum_timing_x = self.announcement_timing_maximum_x(&announcement);
         if matches!(
@@ -6149,7 +6176,7 @@ impl Game {
             exhaust_reuse_authorized: self.item_exhaust_reuse_available(&item),
             activation_cost_route: ActivationCostRoute::Printed,
             activation_discount,
-            activation_generic_increase: self
+            generic_cost_increase: self
                 .item_activation_generic_increase(&item, production.is_some()),
             activation_choice: None,
             mana_output,
@@ -6660,6 +6687,14 @@ impl Game {
                                     ability_origin,
                                 );
                             }
+                            Some(linked_source_casts::LinkedExilePaidUse::SpellOnce {
+                                ability_origin,
+                            }) => self.use_source_play_with_origin(
+                                player,
+                                permission.source,
+                                SourcePlayKind::LinkedExileSpellOnce,
+                                ability_origin,
+                            ),
                             Some(linked_source_casts::LinkedExilePaidUse::Class { .. }) | None => {}
                         }
                         if let Some(kind) = permission.entry_counter {
@@ -6706,6 +6741,48 @@ impl Game {
             })
     }
 
+    pub(super) fn return_graveyard_target_and_shrink(
+        &mut self,
+        item: &SpellView,
+        returned_group: u16,
+        creature_group: u16,
+    ) {
+        let Some(returned) = item
+            .targets
+            .iter()
+            .filter(|bound| bound.group == returned_group)
+            .find_map(|&bound| self.subject_target(bound))
+            .filter(|&id| self.state.objects[id as usize].zone == Zone::Graveyard)
+        else {
+            return;
+        };
+        let events = self.move_objects_raw(&[returned], Zone::Hand);
+        let toughness = events.iter().find_map(|event| {
+            (event.before.id == returned
+                && event.moved
+                && event.destination == Zone::Hand
+                && event.before.owner == item.controller)
+                .then_some(event.before.toughness)
+        });
+        self.finish_zone_events(&events, &[]);
+        if let Some(toughness) = toughness
+            && let Some(creature) = item
+                .targets
+                .iter()
+                .filter(|bound| bound.group == creature_group)
+                .find_map(|&bound| self.subject_target(bound))
+                .filter(|&id| self.on_battlefield(id))
+        {
+            let delta = toughness
+                .checked_neg()
+                .capacity("returned toughness exhausted");
+            self.state.objects[creature as usize].growth += Stats {
+                power: delta,
+                toughness: delta,
+            };
+        }
+    }
+
     pub(super) fn move_target_batch(&mut self, item: &SpellView, movement: TargetMove) {
         match movement {
             TargetMove::Destroy { regenerate: true } => {
@@ -6737,6 +6814,7 @@ impl Game {
             }
             TargetMove::Hand
             | TargetMove::HandCountedForController
+            | TargetMove::HandRememberTargetManaValue
             | TargetMove::HandProhibitNameUntilNextTurn
             | TargetMove::Exile
             | TargetMove::ExileCounting { .. } => {
@@ -6747,7 +6825,16 @@ impl Game {
                     .filter(|&id| !counted_hand || seen.insert(id))
                     .collect();
                 let prohibit_name = movement == TargetMove::HandProhibitNameUntilNextTurn;
-                let destination = if movement == TargetMove::Hand || counted_hand || prohibit_name {
+                let remember_mana_value = movement == TargetMove::HandRememberTargetManaValue;
+                if remember_mana_value {
+                    let mana_value = ids.first().map_or(0, |&id| self.object_mana_value(id));
+                    self.state.active_resolution_mut().moved_count = Some(mana_value);
+                }
+                let destination = if movement == TargetMove::Hand
+                    || counted_hand
+                    || prohibit_name
+                    || remember_mana_value
+                {
                     Zone::Hand
                 } else {
                     Zone::Exile

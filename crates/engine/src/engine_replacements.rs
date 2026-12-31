@@ -4454,7 +4454,7 @@ impl Game {
             .state
             .manifest
             .as_ref()
-            .and_then(|state| state.face_up_completion.map(|(object, _, _)| object))
+            .and_then(|state| state.face_up_completion.map(|turn| turn.object))
             == Some(p.object)
             && self.is_face_down(p.object)
         {
@@ -4570,7 +4570,7 @@ impl Game {
             .state
             .manifest
             .as_ref()
-            .and_then(|state| state.face_up_completion.map(|(object, _, _)| object))
+            .and_then(|state| state.face_up_completion.map(|turn| turn.object))
             && placements
                 .iter()
                 .any(|placement| placement.object == object && placement.entry_index.is_none())
@@ -4808,7 +4808,7 @@ impl Game {
             .state
             .manifest
             .as_ref()
-            .and_then(|state| state.face_up_completion.map(|(object, _, _)| object));
+            .and_then(|state| state.face_up_completion.map(|turn| turn.object));
         placements.retain(|p| {
             p.entry_index.is_some() || p.amount.has_any() || turning_face_up == Some(p.object)
         });

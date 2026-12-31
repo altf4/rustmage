@@ -1,0 +1,64 @@
+{
+  "name": "Echoes of the Kin Tree",
+  "catalogue_id": 18928,
+  "oracle_id": "9863a7da-6f51-4d3e-9ace-e8ff201faf13",
+  "facts_sha256": "8f20ba0e27249812e341deffab90015bb2059999c308e2f1bac28132cb2cf769",
+  "physical_metadata_sha256": "dbf5c524fc66fccfae6e7ef67727f30092385bb7b7c8817c6adb806b60b1a1b0",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/e/EchoesOfTheKinTree.java",
+  "java_sha256": "f8a03040aac5b2d5b11cff19a1fd1a71538d429c84be318931a70e57f1772991",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/SimpleActivatedAbility.java",
+      "sha256": "db94fb83e343cb87799b0b9f07f487e017d17a8d0b4252abadf57d4cbefbff89"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/costs/mana/ManaCostsImpl.java",
+      "sha256": "688c76a95c8de7351eda3a0f3aafc95d8d01b0b0db70970a286cd60e537b6154"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/keyword/BolsterEffect.java",
+      "sha256": "83061e114c517099e83deeb201c1b88abd8b2ec74a5019789cfa8275ee54a8ba"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/Zone.java",
+      "sha256": "4d8040e25af69a6e12c441a029b7cb44f1115d1016148738eafa4d2096f5610e"
+    }
+  ],
+  "official_rules_source": "https://mtgdissected.com/wp-content/uploads/2015/03/dragons-of-tarkir-faq.pdf",
+  "scryfall_reference": {
+    "scryfall_id": "531414e6-ea72-4934-b05e-e1782249fd1f",
+    "set": "dtk",
+    "collector_number": "15",
+    "uri": "https://scryfall.com/card/dtk/15/echoes-of-the-kin-tree?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/531414e6-ea72-4934-b05e-e1782249fd1f",
+    "type_line": "Enchantment",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Adtk+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "c02d8bcd9274c04b45eb220e73b5e7708c17d864183cbaa23aa9bb943d216cae",
+    "oracle_text_sha256": "1f78c7beabe09a2c8357f1e3db3ffaf942f9f0459b0902d009a898c1fa2fb077"
+  },
+  "complete": true,
+  "rules_tests": [
+    "dtk_white_blue_cards::bolster_creatures_and_repeatable_enchantment_use_their_printed_events",
+    "dtk_bolster_engine::tied_bolster_freezes_the_amount_and_resumes_after_counter_replacement"
+  ]
+}

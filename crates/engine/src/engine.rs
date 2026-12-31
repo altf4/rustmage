@@ -1055,6 +1055,7 @@ enum CopyKind {
 enum CastMarker {
     Warp,
     Blitz,
+    Dash,
     Escape,
     Impending,
 }
@@ -1580,6 +1581,10 @@ pub struct CastInfo {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl CastInfo {
+    pub(super) fn revealed_or_controlled_subtype(self) -> bool {
+        self.beheld == Some(true) || self.controlled_subtype_at_cast
+    }
+
     pub(super) fn choose_kicker(&mut self, slots: u8, independent: bool) {
         self.kicker = Some(slots != 0);
         self.kicker_slots = independent.then_some(slots);
@@ -3978,6 +3983,7 @@ pub struct ZoneChange {
     /// The replacement that moved this object also revealed its identity.
     pub(super) revealed_by_move: bool,
     pub(super) cast_event: Option<Box<CastPaymentEvent>>,
+    pub(super) cast_with_revealed_or_controlled_subtype: bool,
     pub(super) convokers: Option<SharedVec<ObjectRef>>,
     /// CR122.6a: intrinsic entry counters are put on by the incoming controller.
     pub(super) entry_counter_player: Option<Player>,
@@ -6505,6 +6511,11 @@ impl Game {
                 permanent_type,
                 ..
             }
+            | Action::AnnounceMorphGraveyard {
+                permission,
+                permanent_type,
+                ..
+            }
             | Action::AnnounceSneak {
                 permission: Some(SneakPermission::GraveyardType(permission, permanent_type)),
                 ..
@@ -6525,6 +6536,11 @@ impl Game {
                 ..
             }
             | Action::AnnounceSourceGraveyardDisguise {
+                source,
+                play_kind: kind,
+                ..
+            }
+            | Action::AnnounceSourceGraveyardMorph {
                 source,
                 play_kind: kind,
                 ..
@@ -6552,6 +6568,7 @@ impl Game {
             Action::AnnounceGraveyardFace { origin, .. }
             | Action::AnnounceFreeWithOrigin { origin, .. }
             | Action::AnnounceBlitzWithOrigin { origin, .. }
+            | Action::AnnounceDash { origin, .. }
             | Action::AnnounceCleave { origin, .. }
             | Action::AnnounceMutate { origin, .. }
             | Action::AnnounceWebSlinging { origin, .. }
@@ -6599,6 +6616,7 @@ impl Game {
             | Action::AnnounceGraveyardFinality { card, .. }
             | Action::AnnounceSourceGraveyard { card, .. }
             | Action::AnnounceSourceGraveyardDisguise { card, .. }
+            | Action::AnnounceSourceGraveyardMorph { card, .. }
             | Action::PlaySourceGraveyardLand { card, .. }
             | Action::AnnounceLinkedFree { card, .. }
             | Action::AnnounceLinkedExileCounterCost { card, .. }
@@ -6631,7 +6649,9 @@ impl Game {
             | Action::AnnounceWarp { card }
             | Action::AnnounceGrantedWarp { card, .. }
             | Action::AnnounceDisguise { card }
+            | Action::AnnounceMorph { card }
             | Action::AnnounceDisguiseGraveyard { card, .. }
+            | Action::AnnounceMorphGraveyard { card, .. }
             | Action::AnnounceSneak { card, .. }
             | Action::AnnounceAdventure { card }
             | Action::AnnounceCleave { card, .. }
@@ -6695,6 +6715,7 @@ impl Game {
             | Action::AnnounceLibraryTop { object, .. }
             | Action::AnnounceBlitz { object }
             | Action::AnnounceBlitzWithOrigin { object, .. }
+            | Action::AnnounceDash { object, .. }
             | Action::AnnounceLinkedAlternative { object, .. }
             | Action::BeginRoomUnlock { object, .. }
             | Action::AnnounceForetell { object }
@@ -6703,7 +6724,8 @@ impl Game {
             | Action::AnnounceForetold { object, .. }
             | Action::AnnounceLibraryTopPlot { object, .. }
             | Action::BeginFaceUp { object, .. }
-            | Action::BeginFaceUpX { object, .. } => object.card,
+            | Action::BeginFaceUpX { object, .. }
+            | Action::BeginMorphFaceUp { object, .. } => object.card,
             Action::AnnounceSourceGrant { source, .. }
             | Action::AnnounceExiledCopyGrant { source }
             | Action::AnnouncePlaneswalkerGrant { source, .. }
@@ -6719,6 +6741,7 @@ impl Game {
             | Action::AnnounceSelfGrantedMana { source, .. }
             | Action::AttemptHiddenLinkedPlay { source, .. }
             | Action::AttemptHiddenLinkedDisguise { source, .. }
+            | Action::AttemptHiddenLinkedMorph { source, .. }
             | Action::AnnounceGrantedManaTemplate { source, .. }
             | Action::AnnounceInheritedAbility { source, .. }
             | Action::AnnounceInheritedMana { source, .. }
@@ -7073,21 +7096,13 @@ impl Game {
                 }
             }
             Pending::TargetLibrary { .. } => {
-                let object = s
+                let choice = s
                     .active_resolution()
                     .target_library
                     .as_ref()
-                    .or_rollback("target library")
-                    .targets[0]
-                    .object
-                    .or_rollback("object");
-                for destination in s
-                    .active_resolution()
-                    .target_library
-                    .as_ref()
-                    .or_rollback("target library")
-                    .destinations()
-                {
+                    .or_rollback("target library");
+                let object = choice.library_choice_object().or_rollback("object");
+                for destination in choice.destinations() {
                     if emit(Action::ChooseLibraryDestination {
                         object,
                         destination,
@@ -7196,7 +7211,7 @@ impl Game {
                 }
             }
             Pending::EntryExile { .. } => {
-                if emit(Action::FinishEntryExile) {
+                if self.can_finish_entry_exile() && emit(Action::FinishEntryExile) {
                     return true;
                 }
                 for object in self.entry_exile_candidates() {
@@ -7517,6 +7532,11 @@ impl Game {
                     .choice
                     .as_ref()
                     .or_rollback("pending choice");
+                if choice.kind == EffectChoiceKind::ReturnGraveyardSourceFaceUpOrDown {
+                    return emit(Action::ChooseGraveyardSourceReturn { face_down: false })
+                        || emit(Action::ChooseGraveyardSourceReturn { face_down: true })
+                        || emit(Action::FinishEffectChoice);
+                }
                 if choice.kind == EffectChoiceKind::OrderExiledTypeReplacements {
                     return self
                         .exiled_type_candidates(player)
@@ -8576,8 +8596,21 @@ impl Game {
                                 Card::from_name("@face-down/disguise")
                                     .or_rollback("pinned catalogue identity"),
                             ))
-                        && self.disguise_cast_fundable(actor, card)
+                        && self.face_down_cast_fundable(actor, card, CastMethod::Disguise)
                         && emit(Action::AnnounceDisguise { card })
+                    {
+                        return true;
+                    }
+                    if !casting_prohibited
+                        && obj.card.morph_spec().is_some()
+                        && (sorcery
+                            || self.cast_timing_granted(
+                                actor,
+                                self.object_ref(card),
+                                manifest::FaceDownCause::Morph.definition(),
+                            ))
+                        && self.face_down_cast_fundable(actor, card, CastMethod::Morph)
+                        && emit(Action::AnnounceMorph { card })
                     {
                         return true;
                     }
@@ -9365,27 +9398,28 @@ impl Game {
                 }
             }
             Pending::Blockers => {
-                let tax = self.block_tax_per_creature();
-                let mut funding = Vec::new();
-                let mut fundable = |count: usize| {
-                    if tax == 0 || count == 0 {
+                let taxes = self.block_taxes();
+                let selected_cost = self.block_declaration_tax(&taxes);
+                let mut funding = linear::IdMap::default();
+                let mut fundable = |cost: u32| {
+                    if cost == 0 {
                         return true;
                     }
-                    if let Some(&(_, result)) = funding.iter().find(|&&(n, _)| n == count) {
+                    let key = u128::from(cost);
+                    if let Some(&result) = funding.get(key) {
                         return result;
                     }
-                    let result =
-                        self.combat_tax_fundable(actor, self.block_declaration_tax(tax, count));
-                    funding.push((count, result));
+                    let result = self.combat_tax_fundable(actor, cost);
+                    *funding.entry(key) = result;
                     result
                 };
-                if self.blocks_complete()
-                    && (tax == 0 || fundable(self.selected_blockers().len()))
+                if self.blocks_complete(&taxes)
+                    && fundable(selected_cost)
                     && emit(Action::FinishBlockers)
                 {
                     return true;
                 }
-                if self.can_restart_blocks(tax != 0) && emit(Action::CancelBlockDeclaration) {
+                if self.can_restart_blocks(&taxes) && emit(Action::CancelBlockDeclaration) {
                     return true;
                 }
                 let pair = match proposed {
@@ -9393,7 +9427,14 @@ impl Game {
                     Some(_) => return false,
                     None => None,
                 };
-                return self.visit_block_pairs(pair, tax != 0, &mut fundable, skip, emit);
+                return self.visit_block_pairs(
+                    pair,
+                    &taxes,
+                    selected_cost,
+                    &mut fundable,
+                    skip,
+                    emit,
+                );
             }
             Pending::Damage => {
                 let choice = s.damage_choices.last().or_rollback("damage choice");
@@ -10070,6 +10111,11 @@ impl Game {
             permission,
             permanent_type,
             ..
+        }
+        | Action::AnnounceMorphGraveyard {
+            permission,
+            permanent_type,
+            ..
         } = &action
             && *permanent_type != PermanentType::Land
         {
@@ -10715,10 +10761,13 @@ impl Game {
                 self.start_taxed_exile_cast(actor, object, face, method, flash_surcharge, surcharge)
             }
             Action::AttemptHiddenLinkedPlay { source, marker } => {
-                self.attempt_hidden_linked_play(actor, source, marker, false);
+                self.attempt_hidden_linked_play(actor, source, marker, None);
             }
             Action::AttemptHiddenLinkedDisguise { source, marker } => {
-                self.attempt_hidden_linked_play(actor, source, marker, true);
+                self.attempt_hidden_linked_play(actor, source, marker, Some(CastMethod::Disguise));
+            }
+            Action::AttemptHiddenLinkedMorph { source, marker } => {
+                self.attempt_hidden_linked_play(actor, source, marker, Some(CastMethod::Morph));
             }
             Action::PlayLand { .. }
             | Action::PlayResolutionLandBack { .. }
@@ -11183,8 +11232,8 @@ impl Game {
                 flash_surcharge,
                 permission,
             } => {
-                let mut item = if method == CastMethod::Disguise {
-                    self.cast_disguised_item(actor, object.card)
+                let mut item = if method.is_face_down() {
+                    self.cast_face_down_item(actor, object.card, method)
                 } else {
                     let mut item = self.cast_item(actor, object.card, [0; 6]);
                     self.set_cast_face(&mut item, face);
@@ -11630,12 +11679,24 @@ impl Game {
             }
             Action::AnnounceDisguise { card }
             | Action::AnnounceDisguiseGraveyard { card, .. }
-            | Action::AnnounceSourceGraveyardDisguise { card, .. } => {
+            | Action::AnnounceSourceGraveyardDisguise { card, .. }
+            | Action::AnnounceMorph { card }
+            | Action::AnnounceMorphGraveyard { card, .. }
+            | Action::AnnounceSourceGraveyardMorph { card, .. } => {
+                let method = match action {
+                    Action::AnnounceMorph { .. }
+                    | Action::AnnounceMorphGraveyard { .. }
+                    | Action::AnnounceSourceGraveyardMorph { .. } => CastMethod::Morph,
+                    _ => CastMethod::Disguise,
+                };
                 if self.state.outside_play.is_some() {
-                    assert_eq!(self.commit_outside_disguise(), card);
+                    assert_eq!(self.commit_outside_face_down(method), card);
                 }
                 let graveyard_source = match action {
                     Action::AnnounceSourceGraveyardDisguise {
+                        source, play_kind, ..
+                    }
+                    | Action::AnnounceSourceGraveyardMorph {
                         source, play_kind, ..
                     } => {
                         if !play_kind.consumed_on_cast_commit() {
@@ -11656,12 +11717,14 @@ impl Game {
                         .remaining
                         .retain(|r| *r != object);
                 }
-                let mut item = self.cast_disguised_item(actor, card);
+                let mut item = self.cast_face_down_item(actor, card, method);
                 item.cast
                     .as_mut()
                     .ok_or(Error::InvalidState("cast record"))?
-                    .method = CastMethod::Disguise;
-                if let Action::AnnounceSourceGraveyardDisguise { play_kind, .. } = action {
+                    .method = method;
+                if let Action::AnnounceSourceGraveyardDisguise { play_kind, .. }
+                | Action::AnnounceSourceGraveyardMorph { play_kind, .. } = action
+                {
                     self.record_source_cast_finality(&item, play_kind);
                 }
                 if during_resolution {
@@ -11699,6 +11762,25 @@ impl Game {
                 method,
             } => {
                 self.start_linked_alternative(actor, object, source, method);
+            }
+            Action::AnnounceDash {
+                object,
+                face,
+                origin,
+                flash_surcharge,
+            } => {
+                let cost = face
+                    .definition(self.state.objects[object.card as usize].card)
+                    .and_then(Card::dash_cost)
+                    .ok_or(Error::InvalidState("approved Dash cost"))?;
+                self.start_paid_cast_alternative(
+                    actor,
+                    object.card,
+                    face,
+                    PaidCastAlternative::Dash(cost),
+                    flash_surcharge,
+                    origin,
+                );
             }
             Action::AnnounceBlitzWithOrigin {
                 object,
@@ -11769,12 +11851,17 @@ impl Game {
                     |a| a.foretold_face = granted,
                 );
             }
-            Action::BeginFaceUp { object, cost } => self.begin_face_up(actor, object, cost, None),
+            Action::BeginFaceUp { object, cost } => {
+                self.begin_face_up(actor, object, cost, None, false)
+            }
+            Action::BeginMorphFaceUp { object, cost } => {
+                self.begin_face_up(actor, object, cost, None, true)
+            }
             Action::BeginFaceUpX {
                 object,
                 cost,
                 x_symbols,
-            } => self.begin_face_up(actor, object, cost, Some(x_symbols)),
+            } => self.begin_face_up(actor, object, cost, Some(x_symbols), false),
             Action::PayFaceUp { payment } => self.finish_face_up(payment),
             Action::AbortFaceUpPayment => self.finish_cast_rollback(false),
             Action::BeginRoomUnlock { object, door, cost } => {
@@ -12490,12 +12577,7 @@ impl Game {
             Action::Block { blocker, attacker } => self.record_block(blocker, attacker),
             Action::CancelBlockDeclaration => self.clear_block_declaration(),
             Action::FinishBlockers => {
-                let tax = self.block_tax_per_creature();
-                let generic = if tax == 0 {
-                    0
-                } else {
-                    self.block_declaration_tax(tax, self.selected_blockers().len())
-                };
+                let generic = self.block_declaration_tax(&self.block_taxes());
                 if generic == 0 {
                     self.finish_block_declaration(actor);
                 } else {
@@ -12776,6 +12858,10 @@ impl Game {
             | Action::SelectLand { object }
             | Action::SelectResolutionExile { object }
             | Action::BottomHandCard { object } => self.choose_effect_object(actor, object),
+            Action::ChooseGraveyardSourceReturn { face_down } => {
+                self.finish_graveyard_source_return(Some(face_down));
+                self.try_run_program().map_err(Error::InvalidState)?;
+            }
             Action::FinishEffectChoice => {
                 let choice = self
                     .state
@@ -12813,6 +12899,9 @@ impl Game {
                     }
                     EffectChoiceKind::ReturnDifferentNamedPermanents => {
                         self.finish_graveyard_return_selection();
+                    }
+                    EffectChoiceKind::ReturnGraveyardSourceFaceUpOrDown => {
+                        self.finish_graveyard_source_return(None);
                     }
                     EffectChoiceKind::ExileControlledPermanentsRemember
                     | EffectChoiceKind::ExileOwnedControlledPermanentsRemember
@@ -14832,6 +14921,7 @@ impl Game {
                 returned_hand_observers: None,
                 battlefield_departure_observers: None,
                 was_cast: false,
+                cast_with_revealed_or_controlled_subtype: false,
                 cast_origin: None,
                 evoked: false,
                 spectacle: false,
@@ -14899,6 +14989,7 @@ impl Game {
                 returned_hand_observers: None,
                 battlefield_departure_observers: None,
                 was_cast: false,
+                cast_with_revealed_or_controlled_subtype: false,
                 cast_origin: None,
                 evoked: false,
                 spectacle: false,
@@ -14939,6 +15030,7 @@ impl Game {
                 returned_hand_observers: None,
                 battlefield_departure_observers: None,
                 was_cast: false,
+                cast_with_revealed_or_controlled_subtype: false,
                 cast_origin: None,
                 evoked: false,
                 spectacle: false,
@@ -14983,9 +15075,7 @@ impl Game {
         };
         if exposes_hidden_card
             && !(destination == Zone::Stack
-                && before.card
-                    == Card::from_name("@face-down/disguise")
-                        .or_rollback("pinned catalogue identity"))
+                && manifest::FaceDownCause::is_creature_spell_definition(before.card))
             && let Some(rollback) = &mut self.state.cast_rollback
             && rollback
                 .before
@@ -15319,6 +15409,9 @@ impl Game {
             self.state.attack_sources.retain(|&source| source != id);
             self.forget_control_change_source(id);
             self.forget_spell_counter_source(id);
+            if let Some(roles) = &mut self.state.roles {
+                roles.fight_sources.forget(id);
+            }
             self.state.tap_sources.retain(|&source| source != id);
             self.state.damage_sources.retain(|&source| source != id);
             self.state.discard_sources.forget(id);
@@ -15743,6 +15836,7 @@ impl Game {
             returned_hand_observers,
             battlefield_departure_observers,
             was_cast: false,
+            cast_with_revealed_or_controlled_subtype: false,
             cast_origin: None,
             evoked: false,
             spectacle: false,
@@ -16290,6 +16384,7 @@ impl Game {
         self.expire_phase_in_holds_at_cleanup();
         if let Some(roles) = &mut self.state.roles {
             roles.power_toughness_switches = None;
+            roles.opponent_spell_targeting_colors_this_turn = [0; 2];
             roles.damage_life_floors.clear();
             roles.token_doublers.clear();
             roles.token_redirections.clear();

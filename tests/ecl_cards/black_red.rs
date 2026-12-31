@@ -3221,6 +3221,7 @@ fn returning_without_abilities_preserves_the_entry_event_before_the_following_re
                 tapped: false,
                 additional_returning: None,
                 exile_after: false,
+                to_owner_hand: false,
             },
             Some((
                 rustmage_core::cards::ReturnKind::WithoutAbilities,

@@ -1,0 +1,69 @@
+{
+  "name": "Zurgo Bellstriker",
+  "catalogue_id": 19039,
+  "oracle_id": "46808926-d95b-4313-89d1-6bdfe13fcb77",
+  "facts_sha256": "c048291ac0ea9ce4503e3c311a7e7aa49c816da38b3d0b9477d4f8cd5ed47eef",
+  "physical_metadata_sha256": "81ad2148c49f27c874e5773bcc63e01e1e1c193644ed9015782ad154405e76c9",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/z/ZurgoBellstriker.java",
+  "java_sha256": "facd8511fd828fd1d5235083cb71d6208a2d3d5ae3a87b7bc0c2502fe4e165f4",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/SimpleStaticAbility.java",
+      "sha256": "1c9a66a2159199adcaae9d4286a63b525791d4974175c39bba959fb1599fb789"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/combat/CantBlockCreaturesSourceEffect.java",
+      "sha256": "04911b8d87dbbfcdf993ef4e614e43b2477480468c7d8aa4bafec75d4aa40a04"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/DashAbility.java",
+      "sha256": "eaaf4405c7e3ca02973d12a990dfb06fa82c6d1084c7c0a8cde74b3f9316f8e2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/common/FilterCreaturePermanent.java",
+      "sha256": "ebef79caab4f0b7d08462e2b0d78b942871d82dfe547d22ba9851b4a744c6952"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/predicate/mageobject/PowerPredicate.java",
+      "sha256": "909b9038e02c0653920408059e987b6ee3cfad717900e62e78c597285f137dde"
+    }
+  ],
+  "official_rules_source": "https://mtgdissected.com/wp-content/uploads/2015/03/dragons-of-tarkir-faq.pdf",
+  "scryfall_reference": {
+    "scryfall_id": "bbac6d75-59ab-4d7d-87ae-46875abf8cc7",
+    "set": "dtk",
+    "collector_number": "169",
+    "uri": "https://scryfall.com/card/dtk/169/zurgo-bellstriker?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/bbac6d75-59ab-4d7d-87ae-46875abf8cc7",
+    "type_line": "Legendary Creature — Orc Warrior",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Adtk+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "c02d8bcd9274c04b45eb220e73b5e7708c17d864183cbaa23aa9bb943d216cae",
+    "oracle_text_sha256": "3987a28399bed8b0a6ad89993993922af0f236fdac7244a65d594f39b31558c6"
+  },
+  "complete": true,
+  "rules_tests": [
+    "dtk_black_red_cards::actual_dash_cards_pay_their_printed_price_and_return_with_owned_haste",
+    "dtk_black_red_cards::assassin_and_zurgo_recompute_their_opposite_power_restrictions"
+  ]
+}

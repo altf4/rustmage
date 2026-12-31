@@ -4234,6 +4234,8 @@ impl<'g> FundingState<'g> {
                         StaticAbilityFragment::CannotBeBlockedIfSourcePowerAtMost(_)
                         | StaticAbilityFragment::CannotBeBlockedAfterHistoricCast
                         | StaticAbilityFragment::CannotBeBlockedByCreaturesWithLessPower
+                        | StaticAbilityFragment::CannotBlockAttackersWithPowerAtLeast(_)
+                        | StaticAbilityFragment::SourceCombatDeclarationTax(_)
                         | StaticAbilityFragment::CannotBeBlockedByCreaturesWithPowerAtLeast(_)
                         | StaticAbilityFragment::CannotBeBlockedByCreaturesWithPowerAtMost(_)
                         | StaticAbilityFragment::AttachedCannotBeBlockedByPowerAtLeast(_)
@@ -4248,6 +4250,7 @@ impl<'g> FundingState<'g> {
                         | StaticAbilityFragment::AttachmentRule(_)
                         | StaticAbilityFragment::CanOnlyBlockOrBeBlockedBySubtype(_)
                         | StaticAbilityFragment::CanBlockOnlyFlying
+                        | StaticAbilityFragment::CanBlockSubtypeAsThoughReach(_)
                         | StaticAbilityFragment::AttachedCanBlockOnlyFlying
                         | StaticAbilityFragment::ControlledSubtypeCannotBeBlockedByKeyword { .. }
                         | StaticAbilityFragment::ControlledSubtypeCannotBeBlockedBySubtype { .. }
@@ -5618,9 +5621,14 @@ impl Game {
         let purpose = self.funding_purpose(&goal);
         self.can_fund_for(goal, purpose)
     }
-    pub(super) fn can_fund_face_up(&self, goal: FundingGoal, object: ObjectRef) -> bool {
+    pub(super) fn can_fund_face_up(
+        &self,
+        goal: FundingGoal,
+        object: ObjectRef,
+        method: manifest::FaceUpMethod,
+    ) -> bool {
         let mut state = FundingState::from_game(self, &goal);
-        state.set_purpose(mana_lots::Purpose::face_up(self, object));
+        state.set_purpose(mana_lots::Purpose::face_up(self, object, method));
         state.required_face_up = Some(object);
         state.reachable(&goal)
     }
@@ -5641,7 +5649,7 @@ impl Game {
         let Some(choice) = world.contributors.as_ref() else {
             return false;
         };
-        let ordinary = goal.nonmana_activation() && a.activation_generic_increase == 0;
+        let ordinary = goal.nonmana_activation() && a.generic_cost_increase == 0;
         if ordinary
             && !(goal.activation_life_payable(&world)
                 && world.obligations(&goal)
@@ -5747,7 +5755,7 @@ impl Game {
             selection.loyalty = crew::LoyaltyCrewCost::Selected(walker);
         }
         world.set_purpose(self.purpose_for_item(&a.item));
-        if goal.nonmana_activation() && a.activation_generic_increase == 0 {
+        if goal.nonmana_activation() && a.generic_cost_increase == 0 {
             return world.nonmana_obligations_payable(&goal);
         }
         world.reachable(&goal)
@@ -7284,7 +7292,7 @@ impl Game {
         let mut world = FundingState::from_game(self, &goal);
         world.set_purpose(self.purpose_for_item(&candidate.item));
         world.set_payment_context(candidate);
-        if goal.nonmana_activation() && candidate.activation_generic_increase == 0 {
+        if goal.nonmana_activation() && candidate.generic_cost_increase == 0 {
             // A full proposal still has no mana-ability window when its total
             // contains only nonmana costs. Complete those costs in this world.
             return world.nonmana_obligations_payable(&goal) && world.cost_completion();
@@ -7572,7 +7580,11 @@ impl Game {
             source: None,
         };
         let mut state = FundingState::from_game(self, &goal);
-        state.set_purpose(mana_lots::Purpose::face_up(self, request.object));
+        state.set_purpose(mana_lots::Purpose::face_up(
+            self,
+            request.object,
+            request.method,
+        ));
         if !manifest::face_up_prohibited(self, request.object)
             && state.visit_available_payments(&goal, proposed, |payment| {
                 emit(Action::PayFaceUp {
@@ -8292,6 +8304,12 @@ impl Game {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
     pub(super) fn combat_tax_fundable(&self, player: Player, generic: u32) -> bool {
+        if generic == 0
+            && self.enlist_contributors().next().is_none()
+            && self.chosen_attack_exertions().next().is_none()
+        {
+            return true;
+        }
         self.choice_hint(|| {
             let goal = FundingGoal {
                 reserve: None,

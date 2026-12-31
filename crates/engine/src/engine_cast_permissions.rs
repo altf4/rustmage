@@ -196,22 +196,33 @@ impl Game {
 
     fn noncreature_cast_limit(&self, actor: Player) -> NoncreatureCastLimit {
         use StaticAbilityFragment::{
-            ControllerCannotCastNoncreatureSpells, OpponentNoncreatureSpellManaValueLimitedByLands,
+            ControllerCannotCastNoncreatureSpells, EmblemOpponentsCannotCastNoncreatureSpells,
+            OpponentNoncreatureSpellManaValueLimitedByLands,
         };
         ability_evaluation::noncreature_cast_limit(self, actor, || {
             let mut limited_by_lands = false;
             for &source in legality_work::rows(&self.state.static_sources) {
-                let same_controller = self.state.objects[source as usize].controller == actor;
-                if same_controller {
+                let provider = &self.state.objects[source as usize];
+                if provider.controller == actor {
                     if self.active_rule_fragment(source, |f| {
                         matches!(f, ControllerCannotCastNoncreatureSpells)
                     }) {
                         return NoncreatureCastLimit::Forbidden;
                     }
-                } else if !limited_by_lands {
-                    limited_by_lands = self.active_rule_fragment(source, |f| {
-                        matches!(f, OpponentNoncreatureSpellManaValueLimitedByLands)
-                    });
+                } else {
+                    if provider.zone == Zone::Command
+                        && provider.card.is_emblem()
+                        && provider
+                            .card
+                            .static_fragments()
+                            .any(|f| matches!(f, EmblemOpponentsCannotCastNoncreatureSpells))
+                    {
+                        return NoncreatureCastLimit::Forbidden;
+                    }
+                    limited_by_lands = limited_by_lands
+                        || self.active_rule_fragment(source, |f| {
+                            matches!(f, OpponentNoncreatureSpellManaValueLimitedByLands)
+                        });
                 }
             }
             if !limited_by_lands {
@@ -1256,7 +1267,7 @@ impl Game {
         if object.zone != Zone::Graveyard || object.owner != actor || !object.is_card() {
             return false;
         }
-        if object.card.self_graveyard_cast_cost().is_none()
+        if !object.card.has_self_graveyard_additional_cost()
             || object.card.self_graveyard_alternative_mana().is_some()
         {
             return false;
@@ -1371,7 +1382,7 @@ impl Game {
                 || object.owner != actor
                 || !object.is_card()
                 || (intrinsic_alternative.is_none()
-                    && object.card.self_graveyard_cast_cost().is_none())
+                    && !object.card.has_self_graveyard_additional_cost())
                 || object
                     .card
                     .guarded_graveyard_alternative()
@@ -1423,17 +1434,20 @@ impl Game {
         {
             return false;
         }
-        let definition = if method == CastMethod::Disguise {
+        let definition = if method.is_face_down() {
             if face != CastFace::Normal {
                 return false;
             }
-            self.disguise_cast_definition(card)
+            self.face_down_cast_definition(card, method)
         } else {
             face.definition(object.card)
         };
         let Some(definition) = definition.filter(|definition| !definition.is_land()) else {
             return false;
         };
+        if method == CastMethod::Dash && definition.dash_cost().is_none() {
+            return false;
+        }
         if method == CastMethod::Mutate
             && !definition
                 .mutate_spec()
@@ -1514,7 +1528,7 @@ impl Game {
         }
         let mut item =
             self.cast_preview(actor, card, object.zone, self.object_ref(card), 0, [0; 6]);
-        if method == CastMethod::Disguise {
+        if method.is_face_down() {
             let Some(source) = item.source.as_mut() else {
                 return false;
             };
@@ -1565,7 +1579,7 @@ impl Game {
             item.add_cast_creature_types(permission.additional_types);
         }
         if !self.spell_creature_type_limit_allows(actor, definition, || {
-            let mut types = if method == CastMethod::Disguise {
+            let mut types = if method.is_face_down() {
                 GrantedSubtypes::default()
             } else {
                 subtypes::initial_subtypes(self, card)
@@ -1624,6 +1638,7 @@ impl Game {
                     | CastMethod::WebSlinging
                     | CastMethod::Mutate
                     | CastMethod::Blitz
+                    | CastMethod::Dash
                     | CastMethod::BeamMeUp
                     | CastMethod::Miracle
                     | CastMethod::ResolutionAlternative
@@ -1664,6 +1679,7 @@ impl Game {
                             | CastMethod::WebSlinging
                             | CastMethod::Mutate
                             | CastMethod::Blitz
+                            | CastMethod::Dash
                             | CastMethod::BeamMeUp
                     )
             },
@@ -1765,6 +1781,8 @@ impl Game {
         {
             return false;
         }
+        let origin_graveyard_generic_increase =
+            self.graveyard_cast_increase(&item, origin_additional_cost);
         // A variable printed alternative may have fewer X symbols than
         // the normal cost. Test its own funded domain on the proposal below.
         if scalar_x
@@ -1784,6 +1802,7 @@ impl Game {
             && origin_life_cost.is_none()
             && warp.is_none()
             && exile_play_surcharge == 0
+            && origin_graveyard_generic_increase == 0
             && linked_exile_paid.is_none()
             && paid_graveyard.is_none()
             && library_top.is_none()
@@ -1802,7 +1821,7 @@ impl Game {
             exhaust_reuse_authorized: false,
             activation_cost_route: ActivationCostRoute::Printed,
             activation_discount: 0,
-            activation_generic_increase: 0,
+            generic_cost_increase: origin_graveyard_generic_increase,
             activation_choice: None,
             mana_output: None,
             activation_reductions: None,

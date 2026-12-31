@@ -1,0 +1,59 @@
+{
+  "name": "Great Teacher's Decree",
+  "catalogue_id": 18940,
+  "oracle_id": "9a6e5834-a89c-44af-b297-1b8ccbfbc907",
+  "facts_sha256": "7c69e68680152da24d9283497c093a208754b076f705153d21c73fa8d20541e5",
+  "physical_metadata_sha256": "20da9f4088d311465bec20dfb41b55a52d8461cecef5a4a6cb06906e16551c9c",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/g/GreatTeachersDecree.java",
+  "java_sha256": "2f92865334b5fdfab87a59d2091f0eaed4779502812b8dcc43068b73ac54a6b3",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostControlledEffect.java",
+      "sha256": "1bd579640c3b4a9c35e2160c6ec2ebf4624a096ff2cbd9566785c5da14577fbc"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/ReboundAbility.java",
+      "sha256": "0e5f5b09d23a723572534e6d8a7ad06a505fed5f14692f5ecc7f542bc85cc386"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    }
+  ],
+  "official_rules_source": "https://mtgdissected.com/wp-content/uploads/2015/03/dragons-of-tarkir-faq.pdf",
+  "scryfall_reference": {
+    "scryfall_id": "5ce2761c-20ee-497a-8c05-947a1ac93e57",
+    "set": "dtk",
+    "collector_number": "21",
+    "uri": "https://scryfall.com/card/dtk/21/great-teachers-decree?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/5ce2761c-20ee-497a-8c05-947a1ac93e57",
+    "type_line": "Sorcery",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Adtk+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "c02d8bcd9274c04b45eb220e73b5e7708c17d864183cbaa23aa9bb943d216cae",
+    "oracle_text_sha256": "b2d7637446398236f988544c51a8719d303230ce7aa44da843f733b0d98d439a"
+  },
+  "complete": true,
+  "rules_tests": [
+    "dtk_white_blue_cards::great_teachers_decree_and_void_squall_resolve_their_effects_and_rebound",
+    "dtk_narset_rebound_engine::rebound_waits_for_the_first_actual_instant_or_sorcery_cast_from_own_hand"
+  ]
+}

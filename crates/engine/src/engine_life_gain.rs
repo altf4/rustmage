@@ -237,6 +237,62 @@ impl Game {
         }
     }
 
+    /// Resolve every replacement against the same pre-event totals, then make
+    /// both players' new totals visible before observing either change.
+    pub(super) fn set_life_totals_simultaneously(&mut self, totals: [i128; 2]) {
+        let order = [self.state.active, self.state.active.other()];
+        let mut plans = std::array::from_fn(|_| life_loss::LossPlan::default());
+        for player in order {
+            let life = self.state.players[player.index()].life;
+            let total = totals[player.index()];
+            plans[player.index()] = if total >= life {
+                let gain = total
+                    .checked_sub(life)
+                    .capacity("life gain amount exhausted");
+                match self.plan_life_gain(player, gain) {
+                    LifeGainPlan::Gain(gained) => life_loss::LossPlan {
+                        gained,
+                        ..life_loss::LossPlan::default()
+                    },
+                    LifeGainPlan::Converted(plan) => plan,
+                }
+            } else {
+                let loss = life
+                    .checked_sub(total)
+                    .capacity("life loss amount exhausted");
+                self.plan_life_loss(player, loss, 0)
+            };
+        }
+
+        let mut first_losses = [false; 2];
+        let mut first_gains = [None; 2];
+        for player in order {
+            let index = player.index();
+            first_losses[index] = self.state.players[index].life_lost_this_turn == 0;
+            self.lose_life_unobserved(player, plans[index].lost);
+            first_gains[index] = self.gain_life_unobserved(player, plans[index].gained);
+        }
+        let from_white_spell = self.resolving_white_spell_causes_life_gain();
+        for plan in order.map(|player| &plans[player.index()]) {
+            for &(source, face) in &plan.transforms {
+                if face.is_some() {
+                    self.transform_permanent(source);
+                }
+            }
+        }
+        for player in order {
+            if let Some(first) = first_gains[player.index()] {
+                self.observe_life_gain(
+                    player,
+                    plans[player.index()].gained,
+                    first,
+                    from_white_spell,
+                );
+            }
+        }
+        self.observe_loss_plans(&plans, first_losses);
+    }
+
     /// Use the same prohibition and available effects for optional choices and real gains.
     pub(super) fn can_gain_life(&self, player: Player) -> bool {
         replacements(self, player).is_some()

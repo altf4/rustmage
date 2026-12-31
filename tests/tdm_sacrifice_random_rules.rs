@@ -1071,11 +1071,7 @@ fn taxed_nonmana_x_requires_the_returned_sacrifice_material_up_front() {
     assert!(g.on_battlefield(tax));
     act(&mut g, activate(source));
     assert_eq!(
-        g.state
-            .announcing
-            .as_ref()
-            .unwrap()
-            .activation_generic_increase,
+        g.state.announcing.as_ref().unwrap().generic_cost_increase,
         1
     );
     assert!(g.x_choice().unwrap().contains(2));

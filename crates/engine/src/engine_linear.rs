@@ -141,9 +141,11 @@ pub(super) fn stat(value: super::StatValue, read: impl Fn(super::StatValue) -> i
     number(
         value,
         |v| match v {
-            Parity { value, .. } | Not(value) | AtLeast { value, .. } | GroupsOf { value, .. } => {
-                Formula::Unary(*value)
-            }
+            Parity { value, .. }
+            | Not(value)
+            | AtLeast { value, .. }
+            | Exactly { value, .. }
+            | GroupsOf { value, .. } => Formula::Unary(*value),
             Sum(terms) => Formula::Sum(terms),
             _ => Formula::Literal,
         },
@@ -152,6 +154,7 @@ pub(super) fn stat(value: super::StatValue, read: impl Fn(super::StatValue) -> i
             Parity { odd, .. } => i128::from((n % 2 != 0) == odd),
             Not(_) => i128::from(n == 0),
             AtLeast { minimum, .. } => i128::from(n >= i128::from(minimum)),
+            Exactly { expected, .. } => i128::from(n == i128::from(expected)),
             GroupsOf { size, .. } => n.max(0) / i128::from(size.get()),
             _ => unreachable!(),
         },

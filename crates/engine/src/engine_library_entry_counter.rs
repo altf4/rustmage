@@ -55,7 +55,10 @@ impl Game {
 
     pub(super) fn library_entry_counter_choice(&self, item: &SpellView) -> Option<bool> {
         let cast = item.cast?;
-        if matches!(cast.method, CastMethod::Disguise | CastMethod::LibraryLife) {
+        if matches!(
+            cast.method,
+            CastMethod::Disguise | CastMethod::Morph | CastMethod::LibraryLife
+        ) {
             return None;
         }
         let counter = self.state.linked_choices.as_ref()?.library_entry_counter?;
@@ -97,17 +100,19 @@ impl Game {
 
     pub(super) fn needs_library_entry_counter_choice(&self, item: &SpellView) -> bool {
         item.cast.is_some_and(|cast| {
-            !matches!(cast.method, CastMethod::Disguise | CastMethod::LibraryLife)
-                && self
-                    .state
-                    .linked_choices
-                    .as_ref()
-                    .and_then(|state| state.library_entry_counter)
-                    .is_some_and(|counter| {
-                        counter.spell == item.id
-                            && counter.counter_faces & (1 << cast.face as u8) != 0
-                            && self.library_entry_counter_choice(item).is_none()
-                    })
+            !matches!(
+                cast.method,
+                CastMethod::Disguise | CastMethod::Morph | CastMethod::LibraryLife
+            ) && self
+                .state
+                .linked_choices
+                .as_ref()
+                .and_then(|state| state.library_entry_counter)
+                .is_some_and(|counter| {
+                    counter.spell == item.id
+                        && counter.counter_faces & (1 << cast.face as u8) != 0
+                        && self.library_entry_counter_choice(item).is_none()
+                })
         })
     }
 

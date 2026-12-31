@@ -271,3 +271,65 @@ fn a_revealed_singleton_without_a_creature_remains_public_after_shuffling() {
     settle(&mut game);
     assert_eq!(game.snapshot(), resolved);
 }
+
+#[test]
+fn opponent_reveals_and_shuffles_for_first_card_even_if_exile_is_prevented() {
+    const REINCARNATE: CardRules = CardRules {
+        effect: Effect::Spell(
+            one(TargetRule::OPPOSING_CREATURE),
+            &[
+                Instruction::EXILE,
+                Instruction::DeployFirstCreatureFromTargetControllersLibrary,
+            ],
+        ),
+        ..CardRules::EMPTY
+    };
+
+    let spell = Card::from_name("Opt").unwrap();
+    let _rules = fixture_rules::activate(&[(spell, &REINCARNATE)]);
+    let caster = Player::P0;
+    let opponent = caster.other();
+    let mut game = scenario(caster);
+    let bear = put(&mut game, caster, "Bear Cub", Zone::Battlefield);
+    let target = game.object_ref(bear);
+    game.change_controller(target, opponent);
+    let own_top = put(&mut game, caster, "Bear Cub", Zone::Library);
+    let entrant = put(&mut game, opponent, "Hill Giant", Zone::Library);
+    let card = spawn(&mut game, caster, spell, Zone::Hand);
+    cast(&mut game, card, Some(Target::Card(bear)));
+
+    let seed = game.state.rng.0;
+    let pending = game.snapshot();
+    let mut illegal = game.clone();
+    illegal.change_controller(target, caster);
+    settle(&mut illegal);
+    assert_eq!(illegal.state.rng.0, seed);
+    assert_eq!(illegal.object_view(entrant).zone, Zone::Library);
+    assert!(illegal.observe(opponent).zone_reveals.is_empty());
+
+    with_prevented_zone_move(target, || settle(&mut game));
+    assert_eq!(game.object_ref(bear), target);
+    assert_eq!(game.object_view(bear).controller, opponent);
+    assert_ne!(game.state.rng.0, seed);
+    assert_eq!(game.object_view(entrant).zone, Zone::Battlefield);
+    assert_eq!(game.object_view(entrant).controller, opponent);
+    assert_eq!(
+        game.state.players[caster.index()].library.last(),
+        Some(&own_top)
+    );
+    for player in [caster, opponent] {
+        let observed = game.observe(player);
+        let revealed: Vec<_> = observed
+            .zone_reveals
+            .iter()
+            .filter(|event| event.owner == opponent && event.from == Zone::Library)
+            .map(|event| event.card)
+            .collect();
+        assert_eq!(revealed, [Card::from_name("Hill Giant").unwrap()]);
+        assert!(observed.known_library_top[opponent.index()].is_none());
+    }
+    let finished = game.snapshot();
+    game.restore(&pending).unwrap();
+    with_prevented_zone_move(target, || settle(&mut game));
+    assert_eq!(game.snapshot(), finished);
+}

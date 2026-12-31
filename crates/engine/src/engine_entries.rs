@@ -135,6 +135,8 @@ pub(super) struct EntryMove {
     pub cast_for_impending: bool,
     pub linked_cast_exile: legality_work::Rows<ObjectRef>,
     pub cast_event: Option<Box<CastPaymentEvent>>,
+    /// Subtype history of an actual cast, or a paid reveal copied from one.
+    pub cast_with_revealed_or_controlled_subtype: bool,
     pub convokers: Option<SharedVec<ObjectRef>>,
     /// Additive type effect following the exact spell into the prospective entry.
     pub cast_added_creature_types: &'static [&'static str],
@@ -142,6 +144,7 @@ pub(super) struct EntryMove {
     pub cast_origin: Option<Zone>,
     pub warp_controller: Option<Player>,
     pub blitz_paid: bool,
+    pub dash_paid: bool,
     pub kicker_count: u8,
     pub bargained: bool,
     pub x: u32,
@@ -324,6 +327,7 @@ pub(super) enum EntryCleanup {
         ability: u16,
     },
     TemporaryStatsThenSacrifice(Stats),
+    NextEndStepReturnToOwnerHand,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -410,6 +414,8 @@ impl EntryMove {
             Some(CastMarker::Impending)
         } else if self.blitz_paid {
             Some(CastMarker::Blitz)
+        } else if self.dash_paid {
+            Some(CastMarker::Dash)
         } else if self.warp_controller.is_some() && self.cast_origin.is_some() {
             Some(CastMarker::Warp)
         } else if self.cast_event.as_ref().is_some_and(|cast| cast.escaped) {
@@ -856,11 +862,13 @@ impl EntryMove {
             cast_for_impending: false,
             linked_cast_exile: Default::default(),
             cast_event: None,
+            cast_with_revealed_or_controlled_subtype: false,
             convokers: None,
             cast_added_creature_types: &[],
             cast_origin: None,
             warp_controller: None,
             blitz_paid: false,
+            dash_paid: false,
             kicker_count: 0,
             bargained: false,
             x: 0,
@@ -2186,6 +2194,15 @@ impl Game {
                         .and_then(|movement| movement.cast_event.as_deref())
                         .and_then(|cast| cast.web_slinging_return_mana_value)
                         .unwrap_or(0),
+                    EntryCounterAmount::IfCastWithRevealedOrControlledSubtype(amount) => {
+                        if movement
+                            .is_some_and(|entry| entry.cast_with_revealed_or_controlled_subtype)
+                        {
+                            u64::from(amount)
+                        } else {
+                            0
+                        }
+                    }
                     EntryCounterAmount::StatIfKicked(_)
                         if movement.is_none_or(|m| m.kicker_count == 0) =>
                     {
@@ -2445,17 +2462,9 @@ impl Game {
                 if let Some(preparation) = &movement.exile_preparation {
                     let ability_origin = self.copy_ability_origin(event.after);
                     for &exiled in &preparation.exiled {
-                        self.state
-                            .linked_choices
-                            .get_or_insert_default()
-                            .links
-                            .push(linked_choices::LinkedExileView {
-                                exiled_turn: self.state.turn,
-                                source: event.after,
-                                exiled,
-                                ability_origin,
-                                acquired_link_cohort: None,
-                            });
+                        if self.is_exact_face_up_exile_card(exiled) {
+                            self.link_exile_to_ability(event.after, ability_origin, exiled);
+                        }
                     }
                 }
                 if let Some(materials) = movement.craft_materials.as_deref() {
@@ -2563,6 +2572,8 @@ impl Game {
                 ghost_results.push((event.after, source));
             }
             event.cast_event = movement.cast_event;
+            event.cast_with_revealed_or_controlled_subtype =
+                movement.cast_with_revealed_or_controlled_subtype;
             event.convokers = movement.convokers;
             if event.moved && event.destination == Zone::Battlefield && movement.sneak_paid {
                 self.record_sneak_entry(event.after);
@@ -2969,6 +2980,11 @@ impl Game {
                         recipients,
                         temporary_tokens::TokenCleanup::NextEndStepSacrifice,
                     );
+                }
+                EntryCleanup::NextEndStepReturnToOwnerHand => {
+                    for recipient in recipients {
+                        self.register_delayed_return_to_owner_hand(&packet.item, recipient);
+                    }
                 }
                 EntryCleanup::WatchDeath { ability } => {
                     self.watch_entered_creatures_dying(&packet.item, ability, recipients)

@@ -446,6 +446,7 @@ fn choose(observation: &Observation, actions: &[Action], attempts: &AttackAttemp
             | Action::ChooseArmy { .. }
             | Action::ChooseJace { .. }
             | Action::SelectGraveyardReturn { .. }
+            | Action::ChooseGraveyardSourceReturn { .. }
             | Action::ChooseEffectObject { .. }
             | Action::ProcessExiledCard { .. }
             | Action::ProcessExiledPile { .. }
@@ -651,11 +652,15 @@ fn choose(observation: &Observation, actions: &[Action], attempts: &AttackAttemp
             | Action::AnnounceWarp { .. }
             | Action::AnnounceBlitz { .. }
             | Action::AnnounceBlitzWithOrigin { .. }
+            | Action::AnnounceDash { .. }
             | Action::AnnounceGrantedWarp { .. }
             | Action::AnnounceDisguise { .. }
+            | Action::AnnounceMorph { .. }
             | Action::AnnounceLinkedAlternative { .. }
             | Action::AnnounceDisguiseGraveyard { .. }
+            | Action::AnnounceMorphGraveyard { .. }
             | Action::AnnounceSourceGraveyardDisguise { .. }
+            | Action::AnnounceSourceGraveyardMorph { .. }
             | Action::AnnounceSneak { .. }
             | Action::AnnounceCleave { .. }
             | Action::AnnounceMutate { .. }
@@ -703,6 +708,7 @@ fn choose(observation: &Observation, actions: &[Action], attempts: &AttackAttemp
             | Action::AnnounceLibraryTopPlot { .. }
             | Action::BeginFaceUp { .. }
             | Action::BeginFaceUpX { .. }
+            | Action::BeginMorphFaceUp { .. }
             | Action::BeginRoomUnlock { .. } => 40,
             Action::AnnounceActivate { .. }
             | Action::AnnounceExiledCopyGrant { .. }
@@ -910,7 +916,8 @@ fn choose(observation: &Observation, actions: &[Action], attempts: &AttackAttemp
             Action::Keep | Action::FinishOpeningHand => 100,
             Action::BeginOnBattlefield { .. } | Action::RevealOpeningHand { .. } => 110,
             Action::Mulligan => -100,
-            Action::AttemptHiddenLinkedDisguise { .. } => -2,
+            Action::AttemptHiddenLinkedDisguise { .. }
+            | Action::AttemptHiddenLinkedMorph { .. } => -2,
             Action::PlayLand { .. }
             | Action::PlayTaxedExileLand { .. }
             | Action::PlayExileAllowanceLand { .. }
