@@ -459,6 +459,7 @@ fn distinct_keyword_sources_on_an_otherwise_identical_late_blocker_are_respected
                 // Both attachment and bearer predate the current turn.
                 let equipment = put(&mut g, Q, "Kitesail", Zone::Battlefield);
                 assert!(g.attach_equipment(g.object_ref(equipment), recipient));
+                g.state.entered_this_turn = None;
             }
             "delve" => g
                 .state
