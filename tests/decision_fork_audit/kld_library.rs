@@ -132,3 +132,77 @@ fn kld_reveal_count_survives_owned_artifact_entry() {
     }
     audit.check(&[K::EntryValue]);
 }
+
+#[test]
+fn public_opposing_library_offer_reconstructs_before_each_of_two_free_casts() {
+    const REVEAL: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT)),
+            &[Instruction::RevealTargetLibraryCastFreeElseGraveyard {
+                cards: 3,
+                casts: 2,
+                spell_kinds: INSTANT_OR_SORCERY,
+            }],
+        ),
+        ..CardRules::EMPTY
+    };
+    let mut audit = Audit::default();
+    {
+        let mut trial = Deal::new(&["Opt"])
+            .rules("Opt", &REVEAL)
+            .other_top(&["Shock", "Divination", "Island", "Consider"])
+            .start(&mut audit);
+        trial.cast("Opt", Some(Target::Player(P1)));
+        trial.pass();
+
+        assert_eq!(trial.kind(), K::ResolutionCasts);
+        let look = trial.game().observe(P0).library_cast_look.unwrap();
+        assert!(look.public);
+        assert_eq!(look.player, P1);
+        let ids: Vec<_> = look.cards.iter().map(|entry| entry.reference).collect();
+        let other_look = trial.game().observe(P1).library_cast_look.unwrap();
+        assert_eq!(
+            other_look
+                .cards
+                .iter()
+                .map(|entry| entry.reference)
+                .collect::<Vec<_>>(),
+            ids
+        );
+        assert_eq!(
+            look.cards
+                .iter()
+                .map(|entry| entry.card)
+                .collect::<Vec<_>>(),
+            [named("Shock"), named("Divination"), named("Island")]
+        );
+
+        trial.act(Action::CastRevealedDuringResolution {
+            object: ids[0],
+            face: CastFace::Normal,
+        });
+        trial.act(Action::ChooseTarget {
+            target: Target::Player(P1),
+        });
+        if trial.kind() == K::PayCosts {
+            trial.pay();
+        }
+
+        assert_eq!(trial.kind(), K::ResolutionCasts);
+        assert_eq!(trial.game().state.stack.len(), 1);
+        assert_eq!(trial.game().state.players[P1.index()].life, STARTING_LIFE);
+        trial.act(Action::CastRevealedDuringResolution {
+            object: ids[1],
+            face: CastFace::Normal,
+        });
+        if trial.kind() == K::PayCosts {
+            trial.pay();
+        }
+
+        assert_eq!(trial.kind(), K::Priority);
+        assert_eq!(trial.game().state.stack.len(), 2);
+        assert_eq!(trial.game().object_view(ids[2].card).zone, Zone::Graveyard);
+        assert!(trial.game().observe(P1).library_cast_look.is_none());
+    }
+    audit.check(&[K::ResolutionCasts]);
+}

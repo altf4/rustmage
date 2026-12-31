@@ -12446,6 +12446,23 @@ impl Game {
                         return Ok(());
                     }
                 }
+                Instruction::RevealTargetLibraryCastFreeElseGraveyard {
+                    cards,
+                    casts,
+                    spell_kinds,
+                } => {
+                    if let Some(owner) = self.program_players(PlayerSet::Targeted, &item).next()
+                        && self.reveal_target_library_cast_free_else_graveyard(
+                            item.controller,
+                            owner,
+                            cards,
+                            casts,
+                            spell_kinds,
+                        )
+                    {
+                        return Ok(());
+                    }
+                }
                 Instruction::RevealLibraryTopPlayFreeElseExile => {
                     if self.reveal_library_top_play_free_else_exile(item.controller) {
                         return Ok(());

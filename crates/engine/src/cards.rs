@@ -8465,6 +8465,14 @@ pub enum Instruction {
     /// Reveal exactly the top card, offer its spell below the exclusive bound,
     /// and move the exact uncast card to hand.
     RevealLibraryTopSpellBelowManaValueElseHand(AmountValue),
+    /// Reveal the targeted player's top cards. The controller may cast up to
+    /// the quota from the library for free; put the exact remainder into its
+    /// owner's graveyard together.
+    RevealTargetLibraryCastFreeElseGraveyard {
+        cards: u16,
+        casts: u16,
+        spell_kinds: u16,
+    },
     /// Reveal the exact top card and offer a land play or a free spell cast now.
     /// Exile the card if it is still in the library and was not played.
     RevealLibraryTopPlayFreeElseExile,

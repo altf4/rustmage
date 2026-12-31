@@ -303,3 +303,174 @@ fn free_hand_cast_can_discard_the_namesake_then_both_spells_pay_additional_costs
     assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 4);
     assert_eq!(game.controlled_token_ids(player).count(), 2);
 }
+
+const REVEAL_OPPOSING_LIBRARY: authored::CardRules = authored::CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT)),
+        &[
+            Instruction::IfAmountAtLeast {
+                value: AmountValue::Stat(StatValue::Count(CountFilter::in_your_graveyard(
+                    INSTANT_OR_SORCERY,
+                ))),
+                minimum: 2,
+                skip: 2,
+            },
+            Instruction::RevealTargetLibraryCastFreeElseGraveyard {
+                cards: 7,
+                casts: 2,
+                spell_kinds: INSTANT_OR_SORCERY,
+            },
+            Instruction::Skip(1),
+            Instruction::RevealTargetLibraryCastFreeElseGraveyard {
+                cards: 7,
+                casts: 1,
+                spell_kinds: INSTANT_OR_SORCERY,
+            },
+        ],
+    ),
+    ..authored::CardRules::EMPTY
+};
+
+fn revealed_cast(game: &Game, card: CardId, face: CastFace) -> Action {
+    Action::CastRevealedDuringResolution {
+        object: game.object_ref(card),
+        face,
+    }
+}
+
+#[test]
+fn an_opposing_library_reveal_casts_exact_faces_with_a_live_resolution_quota() {
+    let definition = Card::from_name("Opt").unwrap();
+    let _rules = fixture_rules::activate(&[(definition, &REVEAL_OPPOSING_LIBRARY)]);
+    for mastery in [false, true] {
+        let player = if mastery { Player::P1 } else { Player::P0 };
+        let opponent = player.other();
+        let mut game = scenario(player);
+        put(&mut game, player, "Shock", Zone::Graveyard);
+        if mastery {
+            put(&mut game, player, "Divination", Zone::Graveyard);
+        }
+        let deeper = put(&mut game, opponent, "Shock", Zone::Library);
+        let remainder = ["Forest", "Ornithopter", "Hill Giant", "Island"]
+            .map(|name| put(&mut game, opponent, name, Zone::Library));
+        let extra = put(&mut game, opponent, "Consider", Zone::Library);
+        let draw = put(&mut game, opponent, "Divination", Zone::Library);
+        let adventure = put(&mut game, opponent, "Bonecrusher Giant", Zone::Library);
+        let source = spawn(&mut game, player, definition, Zone::Hand);
+        cast(&mut game, source, Some(Target::Player(opponent)));
+        game.state.players[player.index()].mana = [0; 6];
+        pass_pair(&mut game);
+
+        let expected = [
+            adventure,
+            draw,
+            extra,
+            remainder[3],
+            remainder[2],
+            remainder[1],
+            remainder[0],
+        ];
+        for viewer in [player, opponent] {
+            let observation = game.observe(viewer);
+            let look = observation.library_cast_look.unwrap();
+            assert_eq!(look.player, opponent);
+            assert!(look.public);
+            assert_eq!(
+                look.cards.iter().map(|card| card.id).collect::<Vec<_>>(),
+                expected
+            );
+            assert_eq!(
+                observation
+                    .zone_reveals
+                    .iter()
+                    .map(|receipt| (receipt.card, receipt.owner, receipt.from))
+                    .collect::<Vec<_>>(),
+                expected.map(|id| (game.object_view(id).card, opponent, Zone::Library))
+            );
+            assert_eq!(
+                observation.resolution_free_casts.unwrap().casts_remaining,
+                Some(if mastery { 2 } else { 1 })
+            );
+        }
+
+        for id in [deeper, adventure, remainder[3]] {
+            let forbidden = revealed_cast(&game, id, CastFace::Normal);
+            reject(&mut game, forbidden);
+        }
+        let mut declined = game.clone();
+        owned(&mut declined, Action::FinishResolutionCasts);
+        assert!(declined.state.stack.is_empty());
+        for id in expected {
+            assert_eq!(declined.object_view(id).zone, Zone::Graveyard);
+            assert_eq!(declined.object_view(id).owner, opponent);
+        }
+        assert_eq!(declined.object_view(deeper).zone, Zone::Library);
+
+        let stomp = revealed_cast(&game, adventure, CastFace::Adventure);
+        owned(&mut game, stomp);
+        act(
+            &mut game,
+            Action::ChooseTarget {
+                target: Target::Player(opponent),
+            },
+        );
+        if matches!(game.state.pending, Pending::PayCosts { .. }) {
+            pay(&mut game);
+        }
+        let first = &game.state.stack[0];
+        let cast_record = first.cast.unwrap();
+        assert_eq!(first.controller, player);
+        assert_eq!(cast_record.origin, Zone::Library);
+        assert_eq!(cast_record.face, CastFace::Adventure);
+        assert_eq!(cast_record.method, CastMethod::Free);
+        assert_eq!(cast_record.payment, [0; 6]);
+        assert_eq!(game.object_view(adventure).owner, opponent);
+        if mastery {
+            assert_eq!(game.state.pending, Pending::ResolutionCasts { player });
+            assert_eq!(game.state.stack.len(), 1);
+            assert_eq!(game.state.players[opponent.index()].life, STARTING_LIFE);
+            assert_eq!(game.object_view(source).zone, Zone::Stack);
+            let second = revealed_cast(&game, draw, CastFace::Normal);
+            owned(&mut game, second);
+            if matches!(game.state.pending, Pending::PayCosts { .. }) {
+                pay(&mut game);
+            }
+            assert_eq!(game.state.stack.len(), 2);
+            pass_pair(&mut game);
+            assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 2);
+            assert_eq!(game.state.players[opponent.index()].life, STARTING_LIFE);
+        }
+        assert_eq!(game.state.pending, Pending::Priority);
+        assert_eq!(game.object_view(source).zone, Zone::Graveyard);
+        assert_eq!(game.object_view(draw).zone, Zone::Graveyard);
+        for id in remainder.into_iter().chain([extra]) {
+            assert_eq!(game.object_view(id).zone, Zone::Graveyard);
+            assert_eq!(game.object_view(id).owner, opponent);
+        }
+        assert_eq!(game.object_view(deeper).zone, Zone::Library);
+        assert!(game.observe(opponent).library_cast_look.is_none());
+        settle(&mut game);
+        assert_eq!(game.state.players[opponent.index()].life, STARTING_LIFE - 2);
+        assert_eq!(game.object_view(adventure).zone, Zone::Exile);
+    }
+}
+
+#[test]
+fn revealed_cards_go_to_their_owners_replaced_graveyard_when_casting_is_prohibited() {
+    let player = Player::P0;
+    let opponent = player.other();
+    let definition = Card::from_name("Opt").unwrap();
+    let _rules = fixture_rules::activate(&[(definition, &REVEAL_OPPOSING_LIBRARY)]);
+    let mut game = scenario(player);
+    put(&mut game, opponent, "Rule of Law", Zone::Battlefield);
+    put(&mut game, opponent, "Rest in Peace", Zone::Battlefield);
+    let covered = put(&mut game, opponent, "Divination", Zone::Library);
+    let top_land = put(&mut game, opponent, "Island", Zone::Library);
+    let source = spawn(&mut game, player, definition, Zone::Hand);
+    cast(&mut game, source, Some(Target::Player(opponent)));
+    pass_pair(&mut game);
+    assert_eq!(game.state.pending, Pending::Priority);
+    assert_eq!(game.object_view(covered).zone, Zone::Exile);
+    assert_eq!(game.object_view(top_land).zone, Zone::Exile);
+    assert!(game.observe(player).library_cast_look.is_none());
+}
