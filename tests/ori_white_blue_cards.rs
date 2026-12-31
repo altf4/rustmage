@@ -797,11 +797,23 @@ fn grasp_of_the_hieromancer_gives_its_bearer_a_defending_player_target() {
     let attacker = put(&mut game, P, "Grizzly Bears", Zone::Battlefield);
     let ally = put(&mut game, P, "Bear Cub", Zone::Battlefield);
     let defender = put(&mut game, Q, "Hill Giant", Zone::Battlefield);
+    let walker = put(&mut game, Q, "Chandra, Awakened Inferno", Zone::Battlefield);
+    game.add_counter(walker, CounterKind::Loyalty, 6);
     cast(&mut game, aura, Some(Target::Card(attacker)));
     settle(&mut game);
     assert_eq!(game.object_view(attacker).power, 3);
     assert_eq!(game.object_view(attacker).toughness, 3);
-    start_attacks(&mut game, P, &[attacker]);
+    game.begin_step(Step::BeginCombat);
+    passes(&mut game);
+    let defender_walker = game.object_ref(walker);
+    act(
+        &mut game,
+        Action::AttackPlaneswalker {
+            card: attacker,
+            defender: defender_walker,
+        },
+    );
+    act(&mut game, Action::FinishAttackers);
     reject(&mut game, target(ally));
     act(&mut game, target(defender));
     game.move_object(aura, Zone::Graveyard);
@@ -877,6 +889,7 @@ fn starfield_of_nyx_returns_an_enchantment_and_animates_only_above_threshold() {
     settle(&mut game);
     assert!(!game.is_creature(class));
     game.begin_step(Step::Upkeep);
+    game.prepare_triggers();
     act(&mut game, target(arena));
     passes(&mut game);
     act(&mut game, Action::ChooseOptional { accept: true });
@@ -900,6 +913,7 @@ fn thopter_spy_network_checks_its_upkeep_artifact_and_draws_once_for_simultaneou
     cast(&mut game, network, None);
     settle(&mut game);
     game.begin_step(Step::Upkeep);
+    game.prepare_triggers();
     settle(&mut game);
     let token = game.controlled_token_ids(P).next().unwrap();
     let view = game.object_view(token);
@@ -1019,10 +1033,17 @@ fn jace_loots_into_his_exact_back_face_and_uses_each_loyalty_ability() {
     let front = game.object_ref(jace);
     game.finish_cleanup();
     game.finish_cleanup();
-    act(&mut game, activation(jace, 0));
-    if matches!(game.state.pending, Pending::PayCosts { .. }) {
-        pay(&mut game);
-    }
+    game.state.players[P.index()].mana = [8; 6];
+    act(
+        &mut game,
+        Action::Activate {
+            card: jace,
+            ability: 0,
+            counter_payment: Counters::default(),
+            target: None,
+            payment: [0; 6],
+        },
+    );
     passes(&mut game);
     assert_eq!(game.object_view(discard).zone, Zone::Hand);
     let mut too_few = game.clone();
@@ -1099,11 +1120,13 @@ fn kytheon_transforms_after_three_declarations_and_gideon_uses_each_loyalty_abil
     let mut short = game.clone();
     start_attacks(&mut short, P, &[kytheon, a]);
     short.begin_step(Step::EndCombat);
+    short.prepare_triggers();
     settle(&mut short);
     assert_eq!(short.object_ref(kytheon), front);
     start_attacks(&mut game, P, &[kytheon, a, b]);
     game.move_object(b, Zone::Exile);
     game.begin_step(Step::EndCombat);
+    game.prepare_triggers();
     settle(&mut game);
     assert_eq!(game.object_view(kytheon).name, "Gideon, Battle-Forged");
     assert_ne!(game.object_ref(kytheon), front);
@@ -1130,6 +1153,7 @@ fn kytheon_transforms_after_three_declarations_and_gideon_uses_each_loyalty_abil
     assert_eq!((view.power, view.toughness), (4, 4));
     assert!(view.has_subtype("Human") && view.has_subtype("Soldier"));
     assert!(view.keywords.contains(Keywords::INDESTRUCTIBLE));
+    animation.state.players[P.index()].mana = [8; 6];
     cast(&mut animation, shock, Some(Target::Card(kytheon)));
     settle(&mut animation);
     assert_eq!(animation.object_view(kytheon).damage, 0);
