@@ -15399,6 +15399,8 @@ pub enum TriggerCondition {
     CardsPutIntoExile,
     /// One trigger per actual creature CARD departing its owner's graveyard.
     CreatureCardLeavesYourGraveyard,
+    /// One trigger per creature card departing an opponent’s graveyard.
+    CreatureCardLeavesOpponentGraveyard,
     /// One post-event batch of creature cards entering the controller's graveyard.
     CreatureCardsEnterYourGraveyard,
     /// One trigger for each matching physical card, including simultaneous arrivals.

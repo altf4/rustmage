@@ -148,6 +148,7 @@ impl Game {
                         | TriggerCondition::SacrificedByAny { .. }
                         | TriggerCondition::SacrificedByOpponent { .. }
                         | TriggerCondition::NontokenSacrificedOrPermanentDiscarded(_)
+                        | TriggerCondition::CreatureCardLeavesOpponentGraveyard
                 )
         }) {
             self.state.death_sources.push(id);

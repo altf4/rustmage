@@ -143,7 +143,7 @@ impl Game {
             .flatten()
     }
     pub(super) fn freeze_graveyard_observers(&self) -> Option<std::sync::Arc<[ObjectView]>> {
-        let sources: Vec<_> = self
+        let mut sources: Vec<_> = self
             .state
             .objects
             .iter()
@@ -162,6 +162,17 @@ impl Game {
             })
             .map(|(id, _)| self.object_view(id as CardId))
             .collect();
+        // Explicit graveyard abilities are sparse. Do not scan ordinary cards
+        // in both graveyards for every moved card.
+        sources.extend(self.state.death_sources.iter().copied().filter_map(|id| {
+            (self.state.objects[id as usize].zone == Zone::Graveyard
+                && self.has_trigger(id, |ability| {
+                    ability.condition.origin() == Some(TargetZone::Graveyard)
+                        && ability.condition.event()
+                            == TriggerCondition::CreatureCardLeavesOpponentGraveyard
+                }))
+            .then(|| self.object_view(id))
+        }));
         (!sources.is_empty()).then(|| sources.into())
     }
     pub(super) fn graveyard_departure_triggers(
@@ -194,6 +205,16 @@ impl Game {
             });
             for (index, ability) in source.trigger_templates() {
                 match ability.condition.event() {
+                    TriggerCondition::CreatureCardLeavesOpponentGraveyard => {
+                        for event in departed.iter().copied().filter(|event| {
+                            event.before.owner != source.controller
+                                && event.before.is_creature()
+                                && (event.destination != Zone::Battlefield
+                                    || !entry_rules.suppresses_source(source))
+                        }) {
+                            self.queue_zone_trigger_from(source, index, event, None);
+                        }
+                    }
                     TriggerCondition::CardsLeaveGraveyard(kinds) => {
                         let mut matching = own
                             .clone()

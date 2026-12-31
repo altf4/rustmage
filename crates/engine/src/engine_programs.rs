@@ -1862,6 +1862,7 @@ impl Game {
                     | TriggerCondition::CardsExiledFromBattlefieldOrGraveyard
                     | TriggerCondition::CardsPutIntoExile
                     | TriggerCondition::CreatureCardLeavesYourGraveyard
+                    | TriggerCondition::CreatureCardLeavesOpponentGraveyard
                     | TriggerCondition::PermanentCardsEnterYourGraveyard
                     | TriggerCondition::CreatureCardsEnterYourGraveyard
                     | TriggerCondition::CreatureCardsEnterAnyGraveyard
@@ -2501,8 +2502,11 @@ impl Game {
         // retained merely because they occurred in the implementation event.
         let packet = self.state.pending_trigger_mut();
         let ability = packet.triggered_ability();
-        let departure_observer =
-            ability.condition.event() == TriggerCondition::CreatureCardLeavesYourGraveyard;
+        let departure_observer = matches!(
+            ability.condition.event(),
+            TriggerCondition::CreatureCardLeavesYourGraveyard
+                | TriggerCondition::CreatureCardLeavesOpponentGraveyard
+        );
         if event.before.zone == Zone::Battlefield
             && matches!(event.destination, Zone::Graveyard | Zone::Exile)
         {
