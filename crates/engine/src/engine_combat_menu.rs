@@ -86,7 +86,19 @@ impl Game {
     fn plain_armies(&self) -> bool {
         let s = &self.state;
         s.manifest.is_none()
-            && s.combat_rules.is_none()
+            && s.combat_rules.as_deref().is_none_or(|rules| {
+                // A uniform requirement and a different chooser leave identical
+                // unused blockers interchangeable. Unfilled slots identify
+                // started attackers, which the block menu never groups.
+                s.pending == Pending::Blockers
+                    && rules.opposing_block_choices[s.active.other().index()] != 0
+                    && *rules
+                        == combat_allocations::CombatRulesState {
+                            opposing_block_choices: rules.opposing_block_choices,
+                            unfilled_blocks: rules.unfilled_blocks,
+                            ..Default::default()
+                        }
+            })
             && s.attachment_sources.is_empty()
             && s.self_granted_abilities.is_none()
             && s.suspected.is_none()
@@ -103,6 +115,7 @@ impl Game {
                     && r.attached.is_empty()
                     && r.source_linked_effects.is_empty()
                     && r.keyword_effects.is_empty()
+                    && r.delved_keywords.is_none()
                     && r.live_static.is_empty()
                     && r.merged.is_none()
                     && r.melded_permanents.is_empty()
@@ -115,6 +128,76 @@ impl Game {
                 .iter()
                 .filter(|o| matches!(o.zone, Zone::Battlefield | Zone::Command))
                 .all(|o| o.card.static_ability_groups().is_empty())
+    }
+
+    /// Probe different evasion profiles and distinct on-card records before
+    /// repeated bodies. External grants only affect the probe order. Every
+    /// prospective pair still passes the complete live restriction check.
+    pub(super) fn block_witnesses(
+        &self,
+        candidates: impl Iterator<Item = CardId>,
+        unused_blockers: bool,
+    ) -> Vec<CardId> {
+        let mut profiles = [0usize; 32];
+        let mut groups = Groups::default();
+        let mut counts = [0; CLASSES];
+        let interchangeable = unused_blockers && self.plain_armies();
+        let mut priority = [Vec::new(), Vec::new(), Vec::new()];
+        let mut distinct = Vec::new();
+        let mut repeated = Vec::new();
+        let mut grants = linear::IdMap::<u8>::default();
+        let profile = |keywords: Keywords| {
+            u8::from(keywords.contains(Keywords::FLYING))
+                | u8::from(keywords.contains(Keywords::REACH)) << 1
+                | u8::from(
+                    keywords.intersects(Keywords::MENACE.union(Keywords::MIN_THREE_BLOCKERS)),
+                ) << 2
+                | u8::from(
+                    keywords.intersects(Keywords::CANT_BLOCK.union(Keywords::CANT_BE_BLOCKED)),
+                ) << 3
+                | u8::from(keywords.contains(Keywords::MAX_ONE_BLOCKER)) << 4
+        };
+        if let Some(roles) = &self.state.roles {
+            for grant in &roles.keyword_effects {
+                *grants.entry(linear::identity(Some(grant.recipient))) |=
+                    profile(grant.keywords.union(grant.rules));
+            }
+        }
+        for id in candidates {
+            let row = &self.state.objects[id as usize];
+            let key = profile(row.card.keywords().union(row.gained_keywords))
+                | grants
+                    .get(linear::identity(Some(self.object_ref(id))))
+                    .copied()
+                    .unwrap_or(0);
+            let was_distinct = groups.first.len();
+            // Three interchangeable unused blockers suffice to witness any
+            // supported minimum. Count actual objects, never a presumed copy.
+            if let Some(group) = groups.insert(&self.state, id, true)
+                && interchangeable
+            {
+                if counts[group] == 3 {
+                    continue;
+                }
+                counts[group] += 1;
+            }
+            let count = &mut profiles[key as usize];
+            if let Some(tier) = priority.get_mut(*count) {
+                tier.push(id);
+                *count += 1;
+            } else if groups.first.len() != was_distinct {
+                distinct.push(id);
+            } else if repeated.len() < CLASSES {
+                repeated.push(id);
+            }
+        }
+        priority
+            .into_iter()
+            .flatten()
+            .chain(distinct)
+            .chain(repeated)
+            .take(CLASSES)
+            .collect()
     }
 
     pub(super) fn visit_block_pairs(

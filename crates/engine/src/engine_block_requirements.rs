@@ -974,7 +974,7 @@ impl Game {
         // Give possible animation effects the same separate search budget
         // as the optimizer. Untapped lands cannot crowd out later creatures.
         let mut extra = 0;
-        let available: Vec<_> = legality_work::rows(&self.state.objects)
+        let candidates = legality_work::rows(&self.state.objects)
             .iter()
             .enumerate()
             .filter_map(|(index, object)| {
@@ -986,21 +986,25 @@ impl Game {
                     && taxes.for_blocker(id) == 0
                     && self.combat_candidate(id, 1, false, &mut extra))
                 .then_some(id)
-            })
-            .take(MAX_BLOCKERS)
+            });
+        let available: Vec<_> = self
+            .block_witnesses(candidates, true)
+            .into_iter()
             .filter(|&id| self.can_be_blocker(id))
             .collect();
         if available.is_empty() {
             return false;
         }
         let mut remaining = MAX_PAIRS;
-        for attack in self.state.attackers.iter().take(MAX_PAIRS) {
-            let one = self.attacker_at_most_one_blocker(attack.card);
-            let started = started.contains(attack.card);
+        let targets =
+            self.block_witnesses(self.state.attackers.iter().map(|attack| attack.card), false);
+        for attacker in targets {
+            let one = self.attacker_at_most_one_blocker(attacker);
+            let started = started.contains(attacker);
             let minimum = if started {
                 1
             } else {
-                self.minimum_blockers(attack.card)
+                self.minimum_blockers(attacker)
             };
             if one && (started || minimum > 1) {
                 continue;
@@ -1011,7 +1015,7 @@ impl Game {
                     return false;
                 }
                 remaining -= 1;
-                if self.can_block_eligible_pair(blocker, attack.card) {
+                if self.can_block_eligible_pair(blocker, attacker) {
                     eligible += 1;
                     if eligible >= minimum
                         && (!chosen.is_empty()
