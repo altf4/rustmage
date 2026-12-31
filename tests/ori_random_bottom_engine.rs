@@ -1,6 +1,6 @@
 //! Publicly revealed cards can be reordered without making the new top public.
 use crate::support::*;
-use rustmage_core::{cards::*, engine::*, rng::Rng};
+use rustmage_core::{engine::*, rng::Rng};
 
 fn private_scry_top(player: Player, lower: Option<&str>) -> (Game, CardId, Option<CardId>) {
     let mut game = scenario(player);

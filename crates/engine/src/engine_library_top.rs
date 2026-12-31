@@ -1044,6 +1044,7 @@ impl Game {
                     .collect();
                 self.state.rng.shuffle(&mut cards);
                 self.bottom_library_remainder(owner, &cards);
+                self.remember_revealed_library_singleton(owner, &cards);
                 return true;
             }
         };

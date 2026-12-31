@@ -2468,11 +2468,22 @@ impl Game {
         }
     }
     pub(super) fn bottom_library_remainder(&mut self, owner: Player, order: &[ObjectRef]) {
-        // The old top's face can be public while its new position stays hidden.
-        if self.state.players[owner.index()].library.len() > 1
-            && self
-                .public_library_top(owner)
-                .is_some_and(|top| order.contains(&top))
+        if order.is_empty() {
+            return;
+        }
+        // A known top entering a hidden order stops being known before it
+        // moves. Whether it happens to land back on top cannot leak the order.
+        let library = &self.state.players[owner.index()].library;
+        let mut cards = legality_work::rows(library)
+            .iter()
+            .rev()
+            .copied()
+            .filter(|&id| self.state.objects[id as usize].is_card());
+        if cards.next().is_some_and(|top| {
+            legality_work::rows(order)
+                .iter()
+                .any(|object| object.card == top)
+        }) && cards.next().is_some()
         {
             self.forget_library_top(owner);
         }
