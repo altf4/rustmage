@@ -9259,6 +9259,11 @@ pub enum Instruction {
         colors: u8,
         kind: crate::engine::SelfGrantedAbilityKind,
     },
+    /// Add creature and an ability at the same timestamp, preserving existing colors.
+    AnimateSourceWithAbility {
+        spec: &'static AnimationSpec,
+        kind: crate::engine::SelfGrantedAbilityKind,
+    },
     AnimateSourceWithAbilityIfNoncreature {
         spec: AnimationSpec,
         kind: crate::engine::SelfGrantedAbilityKind,

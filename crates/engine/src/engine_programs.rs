@@ -16037,8 +16037,13 @@ impl Game {
                     power,
                     toughness,
                 } => self.become_legendary_equipment(&item, name, equip, power, toughness),
-                Instruction::AnimateSourceColoredWithAbility { spec, colors, kind } => {
-                    if let Some(form) = self.animate_source_colored(&item, *spec, colors) {
+                Instruction::AnimateSourceColoredWithAbility { spec, kind, .. }
+                | Instruction::AnimateSourceWithAbility { spec, kind } => {
+                    let colors = match instruction {
+                        Instruction::AnimateSourceColoredWithAbility { colors, .. } => Some(colors),
+                        _ => None,
+                    };
+                    if let Some(form) = self.animate_source_form(&item, *spec, colors) {
                         self.grant_recipient_ability(
                             form.object,
                             item.trigger_definition(),

@@ -1640,10 +1640,16 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                 let Some(time) = row.effect_timestamp else {
                     continue;
                 };
-                let value = match row.kind {
-                    SelfGrantedAbilityKind::ControllerHandPower => StatValue::ControllerHandSize,
-                    SelfGrantedAbilityKind::ControllerLandStats => {
-                        StatValue::Count(CountFilter::controlled(2))
+                let (value, sets_toughness) = match row.kind {
+                    SelfGrantedAbilityKind::ControllerHandPower => {
+                        (StatValue::ControllerHandSize, false)
+                    }
+                    SelfGrantedAbilityKind::ControllerLandStats => (
+                        StatValue::Count(CountFilter::controlled(crate::cards::LAND_KIND)),
+                        true,
+                    ),
+                    SelfGrantedAbilityKind::SourceCounterStats(kind) => {
+                        (StatValue::SourceCounters(kind), true)
                     }
                     _ => continue,
                 };
@@ -1652,9 +1658,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                     stats.power = amount;
                     power_time = Some(time);
                 }
-                if row.kind == SelfGrantedAbilityKind::ControllerLandStats
-                    && toughness_time.is_none_or(|old| time > old)
-                {
+                if sets_toughness && toughness_time.is_none_or(|old| time > old) {
                     stats.toughness = amount;
                     toughness_time = Some(time);
                 }

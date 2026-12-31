@@ -2127,17 +2127,17 @@ impl Game {
         }
         self.refresh_copy_grant_availability();
     }
-    pub(super) fn animate_source_colored(
+    pub(super) fn animate_source_form(
         &mut self,
         item: &SpellView,
         spec: AnimationSpec,
-        colors: u8,
+        colors: Option<u8>,
     ) -> Option<AnimationView> {
         self.change_object_form_colored(
             item.source?.object,
             spec,
             AnimationTypeMode::AddCreature,
-            Some(colors),
+            colors,
             AnimationLimit::AsSpecified,
         )
     }
