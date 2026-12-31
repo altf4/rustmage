@@ -11,6 +11,7 @@ impl Game {
                     Instruction::CopyEnteringPermanentThenAnimate(_)
                         | Instruction::CopyEnteringWithEquipDiscount(_)
                         | Instruction::FlipUntilLossCopyEnteringCreature { .. }
+                        | Instruction::CreateHastyEnteringCreatureCopyNextEndExile { .. }
                         | Instruction::CopyEnteringOnSourceUntilEndKeepingName
                 )
         }) {
@@ -89,23 +90,37 @@ impl Game {
         let recipe = self.entering_copy_recipe(item);
         let amount = self.count_consecutive_coin_wins(item.controller);
         if amount != 0 {
-            self.stage_copy_creation_inner(
-                item.controller,
-                recipe,
-                amount,
-                replacements::TokenCompletion::TemporaryTokens(Box::new(
-                    temporary_tokens::TokenInstructions {
-                        item: item.clone(),
-                        keywords: Keywords::HASTE,
-                        permanent_keywords: true,
-                        death_trigger: None,
-                        post_entry_counters_from_source: None,
-                        attack: temporary_tokens::TokenAttack::None,
-                        cleanup: temporary_tokens::TokenCleanup::NextEndStepExile { ability },
-                    },
-                )),
-            );
+            self.stage_hasty_entrant_copies_to_exile(item, recipe, amount, ability);
         }
+    }
+
+    pub(super) fn create_hasty_entrant_copy_to_exile(&mut self, item: &SpellView, ability: u16) {
+        self.stage_hasty_entrant_copies_to_exile(item, self.entering_copy_recipe(item), 1, ability);
+    }
+
+    fn stage_hasty_entrant_copies_to_exile(
+        &mut self,
+        item: &SpellView,
+        recipe: CopyRecipe,
+        amount: u128,
+        ability: u16,
+    ) {
+        self.stage_copy_creation_inner(
+            item.controller,
+            recipe,
+            amount,
+            replacements::TokenCompletion::TemporaryTokens(Box::new(
+                temporary_tokens::TokenInstructions {
+                    item: item.clone(),
+                    keywords: Keywords::HASTE,
+                    permanent_keywords: true,
+                    death_trigger: None,
+                    post_entry_counters_from_source: None,
+                    attack: temporary_tokens::TokenAttack::None,
+                    cleanup: temporary_tokens::TokenCleanup::NextEndStepExile { ability },
+                },
+            )),
+        );
     }
 
     pub(super) fn copy_entering_with_equip_discount(&mut self, item: &SpellView, generic: u32) {

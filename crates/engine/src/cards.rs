@@ -7441,6 +7441,11 @@ pub enum Instruction {
     FlipUntilLossCopyEnteringCreature {
         ability: u16,
     },
+    /// Copy the entering creature or its last known copiable values, then grant
+    /// haste and exile the created token cohort at the beginning of the next end step.
+    CreateHastyEnteringCreatureCopyNextEndExile {
+        ability: u16,
+    },
     /// Freeze half of each player's matching objects before anyone chooses.
     ChooseHalf {
         players: PlayerSet,

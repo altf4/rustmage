@@ -14937,6 +14937,9 @@ impl Game {
                 Instruction::FlipUntilLossCopyEnteringCreature { ability } => {
                     self.flip_until_loss_copy_entering_creature(&item, ability);
                 }
+                Instruction::CreateHastyEnteringCreatureCopyNextEndExile { ability } => {
+                    self.create_hasty_entrant_copy_to_exile(&item, ability);
+                }
                 Instruction::LoseLifeFraction { players, fraction } => {
                     let mut amounts = [0; 2];
                     for player in self.program_players(players, &item) {
