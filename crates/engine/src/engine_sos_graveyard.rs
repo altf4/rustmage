@@ -164,15 +164,21 @@ impl Game {
             .collect();
         // Explicit graveyard abilities are sparse. Do not scan ordinary cards
         // in both graveyards for every moved card.
-        sources.extend(self.state.death_sources.iter().copied().filter_map(|id| {
-            (self.state.objects[id as usize].zone == Zone::Graveyard
-                && self.has_trigger(id, |ability| {
-                    ability.condition.origin() == Some(TargetZone::Graveyard)
-                        && ability.condition.event()
-                            == TriggerCondition::CreatureCardLeavesOpponentGraveyard
-                }))
-            .then(|| self.object_view(id))
-        }));
+        sources.extend(
+            self.state
+                .death_sources
+                .iter()
+                .copied()
+                .filter(|&id| {
+                    self.state.objects[id as usize].zone == Zone::Graveyard
+                        && self.has_trigger(id, |ability| {
+                            ability.condition.origin() == Some(TargetZone::Graveyard)
+                                && ability.condition.event()
+                                    == TriggerCondition::CreatureCardLeavesOpponentGraveyard
+                        })
+                })
+                .map(|id| self.object_view(id)),
+        );
         (!sources.is_empty()).then(|| sources.into())
     }
     pub(super) fn graveyard_departure_triggers(
