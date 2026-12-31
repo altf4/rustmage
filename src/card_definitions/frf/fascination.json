@@ -61,5 +61,8 @@
     "response_sha256": "68763df287d52a9a2d6f947f2fae674c56b8aa04784991e655219fae2ec9ea24",
     "oracle_text_sha256": "476347aca336fb23e1c437d3c5456387eeb26113444d11cba67103bb6cc96d62"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "frf_white_blue_cards::fascination_applies_the_chosen_x_and_destination_to_both_libraries"
+  ]
 }

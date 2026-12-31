@@ -126,5 +126,8 @@
     "response_sha256": "68763df287d52a9a2d6f947f2fae674c56b8aa04784991e655219fae2ec9ea24",
     "oracle_text_sha256": "d38bf0fd9815c94bab52c02c3ca9c068902fe0d897ff6d88f2bf884dbe742ff0"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "frf_white_blue_cards::rally_returns_up_to_x_and_exiles_only_its_surviving_entries_at_our_next_upkeep"
+  ]
 }

@@ -81,5 +81,8 @@
     "response_sha256": "68763df287d52a9a2d6f947f2fae674c56b8aa04784991e655219fae2ec9ea24",
     "oracle_text_sha256": "672e98b89619c153d7b573a2e6b15505cbf0935a3f21d07c61ae7fe40022a72b"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "frf_white_blue_cards::whisk_away_returns_an_attacker_or_blocker_to_its_owners_library_if_still_in_combat"
+  ]
 }

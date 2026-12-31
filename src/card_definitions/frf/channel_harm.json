@@ -96,5 +96,8 @@
     "response_sha256": "68763df287d52a9a2d6f947f2fae674c56b8aa04784991e655219fae2ec9ea24",
     "oracle_text_sha256": "5497065c144974e4aaa5f6c49939804f5d670f01a5fc602f39a54a45fca916cf"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "frf_white_blue_cards::channel_harm_prevents_each_hostile_hit_and_offers_separate_lifelinking_damage"
+  ]
 }

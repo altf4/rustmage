@@ -56,5 +56,8 @@
     "response_sha256": "68763df287d52a9a2d6f947f2fae674c56b8aa04784991e655219fae2ec9ea24",
     "oracle_text_sha256": "75697c2565b1e9ea53e49b97fc5f77b4175e4915ab9f44b8dd9e0384c2537659"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "frf_white_blue_cards::neutralizing_blast_distinguishes_hybrid_and_copied_gold_spells_from_single_color_spells"
+  ]
 }

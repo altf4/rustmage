@@ -56,5 +56,8 @@
     "response_sha256": "68763df287d52a9a2d6f947f2fae674c56b8aa04784991e655219fae2ec9ea24",
     "oracle_text_sha256": "4e58e10dcf37c698beaf7f206ada658bb83acdc2152cc677f222f0802005ef8e"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "frf_white_blue_cards::supplant_form_returns_a_copy_to_hand_and_uses_its_last_copiable_values"
+  ]
 }

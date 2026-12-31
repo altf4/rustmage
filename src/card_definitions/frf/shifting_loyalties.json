@@ -76,5 +76,8 @@
     "response_sha256": "68763df287d52a9a2d6f947f2fae674c56b8aa04784991e655219fae2ec9ea24",
     "oracle_text_sha256": "ba0dc3cd70886f9a95f4ba2292820cc06da865c1b29e20d5984c92d38599e26d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "frf_white_blue_cards::shifting_loyalties_requires_one_shared_card_type_and_a_complete_exchange"
+  ]
 }

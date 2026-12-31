@@ -131,5 +131,10 @@
     "response_sha256": "68763df287d52a9a2d6f947f2fae674c56b8aa04784991e655219fae2ec9ea24",
     "oracle_text_sha256": "28b1bf12069b4df38c8160bdf27b59ebd52327c632e2990d05ca02844ae7aedd"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "frf_white_blue_cards::soulfire_returns_only_the_next_eligible_spell_even_after_leaving_play",
+    "frf_white_blue_cards::soulfire_grants_lifelink_to_a_sorcery_and_its_copy",
+    "frf_white_blue_cards::channel_harm_prevents_each_hostile_hit_and_offers_separate_lifelinking_damage"
+  ]
 }

@@ -71,5 +71,8 @@
     "response_sha256": "68763df287d52a9a2d6f947f2fae674c56b8aa04784991e655219fae2ec9ea24",
     "oracle_text_sha256": "4ebbbd10b8813c11ef5570e3d29dc7cd35f4a98d02be334cecd9a28c2a45d55c"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "frf_white_blue_cards::rite_of_undoing_delves_for_four_and_checks_each_nonland_independently"
+  ]
 }

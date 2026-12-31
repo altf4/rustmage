@@ -51,5 +51,8 @@
     "response_sha256": "68763df287d52a9a2d6f947f2fae674c56b8aa04784991e655219fae2ec9ea24",
     "oracle_text_sha256": "d7a3e3e033028cfb13435c0b00e31f7895680962a31f69f89e10116e8d960d2b"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "frf_white_blue_cards::temporal_trespass_exiles_itself_only_as_it_grants_the_extra_turn"
+  ]
 }
