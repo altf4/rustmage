@@ -227,19 +227,17 @@ fn colorless_lords_scale_over_large_armies_and_follow_effective_colors() {
             } else {
                 Default::default()
             };
+            // Observe the same public battlefield without pricing the priority holder's menu.
             Game::limit_next_legality_check(120 * game.state.objects.len());
             let observed = game
-                .check_work(|| game.observe(player))
-                .expect("whole observation must scale with the colorless army");
-            assert_eq!(
-                observed
-                    .objects
-                    .iter()
-                    .find(|row| row.id == recipients[0])
-                    .unwrap()
-                    .power,
-                2
-            );
+                .check_work(|| game.observe(player.other()))
+                .unwrap_or_else(|| panic!("public observation exceeded the budget at {size}"));
+            assert!(observed.actions.is_empty());
+            let mut rows = observed.objects.iter();
+            for &recipient in &recipients {
+                let row = rows.by_ref().find(|row| row.id == recipient).unwrap();
+                assert_eq!((row.power, row.toughness, row.attacking), (2, 2, attacking));
+            }
 
             Game::take_layered_stat_work();
             Game::limit_next_legality_check(80 * game.state.objects.len());
