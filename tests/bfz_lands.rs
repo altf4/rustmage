@@ -45,14 +45,23 @@ fn battle_lands_count_basic_supertypes_and_tap_for_either_printed_type() {
         let row = game.object_view(land);
         assert!(!row.tapped, "{name}");
         assert!(types.iter().all(|subtype| row.has_subtype(subtype)));
+        let first = colors[0].index().min(colors[1].index());
         for color in colors {
             let mut branch = game.clone();
             let mut expected = branch.state.players[player.index()].mana;
             expected[color.index()] += 1;
-            choose(&mut branch, |action| {
-                matches!(action, Action::ActivateMana { card, production, .. }
-                    if *card == land && production[color.index()] == 1)
-            });
+            let action = if color.index() == first {
+                Action::TapMana { card: land }
+            } else {
+                let mut production = [0; 6];
+                production[color.index()] = 1;
+                Action::TapGrantedMana {
+                    card: land,
+                    grantor: row.reference,
+                    production,
+                }
+            };
+            act(&mut branch, action);
             assert!(branch.object_view(land).tapped);
             assert_eq!(branch.state.players[player.index()].mana, expected);
         }
@@ -353,4 +362,185 @@ fn lumbering_falls_and_shambling_vent_keep_land_types_and_mana_during_animation(
         assert!(!land.has_subtype("Elemental"));
         assert!(!land.keywords.contains(keyword));
     }
+}
+
+#[test]
+fn spawning_bed_sacrifices_to_create_three_scion_mana_sources() {
+    let player = Player::P1;
+    let mut game = scenario(player);
+    let bed = put(&mut game, player, "Spawning Bed", Zone::Battlefield);
+    let action = Action::AnnounceActivate {
+        card: bed,
+        ability: 1,
+        counter_payment: Counters::default(),
+    };
+    let mut mana = game.clone();
+    let colorless = [0, 0, 0, 0, 0, 1];
+    mana.state.players[player.index()].mana = [0; 6];
+    act(
+        &mut mana,
+        Action::ActivateMana {
+            card: bed,
+            ability: 0,
+            production: colorless,
+            payment: [0; 6],
+            counter_payment: Counters::default(),
+        },
+    );
+    assert!(mana.on_battlefield(bed) && mana.object_view(bed).tapped);
+    assert_eq!(mana.state.players[player.index()].mana, colorless);
+    reject(&mut mana, action.clone());
+
+    let payment = [0, 0, 0, 0, 0, 6];
+    game.state.players[player.index()].mana = payment;
+    act(&mut game, action);
+    act(&mut game, Action::PayCosts { payment });
+    assert_eq!(game.object_view(bed).zone, Zone::Graveyard);
+    assert_eq!(game.controlled_token_ids(player).count(), 0);
+    settle(&mut game);
+    let scions = game.controlled_token_ids(player).collect::<Vec<_>>();
+    assert_eq!(scions.len(), 3);
+    for id in &scions {
+        let token = game.object_view(*id);
+        assert_eq!((token.colors, token.power, token.toughness), (0, 1, 1));
+        assert!(token.has_subtype("Eldrazi") && token.has_subtype("Scion"));
+    }
+    act(
+        &mut game,
+        Action::ActivateMana {
+            card: scions[0],
+            ability: 0,
+            production: colorless,
+            payment: [0; 6],
+            counter_payment: Counters::default(),
+        },
+    );
+    assert!(!game.on_battlefield(scions[0]));
+    assert_eq!(game.controlled_token_ids(player).count(), 2);
+    assert_eq!(game.state.players[player.index()].mana, colorless);
+}
+
+#[test]
+fn sanctum_uses_actual_colorless_spell_mana_value_and_searches_only_for_creatures() {
+    let player = Player::P0;
+    let mut root = scenario(player);
+    let sanctum = put(&mut root, player, "Sanctum of Ugin", Zone::Battlefield);
+    let endless = put(&mut root, player, "Endless One", Zone::Hand);
+    let colored_spell = put(&mut root, player, "Pelakka Wurm", Zone::Hand);
+    let creature = put(&mut root, player, "Circuit Mender", Zone::Library);
+    let colored = put(&mut root, player, "Hill Giant", Zone::Library);
+    let instant = put(&mut root, player, "Scour from Existence", Zone::Library);
+    let land = put(&mut root, player, "Forest", Zone::Library);
+    let mut colored_cast = root.clone();
+    cast(&mut colored_cast, colored_spell, None);
+    assert_eq!(colored_cast.state.stack.len(), 1);
+
+    for x in [6, 7] {
+        let mut game = root.clone();
+        act(&mut game, Action::AnnounceCast { card: endless });
+        act(&mut game, Action::ChooseX { value: x });
+        pay(&mut game);
+        assert_eq!(game.state.stack.len(), if x == 7 { 2 } else { 1 });
+        if x == 6 {
+            continue;
+        }
+        act(&mut game, Action::Pass);
+        act(&mut game, Action::Pass);
+        let mut declined = game.clone();
+        act(&mut declined, Action::DeclineEffectPayment);
+        assert!(declined.on_battlefield(sanctum));
+        let object = game.object_ref(sanctum);
+        act(&mut game, Action::Sacrifice { object });
+        assert_eq!(game.object_view(sanctum).zone, Zone::Graveyard);
+        assert!(game.observe(player.other()).search_choice.is_none());
+        for card in [colored, instant, land] {
+            reject(&mut game, Action::ChooseSearch { card });
+        }
+        act(&mut game, Action::ChooseSearch { card: creature });
+        act(&mut game, Action::FinishSearch);
+        assert_eq!(game.object_view(creature).zone, Zone::Hand);
+        assert_eq!(
+            game.observe(player.other()).zone_reveals[0].card.name(),
+            "Circuit Mender"
+        );
+    }
+}
+
+#[test]
+fn ally_encampment_only_spends_colored_mana_on_allies_and_returns_one_controlled_ally() {
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let land = put(&mut game, player, "Ally Encampment", Zone::Battlefield);
+    let ally = put(&mut game, player, "Kor Bladewhirl", Zone::Hand);
+    let nonally_spell = put(&mut game, player, "Mighty Leap", Zone::Hand);
+    let nonally = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+    let opposing_ally = put(&mut game, opponent, "Kor Bladewhirl", Zone::Battlefield);
+    let borrowed = put(&mut game, opponent, "Kor Bladewhirl", Zone::Battlefield);
+    game.record_control(game.object_ref(borrowed), player, None);
+    let mana = |ability, production| Action::ActivateMana {
+        card: land,
+        ability,
+        production,
+        payment: [0; 6],
+        counter_payment: Counters::default(),
+    };
+    let colorless = [0, 0, 0, 0, 0, 1];
+    let mut one_colorless = game.clone();
+    one_colorless.state.players[player.index()].mana = [0; 6];
+    act(&mut one_colorless, mana(0, colorless));
+    assert_eq!(one_colorless.state.players[player.index()].mana, colorless);
+    assert!(one_colorless.observe(player).mana_lots.is_empty());
+
+    for color in 0..5 {
+        let mut branch = game.clone();
+        branch.state.players[player.index()].mana = colorless;
+        let mut production = [0; 6];
+        production[color] = 1;
+        act(&mut branch, mana(1, production));
+        assert_eq!(
+            branch.observe(player).mana_lots[0].restriction,
+            ManaRestrictionView::SpellSubtype("Ally")
+        );
+        if color == ChoiceColor::White.index() {
+            reject(
+                &mut branch,
+                Action::AnnounceCast {
+                    card: nonally_spell,
+                },
+            );
+            cast(&mut branch, ally, None);
+            settle(&mut branch);
+            assert!(branch.on_battlefield(ally));
+        }
+    }
+
+    act(
+        &mut game,
+        Action::AnnounceActivate {
+            card: land,
+            ability: 2,
+            counter_payment: Counters::default(),
+        },
+    );
+    for wrong in [opposing_ally, nonally] {
+        reject(
+            &mut game,
+            Action::ChooseTarget {
+                target: Target::Card(wrong),
+            },
+        );
+    }
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(borrowed),
+        },
+    );
+    pay(&mut game);
+    assert_eq!(game.object_view(land).zone, Zone::Graveyard);
+    settle(&mut game);
+    let returned = game.object_view(borrowed);
+    assert_eq!((returned.zone, returned.owner), (Zone::Hand, opponent));
+    assert!(game.on_battlefield(opposing_ally) && game.on_battlefield(nonally));
 }

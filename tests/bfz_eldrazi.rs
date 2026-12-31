@@ -446,6 +446,53 @@ fn void_winnower_rejects_even_spells_and_blockers_including_zero() {
 }
 
 #[test]
+fn titans_presence_reveals_a_colorless_creature_and_checks_power_again_at_resolution() {
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let spell = put(&mut game, player, "Titan's Presence", Zone::Hand);
+    let colored = put(&mut game, player, "Grizzly Bears", Zone::Hand);
+    let hand_land = put(&mut game, player, "Forest", Zone::Hand);
+    let victim = put(&mut game, opponent, "Grizzly Bears", Zone::Battlefield);
+    let response = put(&mut game, opponent, "Giant Growth", Zone::Hand);
+    let announce = Action::AnnounceCast { card: spell };
+    reject(&mut game, announce.clone());
+    let reveal = put(&mut game, player, "Circuit Mender", Zone::Hand);
+    let exact = game.object_ref(reveal);
+    act(&mut game, announce);
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(victim),
+        },
+    );
+    pay(&mut game);
+    if game
+        .legal_actions()
+        .contains(&Action::ChooseCastCost { clause: 1 })
+    {
+        act(&mut game, Action::ChooseCastCost { clause: 1 });
+    }
+    assert!(game.observe(opponent).additional_cost.is_none());
+    assert!(!game.observe(opponent).known_hand.contains(&exact));
+    for id in [colored, hand_land] {
+        let object = game.object_ref(id);
+        reject(&mut game, Action::ChooseAdditionalCost { object });
+    }
+    act(&mut game, Action::ChooseAdditionalCost { object: exact });
+    assert!(game.observe(opponent).known_hand.contains(&exact));
+    assert_eq!(game.object_view(reveal).zone, Zone::Hand);
+
+    let mut enlarged = game.clone();
+    act(&mut enlarged, Action::Pass);
+    cast(&mut enlarged, response, Some(Target::Card(victim)));
+    settle(&mut enlarged);
+    assert!(enlarged.on_battlefield(victim));
+    settle(&mut game);
+    assert_eq!(game.object_view(victim).zone, Zone::Exile);
+}
+
+#[test]
 fn sower_can_take_new_and_preexisting_lands_that_the_target_opponent_owns() {
     let player = Player::P0;
     let opponent = player.other();

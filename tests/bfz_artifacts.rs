@@ -140,3 +140,86 @@ fn slab_hammer_returns_a_controlled_land_and_modifies_the_original_wearer() {
     assert_eq!((returned.zone, returned.owner), (Zone::Hand, opponent));
     assert_eq!(stats(&game, bearer), (4, 4));
 }
+
+#[test]
+fn hedron_blade_adds_stats_and_triggers_once_for_multiple_colorless_blockers() {
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let blade = put(&mut game, player, "Hedron Blade", Zone::Battlefield);
+    let bearer = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+    let first = put(&mut game, opponent, "Ornithopter", Zone::Battlefield);
+    let second = put(&mut game, opponent, "Circuit Mender", Zone::Battlefield);
+    let colored = put(&mut game, opponent, "Hill Giant", Zone::Battlefield);
+    equip(&mut game, blade, 0, bearer);
+    assert_eq!(stats(&game, bearer), (3, 3));
+    game.state.step = Step::Attackers;
+    game.state.pending = Pending::Attackers;
+    act(&mut game, Action::Attack { card: bearer });
+    act(&mut game, Action::FinishAttackers);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    let block = |blocker| Action::Block {
+        blocker,
+        attacker: bearer,
+    };
+
+    let mut colored_branch = game.clone();
+    act(&mut colored_branch, block(colored));
+    act(&mut colored_branch, Action::FinishBlockers);
+    assert!(colored_branch.state.stack.is_empty());
+    assert!(
+        !colored_branch
+            .keywords(bearer)
+            .contains(Keywords::DEATHTOUCH)
+    );
+
+    act(&mut game, block(first));
+    act(&mut game, block(second));
+    act(&mut game, Action::FinishBlockers);
+    assert_eq!(game.state.stack.len(), 1);
+    game.move_object(blade, Zone::Exile);
+    settle(&mut game);
+    assert_eq!(stats(&game, bearer), (2, 2));
+    assert!(game.keywords(bearer).contains(Keywords::DEATHTOUCH));
+}
+
+#[test]
+fn hedron_archive_taps_for_two_colorless_or_pays_two_and_sacrifices_to_draw_two() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let archive = put(&mut game, player, "Hedron Archive", Zone::Battlefield);
+    let draw = Action::AnnounceActivate {
+        card: archive,
+        ability: 1,
+        counter_payment: Counters::default(),
+    };
+    let two = [0, 0, 0, 0, 0, 2];
+    let mut mana = game.clone();
+    mana.state.players[player.index()].mana = [0; 6];
+    act(
+        &mut mana,
+        Action::ActivateMana {
+            card: archive,
+            ability: 0,
+            production: two,
+            payment: [0; 6],
+            counter_payment: Counters::default(),
+        },
+    );
+    assert!(mana.on_battlefield(archive) && mana.object_view(archive).tapped);
+    assert_eq!(mana.state.players[player.index()].mana, two);
+    reject(&mut mana, draw.clone());
+
+    let first = put(&mut game, player, "Plains", Zone::Library);
+    let second = put(&mut game, player, "Island", Zone::Library);
+    game.state.players[player.index()].mana = two;
+    act(&mut game, draw);
+    act(&mut game, Action::PayCosts { payment: two });
+    assert_eq!(game.object_view(archive).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(second).zone, Zone::Library);
+    settle(&mut game);
+    for id in [first, second] {
+        assert_eq!(game.object_view(id).zone, Zone::Hand);
+    }
+}
