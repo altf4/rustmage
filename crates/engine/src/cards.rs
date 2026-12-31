@@ -11795,6 +11795,11 @@ pub enum AmountValue {
     TargetPlayersCreatureCount,
     /// Count qualifying permanents other than this exact source at resolution.
     OtherControlledPermanentsManaValueAtLeast(u64),
+    /// Count matching objects other than this exact live permanent subject.
+    CountExceptSubject {
+        filter: CountFilter,
+        subject: Subject,
+    },
     /// Number of distinct keyword families present across the controller's creatures.
     /// Each mask represents a single family, including its qualified variants.
     DistinctControlledCreatureKeywordFamilies(&'static [Keywords]),

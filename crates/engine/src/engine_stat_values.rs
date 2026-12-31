@@ -2019,6 +2019,7 @@ impl Game {
             | AmountValue::TargetPlayerStat { .. }
             | AmountValue::TargetPlayerCounterDeficit { .. }
             | AmountValue::TargetPermanentStat { .. }
+            | AmountValue::CountExceptSubject { .. }
             | AmountValue::TargetPermanentManaValue(_)
             | AmountValue::TargetCardManaValue(_)
             | AmountValue::TargetSpellManaValue(_)

@@ -78,3 +78,47 @@ fn player_ward_prevents_creature_damage_from_either_side_but_only_to_its_control
     assert_eq!(game.state.players[opponent.index()].life, 18);
     assert_eq!(game.counter_count(walker, CounterKind::Loyalty), 0);
 }
+
+const ATTACK_ALONE_GROWTH: CardRules = CardRules {
+    effect: Effect::Permanent,
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::EquippedAttacksAlone,
+        &[Instruction::Grow {
+            subject: Subject::Attached,
+            amount: AmountValue::CountExceptSubject {
+                filter: CountFilter::controlled(CREATURE_KIND),
+                subject: Subject::Attached,
+            },
+            power: 1,
+            toughness: 1,
+        }],
+    )],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn attacking_equipment_samples_other_creatures_relative_to_the_original_bearer() {
+    let card = Card::from_name("Bonesplitter").unwrap();
+    let _rules = fixture_rules::activate(&[(card, &ATTACK_ALONE_GROWTH)]);
+    let controller = Player::P0;
+    let mut game = scenario(controller);
+    let equipment = put(&mut game, controller, "Bonesplitter", Zone::Battlefield);
+    let attacker = put(&mut game, controller, "Grizzly Bears", Zone::Battlefield);
+    let other = put(&mut game, controller, "Bear Cub", Zone::Battlefield);
+    assert!(game.attach_equipment(game.object_ref(equipment), game.object_ref(attacker)));
+    game.state.step = Step::Attackers;
+    game.state.pending = Pending::Attackers;
+
+    act(&mut game, Action::Attack { card: attacker });
+    act(&mut game, Action::FinishAttackers);
+    assert_eq!(game.state.stack.len(), 1);
+    let mut stolen = game.clone();
+    stolen.change_controller(stolen.object_ref(attacker), controller.other());
+    settle(&mut stolen);
+    assert_eq!(stats(&stolen, attacker), (3, 3));
+
+    assert!(game.attach_equipment(game.object_ref(equipment), game.object_ref(other)));
+    settle(&mut game);
+    assert_eq!(stats(&game, attacker), (3, 3));
+    assert_eq!(stats(&game, other), (2, 2));
+}

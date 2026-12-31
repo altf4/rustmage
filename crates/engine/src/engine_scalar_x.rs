@@ -1029,6 +1029,18 @@ impl Game {
                     let controller = self.state.objects[object.card as usize].controller;
                     self.stat_value(value, object, controller).max(0) as u128
                 }),
+            AmountValue::CountExceptSubject { filter, subject } => self
+                .single_permanent_subject(item, subject)
+                .map_or(0, |id| {
+                    self.stat_value(
+                        StatValue::Count(crate::cards::CountFilter {
+                            other: true,
+                            ..filter
+                        }),
+                        self.object_ref(id),
+                        item.controller,
+                    ) as u128
+                }),
             AmountValue::TargetPermanentManaValue(group)
             | AmountValue::TargetCardManaValue(group) => item
                 .targets
