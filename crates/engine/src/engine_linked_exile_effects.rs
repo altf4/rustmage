@@ -204,7 +204,7 @@ impl Game {
         }
     }
 
-    fn face_up_linked_cards<'a, W: ability_world::CharacteristicWorld + ?Sized>(
+    pub(super) fn face_up_linked_cards<'a, W: ability_world::CharacteristicWorld + ?Sized>(
         &'a self,
         world: &'a W,
         source: ObjectRef,
