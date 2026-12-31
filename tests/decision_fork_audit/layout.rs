@@ -854,7 +854,8 @@ check_record!(
     switch [],
     replay [paused, events, remembering, heals, damage_counters, replacement_counter_placements,
         damage_mills, prevention_triggers,
-        prevented_for_tokens, whole_event_shields, used_preventions, chosen_player_redirection, redirect_recipients,
+        prevented_for_tokens, prevented_for_damage, optional_damage_recipient, whole_event_shields,
+        used_preventions, chosen_player_redirection, redirect_recipients,
         order, next, used, from_white_spell]
 );
 
