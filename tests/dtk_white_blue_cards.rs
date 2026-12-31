@@ -679,16 +679,23 @@ fn gleam_and_graceblade_distinguish_bearer_auras_and_other_controlled_counters()
     settle(&mut game);
     assert_eq!(stats(&game, artisan), (7, 8));
     assert!(game.keywords(artisan).contains(Keywords::VIGILANCE));
-    choose(&mut game, |action| {
-        matches!(action,
-            Action::Activate { card, .. } | Action::AnnounceActivate { card, .. } if *card == artisan
-        )
-    });
-    if game.state.announcing.is_some() {
-        pay(&mut game);
-    }
+    let grantor = game.object_ref(gleam);
+    act(
+        &mut game,
+        Action::AnnounceAttachedAbility {
+            grantor,
+            ability: 0,
+        },
+    );
+    act(
+        &mut game,
+        Action::PayCosts {
+            payment: [1, 0, 0, 0, 0, 0],
+        },
+    );
     settle(&mut game);
     assert!(game.object_view(artisan).tapped);
+    assert!(!game.object_view(gleam).tapped);
     assert_eq!(game.counter_count(upkeep, CounterKind::PlusOne), 3);
     assert_eq!(stats(&game, artisan), (8, 9));
     game.move_object(gleam, Zone::Graveyard);
