@@ -261,3 +261,82 @@ fn noyan_dar_animates_only_when_the_optional_counter_placement_is_paid() {
     game.finish_cleanup();
     assert_eq!(stats(&game, land), (3, 3));
 }
+
+#[test]
+fn undergrowth_champion_prevents_one_damage_event_per_counter() {
+    let player = Player::P0;
+    let enemy = player.other();
+    let mut game = scenario(player);
+    let champion = put(&mut game, player, "Undergrowth Champion", Zone::Battlefield);
+    let route = put(&mut game, player, "Migration Path", Zone::Hand);
+    let basics = ["Forest", "Mountain"].map(|name| put(&mut game, player, name, Zone::Library));
+    cast(&mut game, route, None);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    for card in basics {
+        act(&mut game, Action::ChooseSearch { card });
+    }
+    act(&mut game, Action::FinishSearch);
+    choose(&mut game, |action| {
+        matches!(action, Action::PutTrigger { .. })
+    });
+    settle(&mut game);
+    assert_eq!(game.counter_count(champion, CounterKind::PlusOne), 2);
+
+    for remaining in [1, 0] {
+        let burn = put(&mut game, enemy, "Lightning Strike", Zone::Hand);
+        act(&mut game, Action::Pass);
+        cast(&mut game, burn, Some(Target::Card(champion)));
+        settle(&mut game);
+        assert_eq!(
+            game.counter_count(champion, CounterKind::PlusOne),
+            remaining
+        );
+        assert_eq!(game.object_view(champion).damage, 0);
+    }
+    let lethal = put(&mut game, enemy, "Shock", Zone::Hand);
+    act(&mut game, Action::Pass);
+    cast(&mut game, lethal, Some(Target::Card(champion)));
+    settle(&mut game);
+    assert_eq!(game.object_view(champion).zone, Zone::Graveyard);
+}
+
+#[test]
+fn murasa_ranger_asks_once_per_land_and_only_paid_landfall_adds_two_counters() {
+    let player = Player::P1;
+    let mut game = scenario(player);
+    let ranger = put(&mut game, player, "Murasa Ranger", Zone::Battlefield);
+    let route = put(&mut game, player, "Migration Path", Zone::Hand);
+    let basics = ["Forest", "Mountain"].map(|name| put(&mut game, player, name, Zone::Library));
+    cast(&mut game, route, None);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    for card in basics {
+        act(&mut game, Action::ChooseSearch { card });
+    }
+    act(&mut game, Action::FinishSearch);
+    choose(&mut game, |action| {
+        matches!(action, Action::PutTrigger { .. })
+    });
+    let payment = [0, 0, 0, 0, 1, 3];
+    game.state.players[player.index()].mana = payment;
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    reject(
+        &mut game,
+        Action::PayResolutionMana {
+            payment: [0, 0, 0, 0, 1, 2],
+        },
+    );
+    act(&mut game, Action::PayResolutionMana { payment });
+    assert_eq!(game.counter_count(ranger, CounterKind::PlusOne), 2);
+    assert_eq!(game.state.players[player.index()].mana, [0; 6]);
+
+    game.state.players[player.index()].mana = payment;
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::DeclineResolutionMana);
+    settle(&mut game);
+    assert_eq!(game.counter_count(ranger, CounterKind::PlusOne), 2);
+    assert_eq!(game.state.players[player.index()].mana, payment);
+}

@@ -216,3 +216,97 @@ fn warleader_taps_a_summoning_sick_ally_and_gains_only_the_keyword_chosen_at_res
         assert_eq!(branch.keywords(warleader), Keywords::NONE);
     }
 }
+
+#[test]
+fn beastcaller_haste_funds_a_creature_but_its_mana_cannot_cast_an_instant() {
+    let player = Player::P1;
+    let mut game = scenario(player);
+    let savant = put(&mut game, player, "Beastcaller Savant", Zone::Hand);
+    let creature = put(&mut game, player, "Merfolk Secretkeeper", Zone::Hand);
+    let instant = put(&mut game, player, "Opt", Zone::Hand);
+    let activated = put(
+        &mut game,
+        player,
+        "Forerunner of Slaughter",
+        Zone::Battlefield,
+    );
+    cast(&mut game, savant, None);
+    settle(&mut game);
+    assert!(game.keywords(savant).contains(Keywords::HASTE));
+
+    game.state.players[player.index()].mana = [0; 6];
+    let blue = [0, 1, 0, 0, 0, 0];
+    act(
+        &mut game,
+        Action::ActivateMana {
+            card: savant,
+            ability: 0,
+            payment: [0; 6],
+            counter_payment: Counters::default(),
+            production: blue,
+        },
+    );
+    assert!(game.object_view(savant).tapped);
+    assert_eq!(game.state.players[player.index()].mana, blue);
+    reject(&mut game, Action::AnnounceCast { card: instant });
+    reject(
+        &mut game,
+        Action::AnnounceActivate {
+            card: activated,
+            ability: 0,
+            counter_payment: Counters::default(),
+        },
+    );
+    cast(&mut game, creature, None);
+    settle(&mut game);
+    assert!(game.on_battlefield(creature));
+    assert_eq!(game.state.players[player.index()].mana, [0; 6]);
+}
+
+#[test]
+fn angelic_captain_counts_only_other_allies_still_attacking_on_resolution() {
+    let player = Player::P0;
+    let enemy = player.other();
+    let mut game = scenario(player);
+    let [captain, commando, second, other] = [
+        "Angelic Captain",
+        "Zada's Commando",
+        "Zada's Commando",
+        "Grizzly Bears",
+    ]
+    .map(|name| put(&mut game, player, name, Zone::Battlefield));
+    let bounce = put(&mut game, enemy, "Boomerang", Zone::Hand);
+    game.begin_step(Step::BeginCombat);
+    passes(&mut game);
+    for card in [captain, commando, second, other] {
+        act(&mut game, Action::Attack { card });
+    }
+    act(&mut game, Action::FinishAttackers);
+    assert_eq!(game.state.stack.len(), 1);
+    act(&mut game, Action::Pass);
+    cast(&mut game, bounce, Some(Target::Card(second)));
+    settle(&mut game);
+    assert_eq!(stats(&game, captain), (5, 4));
+    assert_eq!(stats(&game, commando), (2, 1));
+    assert_eq!(stats(&game, other), (2, 2));
+    assert!(game.keywords(captain).contains(Keywords::FLYING));
+    game.finish_cleanup();
+    assert_eq!(stats(&game, captain), (4, 3));
+}
+
+#[test]
+fn dranas_emissary_drains_the_opponent_only_on_its_controllers_upkeep() {
+    let player = Player::P0;
+    let enemy = player.other();
+    for active in [player, enemy] {
+        let mut game = scenario(active);
+        let emissary = put(&mut game, player, "Drana's Emissary", Zone::Battlefield);
+        assert!(game.keywords(emissary).contains(Keywords::FLYING));
+        game.begin_step(Step::Upkeep);
+        game.prepare_triggers();
+        settle(&mut game);
+        let change = i128::from(active == player);
+        assert_eq!(game.state.players[player.index()].life, 20 + change);
+        assert_eq!(game.state.players[enemy.index()].life, 20 - change);
+    }
+}

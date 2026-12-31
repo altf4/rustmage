@@ -291,3 +291,50 @@ fn scion_creators_supply_their_printed_counts_and_blisterpod_only_triggers_on_de
     assert_eq!(game.state.players[player.index()].mana, [0, 0, 0, 0, 0, 1]);
     assert_eq!(game.controlled_token_ids(enemy).count(), 0);
 }
+
+#[test]
+fn from_beyond_creates_a_scion_on_own_upkeep_and_sacrifices_before_its_eldrazi_search() {
+    let player = Player::P0;
+    let enemy = player.other();
+    let mut game = scenario(player);
+    let source = put(&mut game, player, "From Beyond", Zone::Battlefield);
+    let eldrazi = put(&mut game, player, "Blisterpod", Zone::Library);
+    let wrong = put(&mut game, player, "Grizzly Bears", Zone::Library);
+    let mut opposing = scenario(enemy);
+    put(&mut opposing, player, "From Beyond", Zone::Battlefield);
+    opposing.begin_step(Step::Upkeep);
+    opposing.prepare_triggers();
+    settle(&mut opposing);
+    assert_eq!(opposing.controlled_token_ids(player).count(), 0);
+
+    game.begin_step(Step::Upkeep);
+    game.prepare_triggers();
+    settle(&mut game);
+    assert_eq!(game.controlled_token_ids(player).count(), 1);
+    let payment = [0, 0, 0, 0, 1, 1];
+    game.state.players[player.index()].mana = payment;
+    act(
+        &mut game,
+        Action::AnnounceActivate {
+            card: source,
+            ability: 0,
+            counter_payment: Counters::default(),
+        },
+    );
+    act(&mut game, Action::PayCosts { payment });
+    assert_eq!(game.object_view(source).zone, Zone::Graveyard);
+    assert!(game.observe(player).search_choice.is_none());
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    assert!(game.observe(enemy).search_choice.is_none());
+    reject(&mut game, Action::ChooseSearch { card: wrong });
+    act(&mut game, Action::ChooseSearch { card: eldrazi });
+    act(&mut game, Action::FinishSearch);
+    settle(&mut game);
+    assert_eq!(game.object_view(eldrazi).zone, Zone::Hand);
+    assert!(
+        game.observe(enemy)
+            .known_hand
+            .contains(&game.object_ref(eldrazi))
+    );
+}
