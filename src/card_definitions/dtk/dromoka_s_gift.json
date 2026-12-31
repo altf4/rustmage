@@ -1,0 +1,45 @@
+{
+  "name": "Dromoka's Gift",
+  "catalogue_id": 18927,
+  "oracle_id": "1264da2f-4767-4bec-b4ed-1c625ac3cf95",
+  "facts_sha256": "051420708e1ca121a0062fcc3342e28a16453c8f7ef971064f98d015d0c3a3c4",
+  "physical_metadata_sha256": "9348d1edc2b4357459d517be5743ca5063395433f40635937c09dc465c60d16b",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/d/DromokasGift.java",
+  "java_sha256": "ac4797f2cfc29897d5e9b24f76567b0268b4ef6926ea4ef41b70370e9a1d961a",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/keyword/BolsterEffect.java",
+      "sha256": "83061e114c517099e83deeb201c1b88abd8b2ec74a5019789cfa8275ee54a8ba"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "official_rules_source": "https://mtgdissected.com/wp-content/uploads/2015/03/dragons-of-tarkir-faq.pdf",
+  "scryfall_reference": {
+    "scryfall_id": "a356afb6-19d7-459a-84ca-090924d45387",
+    "set": "dtk",
+    "collector_number": "184",
+    "uri": "https://scryfall.com/card/dtk/184/dromokas-gift?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/a356afb6-19d7-459a-84ca-090924d45387",
+    "type_line": "Instant",
+    "source_page": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=true&order=set&page=2&q=set%3Adtk+lang%3Aen+game%3Apaper&unique=prints",
+    "response_sha256": "74b8b61da61daf080d6e3f8bbe162bac6c9812b53343ba39e4ac31d75a2626cc",
+    "oracle_text_sha256": "9a32db4c143dbbaafe528fa3955c7d784e6775913a4d7f9148441fc055e6138c"
+  },
+  "complete": false
+}

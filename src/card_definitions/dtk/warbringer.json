@@ -1,0 +1,85 @@
+{
+  "name": "Warbringer",
+  "catalogue_id": 19037,
+  "oracle_id": "0636090b-49e0-45b4-a68d-48b1cdc0c54d",
+  "facts_sha256": "f609fe987fb5a2286b93921fd735897578de837155179cfadfafcae0e540d5a3",
+  "physical_metadata_sha256": "bd852b1dd057c6ff39de3df83621f7b20a7f6cff2f43ff79ac8199978b73b848",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/w/Warbringer.java",
+  "java_sha256": "f0aa36fe3ea8bbbf4135c2ae8c47cf4f19f7fefa18bc1d8d8180a3f77c648b97",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/Ability.java",
+      "sha256": "013065404a9a86318329e698299b6fe0f9abc8aac86759382c56abf274cb3a6b"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/SpellAbility.java",
+      "sha256": "4e4176a30f97131904087a7dd383dcc0751afc17514457761eb2ceeaa7e71354"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/SimpleStaticAbility.java",
+      "sha256": "1c9a66a2159199adcaae9d4286a63b525791d4974175c39bba959fb1599fb789"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/condition/common/DashedCondition.java",
+      "sha256": "b919695d43f0edada57026873005d50cba1429de28dfd8ae82f81d1cbd09a2a1"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/cost/CostModificationEffectImpl.java",
+      "sha256": "3f852024b0b2dc3df8a95e8b8ff78dbe5a84efa4b3349b4b2609f9e6c7eae6a4"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/DashAbility.java",
+      "sha256": "eaaf4405c7e3ca02973d12a990dfb06fa82c6d1084c7c0a8cde74b3f9316f8e2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/Card.java",
+      "sha256": "86b9a512358a5c6814e62bc2f9cff87be07cf5a248e313686c137f0b76b798b0"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/Game.java",
+      "sha256": "00346aa13d1605eb083c8f7687dbc04a64aa1cd3a7c3ea0e9252038ba10d0a6d"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/util/CardUtil.java",
+      "sha256": "02831d3dfba658e0c87bc2111df8e0bc7ec6f56a52305a12ff12809da536fb06"
+    }
+  ],
+  "official_rules_source": "https://mtgdissected.com/wp-content/uploads/2015/03/dragons-of-tarkir-faq.pdf",
+  "scryfall_reference": {
+    "scryfall_id": "ed4951ef-2519-4511-b952-c835cd81def7",
+    "set": "dtk",
+    "collector_number": "168",
+    "uri": "https://scryfall.com/card/dtk/168/warbringer?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/ed4951ef-2519-4511-b952-c835cd81def7",
+    "type_line": "Creature — Orc Berserker",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Adtk+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "c02d8bcd9274c04b45eb220e73b5e7708c17d864183cbaa23aa9bb943d216cae",
+    "oracle_text_sha256": "984d477832aa059cd7eefcdac756cbe63c50dadaa80344dcd76b7a39bbdbbeff"
+  },
+  "complete": false
+}

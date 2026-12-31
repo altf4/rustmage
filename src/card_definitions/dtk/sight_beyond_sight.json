@@ -1,0 +1,55 @@
+{
+  "name": "Sight Beyond Sight",
+  "catalogue_id": 19010,
+  "oracle_id": "c2905e12-8af1-46f4-b888-be272a9b9748",
+  "facts_sha256": "e1819174d2f783c560178ac878e6fbcd645e69e0a475f937a83bb8d06ab235b8",
+  "physical_metadata_sha256": "af18e7fd90c484eb2eedf8ae1f2ac72fe88db603ad4cdc5f4ce62025bffd1b00",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/s/SightBeyondSight.java",
+  "java_sha256": "b18d48dee4c3400e955e362d5611d5b658a77e3f620975c25b8def6bbf161912",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/LookLibraryAndPickControllerEffect.java",
+      "sha256": "04b0d04b69bfadc479e5237de62f058d4350086f1bba5bf577a7efc39735421e"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/ReboundAbility.java",
+      "sha256": "0e5f5b09d23a723572534e6d8a7ad06a505fed5f14692f5ecc7f542bc85cc386"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/PutCards.java",
+      "sha256": "6db1cb69eada87b2cc4db088d8b20fac65ced4dca5f50bdc85f1247138e45253"
+    }
+  ],
+  "official_rules_source": "https://mtgdissected.com/wp-content/uploads/2015/03/dragons-of-tarkir-faq.pdf",
+  "scryfall_reference": {
+    "scryfall_id": "def0df83-fe20-497f-b372-1d2e4d7c8df9",
+    "set": "dtk",
+    "collector_number": "75",
+    "uri": "https://scryfall.com/card/dtk/75/sight-beyond-sight?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/def0df83-fe20-497f-b372-1d2e4d7c8df9",
+    "type_line": "Sorcery",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Adtk+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "c02d8bcd9274c04b45eb220e73b5e7708c17d864183cbaa23aa9bb943d216cae",
+    "oracle_text_sha256": "48a8972b58f3dc7d2431c8ed14da9cc94f890b5db6621b987b38a129207bb383"
+  },
+  "complete": false
+}

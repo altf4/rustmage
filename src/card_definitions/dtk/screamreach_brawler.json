@@ -1,0 +1,55 @@
+{
+  "name": "Screamreach Brawler",
+  "catalogue_id": 19001,
+  "oracle_id": "ffc84ff4-22eb-4652-9723-2f40d637a427",
+  "facts_sha256": "c23c5e660dfab60617063b2abc6e797dd59d75367fc60bb31600a43b9e14c214",
+  "physical_metadata_sha256": "eacab9d08a04eb4dd41e5f22a3f8bd002439221e3f608e23291e9f4d0ce9030d",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/s/ScreamreachBrawler.java",
+  "java_sha256": "f4ab44b9bed9d125a3d93f05f40a3fdf952f8ef70dc65a22a79e3e1c2d075f6e",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/DashAbility.java",
+      "sha256": "eaaf4405c7e3ca02973d12a990dfb06fa82c6d1084c7c0a8cde74b3f9316f8e2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://mtgdissected.com/wp-content/uploads/2015/03/dragons-of-tarkir-faq.pdf",
+  "scryfall_reference": {
+    "scryfall_id": "6bfab1c5-e267-43a9-ae16-f6b8ae531eef",
+    "set": "dtk",
+    "collector_number": "155",
+    "uri": "https://scryfall.com/card/dtk/155/screamreach-brawler?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/6bfab1c5-e267-43a9-ae16-f6b8ae531eef",
+    "type_line": "Creature — Orc Berserker",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Adtk+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "c02d8bcd9274c04b45eb220e73b5e7708c17d864183cbaa23aa9bb943d216cae",
+    "oracle_text_sha256": "6d0e188fc4eef3f13aa8427cadfe025a124ad7938be97875c3a91703f4e52a7a"
+  },
+  "complete": false
+}
