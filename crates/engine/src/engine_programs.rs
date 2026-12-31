@@ -1908,6 +1908,7 @@ impl Game {
                     | TriggerCondition::DelayedSpellCastAny
                     | TriggerCondition::DelayedSpellCastSubtype(_)
                     | TriggerCondition::DelayedSpellCastCreature
+                    | TriggerCondition::DelayedInstantSorceryCastFromOwnHand
                     | TriggerCondition::DelayedInstantSorceryCastManaValueAtMost { .. }
                     | TriggerCondition::DelayedSpellCastSourcePower
                     | TriggerCondition::Ward
@@ -8263,6 +8264,7 @@ impl Game {
                 | Instruction::CopyNextInstantSorceryOrLoyalty { ability }
                 | Instruction::CopyNextExhaustAbility { ability }
                 | Instruction::CopySpellsThisTurn { ability }
+                | Instruction::DelayNextInstantSorceryFromOwnHand { ability }
                 | Instruction::DelayNextCreatureSpell { ability } => {
                     self.register_delayed_stack_trigger(&item, ability)
                 }

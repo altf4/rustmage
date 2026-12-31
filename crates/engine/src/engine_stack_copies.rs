@@ -836,6 +836,9 @@ impl Game {
             let condition = ability.condition.event();
             let matching_type = match condition {
                 TriggerCondition::DelayedSpellCastCreature => creature_cast.is_some(),
+                TriggerCondition::DelayedInstantSorceryCastFromOwnHand => {
+                    instant_or_sorcery && cast_event.is_some_and(|event| event.cast_from_own_hand)
+                }
                 TriggerCondition::DelayedInstantSorceryCastManaValueAtMost { maximum } => {
                     instant_or_sorcery
                         && !spell.is_copy
@@ -893,8 +896,13 @@ impl Game {
                 })
             {
                 trigger.id = self.next_stack_id();
-                if condition == TriggerCondition::DelayedSpellCastCreature {
-                    let event = creature_cast.or_rollback("matched committed creature cast");
+                let needs_cast_event = matches!(
+                    condition,
+                    TriggerCondition::DelayedSpellCastCreature
+                        | TriggerCondition::DelayedInstantSorceryCastFromOwnHand
+                );
+                if needs_cast_event {
+                    let event = cast_event.or_rollback("matched committed cast");
                     trigger.refer_objects([event.object]);
                     trigger.cast_event = Some(Box::new(event));
                     trigger.x = spell.x;
@@ -907,8 +915,7 @@ impl Game {
                             Instruction::CopyCapturedSpell { count, .. } => copy_count(*count),
                             _ => None,
                         });
-                if condition != TriggerCondition::DelayedSpellCastCreature || copy_amount.is_some()
-                {
+                if !needs_cast_event || copy_amount.is_some() {
                     trigger.copy_event = Some(Box::new(CopyEvent {
                         spell: spell.clone(),
                         amount: copy_amount.unwrap_or(1),

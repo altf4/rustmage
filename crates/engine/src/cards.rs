@@ -6413,6 +6413,10 @@ pub enum Instruction {
     DelayNextCreatureSpell {
         ability: u16,
     },
+    /// Register a trigger for the next instant or sorcery you cast from your hand this turn.
+    DelayNextInstantSorceryFromOwnHand {
+        ability: u16,
+    },
     CopyNextInstantSorcery {
         ability: u16,
     },
@@ -16048,6 +16052,8 @@ pub enum TriggerCondition {
     DelayedSpellCastSubtype(&'static str),
     /// Source-independent one-shot callback for the next creature spell.
     DelayedSpellCastCreature,
+    /// One-shot callback for a committed instant or sorcery cast from the caster's own hand.
+    DelayedInstantSorceryCastFromOwnHand,
     /// One-shot callback for a committed instant or sorcery cast at or below this value.
     DelayedInstantSorceryCastManaValueAtMost {
         maximum: u64,
