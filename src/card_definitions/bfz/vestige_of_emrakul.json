@@ -1,0 +1,64 @@
+{
+  "name": "Vestige of Emrakul",
+  "catalogue_id": 18682,
+  "oracle_id": "55187899-c445-48e9-80b9-235eaf42f803",
+  "facts_sha256": "1abefec2bd1a39062e70c5bd01d290ab1efeea0a388e20a208afc198978702d6",
+  "physical_metadata_sha256": "6832125b3b5fd9ebaaed3d052c0979e20aa0f6b7761a369c70481b9f7c38e544",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/v/VestigeOfEmrakul.java",
+  "java_sha256": "587eb629c4d5dd28771876490db74870576f572ba0f5cc33972fbc9e9b37292f",
+  "scryfall_reference": {
+    "scryfall_id": "a5d84986-64a1-4bd1-a4f6-3eb147aca357",
+    "set": "bfz",
+    "collector_number": "136",
+    "uri": "https://scryfall.com/card/bfz/136/vestige-of-emrakul?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/a5d84986-64a1-4bd1-a4f6-3eb147aca357",
+    "type_line": "Creature — Eldrazi Drone",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Abfz+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "85e7d28ab50a0bf37cc0f1ea9b1ed69a6f56988499dd64bf90863143474e541b",
+    "oracle_text_sha256": "b44e9a4339a0cc6d31b707c797e26567550aaec53e67892ce0952cd26d17ef49"
+  },
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/battle-for-zendikar-mechanics",
+  "complete": true,
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/DevoidAbility.java",
+      "sha256": "5bebddc1fe63d83247d62266bd08698a48a10f9a0cc76927582a8ffdb8cc8778"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/TrampleAbility.java",
+      "sha256": "a0e3aeaa0f5ede614d3fdaef33117e209fbcace32a90015732d65d6d5ef8133c"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "rules_tests": [
+    "bfz_br_spells::colorless_cast_triggers_use_the_spells_actual_color_and_resolve_before_it",
+    "bfz_br_spells::vestige_of_emrakul_tramples_the_remaining_damage_through_a_blocker"
+  ]
+}

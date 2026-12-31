@@ -1,0 +1,83 @@
+{
+  "name": "Prairie Stream",
+  "catalogue_id": 18626,
+  "oracle_id": "5330e24a-8568-446e-840a-594cd08bd1bc",
+  "facts_sha256": "df5aa9e250c529ed641094c444f084abddf5727241000b11c94be26e22c54198",
+  "physical_metadata_sha256": "0ca5038d446af04224d1cb6c536e888c982429f584b49206d28cc0ccf604e12f",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/p/PrairieStream.java",
+  "java_sha256": "0211dcdfc4d037ccbff4d9d84a25a90db81388c6b65327717be6cec6ec2289bb",
+  "scryfall_reference": {
+    "scryfall_id": "9625911f-1dd3-4044-ac06-3c0c3198b6fd",
+    "set": "bfz",
+    "collector_number": "241",
+    "uri": "https://scryfall.com/card/bfz/241/prairie-stream?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/9625911f-1dd3-4044-ac06-3c0c3198b6fd",
+    "type_line": "Land — Plains Island",
+    "source_page": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=true&order=set&page=2&q=set%3Abfz+lang%3Aen+game%3Apaper&unique=prints",
+    "response_sha256": "d696b2c224478e767050871557b84b28dc1171784425bfa2c17fbf070d15bdaa",
+    "oracle_text_sha256": "663e313e91a17afee7a6845e92477315f1004ada69e905bdae48a7ceb5c7612e"
+  },
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/battle-for-zendikar-mechanics",
+  "complete": true,
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/EntersBattlefieldTappedUnlessAbility.java",
+      "sha256": "389f076d5e9c21e7e868cef5ed4d35d7a346a8a33bccaf9516e09843c1fad1f6"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/condition/common/YouControlPermanentCondition.java",
+      "sha256": "850fb219ff3e25ef2abbb7d0672a728d77699fbbd358ced81cbb17e6b553372a"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/mana/BlueManaAbility.java",
+      "sha256": "8b0ffaec3d6002607e0a62e142031604a31556313e44830d9ad44026872cdf1f"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/mana/WhiteManaAbility.java",
+      "sha256": "36c9c240bb0e9509d304d9300d0a157085253b4ab5d9a52cbdf1d051a43221b6"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/ComparisonType.java",
+      "sha256": "33b0abc2b4214ece7d2f842b9f000d967dd8fb4e6cb073cb34eeab7e304731ef"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SuperType.java",
+      "sha256": "4ec4cf97e8c73dee7d1d0e4be9f4b90eb980dcdcd26698fcb610aed30da9e6cc"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/common/FilterLandPermanent.java",
+      "sha256": "efba60ffb8cf55463b746f675ff624e8fb59c2125ab9f9a3e96930b4e3573d98"
+    }
+  ],
+  "rules_tests": [
+    "bfz_lands::battle_lands_count_basic_supertypes_and_tap_for_either_printed_type"
+  ]
+}

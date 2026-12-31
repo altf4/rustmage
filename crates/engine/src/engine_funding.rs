@@ -4159,6 +4159,7 @@ impl<'g> FundingState<'g> {
                         | StaticAbilityFragment::CreatureGroupScaling { .. }
                         | StaticAbilityFragment::CreatureGroupRecipientScaling { .. }
                         | StaticAbilityFragment::ControlledMulticoloredCreatureBonus { .. }
+                        | StaticAbilityFragment::OtherControlledColorlessCreatureBonus(_)
                         | StaticAbilityFragment::AttachedUntap(_)
                         | StaticAbilityFragment::CostReduction(..)
                         | StaticAbilityFragment::Replacement(
@@ -5935,7 +5936,10 @@ impl Game {
             || (additional.is_some_and(|spec| {
                 !forage::is_forage_cost(spec)
                     && evidence::threshold(spec).is_none()
-                    && !matches!(spec.kind, EffectChoiceKind::UntapCreatures(_))
+                    && !matches!(
+                        spec.kind,
+                        EffectChoiceKind::UntapCreatures(_) | EffectChoiceKind::ProcessExiled
+                    )
             }) && !material_after_mana
                 && a.additional.is_none()
                 && !a.additional_group_complete)

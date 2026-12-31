@@ -1,7 +1,12 @@
 use crate::support::*;
 use rustmage as _;
 use rustmage_core::{
-    cards::{CastRelation, CountFilter, StatValue},
+    cards::{
+        Card, CastRelation, CountFilter, CounterKind, Effect, EntryProcessorSpec, Instruction,
+        StatValue, TargetPlan,
+        authored::{CardExtras, CardRules},
+        fixture_rules,
+    },
     engine::*,
 };
 
@@ -138,4 +143,184 @@ fn an_exiled_face_down_spell_uses_its_cast_face_to_check_protection_and_funding(
     assert_eq!(game.state.players[player.index()].mana, [0; 6]);
     settle(&mut game);
     assert_eq!(game.object_view(eligible).zone, Zone::Graveyard);
+}
+
+const PROCESS: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[
+            Instruction::MayProcessExiled { amount: 1, skip: 1 },
+            Instruction::gain_life(5),
+        ],
+    ),
+    ..CardRules::EMPTY
+};
+
+fn process_exile_with_replacement(
+    name: &str,
+    face_down: bool,
+    replacement: Option<&str>,
+    destination: Zone,
+) {
+    let processor = Card::from_name("Divination").unwrap();
+    let _rules = fixture_rules::activate(&[(processor, &PROCESS)]);
+    let player = Player::P0;
+    let owner = player.other();
+    let mut game = scenario(player);
+    if let Some(name) = replacement {
+        put(&mut game, owner, name, Zone::Battlefield);
+    }
+    let processor = spawn(&mut game, player, processor, Zone::Hand);
+    let card = put(&mut game, owner, name, Zone::Exile);
+    let exiled = game.object_ref(card);
+    if face_down {
+        game.remember_face_down_exile(exiled, 0, None);
+    }
+    cast(&mut game, processor, None);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+
+    let view = game.observe(player);
+    let choice = view.processor_choice.unwrap();
+    let action = if face_down {
+        assert!(choice.cards.is_empty());
+        assert_eq!(choice.piles.len(), 1);
+        assert_eq!(choice.piles[0].remaining, 1);
+        assert!(view.objects.iter().all(|o| o.reference != exiled));
+        Action::ProcessExiledPile {
+            pile: choice.piles[0].pile,
+        }
+    } else {
+        assert_eq!(choice.cards, [exiled]);
+        assert!(choice.piles.is_empty());
+        Action::ProcessExiledCard { object: exiled }
+    };
+    let index = view.actions.iter().position(|a| *a == action).unwrap();
+    let mut branch = game.clone();
+    branch.apply_index(player, view.revision, index).unwrap();
+    act(&mut game, action);
+    assert_eq!(game.snapshot(), branch.snapshot());
+    let moved = game.object_view(card);
+    assert_eq!((moved.zone, moved.owner), (destination, owner));
+    assert_ne!(moved.reference, exiled);
+    assert!(!game.exiled_face_down(moved.reference));
+    assert_eq!(game.observe(player).players[player.index()].life, 25);
+}
+
+#[test]
+fn processing_a_face_down_colossus_suppresses_its_own_replacement() {
+    for (face_down, replacement, destination) in [
+        (true, None, Zone::Graveyard),
+        (false, None, Zone::Library),
+        (true, Some("Rest in Peace"), Zone::Exile),
+    ] {
+        process_exile_with_replacement("Darksteel Colossus", face_down, replacement, destination);
+    }
+}
+
+#[test]
+fn processing_face_down_cards_does_not_match_printed_types_or_cycling() {
+    for (card, provider) in [
+        ("Negate", "Dryad Militant"),
+        ("Cast Out", "Abandoned Sarcophagus"),
+    ] {
+        process_exile_with_replacement(card, true, Some(provider), Zone::Graveyard);
+        process_exile_with_replacement(card, false, Some(provider), Zone::Exile);
+    }
+}
+
+const ENTRY_PROCESSOR: CardRules = CardRules {
+    effect: Effect::Creature(3, 3),
+    extras: &CardExtras {
+        entry_processor: Some(EntryProcessorSpec {
+            amount: 2,
+            kind: CounterKind::PlusOne,
+            counters: 4,
+        }),
+        ..CardExtras::EMPTY
+    },
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn unavailable_processor_entries_scale_with_entrant_and_arena_counts() {
+    let card = Card::GrizzlyBears;
+    let _rules = fixture_rules::activate(&[(card, &ENTRY_PROCESSOR)]);
+    let active = Player::P0;
+    for (entrants, unrelated) in [(32, 64), (128, 64), (32, 256), (128, 256)] {
+        let mut game = scenario(active);
+        for _ in 0..unrelated {
+            spawn(&mut game, active, Card::Forest, Zone::Graveyard);
+        }
+        spawn(&mut game, active.other(), Card::Island, Zone::Exile);
+        let ids: Vec<_> = (0..entrants)
+            .map(|i| {
+                let owner = if i % 2 == 0 { active } else { active.other() };
+                spawn(&mut game, owner, card, Zone::Graveyard)
+            })
+            .collect();
+        let moves = ids
+            .iter()
+            .map(|&id| game.entry_move(id, Zone::Battlefield, false))
+            .collect();
+        game.stage_entries(moves, None);
+        let mut staged = game.clone();
+        Game::limit_next_legality_check(6 * entrants + 2 * game.state.objects.len() + 32);
+        assert_eq!(
+            game.check_work(|| staged.advance_entry_processing()),
+            Some(false)
+        );
+        let batch = staged.state.entry_batch.as_ref().unwrap();
+        assert!(batch.moves.iter().all(|movement| {
+            movement.early_entry_choice
+                == Some(entry_tap::EarlyEntryChoice::ProcessorFinished(None))
+        }));
+        assert!(!staged.advance_entries());
+        for id in ids {
+            assert_eq!(staged.object_view(id).zone, Zone::Battlefield);
+            assert_eq!(staged.counter_count(id, CounterKind::PlusOne), 0);
+        }
+    }
+}
+
+#[test]
+fn processor_entry_passes_keep_selected_and_active_player_precedence() {
+    let card = Card::GrizzlyBears;
+    let _rules = fixture_rules::activate(&[(card, &ENTRY_PROCESSOR)]);
+    let active = Player::P0;
+    let other = active.other();
+    let mut game = scenario(active);
+    for owner in [active, other] {
+        for _ in 0..2 {
+            spawn(&mut game, owner, Card::Island, Zone::Exile);
+        }
+    }
+    let ids =
+        [other, active, other, active].map(|owner| spawn(&mut game, owner, card, Zone::Graveyard));
+    let mut moves = ids.map(|id| game.entry_move(id, Zone::Battlefield, false));
+    moves[2].entry_replacement_selected = true;
+    game.stage_entries(moves.into(), None);
+    assert!(game.advance_entry_processing());
+
+    for (controller, id) in [(other, ids[2]), (active, ids[1])] {
+        let Pending::ProcessExile { player, selection } = &game.state.pending else {
+            panic!("expected entry Processor choice");
+        };
+        assert_eq!(*player, controller);
+        let processor::Continuation::Entry { entrant, .. } = selection.continuation else {
+            panic!("expected as-entry payment");
+        };
+        assert_eq!(entrant, game.object_ref(id));
+        let options = game.observe(controller).processor_choice.unwrap();
+        assert_eq!(options.cards.len(), 2);
+        for object in options.cards {
+            act(&mut game, Action::ProcessExiledCard { object });
+        }
+    }
+
+    assert!(game.state.entry_batch.is_none());
+    for (id, counters) in ids.into_iter().zip([0, 4, 4, 0]) {
+        assert_eq!(game.object_view(id).zone, Zone::Battlefield);
+        assert_eq!(game.counter_count(id, CounterKind::PlusOne), counters);
+    }
 }

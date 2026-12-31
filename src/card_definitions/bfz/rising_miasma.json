@@ -1,0 +1,58 @@
+{
+  "name": "Rising Miasma",
+  "catalogue_id": 18637,
+  "oracle_id": "83fb7dfb-64a4-4320-b544-830c29f24df9",
+  "facts_sha256": "9f634fd165b21e6ce5f68bf6821f988e1bb3e17098f0688ebd555a279661381d",
+  "physical_metadata_sha256": "726c9c95057d4c73bb058125ca240a467999f48dda0f99e1f13bf6536d3bbe87",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/r/RisingMiasma.java",
+  "java_sha256": "9bad639474807700603bddd6fa4c333facb710eb8f62720de44a659ad79fdbc9",
+  "scryfall_reference": {
+    "scryfall_id": "4f9a8e87-3b8b-4dbf-9c1e-0a3290a33a0b",
+    "set": "bfz",
+    "collector_number": "122",
+    "uri": "https://scryfall.com/card/bfz/122/rising-miasma?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/4f9a8e87-3b8b-4dbf-9c1e-0a3290a33a0b",
+    "type_line": "Sorcery",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Abfz+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "85e7d28ab50a0bf37cc0f1ea9b1ed69a6f56988499dd64bf90863143474e541b",
+    "oracle_text_sha256": "7e92d3954a445e5b1c7ddc7cda3956d7a02a7c702e3d3ee29d0eef9949e07da4"
+  },
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/battle-for-zendikar-mechanics",
+  "complete": true,
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostAllEffect.java",
+      "sha256": "207759bf847022c212e713d520d0899243c37ef89c90c19473082c0ddd03099e"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/AwakenAbility.java",
+      "sha256": "33a66859fdb7089b9fb46418995d6c1f20f222bf4ec60b5a2e59dd43d2b3599c"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    }
+  ],
+  "rules_tests": [
+    "bfz_br_lands_and_allies::black_and_red_awaken_spells_keep_their_ordinary_effects_and_printed_land_counts"
+  ]
+}

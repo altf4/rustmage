@@ -1,6 +1,9 @@
 use crate::support::*;
 use rustmage::PaidCastOrigin;
-use rustmage_core::{cards::*, engine::*};
+use rustmage_core::{
+    cards::{authored::CardRules, *},
+    engine::*,
+};
 
 const P: Player = Player::P0;
 const Q: Player = Player::P1;
@@ -481,6 +484,141 @@ fn emrakul_counts_types_then_controls_the_next_actual_turn_and_grants_a_follow_u
     play_to(&mut game, Q, Step::Upkeep);
     assert_eq!(game.semantic_actor(), Some(Q));
     assert_eq!(game.actor(), Some(Q));
+}
+
+const PRIVATE_EXILE: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[Instruction::ExileLibraryTopFaceDownPlay {
+            library: PlayerSet::Controller,
+            beneficiary: PlayerSet::Controller,
+            amount: 2,
+            spend_any_mana: false,
+        }],
+    ),
+    ..CardRules::EMPTY
+};
+
+const PROCESS_TWO: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[
+            Instruction::MayProcessExiled { amount: 2, skip: 1 },
+            Instruction::gain_life(5),
+        ],
+    ),
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn a_controlled_player_cannot_see_the_processors_private_menu() {
+    let exile = Card::from_name("Opt").unwrap();
+    let process = Card::from_name("Divination").unwrap();
+    let _rules = fixture_rules::activate(&[(exile, &PRIVATE_EXILE), (process, &PROCESS_TWO)]);
+    let mut game = scenario(Q);
+    let exile = spawn(&mut game, Q, exile, Zone::Hand);
+    let process = spawn(&mut game, P, process, Zone::Hand);
+    let emrakul = put(&mut game, Q, "Emrakul, the Promised End", Zone::Hand);
+    let hidden_ids: Vec<_> = game.state.players[Q.index()]
+        .library
+        .iter()
+        .rev()
+        .copied()
+        .take(2)
+        .collect();
+    cast(&mut game, exile, None);
+    settle(&mut game);
+    let mut hidden: Vec<_> = hidden_ids.iter().map(|&id| game.object_ref(id)).collect();
+    hidden.sort_by_key(|object| object.card);
+    cast(&mut game, emrakul, None);
+    pick_target(&mut game, Target::Player(P));
+    settle(&mut game);
+    play_to(&mut game, P, Step::Main1);
+    assert_eq!(game.semantic_actor(), Some(P));
+    assert_eq!(game.actor(), Some(Q));
+    game.state.players[P.index()].mana = [0, 1, 0, 0, 0, 2];
+    cast(&mut game, process, None);
+    pass_pair(&mut game);
+
+    let controlled = game.observe(P);
+    assert!(controlled.processor_choice.is_none());
+    assert!(
+        controlled
+            .objects
+            .iter()
+            .all(|object| !hidden.contains(&object.reference))
+    );
+    assert!(
+        controlled
+            .actions
+            .iter()
+            .all(|action| !matches!(action, Action::ProcessExiledCard { .. }))
+    );
+    let controller = game.observe(Q).processor_choice.unwrap();
+    assert_eq!(controller.cards, hidden);
+    assert!(controller.piles.is_empty());
+    for object in hidden {
+        let action = Action::ProcessExiledCard { object };
+        let before = game.snapshot();
+        assert_eq!(game.apply(P, action.clone()), Err(Error::WrongActor));
+        assert_eq!(game.snapshot(), before);
+        branch(&mut game, action);
+    }
+    assert_eq!(life(&game, P), 25);
+    for card in hidden_ids {
+        assert_eq!(game.object_view(card).zone, Zone::Graveyard);
+    }
+}
+
+#[test]
+fn processor_hidden_pile_view_and_payment_have_linear_work_allowances() {
+    let process = Card::from_name("Divination").unwrap();
+    let _rules = fixture_rules::activate(&[(process, &PROCESS_TWO)]);
+    for width in [128, 256] {
+        let mut game = scenario(P);
+        let cards: Vec<_> = (0..width)
+            .map(|_| {
+                let card = spawn(&mut game, Q, Card::Forest, Zone::Exile);
+                game.object_ref(card)
+            })
+            .collect();
+        for &object in cards.iter().rev() {
+            game.remember_face_down_exile(object, 0, None);
+        }
+        game.group_face_down_exiles(cards[..3].iter().copied());
+        let process = spawn(&mut game, P, process, Zone::Hand);
+        cast(&mut game, process, None);
+        pass_pair(&mut game);
+
+        let budget = 48 * width + 4096;
+        Game::limit_next_legality_check(budget);
+        let view = game
+            .check_work(|| game.observe(P))
+            .expect("linear observation budget");
+        let choice = view.processor_choice.unwrap();
+        assert!(choice.cards.is_empty());
+        assert_eq!(choice.piles.len(), width - 2);
+        assert!(choice.piles.is_sorted_by_key(|pile| pile.pile));
+        let group = *choice.piles.last().unwrap();
+        assert_eq!(group.remaining, 3);
+        let action = Action::ProcessExiledPile { pile: group.pile };
+        act(&mut game, action.clone());
+
+        let mut raw = game.clone();
+        Game::limit_next_legality_check(budget);
+        assert_eq!(
+            game.check_work(|| raw.apply(P, action.clone())),
+            Some(Ok(()))
+        );
+        branch(&mut game, action);
+        assert_eq!(raw.snapshot(), game.snapshot());
+        assert_eq!(life(&game, P), 25);
+        let processed = cards[..3]
+            .iter()
+            .filter(|object| game.object_view(object.card).zone == Zone::Graveyard)
+            .count();
+        assert_eq!(processed, 2);
+    }
 }
 
 #[test]

@@ -1,0 +1,68 @@
+{
+  "name": "Tajuru Beastmaster",
+  "catalogue_id": 18666,
+  "oracle_id": "cc72ec48-9e8b-4ded-b445-f3a839fd1abe",
+  "facts_sha256": "58fe6e7bfcd7e8f1a6167f102d4339ec9756a92ae67de96e7c506550548ad5c9",
+  "physical_metadata_sha256": "9585c8e128dfb5d95dfa4f77fb2ce0dc5a4097b9e2b2c422123dfc01d6a2015c",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/t/TajuruBeastmaster.java",
+  "java_sha256": "eb788707966547f59bec63ef45fe21264dace985769239447c6f5f83c3423b9e",
+  "scryfall_reference": {
+    "scryfall_id": "3447b4af-2eb2-48ae-a12e-2fdf83d4cb70",
+    "set": "bfz",
+    "collector_number": "193",
+    "uri": "https://scryfall.com/card/bfz/193/tajuru-beastmaster?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/3447b4af-2eb2-48ae-a12e-2fdf83d4cb70",
+    "type_line": "Creature — Elf Warrior Ally",
+    "source_page": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=true&order=set&page=2&q=set%3Abfz+lang%3Aen+game%3Apaper&unique=prints",
+    "response_sha256": "d696b2c224478e767050871557b84b28dc1171784425bfa2c17fbf070d15bdaa",
+    "oracle_text_sha256": "a92c3b246526e2a92764126668f589e1ff324b0d44fa0224a953e844a7a0642e"
+  },
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/battle-for-zendikar-mechanics",
+  "complete": true,
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/AllyEntersBattlefieldTriggeredAbility.java",
+      "sha256": "0ba197b657628d7a281be8538dd39a8c58b8e315ddf1b11a705a3e91a4536460"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostControlledEffect.java",
+      "sha256": "1bd579640c3b4a9c35e2160c6ec2ebf4624a096ff2cbd9566785c5da14577fbc"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "rules_tests": [
+    "bfz_gg_allies::rally_reaches_non_allies_but_leaves_opponents_without_the_bonus_and_double_strike"
+  ]
+}

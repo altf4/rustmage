@@ -56,6 +56,7 @@ pub(super) enum EarlyEntryChoice {
     Finished(bool),
     ValueFinished,
     ReturnFinished(Option<CounterKind>),
+    ProcessorFinished(Option<(CounterKind, u16)>),
 }
 
 #[derive(Clone, Copy)]
@@ -63,6 +64,7 @@ pub(super) enum ObservableEntryEffect {
     Reveal(EntryReveal),
     PayLife(u32),
     Value(EntryChoiceKind),
+    Processor(crate::cards::EntryProcessorSpec),
 }
 
 impl ObservableEntryEffect {
@@ -77,6 +79,9 @@ impl ObservableEntryEffect {
         }
         if let Some(reveal) = EntryReveal::counter_for(movement) {
             return Some(Self::Reveal(reveal));
+        }
+        if let Some(spec) = processor::entry_spec(movement) {
+            return Some(Self::Processor(spec));
         }
         match movement.intrinsic_entry_tapped() {
             EntryTapped::PayLife(cost) => Some(Self::PayLife(cost)),
@@ -100,6 +105,7 @@ impl ObservableEntryEffect {
                 EntryReplacementEffectKind::LookAtOpponentHand
             }
             Self::Value(_) => EntryReplacementEffectKind::Value,
+            Self::Processor(_) => EntryReplacementEffectKind::Processor,
         }
     }
 
@@ -107,6 +113,7 @@ impl ObservableEntryEffect {
         self,
         world: &impl ability_world::CharacteristicWorld,
         movement: &entries::EntryMove,
+        exile: &processor::ExileCapacity,
     ) -> bool {
         match self {
             Self::Value(EntryChoiceKind::ReturnControlledNonlandForCounter(_)) => world
@@ -137,6 +144,9 @@ impl ObservableEntryEffect {
                 )
                 .next()
                 .is_some()
+            }
+            Self::Processor(spec) => {
+                exile.can_process(world.game(), movement.controller, spec.amount)
             }
             _ => true,
         }

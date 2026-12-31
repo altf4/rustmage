@@ -253,6 +253,7 @@ thread_local! {
     static SOURCE_CONDITIONAL_KEYWORD_ROWS: Cell<usize> = const { Cell::new(0) };
     static DAMAGE_REDIRECTION_SUFFIX_ROWS: Cell<usize> = const { Cell::new(0) };
     static DAMAGE_BATCH_KEY_COMPARISONS: Cell<usize> = const { Cell::new(0) };
+    static DAMAGE_PROHIBITION_PROVIDER_ROWS: Cell<usize> = const { Cell::new(0) };
     // Separate menu construction, display and a single raw proposal.
     static CHOICE_CHECKS: Cell<usize> = const { Cell::new(0) };
     static CONTROL_ATTACHMENT_VISITS: Cell<usize> = const { Cell::new(0) };
@@ -365,6 +366,10 @@ impl Game {
         DAMAGE_REDIRECTION_SUFFIX_ROWS.replace(0)
     }
 
+    pub fn take_damage_prohibition_provider_rows() -> usize {
+        DAMAGE_PROHIBITION_PROVIDER_ROWS.replace(0)
+    }
+
     pub fn take_flying_attack_provider_rows() -> usize {
         FLYING_ATTACK_PROVIDER_ROWS.replace(0)
     }
@@ -420,6 +425,12 @@ pub(super) fn damage_batch_key_comparison() {
 pub(super) fn damage_redirection_suffix_rows(_count: usize) {
     #[cfg(feature = "test-support")]
     DAMAGE_REDIRECTION_SUFFIX_ROWS.set(DAMAGE_REDIRECTION_SUFFIX_ROWS.get().saturating_add(_count));
+}
+
+#[inline]
+pub(super) fn damage_prohibition_provider_row() {
+    #[cfg(feature = "test-support")]
+    DAMAGE_PROHIBITION_PROVIDER_ROWS.set(DAMAGE_PROHIBITION_PROVIDER_ROWS.get().saturating_add(1));
 }
 
 #[cfg(feature = "test-support")]

@@ -376,6 +376,8 @@ pub enum StaticAbilityFragment {
     OpponentNoncreatureSpellManaValueLimitedByLands,
     /// An opposing spell must have at least this mana value after declaration.
     OpponentSpellMinimumManaValue(u64),
+    /// An opposing spell must have odd mana value after declaration.
+    OpponentSpellsMustHaveOddManaValue,
     /// This permanent's controller cannot cast noncreature spells.
     ControllerCannotCastNoncreatureSpells,
 
@@ -976,6 +978,8 @@ pub enum StaticAbilityFragment {
     CannotBeTargetedByOpposingSourcesWithoutColor(ChoiceColor),
     CannotBeBlockedByArtifactCreatures,
     CannotBlockArtifactCreatures,
+    /// Opposing creatures with even mana values cannot be declared as blockers.
+    OpponentBlockersMustHaveOddManaValue,
     /// Opponents' creatures can be targeted through hexproof and their ward doesn't trigger.
     OpposingCreatureHexproofAndWardDisabled,
     /// Opponents and permanents they control can be targeted through hexproof.
@@ -1397,6 +1401,8 @@ pub enum StaticAbilityFragment {
     ControlledLegendaryCreatureBonus(Stats),
     /// A layer-7c bonus to other legendary creatures controlled by this source's controller.
     OtherControlledLegendaryCreatureBonus(Stats),
+    /// A layer-7c bonus to other creatures of this controller with no effective colors.
+    OtherControlledColorlessCreatureBonus(Stats),
     /// A layer-7c bonus to the source controller's multicolored creatures.
     ControlledMulticoloredCreatureBonus {
         other: bool,
