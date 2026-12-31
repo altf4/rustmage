@@ -565,3 +565,198 @@ fn soulflayer_keeps_all_listed_keywords_only_from_paid_creatures() {
         assert_eq!(g.keywords(creature), Keywords::NONE);
     }
 }
+
+#[test]
+fn arcbond_repeats_at_the_damaged_creatures_direction_including_a_lethal_hit() {
+    let mut g = scenario(P);
+    let hawk = put(&mut g, Q, "Vampire Nighthawk", Zone::Battlefield);
+    let giant = put(&mut g, P, "Hill Giant", Zone::Battlefield);
+    let bond = put(&mut g, P, "Arcbond", Zone::Hand);
+    cast(&mut g, bond, Some(Target::Card(hawk)));
+    settle(&mut g);
+    for (first, life) in [(true, (18, 24)), (false, (16, 26))] {
+        let hit = put(&mut g, P, "Shock", Zone::Hand);
+        cast(&mut g, hit, Some(Target::Card(hawk)));
+        passes(&mut g);
+        assert_eq!(g.state.stack.last().unwrap().controller, P);
+        assert_eq!(g.on_battlefield(hawk), first);
+        settle(&mut g);
+        // The opposing Nighthawk is the lifelink and deathtouch source.
+        assert_eq!(g.object_view(giant).zone, Zone::Graveyard);
+        assert_eq!((g.state.players[0].life, g.state.players[1].life), life);
+        if first {
+            assert_eq!(g.object_view(hawk).damage, 2);
+        }
+    }
+}
+
+#[test]
+fn dragonrage_counts_and_grants_only_to_current_attackers_through_cleanup() {
+    let mut g = scenario(P);
+    let attacker = put(&mut g, P, "Hill Giant", Zone::Battlefield);
+    let other = put(&mut g, P, "Grizzly Bears", Zone::Battlefield);
+    let idle = put(&mut g, P, "Bear Cub", Zone::Battlefield);
+    attack(&mut g, &[attacker, other]);
+    let card = put(&mut g, P, "Dragonrage", Zone::Hand);
+    g.state.players[0].mana = [0, 0, 0, 1, 0, 2];
+    cast(&mut g, card, None);
+    settle(&mut g);
+    assert_eq!(g.state.players[0].mana, [0, 0, 0, 2, 0, 0]);
+    let grants = g.observe(P).self_granted_abilities.unwrap();
+    assert_eq!(grants.len(), 2);
+    let grant = |source| Action::AnnounceSelfGrantedAbility {
+        source,
+        grant_timestamp: grants[0].timestamp,
+        counter_payment: Counters::default(),
+    };
+    let wrong = grant(g.object_ref(idle));
+    reject(&mut g, wrong);
+    for id in [attacker, other] {
+        let action = grant(g.object_ref(id));
+        act(&mut g, action);
+        pay(&mut g);
+        settle(&mut g);
+    }
+    assert_eq!(g.state.players[0].mana, [0; 6]);
+    assert_eq!(stats(&g, attacker), (4, 3));
+    assert_eq!(stats(&g, other), (3, 2));
+    advance(&mut g, |g| g.state.step == Step::Main2);
+    g.state.players[0].mana[3] = 1;
+    assert!(g.legal_actions().contains(&grant(g.object_ref(attacker))));
+    advance(&mut g, |g| g.state.active == Q);
+    assert_eq!(stats(&g, attacker), (3, 3));
+    assert!(g.observe(P).self_granted_abilities.is_none());
+}
+
+#[test]
+fn mob_rule_selects_the_power_band_at_resolution_and_readies_both_teams() {
+    for mode in [0, 1] {
+        let mut g = scenario(P);
+        let own = put(&mut g, P, "Hill Giant", Zone::Battlefield);
+        let small = put(&mut g, Q, "Hill Giant", Zone::Battlefield);
+        let large = put(&mut g, Q, "Hill Giant", Zone::Battlefield);
+        for id in [own, small, large] {
+            g.state.objects[id as usize].tapped = true;
+        }
+        let card = put(&mut g, P, "Mob Rule", Zone::Hand);
+        act(&mut g, Action::AnnounceCast { card });
+        act(&mut g, Action::ChooseMode { mode });
+        pay(&mut g);
+        g.add_counter(large, CounterKind::PlusOne, 1);
+        settle(&mut g);
+        for id in [own, small, large] {
+            let hit = (mode == 0) == (id == large);
+            assert_eq!(
+                g.object_view(id).controller,
+                if hit || id == own { P } else { Q }
+            );
+            assert_eq!(g.object_view(id).tapped, !hit);
+            assert_eq!(g.keywords(id).contains(Keywords::HASTE), hit);
+        }
+        advance(&mut g, |g| g.state.active == Q);
+        for id in [small, large] {
+            assert_eq!(g.object_view(id).controller, Q);
+            assert!(!g.keywords(id).contains(Keywords::HASTE));
+        }
+    }
+}
+
+#[test]
+fn defector_draws_before_donating_only_the_original_permanent_during_its_controllers_turn() {
+    let mut wrong = scenario(Q);
+    let card = put(&mut wrong, P, "Humble Defector", Zone::Battlefield);
+    act(&mut wrong, Action::Pass);
+    assert_eq!(wrong.actor(), Some(P));
+    reject(&mut wrong, activation(card));
+
+    let mut g = scenario(P);
+    let source = put(&mut g, P, "Humble Defector", Zone::Battlefield);
+    advance(&mut g, |g| g.state.step == Step::BeginCombat);
+    act(&mut g, activation(source));
+    reject(
+        &mut g,
+        Action::ChooseTarget {
+            target: Target::Player(P),
+        },
+    );
+    act(
+        &mut g,
+        Action::ChooseTarget {
+            target: Target::Player(Q),
+        },
+    );
+    if matches!(g.state.pending, Pending::PayCosts { .. }) {
+        pay(&mut g);
+    }
+    assert!(g.object_view(source).tapped);
+    assert_eq!(g.object_view(source).controller, P);
+    let mut blink = g.clone();
+    blink.move_object(source, Zone::Exile);
+    blink.move_object(source, Zone::Battlefield);
+    settle(&mut blink);
+    assert_eq!(blink.hand_count(P), 2);
+    assert_eq!(blink.object_view(source).controller, P);
+    settle(&mut g);
+    assert_eq!((g.hand_count(P), g.hand_count(Q)), (2, 0));
+    assert_eq!(g.object_view(source).controller, Q);
+    advance(&mut g, |g| {
+        g.state.active == Q && g.state.step == Step::Main1
+    });
+    assert_eq!(g.object_view(source).controller, Q);
+    assert!(g.legal_actions().contains(&activation(source)));
+}
+
+#[test]
+fn shockmaw_hits_only_the_damaged_players_creatures_after_combat_damage() {
+    let mut g = scenario(Q);
+    let dragon = put(&mut g, Q, "Shockmaw Dragon", Zone::Battlefield);
+    let friendly = put(&mut g, Q, "Bear Cub", Zone::Battlefield);
+    let enemy = put(&mut g, P, "Grizzly Bears", Zone::Battlefield);
+    let small = put(&mut g, P, "Mardu Shadowspear", Zone::Battlefield);
+    assert!(g.keywords(dragon).contains(Keywords::FLYING));
+    attack(&mut g, &[dragon]);
+    advance(&mut g, |g| !g.state.stack.is_empty());
+    assert_eq!(g.state.players[0].life, 16);
+    assert_eq!(g.object_view(enemy).damage, 0);
+    settle(&mut g);
+    assert_eq!(g.object_view(small).zone, Zone::Graveyard);
+    assert_eq!(g.object_view(enemy).damage, 1);
+    assert_eq!(g.object_view(friendly).damage, 0);
+    assert_eq!(g.object_view(dragon).damage, 0);
+    assert_eq!(g.state.players[0].life, 16);
+}
+
+#[test]
+fn wild_slash_checks_ferocious_before_its_own_damage_and_only_on_resolution() {
+    for power in [3, 4] {
+        let mut g = scenario(P);
+        let walker = put(&mut g, Q, "The Wanderer", Zone::Battlefield);
+        g.add_counter(walker, CounterKind::Loyalty, 5);
+        let giant = put(&mut g, P, "Hill Giant", Zone::Battlefield);
+        let target = put(&mut g, Q, "Bear Cub", Zone::Battlefield);
+        let slash = put(&mut g, P, "Wild Slash", Zone::Hand);
+        cast(&mut g, slash, Some(Target::Card(target)));
+        if power == 4 {
+            g.add_counter(giant, CounterKind::PlusOne, 1);
+        }
+        let mut stale = g.clone();
+        stale.move_object(target, Zone::Exile);
+        settle(&mut stale);
+        settle(&mut g);
+        assert_eq!(g.on_battlefield(target), power == 3);
+        for (game, life) in [(&mut stale, 20), (&mut g, if power == 4 { 18 } else { 20 })] {
+            let hit = put(game, P, "Shock", Zone::Hand);
+            cast(game, hit, Some(Target::Player(Q)));
+            settle(game);
+            assert_eq!(game.state.players[1].life, life);
+        }
+        advance(&mut g, |g| {
+            g.state.active == Q && g.state.step == Step::Main1
+        });
+        let hit = put(&mut g, Q, "Shock", Zone::Hand);
+        g.state.players[1].mana[3] = 1;
+        cast(&mut g, hit, Some(Target::Player(Q)));
+        settle(&mut g);
+        assert_eq!(g.state.players[1].life, if power == 4 { 18 } else { 20 });
+    }
+}

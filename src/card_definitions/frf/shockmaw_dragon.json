@@ -61,5 +61,8 @@
     "response_sha256": "68763df287d52a9a2d6f947f2fae674c56b8aa04784991e655219fae2ec9ea24",
     "oracle_text_sha256": "f6910b5ba60bdefac2a9dd3d20d82fb42bbcb5ef53661ff08e27287042996b8b"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "frf_black_red_cards::shockmaw_hits_only_the_damaged_players_creatures_after_combat_damage"
+  ]
 }

@@ -66,5 +66,8 @@
     "response_sha256": "68763df287d52a9a2d6f947f2fae674c56b8aa04784991e655219fae2ec9ea24",
     "oracle_text_sha256": "18c1f21964cd261f0c26ff062f68414239213f28a209c54e4c62ab6dbbc205bd"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "frf_black_red_cards::mob_rule_selects_the_power_band_at_resolution_and_readies_both_teams"
+  ]
 }

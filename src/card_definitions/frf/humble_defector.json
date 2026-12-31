@@ -81,5 +81,8 @@
     "response_sha256": "68763df287d52a9a2d6f947f2fae674c56b8aa04784991e655219fae2ec9ea24",
     "oracle_text_sha256": "fcbc26267eff41eb72ba64dada419c7b51acb4dc89738d01be8a4e5f1ac36b0a"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "frf_black_red_cards::defector_draws_before_donating_only_the_original_permanent_during_its_controllers_turn"
+  ]
 }

@@ -81,5 +81,8 @@
     "response_sha256": "68763df287d52a9a2d6f947f2fae674c56b8aa04784991e655219fae2ec9ea24",
     "oracle_text_sha256": "a6676440a20c4e7f7bcdb307efaa3b9309223c2b8c2bede7657b3e6b254eb3e0"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "frf_black_red_cards::wild_slash_checks_ferocious_before_its_own_damage_and_only_on_resolution"
+  ]
 }

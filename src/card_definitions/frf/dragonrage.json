@@ -101,5 +101,8 @@
     "response_sha256": "68763df287d52a9a2d6f947f2fae674c56b8aa04784991e655219fae2ec9ea24",
     "oracle_text_sha256": "6adaa3e0445e04d822000cdae67b351713f94d943920a376424865ba01db454e"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "frf_black_red_cards::dragonrage_counts_and_grants_only_to_current_attackers_through_cleanup"
+  ]
 }

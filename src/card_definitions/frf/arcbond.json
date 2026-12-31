@@ -141,5 +141,8 @@
     "response_sha256": "68763df287d52a9a2d6f947f2fae674c56b8aa04784991e655219fae2ec9ea24",
     "oracle_text_sha256": "333f1a3d09d723c29210ee43c9afc4556bf0cf7bc3ee27dac43e16fe54941930"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "frf_black_red_cards::arcbond_repeats_at_the_damaged_creatures_direction_including_a_lethal_hit"
+  ]
 }
