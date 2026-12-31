@@ -4604,6 +4604,10 @@ impl Game {
                     TargetPredicate::HasKicker => {
                         world.definition(id).has_kicker() && world.printed_abilities_available(id)
                     }
+                    TargetPredicate::HasAwaken => {
+                        world.definition(id).awaken().is_some()
+                            && world.printed_abilities_available(id)
+                    }
                     TargetPredicate::HasAdventure => self.is_adventurer_card(id, object),
                     TargetPredicate::CastChosenCreatureType => qualification.is_some_and(|facts| {
                         facts

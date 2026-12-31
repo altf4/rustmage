@@ -2467,6 +2467,7 @@ impl SpellView {
                 .filter(|cast| cast.method == CastMethod::Cleave)
                 .and_then(|_| self.source?.card.cleave())
                 .map(|spec| (spec.targets, spec.program))
+                .or_else(|| self.awakened().map(|spec| (spec.targets, spec.program)))
                 .or_else(|| self.source?.card.spell_program(self.mode))
                 .map(|(plan, program)| {
                     let promised = self

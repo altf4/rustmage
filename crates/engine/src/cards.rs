@@ -914,6 +914,8 @@ pub enum TargetPredicate {
     HasDisturb,
     /// The card has a kicker ability, independent of any casting choice.
     HasKicker,
+    /// The card has an awaken ability, independent of any casting choice.
+    HasAwaken,
     /// A cycling ability, including any typecycling variant.
     HasCycling,
     /// A live activated ability other than a mana ability, regardless of playability.
@@ -4371,6 +4373,26 @@ pub struct CleaveSpec {
     pub x_symbols: u8,
     pub targets: TargetPlan,
     pub program: &'static [Instruction],
+}
+
+/// CR 702.113. The printed alternative adds a separate controlled-land target
+/// and performs the awaken instructions after the spell's other effects.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct AwakenSpec {
+    pub mana: ManaCost,
+    pub targets: TargetPlan,
+    pub program: &'static [Instruction],
+}
+
+impl AwakenSpec {
+    pub const LAND_TARGET: TargetSpec = TargetSpec::one(TargetRule::your_permanent(LAND_KIND));
+    pub const LAND_FORM: AnimationSpec = AnimationSpec {
+        creature_types: AnimationCreatureTypes::Additional(&["Elemental"]),
+        base: Some((0, 0)),
+        keywords: Keywords::HASTE,
+        ..AnimationSpec::PERMANENT
+    };
 }
 
 /// CR 702.140. Each way to pay the hybrid symbols is specific to the mutate cost.
@@ -18188,6 +18210,10 @@ impl Card {
     #[doc(hidden)]
     pub fn cleave(self) -> Option<&'static CleaveSpec> {
         authored::rules(self)?.extras.cleave
+    }
+    #[doc(hidden)]
+    pub fn awaken(self) -> Option<&'static AwakenSpec> {
+        authored::rules(self)?.extras.awaken
     }
     #[doc(hidden)]
     pub fn mutate_spec(self) -> Option<&'static MutateSpec> {

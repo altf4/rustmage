@@ -32,6 +32,7 @@ mod akh_opponent_choices;
 mod akh_search;
 mod announcements;
 mod batches;
+mod bfz_awaken;
 mod combat;
 mod components;
 mod counters;
@@ -93,6 +94,13 @@ mod xln_black_red;
 mod xln_green_gold;
 mod xln_white_blue;
 use fixture::*;
+
+#[test]
+fn bfz_awaken_replay() {
+    let mut audit = Audit::default();
+    bfz_awaken::exercise(&mut audit);
+    audit.check(&[K::Targets, K::PayCosts]);
+}
 
 #[test]
 fn ogw_surge_replay() {
