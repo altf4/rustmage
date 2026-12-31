@@ -284,9 +284,7 @@ impl Game {
                     damage_dealt_this_turn: DamageDealtThisTurn::None,
                     targeted_this_turn_by: 0,
                     exerted_this_turn: false,
-                    dealt_damage_this_incarnation: false,
-                    dealt_combat_damage_this_incarnation: false,
-                    renowned: false,
+                    incarnation_history: IncarnationHistory::EMPTY,
                     deathtouch_since_sba: false,
                     growth: Stats::default(),
                     gained_keywords: Keywords::NONE,
@@ -408,8 +406,7 @@ impl Game {
         object.damage_dealt_this_turn = DamageDealtThisTurn::None;
         object.targeted_this_turn_by = 0;
         object.exerted_this_turn = false;
-        object.dealt_damage_this_incarnation = false;
-        object.dealt_combat_damage_this_incarnation = false;
+        object.incarnation_history = IncarnationHistory::EMPTY;
         object.deathtouch_since_sba = false;
         object.growth = Stats::default();
         object.gained_keywords = Keywords::NONE;

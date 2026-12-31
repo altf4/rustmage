@@ -1754,8 +1754,7 @@ impl FundingState<'_> {
         object.damage_dealt_this_turn = DamageDealtThisTurn::None;
         object.targeted_this_turn_by = 0;
         object.exerted_this_turn = false;
-        object.dealt_damage_this_incarnation = false;
-        object.dealt_combat_damage_this_incarnation = false;
+        object.incarnation_history = IncarnationHistory::EMPTY;
         object.deathtouch_since_sba = false;
         object.gained_keywords = Keywords::NONE;
         object.used_abilities = 0;

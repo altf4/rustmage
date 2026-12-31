@@ -653,8 +653,7 @@ impl FundingState<'_> {
             o.damage_dealt_this_turn = DamageDealtThisTurn::None;
             o.targeted_this_turn_by = 0;
             o.exerted_this_turn = false;
-            o.dealt_damage_this_incarnation = false;
-            o.dealt_combat_damage_this_incarnation = false;
+            o.incarnation_history = IncarnationHistory::EMPTY;
             o.deathtouch_since_sba = false;
             o.attached_to = m.attachment;
             o.attached_to_player = m.player_attachment;

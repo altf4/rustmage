@@ -462,7 +462,11 @@ fn enshrouding_mist_prevents_damage_but_untaps_only_the_renowned_target() {
     for renowned in [false, true] {
         let mut game = scenario(Q);
         let creature = put(&mut game, P, "Grizzly Bears", Zone::Battlefield);
-        game.state.objects[creature as usize].renowned = renowned;
+        if renowned {
+            game.state.objects[creature as usize]
+                .incarnation_history
+                .mark_renowned();
+        }
         game.state.objects[creature as usize].tapped = true;
         let shock = put(&mut game, Q, "Shock", Zone::Hand);
         let spell = put(&mut game, P, "Enshrouding Mist", Zone::Hand);

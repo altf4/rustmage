@@ -373,10 +373,9 @@ impl FundingState<'_> {
                 colors,
                 amount as u128,
             );
-            self.resources[idx]
-                .object
-                .record_dealt_damage_this_turn(false);
-            self.resources[idx].object.dealt_damage_this_incarnation = true;
+            let object = &mut self.resources[idx].object;
+            object.record_dealt_damage_this_turn(false);
+            object.incarnation_history.record_damage(false);
             self.life = self
                 .life
                 .checked_sub(i128::from(amount))

@@ -1088,10 +1088,7 @@ struct Object {
     targeted_this_turn_by: u8,
     /// Committed exert this turn, independent of the current untap obligation.
     exerted_this_turn: bool,
-    // Histories belong to this exact zone incarnation and persist across turns.
-    dealt_damage_this_incarnation: bool,
-    dealt_combat_damage_this_incarnation: bool,
-    renowned: bool,
+    incarnation_history: IncarnationHistory,
     deathtouch_since_sba: bool,
     growth: Stats,
     gained_keywords: Keywords,
@@ -1103,6 +1100,42 @@ struct Object {
     class_level: u8,
     attached_to: Option<ObjectRef>,
     attached_to_player: Option<Player>,
+}
+
+/// These facts belong to the exact zone incarnation and persist across turns.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+struct IncarnationHistory(u8);
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+impl IncarnationHistory {
+    const EMPTY: Self = Self(0);
+    const DEALT_DAMAGE: u8 = 1;
+    const DEALT_COMBAT_DAMAGE: u8 = 1 << 1;
+    const RENOWNED: u8 = 1 << 2;
+
+    fn dealt_damage(self) -> bool {
+        self.0 & Self::DEALT_DAMAGE != 0
+    }
+
+    fn dealt_combat_damage(self) -> bool {
+        self.0 & Self::DEALT_COMBAT_DAMAGE != 0
+    }
+
+    fn renowned(self) -> bool {
+        self.0 & Self::RENOWNED != 0
+    }
+
+    fn record_damage(&mut self, combat: bool) {
+        self.0 |= Self::DEALT_DAMAGE;
+        if combat {
+            self.0 |= Self::DEALT_COMBAT_DAMAGE;
+        }
+    }
+
+    fn mark_renowned(&mut self) {
+        self.0 |= Self::RENOWNED;
+    }
 }
 
 /// Combat damage to a creature also satisfies the general damage fact.
@@ -5533,9 +5566,7 @@ impl Game {
                     damage_dealt_this_turn: DamageDealtThisTurn::None,
                     targeted_this_turn_by: 0,
                     exerted_this_turn: false,
-                    dealt_damage_this_incarnation: false,
-                    dealt_combat_damage_this_incarnation: false,
-                    renowned: false,
+                    incarnation_history: IncarnationHistory::EMPTY,
                     deathtouch_since_sba: false,
                     growth: Stats::default(),
                     gained_keywords: Keywords::NONE,
@@ -15393,9 +15424,7 @@ impl Game {
         obj.damage_dealt_this_turn = DamageDealtThisTurn::None;
         obj.targeted_this_turn_by = 0;
         obj.exerted_this_turn = false;
-        obj.dealt_damage_this_incarnation = false;
-        obj.dealt_combat_damage_this_incarnation = false;
-        obj.renowned = false;
+        obj.incarnation_history = IncarnationHistory::EMPTY;
         obj.deathtouch_since_sba = false;
         obj.growth = Stats::default();
         obj.gained_keywords = Keywords::NONE;
@@ -16892,10 +16921,7 @@ impl Game {
             && source.generation == event.source.reference.generation
         {
             source.record_dealt_damage_this_turn(dealt_combat_damage_to_creature);
-            source.dealt_damage_this_incarnation = true;
-            if event.combat {
-                source.dealt_combat_damage_this_incarnation = true;
-            }
+            source.incarnation_history.record_damage(event.combat);
         }
     }
 

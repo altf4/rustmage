@@ -629,10 +629,15 @@ impl Game {
     }
 
     fn become_renowned(&mut self, id: CardId) {
-        if self.state.objects[id as usize].renowned {
+        if self.state.objects[id as usize]
+            .incarnation_history
+            .renowned()
+        {
             return;
         }
-        self.state.objects[id as usize].renowned = true;
+        self.state.objects[id as usize]
+            .incarnation_history
+            .mark_renowned();
         let observers = self.state.renown_sources.as_slice();
         if observers.is_empty() {
             return;

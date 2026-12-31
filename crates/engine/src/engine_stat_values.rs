@@ -808,13 +808,13 @@ impl Game {
                 object.zone == Zone::Battlefield && object.class_level >= level
             })),
             StatValue::SourceHasNotDealtCombatDamage => i128::from(
-                source_object().is_some_and(|object| !object.dealt_combat_damage_this_incarnation),
+                source_object().is_some_and(|object| !object.incarnation_history.dealt_combat_damage()),
             ),
             StatValue::SourceHasNotDealtDamage => i128::from(
-                source_object().is_some_and(|object| !object.dealt_damage_this_incarnation),
+                source_object().is_some_and(|object| !object.incarnation_history.dealt_damage()),
             ),
             StatValue::SourceRenowned => i128::from(source_object().is_some_and(|object| {
-                object.zone == Zone::Battlefield && object.renowned
+                object.zone == Zone::Battlefield && object.incarnation_history.renowned()
             })),
             StatValue::MulticoloredPermanentsYouControl => objects()
                 .filter(|(id, object)| {

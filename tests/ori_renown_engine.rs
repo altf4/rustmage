@@ -98,6 +98,16 @@ fn renown_checks_actual_player_combat_damage_and_marks_the_source_only_once() {
     blink.move_object(source, Zone::Battlefield);
     settle(&mut blink);
     assert!(!blink.object_view(source).renowned);
+    assert!(
+        !blink
+            .object_view(source)
+            .dealt_combat_damage_this_incarnation
+    );
+    assert!(
+        !blink.state.objects[source as usize]
+            .incarnation_history
+            .dealt_damage()
+    );
     assert_eq!(blink.counter_count(source, CounterKind::PlusOne), 0);
     assert_eq!(blink.hand_count(controller), cards);
 
@@ -123,7 +133,13 @@ fn renown_checks_actual_player_combat_damage_and_marks_the_source_only_once() {
             .find(|row| row.id == source)
             .unwrap();
         assert!(seen.renowned);
+        assert!(seen.dealt_combat_damage_this_incarnation);
     }
+    assert!(
+        game.state.objects[source as usize]
+            .incarnation_history
+            .dealt_damage()
+    );
 
     game.pay_counters(source, &Counters::of(CounterKind::PlusOne, 1));
     game.change_controller(game.object_ref(source), opponent);

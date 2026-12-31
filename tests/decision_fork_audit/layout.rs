@@ -426,7 +426,7 @@ check_record!(
         entered_kicked,
         cast_marker, damage, damaged_this_turn, damage_dealt_this_turn,
         targeted_this_turn_by, exerted_this_turn,
-        dealt_damage_this_incarnation, dealt_combat_damage_this_incarnation, renowned,
+        incarnation_history,
         deathtouch_since_sba, growth, gained_keywords, counters, used_abilities, loyalty_usage,
         class_level, attached_to, attached_to_player
     ]
