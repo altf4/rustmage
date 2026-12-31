@@ -63,6 +63,30 @@ impl Game {
         })
     }
 
+    pub(super) fn milled_nonlands_share_color(&self) -> bool {
+        use ability_world::CharacteristicWorld;
+        let Some(resolution) = self.state.resolving.as_ref() else {
+            return false;
+        };
+        let world = self.characteristic_query();
+        let mut seen_colors = 0;
+        legality_work::rows(&resolution.milled)
+            .iter()
+            .any(|&object| {
+                // CR 701.17c follows the exact result into a public zone. A
+                // shuffled-back or face-down card cannot supply characteristics.
+                if !self.public_milled_object(object)
+                    || world.kinds(object.card) & crate::cards::LAND_KIND != 0
+                {
+                    return false;
+                }
+                let colors = world.colors(object.card);
+                let shares = seen_colors & colors != 0;
+                seen_colors |= colors;
+                shares
+            })
+    }
+
     /// The rad-trigger continuation uses the exact committed destinations and
     /// public characteristics of this one mill event, including replacements.
     pub(super) fn mill_radiation(&mut self, player: Player, count: u64) -> u64 {

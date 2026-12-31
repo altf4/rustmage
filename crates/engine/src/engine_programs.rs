@@ -12282,8 +12282,15 @@ impl Game {
                     let players: Vec<_> = self.program_players(players, &item).collect();
                     self.mill_batch(&players, amount, &item);
                 }
-                Instruction::DrawAndRepeatMillingIfSharedType => {
-                    if self.milled_cards_share_type() {
+                Instruction::DrawAndRepeatMillingIfSharedType
+                | Instruction::RepeatMillingIfTwoNonlandsShareColor => {
+                    let draw = matches!(instruction, Instruction::DrawAndRepeatMillingIfSharedType);
+                    let repeat = if draw {
+                        self.milled_cards_share_type()
+                    } else {
+                        self.milled_nonlands_share_color()
+                    };
+                    if repeat {
                         let resolution =
                             self.state.resolving.as_mut().ok_or("active resolution")?;
                         let mill = resolution.pc.checked_sub(2).ok_or("preceding mill")?;
@@ -12292,7 +12299,9 @@ impl Game {
                         // or replacement choice. A successful test consumes at
                         // least two exact library cards into public zones.
                         resolution.pc = mill;
-                        self.draw_many(item.controller, 1);
+                        if draw {
+                            self.draw_many(item.controller, 1);
+                        }
                     }
                 }
                 Instruction::MillThenReflexive { amount, ability } => {

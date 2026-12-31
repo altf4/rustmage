@@ -8381,6 +8381,8 @@ pub enum Instruction {
     MillControllerAndDamageTargetPlayerByManaValue(u16),
     /// Draw once and repeat the preceding mill when two cards it milled share a card type.
     DrawAndRepeatMillingIfSharedType,
+    /// Repeat the preceding mill if two identifiable milled nonlands share a color.
+    RepeatMillingIfTwoNonlandsShareColor,
     /// Inherent rad-counter trigger: mill, lose life, then remove rad counters.
     ResolveRadiation,
     IncreaseSpeed,
