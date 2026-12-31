@@ -13,10 +13,7 @@ const MEGAMORPH_COST: ManaCost = ManaCost::with_symbols(4, &[ChoiceColor::Blue])
 
 const fn blink(state: SourceReturnState) -> ActivatedAbility {
     ActivatedAbility {
-        cost: ActivationCost {
-            mana: ManaCost::BLUE,
-            ..ActivationCost::ZERO
-        },
+        cost: ActivationCost::mana(ManaCost::BLUE),
         program: match state {
             SourceReturnState::Tapped => &[Instruction::ExileBattlefieldSourceReturnToOwner(
                 SourceReturnState::Tapped,
@@ -78,9 +75,7 @@ fn source_blinks_return_to_owner_tapped_or_plain_face_down() {
         let id = spawn(&mut game, owner, card, Zone::Battlefield);
         let old = game.object_ref(id);
         game.change_controller(old, controller);
-        game.state.objects[id as usize]
-            .counters
-            .add(CounterKind::PlusOne, 1);
+        game.set_counters(id, Counters::of(CounterKind::PlusOne, 1));
         activate(&mut game, id);
         activate(&mut game, id);
 

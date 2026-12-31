@@ -51,8 +51,11 @@ pub(super) fn exercise(audit: &mut Audit) {
     t.pass();
     assert_eq!(t.kind(), K::EntryExile);
     let public = t.game().observe(P1).entry_exile.unwrap();
-    assert_eq!(public.candidates.len(), 1);
-    let linked = public.candidates[0];
+    let linked = t.game().object_ref(t.id("Divination"));
+    let setup = t.game().object_ref(t.id("Opt"));
+    assert_eq!(public.candidates.len(), 2);
+    assert!(public.candidates.contains(&linked));
+    assert!(public.candidates.contains(&setup));
     t.reject(Action::FinishEntryExile);
     t.act(Action::ChooseEntryExile { object: linked });
     let source = t.game().object_ref(t.id("Hill Giant"));
