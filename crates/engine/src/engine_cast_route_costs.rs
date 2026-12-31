@@ -416,6 +416,7 @@ impl Game {
                 }
                 self.grant_face_down_exile_play(event.after, &beneficiaries, spend_any_mana);
             }
+            self.group_face_down_exile_arrivals(&events);
             self.finish_zone_events(&events, &[]);
         }
     }

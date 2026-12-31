@@ -330,15 +330,24 @@ impl Game {
         &mut self,
         item: &SpellView,
         filters: &[BattlefieldFilter],
+        minimum_power: Option<i32>,
     ) {
-        let Some(source) = item.source else {
+        let Some(source) = item
+            .source
+            .filter(|source| self.has_not_left_battlefield(source.object))
+        else {
             return;
         };
-        let objects = self
-            .battlefield_group(item, filters)
-            .into_iter()
-            .map(|id| self.object_ref(id))
-            .collect::<Vec<_>>();
+        let objects = {
+            let query = std::cell::LazyCell::new(|| self.characteristic_query());
+            self.battlefield_group(item, filters)
+                .into_iter()
+                .filter(|&id| {
+                    minimum_power.is_none_or(|minimum| query.stats(id).power >= i128::from(minimum))
+                })
+                .map(|id| self.object_ref(id))
+                .collect::<Vec<_>>()
+        };
         self.exile_objects_until_source_leaves_origin(
             source.object,
             &objects,

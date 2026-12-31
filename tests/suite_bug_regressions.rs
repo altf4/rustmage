@@ -4,6 +4,12 @@ mod support;
 
 #[path = "bug_regressions/benchmark.rs"]
 mod benchmark;
+mod bfz_awaken_engine;
+mod bfz_colorless_grant_engine;
+mod bfz_converge_counters_engine;
+mod bfz_equipped_blockers_engine;
+mod bfz_prevention_engine;
+mod bfz_sacrifice_subtypes_engine;
 mod bug_hunt_activation_targets;
 mod bug_hunt_airbend;
 mod bug_hunt_archaic_draw;

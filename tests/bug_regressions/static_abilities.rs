@@ -1,6 +1,6 @@
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::CardRules;
+use rustmage_core::cards::authored::{CardExtras, CardRules};
 use rustmage_core::{cards::*, engine::*};
 
 const GNOME: Card = Card::from_catalogue_id(5267);
@@ -160,6 +160,122 @@ fn stat_work_scales_with_the_army() {
             })
             .unwrap_or_else(|| panic!("{name} exceeded the stat budget at {n}"));
         }
+    }
+}
+
+#[test]
+fn colorless_lords_scale_over_large_armies_and_follow_effective_colors() {
+    const POWER: CardRules = CardRules {
+        effect: Effect::Creature(3, 2),
+        extras: &CardExtras {
+            devoid: true,
+            ..CardExtras::EMPTY
+        },
+        static_groups: &[StaticAbilityGroup {
+            line: 1,
+            first_layer: AbilityLayer::Modify,
+            fragments: &[
+                StaticAbilityFragment::OtherControlledColorlessCreatureBonus(Stats {
+                    power: 1,
+                    toughness: 0,
+                }),
+            ],
+        }],
+        ..CardRules::EMPTY
+    };
+    const TOUGHNESS: CardRules = CardRules {
+        effect: Effect::Creature(0, 5),
+        static_groups: &[StaticAbilityGroup {
+            line: 1,
+            first_layer: AbilityLayer::Modify,
+            fragments: &[
+                StaticAbilityFragment::OtherControlledColorlessCreatureBonus(Stats {
+                    power: 0,
+                    toughness: 1,
+                }),
+            ],
+        }],
+        ..POWER
+    };
+    const COLORLESS: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
+            &[Instruction::SetColors {
+                subject: Subject::Targets,
+                colors: ColorValue::Fixed(0),
+                duration: AnimationDuration::EndOfTurn,
+            }],
+        ),
+        ..CardRules::EMPTY
+    };
+    let power = Card::from_name("Hill Giant").unwrap();
+    let toughness = Card::from_name("Aegis Turtle").unwrap();
+    let opt = Card::from_name("Opt").unwrap();
+    let _rules =
+        fixture_rules::activate(&[(power, &POWER), (toughness, &TOUGHNESS), (opt, &COLORLESS)]);
+    let player = Player::P0;
+    for size in [40, 171] {
+        let (mut game, recipients) = army("Bear Cub", size);
+        let power = spawn(&mut game, player, power, Zone::Battlefield);
+        let toughness = spawn(&mut game, player, toughness, Zone::Battlefield);
+        let enemy = spawn(&mut game, player.other(), GNOME, Zone::Battlefield);
+        let colored = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+        let attackers = game.state.attackers.clone();
+        for attacking in [false, true] {
+            game.state.attackers = if attacking {
+                attackers.clone()
+            } else {
+                Default::default()
+            };
+            // Observe the same public battlefield without pricing the priority holder's menu.
+            Game::limit_next_legality_check(120 * game.state.objects.len());
+            let observed = game
+                .check_work(|| game.observe(player.other()))
+                .unwrap_or_else(|| panic!("public observation exceeded the budget at {size}"));
+            assert!(observed.actions.is_empty());
+            let mut rows = observed.objects.iter();
+            for &recipient in &recipients {
+                let row = rows.by_ref().find(|row| row.id == recipient).unwrap();
+                assert_eq!((row.power, row.toughness, row.attacking), (2, 2, attacking));
+            }
+
+            Game::take_layered_stat_work();
+            Game::limit_next_legality_check(80 * game.state.objects.len());
+            game.check_work(|| {
+                let query = game.characteristic_query();
+                for &recipient in &recipients {
+                    assert_eq!(
+                        query.stats(recipient),
+                        Stats {
+                            power: 2,
+                            toughness: 2
+                        }
+                    );
+                }
+            })
+            .expect("separate stat reads must not rescan the colorless army");
+            let (providers, counts) = Game::take_layered_stat_work();
+            assert!(providers <= 3 * size);
+            assert_eq!(counts, 0);
+        }
+        assert_eq!(stats(&game, power), (3, 3));
+        assert_eq!(stats(&game, toughness), (1, 5));
+        assert_eq!(stats(&game, enemy), (1, 1));
+        assert_eq!(stats(&game, colored), (2, 2));
+
+        game.state.step = Step::Main1;
+        game.state.attackers.clear();
+        let shifted = spawn(&mut game, player, opt, Zone::Hand);
+        let colored_spell = put(&mut game, player, "Cerulean Wisps", Zone::Hand);
+        cast(&mut game, shifted, Some(Target::Card(colored)));
+        settle(&mut game);
+        assert_eq!(stats(&game, colored), (3, 3));
+        cast(&mut game, colored_spell, Some(Target::Card(recipients[0])));
+        settle(&mut game);
+        assert_eq!(stats(&game, recipients[0]), (1, 1));
+        game.change_controller(game.object_ref(power), player.other());
+        assert_eq!(stats(&game, enemy), (2, 1));
+        assert_eq!(stats(&game, recipients[1]), (1, 2));
     }
 }
 

@@ -3,6 +3,195 @@ use crate::support::*;
 use rustmage as _;
 use rustmage_core::cards::authored::{CardExtras, CardRules};
 use rustmage_core::{cards::*, engine::*};
+
+const DEPLOY_EXILED_LANDS: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT)),
+        &[Instruction::PutTargetPlayersExiledLandsOntoBattlefield],
+    ),
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn exiled_land_selection_scales_with_public_lands_and_unrelated_hidden_exile() {
+    let spell = Card::from_name("Divination").unwrap();
+    let _rules = fixture_rules::activate(&[(spell, &DEPLOY_EXILED_LANDS)]);
+    let player = Player::P0;
+    for width in [128, 256, 512] {
+        let mut game = scenario(player);
+        let mut public = Vec::new();
+        let mut hidden = Vec::new();
+        for _ in 0..width {
+            let land = spawn(&mut game, player.other(), Card::Forest, Zone::Exile);
+            public.push(game.object_ref(land));
+            let secret = spawn(&mut game, player.other(), Card::Island, Zone::Exile);
+            let secret = game.object_ref(secret);
+            game.remember_face_down_exile(secret, 0, None);
+            hidden.push(secret);
+        }
+        let source = spawn(&mut game, player, spell, Zone::Hand);
+        cast(&mut game, source, Some(Target::Player(player.other())));
+        act(&mut game, Action::Pass);
+        act(&mut game, Action::Pass);
+
+        // A full observation includes the visible object views and the legal menu.
+        Game::limit_next_legality_check(144 * width + 4096);
+        let observation = game
+            .check_work(|| game.observe(player))
+            .expect("linear observation");
+        let offered = observation.milled_choice.unwrap();
+        assert_eq!(offered.candidates, public);
+        assert_eq!(offered.milled, public);
+        assert!(game.observe(player.other()).milled_choice.is_none());
+        reject(&mut game, Action::SelectMilled { object: hidden[0] });
+
+        let legal_budget = 32 * width + 1024;
+        let chosen: Vec<_> = public.iter().rev().take(17).copied().collect();
+        let mut branch = game.clone();
+        for object in &chosen {
+            Game::limit_next_legality_check(legal_budget);
+            assert_eq!(
+                branch.apply(player, Action::SelectMilled { object: *object }),
+                Ok(()),
+                "linear exact selection with {width} public and {width} hidden cards"
+            );
+        }
+        // The allowance measures the legality check within apply. The subsequent
+        // transaction writes the entrants and their triggers through shared storage.
+        Game::limit_next_legality_check(legal_budget);
+        assert_eq!(
+            branch.apply(player, Action::FinishMilledSelection),
+            Ok(()),
+            "linear finish validation with {width} public and {width} hidden cards"
+        );
+        for land in chosen {
+            let row = branch.object_view(land.card);
+            assert_eq!(row.zone, Zone::Battlefield);
+            assert_eq!((row.owner, row.controller), (player.other(), player));
+        }
+        assert!(hidden.iter().all(|&object| branch.exiled_face_down(object)));
+    }
+}
+
+#[test]
+fn recovering_an_exiled_land_leaves_its_suspend_trigger_on_the_stack() {
+    let spell = Card::from_name("Opt").unwrap();
+    let _rules = fixture_rules::activate(&[(spell, &DEPLOY_EXILED_LANDS)]);
+    let chooser = Player::P0;
+    let owner = chooser.other();
+    let mut game = scenario(owner);
+    let island = spawn(&mut game, chooser, Card::Island, Zone::Battlefield);
+    let recovery = spawn(&mut game, chooser, spell, Zone::Hand);
+    let taigam = put(&mut game, owner, "Taigam, Master Opportunist", Zone::Hand);
+    cast(&mut game, taigam, None);
+    settle(&mut game);
+    let land = put(&mut game, owner, "Branch of Vitu-Ghazi", Zone::Hand);
+    announce_hand_disguise(&mut game, land);
+    pay(&mut game);
+    settle(&mut game);
+
+    let suspended = game.observe(owner).suspend_cards.unwrap();
+    assert_eq!(suspended.len(), 1);
+    let exiled = suspended[0];
+    assert_eq!(game.object_view(exiled.card).name(), "Branch of Vitu-Ghazi");
+    assert!(!game.exiled_face_down(exiled));
+    assert_eq!(game.counter_count(exiled.card, CounterKind::Time), 4);
+    for _ in 0..64 {
+        if game.state.active == owner && game.state.step == Step::Upkeep {
+            break;
+        }
+        choose(&mut game, |a| {
+            matches!(
+                a,
+                Action::Pass | Action::FinishAttackers | Action::FinishBlockers
+            )
+        });
+    }
+    assert_eq!((game.state.active, game.state.step), (owner, Step::Upkeep));
+    let tick = game.state.stack.last().unwrap();
+    assert_eq!(tick.kind, StackKind::SuspendTick);
+    assert_eq!(tick.source_identity().unwrap().0, exiled);
+    let tick = tick.id;
+
+    act(&mut game, Action::Pass);
+    assert_eq!(game.actor(), Some(chooser));
+    act(&mut game, Action::TapMana { card: island });
+    cast(&mut game, recovery, Some(Target::Player(owner)));
+    passes(&mut game);
+    let view = game.observe(chooser).milled_choice.unwrap();
+    assert_eq!(view.candidates, [exiled]);
+
+    let mut left_exiled = game.clone();
+    act(&mut left_exiled, Action::FinishMilledSelection);
+    settle(&mut left_exiled);
+    assert_eq!(left_exiled.counter_count(exiled.card, CounterKind::Time), 3);
+
+    branch(&mut game, Action::SelectMilled { object: exiled });
+    let land = game.object_view(exiled.card);
+    assert_eq!(
+        (land.zone, land.owner, land.controller),
+        (Zone::Battlefield, owner, chooser)
+    );
+    assert_ne!(land.reference, exiled);
+    let pending = game
+        .state
+        .stack
+        .last()
+        .expect("the independent suspend tick remains on the stack");
+    assert_eq!((pending.id, pending.kind), (tick, StackKind::SuspendTick));
+    assert_eq!(pending.source_identity().unwrap().0, exiled);
+    settle(&mut game);
+    assert!(game.state.stack.is_empty());
+    assert_eq!(game.object_ref(exiled.card), land.reference);
+    assert_eq!(game.counter_count(exiled.card, CounterKind::Time), 0);
+}
+
+const EXILE_HIGH_POWER: CardRules = CardRules {
+    effect: Effect::Permanent,
+    triggers: &[TriggeredAbility::enters(&[
+        Instruction::ExileCreaturesUntilSourceLeaves { minimum_power: 5 },
+    ])],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn creature_exile_until_source_leaves_uses_current_power_without_targeting() {
+    let artifact = Card::from_name("Manalith").unwrap();
+    let _rules = fixture_rules::activate(&[(artifact, &EXILE_HIGH_POWER)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let source = spawn(&mut game, player, artifact, Zone::Hand);
+    let at_cutoff = put(&mut game, player, "Baneslayer Angel", Zone::Battlefield);
+    let above_cutoff = put(
+        &mut game,
+        player.other(),
+        "Colossal Dreadmaw",
+        Zone::Battlefield,
+    );
+    let below_cutoff = put(&mut game, player.other(), "Hill Giant", Zone::Battlefield);
+    cast(&mut game, source, None);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    assert_eq!(game.state.stack.len(), 1);
+
+    let mut source_left = game.clone();
+    source_left.move_object(source, Zone::Graveyard);
+    settle(&mut source_left);
+    assert!(source_left.on_battlefield(at_cutoff));
+    assert!(source_left.on_battlefield(above_cutoff));
+
+    settle(&mut game);
+    assert_eq!(game.object_view(at_cutoff).zone, Zone::Exile);
+    assert_eq!(game.object_view(above_cutoff).zone, Zone::Exile);
+    assert!(game.on_battlefield(below_cutoff));
+    game.move_object(source, Zone::Graveyard);
+    settle(&mut game);
+    for (id, player) in [(at_cutoff, player), (above_cutoff, player.other())] {
+        assert!(game.on_battlefield(id));
+        assert_eq!(game.object_view(id).controller, player);
+    }
+}
+
 const ABILITY: ActivatedAbility = ActivatedAbility {
     origin: ActivationOrigin::Battlefield,
     guard: ActivationGuard::Always,

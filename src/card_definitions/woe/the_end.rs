@@ -9,7 +9,9 @@ const REDUCTION: SpellReduction = SpellReduction {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::CREATURE_OR_PLANESWALKER),
-        &[Instruction::ExileTargetAndSearchItsController],
+        &[Instruction::ExileTargetAndSearchItsController {
+            draw_for_hand: true,
+        }],
     ),
     static_groups: &[StaticAbilityGroup {
         line: 0,

@@ -284,15 +284,22 @@ impl Game {
             .collect();
         self.effect_counters(changes, replacements::ResumeMode::Program);
     }
-    pub(super) fn damage_by_group(&mut self, item: &SpellView, first: i128, other: i128) {
-        let source = self.program_damage_source(item);
+    pub(super) fn damage_by_group(
+        &mut self,
+        item: &SpellView,
+        amount_for: impl Fn(u16) -> i128,
+        exile_if_dies: Option<crate::cards::DamageExile>,
+    ) {
+        let source = self
+            .program_damage_source(item)
+            .with_damage_exile(exile_if_dies);
         let mut events: Vec<DamageEvent> = Vec::new();
         for bound in item
             .targets
             .iter()
             .filter(|bound| self.same_target_object(**bound))
         {
-            let amount = if bound.group == 0 { first } else { other };
+            let amount = amount_for(bound.group);
             if amount <= 0 {
                 continue;
             }

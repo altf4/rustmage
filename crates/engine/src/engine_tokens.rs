@@ -103,6 +103,7 @@ impl Game {
                         || card.entry_copy().is_some()
                         || card.devour().is_some()
                         || card.entry_exile_counters().is_some()
+                        || card.entry_processor().is_some()
                         || card.entry_tapped() != EntryTapped::Never)
             })
             || self.state.static_sources.iter().any(|&id| {

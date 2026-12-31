@@ -150,6 +150,7 @@ impl Game {
                         | F::ScalingModifier(..)
                         | F::ControlledLegendaryCreatureBonus(_)
                         | F::OtherControlledLegendaryCreatureBonus(_)
+                        | F::OtherControlledColorlessCreatureBonus(_)
                         | F::ControlledMulticoloredCreatureBonus { .. }
                         | F::ControlledCreatureBonusPerSubtype { .. }
                         | F::CreatureGroupBonus { .. }

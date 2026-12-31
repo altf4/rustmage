@@ -150,6 +150,7 @@ impl Game {
         item: &SpellView,
         ability: u16,
         subtype: Option<&str>,
+        colors: Option<crate::cards::ColorCount>,
         creatures_only: bool,
         until_next_turn: bool,
     ) {
@@ -165,6 +166,7 @@ impl Game {
                 (object.zone == Zone::Battlefield
                     && object.controller == item.controller
                     && (!creatures_only || world.kinds(id) & 1 != 0)
+                    && colors.is_none_or(|count| count.matches(world.colors(id)))
                     && subtype
                         .is_none_or(|kind| world.subtypes(id).has(world.definition(id), kind)))
                 .then(|| self.object_ref(id))

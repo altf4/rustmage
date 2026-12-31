@@ -1118,9 +1118,16 @@ impl Game {
                 ..FrozenRules::default()
             };
         }
-        let own = before.card.zone_replacement();
-        let own_available =
-            before.zone != Zone::Battlefield || self.printed_abilities_available(before.id);
+        // A face-down card in exile has no characteristics or abilities
+        // (CR 406.3a). Its owner, object class, and movement are still known.
+        let hidden = before.zone == Zone::Exile && self.exiled_face_down(before.reference);
+        let own = if hidden {
+            None
+        } else {
+            before.card.zone_replacement().filter(|_| {
+                before.zone != Zone::Battlefield || self.printed_abilities_available(before.id)
+            })
+        };
         let object = &self.state.objects[before.id as usize];
         let is_card = object.is_card();
         let mixed_token = before.is_token()
@@ -1129,7 +1136,7 @@ impl Game {
                 .is_some_and(|row| row.components.iter().any(|part| !part.token));
         let mut card_components = None;
         let card_or_token = !object.is_spell_copy() || before.is_token();
-        let spell = before.kinds & 12 != 0 && !before.is_token() && card_or_token;
+        let spell = !hidden && before.kinds & 12 != 0 && !before.is_token() && card_or_token;
         let creature_departure = before.zone == Zone::Battlefield && before.is_creature();
         let mut exile_from_providers = false;
         let mut token_exiles = Vec::new();
@@ -1137,7 +1144,6 @@ impl Game {
         let mut linked_graveyard_exiles = Vec::new();
         let mut countered_graveyard_exiles = Vec::new();
         if before.zone == Zone::Battlefield
-            && own_available
             && let Some(ZoneReplacementRule::ExileSelfDeathWithCounters { kind, amount }) = own
         {
             countered_graveyard_exiles.push((before.reference, kind, amount));
@@ -1155,6 +1161,7 @@ impl Game {
             let opposing_creature = creature_departure && source.controller != before.controller;
             let exile_cycling = rule == ZoneReplacementRule::ExileControllerGraveyardCyclingCards
                 && source.controller == before.owner
+                && !hidden
                 && !cycled
                 && has_available_cycling(self, before.id);
             if mixed_token && exile_cycling {
@@ -1275,13 +1282,11 @@ impl Game {
             shuffle_spell: false,
             bottom_spell: before.zone == Zone::Stack
                 && self.stack_graveyard_bottom(before.reference),
-            shuffle_self: own_available && own == Some(ZoneReplacementRule::RevealShuffleSelf),
-            exile_spell: (own_available
-                && own == Some(ZoneReplacementRule::ExileSelfInsteadOfGraveyard))
+            shuffle_self: own == Some(ZoneReplacementRule::RevealShuffleSelf),
+            exile_spell: own == Some(ZoneReplacementRule::ExileSelfInsteadOfGraveyard)
                 || self.turn_exiles_graveyard_card(object)
                 || (before.zone == Zone::Stack && self.stack_graveyard_exile(before.reference))
                 || (before.zone == Zone::Battlefield
-                    && own_available
                     && own == Some(ZoneReplacementRule::ExileSelfCreatureDeath))
                 || exile_from_providers
                 || (creature_departure

@@ -131,46 +131,79 @@ impl Game {
             .as_deref()
             .or_rollback("milled selection");
         let chosen = linear::IdSet::objects(&choice.selected);
-        frame.milled.iter().copied().filter(move |&object| {
-            choice.selected.len() < choice.maximum
-                && !chosen.contains(linear::identity(Some(object)))
-                && self.milled_matches(choice.owner, choice.spec.filter, object)
-        })
+        legality_work::rows(&frame.milled)
+            .iter()
+            .copied()
+            .filter(move |&object| {
+                choice.selected.len() < choice.maximum
+                    && !chosen.contains(linear::identity(Some(object)))
+                    && self.milled_matches(choice.owner, choice.spec.filter, object)
+            })
     }
     pub(super) fn can_finish_milled_selection(&self) -> bool {
         let Some(choice) = self.milled_selection() else {
             return false;
         };
         choice.selected.len() >= usize::from(choice.minimum)
-            || self.milled_candidates().next().is_none()
+            || ability_evaluation::during_visit(self, || self.milled_candidates().next().is_none())
     }
     pub(super) fn milled_selection_view(&self, viewer: Player) -> Option<MilledSelectionView> {
         let choice = self.milled_selection()?;
         if !self.shares_information(viewer, choice.player) {
             return None;
         }
-        Some(MilledSelectionView {
-            player: choice.player,
-            filter: choice.spec.filter,
-            destination: choice.spec.destination,
-            minimum: choice.minimum,
-            maximum: choice.maximum,
-            milled: self
-                .state
-                .resolving
-                .as_ref()?
-                .milled
-                .iter()
-                .copied()
-                .filter(|&object| self.public_milled_object(object))
-                .collect(),
-            selected: choice.selected.to_vec(),
-            candidates: self.choice_hint(|| self.milled_candidates().collect()),
+        let frame = self.state.resolving.as_ref()?;
+        ability_evaluation::during_visit(self, || {
+            Some(MilledSelectionView {
+                player: choice.player,
+                filter: choice.spec.filter,
+                destination: choice.spec.destination,
+                minimum: choice.minimum,
+                maximum: choice.maximum,
+                milled: legality_work::rows(&frame.milled)
+                    .iter()
+                    .copied()
+                    .filter(|&object| self.public_milled_object(object))
+                    .collect(),
+                selected: legality_work::rows(&choice.selected).to_vec(),
+                candidates: self.choice_hint(|| self.milled_candidates().collect()),
+            })
         })
     }
     pub(super) fn start_milled_selection(&mut self, spec: MilledSelectionSpec) -> bool {
         let player = self.state.active_resolution().item.controller;
         self.start_milled_selection_for(player, spec)
+    }
+    pub(super) fn choose_exiled_lands_for_battlefield(
+        &mut self,
+        owner: Player,
+        controller: Player,
+    ) -> bool {
+        let eligible = ability_evaluation::during_visit(self, || {
+            legality_work::rows(&self.state.objects)
+                .iter()
+                .enumerate()
+                .filter_map(|(index, card)| {
+                    let id = index as CardId;
+                    let object = self.object_ref(id);
+                    (card.zone == Zone::Exile
+                        && card.owner == owner
+                        && self.public_milled_object(object)
+                        && self.matches_recovery_filter(MilledFilter::Land, id))
+                    .then_some(object)
+                })
+                .collect()
+        });
+        self.state.active_resolution_mut().milled = eligible;
+        self.start_milled_selection_for_chooser(
+            owner,
+            controller,
+            MilledSelectionSpec {
+                filter: MilledFilter::Land,
+                count: MilledCount::AnyNumber,
+                destination: MilledDestination::Battlefield,
+            },
+        )
     }
     pub(super) fn start_milled_selection_for(
         &mut self,
@@ -191,7 +224,9 @@ impl Game {
         ) {
             self.state.active_resolution_mut().moved_count = Some(0);
         }
-        let eligible: Vec<_> = self.recovery_candidates(owner, spec.filter).collect();
+        let eligible: Vec<_> = ability_evaluation::during_visit(self, || {
+            self.recovery_candidates(owner, spec.filter).collect()
+        });
         if eligible.is_empty()
             && !matches!(
                 spec.destination,
@@ -224,10 +259,10 @@ impl Game {
         true
     }
     pub(super) fn select_milled(&mut self, object: ObjectRef) {
-        assert!(
+        assert!(ability_evaluation::during_visit(self, || {
             self.milled_candidates()
                 .any(|candidate| candidate == object)
-        );
+        }));
         let choice = self
             .state
             .resolving
@@ -251,11 +286,13 @@ impl Game {
             .milled_selection
             .take()
             .or_rollback("milled selection");
-        let selected: Vec<_> = choice
-            .selected
-            .into_iter()
-            .filter(|&object| self.milled_matches(choice.owner, choice.spec.filter, object))
-            .collect();
+        let selected: Vec<_> = ability_evaluation::during_visit(self, || {
+            legality_work::rows(&choice.selected)
+                .iter()
+                .copied()
+                .filter(|&object| self.milled_matches(choice.owner, choice.spec.filter, object))
+                .collect()
+        });
         self.move_milled_selection(choice.player, &selected, choice.spec.destination);
         self.run_program();
     }
@@ -295,19 +332,37 @@ impl Game {
             }
             return;
         }
-        // A public replacement destination can be the stack. Removing its spell
-        // packet is movement, not a counter event. Hidden destinations never enter
-        // this continuation and no old-generation object can be recovered.
-        let departing = self
-            .state
-            .stack
-            .extract_if(.., |item| {
-                item.source
-                    .is_some_and(|source| selected.contains(&source.object))
-            })
-            .collect::<Vec<_>>();
-        for item in &departing {
-            self.retain_departing_stack_for_triggers(item);
+        // A public replacement destination can be the stack. Only the spell
+        // for a selected stack object moves. Abilities from the same source
+        // remain independent, including abilities from a card still in exile.
+        let mut selected_spells = linear::IdSet::default();
+        for &object in legality_work::rows(selected) {
+            if self
+                .state
+                .objects
+                .get(object.card as usize)
+                .is_some_and(|card| {
+                    card.zone == Zone::Stack && card.generation == object.generation
+                })
+            {
+                selected_spells.insert(linear::identity(Some(object)));
+            }
+        }
+        if selected_spells.len() != 0 {
+            legality_work::charge(self.state.stack.len());
+            let departing = self
+                .state
+                .stack
+                .extract_if(.., |item| {
+                    item.kind == StackKind::Spell
+                        && item.source.is_some_and(|source| {
+                            selected_spells.contains(linear::identity(Some(source.object)))
+                        })
+                })
+                .collect::<Vec<_>>();
+            for item in &departing {
+                self.retain_departing_stack_for_triggers(item);
+            }
         }
         let count_hand = matches!(
             destination,
@@ -342,19 +397,20 @@ impl Game {
             .map(|object| object.card)
             .collect();
         if destination == Zone::Battlefield {
-            let moves = ids
-                .into_iter()
-                .map(|id| {
-                    let mut incoming = self.entry_move(id, destination, false);
-                    incoming.controller = player;
-                    if let Some((item, _)) = &haste_and_return {
-                        let source = item.source.or_rollback("milled return has a source");
-                        incoming.keywords_after = Some((source.object, Keywords::HASTE));
-                        incoming.keywords_after_permanent = true;
-                    }
-                    incoming
-                })
-                .collect();
+            let moves = ability_evaluation::during_visit(self, || {
+                ids.into_iter()
+                    .map(|id| {
+                        let mut incoming = self.entry_move(id, destination, false);
+                        incoming.controller = player;
+                        if let Some((item, _)) = &haste_and_return {
+                            let source = item.source.or_rollback("milled return has a source");
+                            incoming.keywords_after = Some((source.object, Keywords::HASTE));
+                            incoming.keywords_after_permanent = true;
+                        }
+                        incoming
+                    })
+                    .collect()
+            });
             // Existing entry continuation handles mandatory Aura attachment and
             // retains an impossible Aura in its previous public zone, except
             // an Aura on the stack goes to its owner's graveyard (CR303.4g).
@@ -385,9 +441,11 @@ impl Game {
                     .map(|event| event.after.card)
                     .collect();
                 if let Some(&id) = ordered.first() {
+                    let ordered_ids = linear::IdSet::cards(&ordered);
                     self.forget_library_top(player);
                     let library = &mut self.state.players[player.index()].library;
-                    library.retain(|id| !ordered.contains(id));
+                    legality_work::charge(library.len());
+                    library.retain(|&id| !ordered_ids.contains(id));
                     library.extend(ordered.into_iter().rev());
                     let top = self.object_ref(id);
                     if selected.len() == 1 {
