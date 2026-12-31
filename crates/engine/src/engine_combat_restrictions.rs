@@ -127,9 +127,18 @@ fn funded_attack_combination(
     choices: &[AttackRouteChoices],
     combinations: usize,
     allow_paid_omission: bool,
-    selected: &mut Vec<Attacker>,
+    chosen: &[Attacker],
     improves: &dyn Fn(&[Attacker]) -> bool,
 ) -> bool {
+    let mut regrouped = linear::IdSet::default();
+    for choice in legality_work::rows(choices) {
+        regrouped.insert(choice.card);
+    }
+    let mut selected: Vec<_> = legality_work::rows(chosen)
+        .iter()
+        .filter(|attack| !regrouped.contains(attack.card))
+        .cloned()
+        .collect();
     let fixed = selected.len();
     legality_work::product(combinations, choices.len());
     for mut combination in 0..combinations {
@@ -143,7 +152,7 @@ fn funded_attack_combination(
                 continue;
             };
             if limited
-                && legality_work::rows(selected)
+                && legality_work::rows(&selected)
                     .iter()
                     .any(|attack| attack.defender == Some(defender))
             {
@@ -156,7 +165,7 @@ fn funded_attack_combination(
                 blocked: false,
             });
         }
-        if legal && improves(selected) {
+        if legal && improves(&selected) {
             return true;
         }
     }
@@ -1930,9 +1939,7 @@ impl Game {
                 {
                     continue;
                 }
-                if retaining_paid <= COMBATANTS {
-                    options.push((route, limited));
-                }
+                options.push((route, limited));
                 let occupied_by_another = limited
                     && matches!(route, CombatDefender::Planeswalker(walker)
                         if occupied.get(linear::identity(Some(walker))).is_some_and(|&other| other != card));
@@ -1973,30 +1980,44 @@ impl Game {
                 grouped.push(choice);
             }
         }
-        if retaining_paid <= COMBATANTS {
-            // Dropping a voluntarily priced attacker can free mana for a
-            // better declaration. If adding omissions exceeds the bound,
-            // still search every previously supported destination change.
-            let allow_paid_omission = allowing_omissions <= COMBATANTS;
-            let combinations = if allow_paid_omission {
-                allowing_omissions
-            } else {
-                retaining_paid
-            };
-            let mut regrouped = linear::IdSet::default();
-            for choice in &grouped {
-                regrouped.insert(choice.card);
-            }
-            alternative.retain(|attack| !regrouped.contains(attack.card));
+        if allowing_omissions <= COMBATANTS {
             return !funded_attack_combination(
                 &grouped,
-                combinations,
-                allow_paid_omission,
-                &mut alternative,
+                allowing_omissions,
+                true,
+                chosen,
                 &improves,
             );
         }
-        true
+        // Preserve the full joint search for changes of destination.
+        if retaining_paid <= COMBATANTS
+            && funded_attack_combination(&grouped, retaining_paid, false, chosen, &improves)
+        {
+            return false;
+        }
+        if company || defender_requirements != 0 {
+            return true;
+        }
+        // Try omitting a priced attack without enumerating extra declarations
+        // by idle creatures that satisfy no attack requirement. All selected
+        // creatures retain their alternatives, including omission and swaps.
+        let all =
+            self.has_global_attack_requirement(actor) || self.player_attack_preference(actor) != 0;
+        let mut required = linear::IdSet::default();
+        for card in self.attack_requirement_sources(all) {
+            required.insert(card);
+        }
+        legality_work::charge(grouped.len());
+        grouped.retain(|choice| {
+            positions[choice.card as usize].is_some() || required.contains(choice.card)
+        });
+        let focused = legality_work::rows(&grouped)
+            .iter()
+            .fold(1usize, |count, choice| {
+                count.saturating_mul(choice.option_count(true))
+            });
+        focused > COMBATANTS
+            || !funded_attack_combination(&grouped, focused, true, chosen, &improves)
     }
 
     pub(super) fn attack_declaration_complete(&self, actor: Player) -> bool {

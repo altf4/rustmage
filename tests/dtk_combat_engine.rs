@@ -619,44 +619,51 @@ fn a_paid_declaration_can_drop_an_optional_tax_to_make_a_better_attack_payable()
         (optional_def, &OPTIONAL),
         (elves_def, &MUST_ATTACK),
     ]);
-    let mut game = scenario(P);
-    let required = spawn(&mut game, P, Card::GrizzlyBears, Zone::Battlefield);
-    let optional = spawn(&mut game, P, optional_def, Zone::Battlefield);
-    let elves = spawn(&mut game, P, elves_def, Zone::Battlefield);
-    let forests = [
-        put(&mut game, P, "Forest", Zone::Battlefield),
-        put(&mut game, P, "Forest", Zone::Battlefield),
-        put(&mut game, P, "Forest", Zone::Battlefield),
-    ];
-    game.state.players[P.index()].mana = [0; 6];
-    game.state.step = Step::Attackers;
-    game.state.pending = Pending::Attackers;
+    for idle_attackers in [0, 5] {
+        let mut game = scenario(P);
+        let required = spawn(&mut game, P, Card::GrizzlyBears, Zone::Battlefield);
+        let optional = spawn(&mut game, P, optional_def, Zone::Battlefield);
+        let elves = spawn(&mut game, P, elves_def, Zone::Battlefield);
+        let forests = [
+            put(&mut game, P, "Forest", Zone::Battlefield),
+            put(&mut game, P, "Forest", Zone::Battlefield),
+            put(&mut game, P, "Forest", Zone::Battlefield),
+        ];
+        // Optional creatures which cannot improve the score must not
+        // crowd the paid/free substitution out of the funded search.
+        for _ in 0..idle_attackers {
+            put(&mut game, P, "Hill Giant", Zone::Battlefield);
+        }
+        game.state.players[P.index()].mana = [0; 6];
+        game.state.step = Step::Attackers;
+        game.state.pending = Pending::Attackers;
 
-    let mut all_free = game.clone();
-    act(&mut all_free, Action::Attack { card: elves });
-    act(&mut all_free, Action::FinishAttackers);
-    assert!(all_free.observe(P).attack_payment.is_none());
+        let mut all_free = game.clone();
+        act(&mut all_free, Action::Attack { card: elves });
+        act(&mut all_free, Action::FinishAttackers);
+        assert!(all_free.observe(P).attack_payment.is_none());
 
-    act(&mut game, Action::Attack { card: required });
-    let mut overpaid = game.clone();
-    act(&mut overpaid, Action::Attack { card: optional });
-    reject(&mut overpaid, Action::FinishAttackers);
+        act(&mut game, Action::Attack { card: required });
+        let mut overpaid = game.clone();
+        act(&mut overpaid, Action::Attack { card: optional });
+        reject(&mut overpaid, Action::FinishAttackers);
 
-    act(&mut game, Action::Attack { card: elves });
-    act(&mut game, Action::FinishAttackers);
-    assert_eq!(game.observe(P).attack_payment.unwrap().generic, 2);
-    for card in forests[..2].iter().copied() {
-        act(&mut game, Action::TapMana { card });
+        act(&mut game, Action::Attack { card: elves });
+        act(&mut game, Action::FinishAttackers);
+        assert_eq!(game.observe(P).attack_payment.unwrap().generic, 2);
+        for card in forests[..2].iter().copied() {
+            act(&mut game, Action::TapMana { card });
+        }
+        act(
+            &mut game,
+            Action::PayAttackCost {
+                payment: [0, 0, 0, 0, 2, 0],
+            },
+        );
+        assert_eq!(game.state.attackers.len(), 2);
+        assert_eq!(game.state.attackers[0].card, required);
+        assert_eq!(game.state.attackers[1].card, elves);
     }
-    act(
-        &mut game,
-        Action::PayAttackCost {
-            payment: [0, 0, 0, 0, 2, 0],
-        },
-    );
-    assert_eq!(game.state.attackers.len(), 2);
-    assert_eq!(game.state.attackers[0].card, required);
-    assert_eq!(game.state.attackers[1].card, elves);
 }
 
 #[test]
