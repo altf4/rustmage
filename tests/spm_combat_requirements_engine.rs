@@ -720,6 +720,120 @@ fn exact_walker_completion_scores_a_raw_attacker_beyond_the_bounded_inventory() 
 }
 
 #[test]
+fn selected_attackers_do_not_hide_a_remaining_exact_walker_requirement() {
+    let _rules = fixture_rules::activate(&[(card("Liliana, Dreadhorde General"), &EXACT_DEFENDER)]);
+    let owner = Player::P0;
+    let attacker = owner.other();
+    let mut game = scenario(owner);
+    let defender = walker(&mut game, owner);
+    let candidates = (0..65)
+        .map(|_| put(&mut game, attacker, "Bear Cub", Zone::Battlefield))
+        .collect::<Vec<_>>();
+    require_exact_defender(&mut game, defender, Some(candidates[0]));
+    advance_to_attackers_for(&mut game, attacker);
+    let first = game
+        .state
+        .combat_rules
+        .as_ref()
+        .unwrap()
+        .planeswalker_attack_requirements[0];
+    let more = candidates[1..]
+        .iter()
+        .map(|&card| PlaneswalkerAttackRequirementView {
+            attacker: game.object_ref(card),
+            ..first
+        })
+        .collect::<Vec<_>>();
+    game.state
+        .combat_rules
+        .as_mut()
+        .unwrap()
+        .planeswalker_attack_requirements
+        .extend(more);
+
+    for &card in &candidates[..64] {
+        act(&mut game, Action::AttackPlaneswalker { card, defender });
+    }
+    reject(&mut game, Action::FinishAttackers);
+    act(
+        &mut game,
+        Action::AttackPlaneswalker {
+            card: candidates[64],
+            defender,
+        },
+    );
+    finish_combat_choice(&mut game);
+    assert_eq!(game.state.attackers.len(), 65);
+}
+
+#[test]
+fn partial_taxed_attack_uses_only_floating_mana_that_can_pay_for_company() {
+    const MANA_COMPANY: CardRules = CardRules {
+        activated: &[ActivatedAbility::tap(&[Instruction::AddMana(
+            ManaProduction::colored(ChoiceColor::Green, 2),
+        )])],
+        ..COMPANY
+    };
+    let _rules = fixture_rules::activate(&[
+        (card("Liliana, Dreadhorde General"), &EXACT_DEFENDER),
+        (card("Hill Giant"), &MANA_COMPANY),
+        (card("Swiftfoot Boots"), &ATTACK_TAX),
+    ]);
+    let owner = Player::P0;
+    let attacker = owner.other();
+    for restricted in [false, true] {
+        let mut game = scenario(owner);
+        let defender = walker(&mut game, owner);
+        put(&mut game, owner, "Tomik, Orzhov Lawmage", Zone::Battlefield);
+        put(&mut game, owner, "Swiftfoot Boots", Zone::Battlefield);
+        let company = put(&mut game, attacker, "Hill Giant", Zone::Battlefield);
+        let volunteer = put(&mut game, attacker, "Bear Cub", Zone::Battlefield);
+        for _ in 0..64 {
+            put(&mut game, attacker, "Grizzly Bears", Zone::Battlefield);
+        }
+        require_exact_defender(&mut game, defender, Some(company));
+        advance_to_attackers_for(&mut game, attacker);
+        let mana = [0, 0, 0, 0, 2, 0];
+        game.state.players[attacker.index()].mana = mana;
+        if restricted {
+            game.add_produced_mana_lot(
+                attacker,
+                mana,
+                mana_lots::Quality {
+                    restriction: ManaRestrictionView::CreatureSpells,
+                    ..mana_lots::Quality::ORDINARY
+                },
+            );
+        }
+
+        act(&mut game, Action::Attack { card: volunteer });
+        if !restricted {
+            reject(&mut game, Action::FinishAttackers);
+            act(
+                &mut game,
+                Action::AttackPlaneswalker {
+                    card: company,
+                    defender,
+                },
+            );
+        }
+        act(&mut game, Action::FinishAttackers);
+        assert_eq!(game.observe(attacker).attack_payment.unwrap().generic, 2);
+        if restricted {
+            assert!(!game.object_view(company).tapped);
+            choose(
+                &mut game,
+                |action| matches!(action, Action::TapMana { card } | Action::ActivateMana { card, .. } if *card == company),
+            );
+        }
+        choose(&mut game, |action| {
+            matches!(action, Action::PayAttackCost { .. })
+        });
+        assert_eq!(game.state.attackers.len(), if restricted { 1 } else { 2 });
+    }
+}
+
+#[test]
 fn a_taxable_lone_attacker_can_use_the_required_walker_attacker_as_its_companion() {
     let _rules = fixture_rules::activate(&[
         (card("Liliana, Dreadhorde General"), &EXACT_DEFENDER),
