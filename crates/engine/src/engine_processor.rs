@@ -26,7 +26,7 @@ pub(super) enum Continuation {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct Selection {
     pub(super) amount: u16,
-    pub(super) picked: Vec<Pick>,
+    pub(super) picked: legality_work::Rows<Pick>,
     pub(super) continuation: Continuation,
 }
 
@@ -143,12 +143,12 @@ impl Game {
             .map(|(id, _)| self.object_ref(id as CardId))
     }
 
-    fn processor_options(&self, player: Player, picked: &[Pick]) -> Options {
+    fn processor_options(&self, player: Player, picked: &legality_work::Rows<Pick>) -> Options {
         let viewers = self.information_mask(self.decision_controller(player));
         ability_evaluation::during_visit(self, || {
             let mut options = Options::default();
             let mut selected = linear::IdSet::default();
-            for &pick in legality_work::rows(picked) {
+            for &pick in picked.iter() {
                 match pick {
                     Pick::Card(object) => {
                         selected.insert(linear::identity(Some(object)));
@@ -274,7 +274,7 @@ impl Game {
             player,
             selection: Box::new(Selection {
                 amount,
-                picked: Vec::new(),
+                picked: Default::default(),
                 continuation,
             }),
         };
