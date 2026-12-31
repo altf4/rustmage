@@ -153,7 +153,7 @@ fn boom_keg_sacrifices_itself_on_its_own_upkeep_and_triggers_on_any_graveyard_tr
     act(&mut destroyed, target(bear));
     finish(&mut destroyed);
     settle(&mut destroyed);
-    assert_eq!(destroyed.object_view(bear).damage, 3);
+    assert_eq!(destroyed.object_view(bear).zone, Zone::Graveyard);
     g.state.active = Q;
     begin(&mut g, Step::Upkeep);
     assert!(g.state.stack.is_empty());
@@ -316,9 +316,10 @@ fn construct_requires_one_of_its_controllers_colored_permanents_if_possible() {
     passes(&mut g);
     for id in [own, theirs, construct] {
         let object = g.object_ref(id);
-        reject(&mut g, Action::ChooseEffectObject { object });
+        reject(&mut g, Action::Sacrifice { object });
     }
-    pick(&mut g, enchantment);
+    let object = g.object_ref(enchantment);
+    act(&mut g, Action::Sacrifice { object });
     settle(&mut g);
     assert_eq!(g.object_view(enchantment).zone, Zone::Graveyard);
     assert!(g.on_battlefield(creature));
@@ -343,9 +344,10 @@ fn advantage_leaves_the_sacrifice_to_the_chosen_player_then_bolsters_only_its_ca
     assert_eq!(g.actor(), Some(Q));
     for card in [rival, bear, friendly] {
         let object = g.object_ref(card);
-        reject(&mut g, Action::ChooseEffectObject { object });
+        reject(&mut g, Action::Sacrifice { object });
     }
-    pick(&mut g, two);
+    let object = g.object_ref(two);
+    act(&mut g, Action::Sacrifice { object });
     settle(&mut g);
     assert!(g.on_battlefield(one));
     assert_eq!(g.object_view(two).zone, Zone::Graveyard);
@@ -401,6 +403,12 @@ fn daghatar_pays_all_three_hybrid_pairs_to_move_one_counter_between_distinct_cre
         let mut paid = g.clone();
         paid.state.players[0].mana = [0, 0, black, 0, 2 - black, 1];
         act(&mut paid, activation(source, 0));
+        act(
+            &mut paid,
+            Action::ChooseActivationCost {
+                cost: 2 - black as u16,
+            },
+        );
         act(&mut paid, target(source));
         reject(&mut paid, target(source));
         act(&mut paid, target(recipient));
@@ -418,7 +426,12 @@ fn daghatar_pays_all_three_hybrid_pairs_to_move_one_counter_between_distinct_cre
         assert_eq!(paid.counter_count(recipient, PLUS), 1);
     }
     g.state.players[0].mana = [8; 6];
-    activate(&mut g, source, 0, &[recipient, source]);
+    act(&mut g, activation(source, 0));
+    act(&mut g, Action::ChooseActivationCost { cost: 0 });
+    act(&mut g, target(recipient));
+    act(&mut g, target(source));
+    finish(&mut g);
+    pay(&mut g);
     settle(&mut g);
     assert_eq!(g.counter_count(source, PLUS), 4);
 }
