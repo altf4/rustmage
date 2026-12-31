@@ -14547,6 +14547,8 @@ pub enum SelfCastTiming {
     AsThoughFlashAtMostX(u32),
     /// Cast as though it had flash while enough cards of this subtype are in your graveyard.
     AsThoughFlashWithGraveyardSubtype { subtype: &'static str, minimum: u16 },
+    /// Cast as though it had flash while enough cards of any of these kinds are in your graveyard.
+    AsThoughFlashWithGraveyardKinds { kinds: u16, minimum: u16 },
     /// The spell has flash while controlling this subtype.
     FlashWhileControlSubtype(&'static str),
     /// This spell gains flash while its controller has a permanent with the given keyword.
