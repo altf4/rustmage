@@ -10268,6 +10268,8 @@ pub enum Instruction {
     PutTargetsInLibrary(LibraryPosition),
     /// Choose for each surviving target before moving it.
     OwnerLibrary(OwnerLibraryChoice),
+    /// Choose top or bottom of the owner's library for the source's exact graveyard arrivals.
+    ChooseDepartedSourceLibraryPosition,
     /// Move this exact source only if it is still in the named zone.
     PutSourceInLibrary {
         origin: Zone,

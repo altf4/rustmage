@@ -6803,6 +6803,9 @@ impl Game {
             [Instruction::LookAtFaceDownCombatCreatures] => {
                 return self.face_down_combatants().next().is_none();
             }
+            [Instruction::ChooseDepartedSourceLibraryPosition] => {
+                return self.departed_source_in_graveyard(item).next().is_none();
+            }
             _ => {}
         }
         let Some(&first) = block.iter().find(|op| {
@@ -9151,6 +9154,11 @@ impl Game {
                 }
                 Instruction::OwnerLibrary(choice) => {
                     if self.start_target_library(&item, choice) {
+                        return Ok(());
+                    }
+                }
+                Instruction::ChooseDepartedSourceLibraryPosition => {
+                    if self.choose_departed_source_library_position(&item) {
                         return Ok(());
                     }
                 }

@@ -673,6 +673,17 @@ const _: fn(&return_links::ExileContinuation) = |continuation| match continuatio
 check_record!(search::LibrarySearchWindow, switch [], replay [owner, cards]);
 
 check_record!(
+    target_library::TargetLibraryChoice,
+    switch [],
+    replay [source, controller, choice, subject]
+);
+
+const _: fn(target_library::LibraryChoiceSubject) = |subject| match subject {
+    target_library::LibraryChoiceSubject::Targets(_)
+    | target_library::LibraryChoiceSubject::DepartedSource(_) => (),
+};
+
+check_record!(
     search::SearchChoice,
     switch [],
     replay [

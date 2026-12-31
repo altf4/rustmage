@@ -7040,21 +7040,13 @@ impl Game {
                 }
             }
             Pending::TargetLibrary { .. } => {
-                let object = s
+                let choice = s
                     .active_resolution()
                     .target_library
                     .as_ref()
-                    .or_rollback("target library")
-                    .targets[0]
-                    .object
-                    .or_rollback("object");
-                for destination in s
-                    .active_resolution()
-                    .target_library
-                    .as_ref()
-                    .or_rollback("target library")
-                    .destinations()
-                {
+                    .or_rollback("target library");
+                let object = choice.library_choice_object().or_rollback("object");
+                for destination in choice.destinations() {
                     if emit(Action::ChooseLibraryDestination {
                         object,
                         destination,
