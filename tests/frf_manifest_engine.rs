@@ -181,6 +181,49 @@ fn a_form_becomes_an_aura_only_on_resolution_and_enchants_the_exact_face_down_en
 }
 
 #[test]
+fn form_subtypes_share_one_exact_aura_index_per_immutable_visit() {
+    use rustmage_core::engine::ability_world::CharacteristicWorld;
+
+    let form = Card::from_name("Glorious Anthem").unwrap();
+    let _rules = fixture_rules::activate(&[(form, &FORM)]);
+    let p = Player::P0;
+    for (population, granted) in [(40, 1), (171, 8), (171, 170)] {
+        let mut game = scenario(p);
+        let bearer = put(&mut game, p, "Bear Cub", Zone::Battlefield);
+        // Only the resolved Forms have acquired the subtype. Unresolved
+        // copies of the same enchantment exercise negative lookups too.
+        let forms: Vec<_> = (0..population)
+            .map(|_| spawn(&mut game, p, form, Zone::Battlefield))
+            .collect();
+        let resolve = |game: &mut Game, id: CardId| {
+            game.become_creature_aura(game.object_ref(id));
+            game.state.objects[id as usize].attached_to = Some(game.object_ref(bearer));
+        };
+        for &id in &forms[..granted] {
+            resolve(&mut game, id);
+        }
+        for count in [granted, granted + 1] {
+            if count > granted {
+                resolve(&mut game, forms[granted]);
+            }
+            ability_evaluation::during_visit(&game, || {
+                let query = game.characteristic_query();
+                Game::take_relation_reads();
+                Game::limit_next_legality_check(100 * game.state.objects.len());
+                game.check_work(|| {
+                    for (i, &id) in forms.iter().enumerate() {
+                        assert_eq!(query.subtypes(id).has(form, "Aura"), i < count);
+                    }
+                })
+                .expect("bounded subtype lookup across Form Auras");
+                let reads = Game::take_relation_reads();
+                assert!(reads <= count, "{reads} rows for {count} resolved Forms");
+            });
+        }
+    }
+}
+
+#[test]
 fn manifest_uses_the_exiled_creatures_last_controller_and_does_not_manifest_dread() {
     let spell = Card::from_name("Opt").unwrap();
     let _rules = fixture_rules::activate(&[(spell, &SHIFT)]);
