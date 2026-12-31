@@ -52,6 +52,7 @@ struct StackSpellLookups {
 struct Layers {
     owner: LayerOwner,
     needed: Option<bool>,
+    removal: Option<bool>,
     ordinary: Option<Rc<AbilityEvaluation>>,
     inherited: Option<Rc<AbilityEvaluation>>,
     controlled_subtypes: Vec<(Player, &'static [&'static str], bool)>,
@@ -173,6 +174,7 @@ pub(super) fn during_visit<T>(
         scope.replace(Some(Layers {
             owner,
             needed: None,
+            removal: None,
             ordinary: None,
             inherited: None,
             controlled_subtypes: Vec::new(),
@@ -3617,6 +3619,20 @@ pub(super) fn evaluate_if_needed<W: CharacteristicWorld + ?Sized>(
             needed
         });
     needed.then(|| evaluate_abilities(world))
+}
+
+/// The same removal check gates both the layers and each producer's
+/// intrinsic and granted mana. Keep it local to this immutable world.
+pub(super) fn has_ability_removal<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    compute: impl FnOnce() -> bool,
+) -> bool {
+    if let Some(removal) = current(world, |view| view.removal).flatten() {
+        return removal;
+    }
+    let removal = compute();
+    current(world, |view| view.removal = Some(removal));
+    removal
 }
 
 pub(super) fn needs_ability_evaluation<W: CharacteristicWorld + ?Sized>(world: &W) -> bool {

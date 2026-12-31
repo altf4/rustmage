@@ -1606,12 +1606,25 @@ fn basic_land_payment_queries_share_proofs_but_keep_each_action_in_order() {
         put(&mut game, p, "Swamp", Zone::Battlefield);
     }
     let spell = put(&mut game, p, "Deathless Knight", Zone::Hand);
-    for modified in [false, true] {
+    for (modified, passage) in [(false, false), (true, false), (false, true), (true, true)] {
         let mut child = game.clone();
         if modified {
             let haven = put(&mut child, p, "Wolfwillow Haven", Zone::Hand);
             cast(&mut child, haven, Some(Target::Card(first)));
             settle(&mut child);
+        }
+        if passage {
+            use rustmage_core::cards::BasicLandType;
+            let id = put(
+                &mut child,
+                Player::P1,
+                "Multiversal Passage",
+                Zone::Battlefield,
+            );
+            child.set_entry_value(
+                child.object_ref(id),
+                EntryChoiceValue::BasicLandType(BasicLandType::Island),
+            );
         }
         child.state.players[p.index()].mana = [0; 6];
         act(&mut child, Action::AnnounceCast { card: spell });
@@ -1660,7 +1673,7 @@ fn basic_land_payment_queries_share_proofs_but_keep_each_action_in_order() {
                 false
             },
         );
-        assert_eq!(queries, if modified { 3 } else { 2 });
+        let before_menu = ability_evaluation::EVALUATION_COUNT.get();
         assert_eq!(verified, ordinary);
         let listed: Vec<_> = child
             .legal_actions()
@@ -1668,6 +1681,14 @@ fn basic_land_payment_queries_share_proofs_but_keep_each_action_in_order() {
             .filter(|a| matches!(a, Action::TapMana { .. }))
             .collect();
         assert_eq!(listed, ordinary);
+        let reads = ability_evaluation::EVALUATION_COUNT.get() - before_menu;
+        assert_eq!(queries, if modified { 3 } else { 2 });
+        // One parent, one continuation per distinct producer, and only
+        // the enchanted Forest needs a post-tap trigger query.
+        assert!(
+            reads <= 1 + queries + usize::from(modified),
+            "passage={passage} modified={modified} used {reads} full evaluations"
+        );
         let mut first_only = 0;
         assert!(world.visit_spell_payment_moves(
             &goal,
@@ -1682,6 +1703,41 @@ fn basic_land_payment_queries_share_proofs_but_keep_each_action_in_order() {
         assert_eq!(child.snapshot(), before);
         iko::branch(&mut child, ordinary[0].clone());
     }
+}
+
+#[test]
+fn chosen_land_type_keeps_the_existing_payment_window() {
+    use rustmage_core::cards::BasicLandType;
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let id = put(
+        &mut game,
+        Player::P1,
+        "Multiversal Passage",
+        Zone::Battlefield,
+    );
+    game.set_entry_value(
+        game.object_ref(id),
+        EntryChoiceValue::BasicLandType(BasicLandType::Island),
+    );
+    let lands = [(); 65].map(|_| put(&mut game, p, "Island", Zone::Battlefield));
+    let goal = spell_goal(p, [0; 6], 1);
+    let world = FundingState::from_game(&game, &goal);
+    let mut actions = Vec::new();
+    world.visit_spell_payment_moves(&goal, None, |_| true, &mut |a| {
+        actions.push(a);
+        false
+    });
+    assert_eq!(
+        actions,
+        lands[..64]
+            .iter()
+            .map(|&card| Action::TapMana { card })
+            .collect::<Vec<_>>()
+    );
+    let beyond = Action::TapMana { card: lands[64] };
+    assert!(!world.visit_spell_payment_moves(&goal, Some(&beyond), |_| true, &mut |_| true));
+    assert!(game.legal_actions().contains(&beyond));
 }
 
 #[test]

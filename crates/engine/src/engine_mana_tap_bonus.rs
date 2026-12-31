@@ -139,7 +139,10 @@ impl ManaTapBonus {
             kinds & 16 != 0 && object.is_token()
         });
         let creature = kinds.map_or(self.creature_at_tap, |kinds| kinds & 1 != 0);
-        let query = characteristic_query::CharacteristicQuery::in_world(world);
+        // Most static abilities have no effect on this tap. Only compute
+        // the post-payment layers if a provider could affect the event.
+        let query =
+            std::cell::LazyCell::new(|| characteristic_query::CharacteristicQuery::in_world(world));
         for &source in world.static_sources() {
             let provider = world.object(source);
             if sacrificed && source == permanent.card || provider.zone != Zone::Battlefield {
