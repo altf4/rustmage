@@ -73,6 +73,8 @@
     }
   ],
   "rules_tests": [
-    "bfz_gg_landfall::undergrowth_champion_prevents_one_damage_event_per_counter"
+    "bfz_gg_landfall::undergrowth_champion_prevents_one_damage_event_per_counter",
+    "br_damage::champion_or_shield_prevents_both_simultaneous_hits_without_spending_the_other_counter",
+    "br_damage::champion_prevents_simultaneous_damage_only_from_sources_whose_damage_can_be_prevented"
   ]
 }
