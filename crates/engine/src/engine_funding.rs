@@ -4126,6 +4126,7 @@ impl<'g> FundingState<'g> {
                         | StaticAbilityFragment::AttachmentRule(_)
                         | StaticAbilityFragment::CanOnlyBlockOrBeBlockedBySubtype(_)
                         | StaticAbilityFragment::CanBlockOnlyFlying
+                        | StaticAbilityFragment::AttachedCanBlockOnlyFlying
                         | StaticAbilityFragment::ControlledSubtypeCannotBeBlockedByKeyword { .. }
                         | StaticAbilityFragment::ControlledSubtypeCannotBeBlockedBySubtype { .. }
                         | StaticAbilityFragment::ControlledSubtypesBlockedOnlyByGroup(_)
