@@ -81,5 +81,8 @@
     "response_sha256": "5e627cf2bcdd08e4884f1e106e4e0f37e1f9cb9eb6405036b61867d65ad45f5e",
     "oracle_text_sha256": "52c9c0aa869b2cf759bd39344bc993103e9a70dd0cd11181512414555e874fb9"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_black_red_cards::exquisite_firecraft_checks_live_spell_mastery_when_countered"
+  ]
 }

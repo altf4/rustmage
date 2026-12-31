@@ -56,5 +56,8 @@
     "response_sha256": "5e627cf2bcdd08e4884f1e106e4e0f37e1f9cb9eb6405036b61867d65ad45f5e",
     "oracle_text_sha256": "84beeb86a7412597d14c998c7c4243f1bf27445bf42b159d20d9f467a196b118"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_black_red_cards::red_renown_uses_player_combat_and_each_card_keeps_its_additional_ability"
+  ]
 }

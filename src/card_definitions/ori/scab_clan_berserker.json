@@ -86,5 +86,9 @@
     "response_sha256": "5e627cf2bcdd08e4884f1e106e4e0f37e1f9cb9eb6405036b61867d65ad45f5e",
     "oracle_text_sha256": "3380b2f6307b3b7bfa02ae0e20bf76e7572a95691e642c8bd4795c71b0825477"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_black_red_cards::red_renown_uses_player_combat_and_each_card_keeps_its_additional_ability",
+    "ori_black_red_cards::the_renowned_berserker_damages_the_opposing_caster_after_leaving"
+  ]
 }

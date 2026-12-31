@@ -76,5 +76,8 @@
     "response_sha256": "5e627cf2bcdd08e4884f1e106e4e0f37e1f9cb9eb6405036b61867d65ad45f5e",
     "oracle_text_sha256": "c027dc3ebbc6401bacce2838673527e4da0b4c83de63098f5b54c35543720d58"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_black_red_cards::ignition_deals_one_batch_from_the_creature_to_other_creatures_and_opponents"
+  ]
 }

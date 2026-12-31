@@ -61,5 +61,9 @@
     "response_sha256": "5e627cf2bcdd08e4884f1e106e4e0f37e1f9cb9eb6405036b61867d65ad45f5e",
     "oracle_text_sha256": "4455631c16172e9150b94e57bc78c3905cf71a9b0e57ddf9d8e349029e353095"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_black_red_cards::red_renown_uses_player_combat_and_each_card_keeps_its_additional_ability",
+    "ori_black_red_cards::acolyte_damages_each_exact_blocker_before_combat_damage"
+  ]
 }

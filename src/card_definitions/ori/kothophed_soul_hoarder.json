@@ -66,5 +66,8 @@
     "response_sha256": "5e627cf2bcdd08e4884f1e106e4e0f37e1f9cb9eb6405036b61867d65ad45f5e",
     "oracle_text_sha256": "40073528b269648181dd5ff977198756a611db17f1b01de126464f3ace3109fb"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_black_red_cards::kothophed_counts_opposing_ownership_and_also_sees_lands_die"
+  ]
 }
