@@ -23,7 +23,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     ordinal: None,
                 },
             },
-            &[Instruction::damage_players(PlayerSet::EventPlayer, 2)],
+            &[Instruction::damage_players(PlayerSet::CastingPlayer, 2)],
         ),
     ],
     ..CardRules::EMPTY
