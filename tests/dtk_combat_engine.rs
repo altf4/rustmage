@@ -457,3 +457,81 @@ fn a_zero_price_declaration_without_chosen_combat_costs_builds_no_funding_arena(
         Some(true)
     );
 }
+
+#[test]
+fn paid_attackers_must_jointly_reassign_exact_walkers_at_the_same_total_price() {
+    let definition = Card::from_name("Bear Cub").unwrap();
+    let _rules = fixture_rules::activate(&[(definition, &BEHEMOTH)]);
+    for defender_tax in [false, true] {
+        let mut game = scenario(P);
+        let left = spawn(&mut game, P, definition, Zone::Battlefield);
+        let right = spawn(&mut game, P, definition, Zone::Battlefield);
+        let walker = put(
+            &mut game,
+            Q,
+            "Liliana, Dreadhorde General",
+            Zone::Battlefield,
+        );
+        let other = put(&mut game, Q, "Elspeth, Storm Slayer", Zone::Battlefield);
+        for id in [walker, other] {
+            game.add_counter(id, CounterKind::Loyalty, 5);
+        }
+        put(&mut game, Q, "Tomik, Orzhov Lawmage", Zone::Battlefield);
+        if defender_tax {
+            put(&mut game, Q, "Archangel of Tithes", Zone::Battlefield);
+        }
+        game.state.step = Step::Attackers;
+        game.state.pending = Pending::Attackers;
+        let total = if defender_tax { 6 } else { 4 };
+        game.state.players[P.index()].mana = [0, 0, 0, 0, 0, total];
+        let first = game.object_ref(walker);
+        let second = game.object_ref(other);
+        let switch_requirements = |branch: &mut Game| {
+            for (card, defender) in [(left, first), (right, second)] {
+                let attacker = branch.object_ref(card);
+                let turn = branch.state.turn;
+                branch
+                    .state
+                    .combat_rules
+                    .get_or_insert_with(Default::default)
+                    .planeswalker_attack_requirements
+                    .push(PlaneswalkerAttackRequirementView {
+                        attacker,
+                        defender,
+                        next_controller_turn: Some(turn),
+                        first_declaration_reached: true,
+                    });
+            }
+        };
+        let attack = |card, defender| Action::AttackPlaneswalker { card, defender };
+
+        // Build a crossed prefix separately so completion is checked even
+        // when action generation already declines the first crossed pair.
+        let mut crossed = game.clone();
+        act(&mut crossed, attack(left, second));
+        act(&mut crossed, attack(right, first));
+        switch_requirements(&mut crossed);
+        reject(&mut crossed, Action::FinishAttackers);
+
+        switch_requirements(&mut game);
+        reject(&mut game, attack(left, second));
+        act(&mut game, attack(left, first));
+        act(&mut game, attack(right, second));
+        act(&mut game, Action::FinishAttackers);
+        assert_eq!(game.observe(P).attack_payment.unwrap().generic, total);
+        act(
+            &mut game,
+            Action::PayAttackCost {
+                payment: [0, 0, 0, 0, 0, total],
+            },
+        );
+        assert_eq!(
+            game.state.attackers[0].defender,
+            Some(CombatDefender::Planeswalker(first))
+        );
+        assert_eq!(
+            game.state.attackers[1].defender,
+            Some(CombatDefender::Planeswalker(second))
+        );
+    }
+}
