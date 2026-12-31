@@ -899,9 +899,11 @@ impl Game {
                     }
                 }
                 let mut best_free = independent.max(battle.filter(|_| qualifying_bonus == 0));
-                if best_free < Some(requirements) {
-                    // Routes without an exact weight matter only when no
-                    // independent route can already earn the same score.
+                if (requirements != 0 || qualifying_bonus != 0 || company)
+                    && best_free < Some(requirements)
+                {
+                    // Routes without an exact weight matter only when they
+                    // can improve the score or supply a needed companion.
                     let allowed = walkers.iter().copied().filter(|(walker, _)| {
                         weights.is_none_or(|weights| !weights.contains_key(walker))
                             && (walker_cost == 0
