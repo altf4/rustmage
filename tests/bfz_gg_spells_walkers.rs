@@ -150,6 +150,26 @@ fn kiora_untaps_optional_groups_and_reveals_four_for_creatures_and_lands() {
         assert!(neither.object_view(id).tapped);
     }
 
+    let mut no_eligible = game.clone();
+    let revealed = ["Opt", "Divination", "Shock", "Bone Saw"]
+        .map(|name| put(&mut no_eligible, player, name, Zone::Library));
+    loyalty(&mut no_eligible, kiora, 1);
+    if matches!(no_eligible.state.pending, Pending::PayCosts { .. }) {
+        pay(&mut no_eligible);
+    }
+    settle(&mut no_eligible);
+    assert_eq!(no_eligible.hand_count(player), 0);
+    assert_eq!(no_eligible.counter_count(kiora, CounterKind::Loyalty), 2);
+    let public = no_eligible.observe(enemy).zone_reveals;
+    assert_eq!(public.len(), 4);
+    for id in revealed {
+        let object = no_eligible.object_view(id);
+        assert_eq!(object.zone, Zone::Graveyard);
+        assert!(public.iter().any(|event| {
+            event.card == object.card && event.from == Zone::Library && event.owner == player
+        }));
+    }
+
     loyalty(&mut game, kiora, 1);
     if matches!(game.state.pending, Pending::PayCosts { .. }) {
         pay(&mut game);

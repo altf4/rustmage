@@ -12,19 +12,21 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ActivatedAbility::loyalty(
             -2,
             TargetPlan::NONE,
-            &[Instruction::SelectLibrary(LibrarySelectionEffect {
-                spec: LibrarySelectionSpec {
-                    count: LibrarySelectionCount::DistinctCardTypes(CREATURE_KIND | LAND_KIND),
-                    filter: LibrarySelectionFilter::Any,
-                    optional: true,
-                    reveal: true,
-                    remainder: LibraryRemainder::Graveyard,
+            &[Instruction::SelectLibraryToHandRememberCount(
+                LibrarySelectionEffect {
+                    spec: LibrarySelectionSpec {
+                        count: LibrarySelectionCount::DistinctCardTypes(CREATURE_KIND | LAND_KIND),
+                        filter: LibrarySelectionFilter::Any,
+                        optional: true,
+                        reveal: true,
+                        remainder: LibraryRemainder::Graveyard,
+                    },
+                    look: LibraryLook::Fixed(4),
+                    destination: LibraryPickDestination::Hand,
+                    public: true,
+                    maximum_mana_value: None,
                 },
-                look: LibraryLook::Fixed(4),
-                destination: LibraryPickDestination::Hand,
-                public: true,
-                maximum_mana_value: None,
-            })],
+            )],
         ),
         ActivatedAbility::loyalty(
             -8,
