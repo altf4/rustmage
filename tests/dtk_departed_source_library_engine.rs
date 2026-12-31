@@ -32,8 +32,12 @@ fn the_former_controller_can_decline_or_place_the_exact_card_in_its_owners_libra
         let arrival = game.object_ref(card);
         assert_ne!(arrival, battlefield);
         assert_eq!(game.object_view(card).zone, Zone::Graveyard);
-        assert_eq!(game.state.stack[0].controller, controller);
-        assert!(game.state.stack[0].targets.is_empty());
+        let trigger = &game.state.stack[0];
+        assert_eq!(trigger.controller, controller);
+        assert!(trigger.targets.is_empty());
+        assert_eq!(trigger.source_identity().unwrap().0, battlefield);
+        let death = trigger.source_move.as_ref().unwrap();
+        assert_eq!((death.before, death.after), (battlefield, arrival));
 
         let mut stale = game.clone();
         stale.move_object(card, Zone::Exile);
@@ -52,7 +56,7 @@ fn the_former_controller_can_decline_or_place_the_exact_card_in_its_owners_libra
         let view = game.observe(controller).target_library.unwrap();
         assert_eq!(
             (view.source, view.target, view.player),
-            (battlefield, arrival, controller)
+            (arrival, arrival, controller)
         );
         assert!(game.observe(owner).target_library.is_none());
         reject(
@@ -72,8 +76,17 @@ fn the_former_controller_can_decline_or_place_the_exact_card_in_its_owners_libra
             };
             assert_eq!(game.apply(owner, choose.clone()), Err(Error::WrongActor));
             assert_eq!(game.snapshot(), checkpoint);
-            check_partial_menu(&game, &choose);
+            let index = game
+                .legal_actions()
+                .iter()
+                .position(|action| *action == choose)
+                .unwrap();
+            let mut indexed = game.clone();
+            indexed
+                .apply_index(controller, game.revision(), index)
+                .unwrap();
             act(&mut game, choose);
+            assert_eq!(game.snapshot(), indexed.snapshot());
             settle(&mut game);
             let library = &game.state.players[owner.index()].library;
             let on_top = destination == LibraryDestination::Top;

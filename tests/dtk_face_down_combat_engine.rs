@@ -46,10 +46,11 @@ fn declare_attack(game: &mut Game, attacker: CardId) {
     passes(game);
 }
 
-fn wind(game: &mut Game, viewer: Player) {
+fn wind(game: &mut Game, viewer: Player, island: CardId) {
     if game.actor() != Some(viewer) {
         act(game, Action::Pass);
     }
+    act(game, Action::TapMana { card: island });
     let spell = put(game, viewer, "Opt", Zone::Hand);
     cast(game, spell, None);
     passes(game);
@@ -74,6 +75,7 @@ fn a_private_look_learns_only_the_current_face_down_attackers_and_blockers() {
     for opposing_attacker in [false, true] {
         let active = if opposing_attacker { enemy } else { viewer };
         let mut game = scenario(active);
+        let island = put(&mut game, viewer, "Island", Zone::Battlefield);
         let first = cloak(&mut game, enemy, "Grizzly Bears");
         let bench = cloak(&mut game, enemy, "Healer's Hawk");
         let friendly = cloak(&mut game, viewer, "Hill Giant");
@@ -93,7 +95,7 @@ fn a_private_look_learns_only_the_current_face_down_attackers_and_blockers() {
             // from combat. The independent blocker roster still qualifies.
             let mut abandoned = game.clone();
             abandoned.move_object(attacker, Zone::Exile);
-            wind(&mut abandoned, viewer);
+            wind(&mut abandoned, viewer, island);
             act(&mut abandoned, Action::ChooseOptional { accept: true });
             settle(&mut abandoned);
             assert_eq!(
@@ -104,7 +106,7 @@ fn a_private_look_learns_only_the_current_face_down_attackers_and_blockers() {
         }
 
         let public_reveals = game.observe(enemy).zone_reveals.len();
-        wind(&mut game, viewer);
+        wind(&mut game, viewer, island);
         let mut declined = game.clone();
         act(&mut declined, Action::ChooseOptional { accept: false });
         passes(&mut declined);
@@ -147,11 +149,12 @@ fn the_fog_works_without_a_face_down_combatant() {
     let viewer = Player::P0;
     let enemy = viewer.other();
     let mut game = scenario(enemy);
+    let island = put(&mut game, viewer, "Island", Zone::Battlefield);
     let bench = cloak(&mut game, enemy, "Healer's Hawk");
     let attacker = put(&mut game, enemy, "Hill Giant", Zone::Battlefield);
     declare_attack(&mut game, attacker);
     act(&mut game, Action::FinishBlockers);
-    wind(&mut game, viewer);
+    wind(&mut game, viewer, island);
     settle(&mut game);
     assert_eq!(game.state.step, Step::Blockers);
     assert_eq!(known(&game, viewer, bench), None);

@@ -841,20 +841,16 @@ impl Game {
 
     pub(super) fn shield_target_spell_damage_this_turn(&mut self, item: &SpellView) {
         let group = self.state.active_resolution().target_group;
-        let spell = item.targets.iter().find_map(|bound| {
-            if bound.group == group
-                && let Target::Stack(id) = bound.target
-            {
-                self.state.stack.iter().find_map(|spell| {
-                    (spell.id == id && spell.kind == StackKind::Spell)
-                        .then_some(spell.source)
-                        .flatten()
-                        .map(|source| source.object)
-                })
-            } else {
-                None
-            }
-        });
+        let spell = item
+            .targets
+            .iter()
+            .filter(|bound| bound.group == group)
+            .find_map(|bound| {
+                self.bound_stack_item(bound)
+                    .filter(|spell| spell.kind == StackKind::Spell)
+                    .and_then(SpellView::source)
+                    .map(|source| source.object)
+            });
         if let Some(spell) = spell {
             self.install_target_source_shield(item, spell, None, true);
         }

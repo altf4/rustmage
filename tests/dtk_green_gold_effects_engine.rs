@@ -78,14 +78,9 @@ fn a_turn_shield_stops_each_hit_from_the_targeted_copy_and_expires_at_cleanup() 
         hit,
         &[Target::Player(player), Target::Player(enemy)],
     );
-    let original = game.state.stack.last().unwrap().id;
+    let original = Target::Spell(hit);
     act(&mut game, Action::AnnounceCast { card: copy });
-    act(
-        &mut game,
-        Action::ChooseTarget {
-            target: Target::Stack(original),
-        },
-    );
+    act(&mut game, Action::ChooseTarget { target: original });
     pay(&mut game);
     passes(&mut game);
     let copied = game.state.stack.last().unwrap();
@@ -94,33 +89,36 @@ fn a_turn_shield_stops_each_hit_from_the_targeted_copy_and_expires_at_cleanup() 
         copied.source.unwrap().object,
         game.state.stack[0].source.unwrap().object
     );
-    let copy_id = copied.id;
-    cast(&mut game, shield, Some(Target::Stack(copy_id)));
-    passes(&mut game);
-    passes(&mut game);
-    assert_eq!(totals(&game), [20, 20]);
-    settle(&mut game);
-    assert_eq!(totals(&game), [18, 17]);
+    let copy = Target::Stack(copied.id);
+    for (protected, after_copy) in [(copy, [20, 20]), (original, [18, 17])] {
+        let mut branch = game.clone();
+        cast(&mut branch, shield, Some(protected));
+        passes(&mut branch);
+        passes(&mut branch);
+        assert_eq!(totals(&branch), after_copy);
+        settle(&mut branch);
+        assert_eq!(totals(&branch), [18, 17]);
 
-    game.begin_step(Step::End);
-    game.give_priority();
-    game.prepare_triggers();
-    while matches!(game.state.pending, Pending::OrderTriggers { .. }) {
-        choose(&mut game, |action| {
-            matches!(action, Action::PutTrigger { .. })
-        });
+        branch.begin_step(Step::End);
+        branch.give_priority();
+        branch.prepare_triggers();
+        while matches!(branch.state.pending, Pending::OrderTriggers { .. }) {
+            choose(&mut branch, |action| {
+                matches!(action, Action::PutTrigger { .. })
+            });
+        }
+        settle(&mut branch);
+        assert_eq!(totals(&branch), [18, 16]);
+        passes(&mut branch);
+        assert_ne!(branch.state.active, player);
+        while matches!(branch.state.pending, Pending::OrderTriggers { .. }) {
+            choose(&mut branch, |action| {
+                matches!(action, Action::PutTrigger { .. })
+            });
+        }
+        settle(&mut branch);
+        assert_eq!(totals(&branch), [18, 14]);
     }
-    settle(&mut game);
-    assert_eq!(totals(&game), [18, 16]);
-    passes(&mut game);
-    assert_ne!(game.state.active, player);
-    while matches!(game.state.pending, Pending::OrderTriggers { .. }) {
-        choose(&mut game, |action| {
-            matches!(action, Action::PutTrigger { .. })
-        });
-    }
-    settle(&mut game);
-    assert_eq!(totals(&game), [18, 14]);
 }
 
 #[test]
@@ -151,7 +149,7 @@ fn a_spell_only_targeting_rule_tracks_live_control_and_rechecks_old_targets() {
     let mut game = scenario(enemy);
     let creature = put(&mut game, protected, "Grizzly Bears", Zone::Battlefield);
     let activator = spawn(&mut game, enemy, activator, Zone::Battlefield);
-    put(&mut game, enemy, "Island", Zone::Battlefield);
+    let island = put(&mut game, enemy, "Island", Zone::Battlefield);
     let murder = put(&mut game, enemy, "Murder", Zone::Hand);
     let unsummon = put(&mut game, enemy, "Unsummon", Zone::Hand);
     let own_unsummon = put(&mut game, protected, "Unsummon", Zone::Hand);
@@ -217,6 +215,7 @@ fn a_spell_only_targeting_rule_tracks_live_control_and_rechecks_old_targets() {
         act(&mut game, Action::Pass);
     }
     assert_eq!(game.actor(), Some(enemy));
+    act(&mut game, Action::TapMana { card: island });
     cast(&mut game, unsummon, Some(Target::Card(entrant)));
     settle(&mut game);
     assert_eq!(game.object_view(entrant).zone, Zone::Hand);
