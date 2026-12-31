@@ -723,7 +723,13 @@ check_record!(
 check_record!(
     replacements::DamageRedirectionRecipients,
     switch [],
-    replay [by_player, by_target]
+    replay [by_player, by_target, counter_prevention]
+);
+
+check_record!(
+    replacements::CounterPreventionIndex,
+    switch [],
+    replay [positions, applied]
 );
 
 check_record!(
