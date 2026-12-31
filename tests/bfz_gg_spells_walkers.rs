@@ -42,7 +42,7 @@ fn bring_to_light_searches_at_the_paid_color_ceiling_and_casts_the_exact_card() 
         "Shock",
         "Divination",
         "Day of Judgment",
-        "Ornithopter",
+        "Bone Saw",
     ]
     .map(|name| put(&mut game, player, name, Zone::Library));
     let spell = put(&mut game, player, "Bring to Light", Zone::Hand);
@@ -337,6 +337,7 @@ fn converge_counts_distinct_colors_without_counting_colorless_or_repeated_mana()
         act(&mut skyrider, Action::AnnounceCast { card: elf });
         act(&mut skyrider, Action::ChooseX { value: x });
         act(&mut skyrider, Action::PayCosts { payment });
+        assert_eq!(skyrider.state.stack.last().unwrap().x, Some(x));
         settle(&mut skyrider);
         assert_eq!(stats(&skyrider, elf), (counted, counted));
         assert!(skyrider.keywords(elf).contains(Keywords::FLYING));

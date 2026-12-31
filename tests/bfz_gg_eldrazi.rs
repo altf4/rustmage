@@ -130,6 +130,9 @@ fn void_attendant_processes_at_activation_and_creates_the_scion_at_resolution() 
     game.state.players[player.index()].mana = payment;
     act(&mut game, activate);
     act(&mut game, Action::PayCosts { payment });
+    choose(&mut game, |action| {
+        matches!(action, Action::ChooseCastCost { .. })
+    });
     let own = game.object_ref(own);
     let foreign = game.object_ref(foreign);
     reject(&mut game, Action::DeclineProcessing);

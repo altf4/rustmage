@@ -276,6 +276,7 @@ fn angelic_captain_counts_only_other_allies_still_attacking_on_resolution() {
     ]
     .map(|name| put(&mut game, player, name, Zone::Battlefield));
     let bounce = put(&mut game, enemy, "Boomerang", Zone::Hand);
+    let islands = [(); 2].map(|_| put(&mut game, enemy, "Island", Zone::Battlefield));
     game.begin_step(Step::BeginCombat);
     passes(&mut game);
     for card in [captain, commando, second, other] {
@@ -284,6 +285,9 @@ fn angelic_captain_counts_only_other_allies_still_attacking_on_resolution() {
     act(&mut game, Action::FinishAttackers);
     assert_eq!(game.state.stack.len(), 1);
     act(&mut game, Action::Pass);
+    for card in islands {
+        act(&mut game, Action::TapMana { card });
+    }
     cast(&mut game, bounce, Some(Target::Card(second)));
     settle(&mut game);
     assert_eq!(stats(&game, captain), (5, 4));
