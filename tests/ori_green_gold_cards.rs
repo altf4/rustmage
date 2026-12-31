@@ -892,6 +892,7 @@ fn evolutionary_leap_pays_one_creature_and_reveals_through_the_first_creature_or
     for has_creature in [false, true] {
         let mut game = scenario(player);
         clear_library(&mut game, player);
+        let below = has_creature.then(|| put(&mut game, player, "Swamp", Zone::Library));
         let creature = has_creature.then(|| put(&mut game, player, "Bear Cub", Zone::Library));
         let spells =
             ["Giant Growth", "Mountain"].map(|name| put(&mut game, player, name, Zone::Library));
@@ -921,19 +922,22 @@ fn evolutionary_leap_pays_one_creature_and_reveals_through_the_first_creature_or
             if game.legal_actions().contains(&pick) {
                 act(&mut game, pick);
             }
-            if game
-                .legal_actions()
-                .contains(&Action::FinishLibrarySelection)
-            {
-                act(&mut game, Action::FinishLibrarySelection);
-            }
-            assert_eq!(game.object_view(card).zone, Zone::Hand);
+        }
+        if game
+            .legal_actions()
+            .contains(&Action::FinishLibrarySelection)
+        {
+            act(&mut game, Action::FinishLibrarySelection);
         }
         settle(&mut game);
         assert_eq!(
             game.observe(player.other()).zone_reveals.len(),
             2 + usize::from(has_creature)
         );
+        if let Some(card) = creature {
+            assert_eq!(game.object_view(card).zone, Zone::Hand);
+            assert_eq!(game.top_library_card(player), below);
+        }
         for card in spells {
             assert_eq!(game.object_view(card).zone, Zone::Library);
         }
@@ -994,7 +998,7 @@ fn llanowar_empath_scries_privately_and_reveals_the_new_top_even_when_not_a_crea
         cast(&mut game, empath, None);
         passes(&mut game);
         passes(&mut game);
-        assert!(game.observe(player.other()).zone_reveals.is_empty());
+        assert!(game.observe(player.other()).last_library_reveal.is_none());
         act(
             &mut game,
             Action::ArrangeLibrary {
@@ -1011,12 +1015,19 @@ fn llanowar_empath_scries_privately_and_reveals_the_new_top_even_when_not_a_crea
         );
         settle(&mut game);
         assert_eq!(game.object_view(chosen).zone, destination);
-        assert!(
-            game.observe(player.other())
-                .zone_reveals
-                .iter()
-                .any(|event| event.card == game.object_view(chosen).card)
-        );
+        let opponent = game.observe(player.other());
+        let reveal = opponent.last_library_reveal.unwrap();
+        assert_eq!(reveal.revealed.card, game.object_view(chosen).card);
+        assert_eq!(reveal.revealed.object, RevealedLibraryCard::FACE_ONLY);
+        if destination == Zone::Hand {
+            assert!(opponent.known_hand.contains(&game.object_ref(chosen)));
+        } else {
+            assert_eq!(game.top_library_card(player), Some(chosen));
+            assert_eq!(
+                opponent.known_library_top[player.index()],
+                Some(reveal.revealed)
+            );
+        }
     }
 }
 
