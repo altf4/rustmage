@@ -2,6 +2,7 @@ use rustmage as _;
 
 mod support;
 
+mod frf_blocks_engine;
 mod frf_channel_harm_engine;
 mod frf_cohorts_engine;
 mod frf_combat_cast_engine;

@@ -3,6 +3,7 @@ use super::*;
 
 /// Allocation domain after reserving pool space for mana replacements. Fixed
 /// and flexible storage abilities share the same quantity and membership code.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy)]
 pub(super) struct CounterMana {
     capacity: Mana,

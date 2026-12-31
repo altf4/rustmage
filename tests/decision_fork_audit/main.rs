@@ -497,6 +497,14 @@ fn ori_storage_mana_forks() {
     audit.check(&[K::SourceCounterAmount, K::PayCosts]);
 }
 
+mod frf_blocks;
+#[test]
+fn frf_blocks_forks() {
+    let mut audit = Audit::default();
+    frf_blocks::exercise(&mut audit);
+    audit.check(&[K::Blockers, K::BlockPayment]);
+}
+
 mod frf_storage;
 #[test]
 fn frf_storage_forks() {

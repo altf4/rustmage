@@ -158,3 +158,56 @@ fn large_counter_payments_have_bounded_menus_and_arbitrary_checked_color_allocat
         u64::from(u32::MAX) - 1_000_000_000
     );
 }
+
+#[test]
+fn storage_witnesses_ignore_floating_mana_ineligible_for_the_dragon() {
+    let _fixture = fixture_rules::activate(&[(Card::from_name("Rogue's Passage").unwrap(), &LAND)]);
+    let (mut g, land) = game_with_land(6);
+    let mage = put(&mut g, P, "Abstract Paintmage", Zone::Battlefield);
+    let quality = mana_lots::Quality::capture(
+        &g,
+        mage,
+        ManaQuality::restricted(ManaRestriction::InstantSorcery),
+    );
+    let floating = [0, 1, 0, 1, 0, 0];
+    g.add_quality_mana(P, floating, Some(quality));
+    let dragon = put(&mut g, P, "Sprite Dragon", Zone::Hand);
+    act(&mut g, Action::AnnounceCast { card: dragon });
+    act(&mut g, start(land));
+    assert_eq!(g.source_counter_choice().unwrap().maximum, 6);
+    act(&mut g, Action::ChooseSourceCounterAmount { amount: 6 });
+    if !g.object_view(land).tapped {
+        pay(&mut g);
+    }
+    let mixed = Action::ChooseMana {
+        production: [0, 1, 0, 5, 0, 0],
+    };
+    assert!(g.legal_actions().contains(&mixed));
+    act(&mut g, mixed);
+    pay(&mut g);
+    settle(&mut g);
+    assert!(g.on_battlefield(dragon));
+    assert_eq!(g.state.players[0].mana, [0, 1, 0, 5, 0, 0]);
+}
+
+#[test]
+fn reflected_colors_ignore_counter_cost_and_restrictions_on_the_opposing_land() {
+    let _fixture = fixture_rules::activate(&[(Card::from_name("Rogue's Passage").unwrap(), &LAND)]);
+    let mut g = scenario(P);
+    let land = put(&mut g, P.other(), "Rogue's Passage", Zone::Battlefield);
+    g.state.objects[land as usize].tapped = true;
+    let stone = put(&mut g, P, "Fellwar Stone", Zone::Battlefield);
+    g.state.players[0].mana = [0; 6];
+    for i in 0..5 {
+        let mut production = [0; 6];
+        production[i] = 1;
+        let mut branch = g.clone();
+        act(&mut branch, tap(stone, 0, production));
+        assert_eq!(branch.state.players[0].mana, production);
+        if i == 3 {
+            let shock = put(&mut branch, P, "Shock", Zone::Hand);
+            announce(&mut branch, shock, &[Target::Player(P.other())]);
+        }
+    }
+    reject(&mut g, tap(stone, 0, [0, 0, 0, 0, 0, 1]));
+}
