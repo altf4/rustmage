@@ -310,3 +310,66 @@ fn mandatory_free_blocks_past_the_optimizer_prefix_are_checked_with_bounded_work
         assert_eq!(g.state.blocks.len(), count);
     }
 }
+
+#[test]
+fn a_late_flying_or_reach_blocker_is_still_required_after_many_ground_creatures() {
+    let _rules = fixture_rules::activate(&[(Card::Shock, &CHOOSE)]);
+    for (name, menace) in [
+        ("Serra Angel", false),
+        ("Giant Spider", false),
+        ("Giant Spider", true),
+    ] {
+        let mut g = scenario(P);
+        let attacker = put(&mut g, P, "Serra Angel", Zone::Battlefield);
+        if menace {
+            g.state.objects[attacker as usize].gained_keywords = Keywords::MENACE;
+        }
+        force(&mut g, P);
+        for _ in 0..64 {
+            put(&mut g, Q, "Bear Cub", Zone::Battlefield);
+        }
+        let first = put(&mut g, Q, name, Zone::Battlefield);
+        let needed = if menace {
+            let mut unable = g.clone();
+            declare(&mut unable, &[attacker]);
+            act(&mut unable, Action::FinishBlockers);
+            vec![first, put(&mut g, Q, name, Zone::Battlefield)]
+        } else {
+            vec![first]
+        };
+        declare(&mut g, &[attacker]);
+        Game::take_block_pair_checks();
+        reject(&mut g, Action::FinishBlockers);
+        assert!(Game::take_block_pair_checks() <= 4 * 192);
+        for &blocker in &needed {
+            branch(&mut g, block(blocker, attacker));
+        }
+        branch(&mut g, Action::FinishBlockers);
+        assert_eq!(g.state.blocks.len(), needed.len());
+    }
+}
+
+#[test]
+fn a_late_ground_attacker_still_needs_every_free_blocker_after_many_fliers() {
+    let _rules = fixture_rules::activate(&[(Card::Shock, &CHOOSE)]);
+    let mut g = scenario(P);
+    let mut attackers = [(); 3]
+        .map(|_| put(&mut g, P, "Serra Angel", Zone::Battlefield))
+        .to_vec();
+    let ground = put(&mut g, P, "Hill Giant", Zone::Battlefield);
+    attackers.push(ground);
+    force(&mut g, P);
+    let blockers = [(); 64].map(|_| put(&mut g, Q, "Bear Cub", Zone::Battlefield));
+    declare(&mut g, &attackers);
+    Game::take_block_pair_checks();
+    reject(&mut g, Action::FinishBlockers);
+    assert!(Game::take_block_pair_checks() <= 4 * 192);
+    branch(&mut g, block(blockers[0], ground));
+    for &blocker in &blockers[1..63] {
+        g.record_block(blocker, ground);
+    }
+    reject(&mut g, Action::FinishBlockers);
+    branch(&mut g, block(blockers[63], ground));
+    branch(&mut g, Action::FinishBlockers);
+    assert_eq!(g.state.blocks.len(), blockers.len());
+}
