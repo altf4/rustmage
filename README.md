@@ -261,24 +261,4 @@ Tabletop snapshot through **2026-10-15**.
 
 `█████████████████░░░`
 
-All 112 distinct cards in the eight [Spellbench Pauper decks](tests/pauper_scenarios/spellbench.txt)
-are supported. The [game tests](tests/pauper_scenarios/games.rs) play each deck
-from both starting positions and replay the same decisions.
 
-Of the 4,854 candidates in the XMage dependency review, 4,834 have
-implementations and [scenario tests](tests/pauper_scenarios/main.rs).
-The [remaining 20 candidates](docs/pauper-remaining.csv) need additional
-engine support.
-
-Two interactions still need engine work.
-
-- When three or more attackers share a blocker, the engine counts only one
-  later attacker toward lethal damage. It can require a trampling attacker
-  to assign too much damage to that blocker.
-- When a player splits a prevention shield across simultaneous hits and a
-  second effect prevents a later hit, the first shield may retain too much
-  prevention.
-
-For cards with draft abilities, [`Draft`](crates/engine/src/draft.rs) takes
-prearranged booster packs and exposes each seat's picks and private views
-before deck construction.

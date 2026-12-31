@@ -219,6 +219,9 @@ class ValidatorTests(unittest.TestCase):
                 format_index = next(i for i, (command, _) in enumerate(commands)
                                     if 'scripts/format_workspace.py' in command)
                 self.assertEqual(timeouts[format_index], 90 if platform == 'win32' else 45)
+                contracts_index = next(i for i, (command, _) in enumerate(commands)
+                                       if 'scripts/test_assurance_runner.py' in command)
+                self.assertEqual(timeouts[contracts_index], 90 if platform == 'win32' else 60)
                 index = next(i for i, (command, _) in enumerate(commands)
                              if 'scripts/run_native_tests.py' in command)
                 command = commands[index][0]
