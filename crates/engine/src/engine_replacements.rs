@@ -27,9 +27,11 @@ impl DamageProviderIndex {
             let (mut general, mut controller, mut exact) = (false, false, false);
             for fragment in object.card.static_fragments() {
                 match fragment {
-                    Fragment::Replacement(_, ReplacementSpec::DoubleDamageToController) => {
-                        controller = true
-                    }
+                    Fragment::Replacement(
+                        _,
+                        ReplacementSpec::DoubleDamageToController
+                        | ReplacementSpec::PreventCreatureDamageToController(_),
+                    ) => controller = true,
                     Fragment::Replacement(_, ReplacementSpec::DoubleDamageToSelf) => exact = true,
                     Fragment::Replacement(..) => general = true,
                     _ => {}
@@ -3144,9 +3146,16 @@ impl Game {
                             && *planeswalker_recipient == Some(object.controller)
                             && self.damage_prevention_allowed(event)
                     }
-                    ReplacementSpec::PreventOpposingDamageToController(amount) => {
+                    ReplacementSpec::PreventOpposingDamageToController(amount)
+                    | ReplacementSpec::PreventCreatureDamageToController(amount) => {
+                        let source_matches = match spec {
+                            ReplacementSpec::PreventCreatureDamageToController(_) => {
+                                event.source.facts.is_creature()
+                            }
+                            _ => event.source.controller != object.controller,
+                        };
                         amount != 0
-                            && event.source.controller != object.controller
+                            && source_matches
                             && event.target == Target::Player(object.controller)
                             && self.damage_prevention_allowed(event)
                     }
@@ -3956,6 +3965,7 @@ impl Game {
                 );
             }
             ReplacementSpec::PreventOpposingDamageToController(amount)
+            | ReplacementSpec::PreventCreatureDamageToController(amount)
             | ReplacementSpec::PreventOpposingDamageToControllerOrPermanent(amount)
             | ReplacementSpec::PreventDamageToEquippedCreature(amount)
             | ReplacementSpec::PreventDamageToControlledPlaneswalkers(amount) => {

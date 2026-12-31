@@ -13172,6 +13172,8 @@ pub enum ReplacementSpec {
     /// Prevent this much damage from each opposing source to the controller or their permanents.
     /// Prevent this much damage from each opposing source to the provider's controller.
     PreventOpposingDamageToController(u32),
+    /// Prevent this much damage from a creature to the provider's controller.
+    PreventCreatureDamageToController(u32),
     /// Prevent all damage by sources with the provider's chosen name to its controller or their permanents.
     PreventChosenNameDamageToControllerOrPermanent,
     PreventOpposingDamageToControllerOrPermanent(u32),
