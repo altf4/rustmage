@@ -552,10 +552,18 @@ fn the_enchantment_animation_counts_auras_and_existing_creatures_but_excludes_it
     assert_eq!(stats(&game, guardian), (4, 4));
 
     let mut copy_branch = game.clone();
-    let copied = put(&mut copy_branch, player, "Forest", Zone::Battlefield);
     let arena = Card::from_name("Phyrexian Arena").unwrap();
-    copy_branch.set_copy_recipe(copy_branch.object_ref(copied), CopyRecipe::new(arena));
-    assert_eq!(stats(&copy_branch, copied), (3, 3));
+    copy_branch.stage_copy_creation(player, CopyRecipe::new(arena), 1);
+    settle(&mut copy_branch);
+    let copied = copy_branch
+        .observe(player)
+        .objects
+        .into_iter()
+        .find(|object| {
+            object.card == arena && object.is_token() && object.zone == Zone::Battlefield
+        })
+        .unwrap();
+    assert_eq!(stats(&copy_branch, copied.id), (3, 3));
     let free = put(&mut copy_branch, player, "Ornithopter", Zone::Battlefield);
     copy_branch.add_characteristics_to(
         &[copy_branch.object_ref(free)],
@@ -698,4 +706,44 @@ fn enchantment_animation_counts_each_board_once_and_uses_projected_control() {
         });
         assert_eq!(Game::take_enchantment_threshold_rows(), 0);
     }
+}
+
+#[test]
+fn the_fifth_enchantment_qualifies_for_entry_triggers_before_the_sixth_qualifies_for_tap_replacement()
+ {
+    let source = Card::from_name("Leyline of Hope").unwrap();
+    let _rules = fixture_rules::activate(&[(source, &ENCHANTMENT_ANIMATOR)]);
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    put(
+        &mut game,
+        opponent,
+        "Authority of the Consuls",
+        Zone::Battlefield,
+    );
+    spawn(&mut game, player, source, Zone::Battlefield);
+    put(&mut game, player, "Paladin Class", Zone::Battlefield);
+    put(&mut game, player, "Grim Guardian", Zone::Battlefield);
+    put(&mut game, player, "Harvestguard Alseids", Zone::Battlefield);
+
+    let fifth = put(&mut game, player, "Phyrexian Arena", Zone::Hand);
+    cast(&mut game, fifth, None);
+    settle(&mut game);
+    assert_eq!(
+        game.object_view(fifth).kinds,
+        ENCHANTMENT_KIND | CREATURE_KIND
+    );
+    assert!(!game.object_view(fifth).tapped);
+    assert_eq!(game.state.players[opponent.index()].life, 21);
+
+    let sixth = put(&mut game, player, "Paladin Class", Zone::Hand);
+    cast(&mut game, sixth, None);
+    settle(&mut game);
+    assert_eq!(
+        game.object_view(sixth).kinds,
+        ENCHANTMENT_KIND | CREATURE_KIND
+    );
+    assert!(game.object_view(sixth).tapped);
+    assert_eq!(game.state.players[opponent.index()].life, 22);
 }
