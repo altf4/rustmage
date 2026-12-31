@@ -19,7 +19,7 @@
     "oracle_text_sha256": "42e6a078cc330678813d1bac1ce69eb2d634c463c947b45725e120776b6fea72"
   },
   "official_rules_source": "https://magic.wizards.com/en/news/feature/battle-for-zendikar-mechanics",
-  "complete": false,
+  "complete": true,
   "xmage_dependencies": [
     {
       "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
@@ -121,5 +121,8 @@
       "path": "Mage/src/main/java/mage/target/common/TargetControlledPermanent.java",
       "sha256": "a3c23d23924140312c07b798cd975b7c1bd3b5fad30eed623d5b75f375b923e9"
     }
+  ],
+  "rules_tests": [
+    "bfz_gg_allies::warleader_taps_a_summoning_sick_ally_and_gains_only_the_keyword_chosen_at_resolution"
   ]
 }

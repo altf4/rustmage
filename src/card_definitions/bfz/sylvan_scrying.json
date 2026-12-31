@@ -19,7 +19,7 @@
     "oracle_text_sha256": "f134548e082ade7613a939b4f470bf15b3e89336b883957261373a0af0e8e387"
   },
   "official_rules_source": "https://magic.wizards.com/en/news/feature/battle-for-zendikar-mechanics",
-  "complete": false,
+  "complete": true,
   "xmage_dependencies": [
     {
       "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
@@ -51,5 +51,8 @@
       "path": "Mage/src/main/java/mage/target/common/TargetCardInLibrary.java",
       "sha256": "aa232149829b5411c2a88ce033c7317b0043920accd12409aea42a1e3d5d71c4"
     }
+  ],
+  "rules_tests": [
+    "bfz_gg_spells_walkers::sylvan_scrying_selects_nonbasic_land_and_reveals_the_card_taken_to_hand"
   ]
 }

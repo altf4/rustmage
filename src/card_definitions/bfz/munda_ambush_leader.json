@@ -19,7 +19,7 @@
     "oracle_text_sha256": "31a806ae0ed7315b1cb833bf552e23c6b64c693594fc8751d935f2906fa8a5af"
   },
   "official_rules_source": "https://magic.wizards.com/en/news/feature/battle-for-zendikar-mechanics",
-  "complete": false,
+  "complete": true,
   "xmage_dependencies": [
     {
       "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
@@ -81,5 +81,8 @@
       "path": "Mage/src/main/java/mage/filter/FilterCard.java",
       "sha256": "84b94ddf1a688a21cc9967d198dcd0745547bc91c072dd75c604d8d744e382d2"
     }
+  ],
+  "rules_tests": [
+    "bfz_gg_allies::munda_reveals_the_chosen_allies_and_keeps_top_and_bottom_orders_private"
   ]
 }

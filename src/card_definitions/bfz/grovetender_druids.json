@@ -19,7 +19,7 @@
     "oracle_text_sha256": "f29a94e611b5307a537dccec8199b2dcd22fff551ebf593dc3ba9a35a4a2a558"
   },
   "official_rules_source": "https://magic.wizards.com/en/news/feature/battle-for-zendikar-mechanics",
-  "complete": false,
+  "complete": true,
   "xmage_dependencies": [
     {
       "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
@@ -71,5 +71,8 @@
       "path": "Mage/src/main/java/mage/game/permanent/token/Plant11Token.java",
       "sha256": "0907b6a9e3a1b89b70b8ef4266676baee528f93ddff71d8fd19ea29fe2111b20"
     }
+  ],
+  "rules_tests": [
+    "bfz_gg_allies::grovetender_rally_charges_one_and_each_owned_ally_gets_an_independent_choice"
   ]
 }

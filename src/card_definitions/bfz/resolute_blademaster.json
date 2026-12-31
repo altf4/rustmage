@@ -19,7 +19,7 @@
     "oracle_text_sha256": "4a8c4e554e625f1e4a26bdf8c8507089cfccdc93c2ccfb7f82a0aaf0c2a36236"
   },
   "official_rules_source": "https://magic.wizards.com/en/news/feature/battle-for-zendikar-mechanics",
-  "complete": false,
+  "complete": true,
   "xmage_dependencies": [
     {
       "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
@@ -76,5 +76,8 @@
       "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
       "sha256": "c37c0bf0ea99fe000c8262cedbb3375bd188ca48267e45eafd0eee2a34d3b105"
     }
+  ],
+  "rules_tests": [
+    "bfz_gg_allies::rally_reaches_non_allies_but_leaves_opponents_without_the_bonus_and_double_strike"
   ]
 }

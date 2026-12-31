@@ -19,7 +19,7 @@
     "oracle_text_sha256": "ea943c6013e8b5fa0050fe4a07b8ec80808ee6c865287e7c179456b9924eca1c"
   },
   "official_rules_source": "https://magic.wizards.com/en/news/feature/battle-for-zendikar-mechanics",
-  "complete": false,
+  "complete": true,
   "xmage_dependencies": [
     {
       "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
@@ -66,5 +66,8 @@
       "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
       "sha256": "c37c0bf0ea99fe000c8262cedbb3375bd188ca48267e45eafd0eee2a34d3b105"
     }
+  ],
+  "rules_tests": [
+    "bfz_gg_allies::beastcaller_haste_funds_a_creature_but_its_mana_cannot_cast_an_instant"
   ]
 }

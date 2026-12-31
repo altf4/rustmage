@@ -19,7 +19,7 @@
     "oracle_text_sha256": "06ba0824787a3002af51f4268fcca2ddeccbe89f622f7dad5c9883fee63d7130"
   },
   "official_rules_source": "https://magic.wizards.com/en/news/feature/battle-for-zendikar-mechanics",
-  "complete": false,
+  "complete": true,
   "xmage_dependencies": [
     {
       "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
@@ -56,5 +56,8 @@
       "path": "Mage/src/main/java/mage/target/common/TargetCardInLibrary.java",
       "sha256": "aa232149829b5411c2a88ce033c7317b0043920accd12409aea42a1e3d5d71c4"
     }
+  ],
+  "rules_tests": [
+    "bfz_gg_landfall::nissas_renewal_batches_tapped_basics_for_both_landfall_creatures"
   ]
 }
