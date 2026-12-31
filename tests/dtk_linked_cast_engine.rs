@@ -38,6 +38,19 @@ fn linked_land(game: &Game, source: CardId, land: CardId) -> Action {
     }
 }
 
+fn install_foreign_entry_link(game: &mut Game) {
+    // An opponent-owned return can interrupt cost payment and is why the
+    // shared cast path keeps a rollback checkpoint for this announcement.
+    let source = put(game, P, "Banishing Light", Zone::Battlefield);
+    let prisoner = put(game, Q, "Bear Cub", Zone::Exile);
+    game.state.exile_links.push(ExileLink {
+        source: game.object_ref(source),
+        exiled: game.object_ref(prisoner),
+        return_zone: Zone::Battlefield,
+        ability_origin: None,
+    });
+}
+
 fn fork_action(game: &mut Game, action: Action) {
     let original = game.snapshot();
     let index = game
@@ -87,9 +100,13 @@ fn a_linked_exile_spell_uses_only_the_selected_troves_quota_and_land_plays_do_no
 
     let selection = linked_spell(&game, trove, spell);
     let mut cancelled = game.clone();
+    install_foreign_entry_link(&mut cancelled);
+    let before = cancelled.snapshot();
     fork_action(&mut cancelled, selection.clone());
+    assert!(cancelled.state.cast_rollback.is_some());
     assert!(cancelled.observe(P).source_play_uses.is_empty());
     cancelled.finish_cast_rollback(false);
+    assert_eq!(cancelled.snapshot(), before);
     assert_eq!(cancelled.object_view(spell).zone, Zone::Exile);
     assert!(cancelled.legal_actions().contains(&selection));
 
@@ -293,13 +310,21 @@ fn the_graveyard_surcharge_stays_locked_when_a_mana_payment_adds_a_creature() {
     let donor = put(&mut game, P, "Hill Giant", Zone::Battlefield);
     let donor_before = game.object_ref(donor);
     game.state.players[P.index()].mana = [0, 0, 0, 0, 1, 0];
-
-    act(
-        &mut game,
-        Action::AnnounceGraveyardAdditionalCosts { card: spell },
-    );
+    let action = Action::AnnounceGraveyardAdditionalCosts { card: spell };
+    // A complex mana activation is available manually during payment, but
+    // normal spell preview must have an independent ordinary funding path.
+    reject(&mut game, action.clone());
+    let lands = [
+        put(&mut game, P, "Wastes", Zone::Battlefield),
+        put(&mut game, P, "Wastes", Zone::Battlefield),
+    ];
+    install_foreign_entry_link(&mut game);
+    let before = game.snapshot();
+    act(&mut game, action);
     let mut cancelled = game.clone();
+    assert!(cancelled.state.cast_rollback.is_some());
     cancelled.finish_cast_rollback(false);
+    assert_eq!(cancelled.snapshot(), before);
     assert_eq!(cancelled.object_view(spell).zone, Zone::Graveyard);
     assert_eq!(cancelled.object_view(donor).reference, donor_before);
 
@@ -336,4 +361,7 @@ fn the_graveyard_surcharge_stays_locked_when_a_mana_payment_adds_a_creature() {
     let cast = game.state.stack.last().unwrap().cast.unwrap();
     assert_eq!(cast.payment, [0, 0, 0, 0, 1, 2]);
     assert_eq!(game.state.players[P.index()].mana, [0; 6]);
+    for land in lands {
+        assert!(!game.object_view(land).tapped);
+    }
 }

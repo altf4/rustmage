@@ -130,7 +130,12 @@ fn graveyard_return_uses_the_returned_creatures_signed_toughness_and_both_exact_
     settle(&mut game);
     assert_eq!(game.object_view(returned).zone, Zone::Hand);
     assert_eq!(stats(&game, target), (2, 2));
-    game.begin_step(Step::Cleanup);
+    let turn = game.state.turn;
+    game.begin_step(Step::End);
+    game.give_priority();
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    assert_eq!(game.state.turn, turn + 1);
     assert_eq!(stats(&game, target), (6, 6));
 }
 
@@ -194,13 +199,15 @@ fn opponent_chooses_one_green_or_white_creature_without_targeting_it() {
     assert_eq!(unable.state.players[Q.index()].life, 20);
 
     let mut prohibited = game.clone();
-    put(
+    let tamiyo = put(
         &mut prohibited,
         Q,
         "Tamiyo, Collector of Tales",
         Zone::Battlefield,
     );
+    prohibited.add_counter(tamiyo, CounterKind::Loyalty, 5);
     settle(&mut prohibited);
+    assert_eq!(prohibited.object_view(tamiyo).zone, Zone::Battlefield);
     assert_eq!(prohibited.state.players[Q.index()].life, 20);
     assert_eq!(prohibited.object_view(green).zone, Zone::Battlefield);
 
