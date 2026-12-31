@@ -367,7 +367,7 @@ fn keeping_a_mana_activation_replays_the_frozen_converted_gain_once() {
     let producer = put(&mut game, caster, land.name(), Zone::Battlefield);
     let spell = put(&mut game, caster, "Opt", Zone::Hand);
     game.state.players[caster.index()].mana = [0; 6];
-    game.state.cast_rollback = Some(Box::new(CastRollback::new(
+    game.state.cast_rollback = Some(Box::new(cast_rollback::CastRollback::new(
         game.state.clone(),
         caster,
         spell,

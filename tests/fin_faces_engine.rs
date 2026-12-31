@@ -512,7 +512,7 @@ fn damage_threshold_uses_settled_hits_across_control_changes_but_not_zone_change
     const DEALER: CardRules = CardRules {
         activated: &[ActivatedAbility::battlefield(
             ActivationCost::TAP,
-            one(TargetRule::PLAYER),
+            TargetPlan::Single(TargetSpec::one(TargetRule::PLAYER)),
             &[
                 Instruction::damage(1),
                 Instruction::IfAmountAtLeast {
