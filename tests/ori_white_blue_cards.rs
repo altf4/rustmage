@@ -882,7 +882,7 @@ fn starfield_of_nyx_returns_an_enchantment_and_animates_only_above_threshold() {
     let mut game = scenario(P);
     let starfield = put(&mut game, P, "Starfield of Nyx", Zone::Hand);
     let class = put(&mut game, P, "Paladin Class", Zone::Battlefield);
-    put(&mut game, P, "Valor in Akros", Zone::Battlefield);
+    put(&mut game, P, "Leyline of Anticipation", Zone::Battlefield);
     let sanctum = put(&mut game, P, "Jace's Sanctum", Zone::Battlefield);
     let arena = put(&mut game, P, "Phyrexian Arena", Zone::Graveyard);
     cast(&mut game, starfield, None);
@@ -1057,6 +1057,8 @@ fn jace_loots_into_his_exact_back_face_and_uses_each_loyalty_ability() {
     assert_eq!(game.object_view(jace).name, "Jace, Telepath Unbound");
     assert_ne!(game.object_ref(jace), front);
     assert_eq!(game.counter_count(jace, CounterKind::Loyalty), 5);
+    game.begin_step(Step::Main1);
+    game.state.players[P.index()].mana = [8; 6];
     let mut shrink = game.clone();
     loyalty(&mut shrink, jace, 0, Some(enemy));
     assert_eq!(shrink.object_view(enemy).power, 1);
