@@ -843,21 +843,23 @@ fn thopter_engineer_produces_an_artifact_flyer_and_grants_haste_to_artifact_crea
 
 #[test]
 fn thornbow_archer_checks_whether_its_opponent_controls_an_elf_at_resolution() {
-    for controls_elf in [false, true] {
+    for opposing_elf in [None, Some("Llanowar Elves"), Some("Morcant's Eyes")] {
         let mut game = scenario(P);
         let archer = put(&mut game, P, "Thornbow Archer", Zone::Battlefield);
         put(&mut game, P, "Llanowar Elves", Zone::Battlefield);
-        let elf = put(&mut game, Q, "Llanowar Elves", Zone::Battlefield);
+        let leaving = put(&mut game, Q, "Llanowar Elves", Zone::Battlefield);
+        if let Some(elf) = opposing_elf {
+            put(&mut game, Q, elf, Zone::Battlefield);
+        }
         assert_eq!(stats(&game, archer), (1, 2));
         start_attack(&mut game, archer);
         act(&mut game, Action::FinishAttackers);
-        if !controls_elf {
-            game.move_object(elf, Zone::Graveyard);
-        }
+        game.move_object(leaving, Zone::Graveyard);
         settle(&mut game);
         assert_eq!(
             game.state.players[Q.index()].life,
-            if controls_elf { 20 } else { 19 }
+            if opposing_elf.is_some() { 20 } else { 19 },
+            "{opposing_elf:?}",
         );
     }
 }
