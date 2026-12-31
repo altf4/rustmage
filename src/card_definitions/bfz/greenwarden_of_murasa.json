@@ -19,7 +19,7 @@
     "oracle_text_sha256": "dbaf10b51aef69209b765d8226db408d6fe3e3b52490dde3c8b0f5eca93a6e63"
   },
   "official_rules_source": "https://magic.wizards.com/en/news/feature/battle-for-zendikar-mechanics",
-  "complete": false,
+  "complete": true,
   "xmage_dependencies": [
     {
       "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
@@ -81,5 +81,8 @@
       "path": "Mage/src/main/java/mage/target/common/TargetCardInYourGraveyard.java",
       "sha256": "374eeaa08611b6b2db2fa3693325c8b50dad9b3b71dcbefd18e059c4403258f4"
     }
+  ],
+  "rules_tests": [
+    "bfz_gg_spells_walkers::greenwarden_recovers_on_entry_then_exiles_its_exact_death_card_to_recover_again"
   ]
 }

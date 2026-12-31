@@ -19,7 +19,7 @@
     "oracle_text_sha256": "cdae0e3d9611c597c4a2c8e1ae48a3f1dec09bd2fafd245fae796246be07330d"
   },
   "official_rules_source": "https://magic.wizards.com/en/news/feature/battle-for-zendikar-mechanics",
-  "complete": false,
+  "complete": true,
   "xmage_dependencies": [
     {
       "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
@@ -96,5 +96,8 @@
       "path": "Mage/src/main/java/mage/watchers/common/DamagedByWatcher.java",
       "sha256": "4db43ae2d24bfe548ad8de56a48ed124fd37601f6e6c247a02f748da4bd22fd1"
     }
+  ],
+  "rules_tests": [
+    "bfz_gg_spells_walkers::brutal_expulsion_returns_an_uncounterable_spell_and_exiles_even_after_prevented_damage"
   ]
 }

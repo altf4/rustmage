@@ -19,7 +19,7 @@
     "oracle_text_sha256": "17de3b9ca1e5c952f58c4c172abe70f7fbf49ca588cb9c9abbee07743ee0a97f"
   },
   "official_rules_source": "https://magic.wizards.com/en/news/feature/battle-for-zendikar-mechanics",
-  "complete": false,
+  "complete": true,
   "xmage_dependencies": [
     {
       "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
@@ -76,5 +76,8 @@
       "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
       "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
     }
+  ],
+  "rules_tests": [
+    "bfz_gg_spells_walkers::kioras_emblem_gives_each_of_the_three_octopuses_its_own_optional_fight"
   ]
 }

@@ -19,7 +19,7 @@
     "oracle_text_sha256": "e20f521c01cd037993c5c9e8b0bd2ed804016279e90979dc33480eec98298222"
   },
   "official_rules_source": "https://magic.wizards.com/en/news/feature/battle-for-zendikar-mechanics",
-  "complete": false,
+  "complete": true,
   "xmage_dependencies": [
     {
       "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
@@ -111,5 +111,8 @@
       "path": "Mage/src/main/java/mage/util/CardUtil.java",
       "sha256": "02831d3dfba658e0c87bc2111df8e0bc7ec6f56a52305a12ff12809da536fb06"
     }
+  ],
+  "rules_tests": [
+    "bfz_gg_spells_walkers::bring_to_light_searches_at_the_paid_color_ceiling_and_casts_the_exact_card"
   ]
 }
