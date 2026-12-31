@@ -1,5 +1,32 @@
 use super::*;
 
+#[test]
+fn opposing_odd_mana_values_replay_a_sparse_x_choice() {
+    const RESTRICTION: CardRules = CardRules {
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[StaticAbilityFragment::OpponentSpellsMustHaveOddManaValue],
+        }],
+        ..opener(3, 3)
+    };
+    let mut audit = Audit::default();
+    let mut trial = Deal::new(&["Stonecoil Serpent"])
+        .other(&["Hill Giant"])
+        .rules("Hill Giant", &RESTRICTION)
+        .start(&mut audit);
+    let source = trial.id("Stonecoil Serpent");
+    trial.announce("Stonecoil Serpent");
+    assert_eq!(trial.kind(), K::X);
+    assert!(trial.game().observe(P1).x_choice.is_none());
+    let x = |value| Action::ChooseX { value };
+    trial.raw(x(1), x(2));
+    trial.act(x(3));
+    trial.pay();
+    trial.pass();
+    assert_eq!(trial.game().counter_count(source, CounterKind::PlusOne), 3);
+}
+
 pub(super) fn exercise(audit: &mut Audit) {
     manual_filter(audit);
     waiting_trigger(audit);

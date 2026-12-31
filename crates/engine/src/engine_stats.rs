@@ -605,6 +605,7 @@ impl Game {
                 | F::OpponentSorceryTimingOnly
                 | F::OpponentNoncreatureSpellManaValueLimitedByLands
                 | F::OpponentSpellMinimumManaValue(_)
+                | F::OpponentSpellsMustHaveOddManaValue
                 | F::ControllerCannotCastNoncreatureSpells
                 | F::Storied
                 | F::Ascend
@@ -786,6 +787,7 @@ impl Game {
                 | F::AttacksEachCombatUnless(_)
                 | F::ControlledAttacksRequireSubtype(_)
                 | F::BlocksEachCombat
+                | F::OpponentBlockersMustHaveOddManaValue
                 | F::MustBeBlockedByAll
                 | F::ControlledSubtypeAttacksEachCombat(_)
                 | F::ControlledCreaturesAttackEachCombat

@@ -398,10 +398,12 @@ impl Game {
         }
         // Parity can alternate at every X. Search each progression separately
         // without enumerating X, and only when a parity choice is present.
-        let parity = self.parity_depends_on_x(card);
+        let parity_protection = self.parity_depends_on_x(card);
+        let parity = parity_protection
+            || (!symbols.is_multiple_of(2) && self.spell_cast_requires_odd_mana_value(actor));
         // Exact-value protection may admit just one X, even when the
         // adjacent lower and higher costs have no legal target.
-        let mut check_protection = parity;
+        let mut check_protection = parity_protection;
         if symbols != 0 {
             for value in self.value_protection_exceptions() {
                 check_protection = true;
