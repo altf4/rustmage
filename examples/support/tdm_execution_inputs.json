@@ -238,7 +238,7 @@
     "crates/engine/src/engine_color_sequences.rs": "8bd5000472dfdc8b3940ad440b0f0b7f0e76cd6f4af583abcd15de8e5b16c3bd",
     "crates/engine/src/engine_combat_allocations.rs": "7ee1f7f3820d18b36b6934a38a93fdc575802354d552c1c1d233f1eee6d2e497",
     "crates/engine/src/engine_combat_menu.rs": "5c7b006af19c1a37e92f17aa0e61df1547c5ef6799763976e4468507aee89020",
-    "crates/engine/src/engine_combat_restrictions.rs": "50da91f719a6363a4f0653bdc23cb4dbbe663e8b42e363bdaddf0d4d9fb1c746",
+    "crates/engine/src/engine_combat_restrictions.rs": "75a58277fc85ab920e65e108b64e3fa415d767d019f8ae52b12139f1cdce8946",
     "crates/engine/src/engine_combat_schedule.rs": "03e04a78e1b158fe6ebd266ac2e81ffbb104978b3fee3113c8fc376d978b40db",
     "crates/engine/src/engine_companions.rs": "77e7e0b210312d36b16e091daf3cb0db4b639b0862df4ca9f0ee2edf91786b49",
     "crates/engine/src/engine_connive.rs": "c1f2eaa584b6285de54857e439d4e0e8bd9bb58fb51f93c4417f3e70b4d915ae",
