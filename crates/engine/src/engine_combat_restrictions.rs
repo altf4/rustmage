@@ -50,6 +50,25 @@ impl CombatPayment {
     }
 }
 
+/// Costs frozen from the current declaration window, keyed by the exact
+/// potential blocker. A creature can block several attackers for one charge.
+pub(super) struct BlockTaxes {
+    pub uniform: u32,
+    by_blocker: linear::IdMap<u32>,
+}
+
+impl BlockTaxes {
+    pub(super) fn any(&self) -> bool {
+        self.uniform != 0 || !self.by_blocker.values().is_empty()
+    }
+
+    pub(super) fn for_blocker(&self, id: CardId) -> u32 {
+        self.uniform
+            .checked_add(self.by_blocker.get(u128::from(id)).copied().unwrap_or(0))
+            .capacity("block tax exhausted")
+    }
+}
+
 fn attack_tax(fragment: &crate::cards::StaticAbilityFragment) -> Option<(u32, StatValue, bool)> {
     use crate::cards::StaticAbilityFragment::*;
     match *fragment {
@@ -180,22 +199,61 @@ impl Game {
         (player_cost, walker_cost)
     }
 
+    pub(super) fn source_declaration_tax(&self, card: CardId) -> u32 {
+        use crate::cards::StaticAbilityFragment::SourceCombatDeclarationTax;
+        self.state.objects[card as usize]
+            .card
+            .static_fragments()
+            .filter_map(|fragment| {
+                let SourceCombatDeclarationTax(amount) = *fragment else {
+                    return None;
+                };
+                self.continuous_fragment_available(card, |candidate| {
+                    std::ptr::eq(candidate, fragment)
+                })
+                .then_some(amount)
+            })
+            .try_fold(0u32, u32::checked_add)
+            .capacity("combat declaration tax exhausted")
+    }
+
+    pub(super) fn has_source_declaration_tax(&self, actor: Player) -> bool {
+        legality_work::rows(&self.state.static_sources)
+            .iter()
+            .any(|&id| {
+                let object = &self.state.objects[id as usize];
+                object.zone == Zone::Battlefield
+                    && object.controller == actor
+                    && object.card.static_fragments().any(|fragment| {
+                        matches!(
+                            fragment,
+                            crate::cards::StaticAbilityFragment::SourceCombatDeclarationTax(_)
+                        )
+                    })
+            })
+    }
+
     pub(super) fn selected_attack_tax(&self) -> u32 {
         let (player_cost, walker_cost) = self.attack_controller_taxes(self.state.active.other());
         self.state
             .selected_attackers
             .iter()
-            .map(|attack| match attack.defender {
-                Some(CombatDefender::Player(_)) => player_cost,
-                Some(CombatDefender::Planeswalker(_)) => walker_cost,
-                _ => 0,
+            .map(|attack| {
+                let destination = match attack.defender {
+                    Some(CombatDefender::Player(_)) => player_cost,
+                    Some(CombatDefender::Planeswalker(_)) => walker_cost,
+                    _ => 0,
+                };
+                destination
+                    .checked_add(self.source_declaration_tax(attack.card))
+                    .capacity("attack tax exhausted")
             })
             .fold(0u32, |a, b| {
                 a.checked_add(b).capacity("attack tax exhausted")
             })
     }
 
-    pub(super) fn block_tax_per_creature(&self) -> u32 {
+    fn block_tax_per_creature(&self) -> u32 {
         use crate::cards::StaticAbilityFragment::BlockTaxWhileAttacking;
         self.state
             .attackers
@@ -220,11 +278,32 @@ impl Game {
             })
     }
 
-    pub(super) fn block_declaration_tax(&self, per_blocker: u32, blocker_count: usize) -> u32 {
-        u32::try_from(blocker_count)
-            .capacity("blocker count exhausted")
-            .checked_mul(per_blocker)
-            .capacity("block tax exhausted")
+    pub(super) fn block_taxes(&self) -> BlockTaxes {
+        let mut by_blocker = linear::IdMap::default();
+        for &id in legality_work::rows(&self.state.static_sources) {
+            let object = &self.state.objects[id as usize];
+            if object.zone == Zone::Battlefield
+                && object.controller != self.state.active
+                && let amount @ 1.. = self.source_declaration_tax(id)
+            {
+                *by_blocker.entry(u128::from(id)) = amount;
+            }
+        }
+        BlockTaxes {
+            uniform: self.block_tax_per_creature(),
+            by_blocker,
+        }
+    }
+
+    pub(super) fn block_declaration_tax(&self, taxes: &BlockTaxes) -> u32 {
+        if !taxes.any() {
+            return 0;
+        }
+        self.selected_blockers()
+            .into_iter()
+            .map(|id| taxes.for_blocker(id))
+            .try_fold(0u32, u32::checked_add)
+            .capacity("block declaration tax exhausted")
     }
 
     pub(super) fn start_combat_payment(
@@ -301,6 +380,7 @@ impl Game {
     /// A printed provider may become active as a result of tapping attackers.
     pub(super) fn has_attack_tax_provider(&self) -> bool {
         self.temporary_attack_tax(self.state.active.other()) != 0
+            || self.has_source_declaration_tax(self.state.active)
             || self.state.static_sources.iter().any(|&id| {
                 self.on_battlefield(id)
                     && self.state.objects[id as usize]
@@ -981,14 +1061,11 @@ impl Game {
                         blocked: false,
                     });
                 }
-                let player_attacks =
-                    player_attacks - u32::from(matches!(old, Some(CombatDefender::Player(_))));
                 let funded = self.after_attacker_taps(alternative, |preview| {
-                    let (player_cost, walker_cost) = preview.attack_controller_taxes(actor.other());
-                    let tax = player_cost
-                        .checked_mul(player_attacks)
-                        .capacity("attack tax exhausted");
+                    let (_, walker_cost) = preview.attack_controller_taxes(actor.other());
+                    let tax = preview.selected_attack_tax();
                     walker_cost == 0
+                        && (position.is_some() || preview.source_declaration_tax(card) == 0)
                         && tax <= *chosen_tax.get_or_init(|| self.projected_attack_tax())
                         && preview.combat_tax_fundable(actor, tax)
                 });
@@ -1104,6 +1181,8 @@ impl Game {
                     || company
                     || defender_requirements != 0)
                     && (!extending || declarations[id as usize].is_none())
+                    && (declarations[id as usize].is_some()
+                        || self.source_declaration_tax(id) == 0)
                     && self.can_declare_attacker(actor, id))
                 .then_some((id, count, player_count))
             })
@@ -1349,6 +1428,21 @@ impl Game {
                 && self.global_attack_requirements()[actor.index()] != 0
     }
 
+    pub(super) fn attack_cost_with_selection_fundable(
+        &self,
+        actor: Player,
+        card: CardId,
+        defender: CombatDefender,
+    ) -> bool {
+        let mut attackers = self.state.selected_attackers.clone();
+        attackers.push(Attacker {
+            card,
+            defender: Some(defender),
+            blocked: false,
+        });
+        self.attackers_fundable(actor, &attackers)
+    }
+
     pub(super) fn attack_choice_extendable(
         &self,
         actor: Player,
@@ -1362,6 +1456,9 @@ impl Game {
             blocked: false,
         });
         let company = self.attack_declaration_has_company(&chosen);
+        let source_tax = legality_work::rows(&chosen)
+            .iter()
+            .any(|attack| self.source_declaration_tax(attack.card) != 0);
         let specific = self
             .active_planeswalker_attack_requirements()
             .next()
@@ -1379,7 +1476,7 @@ impl Game {
                 return false;
             }
             if company {
-                return true;
+                return !source_tax || self.attackers_fundable(actor, &chosen);
             }
             // A lone attacker must have a potential companion. Inspect
             // a bounded prefix, including animated permanents. Beyond it
@@ -1401,7 +1498,8 @@ impl Game {
                 });
         }
         let taxed = self.has_attack_tax_provider();
-        let inventory = specific.then(|| self.specific_attack_inventory(actor, &[]));
+        let inventory = (specific || source_tax && !company)
+            .then(|| self.specific_attack_inventory(actor, &[]));
         if inventory.as_ref().is_some_and(|rows| !rows.complete) {
             // The bounded alternatives cannot disprove an extension of
             // this partial declaration. Finish still checks its full score,
@@ -1473,11 +1571,12 @@ impl Game {
                                     blocked: false,
                                 },
                             ];
-                            let free = match route {
-                                CombatDefender::Player(_) => player_cost == 0,
-                                CombatDefender::Planeswalker(_) => walker_cost == 0,
-                                CombatDefender::Battle(_) => true,
-                            };
+                            let free = self.source_declaration_tax(other) == 0
+                                && match route {
+                                    CombatDefender::Player(_) => player_cost == 0,
+                                    CombatDefender::Planeswalker(_) => walker_cost == 0,
+                                    CombatDefender::Battle(_) => true,
+                                };
                             // A free route changes the fixed extension, but
                             // adds no voluntary taxed route to the baseline.
                             let required = if free {
@@ -1527,7 +1626,8 @@ impl Game {
                         CombatDefender::Battle(_) => 0,
                     };
                     let price = (
-                        tax,
+                        tax.checked_add(self.source_declaration_tax(other))
+                            .capacity("attack tax exhausted"),
                         prefer_qualifier && matches!(d, CombatDefender::Battle(_)),
                     );
                     if (companion.is_none() || price < best_price)
@@ -1580,7 +1680,7 @@ impl Game {
             })
             .take(COMBATANTS)
         {
-            if !self.can_declare_attacker(actor, id) {
+            if !self.can_declare_attacker(actor, id) || self.source_declaration_tax(id) != 0 {
                 continue;
             }
             let (battles, walkers) = defenders.get_or_init(|| {
@@ -1704,6 +1804,7 @@ impl Game {
                         && !player_required
                         && self.player_attack_requirement_count(id) == 0)
                         || !self.can_declare_attacker(actor, id)
+                        || self.source_declaration_tax(id) != 0
                         || chosen.is_empty() && self.attack_requires_company(id)
                     {
                         return true;

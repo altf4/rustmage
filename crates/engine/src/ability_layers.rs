@@ -568,6 +568,8 @@ pub enum StaticAbilityFragment {
     },
     /// Generic cost per declared blocker while this permanent is attacking.
     BlockTaxWhileAttacking(u32),
+    /// Generic cost charged once when declaring this permanent as an attacker or blocker.
+    SourceCombatDeclarationTax(u32),
     /// Optional attack cost linked only to this static ability’s own trigger.
     AttackExert {
         trigger: Option<u16>,

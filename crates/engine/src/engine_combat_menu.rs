@@ -120,8 +120,9 @@ impl Game {
     pub(super) fn visit_block_pairs(
         &self,
         pair: Option<(CardId, CardId)>,
-        taxed: bool,
-        fundable: &mut dyn FnMut(usize) -> bool,
+        taxes: &combat_restrictions::BlockTaxes,
+        selected_cost: u32,
+        fundable: &mut dyn FnMut(u32) -> bool,
         skip: &Cell<usize>,
         emit: &mut dyn FnMut(Action) -> bool,
     ) -> bool {
@@ -174,7 +175,13 @@ impl Game {
                         allowed[j] = (used == 0 || !selected.contains(blocker, attacker))
                             && self.can_block_eligible_pair(blocker, attacker)
                             && self
-                                .minimum_block_declaration_with(blocker, attacker, &selected, taxed)
+                                .minimum_block_declaration_with(
+                                    blocker,
+                                    attacker,
+                                    &selected,
+                                    taxes,
+                                    selected_cost,
+                                )
                                 .is_some_and(&mut *fundable);
                     }
                 }
@@ -270,6 +277,7 @@ impl Game {
         }
         let plain = proposed.is_none() && self.plain_armies();
         let check_completion = self.check_attack_choice_now(actor);
+        let check_tax = self.has_source_declaration_tax(actor);
         let (battles, walkers) = self.attack_defenders(actor, proposed, plain);
         let mut attackers = Groups::default();
         let mut rows: Vec<Vec<CombatDefender>> = Vec::new();
@@ -286,7 +294,8 @@ impl Game {
             {
                 continue;
             }
-            let Some(index) = attackers.insert(s, card, plain && !check_completion) else {
+            let Some(index) = attackers.insert(s, card, plain && !check_completion && !check_tax)
+            else {
                 continue;
             };
             if index == rows.len() {
@@ -295,14 +304,31 @@ impl Game {
                     let player = proposed
                         .is_none_or(|a| matches!(a, Action::Attack { .. }))
                         .then_some(CombatDefender::Player(actor.other()));
+                    // Without a requirement witness, the preview taps the
+                    // same creatures for each defender in one cost class.
+                    let mut funding_by_defender = [None; 3];
                     for target in player
                         .into_iter()
                         .chain(battles.iter().chain(&walkers).copied())
                     {
-                        if self.can_attack_defender(card, target)
-                            && (!check_completion
-                                || self.attack_choice_extendable(actor, card, target))
-                        {
+                        if !self.can_attack_defender(card, target) {
+                            continue;
+                        }
+                        let allowed = if check_completion {
+                            self.attack_choice_extendable(actor, card, target)
+                        } else if check_tax {
+                            let class = match target {
+                                CombatDefender::Player(_) => 0,
+                                CombatDefender::Planeswalker(_) => 1,
+                                CombatDefender::Battle(_) => 2,
+                            };
+                            *funding_by_defender[class].get_or_insert_with(|| {
+                                self.attack_cost_with_selection_fundable(actor, card, target)
+                            })
+                        } else {
+                            true
+                        };
+                        if allowed {
                             row.push(target);
                         }
                     }

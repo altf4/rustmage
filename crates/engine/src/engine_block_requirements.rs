@@ -420,7 +420,11 @@ impl Game {
 }
 
 impl Game {
-    fn block_score(&self, selected: &[(CardId, CardId)], paid: Option<&BlockSelections>) -> Score {
+    fn block_score(
+        &self,
+        selected: &[(CardId, CardId)],
+        paid: Option<(&combat_restrictions::BlockTaxes, &BlockSelections)>,
+    ) -> Score {
         let mut counts = legality_work::table(0usize, self.state.objects.len());
         if selected.len() > MAX_BLOCKERS {
             return Score {
@@ -458,8 +462,9 @@ impl Game {
                 continue;
             }
             for (i, o) in legality_work::rows(&self.state.objects).iter().enumerate() {
-                if paid.is_some_and(|rows| rows.used(i as CardId) == 0)
-                    || o.zone != Zone::Battlefield
+                if paid.is_some_and(|(taxes, rows)| {
+                    rows.used(i as CardId) == 0 && taxes.for_blocker(i as CardId) != 0
+                }) || o.zone != Zone::Battlefield
                     || o.tapped
                     || o.controller == self.state.active
                 {
@@ -839,16 +844,28 @@ impl Game {
         score
     }
 
+    #[cfg(feature = "test-support")]
     pub(in crate::engine) fn block_requirements_complete(&self) -> bool {
+        self.block_requirements_complete_with(&self.block_taxes())
+    }
+
+    pub(in crate::engine) fn block_requirements_complete_with(
+        &self,
+        taxes: &combat_restrictions::BlockTaxes,
+    ) -> bool {
         if !self.any_block_requirement() {
             return true;
         }
-        let taxed = self.block_tax_per_creature() != 0;
-        if taxed && self.state.selected_blocks.is_empty() {
+        if taxes.uniform != 0 && self.state.selected_blocks.is_empty() {
             return true;
         }
-        let paid = taxed.then(|| BlockSelections::from_pairs(&self.state.selected_blocks));
-        let known = self.block_score(&[], paid.as_ref()).possible.unwrap_or(0);
+        let paid = taxes
+            .any()
+            .then(|| BlockSelections::from_pairs(&self.state.selected_blocks));
+        let known = self
+            .block_score(&[], paid.as_ref().map(|rows| (taxes, rows)))
+            .possible
+            .unwrap_or(0);
         known == 0 || self.submitted_block_score(&self.state.selected_blocks) >= known
     }
 }

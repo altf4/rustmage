@@ -82,3 +82,217 @@ fn attacker_and_blocker_power_restrictions_use_live_power_on_the_correct_side() 
     act(&mut game, choice);
     assert_eq!(game.snapshot(), fork.snapshot());
 }
+
+const BEHEMOTH: CardRules = CardRules {
+    effect: Effect::Creature(5, 5),
+    static_groups: &[StaticAbilityGroup {
+        line: 1,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[
+            StaticAbilityFragment::SourceCombatDeclarationTax(2),
+            StaticAbilityFragment::AttacksEachCombat,
+            StaticAbilityFragment::BlocksEachCombat,
+            StaticAbilityFragment::BlockAdditionalAttackers(Some(1)),
+        ],
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn a_tapped_attacker_and_restricted_mana_do_not_fund_its_own_attack_cost() {
+    let card = Card::from_name("Llanowar Elves").unwrap();
+    let _rules = fixture_rules::activate(&[(card, &BEHEMOTH)]);
+    let mut game = scenario(P);
+    let behemoth = spawn(&mut game, P, card, Zone::Battlefield);
+    let camp = put(&mut game, P, "Base Camp", Zone::Battlefield);
+    let forest = put(&mut game, P, "Forest", Zone::Battlefield);
+    game.state.players[P.index()].mana = [0; 6];
+    let green = [0, 0, 0, 0, 1, 0];
+    act(
+        &mut game,
+        Action::ActivateMana {
+            card: camp,
+            ability: 1,
+            payment: [0; 6],
+            counter_payment: Counters::default(),
+            production: green,
+        },
+    );
+
+    game.state.step = Step::Attackers;
+    game.state.pending = Pending::Attackers;
+    let attack = Action::Attack { card: behemoth };
+    reject(&mut game, attack.clone());
+    assert!(game.legal_actions().contains(&Action::FinishAttackers));
+
+    let second = put(&mut game, P, "Forest", Zone::Battlefield);
+    act(&mut game, attack);
+    act(&mut game, Action::FinishAttackers);
+    assert_eq!(game.observe(P).attack_payment.unwrap().generic, 2);
+    assert!(game.object_view(behemoth).tapped);
+    reject(&mut game, Action::TapMana { card: behemoth });
+    for card in [forest, second] {
+        act(&mut game, Action::TapMana { card });
+    }
+    act(
+        &mut game,
+        Action::PayAttackCost {
+            payment: [0, 0, 0, 0, 2, 0],
+        },
+    );
+    assert_eq!(game.state.attackers.len(), 1);
+    assert_eq!(game.state.attackers[0].card, behemoth);
+    assert_eq!(game.state.players[P.index()].mana, green);
+}
+
+#[test]
+fn a_paid_behemoth_blocks_twice_without_a_second_tax_and_combines_with_each_blocker_tax() {
+    let card = Card::from_name("Bear Cub").unwrap();
+    let _rules = fixture_rules::activate(&[(card, &BEHEMOTH)]);
+    let mut game = scenario(P);
+    let behemoth = spawn(&mut game, Q, card, Zone::Battlefield);
+    let ordinary = put(&mut game, Q, "Hill Giant", Zone::Battlefield);
+    let first = put(&mut game, P, "Hill Giant", Zone::Battlefield);
+    let second = put(&mut game, P, "Hill Giant", Zone::Battlefield);
+    let angel = put(&mut game, P, "Archangel of Tithes", Zone::Battlefield);
+    declare_attackers(&mut game, &[first, second, angel]);
+    game.state.players[Q.index()].mana = [0, 0, 0, 0, 0, 3];
+    assert!(game.legal_actions().contains(&Action::FinishBlockers));
+    for attacker in [first, second] {
+        act(
+            &mut game,
+            Action::Block {
+                blocker: behemoth,
+                attacker,
+            },
+        );
+    }
+    reject(
+        &mut game,
+        Action::Block {
+            blocker: ordinary,
+            attacker: first,
+        },
+    );
+
+    let declaration = game.snapshot();
+    act(&mut game, Action::FinishBlockers);
+    assert_eq!(game.observe(Q).block_payment.unwrap().generic, 3);
+    let mut cancelled = game.clone();
+    act(&mut cancelled, Action::AbortBlockPayment);
+    assert_eq!(cancelled.snapshot(), declaration);
+
+    let payment = Action::PayBlockCost {
+        payment: [0, 0, 0, 0, 0, 3],
+    };
+    let saved = game.snapshot();
+    let index = game
+        .legal_actions()
+        .iter()
+        .position(|action| action == &payment)
+        .unwrap();
+    let mut fork = scenario(P);
+    fork.restore(&saved).unwrap();
+    fork.apply_index(Q, fork.revision(), index).unwrap();
+    act(&mut game, payment);
+    assert_eq!(game.snapshot(), fork.snapshot());
+    assert_eq!(
+        game.state.blocks.as_slice(),
+        &[(behemoth, first), (behemoth, second)]
+    );
+}
+
+#[test]
+fn a_menace_bundle_needs_the_price_of_the_cheapest_eligible_distinct_blocker() {
+    const MENACE: CardRules = CardRules {
+        effect: Effect::Creature(3, 3),
+        keywords: Keywords::MENACE,
+        ..CardRules::EMPTY
+    };
+    let card = Card::from_name("Bear Cub").unwrap();
+    let _rules = fixture_rules::activate(&[(card, &BEHEMOTH), (Card::HillGiant, &MENACE)]);
+    let mut game = scenario(P);
+    let attacker = spawn(&mut game, P, Card::HillGiant, Zone::Battlefield);
+    let behemoth = spawn(&mut game, Q, card, Zone::Battlefield);
+    let second = spawn(&mut game, Q, card, Zone::Battlefield);
+    declare_attackers(&mut game, &[attacker]);
+    game.state.players[Q.index()].mana = [0, 0, 0, 0, 0, 2];
+    let paid_block = Action::Block {
+        blocker: behemoth,
+        attacker,
+    };
+    reject(&mut game, paid_block.clone());
+    assert!(game.legal_actions().contains(&Action::FinishBlockers));
+
+    let free = put(&mut game, Q, "Grizzly Bears", Zone::Battlefield);
+    act(&mut game, paid_block);
+    reject(
+        &mut game,
+        Action::Block {
+            blocker: second,
+            attacker,
+        },
+    );
+    act(
+        &mut game,
+        Action::Block {
+            blocker: free,
+            attacker,
+        },
+    );
+    act(&mut game, Action::FinishBlockers);
+    assert_eq!(game.observe(Q).block_payment.unwrap().generic, 2);
+    act(
+        &mut game,
+        Action::PayBlockCost {
+            payment: [0, 0, 0, 0, 0, 2],
+        },
+    );
+    assert_eq!(
+        game.state.blocks.as_slice(),
+        &[(behemoth, attacker), (free, attacker)]
+    );
+}
+
+#[test]
+fn each_attacking_behemoth_stacks_its_own_tax_with_the_chosen_defender_tax() {
+    let card = Card::from_name("Bear Cub").unwrap();
+    let _rules = fixture_rules::activate(&[(card, &BEHEMOTH)]);
+    let mut game = scenario(P);
+    let first = spawn(&mut game, P, card, Zone::Battlefield);
+    let second = spawn(&mut game, P, card, Zone::Battlefield);
+    put(&mut game, Q, "Archangel of Tithes", Zone::Battlefield);
+    let walker = put(&mut game, Q, "Oko, the Ringleader", Zone::Battlefield);
+    game.set_counters(walker, Counters::of(CounterKind::Loyalty, 6));
+    let defender = game.object_ref(walker);
+    game.state.step = Step::Attackers;
+    game.state.pending = Pending::Attackers;
+    game.state.players[P.index()].mana = [0, 0, 0, 0, 0, 5];
+    act(
+        &mut game,
+        Action::AttackPlaneswalker {
+            card: first,
+            defender,
+        },
+    );
+    let attack_player = Action::Attack { card: second };
+    reject(&mut game, attack_player.clone());
+    game.state.players[P.index()].mana[5] = 6;
+    act(&mut game, attack_player);
+    act(&mut game, Action::FinishAttackers);
+    assert_eq!(game.observe(P).attack_payment.unwrap().generic, 6);
+    act(
+        &mut game,
+        Action::PayAttackCost {
+            payment: [0, 0, 0, 0, 0, 6],
+        },
+    );
+    assert_eq!(
+        game.state.attackers[0].defender,
+        Some(CombatDefender::Planeswalker(defender))
+    );
+    assert_eq!(
+        game.state.attackers[1].defender,
+        Some(CombatDefender::Player(Q))
+    );
+}

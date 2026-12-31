@@ -9345,27 +9345,28 @@ impl Game {
                 }
             }
             Pending::Blockers => {
-                let tax = self.block_tax_per_creature();
-                let mut funding = Vec::new();
-                let mut fundable = |count: usize| {
-                    if tax == 0 || count == 0 {
+                let taxes = self.block_taxes();
+                let selected_cost = self.block_declaration_tax(&taxes);
+                let mut funding = linear::IdMap::default();
+                let mut fundable = |cost: u32| {
+                    if cost == 0 {
                         return true;
                     }
-                    if let Some(&(_, result)) = funding.iter().find(|&&(n, _)| n == count) {
+                    let key = u128::from(cost);
+                    if let Some(&result) = funding.get(key) {
                         return result;
                     }
-                    let result =
-                        self.combat_tax_fundable(actor, self.block_declaration_tax(tax, count));
-                    funding.push((count, result));
+                    let result = self.combat_tax_fundable(actor, cost);
+                    *funding.entry(key) = result;
                     result
                 };
-                if self.blocks_complete()
-                    && (tax == 0 || fundable(self.selected_blockers().len()))
+                if self.blocks_complete(&taxes)
+                    && fundable(selected_cost)
                     && emit(Action::FinishBlockers)
                 {
                     return true;
                 }
-                if self.can_restart_blocks(tax != 0) && emit(Action::CancelBlockDeclaration) {
+                if self.can_restart_blocks(&taxes) && emit(Action::CancelBlockDeclaration) {
                     return true;
                 }
                 let pair = match proposed {
@@ -9373,7 +9374,14 @@ impl Game {
                     Some(_) => return false,
                     None => None,
                 };
-                return self.visit_block_pairs(pair, tax != 0, &mut fundable, skip, emit);
+                return self.visit_block_pairs(
+                    pair,
+                    &taxes,
+                    selected_cost,
+                    &mut fundable,
+                    skip,
+                    emit,
+                );
             }
             Pending::Damage => {
                 let choice = s.damage_choices.last().or_rollback("damage choice");
@@ -12516,12 +12524,7 @@ impl Game {
             Action::Block { blocker, attacker } => self.record_block(blocker, attacker),
             Action::CancelBlockDeclaration => self.clear_block_declaration(),
             Action::FinishBlockers => {
-                let tax = self.block_tax_per_creature();
-                let generic = if tax == 0 {
-                    0
-                } else {
-                    self.block_declaration_tax(tax, self.selected_blockers().len())
-                };
+                let generic = self.block_declaration_tax(&self.block_taxes());
                 if generic == 0 {
                     self.finish_block_declaration(actor);
                 } else {

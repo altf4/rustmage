@@ -4211,6 +4211,7 @@ impl<'g> FundingState<'g> {
                         | StaticAbilityFragment::CannotBeBlockedAfterHistoricCast
                         | StaticAbilityFragment::CannotBeBlockedByCreaturesWithLessPower
                         | StaticAbilityFragment::CannotBlockAttackersWithPowerAtLeast(_)
+                        | StaticAbilityFragment::SourceCombatDeclarationTax(_)
                         | StaticAbilityFragment::CannotBeBlockedByCreaturesWithPowerAtLeast(_)
                         | StaticAbilityFragment::CannotBeBlockedByCreaturesWithPowerAtMost(_)
                         | StaticAbilityFragment::AttachedCannotBeBlockedByPowerAtLeast(_)
