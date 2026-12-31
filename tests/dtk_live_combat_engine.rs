@@ -100,6 +100,7 @@ fn conditional_reach_enables_only_dragon_blocks_and_requires_the_live_ability() 
     let hawk = put(&mut game, attacker, "Healer's Hawk", Zone::Battlefield);
     let blocker = spawn(&mut game, defender, hunter, Zone::Battlefield);
     let blank = put(&mut game, defender, "Turn to Frog", Zone::Hand);
+    let islands = [(); 2].map(|_| put(&mut game, defender, "Island", Zone::Battlefield));
     begin_combat(&mut game);
     for card in [dragon, hawk] {
         act(&mut game, Action::Attack { card });
@@ -108,6 +109,9 @@ fn conditional_reach_enables_only_dragon_blocks_and_requires_the_live_ability() 
 
     let mut suppressed = game.clone();
     act(&mut suppressed, Action::Pass);
+    for card in islands {
+        act(&mut suppressed, Action::TapMana { card });
+    }
     cast(&mut suppressed, blank, Some(Target::Card(blocker)));
     settle(&mut suppressed);
     passes(&mut suppressed);

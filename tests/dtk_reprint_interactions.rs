@@ -1,6 +1,6 @@
 //! Reused Dragons of Tarkir printings exercised through their canonical definitions.
 use crate::support::*;
-use rustmage_core::engine::*;
+use rustmage_core::{cards::Counters, engine::*};
 
 const P: Player = Player::P0;
 const Q: Player = Player::P1;
