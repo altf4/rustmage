@@ -224,18 +224,26 @@ impl Game {
                     continue;
                 }
                 let physical = top.card;
-                let disguise = self.disguise_cast_definition(card);
                 let faces = || {
                     CastFace::choices(physical)
                         .filter_map(|face| {
                             let definition = face.definition(physical)?;
                             (!definition.is_land()
                                 && !matches!(definition.effect(), Effect::Unsupported))
-                            .then_some((face, definition, false))
+                            .then_some((face, definition, None))
                         })
-                        .chain(disguise.map(|definition| (CastFace::Normal, definition, true)))
+                        .chain(
+                            manifest::FaceDownCause::CAST_METHODS
+                                .into_iter()
+                                .filter_map(|method| {
+                                    self.face_down_cast_definition(card, method)
+                                        .map(|definition| {
+                                            (CastFace::Normal, definition, Some(method))
+                                        })
+                                }),
+                        )
                 };
-                for (face, definition, disguised) in faces() {
+                for (face, definition, face_down) in faces() {
                     if !group.fragments.iter().any(|fragment| match *fragment {
                         StaticAbilityFragment::CastFromLibraryTopByRemovingCreatureCounter => true,
                         StaticAbilityFragment::CastFromLibraryTopSharingLinkedTypeOnceEachTurn => {
@@ -258,8 +266,8 @@ impl Game {
                     }) {
                         continue;
                     }
-                    let methods: &[CastMethod] = if disguised {
-                        &[CastMethod::Disguise]
+                    let methods: &[CastMethod] = if let Some(method) = face_down.as_ref() {
+                        std::slice::from_ref(method)
                     } else {
                         &[
                             CastMethod::Normal,
@@ -275,7 +283,7 @@ impl Game {
                     for &method in methods {
                         let method_available = match method {
                             CastMethod::Normal => !definition.info().mana_cost.is_empty(),
-                            CastMethod::Disguise => true,
+                            CastMethod::Disguise | CastMethod::Morph => true,
                             CastMethod::Free => {
                                 self.turn_or_filtered_free_cast_available(actor, card, definition)
                             }
@@ -319,7 +327,7 @@ impl Game {
                             }
                         }
                     }
-                    if !disguised
+                    if face_down.is_none()
                         && self.visit_paid_cast_alternative_face(
                             actor,
                             card,

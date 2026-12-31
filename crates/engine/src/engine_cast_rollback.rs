@@ -383,7 +383,10 @@ impl Game {
             }
             return;
         }
-        if let Action::BeginFaceUp { object, .. } | Action::BeginFaceUpX { object, .. } = *action {
+        if let Action::BeginFaceUp { object, .. }
+        | Action::BeginFaceUpX { object, .. }
+        | Action::BeginMorphFaceUp { object, .. } = *action
+        {
             let mut rollback = CastRollback::new(self.state.clone(), actor, CardId::MAX);
             rollback.public_face_down.push(object);
             self.state.cast_rollback = Some(Box::new(rollback));
@@ -402,7 +405,8 @@ impl Game {
         }
         let card = match *action {
             Action::AttemptHiddenLinkedPlay { source, marker }
-            | Action::AttemptHiddenLinkedDisguise { source, marker } => {
+            | Action::AttemptHiddenLinkedDisguise { source, marker }
+            | Action::AttemptHiddenLinkedMorph { source, marker } => {
                 self.hidden_linked_object(source, marker)
                     .or_rollback("approved blind proposal")
                     .card
@@ -421,8 +425,11 @@ impl Game {
             | Action::AnnounceWarp { card }
             | Action::AnnounceGrantedWarp { card, .. }
             | Action::AnnounceDisguise { card }
+            | Action::AnnounceMorph { card }
             | Action::AnnounceDisguiseGraveyard { card, .. }
+            | Action::AnnounceMorphGraveyard { card, .. }
             | Action::AnnounceSourceGraveyardDisguise { card, .. }
+            | Action::AnnounceSourceGraveyardMorph { card, .. }
             | Action::AnnounceSneak { card, .. }
             | Action::AnnounceCleave { card, .. }
             | Action::AnnounceMutate { card, .. }

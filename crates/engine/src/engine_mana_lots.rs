@@ -61,6 +61,7 @@ pub enum ManaRestrictionView {
     AbilityActivation,
     TurnFaceUp,
     FaceDownSpellOrTurnCreatureFaceUp,
+    FaceDownSpellOrManifestOrMorph,
     SpellColorCount(ColorCount),
     ColoredSpellWithoutX,
     SpellKinds(u16),
@@ -295,6 +296,9 @@ impl Quality {
                 ManaRestriction::FaceDownSpellOrTurnCreatureFaceUp => {
                     ManaRestrictionView::FaceDownSpellOrTurnCreatureFaceUp
                 }
+                ManaRestriction::FaceDownSpellOrManifestOrMorph => {
+                    ManaRestrictionView::FaceDownSpellOrManifestOrMorph
+                }
                 ManaRestriction::LegendarySpell => ManaRestrictionView::LegendarySpell,
                 ManaRestriction::ArtifactSpell => ManaRestrictionView::ArtifactSpell,
                 ManaRestriction::ArtifactActivation => ManaRestrictionView::ArtifactActivation,
@@ -509,7 +513,20 @@ impl Quality {
             ManaRestrictionView::FaceDownSpellOrTurnCreatureFaceUp => {
                 matches!(purpose, Purpose::FaceUp { creature: true, .. })
                     || matches!(purpose, Purpose::Spell(source)
-                        if source.card == manifest::FaceDownCause::Disguise.definition())
+                        if manifest::FaceDownCause::is_creature_spell_definition(source.card))
+            }
+            ManaRestrictionView::FaceDownSpellOrManifestOrMorph => {
+                use manifest::FaceUpMethod;
+                matches!(
+                    purpose,
+                    Purpose::FaceUp {
+                        method: FaceUpMethod::ManifestMana
+                            | FaceUpMethod::Morph
+                            | FaceUpMethod::Megamorph,
+                        ..
+                    }
+                ) || matches!(purpose, Purpose::Spell(source)
+                    if manifest::FaceDownCause::is_creature_spell_definition(source.card))
             }
             ManaRestrictionView::LegendarySpell => {
                 matches!(purpose, Purpose::Spell(facts) if facts.legendary)
@@ -653,6 +670,7 @@ pub(super) enum Purpose {
     FaceUp {
         object: ObjectRef,
         creature: bool,
+        method: manifest::FaceUpMethod,
         colorless_cost: bool,
     },
     Spell(Source),
@@ -677,10 +695,14 @@ impl Purpose {
                 Self::Activation(source)
             }
             Self::FaceUp {
-                object, creature, ..
+                object,
+                creature,
+                method,
+                ..
             } => Self::FaceUp {
                 object,
                 creature,
+                method,
                 colorless_cost: present,
             },
             Self::UnlockDoor | Self::UnlockDoorColorlessCost => {
@@ -747,6 +769,7 @@ impl Purpose {
     pub(super) fn face_up<W: ability_world::CharacteristicWorld + ?Sized>(
         world: &W,
         object: ObjectRef,
+        method: manifest::FaceUpMethod,
     ) -> Self {
         let creature = world.reference(object.card) == object
             && world.object(object.card).zone == Zone::Battlefield
@@ -754,6 +777,7 @@ impl Purpose {
         Self::FaceUp {
             object,
             creature,
+            method,
             colorless_cost: false,
         }
     }
@@ -780,9 +804,10 @@ impl Purpose {
             }
             Self::FaceUp {
                 object,
+                method,
                 colorless_cost,
                 ..
-            } => Self::face_up(world, object).with_colorless_cost(colorless_cost),
+            } => Self::face_up(world, object, method).with_colorless_cost(colorless_cost),
             _ => self,
         }
     }
@@ -2805,7 +2830,7 @@ impl Game {
         match pending {
             Pending::FaceUpPayment { .. } => {
                 self.face_up_payment().map_or(Purpose::Other, |request| {
-                    Purpose::face_up(self, request.object)
+                    Purpose::face_up(self, request.object, request.method)
                 })
             }
             Pending::RoomUnlockPayment { .. } => Purpose::UnlockDoor,

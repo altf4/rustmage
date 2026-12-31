@@ -489,24 +489,42 @@ impl Game {
                             | SourcePlayKind::GraveyardOrOutsidePermanent
                             | SourcePlayKind::GraveyardArtifactCreatureFinality
                     ) && !casting_prohibited
-                        && let Some(definition) = self.disguise_cast_definition(card)
-                        && (sorcery
-                            || self.cast_timing_granted(actor, self.object_ref(card), definition))
-                        && self.source_graveyard_play_accepts(
-                            actor,
-                            source,
-                            kind,
-                            self.object_ref(card),
-                            definition,
-                        )
-                        && self.disguise_mana_fundable(actor, card)
-                        && emit(Action::AnnounceSourceGraveyardDisguise {
-                            card,
-                            source,
-                            play_kind: kind,
-                        })
                     {
-                        return true;
+                        for method in manifest::FaceDownCause::CAST_METHODS {
+                            if let Some(definition) = self.face_down_cast_definition(card, method)
+                                && (sorcery
+                                    || self.cast_timing_granted(
+                                        actor,
+                                        self.object_ref(card),
+                                        definition,
+                                    ))
+                                && self.source_graveyard_play_accepts(
+                                    actor,
+                                    source,
+                                    kind,
+                                    self.object_ref(card),
+                                    definition,
+                                )
+                                && self.face_down_spell_fundable(actor, card, definition, 0)
+                                && emit(match method {
+                                    CastMethod::Disguise => {
+                                        Action::AnnounceSourceGraveyardDisguise {
+                                            card,
+                                            source,
+                                            play_kind: kind,
+                                        }
+                                    }
+                                    CastMethod::Morph => Action::AnnounceSourceGraveyardMorph {
+                                        card,
+                                        source,
+                                        play_kind: kind,
+                                    },
+                                    _ => unreachable!("face-down casting method"),
+                                })
+                            {
+                                return true;
+                            }
+                        }
                     }
                     for face in CastFace::choices(object.card) {
                         let Some(definition) = face.definition(object.card) else {
@@ -673,6 +691,7 @@ impl Game {
                     || self.can_play_modal_land_back(actor, card);
                 let can_spell = !casting_prohibited
                     && (card.disguise_spec().is_some()
+                        || card.morph_spec().is_some()
                         || CastFace::choices(card).any(|face| {
                             face.definition(card)
                                 .is_some_and(|d| !d.is_land() && kind.accepts(d))
@@ -739,18 +758,16 @@ impl Game {
             return false;
         }
         // Both Wish and The Holodeck allow the proposed face-down creature.
-        if definition.disguise_spec().is_some()
-            && self.permitted_cast_available(
-                actor,
-                card,
-                CastMethod::Disguise,
-                CastFace::Normal,
-                sorcery,
-                false,
-            )
-            && emit(Action::AnnounceDisguise { card })
-        {
-            return true;
+        for method in manifest::FaceDownCause::CAST_METHODS {
+            if self.permitted_cast_available(actor, card, method, CastFace::Normal, sorcery, false)
+                && emit(match method {
+                    CastMethod::Disguise => Action::AnnounceDisguise { card },
+                    CastMethod::Morph => Action::AnnounceMorph { card },
+                    _ => unreachable!("face-down casting method"),
+                })
+            {
+                return true;
+            }
         }
         if (offer.source.is_none()
             || SourcePlayKind::GraveyardOrOutsidePermanent.accepts(definition))
@@ -847,8 +864,9 @@ impl Game {
         self.state.pending = Pending::Priority;
     }
 
-    pub(super) fn commit_outside_disguise(&mut self) -> CardId {
-        // The face-down spell could be any of the known disguise candidates.
+    pub(super) fn commit_outside_face_down(&mut self, method: CastMethod) -> CardId {
+        // The face-down spell could be any of the known candidates for this method.
+        let cause = manifest::FaceDownCause::for_cast(method).or_rollback("face-down method");
         // Preserve public knowledge of unrelated outside cards.
         let p = self
             .state
@@ -859,7 +877,7 @@ impl Game {
             .index();
         let outside = self.state.outside_game.as_mut().or_rollback("outside game");
         let pool = &outside.pools[p];
-        outside.known[p].retain(|&index| pool[usize::from(index)].disguise_spec().is_none());
+        outside.known[p].retain(|&index| !cause.can_cast(pool[usize::from(index)]));
         self.commit_outside_source_play()
     }
 

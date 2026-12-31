@@ -324,6 +324,22 @@ impl Game {
         *stored = row;
     }
 
+    pub(super) fn cover_merged_components(&mut self, object: ObjectRef) {
+        let Some(row) = self
+            .state
+            .roles
+            .as_mut()
+            .and_then(|state| state.merged.as_mut())
+            .and_then(|rows| rows.iter_mut().find(|row| row.object == object))
+        else {
+            return;
+        };
+        for part in &mut row.components {
+            part.face_down = true;
+            part.known_to = 0b11;
+        }
+    }
+
     pub(super) fn uncover_merged_components(&mut self, object: ObjectRef, physical: Card) {
         let Some(row) = self
             .state

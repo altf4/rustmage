@@ -144,12 +144,15 @@ impl Game {
                     Some((life, counter))
                 })
         };
-        if let Some(spell) = self.disguise_cast_definition(card) {
+        for method in manifest::FaceDownCause::CAST_METHODS {
+            let Some(spell) = self.face_down_cast_definition(card, method) else {
+                continue;
+            };
             for (life, entry_counter) in distinct_prices(spell) {
                 if self.permitted_cast_with_origin_rules(
                     actor,
                     card,
-                    CastMethod::Disguise,
+                    method,
                     CastFace::Normal,
                     sorcery,
                     false,
@@ -160,7 +163,7 @@ impl Game {
                 ) && emit(Action::AnnounceGraveyardWithLife {
                     object: reference,
                     face: CastFace::Normal,
-                    method: CastMethod::Disguise,
+                    method,
                     flash_surcharge: false,
                     life,
                     entry_counter,
@@ -337,8 +340,8 @@ impl Game {
         flash_surcharge: bool,
         (life, entry_counter): (Option<u32>, Option<CounterKind>),
     ) {
-        let mut item = if method == CastMethod::Disguise {
-            self.cast_disguised_item(actor, card)
+        let mut item = if method.is_face_down() {
+            self.cast_face_down_item(actor, card, method)
         } else {
             let mut item = self.cast_item(actor, card, [0; 6]);
             self.set_cast_face(&mut item, face);

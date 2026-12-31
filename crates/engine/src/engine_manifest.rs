@@ -1,9 +1,7 @@
 //! Owned face-down identity, public causes, and private choices.
 use super::ability_world::CharacteristicWorld;
 use super::*;
-use crate::cards::{
-    DisguiseCostModifier, DisguiseSpec, StaticAbilityFragment, TurnUpCounterAmount,
-};
+use crate::cards::{DisguiseCostModifier, MorphSpec, StaticAbilityFragment, TurnUpCounterAmount};
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn face_up_prohibited<W: CharacteristicWorld + ?Sized>(
@@ -60,21 +58,48 @@ pub enum FaceDownCause {
     Cloak,
     OtherEffect,
     ArtifactCreature,
+    Morph,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl FaceDownCause {
+    pub(super) const CAST_METHODS: [CastMethod; 2] = [CastMethod::Disguise, CastMethod::Morph];
+
     pub(super) fn definition(self) -> Card {
         let identity = match self {
             Self::Disguise | Self::Cloak => "@face-down/disguise",
-            Self::Manifest | Self::OtherEffect => "@face-down/manifest",
+            Self::Manifest | Self::OtherEffect | Self::Morph => "@face-down/manifest",
             Self::ArtifactCreature => "@face-down/artifact-5-5",
         };
         Card::from_name(identity).or_rollback("pinned face-down definition")
     }
 
-    fn allows_creature_mana(self) -> bool {
-        matches!(self, Self::Manifest | Self::Cloak)
+    fn printed_turn_up(self) -> Option<FaceUpMethod> {
+        match self {
+            Self::Manifest => Some(FaceUpMethod::ManifestMana),
+            Self::Cloak => Some(FaceUpMethod::CloakMana),
+            _ => None,
+        }
+    }
+
+    pub(super) fn for_cast(method: CastMethod) -> Option<Self> {
+        match method {
+            CastMethod::Disguise => Some(Self::Disguise),
+            CastMethod::Morph => Some(Self::Morph),
+            _ => None,
+        }
+    }
+
+    pub(super) fn is_creature_spell_definition(card: Card) -> bool {
+        card == Self::Disguise.definition() || card == Self::Morph.definition()
+    }
+
+    pub(super) fn can_cast(self, card: Card) -> bool {
+        match self {
+            Self::Disguise => card.disguise_spec().is_some(),
+            Self::Morph => card.morph_spec().is_some(),
+            _ => false,
+        }
     }
 }
 
@@ -124,6 +149,30 @@ pub struct FaceUpPaymentView {
     pub x: Option<u32>,
     #[serde(skip)]
     pub(super) x_symbols: Option<std::num::NonZeroU8>,
+    #[serde(skip)]
+    pub(super) method: FaceUpMethod,
+}
+
+/// The method chosen for this exact pending payment. Equal mana costs can use
+/// different methods even on the same face-down creature.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub(super) enum FaceUpMethod {
+    ManifestMana,
+    CloakMana,
+    Disguise,
+    Morph,
+    Megamorph,
+}
+
+impl FaceUpMethod {
+    fn morph(spec: MorphSpec) -> Self {
+        if spec.megamorph {
+            Self::Megamorph
+        } else {
+            Self::Morph
+        }
+    }
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -173,6 +222,8 @@ pub(super) struct ManifestState {
     pub permanents: legality_work::Rows<FaceDownPermanent>,
     /// Exact physical identities for spells cast face down; never exposed to opponents.
     pub spells: legality_work::Rows<FaceDownPermanent>,
+    /// Copiable characteristics hidden by an in-place face-down status change.
+    pub masked_copy_recipes: legality_work::Rows<(ObjectRef, CopyRecipe)>,
     /// One choice per participant, in APNAP order. Selected cards remain in
     /// their libraries until the entire round is ready to commit.
     pub choices: legality_work::Rows<ManifestChoice>,
@@ -193,6 +244,7 @@ impl ManifestState {
     pub(super) fn bytes(&self) -> usize {
         std::mem::size_of::<Self>()
             + (self.permanents.len() + self.spells.len()) * std::mem::size_of::<FaceDownPermanent>()
+            + std::mem::size_of_val(self.masked_copy_recipes.as_slice())
             + self.last_event.as_ref().map_or(0, |event| {
                 std::mem::size_of::<ManifestDreadEvent>()
                     + event.graveyard_cards.len() * std::mem::size_of::<ObjectRef>()
@@ -387,6 +439,7 @@ impl Game {
                     source: None,
                 },
                 request.object,
+                request.method,
             )
         })
     }
@@ -467,8 +520,13 @@ impl Game {
     }
     /// Feasibility is evaluated with the public creature spell's characteristics,
     /// never with the private card's colors, types, or printed cost.
-    pub(super) fn disguise_cast_fundable(&self, player: Player, id: CardId) -> bool {
-        let Some(definition) = self.disguise_cast_definition(id) else {
+    pub(super) fn face_down_cast_fundable(
+        &self,
+        player: Player,
+        id: CardId,
+        method: CastMethod,
+    ) -> bool {
+        let Some(definition) = self.face_down_cast_definition(id, method) else {
             return false;
         };
         let object = &self.state.objects[id as usize];
@@ -490,15 +548,12 @@ impl Game {
         origin_permitted && self.face_down_spell_fundable(player, id, definition, 0)
     }
 
-    pub(super) fn disguise_mana_fundable(&self, player: Player, id: CardId) -> bool {
-        self.disguise_mana_fundable_with_surcharge(player, id, 0)
-    }
-
-    pub(super) fn disguise_cast_definition(&self, id: CardId) -> Option<Card> {
+    pub(super) fn face_down_cast_definition(&self, id: CardId, method: CastMethod) -> Option<Card> {
+        let cause = FaceDownCause::for_cast(method)?;
         let object = &self.state.objects[id as usize];
         let physical = object.card;
         if object.is_token()
-            || physical.disguise_spec().is_none()
+            || !cause.can_cast(physical)
             || !(physical.is_supported()
                 || cfg!(feature = "test-support")
                     && (physical == Card::from_name("Bubble Smuggler")?
@@ -506,19 +561,7 @@ impl Game {
         {
             return None;
         }
-        Card::from_name("@face-down/disguise")
-    }
-
-    pub(super) fn disguise_mana_fundable_with_surcharge(
-        &self,
-        player: Player,
-        id: CardId,
-        surcharge: u32,
-    ) -> bool {
-        let Some(definition) = self.disguise_cast_definition(id) else {
-            return false;
-        };
-        self.face_down_spell_fundable(player, id, definition, surcharge)
+        Some(cause.definition())
     }
 
     pub(super) fn face_down_spell_fundable(
@@ -546,7 +589,13 @@ impl Game {
 
     /// Begin a face-down spell with only its public copiable values on the
     /// actual stack object. The identity stays in the owned private registry.
-    pub(super) fn cast_disguised_item(&mut self, player: Player, id: CardId) -> SpellView {
+    pub(super) fn cast_face_down_item(
+        &mut self,
+        player: Player,
+        id: CardId,
+        method: CastMethod,
+    ) -> SpellView {
+        let cause = FaceDownCause::for_cast(method).or_rollback("face-down cast method");
         let reference = self.object_ref(id);
         let object = &self.state.objects[id as usize];
         let physical = object.card;
@@ -566,18 +615,20 @@ impl Game {
             _ => false,
         };
         if origin == Zone::Hand {
-            // Distinguishing the remaining known disguise candidates would reveal
-            // which one was selected. A rollback restores pre-announcement knowledge.
+            // Conceal the choice among known candidates for the selected method.
+            // A rollback restores pre-announcement knowledge.
             let objects = &self.state.objects;
             self.state.known_hand.retain(|known| {
                 let card = &objects[known.card as usize];
-                card.owner != player || card.card.disguise_spec().is_none()
+                card.owner != player || !cause.can_cast(card.card)
             });
         }
-        let definition =
-            Card::from_name("@face-down/disguise").or_rollback("pinned catalogue identity");
-        let item =
-            self.cast_item_with_face_down(player, id, [0; 6], Some((definition, private_handle)));
+        let item = self.cast_item_with_face_down(
+            player,
+            id,
+            [0; 6],
+            Some((cause.definition(), private_handle)),
+        );
         let known_to = self.face_down_knowledge_mask(player);
         self.state
             .manifest
@@ -586,7 +637,7 @@ impl Game {
             .push(FaceDownPermanent {
                 object: item.source.or_rollback("face-down cast has source").object,
                 underlying: physical,
-                cause: FaceDownCause::Disguise,
+                cause,
                 known,
                 known_to,
             });
@@ -613,7 +664,24 @@ impl Game {
         object: ObjectRef,
         cost: ManaCost,
         x_symbols: Option<std::num::NonZeroU8>,
+        morph: bool,
     ) {
+        let row = *self
+            .face_down_permanent_row(object)
+            .or_rollback("face-up permanent");
+        let method = if morph {
+            let spec = self
+                .face_up_printed_spec(row, Card::morph_spec)
+                .or_rollback("morph cost");
+            FaceUpMethod::morph(spec)
+        } else if x_symbols.is_none()
+            && let Some(method) = self.printed_turn_up_method(row)
+            && row.underlying.cost_options().any(|printed| printed == cost)
+        {
+            method
+        } else {
+            FaceUpMethod::Disguise
+        };
         self.reveal_face_down_permanent(object)
             .or_rollback("face-up payment reveals the exact permanent");
         self.state.manifest.as_mut().or_rollback("manifest").payment = Some(FaceUpPaymentView {
@@ -622,6 +690,7 @@ impl Game {
             cost,
             x: None,
             x_symbols,
+            method,
         });
         self.state.pending = Pending::FaceUpPayment { player };
         self.state.passes = 0;
@@ -643,6 +712,7 @@ impl Game {
                     source: None,
                 },
                 request.object,
+                request.method,
             ) {
                 minimum = midpoint;
             } else {
@@ -690,7 +760,7 @@ impl Game {
         self.spend_mana_for(
             request.controller,
             payment,
-            mana_lots::Purpose::face_up(self, request.object),
+            mana_lots::Purpose::face_up(self, request.object, request.method),
         );
         // The replacement engine captures this as its resume state. Set it
         // before beginning the transition so a suspended choice is never lost.
@@ -703,6 +773,7 @@ impl Game {
             request.object,
             request.controller,
             request.x.unwrap_or(0),
+            request.method == FaceUpMethod::Megamorph,
         );
     }
     fn face_down_permanent_row(&self, object: ObjectRef) -> Option<&FaceDownPermanent> {
@@ -751,10 +822,16 @@ impl Game {
     /// Complete a status change caused by a special action or by a resolving effect.
     /// The object keeps its battlefield incarnation.
     pub(super) fn turn_manifest_face_up(&mut self, object: ObjectRef, player: Player) -> bool {
-        self.turn_manifest_face_up_with_x(object, player, 0)
+        self.turn_manifest_face_up_with_x(object, player, 0, false)
     }
 
-    fn turn_manifest_face_up_with_x(&mut self, object: ObjectRef, player: Player, x: u32) -> bool {
+    fn turn_manifest_face_up_with_x(
+        &mut self,
+        object: ObjectRef,
+        player: Player,
+        x: u32,
+        megamorph: bool,
+    ) -> bool {
         if !self.on_battlefield(object.card)
             || self.object_ref(object.card) != object
             || face_up_prohibited(self, object)
@@ -776,6 +853,9 @@ impl Game {
         let card = prospective.state.objects[object.card as usize].card;
         let o = &prospective.state.objects[object.card as usize];
         let mut amount = Counters::default();
+        if megamorph {
+            amount.add(CounterKind::PlusOne, 1);
+        }
         let counters = card.as_turned_face_up_counters();
         if !counters.is_empty() && prospective.printed_abilities_available(object.card) {
             for &(kind, value) in counters {
@@ -824,11 +904,62 @@ impl Game {
         true
     }
 
+    pub(super) fn turn_permanent_face_down(&mut self, object: ObjectRef) {
+        if !self.on_battlefield(object.card)
+            || self.object_ref(object.card) != object
+            || self.is_face_down(object)
+        {
+            return;
+        }
+        let physical = self.physical_definition(object.card);
+        if self.state.objects[object.card as usize].is_card()
+            && physical.front_face().back_face().is_some()
+        {
+            return;
+        }
+        let control_watch = self.freeze_control_watch();
+        // Temporary layers already have their own expiry and restore state.
+        let copied = self
+            .temporary_copy_row(object)
+            .map_or_else(|| self.copy_recipe(object), |row| row.original_recipe);
+        let definition = FaceDownCause::OtherEffect.definition();
+        self.forget_hand_size_source(object);
+        self.remove_face_providers(object.card);
+        self.clear_copy_recipe(object);
+        self.cover_merged_components(object);
+        self.state.objects[object.card as usize].card = definition;
+        let state = self.state.manifest.get_or_insert_with(Default::default);
+        state.permanents.push(FaceDownPermanent {
+            object,
+            underlying: physical,
+            cause: FaceDownCause::OtherEffect,
+            known: true,
+            known_to: 0b11,
+        });
+        if let Some(recipe) = copied {
+            state.masked_copy_recipes.push((object, recipe));
+        }
+        self.register_battlefield_providers(object.card);
+        self.retimestamp_self_granted_statics(object);
+        self.refresh_controllers_after(Some(control_watch));
+        self.refresh_copy_grant_availability();
+        self.refresh_combat_battle_types();
+    }
+
+    fn take_face_down_copy_recipe(&mut self, object: ObjectRef) -> Option<CopyRecipe> {
+        let rows = &mut self.state.manifest.as_mut()?.masked_copy_recipes;
+        let index = rows
+            .iter()
+            .position(|&(reference, _)| reference == object)?;
+        Some(rows.remove(index).1)
+    }
+
     /// Apply the copiable face and re-register providers without reporting the
     /// event. Counter replacement commits call this immediately before adding
     /// the finalized counters, so observers see a single completed transition.
     pub(super) fn materialize_face_up(&mut self, object: ObjectRef) {
         let control_watch = self.freeze_control_watch();
+        let copied = self.take_face_down_copy_recipe(object);
         let physical = self
             .take_face_down_physical(object)
             .or_rollback("face-down incarnation");
@@ -836,6 +967,10 @@ impl Game {
         self.remove_face_providers(object.card);
         self.state.objects[object.card as usize].card = physical;
         self.uncover_merged_components(object, physical);
+        if let Some(recipe) = copied {
+            self.state.objects[object.card as usize].card = recipe.definition;
+            self.set_copy_recipe(object, recipe);
+        }
         if !self.reveal_temporary_copy(object, physical) {
             self.register_battlefield_providers(object.card);
         }
@@ -1135,6 +1270,7 @@ impl Game {
         }
     }
     pub(super) fn take_face_down_physical(&mut self, reference: ObjectRef) -> Option<Card> {
+        self.take_face_down_copy_recipe(reference);
         if let Some(rollback) = &mut self.state.cast_rollback
             && rollback
                 .before
@@ -1289,10 +1425,26 @@ impl Game {
     /// CR 702.168d checks the disguise ability on the prospective face-up
     /// permanent. Pay the creature's printed mana cost only under the
     /// independent cloak or manifest special action.
-    fn face_up_disguise_spec(&self, row: FaceDownPermanent) -> Option<DisguiseSpec> {
-        let has_copy = self.temporary_copy_row(row.object).is_some();
+    fn printed_turn_up_method(&self, row: FaceDownPermanent) -> Option<FaceUpMethod> {
+        row.cause
+            .printed_turn_up()
+            .filter(|_| row.underlying.is_creature() && !row.underlying.info().mana_cost.is_empty())
+    }
+
+    fn face_up_printed_spec<T>(
+        &self,
+        row: FaceDownPermanent,
+        spec: impl Fn(Card) -> Option<T>,
+    ) -> Option<T> {
+        let has_copy = self.temporary_copy_row(row.object).is_some()
+            || self.state.manifest.as_ref().is_some_and(|state| {
+                state
+                    .masked_copy_recipes
+                    .iter()
+                    .any(|&(object, _)| object == row.object)
+            });
         if !has_copy {
-            let cost = row.underlying.disguise_spec()?;
+            let cost = spec(row.underlying)?;
             if !self.has_ability_removal() {
                 return Some(cost);
             }
@@ -1302,9 +1454,7 @@ impl Game {
         if !prospective.printed_abilities_available(row.object.card) {
             return None;
         }
-        prospective.state.objects[row.object.card as usize]
-            .card
-            .disguise_spec()
+        spec(prospective.state.objects[row.object.card as usize].card)
     }
 
     pub(super) fn visit_face_up_actions(
@@ -1341,11 +1491,13 @@ impl Game {
         {
             return false;
         }
-        let use_creature_mana = row.cause.allows_creature_mana()
-            && row.underlying.is_creature()
-            && !row.underlying.info().mana_cost.is_empty();
-        let printed = || row.underlying.cost_options().filter(|_| use_creature_mana);
-        let fundable = |cost: ManaCost| {
+        let printed_method = self.printed_turn_up_method(*row);
+        let printed = || {
+            row.underlying
+                .cost_options()
+                .filter(|_| printed_method.is_some())
+        };
+        let fundable = |cost: ManaCost, method: FaceUpMethod| {
             self.can_fund_face_up(
                 FundingGoal {
                     actor: player,
@@ -1355,12 +1507,25 @@ impl Game {
                     source: None,
                 },
                 object,
+                method,
             )
         };
-        if printed().any(|cost| fundable(cost) && emit(Action::BeginFaceUp { object, cost })) {
+        if printed_method.is_some_and(|method| {
+            printed()
+                .any(|cost| fundable(cost, method) && emit(Action::BeginFaceUp { object, cost }))
+        }) {
             return true;
         }
-        let Some(spec) = self.face_up_disguise_spec(*row) else {
+        if let Some(spec) = self.face_up_printed_spec(*row, Card::morph_spec)
+            && fundable(spec.mana, FaceUpMethod::morph(spec))
+            && emit(Action::BeginMorphFaceUp {
+                object,
+                cost: spec.mana,
+            })
+        {
+            return true;
+        }
+        let Some(spec) = self.face_up_printed_spec(*row, Card::disguise_spec) else {
             return false;
         };
         let reduction = match spec.modifier {
@@ -1377,7 +1542,7 @@ impl Game {
             })
             .any(|cost| match spec.modifier {
                 DisguiseCostModifier::X(x_symbols) => {
-                    fundable(cost)
+                    fundable(cost, FaceUpMethod::Disguise)
                         && emit(Action::BeginFaceUpX {
                             object,
                             cost,
@@ -1386,7 +1551,7 @@ impl Game {
                 }
                 _ => {
                     !printed().any(|printed_cost| cost == printed_cost)
-                        && fundable(cost)
+                        && fundable(cost, FaceUpMethod::Disguise)
                         && emit(Action::BeginFaceUp { object, cost })
                 }
             })

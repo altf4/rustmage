@@ -123,10 +123,15 @@ pub enum CastMethod {
     Dash,
     Cleave,
     Mutate,
+    Morph,
 }
 
 #[doc(hidden)]
 impl CastMethod {
+    pub fn is_face_down(self) -> bool {
+        matches!(self, Self::Disguise | Self::Morph)
+    }
+
     pub fn is_flashback(self) -> bool {
         matches!(
             self,
@@ -1196,4 +1201,9 @@ define_actions! {
         object: ObjectRef,
     },
     Concede,
+    AnnounceMorph { card: CardId },
+    AnnounceMorphGraveyard { card: CardId, permission: ObjectRef, permanent_type: PermanentType },
+    AnnounceSourceGraveyardMorph { card: CardId, source: ObjectRef, play_kind: SourcePlayKind },
+    BeginMorphFaceUp { object: ObjectRef, cost: ManaCost },
+    AttemptHiddenLinkedMorph { source: ObjectRef, marker: u64 },
 }

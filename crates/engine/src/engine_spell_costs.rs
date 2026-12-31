@@ -658,10 +658,7 @@ impl Game {
                     .harmonize_cost()
                     .or_rollback("Harmonize cost");
             }
-            if a.item
-                .cast
-                .is_some_and(|c| c.method == CastMethod::Disguise)
-            {
+            if a.item.cast.is_some_and(|c| c.method.is_face_down()) {
                 return ManaCost {
                     colored: [0; 6],
                     generic: 3,
@@ -1228,6 +1225,13 @@ impl Game {
                     None,
                 );
                 u64::from((kinds & linked).count_ones())
+            }
+            SpellReductionAmount::FaceDownCreature(amount) => {
+                if manifest::FaceDownCause::is_creature_spell_definition(definition) {
+                    u64::from(amount)
+                } else {
+                    0
+                }
             }
             SpellReductionAmount::Fixed(n) | SpellReductionAmount::Dash(n) => u64::from(n),
             SpellReductionAmount::MatchingColors(_) | SpellReductionAmount::Mana(_) => {

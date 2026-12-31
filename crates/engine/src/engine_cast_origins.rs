@@ -752,9 +752,11 @@ impl Game {
         CastFace::choices(physical)
             .filter(|&face| face != CastFace::Back || !physical.transforming_double_face())
             .filter_map(|face| face.definition(physical))
-            .chain(physical.disguise_spec().map(|_| {
-                Card::from_name("@face-down/disguise").or_rollback("pinned catalogue identity")
-            }))
+            .chain(
+                manifest::FaceDownCause::CAST_METHODS
+                    .into_iter()
+                    .filter_map(|method| self.face_down_cast_definition(card, method)),
+            )
             .any(|definition| {
                 if foreign {
                     !definition.is_land()
@@ -893,19 +895,31 @@ impl Game {
                 let front_types = self.current_kinds(card) & !spent_types;
                 // Start with the proposed face-down spell, then apply type grants
                 // such as Encroaching Mycosynth before checking available slots.
-                let disguise_types = if !casting_prohibited
-                    && let Some(face) = self.disguise_cast_definition(card)
-                    && (sorcery || self.cast_timing_granted(actor, self.object_ref(card), face))
-                {
-                    self.spell_face_kinds_for(actor, self.object_ref(card), face) & !spent_types
-                } else {
+                let face_down_types = manifest::FaceDownCause::CAST_METHODS.map(|method| {
+                    if !casting_prohibited
+                        && let Some(face) = self.face_down_cast_definition(card, method)
+                        && (sorcery || self.cast_timing_granted(actor, self.object_ref(card), face))
+                    {
+                        let types = self.spell_face_kinds_for(actor, self.object_ref(card), face)
+                            & !spent_types;
+                        if types != 0 && self.face_down_spell_fundable(actor, card, face, 0) {
+                            return types;
+                        }
+                    }
                     0
-                };
-                let can_disguise = disguise_types != 0 && self.disguise_mana_fundable(actor, card);
+                });
                 for permanent_type in PermanentType::ALL {
-                    if can_disguise
-                        && disguise_types & permanent_type.mask() != 0
+                    if face_down_types[0] & permanent_type.mask() != 0
                         && emit(Action::AnnounceDisguiseGraveyard {
+                            card,
+                            permission,
+                            permanent_type,
+                        })
+                    {
+                        return true;
+                    }
+                    if face_down_types[1] & permanent_type.mask() != 0
+                        && emit(Action::AnnounceMorphGraveyard {
                             card,
                             permission,
                             permanent_type,
@@ -2454,28 +2468,31 @@ impl Game {
             {
                 continue;
             }
-            // A paid permission permits a card's alternative disguise cost.
-            // Disguise is a creature spell with mana value zero regardless of
-            // the printed face; free-cast permissions cannot pay this cost.
+            // Paid permissions can use a face-down casting method. Check the
+            // anonymous creature spell instead of the printing.
             if free.paid.is_some()
                 && free.allows_spell_kinds(crate::cards::CREATURE_KIND)
                 && !free.siege_transformed
                 && free.maximum_mana_value.is_none_or(|maximum| maximum > 0)
-                && (filter == CastFilter::Any || {
-                    let face = match Card::from_name("@face-down/disguise") {
-                        Some(value) => value,
-                        None => return false,
-                    };
-                    qualifies(
-                        object,
-                        face,
-                        self.spell_face_kinds_for(player, object, face),
-                    )
-                })
-                && self.disguise_mana_fundable(player, object.card)
-                && emit(Action::AnnounceDisguise { card: object.card })
             {
-                return true;
+                for method in manifest::FaceDownCause::CAST_METHODS {
+                    if let Some(face) = self.face_down_cast_definition(object.card, method)
+                        && (filter == CastFilter::Any
+                            || qualifies(
+                                object,
+                                face,
+                                self.spell_face_kinds_for(player, object, face),
+                            ))
+                        && self.face_down_spell_fundable(player, object.card, face, 0)
+                        && emit(match method {
+                            CastMethod::Disguise => Action::AnnounceDisguise { card: object.card },
+                            CastMethod::Morph => Action::AnnounceMorph { card: object.card },
+                            _ => unreachable!("face-down casting method"),
+                        })
+                    {
+                        return true;
+                    }
+                }
             }
             let granted_harmonize = paid_graveyard
                 && self.has_graveyard_cast(player, object.card, GraveyardCastKind::Harmonize);

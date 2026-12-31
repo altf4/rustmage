@@ -6450,6 +6450,11 @@ impl Game {
                 permanent_type,
                 ..
             }
+            | Action::AnnounceMorphGraveyard {
+                permission,
+                permanent_type,
+                ..
+            }
             | Action::AnnounceSneak {
                 permission: Some(SneakPermission::GraveyardType(permission, permanent_type)),
                 ..
@@ -6470,6 +6475,11 @@ impl Game {
                 ..
             }
             | Action::AnnounceSourceGraveyardDisguise {
+                source,
+                play_kind: kind,
+                ..
+            }
+            | Action::AnnounceSourceGraveyardMorph {
                 source,
                 play_kind: kind,
                 ..
@@ -6545,6 +6555,7 @@ impl Game {
             | Action::AnnounceGraveyardFinality { card, .. }
             | Action::AnnounceSourceGraveyard { card, .. }
             | Action::AnnounceSourceGraveyardDisguise { card, .. }
+            | Action::AnnounceSourceGraveyardMorph { card, .. }
             | Action::PlaySourceGraveyardLand { card, .. }
             | Action::AnnounceLinkedFree { card, .. }
             | Action::AnnounceLinkedExileCounterCost { card, .. }
@@ -6577,7 +6588,9 @@ impl Game {
             | Action::AnnounceWarp { card }
             | Action::AnnounceGrantedWarp { card, .. }
             | Action::AnnounceDisguise { card }
+            | Action::AnnounceMorph { card }
             | Action::AnnounceDisguiseGraveyard { card, .. }
+            | Action::AnnounceMorphGraveyard { card, .. }
             | Action::AnnounceSneak { card, .. }
             | Action::AnnounceAdventure { card }
             | Action::AnnounceCleave { card, .. }
@@ -6650,7 +6663,8 @@ impl Game {
             | Action::AnnounceForetold { object, .. }
             | Action::AnnounceLibraryTopPlot { object, .. }
             | Action::BeginFaceUp { object, .. }
-            | Action::BeginFaceUpX { object, .. } => object.card,
+            | Action::BeginFaceUpX { object, .. }
+            | Action::BeginMorphFaceUp { object, .. } => object.card,
             Action::AnnounceSourceGrant { source, .. }
             | Action::AnnounceExiledCopyGrant { source }
             | Action::AnnouncePlaneswalkerGrant { source, .. }
@@ -6666,6 +6680,7 @@ impl Game {
             | Action::AnnounceSelfGrantedMana { source, .. }
             | Action::AttemptHiddenLinkedPlay { source, .. }
             | Action::AttemptHiddenLinkedDisguise { source, .. }
+            | Action::AttemptHiddenLinkedMorph { source, .. }
             | Action::AnnounceGrantedManaTemplate { source, .. }
             | Action::AnnounceInheritedAbility { source, .. }
             | Action::AnnounceInheritedMana { source, .. }
@@ -8518,8 +8533,21 @@ impl Game {
                                 Card::from_name("@face-down/disguise")
                                     .or_rollback("pinned catalogue identity"),
                             ))
-                        && self.disguise_cast_fundable(actor, card)
+                        && self.face_down_cast_fundable(actor, card, CastMethod::Disguise)
                         && emit(Action::AnnounceDisguise { card })
+                    {
+                        return true;
+                    }
+                    if !casting_prohibited
+                        && obj.card.morph_spec().is_some()
+                        && (sorcery
+                            || self.cast_timing_granted(
+                                actor,
+                                self.object_ref(card),
+                                manifest::FaceDownCause::Morph.definition(),
+                            ))
+                        && self.face_down_cast_fundable(actor, card, CastMethod::Morph)
+                        && emit(Action::AnnounceMorph { card })
                     {
                         return true;
                     }
@@ -10012,6 +10040,11 @@ impl Game {
             permission,
             permanent_type,
             ..
+        }
+        | Action::AnnounceMorphGraveyard {
+            permission,
+            permanent_type,
+            ..
         } = &action
             && *permanent_type != PermanentType::Land
         {
@@ -10657,10 +10690,13 @@ impl Game {
                 self.start_taxed_exile_cast(actor, object, face, method, flash_surcharge, surcharge)
             }
             Action::AttemptHiddenLinkedPlay { source, marker } => {
-                self.attempt_hidden_linked_play(actor, source, marker, false);
+                self.attempt_hidden_linked_play(actor, source, marker, None);
             }
             Action::AttemptHiddenLinkedDisguise { source, marker } => {
-                self.attempt_hidden_linked_play(actor, source, marker, true);
+                self.attempt_hidden_linked_play(actor, source, marker, Some(CastMethod::Disguise));
+            }
+            Action::AttemptHiddenLinkedMorph { source, marker } => {
+                self.attempt_hidden_linked_play(actor, source, marker, Some(CastMethod::Morph));
             }
             Action::PlayLand { .. }
             | Action::PlayResolutionLandBack { .. }
@@ -11125,8 +11161,8 @@ impl Game {
                 flash_surcharge,
                 permission,
             } => {
-                let mut item = if method == CastMethod::Disguise {
-                    self.cast_disguised_item(actor, object.card)
+                let mut item = if method.is_face_down() {
+                    self.cast_face_down_item(actor, object.card, method)
                 } else {
                     let mut item = self.cast_item(actor, object.card, [0; 6]);
                     self.set_cast_face(&mut item, face);
@@ -11572,12 +11608,24 @@ impl Game {
             }
             Action::AnnounceDisguise { card }
             | Action::AnnounceDisguiseGraveyard { card, .. }
-            | Action::AnnounceSourceGraveyardDisguise { card, .. } => {
+            | Action::AnnounceSourceGraveyardDisguise { card, .. }
+            | Action::AnnounceMorph { card }
+            | Action::AnnounceMorphGraveyard { card, .. }
+            | Action::AnnounceSourceGraveyardMorph { card, .. } => {
+                let method = match action {
+                    Action::AnnounceMorph { .. }
+                    | Action::AnnounceMorphGraveyard { .. }
+                    | Action::AnnounceSourceGraveyardMorph { .. } => CastMethod::Morph,
+                    _ => CastMethod::Disguise,
+                };
                 if self.state.outside_play.is_some() {
-                    assert_eq!(self.commit_outside_disguise(), card);
+                    assert_eq!(self.commit_outside_face_down(method), card);
                 }
                 let graveyard_source = match action {
                     Action::AnnounceSourceGraveyardDisguise {
+                        source, play_kind, ..
+                    }
+                    | Action::AnnounceSourceGraveyardMorph {
                         source, play_kind, ..
                     } => {
                         if !play_kind.consumed_on_cast_commit() {
@@ -11598,12 +11646,14 @@ impl Game {
                         .remaining
                         .retain(|r| *r != object);
                 }
-                let mut item = self.cast_disguised_item(actor, card);
+                let mut item = self.cast_face_down_item(actor, card, method);
                 item.cast
                     .as_mut()
                     .ok_or(Error::InvalidState("cast record"))?
-                    .method = CastMethod::Disguise;
-                if let Action::AnnounceSourceGraveyardDisguise { play_kind, .. } = action {
+                    .method = method;
+                if let Action::AnnounceSourceGraveyardDisguise { play_kind, .. }
+                | Action::AnnounceSourceGraveyardMorph { play_kind, .. } = action
+                {
                     self.record_source_cast_finality(&item, play_kind);
                 }
                 if during_resolution {
@@ -11730,12 +11780,17 @@ impl Game {
                     |a| a.foretold_face = granted,
                 );
             }
-            Action::BeginFaceUp { object, cost } => self.begin_face_up(actor, object, cost, None),
+            Action::BeginFaceUp { object, cost } => {
+                self.begin_face_up(actor, object, cost, None, false)
+            }
+            Action::BeginMorphFaceUp { object, cost } => {
+                self.begin_face_up(actor, object, cost, None, true)
+            }
             Action::BeginFaceUpX {
                 object,
                 cost,
                 x_symbols,
-            } => self.begin_face_up(actor, object, cost, Some(x_symbols)),
+            } => self.begin_face_up(actor, object, cost, Some(x_symbols), false),
             Action::PayFaceUp { payment } => self.finish_face_up(payment),
             Action::AbortFaceUpPayment => self.finish_cast_rollback(false),
             Action::BeginRoomUnlock { object, door, cost } => {
@@ -14966,9 +15021,7 @@ impl Game {
         };
         if exposes_hidden_card
             && !(destination == Zone::Stack
-                && before.card
-                    == Card::from_name("@face-down/disguise")
-                        .or_rollback("pinned catalogue identity"))
+                && manifest::FaceDownCause::is_creature_spell_definition(before.card))
             && let Some(rollback) = &mut self.state.cast_rollback
             && rollback
                 .before

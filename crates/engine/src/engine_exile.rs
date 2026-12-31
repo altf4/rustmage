@@ -1241,17 +1241,26 @@ impl Game {
                 }
             }
         }
-        let disguised =
-            || Card::from_name("@face-down/disguise").or_rollback("pinned catalogue identity");
-        physical.disguise_spec().is_some()
-            && (sorcery || self.cast_timing_granted(actor, object, disguised()))
-            && self.disguise_mana_fundable_with_surcharge(actor, object.card, surcharge.get())
-            && emit(Action::AnnounceTaxedExile {
-                object,
-                face: CastFace::Normal,
-                method: CastMethod::Disguise,
-                flash_surcharge: false,
-                surcharge,
+        manifest::FaceDownCause::CAST_METHODS
+            .into_iter()
+            .any(|method| {
+                self.face_down_cast_definition(object.card, method)
+                    .is_some_and(|definition| {
+                        (sorcery || self.cast_timing_granted(actor, object, definition))
+                            && self.face_down_spell_fundable(
+                                actor,
+                                object.card,
+                                definition,
+                                surcharge.get(),
+                            )
+                            && emit(Action::AnnounceTaxedExile {
+                                object,
+                                face: CastFace::Normal,
+                                method,
+                                flash_surcharge: false,
+                                surcharge,
+                            })
+                    })
             })
     }
 
@@ -1273,8 +1282,8 @@ impl Game {
         flash_surcharge: bool,
         surcharge: std::num::NonZeroU32,
     ) {
-        let mut item = if method == CastMethod::Disguise {
-            self.cast_disguised_item(actor, object.card)
+        let mut item = if method.is_face_down() {
+            self.cast_face_down_item(actor, object.card, method)
         } else {
             self.cast_item(actor, object.card, [0; 6])
         };

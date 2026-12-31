@@ -1912,6 +1912,9 @@ pub enum ManaRestriction {
     TurnFaceUp,
     /// Cast a face-down spell or pay to turn a face-down creature face up.
     FaceDownSpellOrTurnCreatureFaceUp,
+    /// Cast a face-down creature spell, turn a manifested creature up for its
+    /// mana cost, or turn a creature up for its morph or megamorph cost.
+    FaceDownSpellOrManifestOrMorph,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -4324,6 +4327,14 @@ pub struct ManaCost {
 pub struct SuspendCost {
     pub time: u16,
     pub cost: ManaCost,
+}
+
+/// Mana paid to turn a permanent face up using morph or megamorph.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct MorphSpec {
+    pub mana: ManaCost,
+    pub megamorph: bool,
 }
 
 /// Mana paid for the disguise special action, independently of casting face down.
@@ -7906,6 +7917,8 @@ pub enum Instruction {
     RevealFaceDownTargetAndMayTurnUp,
     /// Turn the exact face-down target up as an effect, without a special-action payment.
     TurnTargetFaceUp,
+    /// Turn this exact permanent face down without moving it.
+    TurnSourceFaceDown,
     /// Attempt to turn the exact source face up. Exile it on failure and remember the actual result.
     TurnSourceFaceUpOrExile,
     /// Return the actual permanent card that entered a graveyard in this event.
@@ -14725,6 +14738,8 @@ pub enum CostTurn {
 pub enum SpellReductionAmount {
     /// One generic mana for each distinct card type shared with a linked exiled card.
     SharedTypesWithLinkedExile,
+    /// Reduce generic mana on a face-down creature spell.
+    FaceDownCreature(u32),
     Fixed(u32),
     /// Reduce generic mana only when the chosen alternative is Dash.
     Dash(u32),
@@ -18470,6 +18485,10 @@ impl Card {
         extras
             .disguise
             .or_else(|| extras.disguise_cost.map(DisguiseSpec::fixed))
+    }
+    #[doc(hidden)]
+    pub fn morph_spec(self) -> Option<MorphSpec> {
+        authored::rules(self)?.extras.morph
     }
     pub fn warp_cost(self) -> Option<ManaCost> {
         self.warp_spec().map(|spec| spec.mana)

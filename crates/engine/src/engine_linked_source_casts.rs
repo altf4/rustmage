@@ -151,7 +151,8 @@ impl Game {
             None => Request::All,
             Some(
                 Action::AttemptHiddenLinkedPlay { source, marker }
-                | Action::AttemptHiddenLinkedDisguise { source, marker },
+                | Action::AttemptHiddenLinkedDisguise { source, marker }
+                | Action::AttemptHiddenLinkedMorph { source, marker },
             ) => Request::Blind(*source, *marker),
             Some(Action::AnnounceLinkedFree { card, source, .. }) => Request::Known(*source, *card),
             Some(
@@ -232,20 +233,31 @@ impl Game {
                 if class
                     && !self.casting_prohibited_for(player)
                     && !self.nonhand_cast_prohibited(player)
-                    && proposal
-                        .get_or_insert_with(|| self.clone())
-                        .can_propose_blind_disguise(player, object)
-                    && emit(Action::AttemptHiddenLinkedDisguise { source, marker })
                 {
-                    return true;
+                    let proposal = proposal.get_or_insert_with(|| self.clone());
+                    if proposal.can_propose_blind_face_down(player, object, FaceDownCause::Disguise)
+                        && emit(Action::AttemptHiddenLinkedDisguise { source, marker })
+                    {
+                        return true;
+                    }
+                    if proposal.can_propose_blind_face_down(player, object, FaceDownCause::Morph)
+                        && emit(Action::AttemptHiddenLinkedMorph { source, marker })
+                    {
+                        return true;
+                    }
                 }
             }
         }
         false
     }
 
-    fn can_propose_blind_disguise(&mut self, player: Player, object: ObjectRef) -> bool {
-        let anonymous = FaceDownCause::Disguise.definition();
+    fn can_propose_blind_face_down(
+        &mut self,
+        player: Player,
+        object: ObjectRef,
+        cause: FaceDownCause,
+    ) -> bool {
+        let anonymous = cause.definition();
         if !self
             .spell_cast_timing(
                 player,
@@ -473,26 +485,21 @@ impl Game {
         player: Player,
         source: ObjectRef,
         marker: u64,
-        disguise: bool,
+        face_down: Option<CastMethod>,
     ) {
         // Each hand/upkeep instruction exiles a single card in a publicly
         // distinguishable pile (CR 406.4). Only its opaque marker is offered.
         let object = self
             .hidden_linked_object(source, marker)
             .or_rollback("approved blind proposal");
-        if disguise {
+        if let Some(method) = face_down {
             // Query the exact permission without publishing the hidden identity.
             // Unlike a face-up proposal, CR 406.3a leaves this card face down.
             let permission = self.with_exile_face_up(object, |game| {
-                game.permitted_linked_alternative(player, object, source, CastMethod::Disguise)
+                game.permitted_linked_alternative(player, object, source, method)
             });
             if let Some(permission) = permission {
-                self.start_permitted_linked_alternative(
-                    player,
-                    object,
-                    CastMethod::Disguise,
-                    permission,
-                );
+                self.start_permitted_linked_alternative(player, object, method, permission);
             }
             return;
         }
@@ -910,7 +917,9 @@ impl Game {
         method: CastMethod,
     ) -> Option<LinkedAlternative> {
         let spell = match method {
-            CastMethod::Disguise => self.disguise_cast_definition(object.card)?,
+            CastMethod::Disguise | CastMethod::Morph => {
+                self.face_down_cast_definition(object.card, method)?
+            }
             CastMethod::Sneak => self.state.objects.get(object.card as usize)?.card,
             _ => return None,
         };
@@ -932,9 +941,9 @@ impl Game {
     ) -> bool {
         let card = object.card;
         let sneak = self.sneak_window(player, card).then_some(CastMethod::Sneak);
-        for method in allow_disguise
-            .then_some(CastMethod::Disguise)
+        for method in FaceDownCause::CAST_METHODS
             .into_iter()
+            .filter(|_| allow_disguise)
             .chain(sneak)
         {
             if self
@@ -1018,9 +1027,9 @@ impl Game {
         permission: LinkedAlternative,
     ) {
         let mut item = match method {
-            CastMethod::Disguise => {
-                let mut item = self.cast_disguised_item(player, object.card);
-                item.cast.as_mut().or_rollback("cast record").method = CastMethod::Disguise;
+            CastMethod::Disguise | CastMethod::Morph => {
+                let mut item = self.cast_face_down_item(player, object.card, method);
+                item.cast.as_mut().or_rollback("cast record").method = method;
                 item
             }
             CastMethod::Sneak => {

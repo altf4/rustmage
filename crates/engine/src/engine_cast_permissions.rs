@@ -1423,11 +1423,11 @@ impl Game {
         {
             return false;
         }
-        let definition = if method == CastMethod::Disguise {
+        let definition = if method.is_face_down() {
             if face != CastFace::Normal {
                 return false;
             }
-            self.disguise_cast_definition(card)
+            self.face_down_cast_definition(card, method)
         } else {
             face.definition(object.card)
         };
@@ -1517,7 +1517,7 @@ impl Game {
         }
         let mut item =
             self.cast_preview(actor, card, object.zone, self.object_ref(card), 0, [0; 6]);
-        if method == CastMethod::Disguise {
+        if method.is_face_down() {
             let Some(source) = item.source.as_mut() else {
                 return false;
             };
@@ -1568,7 +1568,7 @@ impl Game {
             item.add_cast_creature_types(permission.additional_types);
         }
         if !self.spell_creature_type_limit_allows(actor, definition, || {
-            let mut types = if method == CastMethod::Disguise {
+            let mut types = if method.is_face_down() {
                 GrantedSubtypes::default()
             } else {
                 subtypes::initial_subtypes(self, card)

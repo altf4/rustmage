@@ -248,7 +248,9 @@ impl Game {
             return None;
         }
         let spell = match method {
-            CastMethod::Disguise => self.disguise_cast_definition(object.card)?,
+            CastMethod::Disguise | CastMethod::Morph => {
+                self.face_down_cast_definition(object.card, method)?
+            }
             CastMethod::Sneak if self.sneak_window(grant.player, object.card) => {
                 self.state.objects[object.card as usize].card
             }
@@ -337,7 +339,10 @@ impl Game {
                 continue;
             }
             let allowance = grant.id;
-            for method in [CastMethod::Disguise, CastMethod::Sneak] {
+            for method in manifest::FaceDownCause::CAST_METHODS
+                .into_iter()
+                .chain([CastMethod::Sneak])
+            {
                 if let Some(permission) = self.exile_allowance_alternative(grant, object, method)
                     && self.paid_exile_alternative_available(
                         player,

@@ -5592,9 +5592,14 @@ impl Game {
         let purpose = self.funding_purpose(&goal);
         self.can_fund_for(goal, purpose)
     }
-    pub(super) fn can_fund_face_up(&self, goal: FundingGoal, object: ObjectRef) -> bool {
+    pub(super) fn can_fund_face_up(
+        &self,
+        goal: FundingGoal,
+        object: ObjectRef,
+        method: manifest::FaceUpMethod,
+    ) -> bool {
         let mut state = FundingState::from_game(self, &goal);
-        state.set_purpose(mana_lots::Purpose::face_up(self, object));
+        state.set_purpose(mana_lots::Purpose::face_up(self, object, method));
         state.required_face_up = Some(object);
         state.reachable(&goal)
     }
@@ -7508,7 +7513,11 @@ impl Game {
             source: None,
         };
         let mut state = FundingState::from_game(self, &goal);
-        state.set_purpose(mana_lots::Purpose::face_up(self, request.object));
+        state.set_purpose(mana_lots::Purpose::face_up(
+            self,
+            request.object,
+            request.method,
+        ));
         if !manifest::face_up_prohibited(self, request.object)
             && state.visit_available_payments(&goal, proposed, |payment| {
                 emit(Action::PayFaceUp {

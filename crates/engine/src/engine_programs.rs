@@ -6204,6 +6204,7 @@ impl Game {
                                     CastMethod::Warp
                                         | CastMethod::Sneak
                                         | CastMethod::Disguise
+                                        | CastMethod::Morph
                                         | CastMethod::Blitz
                                         | CastMethod::Dash
                                         | CastMethod::Escape
@@ -9446,6 +9447,11 @@ impl Game {
                 Instruction::TurnTargetFaceUp => {
                     if let Some(object) = self.first_bound_face_down_permanent(&item) {
                         self.turn_manifest_face_up(object, item.controller);
+                    }
+                }
+                Instruction::TurnSourceFaceDown => {
+                    if let Some(source) = item.source {
+                        self.turn_permanent_face_down(source.object);
                     }
                 }
                 Instruction::ReturnDepartedPermanentFaceDown => {

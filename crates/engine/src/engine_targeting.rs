@@ -525,7 +525,7 @@ impl Announcement {
                 colored: [0; 6],
                 generic: 2,
             }),
-            CastMethod::Disguise => Some(ManaCost {
+            CastMethod::Disguise | CastMethod::Morph => Some(ManaCost {
                 colored: [0; 6],
                 generic: 3,
             }),
@@ -994,12 +994,7 @@ impl Announcement {
             {
                 ManaCost::options(self.sneak_cost_options().next(), &[])
             }
-            StackKind::Spell
-                if self
-                    .item
-                    .cast
-                    .is_some_and(|c| c.method == CastMethod::Disguise) =>
-            {
+            StackKind::Spell if self.item.cast.is_some_and(|c| c.method.is_face_down()) => {
                 ManaCost::options(
                     Some(ManaCost {
                         generic: 3,

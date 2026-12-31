@@ -356,9 +356,9 @@ impl Game {
         method: CastMethod,
     ) -> Option<Card> {
         let card = self.state.objects[object.card as usize].card;
-        if method == CastMethod::Disguise {
+        if method.is_face_down() {
             return (face == CastFace::Normal)
-                .then(|| self.disguise_cast_definition(object.card))
+                .then(|| self.face_down_cast_definition(object.card, method))
                 .flatten();
         }
         face.definition(card)
@@ -384,28 +384,30 @@ impl Game {
             {
                 continue;
             }
-            if let Some(definition) =
-                self.paid_graveyard_spell_definition(object, CastFace::Normal, CastMethod::Disguise)
-                && !matches!(definition.effect(), Effect::Unsupported)
-                && self.paid_graveyard_grant_allows(
-                    &row,
-                    actor,
-                    object,
-                    CastFace::Normal,
-                    definition,
-                )
-                && self.visit_paid_graveyard_method(
-                    actor,
-                    object,
-                    CastFace::Normal,
-                    CastMethod::Disguise,
-                    false,
-                    sorcery,
-                    row,
-                    emit,
-                )
-            {
-                return true;
+            for method in manifest::FaceDownCause::CAST_METHODS {
+                if let Some(definition) =
+                    self.paid_graveyard_spell_definition(object, CastFace::Normal, method)
+                    && !matches!(definition.effect(), Effect::Unsupported)
+                    && self.paid_graveyard_grant_allows(
+                        &row,
+                        actor,
+                        object,
+                        CastFace::Normal,
+                        definition,
+                    )
+                    && self.visit_paid_graveyard_method(
+                        actor,
+                        object,
+                        CastFace::Normal,
+                        method,
+                        false,
+                        sorcery,
+                        row,
+                        emit,
+                    )
+                {
+                    return true;
+                }
             }
             for face in CastFace::choices(state.card) {
                 let Some(definition) = face.definition(state.card) else {
@@ -516,8 +518,8 @@ impl Game {
         let permission = self
             .paid_graveyard_permission(actor, object, face, method, permission)
             .or_rollback("selected paid graveyard cast permission");
-        let mut item = if method == CastMethod::Disguise {
-            self.cast_disguised_item(actor, object.card)
+        let mut item = if method.is_face_down() {
+            self.cast_face_down_item(actor, object.card, method)
         } else {
             self.cast_item(actor, object.card, [0; 6])
         };
