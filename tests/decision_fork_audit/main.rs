@@ -33,6 +33,7 @@ mod akh_search;
 mod announcements;
 mod batches;
 mod bfz_awaken;
+mod bfz_colorless_grant;
 mod bfz_exile_lands;
 mod bfz_isolation;
 mod bfz_prevention;
@@ -104,6 +105,13 @@ fn bfz_awaken_replay() {
     let mut audit = Audit::default();
     bfz_awaken::exercise(&mut audit);
     audit.check(&[K::Targets, K::PayCosts]);
+}
+
+#[test]
+fn bfz_colorless_grant_replay() {
+    let mut audit = Audit::default();
+    bfz_colorless_grant::exercise(&mut audit);
+    audit.check(&[K::Targets]);
 }
 
 #[test]

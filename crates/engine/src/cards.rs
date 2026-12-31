@@ -9898,6 +9898,8 @@ pub enum Instruction {
     GrantTargetActivationWhileSourceControlled(u16),
     /// Give each creature currently controlled by the resolving player this hidden activation template until cleanup.
     GrantControlledCreatureActivationUntilEndOfTurn(u16),
+    /// Grant a template to the current colorless creatures you control until cleanup.
+    GrantControlledColorlessCreatureActivationUntilEndOfTurn(u16),
     /// Give exact current controlled creatures a template until the resolving player's next turn.
     GrantControlledCreatureActivationUntilNextTurn(u16),
     /// Freeze only controlled creatures with the indicated effective subtype.

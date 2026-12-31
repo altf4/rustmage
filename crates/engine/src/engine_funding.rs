@@ -4159,6 +4159,7 @@ impl<'g> FundingState<'g> {
                         | StaticAbilityFragment::CreatureGroupScaling { .. }
                         | StaticAbilityFragment::CreatureGroupRecipientScaling { .. }
                         | StaticAbilityFragment::ControlledMulticoloredCreatureBonus { .. }
+                        | StaticAbilityFragment::OtherControlledColorlessCreatureBonus(_)
                         | StaticAbilityFragment::AttachedUntap(_)
                         | StaticAbilityFragment::CostReduction(..)
                         | StaticAbilityFragment::Replacement(

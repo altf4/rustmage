@@ -1401,6 +1401,8 @@ pub enum StaticAbilityFragment {
     ControlledLegendaryCreatureBonus(Stats),
     /// A layer-7c bonus to other legendary creatures controlled by this source's controller.
     OtherControlledLegendaryCreatureBonus(Stats),
+    /// A layer-7c bonus to other creatures of this controller with no effective colors.
+    OtherControlledColorlessCreatureBonus(Stats),
     /// A layer-7c bonus to the source controller's multicolored creatures.
     ControlledMulticoloredCreatureBonus {
         other: bool,

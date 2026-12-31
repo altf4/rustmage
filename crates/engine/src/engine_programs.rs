@@ -20116,11 +20116,17 @@ impl Game {
                     );
                 }
                 Instruction::GrantControlledCreatureActivationUntilEndOfTurn(ability)
+                | Instruction::GrantControlledColorlessCreatureActivationUntilEndOfTurn(ability)
                 | Instruction::GrantControlledCreatureActivationUntilNextTurn(ability) => {
                     self.grant_controlled_permanent_activation(
                         &item,
                         ability,
                         None,
+                        matches!(
+                            instruction,
+                            Instruction::GrantControlledColorlessCreatureActivationUntilEndOfTurn(_)
+                        )
+                        .then_some(crate::cards::ColorCount::Exactly(0)),
                         true,
                         matches!(
                             instruction,
@@ -20136,6 +20142,7 @@ impl Game {
                         &item,
                         ability,
                         Some(subtype),
+                        None,
                         true,
                         false,
                     );
@@ -20148,6 +20155,7 @@ impl Game {
                         &item,
                         ability,
                         Some(subtype),
+                        None,
                         false,
                         false,
                     );
