@@ -1,0 +1,58 @@
+{
+  "name": "Crumble to Dust",
+  "catalogue_id": 18550,
+  "oracle_id": "c13da0f4-917f-4e07-b484-21cb4bec4da6",
+  "facts_sha256": "2a087e15762c4182df419f36420d63b8ae6cbc6f1d502ac8c126b6f3156e089d",
+  "physical_metadata_sha256": "b3ad5a25c985da248e98d191bd1a020ed46fb0ba26a720250dbcac609c65064c",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/c/CrumbleToDust.java",
+  "java_sha256": "5f9ed42042423424f43264b931e492fd74d339cc3f6dd8e63d7f658cbaa22c2b",
+  "scryfall_reference": {
+    "scryfall_id": "63352c11-807d-4878-a975-02ef451c3184",
+    "set": "bfz",
+    "collector_number": "128",
+    "uri": "https://scryfall.com/card/bfz/128/crumble-to-dust?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/63352c11-807d-4878-a975-02ef451c3184",
+    "type_line": "Sorcery",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Abfz+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "85e7d28ab50a0bf37cc0f1ea9b1ed69a6f56988499dd64bf90863143474e541b",
+    "oracle_text_sha256": "d9c4be507b7c544f47d314527e8d4c5d3411185ea109c75fb9a8333de34ce274"
+  },
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/battle-for-zendikar-mechanics",
+  "complete": true,
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ExileTargetAndSearchGraveyardHandLibraryEffect.java",
+      "sha256": "ee23dd9338652ccad64acd48e58f3ddba2e5897c8d5949d87e2f9367889aac2d"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/DevoidAbility.java",
+      "sha256": "5bebddc1fe63d83247d62266bd08698a48a10f9a0cc76927582a8ffdb8cc8778"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetNonBasicLandPermanent.java",
+      "sha256": "ce17e8bafd4609503666be8cb4b707a224f118d95d583c0a0edb5791806eb17b"
+    }
+  ],
+  "rules_tests": [
+    "bfz_br_spells::crumble_to_dust_searches_the_lands_controller_and_never_refunds_a_hand_card"
+  ]
+}

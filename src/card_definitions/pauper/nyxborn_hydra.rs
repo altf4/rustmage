@@ -16,7 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     extras: &CardExtras {
         bestow: Some((
-            Card::from_catalogue_id(18529),
+            Card::from_catalogue_id(18712),
             ManaCost::with_symbols(0, &[ChoiceColor::Green, ChoiceColor::Green]),
         )),
         x_symbols: 1,

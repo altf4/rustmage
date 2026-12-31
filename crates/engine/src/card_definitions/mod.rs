@@ -373,7 +373,8 @@ impl CardRules {
                     && self.activated.is_empty()
                     && self.static_groups.is_empty()
                     && self.extras.entry_copy.is_none()
-                    && self.extras.entry_exile_counters.is_none(),
+                    && self.extras.entry_exile_counters.is_none()
+                    && self.extras.entry_processor.is_none(),
                 "abilityless definition has rules abilities"
             );
             assert!(
@@ -697,6 +698,7 @@ pub struct CardExtras {
     /// Copiable keyword exceptions added by this as-entry copy replacement.
     pub entry_copy_keywords: Keywords,
     pub entry_exile_counters: Option<EntryExileCountersSpec>,
+    pub entry_processor: Option<EntryProcessorSpec>,
     pub devour: Option<DevourSpec>,
     pub chosen_entry_counters: Option<CounterKind>,
     pub live_static_effects: &'static [LiveStaticEffect],
@@ -717,6 +719,7 @@ pub struct CardExtras {
     pub warp: Option<&'static WarpSpec>,
     pub blitz: Option<&'static BlitzSpec>,
     pub cleave: Option<&'static CleaveSpec>,
+    pub awaken: Option<&'static AwakenSpec>,
     pub mutate: Option<&'static MutateSpec>,
     pub impending: Option<ImpendingSpec>,
     pub disguise_cost: Option<ManaCost>,
@@ -937,6 +940,7 @@ impl CardExtras {
         entry_copy_options: None,
         entry_copy_keywords: Keywords::NONE,
         entry_exile_counters: None,
+        entry_processor: None,
         devour: None,
         chosen_entry_counters: None,
         live_static_effects: &[],
@@ -955,6 +959,7 @@ impl CardExtras {
         warp: None,
         blitz: None,
         cleave: None,
+        awaken: None,
         mutate: None,
         impending: None,
         disguise_cost: None,

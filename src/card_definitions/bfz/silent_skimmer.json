@@ -1,0 +1,73 @@
+{
+  "name": "Silent Skimmer",
+  "catalogue_id": 18653,
+  "oracle_id": "92198967-e89b-4213-a0fa-71361c8420dc",
+  "facts_sha256": "e5bf0feb659e02b1ab422978420522fdc723ac10f17cbfa373c0264bc9445bde",
+  "physical_metadata_sha256": "f997069931bda207e86f2025ba61f4295840508734e18cdb4e07782bdeb26b9f",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/s/SilentSkimmer.java",
+  "java_sha256": "1e518204a258b53a3279caedeab2d66917fa74c10232ae0f019404c2b010225b",
+  "scryfall_reference": {
+    "scryfall_id": "9b715fc0-9c36-4619-8d65-6d1064ed8a32",
+    "set": "bfz",
+    "collector_number": "96",
+    "uri": "https://scryfall.com/card/bfz/96/silent-skimmer?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/9b715fc0-9c36-4619-8d65-6d1064ed8a32",
+    "type_line": "Creature — Eldrazi Drone",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Abfz+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "85e7d28ab50a0bf37cc0f1ea9b1ed69a6f56988499dd64bf90863143474e541b",
+    "oracle_text_sha256": "726f6cc8f5b617cacf1f7179ceaf6e4c874ded1d8853feb0e4dbb1848955f157"
+  },
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/battle-for-zendikar-mechanics",
+  "complete": true,
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/AttacksTriggeredAbility.java",
+      "sha256": "b1c0703d44571516618d87d74855690f965709f078391ae7cdb7709ce9871cc3"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/LoseLifeDefendingPlayerEffect.java",
+      "sha256": "a7adb6335080032e70ea054303e90b6b4fc4c14e95a2f6732f5daedf396111ed"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/DevoidAbility.java",
+      "sha256": "5bebddc1fe63d83247d62266bd08698a48a10f9a0cc76927582a8ffdb8cc8778"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/FlyingAbility.java",
+      "sha256": "09562a8c8f00bf210252fa0449f9e729404937cfabd5d3664527ddc6e10b8ecb"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "rules_tests": [
+    "bfz_br_black_interactions::silent_skimmer_makes_the_defending_player_lose_life_even_when_attacking_a_planeswalker"
+  ]
+}

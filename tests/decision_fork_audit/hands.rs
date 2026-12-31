@@ -15,6 +15,7 @@ macro_rules! hand_cases {
                 H::DiscardRevealedManaValuePartition { .. } => "DiscardRevealedManaValuePartition",
                 H::ExileRevealedForControlledCast => "ExileRevealedForControlledCast",
                 H::ExileRevealedNonlandCast => "ExileRevealedNonlandCast",
+                H::ExileRevealedManaValueAtLeast(_) => "ExileRevealedManaValueAtLeast",
                 H::Behold => "Behold",
             }
         }
@@ -39,6 +40,7 @@ macro_rules! hand_cases {
             })+
             revealed_pair(audit);
             revealed_mana_value_partition(audit);
+            revealed_minimum_mana_value(audit);
             gift(audit);
             behold(audit);
         }
@@ -172,6 +174,17 @@ fn revealed_pair(audit: &mut Audit) {
     assert_eq!(view.selected.len(), 1);
     respond(&mut t, "DiscardRevealed");
     assert!(t.game().observe(P0).hand_choice.is_none());
+}
+
+fn revealed_minimum_mana_value(audit: &mut Audit) {
+    const SOURCE: CardRules = CardRules {
+        activated: &[ActivatedAbility {
+            targets: TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT)),
+            ..ability(&[RevealTargetHandExileManaValueAtLeast(3)])
+        }],
+        ..opener(2, 2)
+    };
+    single(audit, &SOURCE, "ExileRevealedManaValueAtLeast");
 }
 fn revealed_mana_value_partition(audit: &mut Audit) {
     const SOURCE: CardRules = CardRules {

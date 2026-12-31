@@ -1,6 +1,6 @@
 //! Alternative costs for independently authorized paid casting routes.
 use super::*;
-use crate::cards::{BlitzSpec, StaticAbilityFragment};
+use crate::cards::{AwakenSpec, BlitzSpec, StaticAbilityFragment};
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) const RETURN_COST: AdditionalCost = AdditionalCost {
@@ -19,6 +19,16 @@ pub use rustmage_actions::WebSlingingOrigin;
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl SpellView {
+    pub(super) fn awakened(&self) -> Option<&'static AwakenSpec> {
+        // Copying a spell retains its casting choices. Free and externally
+        // provided alternatives don't set this printed price receipt.
+        let selected = self.cast?.printed_mana_alternative?;
+        self.source?
+            .card
+            .awaken()
+            .filter(|spec| spec.mana == selected)
+    }
+
     /// A copied spell keeps its announced alternative even though no mana
     /// was spent on the copy. An equal external price has no printed receipt.
     pub(super) fn surge_payment_symbols(&self) -> Option<u32> {
@@ -645,6 +655,9 @@ impl Game {
             Vec::new()
         };
         let mut intrinsic = Vec::new();
+        if offers_normal_mana && let Some(spec) = definition.awaken() {
+            intrinsic.push(PaidCastAlternative::Printed(spec.mana));
+        }
         if offers_normal_mana
             && !matches!(
                 origin,

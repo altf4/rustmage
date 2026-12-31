@@ -1,9 +1,9 @@
 {
   "name": "Writhing Chrysalis",
-  "catalogue_id": 18526,
+  "catalogue_id": 18709,
   "oracle_id": "d27bebc9-348d-4b8e-816a-a4da66fb5618",
   "facts_sha256": "6d63fca1bd09f86f0f025f6968cf2bff4e100958eb33bb2755ed1a332b2556cf",
-  "physical_metadata_sha256": "48d5de13b5e82741f0dd0fa1931d78326c251e200346ec74dc96e0a891149451",
+  "physical_metadata_sha256": "d946705ff29937459db6012716da97c9fc47eee091087e90923444f94856c36b",
   "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
   "java_source": "Mage.Sets/src/mage/cards/w/WrithingChrysalis.java",
   "java_sha256": "8ddd8ab84f2fd8c61f80ef792e1f970f09894c8bb5f8dd51137193f889a6e0af",

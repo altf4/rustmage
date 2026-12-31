@@ -1,0 +1,58 @@
+{
+  "name": "Ruinous Path",
+  "catalogue_id": 18642,
+  "oracle_id": "7b4aa101-3c8a-44b3-9d87-91a4fe4fbae4",
+  "facts_sha256": "cbd71ca344245138ada8f2b7d0e0592539cb13fec6af3bd15707c2ff713e70f9",
+  "physical_metadata_sha256": "7cf134ca4d2343fc0245d6844197bed578cefe99f4ea0604e9643dcea60dda3e",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/r/RuinousPath.java",
+  "java_sha256": "e134ddfccfeee58cfaf5ef229634150066cc5494d3597e735ea52d873222c292",
+  "scryfall_reference": {
+    "scryfall_id": "709ab9cf-eed8-4d73-b10d-c7f6d8750328",
+    "set": "bfz",
+    "collector_number": "123",
+    "uri": "https://scryfall.com/card/bfz/123/ruinous-path?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/709ab9cf-eed8-4d73-b10d-c7f6d8750328",
+    "type_line": "Sorcery",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Abfz+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "85e7d28ab50a0bf37cc0f1ea9b1ed69a6f56988499dd64bf90863143474e541b",
+    "oracle_text_sha256": "55782a2e5cc590e75716a0bbfb981bffbb22b34dd757ff71d7746541851612d0"
+  },
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/battle-for-zendikar-mechanics",
+  "complete": true,
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DestroyTargetEffect.java",
+      "sha256": "50e593333c49c56802fa00b28691f01008a2212154c08cc120560dc6a655fe00"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/AwakenAbility.java",
+      "sha256": "33a66859fdb7089b9fb46418995d6c1f20f222bf4ec60b5a2e59dd43d2b3599c"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreatureOrPlaneswalker.java",
+      "sha256": "74a515df49ac9de9bab546fb06aa877375286ce8bb4ea19113e77d811177d85f"
+    }
+  ],
+  "rules_tests": [
+    "bfz_br_lands_and_allies::black_and_red_awaken_spells_keep_their_ordinary_effects_and_printed_land_counts"
+  ]
+}

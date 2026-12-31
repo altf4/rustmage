@@ -107,6 +107,146 @@ fn a_single_counter_covers_simultaneous_hits_and_source_specific_bypass_still_re
 }
 
 #[test]
+fn champion_or_shield_prevents_both_simultaneous_hits_without_spending_the_other_counter() {
+    let mut game = scenario(P0);
+    let champion = put(&mut game, P1, "Undergrowth Champion", Zone::Battlefield);
+    game.add_counter(champion, CounterKind::PlusOne, 1);
+    game.add_counter(champion, CounterKind::Shield, 1);
+    let hits = ["Bear Cub", "Grizzly Bears"].map(|name| {
+        let dealer = put(&mut game, P0, name, Zone::Battlefield);
+        DamageEvent {
+            source: game.damage_source(dealer),
+            target: Target::Card(champion),
+            amount: 2,
+            combat: true,
+            preventable: true,
+        }
+    });
+    game.apply_damage_batch(&hits);
+    game.advance_replacements(false);
+    if let Some(order) = game
+        .legal_actions()
+        .into_iter()
+        .find(|action| matches!(action, Action::ChooseDamageEvent { .. }))
+    {
+        act(&mut game, order);
+    }
+    assert_eq!(game.actor(), Some(P1));
+    let source = game.object_ref(champion);
+    let champion_first = Action::ChooseReplacement { source, ability: 0 };
+    let shield_first = Action::ChooseDamagePrevention {
+        source,
+        prevention: DamagePreventionKind::ShieldCounter,
+    };
+    for (action, plus_one, shields) in [(champion_first, 0, 1), (shield_first, 1, 0)] {
+        let mut selected = game.clone();
+        branch(&mut selected, action);
+        assert_eq!(selected.state.pending, Pending::Priority);
+        assert_eq!(selected.object_view(champion).damage, 0);
+        assert_eq!(
+            selected.counter_count(champion, CounterKind::PlusOne),
+            plus_one
+        );
+        assert_eq!(
+            selected.counter_count(champion, CounterKind::Shield),
+            shields
+        );
+    }
+}
+
+#[test]
+fn champion_prevents_simultaneous_damage_only_from_sources_whose_damage_can_be_prevented() {
+    let bypass = Card::from_name("Bear Cub").unwrap();
+    let _rules = fixture_rules::activate(&[(bypass, &BYPASS)]);
+    let mut game = scenario(P0);
+    let earlier = put(&mut game, P0, "Undergrowth Champion", Zone::Battlefield);
+    game.add_counter(earlier, CounterKind::PlusOne, 1);
+    let champion = put(&mut game, P1, "Undergrowth Champion", Zone::Battlefield);
+    game.add_counter(champion, CounterKind::PlusOne, 1);
+    game.add_counter(champion, CounterKind::Shield, 1);
+    let legal = put(&mut game, P1, "Grizzly Bears", Zone::Battlefield);
+    let unpreventable = spawn(&mut game, P0, bypass, Zone::Battlefield);
+    // The active player's hit resolves first and builds the slot index before
+    // the defending player orders the two different prevention classes.
+    let hits = [
+        (legal, earlier, 2),
+        (legal, champion, 2),
+        (unpreventable, champion, 1),
+    ]
+    .map(|(dealer, recipient, amount)| DamageEvent {
+        source: game.damage_source(dealer),
+        target: Target::Card(recipient),
+        amount,
+        combat: true,
+        preventable: true,
+    });
+    game.apply_damage_batch(&hits);
+    game.advance_replacements(false);
+    let source = game.object_ref(champion);
+    for index in [1, 2] {
+        let mut ordered = game.clone();
+        act(&mut ordered, Action::ChooseDamageEvent { index });
+        act(
+            &mut ordered,
+            Action::ChooseReplacement { source, ability: 0 },
+        );
+        assert_eq!(ordered.state.pending, Pending::Priority);
+        assert_eq!(ordered.object_view(earlier).damage, 0);
+        assert_eq!(ordered.counter_count(earlier, CounterKind::PlusOne), 0);
+        assert_eq!(ordered.object_view(champion).damage, 1);
+        // Both effects' extra counter removals still apply to unpreventable damage.
+        assert_eq!(ordered.counter_count(champion, CounterKind::PlusOne), 0);
+        assert_eq!(ordered.counter_count(champion, CounterKind::Shield), 0);
+    }
+}
+
+#[test]
+fn simultaneous_champion_prevention_visits_only_each_recipients_hits() {
+    for width in [64, 128] {
+        let mut game = scenario(P0);
+        let dealers = ["Bear Cub", "Grizzly Bears"].map(|name| {
+            let dealer = put(&mut game, P0, name, Zone::Battlefield);
+            game.damage_source(dealer)
+        });
+        let champions: Vec<_> = (0..width)
+            .map(|_| {
+                let champion = put(&mut game, P1, "Undergrowth Champion", Zone::Battlefield);
+                game.add_counter(champion, CounterKind::PlusOne, 1);
+                champion
+            })
+            .collect();
+        let mut hits = Vec::new();
+        for source in dealers {
+            for &champion in &champions {
+                hits.push(DamageEvent {
+                    source,
+                    target: Target::Card(champion),
+                    amount: 2,
+                    combat: true,
+                    preventable: true,
+                });
+            }
+        }
+        Game::take_damage_redirection_suffix_rows();
+        Game::take_damage_prohibition_provider_rows();
+        deal(&mut game, &hits);
+        let providers = Game::take_damage_prohibition_provider_rows();
+        assert!(
+            providers <= 8 * width,
+            "{providers} prohibition provider rows for {width} Champions"
+        );
+        let rows = Game::take_damage_redirection_suffix_rows();
+        assert!(
+            rows <= 6 * width,
+            "{rows} recipient rows for {width} Champions"
+        );
+        assert!(champions.iter().all(|&id| {
+            game.object_view(id).damage == 0 && game.counter_count(id, CounterKind::PlusOne) == 0
+        }));
+    }
+}
+
+#[test]
 fn recipient_color_checks_follow_redirection_and_only_positive_damage() {
     const CONDITIONAL: CardRules = CardRules {
         effect: Effect::Spell(

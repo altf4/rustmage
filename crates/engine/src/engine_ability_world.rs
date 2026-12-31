@@ -2159,6 +2159,10 @@ pub(super) trait CharacteristicWorld {
     fn subtypes(&self, id: CardId) -> GrantedSubtypes {
         subtypes::in_world(self, id)
     }
+    fn matches_sacrifice_subtypes(&self, id: CardId, card: Card, filter: SacrificeFilter) -> bool {
+        let subtypes = std::cell::LazyCell::new(|| self.subtypes(id));
+        filter.matches_subtypes(|subtype| subtypes.has(card, subtype))
+    }
     fn celebrating(&self, player: Player) -> bool {
         self.game().state.players[player.index()].nonland_permanents_entered_this_turn >= 2
     }

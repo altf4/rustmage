@@ -1,9 +1,9 @@
 {
   "name": "Mesmeric Fiend",
-  "catalogue_id": 18519,
+  "catalogue_id": 18702,
   "oracle_id": "fb46b300-8a39-40d2-8bc7-31b90c822e22",
   "facts_sha256": "33bff9f5576eb52f5cb1c02c21aa9db1ff97b88eda720d3105ed4346d89c0364",
-  "physical_metadata_sha256": "ffe6722fafc017b8489abdf0f03d22d889c8f91cf93713038936c1d92029e80b",
+  "physical_metadata_sha256": "4793536e5ad3fbb30a7769403394ee8a59d785365066aa6d0c5dfcfa1d44f4e1",
   "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
   "java_source": "Mage.Sets/src/mage/cards/m/MesmericFiend.java",
   "java_sha256": "748e857a47e0d33e2f9e71ee2f9793e93169dcc910b05124f36297cbdb886193",

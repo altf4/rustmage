@@ -60,10 +60,13 @@ const EQUIPMENT: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::EquippedAttacks,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GrantKeywords {
-            subject: Subject::Attached,
-            keywords: Keywords::TRAMPLE,
-        }],
+        program: &[
+            Instruction::GrantKeywords {
+                subject: Subject::Attached,
+                keywords: Keywords::TRAMPLE,
+            },
+            Instruction::grow(Subject::Attached, 2, 2),
+        ],
     }],
     ..CardRules::EMPTY
 };
@@ -74,17 +77,29 @@ const TREASURE: CardRules = CardRules {
     ),
     ..CardRules::EMPTY
 };
+const ANIMATE: CardRules = CardRules {
+    effect: Effect::Spell(
+        one(TargetRule::permanent(ARTIFACT_KIND, TargetRelation::Any)),
+        &[Instruction::AnimateNoncreatureTargets(AnimationSpec {
+            base: Some((2, 2)),
+            ..AnimationSpec::UNTIL_END_OF_TURN
+        })],
+    ),
+    ..CardRules::EMPTY
+};
 #[test]
 fn a_grant_to_the_equipped_attacker_follows_it_after_it_becomes_a_noncreature() {
     let _r = fixture_rules::activate(&[
         (Card::from_name("Swiftfoot Boots").unwrap(), &EQUIPMENT),
         (Card::from_name("Shock").unwrap(), &TREASURE),
+        (Card::from_name("Opt").unwrap(), &ANIMATE),
     ]);
     let p = Player::P0;
     let mut g = scenario(p);
     let bearer = put(&mut g, p, "Grizzly Bears", Zone::Battlefield);
+    let attacker = g.object_ref(bearer);
     let equip = put(&mut g, p, "Swiftfoot Boots", Zone::Battlefield);
-    g.state.objects[equip as usize].attached_to = Some(g.object_ref(bearer));
+    g.state.objects[equip as usize].attached_to = Some(attacker);
     g.state.step = Step::Attackers;
     g.state.pending = Pending::Attackers;
     act(&mut g, Action::Attack { card: bearer });
@@ -95,4 +110,12 @@ fn a_grant_to_the_equipped_attacker_follows_it_after_it_becomes_a_noncreature() 
     assert!(!g.is_creature(bearer));
     assert!(g.object_view(equip).attached_to.is_none());
     assert!(g.keywords(bearer).contains(Keywords::TRAMPLE));
+
+    let animate = put(&mut g, p, "Opt", Zone::Hand);
+    cast(&mut g, animate, Some(Target::Card(bearer)));
+    settle(&mut g);
+    let reanimated = g.object_view(bearer);
+    assert_eq!(reanimated.reference, attacker);
+    assert!(reanimated.is_creature());
+    assert_eq!((reanimated.power, reanimated.toughness), (4, 4));
 }

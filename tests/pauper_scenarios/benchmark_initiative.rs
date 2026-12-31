@@ -318,8 +318,8 @@ fn goad_checks_the_last_required_attacker_with_bounded_work_on_both_board_sizes(
     }
 }
 
-const UNDERCITY: Card = Card::from_catalogue_id(18527);
-const SKELETON: Card = Card::from_catalogue_id(18528);
+const UNDERCITY: Card = Card::from_catalogue_id(18710);
+const SKELETON: Card = Card::from_catalogue_id(18711);
 
 fn cast_hunter(g: &mut Game) -> CardId {
     let hunter = put(g, P, "Avenging Hunter", Zone::Hand);

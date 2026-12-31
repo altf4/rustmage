@@ -32,6 +32,12 @@ mod akh_opponent_choices;
 mod akh_search;
 mod announcements;
 mod batches;
+mod bfz_awaken;
+mod bfz_colorless_grant;
+mod bfz_exile_lands;
+mod bfz_isolation;
+mod bfz_prevention;
+mod bfz_processor;
 mod combat;
 mod components;
 mod counters;
@@ -93,6 +99,34 @@ mod xln_black_red;
 mod xln_green_gold;
 mod xln_white_blue;
 use fixture::*;
+
+#[test]
+fn bfz_awaken_replay() {
+    let mut audit = Audit::default();
+    bfz_awaken::exercise(&mut audit);
+    audit.check(&[K::Targets, K::PayCosts]);
+}
+
+#[test]
+fn bfz_colorless_grant_replay() {
+    let mut audit = Audit::default();
+    bfz_colorless_grant::exercise(&mut audit);
+    audit.check(&[K::Targets]);
+}
+
+#[test]
+fn bfz_isolation_targets_replay() {
+    let mut audit = Audit::default();
+    bfz_isolation::exercise(&mut audit);
+    audit.check(&[K::X, K::Targets, K::PayCosts]);
+}
+
+#[test]
+fn bfz_prevention_ordering_replay() {
+    let mut audit = Audit::default();
+    bfz_prevention::exercise(&mut audit);
+    audit.check(&[K::Replacement]);
+}
 
 #[test]
 fn ogw_surge_replay() {
@@ -189,6 +223,7 @@ macro_rules! families {
     }
 }
 families! {
+    bfz_processor: [ProcessExile],
     hands: [HandCardChoice],
     kld_counter_payment: [PlayerCounterAmount],
     kld_turn: [UntapStepSelection],

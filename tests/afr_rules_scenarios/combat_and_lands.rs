@@ -51,6 +51,54 @@ fn land_entry_threshold_counts_only_other_controlled_lands_before_the_batch() {
     }
 }
 
+const BASIC_LAND_THRESHOLD: CardRules = CardRules {
+    effect: Effect::Land,
+    entry: EntryTapped::UnlessControlsBasicLands(2),
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn land_entry_threshold_counts_only_existing_basic_lands_under_its_controller() {
+    let dual = Card::from_name("Glacial Fortress").unwrap();
+    let _rules = fixture_rules::activate(&[(dual, &BASIC_LAND_THRESHOLD)]);
+    for player in [Player::P0, Player::P1] {
+        for basics in [1, 2] {
+            let mut game = scenario(player);
+            for _ in 0..basics {
+                put(&mut game, player, "Swamp", Zone::Battlefield);
+            }
+            put(&mut game, player, "Temple Garden", Zone::Battlefield);
+            put(&mut game, player.other(), "Forest", Zone::Battlefield);
+            put(&mut game, player, "Forest", Zone::Graveyard);
+            let land = spawn(&mut game, player, dual, Zone::Hand);
+            let movement = game.entry_move(land, Zone::Battlefield, false);
+            let goal = FundingGoal {
+                actor: player,
+                required: [0; 6],
+                generic: 0,
+                reserve: None,
+                source: None,
+            };
+            let funding = FundingState::from_game(&game, &goal);
+            assert_eq!(funding.entry_tapped(&movement), basics < 2);
+            act(&mut game, Action::PlayLand { card: land });
+            assert_eq!(game.object_view(land).tapped, basics < 2);
+        }
+    }
+
+    let player = Player::P0;
+    let mut game = scenario(player);
+    put(&mut game, player, "Swamp", Zone::Battlefield);
+    let untapped_basic = put(&mut game, player, "Island", Zone::Graveyard);
+    let dual = spawn(&mut game, player, dual, Zone::Graveyard);
+    let moves = [untapped_basic, dual].map(|id| game.entry_move(id, Zone::Battlefield, false));
+    game.stage_entries(moves.into(), None);
+    assert!(game.on_battlefield(untapped_basic));
+    assert!(!game.object_view(untapped_basic).tapped);
+    assert!(game.on_battlefield(dual));
+    assert!(game.object_view(dual).tapped);
+}
+
 const DOUBLE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::YOUR_CREATURE)),

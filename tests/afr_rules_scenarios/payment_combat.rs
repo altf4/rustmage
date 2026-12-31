@@ -4,6 +4,52 @@ use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 const GREEN_TWO: Mana = [0, 0, 0, 0, 2, 0];
+
+const COLORLESS_POWER: CardRules = CardRules {
+    effect: Effect::Creature(0, 5),
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Cda,
+        fragments: &[StaticAbilityFragment::DynamicStats(DynamicStats {
+            power: Some(StatExpr {
+                value: StatValue::ControlledColorlessCreatures,
+                multiplier: 1,
+                offset: 0,
+            }),
+            toughness: None,
+        })],
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn colorless_creature_power_counts_the_source_only_when_it_qualifies() {
+    let creature = Card::from_name("Ornithopter").unwrap();
+    let _rules = fixture_rules::activate(&[(creature, &COLORLESS_POWER)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let source = spawn(&mut game, player, creature, Zone::Hand);
+    put(&mut game, player, "Manalith", Zone::Battlefield);
+    put(
+        &mut game,
+        player.other(),
+        "Phyrexian Walker",
+        Zone::Battlefield,
+    );
+    assert_eq!(stats(&game, source).0, 0);
+    put(&mut game, player, "Phyrexian Walker", Zone::Battlefield);
+    assert_eq!(stats(&game, source).0, 1);
+    game.move_object(source, Zone::Battlefield);
+    assert_eq!(stats(&game, source).0, 2);
+
+    let color = put(&mut game, player, "Cerulean Wisps", Zone::Hand);
+    cast(&mut game, color, Some(Target::Card(source)));
+    settle(&mut game);
+    assert_eq!(stats(&game, source).0, 1);
+    game.finish_cleanup();
+    assert_eq!(stats(&game, source).0, 2);
+}
+
 const ABILITY: ActivatedAbility = ActivatedAbility {
     origin: ActivationOrigin::Battlefield,
     guard: ActivationGuard::Always,
@@ -37,6 +83,115 @@ const PROVIDER: CardRules = CardRules {
     }],
     ..CardRules::EMPTY
 };
+
+const ODD_MANA_VALUES: CardRules = CardRules {
+    effect: Effect::Creature(3, 3),
+    static_groups: &[
+        StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[StaticAbilityFragment::OpponentSpellsMustHaveOddManaValue],
+        },
+        StaticAbilityGroup {
+            line: 1,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[StaticAbilityFragment::OpponentBlockersMustHaveOddManaValue],
+        },
+    ],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn opposing_mana_value_restrictions_cover_fixed_casts_and_alternating_x_choices() {
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &ODD_MANA_VALUES)]);
+    for player in [Player::P0, Player::P1] {
+        let mut game = scenario(player);
+        let provider = spawn(
+            &mut game,
+            player.other(),
+            Card::HillGiant,
+            Zone::Battlefield,
+        );
+        game.state.players[player.index()].mana = [0, 0, 0, 0, 4, 0];
+        let even = put(&mut game, player, "Grizzly Bears", Zone::Hand);
+        let odd = put(&mut game, player, "Centaur Courser", Zone::Hand);
+        let zero = put(&mut game, player, "Ornithopter", Zone::Hand);
+        let variable = put(&mut game, player, "Stonecoil Serpent", Zone::Hand);
+        let announce = |card| Action::AnnounceCast { card };
+        reject(&mut game, announce(even));
+        reject(&mut game, announce(zero));
+        let mut free = game.clone();
+        free.move_object(provider, Zone::Graveyard);
+        assert!(free.legal_actions().contains(&announce(even)));
+        assert!(free.legal_actions().contains(&announce(zero)));
+        let mut fixed = game.clone();
+        cast(&mut fixed, odd, None);
+        settle(&mut fixed);
+        assert!(fixed.on_battlefield(odd));
+
+        act(&mut game, announce(variable));
+        let choice = game.x_choice().unwrap();
+        assert!(choice.intervals.is_empty());
+        assert_eq!(choice.alternating.len(), 1);
+        assert_eq!(choice.alternating[0].minimum, 1);
+        assert_eq!(choice.alternating[0].maximum, 3);
+        for value in [0, 2, 4] {
+            reject(&mut game, Action::ChooseX { value });
+        }
+        let mut one = game.clone();
+        act(&mut one, Action::ChooseX { value: 1 });
+        pay(&mut one);
+        settle(&mut one);
+        assert_eq!(one.counter_count(variable, CounterKind::PlusOne), 1);
+        act(&mut game, Action::ChooseX { value: 3 });
+        pay(&mut game);
+        settle(&mut game);
+        assert_eq!(game.counter_count(variable, CounterKind::PlusOne), 3);
+    }
+}
+
+#[test]
+fn opposing_mana_value_restrictions_use_each_blockers_live_battlefield_value() {
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &ODD_MANA_VALUES)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let provider = spawn(&mut game, player, Card::HillGiant, Zone::Battlefield);
+    let attacker = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+    let even = put(
+        &mut game,
+        player.other(),
+        "Grizzly Bears",
+        Zone::Battlefield,
+    );
+    let odd = put(
+        &mut game,
+        player.other(),
+        "Centaur Courser",
+        Zone::Battlefield,
+    );
+    let zero = put(&mut game, player.other(), "Ornithopter", Zone::Battlefield);
+
+    game.state.step = Step::Attackers;
+    game.state.pending = Pending::Attackers;
+    act(&mut game, Action::Attack { card: attacker });
+    act(&mut game, Action::FinishAttackers);
+    pass_pair(&mut game);
+    let block = |blocker| Action::Block { blocker, attacker };
+    reject(&mut game, block(even));
+    reject(&mut game, block(zero));
+
+    let mut free = game.clone();
+    free.move_object(provider, Zone::Graveyard);
+    assert!(free.legal_actions().contains(&block(even)));
+    assert!(free.legal_actions().contains(&block(zero)));
+    act(&mut game, block(odd));
+    assert!(
+        game.state
+            .selected_blocks
+            .iter()
+            .any(|&(b, a)| b == odd && a == attacker)
+    );
+}
 const ENTRANT: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {

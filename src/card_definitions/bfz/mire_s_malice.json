@@ -1,0 +1,58 @@
+{
+  "name": "Mire's Malice",
+  "catalogue_id": 18605,
+  "oracle_id": "1e7b18a3-43eb-4491-bb19-99f261a94719",
+  "facts_sha256": "045e11faa381fcc6f77eae8dd6fa15877276f919d828fdd7a421795bc642218c",
+  "physical_metadata_sha256": "d12a91417872dc7ac6fa5a2296068db27f5f1120f7c0d85a91d49ba16d1bdccb",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/m/MiresMalice.java",
+  "java_sha256": "aa6e6b88fcef377634ba63e7e343bc504b8a9fb4bda806fe07a709e87c59845f",
+  "scryfall_reference": {
+    "scryfall_id": "c2d737fb-fd09-4483-8128-8897cbcdc4f5",
+    "set": "bfz",
+    "collector_number": "117",
+    "uri": "https://scryfall.com/card/bfz/117/mires-malice?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/c2d737fb-fd09-4483-8128-8897cbcdc4f5",
+    "type_line": "Sorcery",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Abfz+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "85e7d28ab50a0bf37cc0f1ea9b1ed69a6f56988499dd64bf90863143474e541b",
+    "oracle_text_sha256": "82c39a2efe4865da6bbedf586ca639fdb8901e32177c498ed8d6c2700ad25c2a"
+  },
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/battle-for-zendikar-mechanics",
+  "complete": true,
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/discard/DiscardTargetEffect.java",
+      "sha256": "1011f870b5768153b7d9d7d194431db724bfc61844195b66efc06e759dae57a3"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/AwakenAbility.java",
+      "sha256": "33a66859fdb7089b9fb46418995d6c1f20f222bf4ec60b5a2e59dd43d2b3599c"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetOpponent.java",
+      "sha256": "7adc313a31365110b54db2054eba79059f3af8a5145f34591bb0272d9f1e304a"
+    }
+  ],
+  "rules_tests": [
+    "bfz_br_lands_and_allies::black_and_red_awaken_spells_keep_their_ordinary_effects_and_printed_land_counts"
+  ]
+}

@@ -46,6 +46,7 @@ pub(super) fn is_library_only_search(instruction: Instruction) -> bool {
             | Instruction::SearchSharingSourceColor { .. }
             | Instruction::SearchCreatureExactManaValueWithoutShuffle(_)
             | Instruction::SearchCreatureManaValue { .. }
+            | Instruction::SearchKindsAtMostManaValue { .. }
             | Instruction::SearchColorsAtMostManaValue { .. }
             | Instruction::SearchCreatureWithMoreColorsThanSacrificed(_)
             | Instruction::SearchCreatureWithTargetName(_)
@@ -1173,6 +1174,7 @@ impl Game {
                     self.remember_face_down_exile(event.after, 1 << player.index(), None);
                 }
             }
+            self.group_face_down_exile_arrivals(&events);
             self.capture_search_result_entry(&events);
             self.finish_zone_events(&events, &[]);
             if !choice.defer_shuffle {

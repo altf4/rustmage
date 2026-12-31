@@ -1347,6 +1347,20 @@ fn scan(root: &Path) -> BTreeSet<String> {
             "choice_hint",
         ),
         (
+            "engine_milled_selection.rs",
+            "choose_exiled_lands_for_battlefield",
+            "during_visit",
+        ),
+        ("engine_milled_selection.rs", "milled_candidates", "objects"),
+        ("engine_processor.rs", "processor_cards", "rows"),
+        ("engine_processor.rs", "processor_options", "during_visit"),
+        ("engine_processor.rs", "available_piles", "order"),
+        (
+            "engine_ability_evaluation.rs",
+            "colorless_creatures",
+            "during_visit",
+        ),
+        (
             "engine_effect_choices.rs",
             "effect_choice_view",
             "choice_hint",

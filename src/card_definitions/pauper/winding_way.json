@@ -1,9 +1,9 @@
 {
   "name": "Winding Way",
-  "catalogue_id": 18525,
+  "catalogue_id": 18708,
   "oracle_id": "4e48e76c-8756-4378-a722-2e2929feb74f",
   "facts_sha256": "80e4f430862f41488e8d392fb513a04b2c86806e6eecac21e0abb246de96f225",
-  "physical_metadata_sha256": "3d4713ca39844d9b560448d906119c24e80d6f1d542d8abf686f9e44e6848f14",
+  "physical_metadata_sha256": "1fad02202edb2995b5dee55b6eb763110cb03166d76bea5a4a21d43097d6bf22",
   "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
   "java_source": "Mage.Sets/src/mage/cards/w/WindingWay.java",
   "java_sha256": "9c4a538af09e25c3d6df55abaa2540bb80a4524dc4925f4a786c55d28755c006",

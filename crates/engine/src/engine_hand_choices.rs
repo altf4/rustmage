@@ -47,6 +47,7 @@ pub enum HandChoiceKind {
     ExileRevealedKinds {
         kinds: u16,
     },
+    ExileRevealedManaValueAtLeast(u64),
     /// A required choice from the revealed hand, with an exact source-linked return.
     ExileRevealedKindsUntilSourceLeaves {
         kinds: u16,
@@ -845,6 +846,7 @@ impl Game {
                 (None, excluded)
             }
             HandChoiceKind::DiscardRevealedNonlegendaryNonland => (None, 2),
+            HandChoiceKind::ExileRevealedManaValueAtLeast(_) => (None, 0),
             _ => unreachable!("revealed hand kind choice"),
         };
         let hand = self.exact_hand(victim);
@@ -874,6 +876,9 @@ impl Game {
         let candidates: Vec<_> = hand
             .into_iter()
             .filter(|r| {
+                if let HandChoiceKind::ExileRevealedManaValueAtLeast(minimum) = kind {
+                    return self.object_mana_value(r.card) >= minimum;
+                }
                 let kinds = self.current_kinds(r.card);
                 kinds & excluded == 0
                     && included.is_none_or(|required| kinds & required != 0)
@@ -1087,6 +1092,9 @@ proposed.is_none_or(|a| matches!(a,Action::ChooseHandCard {object:Some(wanted)} 
                 in_hand
                     && self.current_kinds(reference.card) & 2 == 0
                     && !ability_world::CharacteristicWorld::legendary(self, reference.card)
+            }
+            HandChoiceKind::ExileRevealedManaValueAtLeast(minimum) => {
+                in_hand && self.object_mana_value(reference.card) >= minimum
             }
             HandChoiceKind::ExileRevealedExceptKindsUntilSourceLeaves { excluded } => {
                 in_hand && self.current_kinds(reference.card) & excluded == 0
@@ -1399,6 +1407,7 @@ proposed.is_none_or(|a| matches!(a,Action::ChooseHandCard {object:Some(wanted)} 
                     self.discard_batch_caused(&[object.card], None, Some(interaction.controller));
                 }
                 HandChoiceKind::ExileRevealedKinds { .. }
+                | HandChoiceKind::ExileRevealedManaValueAtLeast(_)
                 | HandChoiceKind::ExileRevealedNonlandOrAnyGraveyardCard
                 | HandChoiceKind::ExileRevealedNonland => {
                     self.move_object(object.card, Zone::Exile);

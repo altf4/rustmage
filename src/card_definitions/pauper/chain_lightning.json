@@ -1,9 +1,9 @@
 {
   "name": "Chain Lightning",
-  "catalogue_id": 18517,
+  "catalogue_id": 18700,
   "oracle_id": "8785f42f-87b9-4a0a-89ce-ea423649ba9c",
   "facts_sha256": "ff161a19fccf384592bbd7657c2dfe8117c92910e1104cec097c24b03680725c",
-  "physical_metadata_sha256": "178999bf73daa8e6283060ad4ecc172b7de91f625cad9233b792be8c4bb5736f",
+  "physical_metadata_sha256": "eed81319ddc0ef00b983fc538628650837deb472c5a24caf561283c72b9083e2",
   "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
   "java_source": "Mage.Sets/src/mage/cards/c/ChainLightning.java",
   "java_sha256": "bf17d7435d10e78cab9b31b024cacecb924b5229996c6e72c0823a972ae6b8c9",

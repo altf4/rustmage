@@ -2,7 +2,7 @@
 use super::*;
 use crate::cards::{AnimationSpec, PlayerCounterKind, ReplacementFilter, ReplacementSpec};
 use std::cmp::Ordering;
-use std::collections::{BTreeMap, VecDeque, btree_map::Entry};
+use std::collections::{BTreeMap, BTreeSet, VecDeque, btree_map::Entry};
 
 /// Printed provider locations for one uninterrupted multi-hit pass. Exact
 /// incoming modifiers are sparse. General providers stay in battlefield order
@@ -30,7 +30,11 @@ impl DamageProviderIndex {
                     Fragment::Replacement(_, ReplacementSpec::DoubleDamageToController) => {
                         controller = true
                     }
-                    Fragment::Replacement(_, ReplacementSpec::DoubleDamageToSelf) => exact = true,
+                    Fragment::Replacement(
+                        _,
+                        ReplacementSpec::DoubleDamageToSelf
+                        | ReplacementSpec::PreventSelfDamageAndRemoveOneCounter(_),
+                    ) => exact = true,
                     Fragment::Replacement(..) => general = true,
                     _ => {}
                 }
@@ -304,6 +308,7 @@ pub enum CreatureDamageShieldScope {
         remaining: u64,
     },
     ToPermanent(ObjectRef),
+    ToPermanentFromColorless(ObjectRef),
     FromPermanent {
         object: ObjectRef,
         combat_only: bool,
@@ -321,6 +326,7 @@ pub enum CreatureDamageShieldScope {
     OpposingCreatureSources,
     ControlledCreaturesFromColors(u8),
     CombatSourcesWithPowerAtMost(i128),
+    CombatFromCreaturesControlledBy(Player),
     CombatFromAttackers,
     CombatToPlayers,
     CombatExceptEnchantedOrEnchantmentCreatures,
@@ -1086,15 +1092,63 @@ struct DamageHistory {
 struct DamageRedirectionRecipients {
     by_player: [usize; 2],
     by_target: linear::IdMap<usize>,
+    counter_prevention: Option<Box<CounterPreventionIndex>>,
+}
+
+/// The printed fixed-one effects cover each currently affected recipient as a
+/// group. Index their hits only in batches that actually enter that path.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+struct CounterPreventionIndex {
+    positions: linear::IdMap<BTreeSet<usize>>,
+    applied: linear::IdMap<bool>,
+}
+
+impl CounterPreventionIndex {
+    const CLASSES: u128 = 4;
+
+    fn target_key(target: Target) -> u128 {
+        linear::target(target) * Self::CLASSES
+    }
+
+    fn position_key(event: &DamageEvent) -> Option<u128> {
+        if !event.preventable {
+            return None;
+        }
+        // These are the source distinctions in DamageProhibitions. A rule
+        // can change during the batch without reclassifying its pending hits.
+        let class = if !event.combat {
+            0
+        } else if !event.source.facts.is_creature() {
+            1
+        } else {
+            2 + event.source.controller.index() as u128
+        };
+        Some(Self::target_key(event.target) + class)
+    }
 }
 
 impl DamageRedirectionRecipients {
-    fn record(&mut self, player: Player, target: Target) {
+    fn record(&mut self, player: Player, event: &DamageEvent, position: usize) {
         self.by_player[player.index()] += 1;
-        *self.by_target.entry(linear::target(target)) += 1;
+        *self.by_target.entry(linear::target(event.target)) += 1;
+        if let Some(prevention) = &mut self.counter_prevention
+            && let Some(key) = CounterPreventionIndex::position_key(event)
+        {
+            prevention.positions.entry(key).insert(position);
+        }
     }
 
-    fn remove(&mut self, player: Player, target: Target, amount: usize) {
+    fn remove(&mut self, player: Player, event: &DamageEvent, position: usize) {
+        self.remove_count(player, event.target, 1);
+        if let Some(prevention) = &mut self.counter_prevention
+            && let Some(key) = CounterPreventionIndex::position_key(event)
+        {
+            prevention.positions.entry(key).remove(&position);
+        }
+    }
+
+    fn remove_count(&mut self, player: Player, target: Target, amount: usize) {
         self.by_player[player.index()] -= amount;
         *self.by_target.entry(linear::target(target)) -= amount;
     }
@@ -1110,7 +1164,26 @@ impl DamageRedirectionRecipients {
     }
 
     fn owned_bytes(&self) -> usize {
-        std::mem::size_of::<Self>() + self.by_target.owned_bytes()
+        std::mem::size_of::<Self>()
+            + self.by_target.owned_bytes()
+            + self.counter_prevention.as_ref().map_or(0, |index| {
+                std::mem::size_of::<CounterPreventionIndex>()
+                    + index.applied.owned_bytes()
+                    + index.positions.owned_bytes()
+                    + index
+                        .positions
+                        .values()
+                        .iter()
+                        .map(|rows| {
+                            // Account for sparse tree nodes as well as the stored slots.
+                            if rows.is_empty() {
+                                0
+                            } else {
+                                (16 + 6 * rows.len()) * std::mem::size_of::<usize>()
+                            }
+                        })
+                        .sum::<usize>()
+            })
     }
 }
 
@@ -1181,12 +1254,50 @@ impl DamageBatch {
         }) {
             return;
         }
-        legality_work::damage_redirection_suffix_rows(self.events.len());
+        self.index_unfinished_recipients(game);
+    }
+
+    fn index_unfinished_recipients(&mut self, game: &Game) {
+        let remaining = &self.events[self.next..];
+        legality_work::damage_redirection_suffix_rows(remaining.len());
         let mut recipients = DamageRedirectionRecipients::default();
-        for event in self.events.iter().filter(|event| event.amount > 0) {
-            recipients.record(game.damage_recipient_controller(event), event.target);
+        for (slot, event) in remaining
+            .iter()
+            .enumerate()
+            .filter(|(_, event)| event.amount > 0)
+        {
+            recipients.record(
+                game.damage_recipient_controller(event),
+                event,
+                self.next + slot,
+            );
         }
         self.redirect_recipients = Some(Box::new(recipients));
+    }
+
+    fn index_counter_prevention(&mut self, game: &Game) {
+        if self.redirect_recipients.is_none() {
+            self.index_unfinished_recipients(game);
+        }
+        let recipients = self
+            .redirect_recipients
+            .as_mut()
+            .or_rollback("damage recipient inventory");
+        if recipients.counter_prevention.is_none() {
+            let mut index = CounterPreventionIndex::default();
+            let remaining = &self.events[self.next..];
+            legality_work::damage_redirection_suffix_rows(remaining.len());
+            for (slot, event) in remaining
+                .iter()
+                .enumerate()
+                .filter(|(_, event)| event.amount > 0)
+            {
+                if let Some(key) = CounterPreventionIndex::position_key(event) {
+                    index.positions.entry(key).insert(self.next + slot);
+                }
+            }
+            recipients.counter_prevention = Some(Box::new(index));
+        }
     }
 
     fn change_redirection_recipient(&mut self, game: &Game, before: DamageEvent) {
@@ -1198,10 +1309,14 @@ impl DamageBatch {
             return;
         }
         if before.amount > 0 {
-            recipients.remove(game.damage_recipient_controller(&before), before.target, 1);
+            recipients.remove(
+                game.damage_recipient_controller(&before),
+                &before,
+                self.next,
+            );
         }
         if after.amount > 0 {
-            recipients.record(game.damage_recipient_controller(&after), after.target);
+            recipients.record(game.damage_recipient_controller(&after), &after, self.next);
         }
     }
 
@@ -1209,7 +1324,7 @@ impl DamageBatch {
         if let Some(recipients) = &mut self.redirect_recipients {
             let event = self.events[self.next];
             if event.amount > 0 {
-                recipients.remove(game.damage_recipient_controller(&event), event.target, 1);
+                recipients.remove(game.damage_recipient_controller(&event), &event, self.next);
             }
         }
         self.next += 1;
@@ -1292,8 +1407,25 @@ impl DamageBatch {
                     .retain(|(_, kind)| *kind == DamagePreventionKind::ShieldCounter);
             }
             self.resume_hit(next);
-            // The offers swap two positive hits to the same target, so
-            // their relative order cannot change the recipient inventory.
+            // The two positive hits keep their recipient, but their prevention
+            // classes can differ when the player orders them.
+            if let Some(prevention) = self
+                .redirect_recipients
+                .as_mut()
+                .and_then(|recipients| recipients.counter_prevention.as_mut())
+            {
+                let first = CounterPreventionIndex::position_key(&self.events[self.next]);
+                let second = CounterPreventionIndex::position_key(&self.events[index]);
+                if first != second {
+                    for (key, from, to) in [(first, self.next, index), (second, index, self.next)] {
+                        if let Some(key) = key {
+                            let positions = prevention.positions.entry(key);
+                            positions.remove(&from);
+                            positions.insert(to);
+                        }
+                    }
+                }
+            }
             self.events.swap(self.next, index);
         }
         self.order = DamageOrder::Ordered;
@@ -3084,8 +3216,15 @@ impl Game {
                             && self.on_battlefield(source.card)
                             && self.object_ref(source.card) == source
                     }
+                    ReplacementSpec::PreventSelfDamageAndRemoveOneCounter(kind) => {
+                        matches!(event.target, Target::Card(target) if self.on_battlefield(target) && self.object_ref(target) == source && self.counter_count(target, kind) > 0)
+                            && (self.damage_prevention_allowed(event)
+                                // An unpreventable hit adds nothing once the extra
+                                // counter removal has been recorded (CR 615.12a).
+                                || batch.and_then(|batch| batch.redirect_recipients.as_ref()?.counter_prevention.as_deref())
+                                    .is_none_or(|index| !index.applied.get(printed_key((source, ability))).copied().unwrap_or(false)))
+                    }
                     ReplacementSpec::PreventSelfDamageRemovingCounters { kind, .. }
-                    | ReplacementSpec::PreventSelfDamageAndRemoveOneCounter(kind)
                     | ReplacementSpec::PreventSelfDamageAndRemoveCounters(kind) => {
                         matches!(event.target, Target::Card(target) if self.on_battlefield(target) && self.object_ref(target) == source && self.counter_count(target, kind) > 0)
                     }
@@ -3528,6 +3667,11 @@ impl Game {
                             matches!(event.target, Target::Card(id) if self.object_ref(id) == object),
                             DamagePreventionKind::ControlledCreaturesThisTurn(shield.id),
                         ),
+                        CreatureDamageShieldScope::ToPermanentFromColorless(object) => (
+                            event.source.facts.colors() == 0
+                                && matches!(event.target, Target::Card(id) if self.object_ref(id) == object),
+                            DamagePreventionKind::ControlledCreaturesThisTurn(shield.id),
+                        ),
                         CreatureDamageShieldScope::FromPermanent { object, combat_only } => (
                             event.source.reference==object && (!combat_only || event.combat),
                             DamagePreventionKind::CreatureSourcesThisTurn(shield.id),
@@ -3583,6 +3727,10 @@ impl Game {
                         ),
                         CreatureDamageShieldScope::CombatSourcesWithPowerAtMost(maximum) => (
                             event.combat && creature_source && event.source.facts.power <= maximum,
+                            DamagePreventionKind::CreatureSourcesThisTurn(shield.id),
+                        ),
+                        CreatureDamageShieldScope::CombatFromCreaturesControlledBy(player) => (
+                            event.combat && creature_source && event.source.controller == player,
                             DamagePreventionKind::CreatureSourcesThisTurn(shield.id),
                         ),
                         CreatureDamageShieldScope::CombatExceptEnchantedOrEnchantmentCreatures => (
@@ -3926,9 +4074,11 @@ impl Game {
                     event.amount = 0;
                 }
             }
+            ReplacementSpec::PreventSelfDamageAndRemoveOneCounter(kind) => {
+                self.prevent_damage_removing_one_counter(choice, kind, batch);
+            }
             spec @ (ReplacementSpec::PreventSelfDamageRemovingCounters { kind, .. }
             | ReplacementSpec::PreventSelfDamageAndRemoveCounterIfPresent(kind)
-            | ReplacementSpec::PreventSelfDamageAndRemoveOneCounter(kind)
             | ReplacementSpec::PreventSelfDamageAndRemoveCounters(kind)) => {
                 let amount = u128::try_from(event.amount).capacity("positive damage");
                 if self.damage_prevention_allowed(event) {
@@ -3978,6 +4128,52 @@ impl Game {
             | ReplacementSpec::PreventAllDamageToSelf
             | ReplacementSpec::PreventChosenNameDamageToControllerOrPermanent => event.amount = 0,
             _ => unreachable!(),
+        }
+    }
+
+    /// Prevent this recipient's simultaneous hits and defer the counter removal.
+    /// This changes the batch only, so immutable damage queries remain cached.
+    fn prevent_damage_removing_one_counter(
+        &self,
+        choice: ReplacementEffectView,
+        kind: CounterKind,
+        batch: &mut DamageBatch,
+    ) {
+        let rules = ability_evaluation::damage_prohibitions(self);
+        if batch.events.len() > 1 {
+            batch.index_counter_prevention(self);
+            // The selected effect covers all the current hits to this recipient.
+            // finish_damage_replacement accounts for the current hit separately.
+            self.prevent_recipient_damage(batch, batch.next + 1, rules);
+        }
+        let event = &mut batch.events[batch.next];
+        if rules.allows_prevention(event) {
+            event.amount = 0;
+        }
+        // Future hits redirected here can still be prevented, but do
+        // not cause a second removal in the same simultaneous event.
+        let first = batch
+            .redirect_recipients
+            .as_mut()
+            .and_then(|recipients| recipients.counter_prevention.as_mut())
+            .is_none_or(|index| {
+                !std::mem::replace(
+                    index
+                        .applied
+                        .entry(printed_key((choice.source, choice.ability))),
+                    true,
+                )
+            });
+        if first {
+            batch
+                .prevention_triggers
+                .get_or_insert_with(Default::default)
+                .push(DamagePreventionReceipt {
+                    effect: choice,
+                    amount: 1,
+                    removal: Some(kind),
+                    packet: None,
+                });
         }
     }
 
@@ -6309,8 +6505,8 @@ impl Game {
         });
     }
     /// Evaluate consecutive hits in the same immutable provider world until
-    /// a choice or a game mutation requires ending that borrow. Doubling the
-    /// amount alone only updates the batch, leaving the game unchanged.
+    /// a choice or a game mutation requires ending that borrow. Some effects
+    /// update only the batch and can share this evaluation pass.
     fn advance_damage_hits(
         &self,
         batch: &mut DamageBatch,
@@ -6335,14 +6531,17 @@ impl Game {
                     batch.resume_hit(history);
                     batch.order = DamageOrder::Undecided;
                 }
-                ([choice @ DamageReplacement::Printed(effect)], [])
-                    if matches!(
-                        effect.spec(),
+                ([choice @ DamageReplacement::Printed(effect)], []) => {
+                    match effect.spec() {
                         ReplacementSpec::DoubleDamageToController
-                            | ReplacementSpec::DoubleDamageToSelf
-                    ) =>
-                {
-                    Self::double_damage(&mut batch.events[batch.next]);
+                        | ReplacementSpec::DoubleDamageToSelf => {
+                            Self::double_damage(&mut batch.events[batch.next]);
+                        }
+                        ReplacementSpec::PreventSelfDamageAndRemoveOneCounter(kind) => {
+                            self.prevent_damage_removing_one_counter(*effect, kind, batch);
+                        }
+                        _ => return DamageStep::Replace(*choice),
+                    }
                     self.finish_damage_replacement(*choice, batch, event);
                 }
                 ([choice], []) => return DamageStep::Replace(*choice),
@@ -7677,6 +7876,61 @@ impl Game {
         });
         self.consume_source_prevention(id, event, prevented);
     }
+    fn prevent_recipient_damage(
+        &self,
+        batch: &mut DamageBatch,
+        first: usize,
+        rules: ability_evaluation::DamageProhibitions,
+    ) {
+        let current = batch.events[batch.next];
+        let mut removed = 0;
+        if let Some(index) = batch
+            .redirect_recipients
+            .as_mut()
+            .and_then(|recipients| recipients.counter_prevention.as_mut())
+        {
+            let target = CounterPreventionIndex::target_key(current.target);
+            for key in target..target + CounterPreventionIndex::CLASSES {
+                let Some(&sample) = index.positions.get(key).and_then(BTreeSet::first) else {
+                    continue;
+                };
+                if !rules.allows_prevention(&batch.events[sample]) {
+                    continue;
+                }
+                let positions = index.positions.entry(key);
+                legality_work::damage_redirection_suffix_rows(positions.len());
+                positions.retain(|&position| {
+                    if position < first {
+                        return true;
+                    }
+                    batch.events[position].amount = 0;
+                    removed += 1;
+                    false
+                });
+            }
+        } else {
+            // Shield counters also use this on batches without the position index.
+            for event in &mut batch.events[first..] {
+                if event.amount > 0
+                    && event.target == current.target
+                    && rules.allows_prevention(event)
+                {
+                    event.amount = 0;
+                    removed += 1;
+                }
+            }
+        }
+        if removed != 0
+            && let Some(recipients) = &mut batch.redirect_recipients
+        {
+            recipients.remove_count(
+                self.damage_recipient_controller(&current),
+                current.target,
+                removed,
+            );
+        }
+    }
+
     fn apply_damage_prevention(&mut self, choice: DamagePreventionView, batch: &mut DamageBatch) {
         let key = (choice.source, choice.kind);
         if choice.kind == DamagePreventionKind::ShieldCounter {
@@ -7684,26 +7938,8 @@ impl Game {
             // permanent, including packets redirected here after the shield
             // counter was removed. CR 615.12 still removes the counter when
             // prevention is prohibited.
-            let current = batch.events[batch.next];
-            let mut removed = 0;
-            for event in &mut batch.events[batch.next..] {
-                if event.amount > 0
-                    && event.target == current.target
-                    && self.damage_prevention_allowed(event)
-                {
-                    event.amount = 0;
-                    removed += 1;
-                }
-            }
-            if removed != 0
-                && let Some(recipients) = &mut batch.redirect_recipients
-            {
-                recipients.remove(
-                    self.damage_recipient_controller(&current),
-                    current.target,
-                    removed,
-                );
-            }
+            let rules = ability_evaluation::damage_prohibitions(self);
+            self.prevent_recipient_damage(batch, batch.next, rules);
             if !batch.used_preventions.contains(&key) {
                 self.record_mana_damage_step(cast_rollback_mana::ManaDamageStep::RemoveShield(
                     choice.source,

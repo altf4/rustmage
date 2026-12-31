@@ -1,9 +1,9 @@
 {
   "name": "Spellstutter Sprite",
-  "catalogue_id": 18523,
+  "catalogue_id": 18706,
   "oracle_id": "32e60fb4-e841-4f82-9c83-5e63766e8e6f",
   "facts_sha256": "d090f9d939261e6cd8c4184228d1b066fb8e6634562640783a30e72c7172c40b",
-  "physical_metadata_sha256": "92934a06c37f8441612c74cc8cbb16daf84e944de903f4f18bee849d8ae60d20",
+  "physical_metadata_sha256": "0ceb436e5bf33ae596bd911af7db4446f5331c5d75a39b212dbf68c7a58d9e64",
   "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
   "java_source": "Mage.Sets/src/mage/cards/s/SpellstutterSprite.java",
   "java_sha256": "8965adc717b1af65240077406452dd7ba0a921f0fda7b1bb647538b5839d112f",

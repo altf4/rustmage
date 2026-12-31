@@ -70,6 +70,7 @@ pub(super) struct StaticCastRestrictions {
     noncreature_graveyard_or_exile: bool,
     noncreature_count: bool,
     minimum_mana_value: u64,
+    odd_mana_values_only: bool,
 }
 
 #[derive(Clone, Copy)]
@@ -133,7 +134,7 @@ impl Game {
             CastFromGraveyardOrLibraryProhibited, CastFromGraveyardProhibited,
             ControllerCannotCastPermanentSpells, NoncreatureGraveyardOrExileCastsProhibited,
             NoncreatureSpellCastLimit, OpponentNonhandCastProhibited,
-            OpponentSpellMinimumManaValue,
+            OpponentSpellMinimumManaValue, OpponentSpellsMustHaveOddManaValue,
         };
 
         ability_evaluation::static_cast_restrictions(self, actor, || {
@@ -154,6 +155,10 @@ impl Game {
                     restrictions.nonhand = restrictions.nonhand
                         || self.active_rule_fragment(source, |fragment| {
                             matches!(fragment, OpponentNonhandCastProhibited)
+                        });
+                    restrictions.odd_mana_values_only = restrictions.odd_mana_values_only
+                        || self.active_rule_fragment(source, |fragment| {
+                            matches!(fragment, OpponentSpellsMustHaveOddManaValue)
                         });
                     for &fragment in provider.card.static_fragments() {
                         if let OpponentSpellMinimumManaValue(minimum) = fragment
@@ -234,8 +239,14 @@ impl Game {
         kinds: u16,
         value: u64,
     ) -> bool {
-        value >= self.static_cast_restrictions(actor).minimum_mana_value
+        let restrictions = self.static_cast_restrictions(actor);
+        value >= restrictions.minimum_mana_value
+            && (!restrictions.odd_mana_values_only || !value.is_multiple_of(2))
             && (kinds & 1 != 0 || self.noncreature_cast_limit(actor).allows(value))
+    }
+
+    pub(super) fn spell_cast_requires_odd_mana_value(&self, actor: Player) -> bool {
+        self.static_cast_restrictions(actor).odd_mana_values_only
     }
 
     /// Use the transforming spell's physical front for mana value only.
@@ -271,7 +282,8 @@ impl Game {
         object: ObjectRef,
         definition: Card,
     ) -> Option<(u32, u32)> {
-        let minimum_value = self.static_cast_restrictions(actor).minimum_mana_value;
+        let restrictions = self.static_cast_restrictions(actor);
+        let minimum_value = restrictions.minimum_mana_value;
         let limit = match self.noncreature_cast_limit(actor) {
             NoncreatureCastLimit::Unlimited => NoncreatureCastLimit::Unlimited,
             _ if self.spell_face_kinds(object, definition) & 1 != 0 => {
@@ -280,13 +292,20 @@ impl Game {
             NoncreatureCastLimit::Forbidden => return None,
             limit => limit,
         };
-        if minimum_value == 0 && matches!(limit, NoncreatureCastLimit::Unlimited) {
+        if minimum_value == 0
+            && !restrictions.odd_mana_values_only
+            && matches!(limit, NoncreatureCastLimit::Unlimited)
+        {
             return Some((0, u32::MAX));
         }
 
         let mana_face = self.spell_mana_value_face(object, definition);
         let fixed = mana_face.fixed_mana_value();
         let symbols = u64::from(mana_face.x_symbols());
+        if restrictions.odd_mana_values_only && symbols.is_multiple_of(2) && fixed.is_multiple_of(2)
+        {
+            return None;
+        }
         if symbols == 0 {
             return (minimum_value <= fixed && limit.allows(fixed)).then_some((0, u32::MAX));
         }

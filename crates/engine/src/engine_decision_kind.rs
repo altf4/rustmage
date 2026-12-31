@@ -135,6 +135,7 @@ decision_kinds! {
     EntryCopy(player),
     EntryExile(player),
     EntryDevour(player),
+    ProcessExile(player, selection),
     EntryRiot(player),
     EntryValue(player),
     EntryAttackingDefender(player),

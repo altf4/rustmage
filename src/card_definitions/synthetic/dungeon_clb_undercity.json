@@ -1,9 +1,9 @@
 {
   "name": "Undercity",
-  "catalogue_id": 18527,
+  "catalogue_id": 18710,
   "oracle_id": null,
   "facts_sha256": null,
-  "physical_metadata_sha256": "c135380d694774e8464e148d2e6ede9a5f044f3575b8e4c6109ef5b55efe5270",
+  "physical_metadata_sha256": "c0be52d28b41f256d6187c6bb62fa804c241a66f440b82c8687a4b94e6f34020",
   "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
   "java_source": "Mage/src/main/java/mage/game/command/dungeons/UndercityDungeon.java",
   "java_sha256": "c9c2d758351d27496dd1622f8cde61e6db92afd5c867845bca8a919555c330d9",

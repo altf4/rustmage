@@ -1,9 +1,9 @@
 {
   "name": "@token/clb-skeleton-menace",
-  "catalogue_id": 18528,
+  "catalogue_id": 18711,
   "oracle_id": null,
   "facts_sha256": null,
-  "physical_metadata_sha256": "9de22abb6ad44386d2351af6936c47e21e0629586c3d0d7f61fb61d2deab8e76",
+  "physical_metadata_sha256": "a7329c06ff28fb67336faefff450cb6755696977a73929d433b9530616baf6e3",
   "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
   "java_source": "Mage/src/main/java/mage/game/permanent/token/SkeletonMenaceToken.java",
   "java_sha256": "87ea7fbcb1f340d71aa7046bc40871b71c5025bdda6251b2342e6e79462f58b4",

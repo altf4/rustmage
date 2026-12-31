@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     aura: Some(AuraSpec::CREATURE),
     keywords: Keywords::REACH.union(Keywords::TRAMPLE),
     extras: &CardExtras {
-        bestow_parent: Some(Card::from_catalogue_id(18520)),
+        bestow_parent: Some(Card::from_catalogue_id(18703)),
         x_symbols: 1,
         ..CardExtras::EMPTY
     },
