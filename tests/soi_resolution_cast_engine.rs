@@ -462,6 +462,9 @@ fn revealed_cards_go_to_their_owners_replaced_graveyard_when_casting_is_prohibit
     let definition = Card::from_name("Opt").unwrap();
     let _rules = fixture_rules::activate(&[(definition, &REVEAL_OPPOSING_LIBRARY)]);
     let mut game = scenario(player);
+    for id in game.state.players[opponent.index()].library.clone() {
+        game.move_object(id, Zone::Exile);
+    }
     put(&mut game, opponent, "Rule of Law", Zone::Battlefield);
     put(&mut game, opponent, "Rest in Peace", Zone::Battlefield);
     let covered = put(&mut game, opponent, "Divination", Zone::Library);
@@ -472,5 +475,75 @@ fn revealed_cards_go_to_their_owners_replaced_graveyard_when_casting_is_prohibit
     assert_eq!(game.state.pending, Pending::Priority);
     assert_eq!(game.object_view(covered).zone, Zone::Exile);
     assert_eq!(game.object_view(top_land).zone, Zone::Exile);
-    assert!(game.observe(player).library_cast_look.is_none());
+    let observation = game.observe(player);
+    assert!(observation.library_cast_look.is_none());
+    assert_eq!(observation.zone_reveals.len(), 2);
+}
+
+#[test]
+fn a_revealed_spell_pays_its_discard_before_the_next_free_cast_fixes_x_at_zero() {
+    let player = Player::P0;
+    let opponent = player.other();
+    let definition = Card::from_name("Opt").unwrap();
+    let _rules = fixture_rules::activate(&[(definition, &REVEAL_OPPOSING_LIBRARY)]);
+    let mut game = scenario(player);
+    let discard = put(&mut game, player, "Island", Zone::Hand);
+    let foreign = put(&mut game, opponent, "Swamp", Zone::Hand);
+    put(&mut game, player, "Shock", Zone::Graveyard);
+    put(&mut game, player, "Divination", Zone::Graveyard);
+    let zero = put(&mut game, opponent, "Ornithopter", Zone::Battlefield);
+    let too_large = put(&mut game, opponent, "Hill Giant", Zone::Battlefield);
+    let voice = put(&mut game, opponent, "Tormenting Voice", Zone::Library);
+    let melody = put(&mut game, opponent, "Entrancing Melody", Zone::Library);
+    let thrill = put(&mut game, opponent, "Thrill of Possibility", Zone::Library);
+    let source = spawn(&mut game, player, definition, Zone::Hand);
+    cast(&mut game, source, Some(Target::Player(opponent)));
+    game.state.players[player.index()].mana = [0; 6];
+    pass_pair(&mut game);
+
+    let voice_action = revealed_cast(&game, voice, CastFace::Normal);
+    assert!(game.legal_actions().contains(&voice_action));
+    let thrill_action = revealed_cast(&game, thrill, CastFace::Normal);
+    owned(&mut game, thrill_action);
+    let illegal_discard = game.object_ref(foreign);
+    reject(
+        &mut game,
+        Action::ChooseAdditionalCost {
+            object: illegal_discard,
+        },
+    );
+    for _ in 0..10 {
+        if game.state.pending == (Pending::ResolutionCasts { player }) {
+            break;
+        }
+        choose(&mut game, |action| {
+            matches!(
+                action,
+                Action::PayCosts { .. }
+                    | Action::BeginOrderedCosts
+                    | Action::ChooseAdditionalCost { .. }
+                    | Action::ChooseSpellCost { .. }
+            )
+        });
+    }
+    assert_eq!(game.state.pending, Pending::ResolutionCasts { player });
+    assert_eq!(game.object_view(discard).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(foreign).zone, Zone::Hand);
+    assert_eq!(game.state.stack.len(), 1);
+    assert_eq!(game.state.stack[0].cast.unwrap().payment, [0; 6]);
+    reject(&mut game, voice_action);
+
+    let melody_action = revealed_cast(&game, melody, CastFace::Normal);
+    owned(&mut game, melody_action);
+    reject(&mut game, Action::ChooseX { value: 3 });
+    reject(&mut game, target(too_large));
+    act(&mut game, target(zero));
+    if matches!(game.state.pending, Pending::PayCosts { .. }) {
+        pay(&mut game);
+    }
+    assert_eq!(game.object_view(voice).zone, Zone::Graveyard);
+    assert_eq!(game.state.stack.last().unwrap().x, Some(0));
+    settle(&mut game);
+    assert_eq!(game.object_view(zero).controller, player);
+    assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 2);
 }
