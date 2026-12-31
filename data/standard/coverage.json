@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "33429929dd6b7690b876d1a3145836256d60c9c35ce89782638e21839ee16f18",
+  "catalogue_version": "cc9952f95a458453690b32a08005539b2653bdf324b0b436f522b8a858f1461d",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 17227,
+  "implemented_total": 17278,
   "token_definitions": 466,
   "emblem_definitions": 60,
   "adventure_definitions": 116,
@@ -138042,8 +138042,8 @@
     {
       "name": "Ally Encampment",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/ally_encampment.rs",
       "set": "bfz"
     },
@@ -138106,48 +138106,48 @@
     {
       "name": "Blighted Cataract",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/blighted_cataract.rs",
       "set": "bfz"
     },
     {
       "name": "Blighted Fen",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/blighted_fen.rs",
       "set": "bfz"
     },
     {
       "name": "Blighted Gorge",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/blighted_gorge.rs",
       "set": "bfz"
     },
     {
       "name": "Blighted Steppe",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/blighted_steppe.rs",
       "set": "bfz"
     },
     {
       "name": "Blighted Woodland",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/blighted_woodland.rs",
       "set": "bfz"
     },
     {
       "name": "Blisterpod",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/blisterpod.rs",
       "set": "bfz"
     },
@@ -138186,16 +138186,16 @@
     {
       "name": "Brood Butcher",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/brood_butcher.rs",
       "set": "bfz"
     },
     {
       "name": "Brood Monitor",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/brood_monitor.rs",
       "set": "bfz"
     },
@@ -138210,24 +138210,24 @@
     {
       "name": "Call the Scions",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/call_the_scions.rs",
       "set": "bfz"
     },
     {
       "name": "Canopy Vista",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/canopy_vista.rs",
       "set": "bfz"
     },
     {
       "name": "Catacomb Sifter",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/catacomb_sifter.rs",
       "set": "bfz"
     },
@@ -138242,24 +138242,24 @@
     {
       "name": "Cinder Glade",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/cinder_glade.rs",
       "set": "bfz"
     },
     {
       "name": "Clutch of Currents",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/clutch_of_currents.rs",
       "set": "bfz"
     },
     {
       "name": "Coastal Discovery",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/coastal_discovery.rs",
       "set": "bfz"
     },
@@ -138282,8 +138282,8 @@
     {
       "name": "Crumble to Dust",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/crumble_to_dust.rs",
       "set": "bfz"
     },
@@ -138298,8 +138298,8 @@
     {
       "name": "Culling Drone",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/culling_drone.rs",
       "set": "bfz"
     },
@@ -138338,8 +138338,8 @@
     {
       "name": "Dominator Drone",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/dominator_drone.rs",
       "set": "bfz"
     },
@@ -138370,8 +138370,8 @@
     {
       "name": "Dust Stalker",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/dust_stalker.rs",
       "set": "bfz"
     },
@@ -138402,8 +138402,8 @@
     {
       "name": "Encircling Fissure",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/encircling_fissure.rs",
       "set": "bfz"
     },
@@ -138434,16 +138434,16 @@
     {
       "name": "Eyeless Watcher",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/eyeless_watcher.rs",
       "set": "bfz"
     },
     {
       "name": "Fathom Feeder",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/fathom_feeder.rs",
       "set": "bfz"
     },
@@ -138458,8 +138458,8 @@
     {
       "name": "Fertile Thicket",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/fertile_thicket.rs",
       "set": "bfz"
     },
@@ -138474,16 +138474,16 @@
     {
       "name": "Forerunner of Slaughter",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/forerunner_of_slaughter.rs",
       "set": "bfz"
     },
     {
       "name": "From Beyond",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/from_beyond.rs",
       "set": "bfz"
     },
@@ -138498,8 +138498,8 @@
     {
       "name": "Grave Birthing",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/grave_birthing.rs",
       "set": "bfz"
     },
@@ -138586,8 +138586,8 @@
     {
       "name": "Herald of Kozilek",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/herald_of_kozilek.rs",
       "set": "bfz"
     },
@@ -138682,8 +138682,8 @@
     {
       "name": "Lumbering Falls",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/lumbering_falls.rs",
       "set": "bfz"
     },
@@ -138714,8 +138714,8 @@
     {
       "name": "Mind Raker",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/mind_raker.rs",
       "set": "bfz"
     },
@@ -138826,8 +138826,8 @@
     {
       "name": "Ondu Rising",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/ondu_rising.rs",
       "set": "bfz"
     },
@@ -138858,8 +138858,8 @@
     {
       "name": "Part the Waterveil",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/part_the_waterveil.rs",
       "set": "bfz"
     },
@@ -138874,8 +138874,8 @@
     {
       "name": "Planar Outburst",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/planar_outburst.rs",
       "set": "bfz"
     },
@@ -138890,8 +138890,8 @@
     {
       "name": "Prairie Stream",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/prairie_stream.rs",
       "set": "bfz"
     },
@@ -138906,8 +138906,8 @@
     {
       "name": "Processor Assault",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/processor_assault.rs",
       "set": "bfz"
     },
@@ -139026,8 +139026,8 @@
     {
       "name": "Rush of Ice",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/rush_of_ice.rs",
       "set": "bfz"
     },
@@ -139042,16 +139042,16 @@
     {
       "name": "Sanctum of Ugin",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/sanctum_of_ugin.rs",
       "set": "bfz"
     },
     {
       "name": "Scatter to the Winds",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/scatter_to_the_winds.rs",
       "set": "bfz"
     },
@@ -139074,32 +139074,32 @@
     {
       "name": "Serpentine Spike",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/serpentine_spike.rs",
       "set": "bfz"
     },
     {
       "name": "Shambling Vent",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/shambling_vent.rs",
       "set": "bfz"
     },
     {
       "name": "Sheer Drop",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/sheer_drop.rs",
       "set": "bfz"
     },
     {
       "name": "Shrine of the Forsaken Gods",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/shrine_of_the_forsaken_gods.rs",
       "set": "bfz"
     },
@@ -139114,8 +139114,8 @@
     {
       "name": "Sire of Stagnation",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/sire_of_stagnation.rs",
       "set": "bfz"
     },
@@ -139146,16 +139146,16 @@
     {
       "name": "Sludge Crawler",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/sludge_crawler.rs",
       "set": "bfz"
     },
     {
       "name": "Smoldering Marsh",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/smoldering_marsh.rs",
       "set": "bfz"
     },
@@ -139170,8 +139170,8 @@
     {
       "name": "Spawning Bed",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/spawning_bed.rs",
       "set": "bfz"
     },
@@ -139186,8 +139186,8 @@
     {
       "name": "Sunken Hollow",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/sunken_hollow.rs",
       "set": "bfz"
     },
@@ -139250,8 +139250,8 @@
     {
       "name": "Transgress the Mind",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/transgress_the_mind.rs",
       "set": "bfz"
     },
@@ -139290,8 +139290,8 @@
     {
       "name": "Ulamog's Nullifier",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/ulamog_s_nullifier.rs",
       "set": "bfz"
     },
@@ -139354,16 +139354,16 @@
     {
       "name": "Vile Aggregate",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/vile_aggregate.rs",
       "set": "bfz"
     },
     {
       "name": "Void Attendant",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/void_attendant.rs",
       "set": "bfz"
     },
@@ -139378,8 +139378,8 @@
     {
       "name": "Wasteland Strangler",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/wasteland_strangler.rs",
       "set": "bfz"
     },

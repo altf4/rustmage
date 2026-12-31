@@ -216,6 +216,9 @@ fn fertile_thicket_keeps_the_five_card_look_private_and_reveals_only_the_basic()
     }
     act(&mut game, Action::SelectLibrary { card: basic });
     act(&mut game, Action::FinishLibrarySelection);
+    let reveal = game.observe(opponent).zone_reveals;
+    assert_eq!(reveal.len(), 1);
+    assert_eq!(reveal[0].card, Card::Swamp);
     for card in [nonbasic, first, creature, second] {
         act(&mut game, Action::OrderLibraryBottom { card });
     }
@@ -224,8 +227,6 @@ fn fertile_thicket_keeps_the_five_card_look_private_and_reveals_only_the_basic()
         public.known_library_top[player.index()].unwrap().card,
         Card::Swamp
     );
-    assert_eq!(public.zone_reveals.len(), 1);
-    assert_eq!(public.zone_reveals[0].card, Card::Swamp);
     assert_eq!(game.top_library_card(player), Some(basic));
     assert_eq!(
         &game.state.players[player.index()].library[..4],
@@ -265,7 +266,7 @@ fn shrine_counts_all_controlled_lands_and_its_two_mana_pay_only_for_colorless_sp
     let nonbasic = put(&mut game, player, "Temple Garden", Zone::Battlefield);
     game.state.objects[nonbasic as usize].tapped = true;
     game.state.players[player.index()].mana = [0, 1, 0, 0, 0, 0];
-    let devoid = put(&mut game, player, "Benthic Infiltrator", Zone::Hand);
+    let devoid = put(&mut game, player, "Cultivator Drone", Zone::Hand);
     let colored = put(&mut game, player, "Divination", Zone::Hand);
     let equipment = put(&mut game, player, "Short Bow", Zone::Battlefield);
     put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
@@ -425,7 +426,7 @@ fn sanctum_uses_actual_colorless_spell_mana_value_and_searches_only_for_creature
     let player = Player::P0;
     let mut root = scenario(player);
     let sanctum = put(&mut root, player, "Sanctum of Ugin", Zone::Battlefield);
-    let endless = put(&mut root, player, "Endless One", Zone::Hand);
+    let serpent = put(&mut root, player, "Stonecoil Serpent", Zone::Hand);
     let colored_spell = put(&mut root, player, "Pelakka Wurm", Zone::Hand);
     let creature = put(&mut root, player, "Circuit Mender", Zone::Library);
     let colored = put(&mut root, player, "Hill Giant", Zone::Library);
@@ -437,7 +438,7 @@ fn sanctum_uses_actual_colorless_spell_mana_value_and_searches_only_for_creature
 
     for x in [6, 7] {
         let mut game = root.clone();
-        act(&mut game, Action::AnnounceCast { card: endless });
+        act(&mut game, Action::AnnounceCast { card: serpent });
         act(&mut game, Action::ChooseX { value: x });
         pay(&mut game);
         assert_eq!(game.state.stack.len(), if x == 7 { 2 } else { 1 });
@@ -472,11 +473,11 @@ fn ally_encampment_only_spends_colored_mana_on_allies_and_returns_one_controlled
     let opponent = player.other();
     let mut game = scenario(player);
     let land = put(&mut game, player, "Ally Encampment", Zone::Battlefield);
-    let ally = put(&mut game, player, "Kor Bladewhirl", Zone::Hand);
+    let ally = put(&mut game, player, "Kor Scythemaster", Zone::Hand);
     let nonally_spell = put(&mut game, player, "Mighty Leap", Zone::Hand);
     let nonally = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
-    let opposing_ally = put(&mut game, opponent, "Kor Bladewhirl", Zone::Battlefield);
-    let borrowed = put(&mut game, opponent, "Kor Bladewhirl", Zone::Battlefield);
+    let opposing_ally = put(&mut game, opponent, "Kor Scythemaster", Zone::Battlefield);
+    let borrowed = put(&mut game, opponent, "Kor Scythemaster", Zone::Battlefield);
     game.record_control(game.object_ref(borrowed), player, None);
     let mana = |ability, production| Action::ActivateMana {
         card: land,
@@ -494,7 +495,7 @@ fn ally_encampment_only_spends_colored_mana_on_allies_and_returns_one_controlled
 
     for color in 0..5 {
         let mut branch = game.clone();
-        branch.state.players[player.index()].mana = colorless;
+        branch.state.players[player.index()].mana = [0, 0, 0, 0, 0, 2];
         let mut production = [0; 6];
         production[color] = 1;
         act(&mut branch, mana(1, production));

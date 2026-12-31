@@ -6,6 +6,7 @@ mod support;
 mod bfz_artifacts;
 mod bfz_br_black_interactions;
 mod bfz_br_ingest_processor;
+mod bfz_br_lands_and_allies;
 mod bfz_br_red_interactions;
 mod bfz_br_spells;
 mod bfz_eldrazi;
