@@ -965,12 +965,19 @@ impl Game {
         {
             return;
         }
-        let physical = self.physical_definition(object.card);
-        if self.state.objects[object.card as usize].is_card()
-            && physical.front_face().back_face().is_some()
-        {
+        let double_faced = self.merged_permanent(object).map_or_else(
+            || {
+                matches!(
+                    self.physical_copy_faces(object),
+                    copies::CopyFaces::Double { .. }
+                )
+            },
+            mutate::MergedPermanent::has_double_faced_component,
+        );
+        if double_faced || self.melded_permanent(object).is_some() {
             return;
         }
+        let physical = self.physical_definition(object.card);
         let control_watch = self.freeze_control_watch();
         // Temporary layers already have their own expiry and restore state.
         let copied = self

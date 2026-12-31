@@ -356,29 +356,24 @@ fn aether_discounts_each_face_down_cast_and_turns_in_place() {
     act(&mut game, Action::AnnounceMorph { card: morph });
 }
 
-#[test]
-fn turning_down_a_merged_permanent_retains_each_components_knowledge() {
-    const MUTATOR: CardRules = CardRules {
-        effect: Effect::Creature(4, 3),
-        keywords: Keywords::MUTATE,
-        extras: &CardExtras {
-            mutate: Some(&MutateSpec {
-                costs: &[MEGAMORPH_COST],
-                from_graveyard: false,
-            }),
-            ..CardExtras::EMPTY
-        },
-        ..CardRules::EMPTY
-    };
-    let physical = Card::from_name("Hill Giant").unwrap();
-    let top = Card::from_name("Grizzly Bears").unwrap();
-    let _fixture = fixture_rules::activate(&[(top, &MUTATOR)]);
-    let player = Player::P0;
-    let mut game = scenario(player);
-    let lower = manifest(&mut game, physical, FaceDownCause::Manifest);
-    let mutator = spawn(&mut game, player, top, Zone::Hand);
+const MUTATOR: CardRules = CardRules {
+    effect: Effect::Creature(4, 3),
+    keywords: Keywords::MUTATE,
+    extras: &CardExtras {
+        mutate: Some(&MutateSpec {
+            costs: &[MEGAMORPH_COST],
+            from_graveyard: false,
+        }),
+        ..CardExtras::EMPTY
+    },
+    ..CardRules::EMPTY
+};
+
+fn mutate_on_top(game: &mut Game, lower: ObjectRef, top: Card) {
+    let player = game.actor().unwrap();
+    let mutator = spawn(game, player, top, Zone::Hand);
     act(
-        &mut game,
+        game,
         Action::AnnounceMutate {
             card: mutator,
             face: CastFace::Normal,
@@ -388,19 +383,30 @@ fn turning_down_a_merged_permanent_retains_each_components_knowledge() {
         },
     );
     act(
-        &mut game,
+        game,
         Action::ChooseTarget {
             target: Target::Card(lower.card),
         },
     );
     if game.legal_actions().contains(&Action::FinishTargets) {
-        act(&mut game, Action::FinishTargets);
+        act(game, Action::FinishTargets);
     }
-    pay(&mut game);
-    act(&mut game, Action::Pass);
-    act(&mut game, Action::Pass);
-    act(&mut game, Action::ChooseMutationPlacement { on_top: true });
-    settle(&mut game);
+    pay(game);
+    act(game, Action::Pass);
+    act(game, Action::Pass);
+    act(game, Action::ChooseMutationPlacement { on_top: true });
+    settle(game);
+}
+
+#[test]
+fn turning_down_a_merged_permanent_retains_each_components_knowledge() {
+    let physical = Card::from_name("Hill Giant").unwrap();
+    let top = Card::from_name("Grizzly Bears").unwrap();
+    let _fixture = fixture_rules::activate(&[(top, &MUTATOR)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let lower = manifest(&mut game, physical, FaceDownCause::Manifest);
+    mutate_on_top(&mut game, lower, top);
     let observed = game.observe(player.other());
     assert_eq!(observed.merged_permanents[0].components[0].card, Some(top));
     assert_eq!(observed.merged_permanents[0].components[1].card, None);
@@ -416,4 +422,88 @@ fn turning_down_a_merged_permanent_retains_each_components_knowledge() {
         Some(physical)
     );
     assert_eq!(game.object_ref(lower.card), lower);
+}
+
+fn token_copy(game: &mut Game, player: Player, recipe: CopyRecipe) -> ObjectRef {
+    let id = game.state.objects.len() as CardId;
+    game.stage_copy_creation(player, recipe, 1);
+    game.advance_replacements(true);
+    game.advance_entries();
+    assert!(game.object_view(id).is_token());
+    game.object_ref(id)
+}
+
+#[test]
+fn turning_down_a_token_uses_its_own_face_structure() {
+    use rustmage_core::engine::copies::CopyFaces;
+
+    let jace = Card::from_name("Jace, Vryn's Prodigy").unwrap();
+    let player = Player::P0;
+    for double_faced in [true, false] {
+        let mut game = scenario(player);
+        let mut recipe = CopyRecipe::new(jace);
+        if !double_faced {
+            recipe = recipe.with_faces(CopyFaces::Single);
+        }
+        let token = token_copy(&mut game, player, recipe);
+        let checkpoint = game.snapshot();
+        game.turn_permanent_face_down(token);
+        assert_eq!(game.object_ref(token.card), token);
+        assert_eq!(game.is_face_down(token), !double_faced);
+        if double_faced {
+            assert_eq!(game.snapshot(), checkpoint);
+        }
+    }
+}
+
+#[test]
+fn a_concealed_double_faced_component_blocks_turning_down_without_a_reveal() {
+    let jace = Card::from_name("Jace, Vryn's Prodigy").unwrap();
+    let top = Card::from_name("Grizzly Bears").unwrap();
+    let _fixture = fixture_rules::activate(&[(top, &MUTATOR)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let lower = manifest(&mut game, jace, FaceDownCause::Manifest);
+    mutate_on_top(&mut game, lower, top);
+    assert_eq!(game.object_view(lower.card).card, top);
+    let public = game.observe(player.other());
+    assert_eq!(public.merged_permanents[0].components[1].card, None);
+
+    let checkpoint = game.snapshot();
+    game.turn_permanent_face_down(lower);
+    assert_eq!(game.snapshot(), checkpoint);
+    assert_eq!(
+        game.observe(player.other()).merged_permanents[0].components[1].card,
+        None
+    );
+    assert_eq!(
+        game.observe(player).merged_permanents[0].components[1].card,
+        Some(jace)
+    );
+}
+
+#[test]
+fn a_merged_token_anchor_keeps_its_own_face_structure() {
+    use rustmage_core::engine::copies::CopyFaces;
+
+    let jace = Card::from_name("Jace, Vryn's Prodigy").unwrap();
+    let top = Card::from_name("Grizzly Bears").unwrap();
+    let _fixture = fixture_rules::activate(&[(top, &MUTATOR)]);
+    let player = Player::P0;
+    for double_faced in [true, false] {
+        let mut game = scenario(player);
+        let mut recipe = CopyRecipe::new(jace);
+        if !double_faced {
+            recipe = recipe.with_faces(CopyFaces::Single);
+        }
+        let token = token_copy(&mut game, player, recipe);
+        mutate_on_top(&mut game, token, top);
+        assert_eq!(game.object_view(token.card).card, top);
+        let checkpoint = game.snapshot();
+        game.turn_permanent_face_down(token);
+        assert_eq!(game.is_face_down(token), !double_faced);
+        if double_faced {
+            assert_eq!(game.snapshot(), checkpoint);
+        }
+    }
 }

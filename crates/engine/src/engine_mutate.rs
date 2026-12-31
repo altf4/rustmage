@@ -565,6 +565,20 @@ pub(super) fn arrivals<'a>(
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl MergedPermanent {
+    pub(super) fn has_double_faced_component(&self) -> bool {
+        self.components.iter().any(|component| {
+            // A copied token's physical faces belong to its original recipe,
+            // independently of its printed-looking face or the current top.
+            if component.object == self.object
+                && let Some(recipe) = self.anchor_recipe.as_deref()
+            {
+                matches!(recipe.face_structure(), copies::CopyFaces::Double { .. })
+            } else {
+                component.card.other_face().is_some()
+            }
+        })
+    }
+
     pub(super) fn anchor(&self) -> Component {
         *self
             .components
