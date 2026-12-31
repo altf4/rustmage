@@ -13648,11 +13648,12 @@ pub enum CounterKind {
     Doom,
     Unity,
     Velocity,
+    Storage,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl CounterKind {
     /// Stable allocation order for mixed counter costs; existing kinds stay first.
-    pub const ALL: [Self; 117] = [
+    pub const ALL: [Self; 118] = [
         Self::PlusOne,
         Self::MinusOne,
         Self::Stun,
@@ -13770,6 +13771,7 @@ impl CounterKind {
         Self::Doom,
         Self::Unity,
         Self::Velocity,
+        Self::Storage,
     ];
     #[doc(hidden)]
     pub const fn history_bit(self) -> u128 {
@@ -13892,6 +13894,7 @@ impl CounterKind {
                 | Self::Doom
                 | Self::Unity
                 | Self::Velocity
+                | Self::Storage
         )
     }
 }
@@ -17428,6 +17431,9 @@ impl ActivatedAbility {
         if self.cost.loyalty.is_some() || self.puts_source_on_library_bottom() {
             return None;
         }
+        if self.variable_counter_mana().is_some() {
+            return Some(ManaProduction::Fixed([0; 6]));
+        }
         match self.mana_program() {
             [Instruction::AddMana(production)]
             | [
@@ -17443,6 +17449,37 @@ impl ActivatedAbility {
             }
             _ => None,
         }
+    }
+
+    /// The amount is supplied by the selected counter payment, rather than the
+    /// number of counters left on the source when it produces mana.
+    #[doc(hidden)]
+    pub fn variable_counter_mana(&self) -> Option<(CounterKind, usize)> {
+        let [
+            Instruction::SourceCounterCost { kind },
+            Instruction::AddManaScaled {
+                players: PlayerSet::Controller,
+                unit,
+                amount: AmountValue::PaidSourceCounterQuantity(paid),
+                quality: &ManaQuality::ORDINARY,
+            },
+        ] = self.program
+        else {
+            return None;
+        };
+        if kind != paid
+            || self.targets.has_targets()
+            || !self.cost.tap
+            || self.origin != ActivationOrigin::Battlefield
+        {
+            return None;
+        }
+        let color = match unit {
+            ManaUnit::Colorless => 5,
+            ManaUnit::Colored(color) => color.index(),
+            _ => return None,
+        };
+        Some((*kind, color))
     }
 }
 

@@ -453,6 +453,15 @@ fn hou_white_replacement_forks() {
     audit.check(&[K::Replacement]);
 }
 
+mod ori_storage_mana;
+
+#[test]
+fn ori_storage_mana_forks() {
+    let mut audit = Audit::default();
+    ori_storage_mana::exercise(&mut audit);
+    audit.check(&[K::SourceCounterAmount, K::PayCosts]);
+}
+
 #[test]
 fn xln_green_gold_forks() {
     let mut audit = Audit::default();

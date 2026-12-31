@@ -82,6 +82,15 @@ pub(super) fn activation(card: Card, index: u16, ability: &ActivatedAbility) -> 
         && !ability.targets.has_targets()
         && match ability.program {
             [Instruction::AddMana(output)] => recipe(*output),
+            [
+                Instruction::SourceCounterCost { .. },
+                Instruction::AddManaScaled { .. },
+            ] => {
+                cost == (ActivationCost {
+                    tap: true,
+                    ..ActivationCost::ZERO
+                }) && ability.variable_counter_mana().is_some()
+            }
             [Instruction::ExertCost, Instruction::AddMana(output)] => {
                 // Exert adds a future untap obligation, while the current
                 // payment projection already accounts for the source tap.
