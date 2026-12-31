@@ -1895,6 +1895,7 @@ impl Game {
             AmountValue::SourceMutations => u128::from(self.mutation_count(source)),
             AmountValue::CrewContributorCount => self.crew_contributors(source).len() as u128,
             AmountValue::SourceDamageReceivedThisTurn => self.damage_received_this_turn(source),
+            AmountValue::SourceDamageDealtThisTurn => self.damage_dealt_this_turn(source),
             AmountValue::CraftMaterialManaValue => self
                 .crafted_exiled_cards(source)
                 .into_iter()

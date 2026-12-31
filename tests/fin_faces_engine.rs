@@ -506,3 +506,108 @@ fn a_death_return_tapped_uses_the_resolving_controller_and_the_exact_graveyard_f
         assert!(returned.tapped);
     }
 }
+
+#[test]
+fn damage_threshold_uses_settled_hits_across_control_changes_but_not_zone_changes() {
+    const DEALER: CardRules = CardRules {
+        activated: &[ActivatedAbility::battlefield(
+            ActivationCost::TAP,
+            one(TargetRule::PLAYER),
+            &[
+                Instruction::damage(1),
+                Instruction::IfAmountAtLeast {
+                    value: AmountValue::SourceDamageDealtThisTurn,
+                    minimum: 3,
+                    skip: 1,
+                },
+                Instruction::ExileBattlefieldSourceReturn {
+                    transformed: true,
+                    under_owner: true,
+                },
+            ],
+        )],
+        ..FRONT_RULES
+    };
+    let front = Card::from_name(FRONT).unwrap();
+    let back = front.back_face().unwrap();
+    let _rules = fixture_rules::activate(&[(front, &DEALER), (back, &BACK_RULES)]);
+    let player = Player::P0;
+    let owner = player.other();
+    for (prevented, blinked, transforms) in [
+        (false, false, true),
+        (true, false, false),
+        (false, true, false),
+    ] {
+        let mut game = scenario(player);
+        let source = put(&mut game, owner, FRONT, Zone::Battlefield);
+        let creature = put(&mut game, owner, "Hill Giant", Zone::Battlefield);
+        let walker = put(&mut game, owner, "Elspeth, Storm Slayer", Zone::Battlefield);
+        game.add_counter(walker, CounterKind::Loyalty, 4);
+        if prevented {
+            game.add_counter(creature, CounterKind::Shield, 1);
+        }
+        let dealer = game.damage_source(source);
+        game.apply_damage_batch(&[creature, walker].map(|card| DamageEvent {
+            source: dealer,
+            target: Target::Card(card),
+            amount: 1,
+            combat: card == creature,
+            preventable: true,
+        }));
+        assert_eq!(game.object_view(creature).damage, i128::from(!prevented));
+        game.move_object(creature, Zone::Graveyard);
+        if blinked {
+            game.move_object(source, Zone::Exile);
+            game.move_object(source, Zone::Battlefield);
+        }
+        let current = game.object_ref(source);
+        game.state.objects[source as usize].controller = player;
+        game.state.objects[source as usize].summoning_sick = false;
+        activate(&mut game, source);
+        act(
+            &mut game,
+            Action::ChooseTarget {
+                target: Target::Player(owner),
+            },
+        );
+        if game.legal_actions().contains(&Action::FinishTargets) {
+            act(&mut game, Action::FinishTargets);
+        }
+        if matches!(game.state.pending, Pending::PayCosts { .. }) {
+            pay(&mut game);
+        }
+        act(&mut game, Action::Pass);
+        act(&mut game, Action::Pass);
+        assert_eq!(
+            matches!(game.state.pending, Pending::EntryValue { .. }),
+            transforms
+        );
+        if !transforms {
+            settle(&mut game);
+            assert_eq!(game.object_ref(source), current);
+            assert_eq!(game.object_view(source).card, front);
+            continue;
+        }
+        assert_eq!(game.actor(), Some(owner));
+        let saved = game.snapshot();
+        let action = color(ChoiceColor::Green);
+        let index = game
+            .legal_actions()
+            .iter()
+            .position(|candidate| candidate == &action)
+            .unwrap();
+        let mut indexed = game.clone();
+        indexed.apply_index(owner, game.revision(), index).unwrap();
+        act(&mut game, action.clone());
+        settle(&mut game);
+        settle(&mut indexed);
+        assert_eq!(game.snapshot(), indexed.snapshot());
+        let result = game.object_view(source);
+        assert_eq!((result.card, result.controller), (back, owner));
+        assert_ne!(result.reference, current);
+        indexed.restore(&saved).unwrap();
+        act(&mut indexed, action);
+        settle(&mut indexed);
+        assert_eq!(game.snapshot(), indexed.snapshot());
+    }
+}

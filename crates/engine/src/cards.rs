@@ -11868,6 +11868,8 @@ pub enum AmountValue {
     EventPlayerStat(StatValue),
     /// Total actual damage to the exact source incarnation during the current turn.
     SourceDamageReceivedThisTurn,
+    /// Actual damage this exact battlefield source dealt to any recipient this turn.
+    SourceDamageDealtThisTurn,
     /// Total mana value of the cards still exiled by this Craft.
     CraftMaterialManaValue,
     /// Quantity actually placed on the qualifying recipient by the triggering counter event.
