@@ -129,7 +129,9 @@ fn ingested_card_pays_processor_assault_before_an_opponent_can_counter_it() {
     act(&mut root, announce);
     act(&mut root, aim(target));
     pay(&mut root);
-    act(&mut root, Action::BeginOrderedCosts);
+    choose(&mut root, |action| {
+        matches!(action, Action::ChooseCastCost { .. })
+    });
     assert_eq!(root.object_view(ingested).zone, Zone::Exile);
     reject(&mut root, Action::DeclineProcessing);
     let own_pick = process(&root, own);
@@ -283,9 +285,9 @@ fn grave_birthing_leaves_the_graveyard_choice_to_the_opponent_and_draws_even_whe
     passes(&mut root);
     assert_eq!(root.actor(), Some(q));
     let wrong = root.object_ref(own);
-    reject(&mut root, Action::ChooseEffectObject { object: wrong });
+    reject(&mut root, Action::Sacrifice { object: wrong });
     let picked = root.object_ref(second);
-    act(&mut root, Action::ChooseEffectObject { object: picked });
+    act(&mut root, Action::Sacrifice { object: picked });
     settle(&mut root);
     assert_eq!(root.object_view(first).zone, Zone::Graveyard);
     assert_eq!(root.object_view(second).zone, Zone::Exile);
