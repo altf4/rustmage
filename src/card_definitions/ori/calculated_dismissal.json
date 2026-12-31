@@ -66,5 +66,8 @@
     "response_sha256": "5e627cf2bcdd08e4884f1e106e4e0f37e1f9cb9eb6405036b61867d65ad45f5e",
     "oracle_text_sha256": "4627bf918ae8cfde63192a27e319b6bf8374548f4b876f04d7361a729306733d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_white_blue_cards::calculated_dismissal_scries_even_if_its_tax_is_paid_and_checks_mastery_late"
+  ]
 }

@@ -96,5 +96,9 @@
     "response_sha256": "5e627cf2bcdd08e4884f1e106e4e0f37e1f9cb9eb6405036b61867d65ad45f5e",
     "oracle_text_sha256": "174ffd90ed2a1cd24978135fadb49049fb9ea38536e1658e5d97b5b0843ea2fc"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_white_blue_cards::swift_reckoning_needs_live_mastery_off_turn_and_a_tapped_creature",
+    "cast_characteristics::as_though_flash_counts_instant_and_sorcery_cards_without_granting_flash"
+  ]
 }

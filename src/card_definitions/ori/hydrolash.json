@@ -56,5 +56,8 @@
     "response_sha256": "5e627cf2bcdd08e4884f1e106e4e0f37e1f9cb9eb6405036b61867d65ad45f5e",
     "oracle_text_sha256": "72f11fc70774c78ab37708eca3761fe8f39a87dd0cf79953c46b1e5e2547660a"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_white_blue_cards::hydrolash_changes_attacker_power_and_draws_even_with_no_attackers"
+  ]
 }

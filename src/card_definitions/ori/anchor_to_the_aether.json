@@ -51,5 +51,8 @@
     "response_sha256": "5e627cf2bcdd08e4884f1e106e4e0f37e1f9cb9eb6405036b61867d65ad45f5e",
     "oracle_text_sha256": "1020074a0f3b5d24f7339a050f9acdb74e820425fbbee1774f9c853fc27da3ea"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_white_blue_cards::anchor_to_the_aether_returns_a_borrowed_creature_to_its_owner_then_scries"
+  ]
 }
