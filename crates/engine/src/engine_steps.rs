@@ -984,6 +984,9 @@ impl Game {
                 self.opponent_permanent_dealt_excess_damage(player)
             }
             StepGuard::SourceDeclaredAttackThisCombat => self.declared_attack_this_combat(source),
+            StepGuard::SourceDeclaredAttackWithOthersThisCombat(minimum) => {
+                self.declared_attack_with_others_this_combat(source, minimum)
+            }
             StepGuard::SourceAttackedThisTurn => self.state.attacked_this_turn.contains(&source),
             StepGuard::SourceAttackedOrBlockedThisTurn => {
                 self.permanent_attacked_or_blocked_this_turn(source)

@@ -14770,6 +14770,8 @@ pub enum StepGuard {
     DeclaredAttackSubtypesAll(&'static [&'static str]),
     /// The exact source was declared an attacker during the current combat.
     SourceDeclaredAttackThisCombat,
+    /// The exact source and at least this many other creatures attacked this combat.
+    SourceDeclaredAttackWithOthersThisCombat(u16),
     /// The exact source incarnation was declared an attacker this turn.
     SourceAttackedThisTurn,
     /// The exact source incarnation was declared as an attacker or blocker this turn.
