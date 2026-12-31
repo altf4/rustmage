@@ -113,6 +113,7 @@ impl ObservableEntryEffect {
         self,
         world: &impl ability_world::CharacteristicWorld,
         movement: &entries::EntryMove,
+        exile: &processor::ExileCapacity,
     ) -> bool {
         match self {
             Self::Value(EntryChoiceKind::ReturnControlledNonlandForCounter(_)) => world
@@ -144,7 +145,9 @@ impl ObservableEntryEffect {
                 .next()
                 .is_some()
             }
-            Self::Processor(spec) => world.game().can_process(movement.controller, spec.amount),
+            Self::Processor(spec) => {
+                exile.can_process(world.game(), movement.controller, spec.amount)
+            }
             _ => true,
         }
     }

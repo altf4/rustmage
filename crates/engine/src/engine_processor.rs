@@ -63,6 +63,26 @@ struct BlindPile {
     reserved: usize,
 }
 
+/// Exile capacity is stable while ordering one pass of pending entry effects.
+#[derive(Default)]
+pub(super) struct ExileCapacity(std::cell::OnceCell<[usize; 2]>);
+
+impl ExileCapacity {
+    pub(super) fn can_process(&self, game: &Game, player: Player, amount: u16) -> bool {
+        assert!(amount > 0);
+        let counts = self.0.get_or_init(|| {
+            let mut counts = [0; 2];
+            for object in legality_work::rows(&game.state.objects) {
+                if object.zone == Zone::Exile && object.is_card() {
+                    counts[object.owner.index()] += 1;
+                }
+            }
+            counts
+        });
+        counts[player.other().index()] >= usize::from(amount)
+    }
+}
+
 impl Options {
     fn pile(&mut self, id: u64) -> &mut BlindPile {
         let pile = self.blind.entry(u128::from(id));
@@ -202,26 +222,29 @@ impl Game {
             },
         );
     }
+}
 
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+impl Game {
     pub(super) fn advance_entry_processing(&mut self) -> bool {
-        loop {
+        let batch = self.state.entry_batch.as_ref().or_rollback("entry batch");
+        let mut candidates = batch
+            .moves
+            .iter()
+            .enumerate()
+            .filter_map(|(index, movement)| {
+                let priority = 2 * u8::from(!movement.entry_replacement_selected)
+                    + u8::from(movement.controller != self.state.active);
+                Some((index, entry_spec(movement)?, priority))
+            })
+            .collect();
+        // Preserve batch order within each selected-first, APNAP cohort.
+        linear::order(&mut candidates, |(_, _, priority)| u128::from(*priority));
+        let exile = ExileCapacity::default();
+        for (index, spec, _) in candidates {
             let batch = self.state.entry_batch.as_ref().or_rollback("entry batch");
-            let Some((index, movement, spec)) = batch
-                .moves
-                .iter()
-                .enumerate()
-                .filter_map(|(index, movement)| Some((index, movement, entry_spec(movement)?)))
-                .min_by_key(|(index, movement, _)| {
-                    (
-                        !movement.entry_replacement_selected,
-                        movement.controller != self.state.active,
-                        *index,
-                    )
-                })
-            else {
-                return false;
-            };
-            if self.can_process(movement.controller, spec.amount)
+            let movement = &batch.moves[index];
+            if exile.can_process(self, movement.controller, spec.amount)
                 && self
                     .ghost_entry_preview(&movement.replacement_preview())
                     .is_some_and(|view| view.printed_abilities_available())
@@ -236,8 +259,11 @@ impl Game {
                 .moves[index]
                 .early_entry_choice = Some(EarlyEntryChoice::ProcessorFinished(None));
         }
+        false
     }
+}
 
+impl Game {
     fn start_processor_selection(
         &mut self,
         player: Player,

@@ -317,6 +317,7 @@ impl Game {
 
     fn competing_observable_entry_replacements(
         &self,
+        exile: &processor::ExileCapacity,
     ) -> Option<(usize, EntryReplacementOrderView)> {
         let batch = self.state.entry_batch.as_ref()?;
         self.uncast_creature_entry_exile_source()?;
@@ -337,7 +338,7 @@ impl Game {
                             return None;
                         }
                         let effect = ObservableEntryEffect::for_move(movement)?;
-                        if !effect.is_available(self, movement) {
+                        if !effect.is_available(self, movement, exile) {
                             return None;
                         }
                         let order =
@@ -378,7 +379,10 @@ impl Game {
             _ => &[],
         }
     }
-    fn next_entry_replacement_entrant_indices(&self) -> Vec<usize> {
+    fn next_entry_replacement_entrant_indices(
+        &self,
+        exile: &processor::ExileCapacity,
+    ) -> Vec<usize> {
         let batch = self.state.entry_batch.as_ref().or_rollback("entry batch");
         if !batch.copying
             || batch.moves.len() < 2
@@ -387,7 +391,7 @@ impl Game {
             return Vec::new();
         }
         replacement_entrant_group(&batch.moves, self.state.active, |index, movement| {
-            self.entry_replacement_entrant_kind(index, movement)
+            self.entry_replacement_entrant_kind(index, movement, exile)
         })
     }
 
@@ -395,6 +399,7 @@ impl Game {
         &self,
         index: usize,
         movement: &entries::EntryMove,
+        exile: &processor::ExileCapacity,
     ) -> Option<EntryReplacementEffectKind> {
         if !movement.is_uncast_card_entry(self)
             || !self.uncast_entry_is_projected_creature(movement)
@@ -415,7 +420,7 @@ impl Game {
         }
         if movement.early_entry_choice.is_none()
             && let Some(effect) = ObservableEntryEffect::for_move(movement)
-            && effect.is_available(self, movement)
+            && effect.is_available(self, movement, exile)
             && abilities()
         {
             return Some(effect.order_kind());
@@ -424,6 +429,7 @@ impl Game {
     }
 
     pub(super) fn advance_entry_replacement_entrant(&mut self) -> bool {
+        let exile = processor::ExileCapacity::default();
         loop {
             let batch = self.state.entry_batch.as_ref().or_rollback("entry batch");
             if let Some((index, movement)) = batch
@@ -439,7 +445,7 @@ impl Game {
                 }
                 let kind = self
                     .uncast_creature_entry_exile_source()
-                    .and_then(|_| self.entry_replacement_entrant_kind(index, movement));
+                    .and_then(|_| self.entry_replacement_entrant_kind(index, movement, &exile));
                 match kind {
                     Some(EntryReplacementEffectKind::Exile) => {
                         self.apply_uncast_creature_entry_exile(index);
@@ -456,7 +462,7 @@ impl Game {
                 }
                 continue;
             }
-            let candidates = self.next_entry_replacement_entrant_indices();
+            let candidates = self.next_entry_replacement_entrant_indices(&exile);
             match candidates.as_slice() {
                 [] => return false,
                 &[index] => {
@@ -517,6 +523,7 @@ impl Game {
         if self.advance_entry_tap_effects() {
             return true;
         }
+        let exile = processor::ExileCapacity::default();
         loop {
             if let Some(index) = self.early_entry_value_index() {
                 if self.apply_random_entry_value(index) {
@@ -545,7 +552,7 @@ impl Game {
                 })
                 .min_by_key(|(index, movement)| (movement.controller != self.state.active, *index))
                 .map(|(index, _)| index);
-            if let Some((index, order)) = self.competing_observable_entry_replacements()
+            if let Some((index, order)) = self.competing_observable_entry_replacements(&exile)
                 && entry_return.is_none_or(|other| !self.entry_replacement_precedes(other, index))
             {
                 if before.is_some_and(|later| !self.entry_replacement_precedes(index, later)) {
@@ -569,7 +576,7 @@ impl Game {
             }
             let movement = &batch.moves[index];
             let available = ObservableEntryEffect::for_move(movement)
-                .is_some_and(|effect| effect.is_available(self, movement))
+                .is_some_and(|effect| effect.is_available(self, movement, &exile))
                 && self
                     .ghost_entry_preview(&movement.replacement_preview())
                     .is_some_and(|view| view.printed_abilities_available());

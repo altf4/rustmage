@@ -2,8 +2,10 @@ use crate::support::*;
 use rustmage as _;
 use rustmage_core::{
     cards::{
-        Card, CastRelation, CountFilter, Effect, Instruction, StatValue, TargetPlan,
-        authored::CardRules, fixture_rules,
+        Card, CastRelation, CountFilter, CounterKind, Effect, EntryProcessorSpec, Instruction,
+        StatValue, TargetPlan,
+        authored::{CardExtras, CardRules},
+        fixture_rules,
     },
     engine::*,
 };
@@ -224,5 +226,101 @@ fn processing_face_down_cards_does_not_match_printed_types_or_cycling() {
     ] {
         process_exile_with_replacement(card, true, Some(provider), Zone::Graveyard);
         process_exile_with_replacement(card, false, Some(provider), Zone::Exile);
+    }
+}
+
+const ENTRY_PROCESSOR: CardRules = CardRules {
+    effect: Effect::Creature(3, 3),
+    extras: &CardExtras {
+        entry_processor: Some(EntryProcessorSpec {
+            amount: 2,
+            kind: CounterKind::PlusOne,
+            counters: 4,
+        }),
+        ..CardExtras::EMPTY
+    },
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn unavailable_processor_entries_scale_with_entrant_and_arena_counts() {
+    let card = Card::GrizzlyBears;
+    let _rules = fixture_rules::activate(&[(card, &ENTRY_PROCESSOR)]);
+    let active = Player::P0;
+    for (entrants, unrelated) in [(32, 64), (128, 64), (32, 256), (128, 256)] {
+        let mut game = scenario(active);
+        for _ in 0..unrelated {
+            spawn(&mut game, active, Card::Forest, Zone::Graveyard);
+        }
+        spawn(&mut game, active.other(), Card::Island, Zone::Exile);
+        let ids: Vec<_> = (0..entrants)
+            .map(|i| {
+                let owner = if i % 2 == 0 { active } else { active.other() };
+                spawn(&mut game, owner, card, Zone::Graveyard)
+            })
+            .collect();
+        let moves = ids
+            .iter()
+            .map(|&id| game.entry_move(id, Zone::Battlefield, false))
+            .collect();
+        game.stage_entries(moves, None);
+        let mut staged = game.clone();
+        Game::limit_next_legality_check(6 * entrants + 2 * game.state.objects.len() + 32);
+        assert_eq!(
+            game.check_work(|| staged.advance_entry_processing()),
+            Some(false)
+        );
+        let batch = staged.state.entry_batch.as_ref().unwrap();
+        assert!(batch.moves.iter().all(|movement| {
+            movement.early_entry_choice
+                == Some(entry_tap::EarlyEntryChoice::ProcessorFinished(None))
+        }));
+        assert!(!staged.advance_entries());
+        for id in ids {
+            assert_eq!(staged.object_view(id).zone, Zone::Battlefield);
+            assert_eq!(staged.counter_count(id, CounterKind::PlusOne), 0);
+        }
+    }
+}
+
+#[test]
+fn processor_entry_passes_keep_selected_and_active_player_precedence() {
+    let card = Card::GrizzlyBears;
+    let _rules = fixture_rules::activate(&[(card, &ENTRY_PROCESSOR)]);
+    let active = Player::P0;
+    let other = active.other();
+    let mut game = scenario(active);
+    for owner in [active, other] {
+        for _ in 0..2 {
+            spawn(&mut game, owner, Card::Island, Zone::Exile);
+        }
+    }
+    let ids =
+        [other, active, other, active].map(|owner| spawn(&mut game, owner, card, Zone::Graveyard));
+    let mut moves = ids.map(|id| game.entry_move(id, Zone::Battlefield, false));
+    moves[2].entry_replacement_selected = true;
+    game.stage_entries(moves.into(), None);
+    assert!(game.advance_entry_processing());
+
+    for (controller, id) in [(other, ids[2]), (active, ids[1])] {
+        let Pending::ProcessExile { player, selection } = &game.state.pending else {
+            panic!("expected entry Processor choice");
+        };
+        assert_eq!(*player, controller);
+        let processor::Continuation::Entry { entrant, .. } = selection.continuation else {
+            panic!("expected as-entry payment");
+        };
+        assert_eq!(entrant, game.object_ref(id));
+        let options = game.observe(controller).processor_choice.unwrap();
+        assert_eq!(options.cards.len(), 2);
+        for object in options.cards {
+            act(&mut game, Action::ProcessExiledCard { object });
+        }
+    }
+
+    assert!(game.state.entry_batch.is_none());
+    for (id, counters) in ids.into_iter().zip([0, 4, 4, 0]) {
+        assert_eq!(game.object_view(id).zone, Zone::Battlefield);
+        assert_eq!(game.counter_count(id, CounterKind::PlusOne), counters);
     }
 }
