@@ -968,7 +968,7 @@ fn kolaghans_command_returns_before_discard_and_resolves_a_surviving_damage_mode
     act(&mut game, Action::Discard { card: returned });
     settle(&mut game);
     assert_eq!(game.object_view(returned).zone, Zone::Graveyard);
-    let artifact = put(&mut game, Q, "Sol Ring", Zone::Battlefield);
+    let artifact = put(&mut game, Q, "Bone Saw", Zone::Battlefield);
     let next = put(&mut game, P, "Kolaghan's Command", Zone::Hand);
     let mut stale = game.clone();
     modal(
