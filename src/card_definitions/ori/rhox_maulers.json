@@ -56,5 +56,9 @@
     "response_sha256": "281520168327a49f1df0f84ce8748e580ff15e80b3441307639f1d658739dd1f",
     "oracle_text_sha256": "7c69b4866e4b74612115b16212bab1ac1049023758eca83d1ad6ebdb9ebe83c3"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_green_gold_cards::origins_renown_creatures_receive_their_printed_counters_once",
+    "ori_green_gold_cards::renown_combat_respects_colossus_block_cap_deathtouch_and_trample"
+  ]
 }

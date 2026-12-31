@@ -81,5 +81,9 @@
     "response_sha256": "281520168327a49f1df0f84ce8748e580ff15e80b3441307639f1d658739dd1f",
     "oracle_text_sha256": "25b1f37b6f3e609410258feb0a6645d976c2dc7a6ff7fd94d18204b066d628f1"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_green_gold_cards::origins_renown_creatures_receive_their_printed_counters_once",
+    "ori_green_gold_cards::valerons_wardens_draws_for_itself_and_another_creature_even_with_solemnity"
+  ]
 }

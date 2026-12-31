@@ -91,5 +91,8 @@
     "response_sha256": "281520168327a49f1df0f84ce8748e580ff15e80b3441307639f1d658739dd1f",
     "oracle_text_sha256": "05433ef640a58c84ceacbc8642b6350fb05094a235cd6752aac00d66a6c142a8"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_green_gold_cards::origins_renown_creatures_receive_their_printed_counters_once"
+  ]
 }

@@ -222,3 +222,217 @@ fn bounding_krasis_flashes_and_may_toggle_the_chosen_creature() {
         assert_eq!(game.object_view(bear).tapped, !initially_tapped);
     }
 }
+
+fn declare_attackers(game: &mut Game, attackers: &[CardId]) {
+    begin_attacks(game);
+    for &card in attackers {
+        act(game, Action::Attack { card });
+    }
+    act(game, Action::FinishAttackers);
+    passes(game);
+}
+
+fn finish_attack_triggers(game: &mut Game) {
+    for _ in 0..24 {
+        if let Some(order) = game
+            .legal_actions()
+            .into_iter()
+            .find(|action| matches!(action, Action::PutTrigger { .. }))
+        {
+            act(game, order);
+        } else if !game.state.stack.is_empty() {
+            act(game, Action::Pass);
+        } else {
+            return;
+        }
+    }
+    panic!("combat triggers did not finish");
+}
+
+#[test]
+fn origins_renown_creatures_receive_their_printed_counters_once() {
+    let player = Player::P0;
+    let opponent = player.other();
+    for (name, amount, vigilance) in [
+        ("Citadel Castellan", 2, true),
+        ("Honored Hierarch", 1, false),
+        ("Outland Colossus", 6, false),
+        ("Pharika's Disciple", 1, false),
+        ("Rhox Maulers", 2, false),
+        ("Undercity Troll", 1, false),
+        ("Valeron Wardens", 2, false),
+    ] {
+        let mut game = scenario(player);
+        let creature = put(&mut game, player, name, Zone::Battlefield);
+        put(&mut game, opponent, "Bear Cub", Zone::Battlefield);
+        let mana_actions = |game: &Game| {
+            game.legal_actions()
+                .into_iter()
+                .filter(|action| matches!(action, Action::TapMana { card } | Action::ActivateMana { card, .. } if *card == creature))
+                .collect::<Vec<_>>()
+        };
+        assert!(mana_actions(&game).is_empty());
+        assert!(!game.object_view(creature).renowned);
+        let power = stats(&game, creature).0;
+        declare_attackers(&mut game, &[creature]);
+        assert_eq!(game.object_view(creature).tapped, !vigilance, "{name}");
+        act(&mut game, Action::FinishBlockers);
+        passes(&mut game);
+        finish_attack_triggers(&mut game);
+        assert_eq!(game.state.players[opponent.index()].life, 20 - power);
+        assert_eq!(
+            game.counter_count(creature, CounterKind::PlusOne),
+            amount,
+            "{name}"
+        );
+        assert!(game.object_view(creature).renowned, "{name}");
+        passes(&mut game);
+        passes(&mut game);
+        // A later combat in the fixture starts with this creature untapped.
+        game.state.objects[creature as usize].tapped = false;
+        if name == "Honored Hierarch" {
+            assert!(game.keywords(creature).contains(Keywords::VIGILANCE));
+            let mut no_counters = game.clone();
+            no_counters.pay_counters(creature, &Counters::of(CounterKind::PlusOne, 1));
+            let actions = mana_actions(&no_counters);
+            assert_eq!(actions.len(), 5);
+            for action in actions {
+                let mut funded = no_counters.clone();
+                funded.state.players[player.index()].mana = [0; 6];
+                act(&mut funded, action);
+                assert_eq!(
+                    funded.state.players[player.index()]
+                        .mana
+                        .iter()
+                        .sum::<u32>(),
+                    1
+                );
+                assert_eq!(funded.state.players[player.index()].mana[5], 0);
+                assert!(funded.object_view(creature).tapped);
+            }
+            no_counters.move_object(creature, Zone::Exile);
+            no_counters.move_object(creature, Zone::Battlefield);
+            assert!(!no_counters.object_view(creature).renowned);
+            assert!(!no_counters.keywords(creature).contains(Keywords::VIGILANCE));
+        }
+        declare_attackers(&mut game, &[creature]);
+        assert_eq!(
+            game.object_view(creature).tapped,
+            !(vigilance || name == "Honored Hierarch")
+        );
+        act(&mut game, Action::FinishBlockers);
+        passes(&mut game);
+        finish_attack_triggers(&mut game);
+        assert_eq!(
+            game.counter_count(creature, CounterKind::PlusOne),
+            amount,
+            "{name}"
+        );
+    }
+}
+
+#[test]
+fn renown_combat_respects_colossus_block_cap_deathtouch_and_trample() {
+    let player = Player::P0;
+    let opponent = player.other();
+    for (name, blocker_name, excess, counters) in [
+        ("Outland Colossus", "Bear Cub", 0, 0),
+        ("Pharika's Disciple", "Giant Spider", 0, 0),
+        ("Rhox Maulers", "Bear Cub", 2, 2),
+    ] {
+        let mut game = scenario(player);
+        let attacker = put(&mut game, player, name, Zone::Battlefield);
+        let blocker = put(&mut game, opponent, blocker_name, Zone::Battlefield);
+        let spare = put(&mut game, opponent, "Bear Cub", Zone::Battlefield);
+        declare_attackers(&mut game, &[attacker]);
+        act(&mut game, Action::Block { blocker, attacker });
+        if name == "Outland Colossus" {
+            reject(
+                &mut game,
+                Action::Block {
+                    blocker: spare,
+                    attacker,
+                },
+            );
+        }
+        act(&mut game, Action::FinishBlockers);
+        passes(&mut game);
+        if matches!(game.state.pending, Pending::Damage) {
+            act(
+                &mut game,
+                Action::AssignDamage {
+                    target: Target::Card(blocker),
+                    amount: 2,
+                },
+            );
+        }
+        finish_attack_triggers(&mut game);
+        assert_eq!(game.object_view(blocker).zone, Zone::Graveyard, "{name}");
+        assert_eq!(
+            game.state.players[opponent.index()].life,
+            20 - excess,
+            "{name}"
+        );
+        assert_eq!(game.counter_count(attacker, CounterKind::PlusOne), counters);
+        assert_eq!(game.object_view(attacker).renowned, counters != 0);
+    }
+}
+
+#[test]
+fn valerons_wardens_draws_for_itself_and_another_creature_even_with_solemnity() {
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let wardens = put(&mut game, player, "Valeron Wardens", Zone::Battlefield);
+    let scout = put(&mut game, player, "Citadel Castellan", Zone::Battlefield);
+    put(&mut game, opponent, "Solemnity", Zone::Battlefield);
+    put(&mut game, opponent, "Bear Cub", Zone::Battlefield);
+    let first = put(&mut game, player, "Island", Zone::Library);
+    let second = put(&mut game, player, "Mountain", Zone::Library);
+    declare_attackers(&mut game, &[wardens, scout]);
+    act(&mut game, Action::FinishBlockers);
+    passes(&mut game);
+    finish_attack_triggers(&mut game);
+    for card in [wardens, scout] {
+        assert!(game.object_view(card).renowned);
+        assert_eq!(game.counter_count(card, CounterKind::PlusOne), 0);
+    }
+    assert_eq!(game.hand_count(player), 2);
+    for card in [first, second] {
+        assert_eq!(game.object_view(card).zone, Zone::Hand);
+    }
+}
+
+#[test]
+fn undercity_troll_regenerates_in_response_without_losing_renown() {
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let troll = put(&mut game, player, "Undercity Troll", Zone::Battlefield);
+    put(&mut game, opponent, "Bear Cub", Zone::Battlefield);
+    let destroy = put(&mut game, opponent, "Murder", Zone::Hand);
+    declare_attackers(&mut game, &[troll]);
+    act(&mut game, Action::FinishBlockers);
+    passes(&mut game);
+    finish_attack_triggers(&mut game);
+    assert!(game.object_view(troll).renowned);
+    game.state.objects[troll as usize].tapped = false;
+    game.state.objects[troll as usize].damage = 1;
+    game.state.players[player.index()].mana = [0, 0, 0, 0, 1, 2];
+    game.state.players[opponent.index()].mana = [0, 0, 3, 0, 0, 0];
+    act(&mut game, Action::Pass);
+    cast(&mut game, destroy, Some(Target::Card(troll)));
+    act(&mut game, Action::Pass);
+    let activate = Action::AnnounceActivate {
+        card: troll,
+        ability: 0,
+        counter_payment: Counters::default(),
+    };
+    act(&mut game, activate);
+    pay(&mut game);
+    settle(&mut game);
+    assert_eq!(game.state.players[player.index()].mana, [0; 6]);
+    assert_eq!(stats(&game, troll), (3, 3));
+    assert!(game.object_view(troll).renowned && game.object_view(troll).tapped);
+    assert_eq!(game.object_view(troll).damage, 0);
+}
