@@ -728,7 +728,7 @@ fn mass_return_uses_chosen_x_for_every_nonland_without_targeting() {
         let token = spawn(&mut game, Q, Card(5266), Zone::Battlefield);
         game.state.objects[token as usize].copy_kind = CopyKind::Token;
         game.state.objects[two as usize].controller = P;
-        game.state.objects[two as usize].gained_keywords = Keywords::SHROUD;
+        game.state.objects[two as usize].gained_keywords = Keywords::HEXPROOF;
 
         let spell = spawn(&mut game, P, definition, Zone::Hand);
         act(&mut game, Action::AnnounceCast { card: spell });
