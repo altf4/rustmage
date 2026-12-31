@@ -213,6 +213,7 @@ fn vampiric_rites_pays_black_mana_and_sacrifices_a_creature_to_gain_life_and_dra
     };
     reject(&mut game, announce.clone());
     let donor = put(&mut game, p, "Bear Cub", Zone::Battlefield);
+    game.state.objects[noncreature as usize].tapped = true;
     game.state.players[p.index()].mana = [0, 0, 0, 0, 0, 2];
     reject(&mut game, announce.clone());
     game.state.players[p.index()].mana = [0, 0, 1, 0, 0, 1];

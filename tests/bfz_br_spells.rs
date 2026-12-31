@@ -352,6 +352,7 @@ fn turn_against_steals_and_untaps_an_attacker_at_instant_speed_then_returns_it()
     act(&mut game, Action::FinishAttackers);
     act(&mut game, Action::Pass);
     assert!(game.object_view(attacker).tapped);
+    game.state.players[p.index()].mana = [0, 0, 0, 1, 0, 4];
     cast(&mut game, spell, Some(Target::Card(attacker)));
     settle(&mut game);
     assert_eq!(game.object_view(attacker).controller, p);
