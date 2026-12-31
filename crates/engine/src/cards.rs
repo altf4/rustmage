@@ -5577,6 +5577,10 @@ pub enum Instruction {
     /// Reveal the top card in place and transform the exact source when it qualifies.
     RevealTopTransformSourceIf(LibrarySelectionFilter),
     RevealTopMoveIfPermanent,
+    /// Reveal the exact top card. Put a land onto the battlefield, or put another card into hand.
+    RevealTopLandToBattlefieldElseHand,
+    /// Reveal the exact top card and capture its characteristics if it is a creature.
+    RevealTopRememberCreatureStats,
     /// Publicly reveal the top card and move it to hand if it matches.
     RevealTopMoveIf(LibrarySelectionFilter),
     /// Publicly reveal the top card. Put a match into hand; otherwise offer to bottom it.
@@ -11966,6 +11970,10 @@ pub enum AmountValue {
     EventObjectCount,
     /// Numeric result of the preceding zone move or RememberCount.
     MovedCount,
+    /// Nonnegative power of the creature captured by RevealTopRememberCreatureStats.
+    RevealedCreaturePower,
+    /// Nonnegative toughness of the creature captured by RevealTopRememberCreatureStats.
+    RevealedCreatureToughness,
     /// Successful moves recorded for the resolving controller before they occurred.
     RememberedControllerCount,
     /// Count cards of the given kinds still in exile with the resolving ability's exact source.

@@ -140,3 +140,114 @@ fn a_private_tutor_can_exclude_legendary_cards_without_narrowing_green_or_mana_v
     assert!(!game.object_view(elf).tapped);
     assert_eq!(game.object_view(legendary).zone, Zone::Library);
 }
+
+#[test]
+fn the_revealed_top_land_enters_and_the_nonland_goes_to_hand_without_a_draw() {
+    const REVEAL: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::NONE,
+            &[Instruction::RevealTopLandToBattlefieldElseHand],
+        ),
+        ..CardRules::EMPTY
+    };
+    let spell = Card::from_name("Opt").unwrap();
+    let _rules = fixture_rules::activate(&[(spell, &REVEAL)]);
+    let player = Player::P1;
+    for top in [
+        Some("Forest"),
+        Some("Bala Ged Recovery // Bala Ged Sanctuary"),
+        None,
+    ] {
+        let mut game = scenario(player);
+        let card = top.map(|name| put(&mut game, player, name, Zone::Library));
+        let source = spawn(&mut game, player, spell, Zone::Hand);
+        cast(&mut game, source, None);
+        settle(&mut game);
+
+        assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 0);
+        let public = game.observe(player.other());
+        if let Some(card) = card {
+            let object = game.object_view(card);
+            let land = object.card == Card::Forest;
+            assert_eq!(
+                object.zone,
+                if land { Zone::Battlefield } else { Zone::Hand }
+            );
+            assert!(!object.tapped);
+            assert!(public.zone_reveals.iter().any(|event| {
+                event.card == object.card && event.owner == player && event.from == Zone::Library
+            }));
+            assert_eq!(public.known_hand.contains(&game.object_ref(card)), !land);
+        } else {
+            assert!(public.zone_reveals.is_empty());
+        }
+    }
+}
+
+#[test]
+fn creature_stats_come_from_the_exact_public_card_after_scry_before_drawing() {
+    const SCRY_THEN_REVEAL: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::NONE,
+            &[
+                Instruction::scry(3),
+                Instruction::RevealTopRememberCreatureStats,
+                Instruction::Draw(PlayerSet::Controller, AmountValue::RevealedCreaturePower),
+                Instruction::GainLife(
+                    PlayerSet::Controller,
+                    AmountValue::RevealedCreatureToughness,
+                ),
+            ],
+        ),
+        ..CardRules::EMPTY
+    };
+    let spell = Card::from_name("Opt").unwrap();
+    let _rules = fixture_rules::activate(&[(spell, &SCRY_THEN_REVEAL)]);
+    let player = Player::P0;
+    for (name, drawn, life) in [
+        ("Cultivator Colossus", 3, 23),
+        ("Ornithopter", 0, 22),
+        ("Forest", 0, 20),
+    ] {
+        let mut game = scenario(player);
+        for _ in 0..3 {
+            put(&mut game, player, "Forest", Zone::Battlefield);
+        }
+        let bottom = put(&mut game, player, "Mountain", Zone::Library);
+        let chosen = put(&mut game, player, name, Zone::Library);
+        let first = put(&mut game, player, "Island", Zone::Library);
+        let source = spawn(&mut game, player, spell, Zone::Hand);
+        cast(&mut game, source, None);
+        passes(&mut game);
+        assert!(game.observe(player.other()).zone_reveals.is_empty());
+        for (card, destination) in [
+            (chosen, LibraryDestination::Top),
+            (first, LibraryDestination::Bottom),
+            (bottom, LibraryDestination::Bottom),
+        ] {
+            act(&mut game, Action::ArrangeLibrary { card, destination });
+        }
+        settle(&mut game);
+
+        let public = game.observe(player.other());
+        assert_eq!(public.zone_reveals.len(), 1);
+        assert_eq!(public.zone_reveals[0].card, game.object_view(chosen).card);
+        assert_eq!(
+            game.state.players[player.index()].cards_drawn_this_turn,
+            drawn
+        );
+        assert_eq!(game.state.players[player.index()].life, life);
+        if drawn == 0 {
+            assert_eq!(
+                game.state.players[player.index()].library.last(),
+                Some(&chosen)
+            );
+        } else {
+            assert!(
+                [bottom, chosen, first]
+                    .into_iter()
+                    .all(|card| game.object_view(card).zone == Zone::Hand)
+            );
+        }
+    }
+}

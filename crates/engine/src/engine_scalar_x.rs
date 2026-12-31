@@ -918,6 +918,20 @@ impl Game {
                 })
                 .count() as u128,
             AmountValue::MovedCount => moved_count(),
+            AmountValue::RevealedCreaturePower | AmountValue::RevealedCreatureToughness => self
+                .state
+                .resolving
+                .as_ref()
+                .and_then(|resolution| resolution.facts.as_ref())
+                .and_then(|facts| facts.revealed_creature_stats)
+                .map_or(0, |stats| {
+                    let value = if value == AmountValue::RevealedCreaturePower {
+                        stats.power
+                    } else {
+                        stats.toughness
+                    };
+                    value.max(0) as u128
+                }),
             AmountValue::PaidPlayerCounters => self
                 .state
                 .resolving

@@ -102,6 +102,7 @@ pub(super) struct ResolutionFacts {
     pub excess: Option<Box<combat_allocations::ExcessDamage>>,
     pub creature_destruction_power: Option<Box<CreatureDestructionPower>>,
     pub revealed_library_batch: Option<SharedVec<ObjectRef>>,
+    pub revealed_creature_stats: Option<Stats>,
     pub revealed_library_life: Option<Box<library_life::RevealedLibraryLife>>,
     pub remembered_controller_counts: [u64; 2],
     pub removed_counter_amount: u128,
@@ -16815,6 +16816,12 @@ impl Game {
                     self.reveal_top_move_if(&item, |_, reveal| {
                         reveal.card.kind_mask() & (1 | 2 | 16 | 32 | 64 | 128 | 256) != 0
                     });
+                }
+                Instruction::RevealTopLandToBattlefieldElseHand => {
+                    self.reveal_top_land_to_battlefield_else_hand(&item);
+                }
+                Instruction::RevealTopRememberCreatureStats => {
+                    self.reveal_top_remember_creature_stats(&item);
                 }
                 Instruction::RevealTopMoveIf(filter)
                 | Instruction::RevealTopMoveIfElseMayBottom(filter) => {

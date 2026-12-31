@@ -546,6 +546,7 @@ check_record!(
     switch [],
     replay [
         card_type, targets, copy_targets, damage, excess, creature_destruction_power, revealed_library_batch,
+        revealed_creature_stats,
         revealed_library_life, remembered_controller_counts, removed_counter_amount, sacrificed_card_types,
         remembered_counter_distribution, resolution_x, resolution_discard_mana_value, die_roll
     ]

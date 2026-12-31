@@ -1026,6 +1026,38 @@ impl Game {
             self.transform_source(item);
         }
     }
+    fn reveal_exact_top_publicly(&mut self, item: &SpellView) -> Option<RevealedLibraryCard> {
+        let reveal = self.reveal_top_for(item)?;
+        let revealed = reveal.revealed;
+        self.record_zone_reveal(revealed.card, reveal.player, Zone::Library);
+        self.state.library_top.get_or_insert_default().reveal = Some(reveal);
+        Some(revealed)
+    }
+
+    pub(super) fn reveal_top_land_to_battlefield_else_hand(&mut self, item: &SpellView) {
+        let Some(revealed) = self.reveal_exact_top_publicly(item) else {
+            return;
+        };
+        let id = revealed.object.card;
+        if revealed.card.is_land() {
+            self.stage_entries(vec![self.entry_move(id, Zone::Battlefield, false)], None);
+        } else {
+            self.move_revealed_top_to_hand(id);
+        }
+    }
+
+    pub(super) fn reveal_top_remember_creature_stats(&mut self, item: &SpellView) {
+        let stats = self
+            .reveal_exact_top_publicly(item)
+            .filter(|revealed| revealed.card.is_creature())
+            .map(|revealed| self.stats(revealed.object.card));
+        self.state
+            .active_resolution_mut()
+            .facts
+            .get_or_insert_with(Default::default)
+            .revealed_creature_stats = stats;
+    }
+
     pub(super) fn reveal_top_move_if(
         &mut self,
         item: &SpellView,
