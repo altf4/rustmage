@@ -659,3 +659,51 @@ fn exact_walker_requirements_reassign_tied_attackers_on_a_large_defender_board()
         finish_combat_choice(&mut game);
     }
 }
+
+#[test]
+fn a_taxable_lone_attacker_can_use_the_required_walker_attacker_as_its_companion() {
+    const COMPANY: CardRules = CardRules {
+        effect: Effect::Creature(3, 3),
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[StaticAbilityFragment::CantAttackAlone],
+        }],
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[
+        (card("Liliana, Dreadhorde General"), &EXACT_DEFENDER),
+        (card("Hill Giant"), &COMPANY),
+        (card("Swiftfoot Boots"), &ATTACK_TAX),
+    ]);
+    let owner = Player::P0;
+    let attacker = owner.other();
+    let mut game = scenario(owner);
+    let source = walker(&mut game, owner);
+    put(&mut game, owner, "Tomik, Orzhov Lawmage", Zone::Battlefield);
+    put(&mut game, owner, "Swiftfoot Boots", Zone::Battlefield);
+    // This earlier optional creature can occupy the limited walker, but doing
+    // so is not a useful completion for the chosen attack.
+    put(&mut game, attacker, "Grizzly Bears", Zone::Battlefield);
+    let required = put(&mut game, attacker, "Bear Cub", Zone::Battlefield);
+    let company = put(&mut game, attacker, "Hill Giant", Zone::Battlefield);
+    for _ in 0..2 {
+        put(&mut game, attacker, "Plains", Zone::Battlefield);
+    }
+    require_exact_defender(&mut game, source, Some(required));
+    advance_to_attackers_for(&mut game, attacker);
+    act(&mut game, Action::Attack { card: company });
+    act(
+        &mut game,
+        Action::AttackPlaneswalker {
+            card: required,
+            defender: source,
+        },
+    );
+    act(&mut game, Action::FinishAttackers);
+    assert_eq!(
+        game.state.pending,
+        Pending::AttackPayment { player: attacker }
+    );
+    assert_eq!(game.observe(attacker).attack_payment.unwrap().generic, 2);
+}
