@@ -601,3 +601,61 @@ fn exact_walker_requirements_reserve_the_right_capacity_one_defenders() {
         ]
     );
 }
+
+#[test]
+fn exact_walker_requirements_reassign_tied_attackers_on_a_large_defender_board() {
+    const LOYALTY_TWICE: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::NONE,
+            &[Instruction::AllowControlledPlaneswalkerLoyaltyTwiceThisTurn],
+        ),
+        ..CardRules::EMPTY
+    };
+    const WALKERS: [&str; 9] = [
+        "Liliana, Dreadhorde General",
+        "Elspeth, Storm Slayer",
+        "Chandra, Awakened Inferno",
+        "Ajani, Strength of the Pride",
+        "Gideon Blackblade",
+        "Narset, Parter of Veils",
+        "Sorin, Vengeful Bloodlord",
+        "Teferi, Time Raveler",
+        "Nissa, Who Shakes the World",
+    ];
+    let mut rules = WALKERS.map(|name| (card(name), &EXACT_DEFENDER)).to_vec();
+    rules.push((card("Opt"), &LOYALTY_TWICE));
+    let _rules = fixture_rules::activate(&rules);
+    let owner = Player::P0;
+    let opponent = owner.other();
+    for all_relevant in [false, true] {
+        let mut game = scenario(owner);
+        let watchers = WALKERS.map(|name| {
+            let id = put(&mut game, owner, name, Zone::Battlefield);
+            game.add_counter(id, CounterKind::Loyalty, 5);
+            game.object_ref(id)
+        });
+        put(&mut game, owner, "Tomik, Orzhov Lawmage", Zone::Battlefield);
+        let left = put(&mut game, opponent, "Bear Cub", Zone::Battlefield);
+        let right = put(&mut game, opponent, "Grizzly Bears", Zone::Battlefield);
+        let twice = put(&mut game, owner, "Opt", Zone::Hand);
+        cast(&mut game, twice, None);
+        settle(&mut game);
+        let first = watchers[0];
+        let second = watchers[1];
+        require_exact_defender(&mut game, first, Some(left));
+        require_exact_defender(&mut game, first, Some(right));
+        require_exact_defender(&mut game, second, Some(left));
+        if all_relevant {
+            for &extra in &watchers[2..] {
+                require_exact_defender(&mut game, extra, Some(left));
+            }
+        }
+        advance_to_attackers_for(&mut game, opponent);
+        let attack = |card, defender| Action::AttackPlaneswalker { card, defender };
+        reject(&mut game, attack(left, first));
+        act(&mut game, attack(left, second));
+        reject(&mut game, Action::FinishAttackers);
+        act(&mut game, attack(right, first));
+        finish_combat_choice(&mut game);
+    }
+}
