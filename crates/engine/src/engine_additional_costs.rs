@@ -2300,6 +2300,7 @@ impl Game {
             | EffectChoiceKind::SacrificeBlockingEventAttacker
             | EffectChoiceKind::SacrificeSelection
             | EffectChoiceKind::SacrificeAndCount
+            | EffectChoiceKind::SacrificeColorsAndCount(_)
             | EffectChoiceKind::SacrificeElseDiscard
             | EffectChoiceKind::SacrificeSelectionForPower
             | EffectChoiceKind::SacrificeExceptAttackingAttachment

@@ -6719,6 +6719,48 @@ impl Game {
             })
     }
 
+    pub(super) fn return_graveyard_target_and_shrink(
+        &mut self,
+        item: &SpellView,
+        returned_group: u16,
+        creature_group: u16,
+    ) {
+        let Some(returned) = item
+            .targets
+            .iter()
+            .filter(|bound| bound.group == returned_group)
+            .find_map(|&bound| self.subject_target(bound))
+            .filter(|&id| self.state.objects[id as usize].zone == Zone::Graveyard)
+        else {
+            return;
+        };
+        let events = self.move_objects_raw(&[returned], Zone::Hand);
+        let toughness = events.iter().find_map(|event| {
+            (event.before.id == returned
+                && event.moved
+                && event.destination == Zone::Hand
+                && event.before.owner == item.controller)
+                .then_some(event.before.toughness)
+        });
+        self.finish_zone_events(&events, &[]);
+        if let Some(toughness) = toughness
+            && let Some(creature) = item
+                .targets
+                .iter()
+                .filter(|bound| bound.group == creature_group)
+                .find_map(|&bound| self.subject_target(bound))
+                .filter(|&id| self.on_battlefield(id))
+        {
+            let delta = toughness
+                .checked_neg()
+                .capacity("returned toughness exhausted");
+            self.state.objects[creature as usize].growth += Stats {
+                power: delta,
+                toughness: delta,
+            };
+        }
+    }
+
     pub(super) fn move_target_batch(&mut self, item: &SpellView, movement: TargetMove) {
         match movement {
             TargetMove::Destroy { regenerate: true } => {
@@ -6750,6 +6792,7 @@ impl Game {
             }
             TargetMove::Hand
             | TargetMove::HandCountedForController
+            | TargetMove::HandRememberTargetManaValue
             | TargetMove::HandProhibitNameUntilNextTurn
             | TargetMove::Exile
             | TargetMove::ExileCounting { .. } => {
@@ -6760,7 +6803,16 @@ impl Game {
                     .filter(|&id| !counted_hand || seen.insert(id))
                     .collect();
                 let prohibit_name = movement == TargetMove::HandProhibitNameUntilNextTurn;
-                let destination = if movement == TargetMove::Hand || counted_hand || prohibit_name {
+                let remember_mana_value = movement == TargetMove::HandRememberTargetManaValue;
+                if remember_mana_value {
+                    let mana_value = ids.first().map_or(0, |&id| self.object_mana_value(id));
+                    self.state.active_resolution_mut().moved_count = Some(mana_value);
+                }
+                let destination = if movement == TargetMove::Hand
+                    || counted_hand
+                    || prohibit_name
+                    || remember_mana_value
+                {
                     Zone::Hand
                 } else {
                     Zone::Exile

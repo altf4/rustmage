@@ -2315,13 +2315,15 @@ impl Game {
         optional_skip: Option<usize>,
     ) -> bool {
         let amount = self.item_amount(amount, item);
-        if kind == EffectChoiceKind::SacrificeAndCount {
+        if kind.counts_sacrifices() {
             // A zero count or no eligible sacrifices still produces a result.
             self.state.active_resolution_mut().moved_count = Some(0);
         }
         let count = match kind {
             // Sacrifice as many as possible. No board can supply more than u32::MAX.
-            EffectChoiceKind::Sacrifice | EffectChoiceKind::SacrificeAndCount => {
+            EffectChoiceKind::Sacrifice
+            | EffectChoiceKind::SacrificeAndCount
+            | EffectChoiceKind::SacrificeColorsAndCount(_) => {
                 u32::try_from(amount).unwrap_or(u32::MAX)
             }
             _ => u32::try_from(amount).capacity("object choice quantity exhausted"),
@@ -2332,6 +2334,7 @@ impl Game {
                 kind,
                 EffectChoiceKind::Sacrifice
                     | EffectChoiceKind::SacrificeAndCount
+                    | EffectChoiceKind::SacrificeColorsAndCount(_)
                     | EffectChoiceKind::CounterDistribution { .. }
             )
         {
@@ -3685,7 +3688,8 @@ impl Game {
                     self.exiled_type_candidates(player).count()
                 }
                 EffectChoiceKind::TransformPermanent(_)
-                | EffectChoiceKind::OrderTransformations(_) => {
+                | EffectChoiceKind::OrderTransformations(_)
+                | EffectChoiceKind::SacrificeColorsAndCount(_) => {
                     ability_evaluation::during_visit(self, || {
                         self.effect_candidates(&choice, player).count()
                     })
@@ -5746,7 +5750,7 @@ impl Game {
                 self.sacrifice_batch(&sacrifices);
                 return false;
             }
-            if choice.kind == EffectChoiceKind::SacrificeAndCount {
+            if choice.kind.counts_sacrifices() {
                 let actual = self
                     .sacrifice_effect_batch_outcome(&sacrifices)
                     .iter()

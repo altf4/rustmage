@@ -3517,6 +3517,8 @@ pub enum EffectChoiceKind {
     SacrificeSelection,
     /// A mandatory sacrifice batch that remembers how many events actually succeeded.
     SacrificeAndCount,
+    /// Sacrifice permanents intersecting this color mask and count actual sacrifices.
+    SacrificeColorsAndCount(u8),
     /// Resolve simultaneous mandatory sacrifices, followed by the unable players' discards.
     SacrificeElseDiscard,
     /// An unbounded selection whose actual sacrifices supply their total power.
@@ -3880,6 +3882,14 @@ impl EffectChoiceKind {
     }
 
     #[doc(hidden)]
+    pub fn counts_sacrifices(self) -> bool {
+        matches!(
+            self,
+            Self::SacrificeAndCount | Self::SacrificeColorsAndCount(_)
+        )
+    }
+
+    #[doc(hidden)]
     pub fn sacrifices_permanent_as_cost(self) -> bool {
         matches!(
             self.payment_kind(),
@@ -3948,6 +3958,7 @@ impl EffectChoiceKind {
             | Self::SacrificeAmongTargetGroup(_)
             | Self::SacrificeSelection
             | Self::SacrificeAndCount
+            | Self::SacrificeColorsAndCount(_)
             | Self::SacrificeElseDiscard
             | Self::SacrificeSelectionForPower
             | Self::SacrificeExceptAttackingAttachment
@@ -4039,6 +4050,7 @@ impl EffectChoiceKind {
                 kinds & CREATURE_KIND != 0
                     && except_subtype.is_none_or(|name| !subtypes.has(card, name))
             }
+            Self::SacrificeColorsAndCount(mask) => colors() & mask != 0,
             Self::SacrificeCreaturesExceptSubtype(subtype) => {
                 kinds & CREATURE_KIND != 0 && !subtypes.has(card, subtype)
             }
@@ -5380,6 +5392,9 @@ pub enum TargetMove {
     Hand,
     /// Count physical cards that reach the resolving object's controller's hand.
     HandCountedForController,
+    /// Record the first surviving card target's mana value as MovedCount
+    /// before trying to return it to hand, even if the move is replaced.
+    HandRememberTargetManaValue,
     /// Also bar each owner's spells sharing the target's battlefield name
     /// until the resolving controller's next turn.
     HandProhibitNameUntilNextTurn,
@@ -10315,6 +10330,12 @@ pub enum Instruction {
     DrawAndProtectCounterCreatures,
     /// Return the exact graveyard target, then gain life equal to its resulting toughness.
     ReturnTargetAndGainToughness,
+    /// Return the first exact graveyard target to hand, then apply the negated
+    /// toughness of the returned card to the surviving creature target.
+    ReturnGraveyardTargetAndShrink {
+        returned_group: u16,
+        creature_group: u16,
+    },
     ReturnArtifactAsRobot,
     /// Return the target with a Skeleton subtype and no abilities as it enters.
     ReturnToBattlefieldAsSkeletonWithoutAbilities,
@@ -10939,6 +10960,8 @@ impl Instruction {
     pub const EXILE: Self = Self::selected_targets(TargetMove::Exile);
     pub const EXILE_LINKED: Self = Self::selected_targets(TargetMove::ExileLinked);
     pub const RETURN_TO_HAND: Self = Self::selected_targets(TargetMove::Hand);
+    pub const RETURN_TO_HAND_REMEMBERING_MANA_VALUE: Self =
+        Self::selected_targets(TargetMove::HandRememberTargetManaValue);
     pub const DESTROY: Self = Self::selected_targets(TargetMove::Destroy { regenerate: true });
     pub const DESTROY_WITHOUT_REGENERATION: Self =
         Self::all_targets(TargetMove::Destroy { regenerate: false });

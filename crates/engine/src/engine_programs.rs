@@ -7486,6 +7486,7 @@ impl Game {
                 instruction,
                 Instruction::Fight { .. }
                     | Instruction::MoveTargets { all_groups: true, .. }
+                    | Instruction::ReturnGraveyardTargetAndShrink { .. }
                     | Instruction::ExileTargetUntilSecondTargetLeaves
                     | Instruction::IfTargetEnteredThisTurn { .. }
                     | Instruction::IfTargetKinds { .. }
@@ -9370,6 +9371,10 @@ impl Game {
                     let amount = self.item_amount(amount, &item);
                     self.start_explore(&item, subject, amount);
                 }
+                Instruction::ReturnGraveyardTargetAndShrink {
+                    returned_group,
+                    creature_group,
+                } => self.return_graveyard_target_and_shrink(&item, returned_group, creature_group),
                 Instruction::ReturnTargetAndGainToughness => {
                     self.return_target_and_gain_toughness(&item)
                 }
