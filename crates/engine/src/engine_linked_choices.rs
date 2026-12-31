@@ -1105,8 +1105,9 @@ impl Game {
     pub(super) fn face_down_exile_marker(&self, object: ObjectRef) -> Option<u64> {
         Some(self.hidden_exile(object)?.public_marker)
     }
-    pub(super) fn face_down_exile_pile(&self, object: ObjectRef) -> Option<u64> {
-        Some(self.hidden_exile(object)?.pile)
+    pub(super) fn unseen_exile_pile(&self, object: ObjectRef, viewers: u8) -> Option<u64> {
+        let row = self.hidden_exile(object)?;
+        (row.viewers & viewers == 0).then_some(row.pile)
     }
     /// Keep the hidden arrivals of one exile event in the same pile (CR 406.4).
     /// Its identity survives the departure of the first card.

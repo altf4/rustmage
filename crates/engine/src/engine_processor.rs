@@ -1,7 +1,6 @@
 //! Processor payments choose public cards or opaque face-down piles (CR 406.4).
 use super::*;
 use entry_tap::EarlyEntryChoice;
-use std::collections::BTreeMap;
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -54,16 +53,36 @@ pub struct ProcessorChoiceView {
 #[derive(Default)]
 struct Options {
     exact: Vec<ObjectRef>,
-    blind: BTreeMap<u64, Vec<ObjectRef>>,
+    blind: linear::IdMap<BlindPile>,
+}
+
+#[derive(Default)]
+struct BlindPile {
+    id: u64,
+    cards: Vec<CardId>,
+    reserved: usize,
 }
 
 impl Options {
-    fn remaining(&self, pile: u64, picked: &[Pick]) -> usize {
-        self.blind[&pile].len()
-            - picked
-                .iter()
-                .filter(|&&choice| choice == Pick::Pile(pile))
-                .count()
+    fn pile(&mut self, id: u64) -> &mut BlindPile {
+        let pile = self.blind.entry(u128::from(id));
+        pile.id = id;
+        pile
+    }
+
+    fn available_piles(&self) -> Vec<ProcessorPileView> {
+        let mut available = legality_work::rows(self.blind.values())
+            .iter()
+            .filter_map(|pile| {
+                let remaining = pile.cards.len() - pile.reserved;
+                (remaining != 0).then_some(ProcessorPileView {
+                    pile: pile.id,
+                    remaining,
+                })
+            })
+            .collect();
+        linear::order(&mut available, |pile| u128::from(pile.pile));
+        available
     }
 }
 
@@ -104,20 +123,29 @@ impl Game {
             .map(|(id, _)| self.object_ref(id as CardId))
     }
 
-    fn processor_options(&self, player: Player) -> Options {
-        let viewer = self.decision_controller(player);
-        let mut options = Options::default();
-        for object in self.processor_cards(player) {
-            if self.can_view_hideaway(viewer, object) {
-                options.exact.push(object);
-            } else {
-                let pile = self
-                    .face_down_exile_pile(object)
-                    .or_rollback("blind exile pile");
-                options.blind.entry(pile).or_default().push(object);
+    fn processor_options(&self, player: Player, picked: &[Pick]) -> Options {
+        let viewers = self.information_mask(self.decision_controller(player));
+        ability_evaluation::during_visit(self, || {
+            let mut options = Options::default();
+            let mut selected = linear::IdSet::default();
+            for &pick in legality_work::rows(picked) {
+                match pick {
+                    Pick::Card(object) => {
+                        selected.insert(linear::identity(Some(object)));
+                    }
+                    Pick::Pile(pile) => options.pile(pile).reserved += 1,
+                }
             }
-        }
-        options
+            let has_exact_picks = selected.len() != 0;
+            for object in self.processor_cards(player) {
+                if let Some(pile) = self.unseen_exile_pile(object, viewers) {
+                    options.pile(pile).cards.push(object.card);
+                } else if !has_exact_picks || !selected.contains(linear::identity(Some(object))) {
+                    options.exact.push(object);
+                }
+            }
+            options
+        })
     }
 
     pub(super) fn can_process(&self, player: Player, amount: u16) -> bool {
@@ -236,41 +264,33 @@ impl Game {
         {
             return true;
         }
-        let options = self.processor_options(player);
-        options.exact.iter().any(|&object| {
-            !selection.picked.contains(&Pick::Card(object))
-                && emit(Action::ProcessExiledCard { object })
-        }) || options.blind.keys().any(|&pile| {
-            options.remaining(pile, &selection.picked) > 0
-                && emit(Action::ProcessExiledPile { pile })
-        })
+        let options = self.processor_options(player, &selection.picked);
+        options
+            .exact
+            .iter()
+            .any(|&object| emit(Action::ProcessExiledCard { object }))
+            || options
+                .available_piles()
+                .into_iter()
+                .any(|pile| emit(Action::ProcessExiledPile { pile: pile.pile }))
     }
 
     pub(super) fn processor_choice_view(&self, viewer: Player) -> Option<ProcessorChoiceView> {
         let Pending::ProcessExile { player, selection } = &self.state.pending else {
             return None;
         };
-        if !self.shares_information(viewer, *player) {
+        // The actor can look at both their own cards and those accessible to a
+        // player they control. That player cannot look at the actor's cards.
+        if self.actor() != Some(viewer) {
             return None;
         }
-        let options = self.processor_options(*player);
+        let options = self.processor_options(*player, &selection.picked);
+        let piles = options.available_piles();
         Some(ProcessorChoiceView {
             remaining: usize::from(selection.amount) - selection.picked.len(),
             optional: selection.continuation != Continuation::AdditionalCost,
-            cards: options
-                .exact
-                .iter()
-                .copied()
-                .filter(|object| !selection.picked.contains(&Pick::Card(*object)))
-                .collect(),
-            piles: options
-                .blind
-                .keys()
-                .filter_map(|&pile| {
-                    let remaining = options.remaining(pile, &selection.picked);
-                    (remaining != 0).then_some(ProcessorPileView { pile, remaining })
-                })
-                .collect(),
+            cards: options.exact,
+            piles,
         })
     }
 
@@ -291,23 +311,20 @@ impl Game {
             self.state.pending = Pending::ProcessExile { player, selection };
             return;
         }
-        let mut options = self.processor_options(player);
+        let mut options = self.processor_options(player, &selection.picked);
         let ids: Vec<_> = selection
             .picked
             .into_iter()
             .map(|pick| match pick {
                 Pick::Card(object) => object.card,
                 Pick::Pile(pile) => {
-                    let cards = options
-                        .blind
-                        .get_mut(&pile)
-                        .or_rollback("selected exile pile");
+                    let cards = &mut options.pile(pile).cards;
                     let index = if cards.len() == 1 {
                         0
                     } else {
                         self.state.rng.below(cards.len() as u64) as usize
                     };
-                    cards.swap_remove(index).card
+                    cards.swap_remove(index)
                 }
             })
             .collect();
