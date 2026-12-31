@@ -19,7 +19,7 @@
     "oracle_text_sha256": "59387c4db05c311ff359129539d902ece92b2023d7cd76a319cf7d0f548195e3"
   },
   "official_rules_source": "https://magic.wizards.com/en/news/feature/battle-for-zendikar-mechanics",
-  "complete": false,
+  "complete": true,
   "xmage_dependencies": [
     {
       "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
@@ -106,5 +106,8 @@
       "path": "Mage/src/main/java/mage/target/common/TargetControlledPermanent.java",
       "sha256": "a3c23d23924140312c07b798cd975b7c1bd3b5fad30eed623d5b75f375b923e9"
     }
+  ],
+  "rules_tests": [
+    "bfz_lands::ally_encampment_only_spends_colored_mana_on_allies_and_returns_one_controlled_ally"
   ]
 }

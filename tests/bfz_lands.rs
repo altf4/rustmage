@@ -140,7 +140,7 @@ fn blighted_lands_distinguish_colorless_mana_and_their_paid_sacrifice_outcomes()
                 act(&mut game, Action::Pass);
                 assert_eq!(game.actor(), Some(opponent));
                 let object = game.object_ref(second);
-                act(&mut game, Action::ChooseEffectObject { object });
+                act(&mut game, Action::Sacrifice { object });
                 settle(&mut game);
                 assert!(game.on_battlefield(first));
                 assert_eq!(game.object_view(second).zone, Zone::Graveyard);

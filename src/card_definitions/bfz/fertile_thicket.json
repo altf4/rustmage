@@ -19,7 +19,7 @@
     "oracle_text_sha256": "6bd16934f33171ea4c90b1a9b829f4a72704e14a2d594b82e64de36d8ba53abe"
   },
   "official_rules_source": "https://magic.wizards.com/en/news/feature/battle-for-zendikar-mechanics",
-  "complete": false,
+  "complete": true,
   "xmage_dependencies": [
     {
       "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
@@ -106,5 +106,8 @@
       "path": "Mage/src/main/java/mage/target/TargetCard.java",
       "sha256": "e4ac7e19f604b43a36475592a0d13f75fcd6e21b287a813a2381b9b42ca4740e"
     }
+  ],
+  "rules_tests": [
+    "bfz_lands::fertile_thicket_keeps_the_five_card_look_private_and_reveals_only_the_basic"
   ]
 }

@@ -19,7 +19,7 @@
     "oracle_text_sha256": "663e313e91a17afee7a6845e92477315f1004ada69e905bdae48a7ceb5c7612e"
   },
   "official_rules_source": "https://magic.wizards.com/en/news/feature/battle-for-zendikar-mechanics",
-  "complete": false,
+  "complete": true,
   "xmage_dependencies": [
     {
       "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
@@ -76,5 +76,8 @@
       "path": "Mage/src/main/java/mage/filter/common/FilterLandPermanent.java",
       "sha256": "efba60ffb8cf55463b746f675ff624e8fb59c2125ab9f9a3e96930b4e3573d98"
     }
+  ],
+  "rules_tests": [
+    "bfz_lands::battle_lands_count_basic_supertypes_and_tap_for_either_printed_type"
   ]
 }

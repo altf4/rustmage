@@ -19,7 +19,7 @@
     "oracle_text_sha256": "9646fde4b50204d2a617dd1af28462dabac6d68132932b21c48141e40402d454"
   },
   "official_rules_source": "https://magic.wizards.com/en/news/feature/battle-for-zendikar-mechanics",
-  "complete": false,
+  "complete": true,
   "xmage_dependencies": [
     {
       "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
@@ -86,5 +86,8 @@
       "path": "Mage/src/main/java/mage/game/permanent/token/custom/CreatureToken.java",
       "sha256": "71de72a2543d4471901857cc0d58c1a06c383b25760e2a59e46b094862b2f31c"
     }
+  ],
+  "rules_tests": [
+    "bfz_lands::lumbering_falls_and_shambling_vent_keep_land_types_and_mana_during_animation"
   ]
 }

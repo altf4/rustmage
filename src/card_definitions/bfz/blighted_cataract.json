@@ -19,7 +19,7 @@
     "oracle_text_sha256": "09dd0d3fb46847292b817c7bdb02be20e22554f0fdd2cb7c57d914aa775f76fa"
   },
   "official_rules_source": "https://magic.wizards.com/en/news/feature/battle-for-zendikar-mechanics",
-  "complete": false,
+  "complete": true,
   "xmage_dependencies": [
     {
       "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
@@ -76,5 +76,8 @@
       "path": "Mage/src/main/java/mage/constants/Zone.java",
       "sha256": "4d8040e25af69a6e12c441a029b7cb44f1115d1016148738eafa4d2096f5610e"
     }
+  ],
+  "rules_tests": [
+    "bfz_lands::blighted_lands_distinguish_colorless_mana_and_their_paid_sacrifice_outcomes"
   ]
 }

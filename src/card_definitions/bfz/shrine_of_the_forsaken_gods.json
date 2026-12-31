@@ -19,7 +19,7 @@
     "oracle_text_sha256": "fffbb58b674c4be1ad1a32ba578d3a79cee8eca50359ba3875344c071a06e91a"
   },
   "official_rules_source": "https://magic.wizards.com/en/news/feature/battle-for-zendikar-mechanics",
-  "complete": false,
+  "complete": true,
   "xmage_dependencies": [
     {
       "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
@@ -91,5 +91,8 @@
       "path": "Mage/src/main/java/mage/filter/predicate/mageobject/ColorlessPredicate.java",
       "sha256": "558f338455e60452895d28d907ab7fc09eaca27affb8986c92bbfa0a7150e768"
     }
+  ],
+  "rules_tests": [
+    "bfz_lands::shrine_counts_all_controlled_lands_and_its_two_mana_pay_only_for_colorless_spells"
   ]
 }
