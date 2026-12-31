@@ -122,3 +122,97 @@ fn march_enforces_eight_total_mana_value_and_returns_allies_as_one_batch() {
     assert_eq!(stats(&game, bear), (4, 4));
     assert_eq!(game.object_view(ninth).zone, Zone::Graveyard);
 }
+
+#[test]
+fn grovetender_rally_charges_one_and_each_owned_ally_gets_an_independent_choice() {
+    let player = Player::P0;
+    let enemy = player.other();
+    let mut game = scenario(player);
+    let druid = put(&mut game, player, "Grovetender Druids", Zone::Hand);
+    let ally = put(&mut game, player, "Zada's Commando", Zone::Hand);
+    cast(&mut game, druid, None);
+    passes(&mut game);
+    passes(&mut game);
+    act(
+        &mut game,
+        Action::PayResolutionMana {
+            payment: [0, 0, 0, 0, 0, 1],
+        },
+    );
+    settle(&mut game);
+    let tokens: Vec<_> = game.controlled_token_ids(player).collect();
+    assert_eq!(tokens.len(), 1);
+    let plant = game.object_view(tokens[0]);
+    assert_eq!(plant.card, Card::from_catalogue_id(18693));
+    assert_eq!(plant.colors, colors::GREEN);
+    assert!(plant.has_subtype("Plant"));
+    assert_eq!(stats(&game, plant.id), (1, 1));
+
+    cast(&mut game, ally, None);
+    passes(&mut game);
+    passes(&mut game);
+    act(&mut game, Action::DeclineResolutionMana);
+    settle(&mut game);
+    assert_eq!(game.controlled_token_ids(player).count(), 1);
+
+    let mut opposing = scenario(enemy);
+    put(
+        &mut opposing,
+        player,
+        "Grovetender Druids",
+        Zone::Battlefield,
+    );
+    let ally = put(&mut opposing, enemy, "Zada's Commando", Zone::Hand);
+    cast(&mut opposing, ally, None);
+    settle(&mut opposing);
+    assert_eq!(opposing.controlled_token_ids(player).count(), 0);
+}
+
+#[test]
+fn warleader_taps_a_summoning_sick_ally_and_gains_only_the_keyword_chosen_at_resolution() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let warleader = put(&mut game, player, "Veteran Warleader", Zone::Battlefield);
+    let helper = put(&mut game, player, "Zada's Commando", Zone::Battlefield);
+    let other = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+    let tapped = put(&mut game, player, "Zada's Commando", Zone::Battlefield);
+    game.state.objects[helper as usize].summoning_sick = true;
+    game.state.objects[tapped as usize].tapped = true;
+    assert_eq!(stats(&game, warleader), (4, 4));
+    game.move_object(other, Zone::Hand);
+    assert_eq!(stats(&game, warleader), (3, 3));
+
+    act(
+        &mut game,
+        Action::AnnounceActivate {
+            card: warleader,
+            ability: 0,
+            counter_payment: Counters::default(),
+        },
+    );
+    for invalid in [warleader, other, tapped] {
+        let object = game.object_ref(invalid);
+        reject(&mut game, Action::ChooseAdditionalCost { object });
+    }
+    let object = game.object_ref(helper);
+    act(&mut game, Action::ChooseAdditionalCost { object });
+    if matches!(game.state.pending, Pending::PayCosts { .. }) {
+        pay(&mut game);
+    }
+    assert!(game.object_view(helper).tapped);
+    assert!(!game.object_view(warleader).tapped);
+    assert_eq!(game.keywords(warleader), Keywords::NONE);
+    passes(&mut game);
+    for (index, expected) in [
+        (0, Keywords::FIRST_STRIKE),
+        (1, Keywords::VIGILANCE),
+        (2, Keywords::TRAMPLE),
+    ] {
+        let mut branch = game.clone();
+        act(&mut branch, Action::ChooseKeyword { index });
+        settle(&mut branch);
+        assert_eq!(branch.keywords(warleader), expected);
+        branch.finish_cleanup();
+        assert_eq!(branch.keywords(warleader), Keywords::NONE);
+    }
+}

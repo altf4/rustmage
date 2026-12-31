@@ -283,3 +283,85 @@ fn greenwarden_recovers_on_entry_then_exiles_its_exact_death_card_to_recover_aga
     assert_eq!(game.object_view(source).zone, Zone::Exile);
     assert_eq!(game.object_view(second).zone, Zone::Hand);
 }
+
+#[test]
+fn converge_counts_distinct_colors_without_counting_colorless_or_repeated_mana() {
+    let player = Player::P1;
+    let mut game = scenario(player);
+    let [infuse, wanderer, elf] = [
+        "Infuse with the Elements",
+        "Woodland Wanderer",
+        "Skyrider Elf",
+    ]
+    .map(|name| put(&mut game, player, name, Zone::Hand));
+    let bear = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+    let two_colors = [0, 2, 0, 0, 1, 1];
+    game.state.players[player.index()].mana = two_colors;
+
+    let mut spell = game.clone();
+    act(&mut spell, Action::AnnounceCast { card: infuse });
+    act(&mut spell, target(bear));
+    act(
+        &mut spell,
+        Action::PayCosts {
+            payment: two_colors,
+        },
+    );
+    settle(&mut spell);
+    assert_eq!(stats(&spell, bear), (4, 4));
+    assert!(spell.keywords(bear).contains(Keywords::TRAMPLE));
+    spell.finish_cleanup();
+    assert_eq!(stats(&spell, bear), (4, 4));
+    assert!(!spell.keywords(bear).contains(Keywords::TRAMPLE));
+
+    let mut woodland = game.clone();
+    act(&mut woodland, Action::AnnounceCast { card: wanderer });
+    act(
+        &mut woodland,
+        Action::PayCosts {
+            payment: two_colors,
+        },
+    );
+    settle(&mut woodland);
+    let expected = Keywords::VIGILANCE.union(Keywords::TRAMPLE);
+    assert_eq!(stats(&woodland, wanderer), (4, 4));
+    assert!(woodland.keywords(wanderer).contains(expected));
+
+    let mut direct = game.clone();
+    direct.move_object(wanderer, Zone::Battlefield);
+    assert_eq!(stats(&direct, wanderer), (2, 2));
+
+    for (x, payment, counted) in [(0, [0, 1, 0, 0, 1, 0], 2), (2, [0, 1, 0, 1, 1, 1], 3)] {
+        let mut skyrider = game.clone();
+        skyrider.state.players[player.index()].mana = payment;
+        act(&mut skyrider, Action::AnnounceCast { card: elf });
+        act(&mut skyrider, Action::ChooseX { value: x });
+        act(&mut skyrider, Action::PayCosts { payment });
+        settle(&mut skyrider);
+        assert_eq!(stats(&skyrider, elf), (counted, counted));
+        assert!(skyrider.keywords(elf).contains(Keywords::FLYING));
+    }
+}
+
+#[test]
+fn sylvan_scrying_selects_nonbasic_land_and_reveals_the_card_taken_to_hand() {
+    let player = Player::P1;
+    let enemy = player.other();
+    let mut game = scenario(player);
+    let land = put(&mut game, player, "Hallowed Fountain", Zone::Library);
+    let creature = put(&mut game, player, "Grizzly Bears", Zone::Library);
+    let spell = put(&mut game, player, "Sylvan Scrying", Zone::Hand);
+    cast(&mut game, spell, None);
+    passes(&mut game);
+    assert!(game.observe(enemy).search_choice.is_none());
+    reject(&mut game, Action::ChooseSearch { card: creature });
+    act(&mut game, Action::ChooseSearch { card: land });
+    act(&mut game, Action::FinishSearch);
+    settle(&mut game);
+    assert_eq!(game.object_view(land).zone, Zone::Hand);
+    assert!(
+        game.observe(enemy)
+            .known_hand
+            .contains(&game.object_ref(land))
+    );
+}
