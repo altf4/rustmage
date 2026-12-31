@@ -1,0 +1,237 @@
+//! Green and multicolor spells and Kiora's three loyalty abilities.
+use crate::support::*;
+use rustmage_core::{cards::*, engine::*};
+
+fn passes(game: &mut Game) {
+    act(game, Action::Pass);
+    act(game, Action::Pass);
+}
+
+fn target(id: CardId) -> Action {
+    Action::ChooseTarget {
+        target: Target::Card(id),
+    }
+}
+
+fn loyalty(game: &mut Game, walker: CardId, ability: u16) {
+    act(
+        game,
+        Action::AnnounceActivate {
+            card: walker,
+            ability,
+            counter_payment: Counters::default(),
+        },
+    );
+}
+
+fn cast_kiora(game: &mut Game, player: Player) -> CardId {
+    let kiora = put(game, player, "Kiora, Master of the Depths", Zone::Hand);
+    cast(game, kiora, None);
+    settle(game);
+    assert_eq!(game.counter_count(kiora, CounterKind::Loyalty), 4);
+    kiora
+}
+
+#[test]
+fn bring_to_light_searches_at_the_paid_color_ceiling_and_casts_the_exact_card() {
+    let player = Player::P1;
+    let enemy = player.other();
+    let mut game = scenario(player);
+    let [creature, instant, exact_ceiling, too_expensive, wrong_kind] = [
+        "Grizzly Bears",
+        "Shock",
+        "Divination",
+        "Day of Judgment",
+        "Ornithopter",
+    ]
+    .map(|name| put(&mut game, player, name, Zone::Library));
+    let spell = put(&mut game, player, "Bring to Light", Zone::Hand);
+    let payment = [0, 1, 0, 1, 2, 1];
+    game.state.players[player.index()].mana = payment;
+    act(&mut game, Action::AnnounceCast { card: spell });
+    act(&mut game, Action::PayCosts { payment });
+    passes(&mut game);
+    assert!(game.observe(player).search_choice.is_some());
+    assert!(game.observe(enemy).search_choice.is_none());
+    for card in [creature, instant, exact_ceiling] {
+        assert!(
+            game.legal_actions()
+                .contains(&Action::ChooseSearch { card })
+        );
+    }
+    for card in [too_expensive, wrong_kind] {
+        reject(&mut game, Action::ChooseSearch { card });
+    }
+
+    let rng = game.state.rng;
+    let mut miss = game.clone();
+    act(&mut miss, Action::FinishSearch);
+    assert_ne!(miss.state.rng, rng);
+    assert_eq!(miss.object_view(instant).zone, Zone::Library);
+    assert!(miss.observe(player).resolution_free_casts.is_none());
+
+    act(&mut game, Action::ChooseSearch { card: instant });
+    act(&mut game, Action::FinishSearch);
+    assert_ne!(game.state.rng, rng);
+    assert_eq!(game.object_view(instant).zone, Zone::Exile);
+    assert!(
+        game.observe(enemy)
+            .objects
+            .iter()
+            .any(|object| object.id == instant)
+    );
+    let free = Action::CastExiledDuringResolution {
+        object: game.object_ref(instant),
+        face: CastFace::Normal,
+    };
+    let mut decline = game.clone();
+    act(&mut decline, Action::FinishResolutionCasts);
+    reject(&mut decline, free.clone());
+    assert_eq!(decline.object_view(instant).zone, Zone::Exile);
+
+    act(&mut game, free);
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Player(enemy),
+        },
+    );
+    act(&mut game, Action::PayCosts { payment: [0; 6] });
+    let cast = game.state.stack.last().unwrap();
+    assert_eq!(cast.cast.unwrap().method, CastMethod::Free);
+    assert_eq!(cast.source.unwrap().id, instant);
+    act(&mut game, Action::FinishResolutionCasts);
+    settle(&mut game);
+    assert_eq!(game.state.players[enemy.index()].life, 18);
+    assert_eq!(game.object_view(instant).zone, Zone::Graveyard);
+}
+
+#[test]
+fn kiora_untaps_optional_groups_and_reveals_four_for_creatures_and_lands() {
+    let player = Player::P0;
+    let enemy = player.other();
+    let mut game = scenario(player);
+    let kiora = cast_kiora(&mut game, player);
+    let land = put(&mut game, enemy, "Forest", Zone::Battlefield);
+    let creature = put(&mut game, player, "Hill Giant", Zone::Battlefield);
+    for id in [land, creature] {
+        game.state.objects[id as usize].tapped = true;
+    }
+    let top = ["Island", "Bear Cub", "Mountain", "Opt"]
+        .map(|name| put(&mut game, player, name, Zone::Library));
+
+    let mut both = game.clone();
+    loyalty(&mut both, kiora, 0);
+    reject(&mut both, target(land));
+    act(&mut both, target(creature));
+    act(&mut both, target(land));
+    if both.legal_actions().contains(&Action::FinishTargets) {
+        act(&mut both, Action::FinishTargets);
+    }
+    if matches!(both.state.pending, Pending::PayCosts { .. }) {
+        pay(&mut both);
+    }
+    settle(&mut both);
+    assert_eq!(both.counter_count(kiora, CounterKind::Loyalty), 5);
+    for id in [land, creature] {
+        assert!(!both.object_view(id).tapped);
+    }
+
+    let mut neither = game.clone();
+    loyalty(&mut neither, kiora, 0);
+    act(&mut neither, Action::FinishTargets);
+    act(&mut neither, Action::FinishTargets);
+    if matches!(neither.state.pending, Pending::PayCosts { .. }) {
+        pay(&mut neither);
+    }
+    settle(&mut neither);
+    assert_eq!(neither.counter_count(kiora, CounterKind::Loyalty), 5);
+    for id in [land, creature] {
+        assert!(neither.object_view(id).tapped);
+    }
+
+    loyalty(&mut game, kiora, 1);
+    if matches!(game.state.pending, Pending::PayCosts { .. }) {
+        pay(&mut game);
+    }
+    passes(&mut game);
+    let visible = game.observe(enemy).library_selection.unwrap();
+    assert!(visible.public);
+    assert_eq!(visible.remaining.len(), 4);
+    let [first_land, bear, other_land, instant] = top;
+    act(&mut game, Action::SelectLibrary { card: first_land });
+    reject(&mut game, Action::SelectLibrary { card: other_land });
+    reject(&mut game, Action::SelectLibrary { card: instant });
+    act(&mut game, Action::SelectLibrary { card: bear });
+    act(&mut game, Action::FinishLibrarySelection);
+    settle(&mut game);
+    assert_eq!(game.counter_count(kiora, CounterKind::Loyalty), 2);
+    for card in [first_land, bear] {
+        assert_eq!(game.object_view(card).zone, Zone::Hand);
+        assert!(
+            game.observe(enemy)
+                .known_hand
+                .contains(&game.object_ref(card))
+        );
+    }
+    for card in [other_land, instant] {
+        assert_eq!(game.object_view(card).zone, Zone::Graveyard);
+    }
+}
+
+#[test]
+fn kioras_emblem_gives_each_of_the_three_octopuses_its_own_optional_fight() {
+    let player = Player::P0;
+    let enemy = player.other();
+    let mut game = scenario(player);
+    let kiora = cast_kiora(&mut game, player);
+    game.add_counter(kiora, CounterKind::Loyalty, 5);
+    let targets = ["Hill Giant", "Serra Angel", "Bear Cub"]
+        .map(|name| put(&mut game, enemy, name, Zone::Battlefield));
+    loyalty(&mut game, kiora, 2);
+    if matches!(game.state.pending, Pending::PayCosts { .. }) {
+        pay(&mut game);
+    }
+    passes(&mut game);
+
+    let emblem = Card::from_catalogue_id(18697);
+    assert!(game.observe(player).objects.iter().any(|object| {
+        object.card == emblem && object.zone == Zone::Command && object.controller == player
+    }));
+    let octopuses: Vec<_> = game.controlled_token_ids(player).collect();
+    assert_eq!(octopuses.len(), 3);
+    for token in &octopuses {
+        let view = game.object_view(*token);
+        assert_eq!(view.card, Card::from_catalogue_id(18395));
+        assert_eq!(view.colors, colors::BLUE);
+        assert!(view.has_subtype("Octopus"));
+        assert_eq!(stats(&game, *token), (8, 8));
+    }
+    for recipient in targets {
+        if matches!(game.state.pending, Pending::OrderTriggers { .. }) {
+            choose(&mut game, |action| {
+                matches!(action, Action::PutTrigger { .. })
+            });
+        }
+        act(&mut game, target(recipient));
+        if game.legal_actions().contains(&Action::FinishTargets) {
+            act(&mut game, Action::FinishTargets);
+        }
+    }
+    assert_eq!(game.state.stack.len(), 3);
+    let [first, second, skipped] = targets;
+    for accept in [false, true, true] {
+        passes(&mut game);
+        act(&mut game, Action::ChooseOptional { accept });
+    }
+    settle(&mut game);
+    assert_eq!(game.object_view(first).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(second).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(skipped).zone, Zone::Battlefield);
+    let mut damage = octopuses
+        .into_iter()
+        .map(|token| game.object_view(token).damage)
+        .collect::<Vec<_>>();
+    damage.sort_unstable();
+    assert_eq!(damage, [0, 3, 4]);
+}
