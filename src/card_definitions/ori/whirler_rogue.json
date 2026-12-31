@@ -111,5 +111,8 @@
     "response_sha256": "5e627cf2bcdd08e4884f1e106e4e0f37e1f9cb9eb6405036b61867d65ad45f5e",
     "oracle_text_sha256": "078fa66c6fb9cdb33f4e1cc9b457def76d5ce9b8c2717f403904e4d85e39ccf9"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_white_blue_cards::whirler_rogue_can_tap_its_two_new_thopters_to_make_a_creature_unblockable"
+  ]
 }

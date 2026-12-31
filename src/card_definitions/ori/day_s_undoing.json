@@ -71,5 +71,8 @@
     "response_sha256": "5e627cf2bcdd08e4884f1e106e4e0f37e1f9cb9eb6405036b61867d65ad45f5e",
     "oracle_text_sha256": "41c83a3325009d3481480e379ba5758ff84b6f72875e3ce49db5b407938d1be5"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_white_blue_cards::days_undoing_shuffles_both_hand_and_graveyard_and_ends_only_its_casters_turn"
+  ]
 }

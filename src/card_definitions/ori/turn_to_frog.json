@@ -61,5 +61,8 @@
     "response_sha256": "5e627cf2bcdd08e4884f1e106e4e0f37e1f9cb9eb6405036b61867d65ad45f5e",
     "oracle_text_sha256": "ca1a93d3bd4fb186fbf38f856f3f623496340fab035e425b38c66247280eeeb9"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_white_blue_cards::turn_to_frog_preserves_artifact_type_and_counters_while_replacing_abilities"
+  ]
 }

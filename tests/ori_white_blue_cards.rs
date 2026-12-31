@@ -689,3 +689,302 @@ fn valor_in_akros_triggers_separately_for_two_simultaneous_friendly_creatures() 
     assert_eq!(tokens.len(), 2);
     assert!(tokens.iter().all(|&card| game.object_view(card).power == 3));
 }
+
+fn activation(card: CardId, ability: u16) -> Action {
+    Action::AnnounceActivate {
+        card,
+        ability,
+        counter_payment: Counters::default(),
+    }
+}
+
+fn pick_cost(game: &mut Game, card: CardId) {
+    let object = game.object_ref(card);
+    act(game, Action::ChooseAdditionalCost { object });
+}
+
+#[test]
+fn days_undoing_shuffles_both_hand_and_graveyard_and_ends_only_its_casters_turn() {
+    for active in [P, Q] {
+        let mut game = scenario(active);
+        let spell = put(&mut game, P, "Day's Undoing", Zone::Hand);
+        let cards = [
+            put(&mut game, P, "Divination", Zone::Hand),
+            put(&mut game, Q, "Grizzly Bears", Zone::Hand),
+            put(&mut game, P, "Shock", Zone::Graveyard),
+            put(&mut game, Q, "Opt", Zone::Graveyard),
+        ];
+        if active == Q {
+            put(&mut game, P, "Leyline of Anticipation", Zone::Battlefield);
+            act(&mut game, Action::Pass);
+        }
+        let turn = game.state.turn;
+        cast(&mut game, spell, None);
+        settle(&mut game);
+        assert_eq!(game.hand_count(P), 7);
+        assert_eq!(game.hand_count(Q), 7);
+        for card in cards {
+            assert!(matches!(
+                game.object_view(card).zone,
+                Zone::Library | Zone::Hand
+            ));
+        }
+        assert_eq!(
+            game.object_view(spell).zone,
+            if active == P {
+                Zone::Exile
+            } else {
+                Zone::Graveyard
+            }
+        );
+        assert_eq!(game.state.turn > turn, active == P);
+    }
+}
+
+#[test]
+fn disciple_of_the_ring_pays_the_same_graveyard_cost_for_each_distinct_mode() {
+    for mode in 0..4 {
+        let mut game = scenario(P);
+        let disciple = put(&mut game, P, "Disciple of the Ring", Zone::Battlefield);
+        let paid = put(&mut game, P, "Opt", Zone::Graveyard);
+        let invalid = put(&mut game, P, "Grizzly Bears", Zone::Graveyard);
+        let alien = put(&mut game, Q, "Opt", Zone::Graveyard);
+        let bears = put(&mut game, P, "Grizzly Bears", Zone::Battlefield);
+        game.state.objects[bears as usize].tapped = mode == 3;
+        let spell = put(&mut game, P, "Divination", Zone::Hand);
+        if mode == 0 {
+            cast(&mut game, spell, None);
+        }
+        act(&mut game, activation(disciple, 0));
+        act(&mut game, Action::ChooseMode { mode });
+        match mode {
+            0 => act(
+                &mut game,
+                Action::ChooseTarget {
+                    target: Target::Spell(spell),
+                },
+            ),
+            1 => {}
+            _ => act(&mut game, target(bears)),
+        }
+        for card in [invalid, alien] {
+            let object = game.object_ref(card);
+            reject(&mut game, Action::ChooseAdditionalCost { object });
+        }
+        pick_cost(&mut game, paid);
+        if matches!(game.state.pending, Pending::PayCosts { .. }) {
+            pay(&mut game);
+        }
+        if mode == 0 {
+            passes(&mut game);
+            act(&mut game, Action::DeclineResolutionMana);
+        }
+        settle(&mut game);
+        assert_eq!(game.object_view(paid).zone, Zone::Exile);
+        assert_eq!(game.object_view(bears).tapped, mode == 2);
+        assert_eq!(
+            game.object_view(disciple).power,
+            if mode == 1 { 4 } else { 3 }
+        );
+        assert_eq!(game.state.players[P.index()].cards_drawn_this_turn, 0);
+    }
+}
+
+#[test]
+fn grasp_of_the_hieromancer_gives_its_bearer_a_defending_player_target() {
+    let mut game = scenario(P);
+    let aura = put(&mut game, P, "Grasp of the Hieromancer", Zone::Hand);
+    let attacker = put(&mut game, P, "Grizzly Bears", Zone::Battlefield);
+    let ally = put(&mut game, P, "Bear Cub", Zone::Battlefield);
+    let defender = put(&mut game, Q, "Hill Giant", Zone::Battlefield);
+    cast(&mut game, aura, Some(Target::Card(attacker)));
+    settle(&mut game);
+    assert_eq!(game.object_view(attacker).power, 3);
+    assert_eq!(game.object_view(attacker).toughness, 3);
+    start_attacks(&mut game, P, &[attacker]);
+    reject(&mut game, target(ally));
+    act(&mut game, target(defender));
+    game.move_object(aura, Zone::Graveyard);
+    settle(&mut game);
+    assert!(game.object_view(defender).tapped);
+    assert_eq!(game.object_view(attacker).power, 2);
+}
+
+#[test]
+fn knight_of_the_white_orchid_can_find_a_nonbasic_plains_and_rechecks_lands() {
+    let mut game = scenario(P);
+    let knight = put(&mut game, P, "Knight of the White Orchid", Zone::Hand);
+    let land = put(&mut game, Q, "Island", Zone::Battlefield);
+    let nonbasic = put(&mut game, P, "Savai Triome", Zone::Library);
+    let wrong = put(&mut game, P, "Island", Zone::Library);
+    cast(&mut game, knight, None);
+    passes(&mut game);
+    let mut equal = game.clone();
+    equal.move_object(land, Zone::Hand);
+    settle(&mut equal);
+    assert_eq!(equal.object_view(nonbasic).zone, Zone::Library);
+
+    passes(&mut game);
+    act(&mut game, Action::ChooseOptional { accept: true });
+    reject(&mut game, Action::ChooseSearch { card: wrong });
+    act(&mut game, Action::ChooseSearch { card: nonbasic });
+    if game.legal_actions().contains(&Action::FinishSearch) {
+        act(&mut game, Action::FinishSearch);
+    }
+    settle(&mut game);
+    assert!(game.on_battlefield(nonbasic));
+    assert!(game.keywords(knight).contains(Keywords::FIRST_STRIKE));
+}
+
+#[test]
+fn relic_seeker_can_search_after_becoming_renowned_and_can_decline() {
+    let mut game = scenario(P);
+    let seeker = put(&mut game, P, "Relic Seeker", Zone::Hand);
+    let equipment = put(&mut game, P, "Short Bow", Zone::Library);
+    cast(&mut game, seeker, None);
+    settle(&mut game);
+    game.finish_cleanup();
+    game.finish_cleanup();
+    start_attacks(&mut game, P, &[seeker]);
+    passes(&mut game);
+    act(&mut game, Action::FinishBlockers);
+    passes(&mut game);
+    passes(&mut game);
+    passes(&mut game);
+    assert_eq!(game.counter_count(seeker, CounterKind::PlusOne), 1);
+    let mut declined = game.clone();
+    act(&mut declined, Action::ChooseOptional { accept: false });
+    settle(&mut declined);
+    assert_eq!(declined.object_view(equipment).zone, Zone::Library);
+    act(&mut game, Action::ChooseOptional { accept: true });
+    act(&mut game, Action::ChooseSearch { card: equipment });
+    if game.legal_actions().contains(&Action::FinishSearch) {
+        act(&mut game, Action::FinishSearch);
+    }
+    settle(&mut game);
+    assert_eq!(game.object_view(equipment).zone, Zone::Hand);
+}
+
+#[test]
+fn starfield_of_nyx_returns_an_enchantment_and_animates_only_above_threshold() {
+    let mut game = scenario(P);
+    let starfield = put(&mut game, P, "Starfield of Nyx", Zone::Hand);
+    let class = put(&mut game, P, "Paladin Class", Zone::Battlefield);
+    put(&mut game, P, "Valor in Akros", Zone::Battlefield);
+    let sanctum = put(&mut game, P, "Jace's Sanctum", Zone::Battlefield);
+    let arena = put(&mut game, P, "Phyrexian Arena", Zone::Graveyard);
+    cast(&mut game, starfield, None);
+    settle(&mut game);
+    assert!(!game.is_creature(class));
+    game.begin_step(Step::Upkeep);
+    act(&mut game, target(arena));
+    passes(&mut game);
+    act(&mut game, Action::ChooseOptional { accept: true });
+    settle(&mut game);
+    assert!(game.on_battlefield(arena));
+    assert!(game.is_creature(class) && game.is_creature(sanctum));
+    assert_eq!(game.object_view(class).power, 1);
+    assert_eq!(game.object_view(sanctum).power, 4);
+    assert!(!game.is_creature(starfield));
+    game.move_object(arena, Zone::Graveyard);
+    assert!(!game.is_creature(class));
+}
+
+#[test]
+fn thopter_spy_network_checks_its_upkeep_artifact_and_draws_once_for_simultaneous_hits() {
+    let mut game = scenario(P);
+    let network = put(&mut game, P, "Thopter Spy Network", Zone::Hand);
+    let first = put(&mut game, P, "Gingerbrute", Zone::Battlefield);
+    let second = put(&mut game, P, "Gingerbrute", Zone::Battlefield);
+    let nonartifact = put(&mut game, P, "Grizzly Bears", Zone::Battlefield);
+    cast(&mut game, network, None);
+    settle(&mut game);
+    game.begin_step(Step::Upkeep);
+    settle(&mut game);
+    let token = game.controlled_token_ids(P).next().unwrap();
+    let view = game.object_view(token);
+    assert!(view.has_subtype("Thopter") && view.keywords.contains(Keywords::FLYING));
+    assert_eq!(
+        view.kinds & (ARTIFACT_KIND | CREATURE_KIND),
+        ARTIFACT_KIND | CREATURE_KIND
+    );
+    assert_eq!(view.colors, 0);
+    start_attacks(&mut game, P, &[first, second, nonartifact]);
+    passes(&mut game);
+    act(&mut game, Action::FinishBlockers);
+    passes(&mut game);
+    settle(&mut game);
+    assert_eq!(game.state.players[P.index()].cards_drawn_this_turn, 1);
+}
+
+#[test]
+fn tragic_arrogance_lets_its_caster_keep_an_artifact_land_and_choose_for_both_players() {
+    let mut game = scenario(P);
+    let artifact_land = put(&mut game, P, "Scene of the Crime", Zone::Battlefield);
+    let artifact = put(&mut game, P, "Mind Stone", Zone::Battlefield);
+    let ally = put(&mut game, P, "Grizzly Bears", Zone::Battlefield);
+    let first = put(&mut game, Q, "Bear Cub", Zone::Battlefield);
+    let second = put(&mut game, Q, "Hill Giant", Zone::Battlefield);
+    let spell = put(&mut game, P, "Tragic Arrogance", Zone::Hand);
+    cast(&mut game, spell, None);
+    passes(&mut game);
+    for card in [artifact_land, ally, second] {
+        assert_eq!(game.actor(), Some(P));
+        assert!(game.on_battlefield(artifact) && game.on_battlefield(first));
+        let object = game.object_ref(card);
+        act(&mut game, Action::ChooseEffectObject { object });
+    }
+    settle(&mut game);
+    for card in [artifact_land, ally, second] {
+        assert!(game.on_battlefield(card));
+    }
+    assert_eq!(game.object_view(artifact).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(first).zone, Zone::Graveyard);
+}
+
+#[test]
+fn turn_to_frog_preserves_artifact_type_and_counters_while_replacing_abilities() {
+    let mut game = scenario(P);
+    let subject = put(&mut game, Q, "Ornithopter", Zone::Battlefield);
+    game.add_counter(subject, CounterKind::PlusOne, 1);
+    let frog = put(&mut game, P, "Turn to Frog", Zone::Hand);
+    cast(&mut game, frog, Some(Target::Card(subject)));
+    settle(&mut game);
+    let view = game.object_view(subject);
+    assert_eq!(view.kinds, ARTIFACT_KIND | CREATURE_KIND);
+    assert!(view.has_subtype("Frog"));
+    assert_eq!(view.colors, colors::BLUE);
+    assert_eq!((view.power, view.toughness), (2, 2));
+    assert!(!view.keywords.contains(Keywords::FLYING));
+    game.finish_cleanup();
+    assert!(game.keywords(subject).contains(Keywords::FLYING));
+}
+
+#[test]
+fn whirler_rogue_can_tap_its_two_new_thopters_to_make_a_creature_unblockable() {
+    let mut game = scenario(P);
+    let rogue = put(&mut game, P, "Whirler Rogue", Zone::Hand);
+    let ally = put(&mut game, P, "Grizzly Bears", Zone::Battlefield);
+    cast(&mut game, rogue, None);
+    settle(&mut game);
+    let tokens: Vec<_> = game.controlled_token_ids(P).collect();
+    assert_eq!(tokens.len(), 2);
+    for &card in &tokens {
+        let view = game.object_view(card);
+        assert_eq!((view.power, view.toughness), (1, 1));
+        assert!(view.has_subtype("Thopter") && view.keywords.contains(Keywords::FLYING));
+        assert_eq!(view.kinds, ARTIFACT_KIND | CREATURE_KIND);
+        assert_eq!(view.colors, 0);
+    }
+    act(&mut game, activation(rogue, 0));
+    act(&mut game, target(ally));
+    for &token in &tokens {
+        pick_cost(&mut game, token);
+    }
+    if matches!(game.state.pending, Pending::PayCosts { .. }) {
+        pay(&mut game);
+    }
+    assert!(tokens.iter().all(|&token| game.object_view(token).tapped));
+    settle(&mut game);
+    assert!(game.keywords(ally).contains(Keywords::CANT_BE_BLOCKED));
+}

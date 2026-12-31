@@ -71,5 +71,9 @@
     "response_sha256": "5e627cf2bcdd08e4884f1e106e4e0f37e1f9cb9eb6405036b61867d65ad45f5e",
     "oracle_text_sha256": "002a67156e2d1071599d6a39dc32bdd460da3cdad9ab675e0b5e311cac4ed6af"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_white_blue_cards::relic_seeker_can_search_after_becoming_renowned_and_can_decline",
+    "ori_renown_engine::renown_checks_actual_player_combat_damage_and_marks_the_source_only_once"
+  ]
 }

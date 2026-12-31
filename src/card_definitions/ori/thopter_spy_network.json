@@ -91,5 +91,8 @@
     "response_sha256": "5e627cf2bcdd08e4884f1e106e4e0f37e1f9cb9eb6405036b61867d65ad45f5e",
     "oracle_text_sha256": "9f21ac0c9015daff0a18ec8d01c1b0c0a4f09bb74fd96c7db01ba391041595d8"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_white_blue_cards::thopter_spy_network_checks_its_upkeep_artifact_and_draws_once_for_simultaneous_hits"
+  ]
 }

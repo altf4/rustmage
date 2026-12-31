@@ -106,5 +106,8 @@
     "response_sha256": "5e627cf2bcdd08e4884f1e106e4e0f37e1f9cb9eb6405036b61867d65ad45f5e",
     "oracle_text_sha256": "66ed79eb2cd42cca9ece5a1d0da36decf1478670a0031f2b63dffe2f7240afea"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_white_blue_cards::grasp_of_the_hieromancer_gives_its_bearer_a_defending_player_target"
+  ]
 }

@@ -126,5 +126,8 @@
     "response_sha256": "5e627cf2bcdd08e4884f1e106e4e0f37e1f9cb9eb6405036b61867d65ad45f5e",
     "oracle_text_sha256": "870528f2f63563afd39146ab6668d438ad19bd687032b85a99f53ca12808a459"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_white_blue_cards::disciple_of_the_ring_pays_the_same_graveyard_cost_for_each_distinct_mode"
+  ]
 }

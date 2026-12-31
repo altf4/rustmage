@@ -106,5 +106,10 @@
     "response_sha256": "5e627cf2bcdd08e4884f1e106e4e0f37e1f9cb9eb6405036b61867d65ad45f5e",
     "oracle_text_sha256": "83eebe31cba0a1ac7169febfbc70e4dd2c2d6d8ea7a901eb59cd43b3520f83d0"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_white_blue_cards::tragic_arrogance_lets_its_caster_keep_an_artifact_land_and_choose_for_both_players",
+    "choices_basics::keeping_permanents_by_type_allows_a_land_to_fill_an_artifact_slot",
+    "effect_forms::keep_a_land_in_a_permanent_type_slot"
+  ]
 }

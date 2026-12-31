@@ -106,5 +106,9 @@
     "response_sha256": "5e627cf2bcdd08e4884f1e106e4e0f37e1f9cb9eb6405036b61867d65ad45f5e",
     "oracle_text_sha256": "3292d36afbfda0ad35ad41bb953eca51c6f2f665ee22c16fbc4df99c8d82833a"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_white_blue_cards::starfield_of_nyx_returns_an_enchantment_and_animates_only_above_threshold",
+    "ori_gg_engine::the_enchantment_animation_counts_auras_and_existing_creatures_but_excludes_itself"
+  ]
 }

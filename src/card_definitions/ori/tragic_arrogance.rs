@@ -1,2 +1,9 @@
-// Gated Magic Origins catalogue definition.
-pub(in crate::cards) const RULES: CardRules = CardRules::EMPTY;
+pub(in crate::cards) const RULES: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[Instruction::SacrificeNonlandsExceptTypeChoices {
+            by_controller: false,
+        }],
+    ),
+    ..CardRules::EMPTY
+};
