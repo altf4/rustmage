@@ -5004,6 +5004,9 @@ pub enum BattlefieldGroupEffect {
     Destroy,
     Exile,
     ReturnToHand,
+    /// Return only group members whose live toughness is strictly below the
+    /// toughness recorded before the actual sacrifice.
+    ReturnToHandBelowSacrificedToughness,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -11783,8 +11786,14 @@ impl Instruction {
 
     #[doc(hidden)]
     pub fn reads_sacrificed_toughness(&self) -> bool {
-        matches!(self, Self::CreateTokenSizedFromSacrificedToughness { .. })
-            || self.reads_amount(|amount| amount == AmountValue::SacrificedToughness)
+        matches!(
+            self,
+            Self::CreateTokenSizedFromSacrificedToughness { .. }
+                | Self::AffectBattlefieldGroup {
+                    effect: BattlefieldGroupEffect::ReturnToHandBelowSacrificedToughness,
+                    ..
+                }
+        ) || self.reads_amount(|amount| amount == AmountValue::SacrificedToughness)
     }
 
     #[doc(hidden)]

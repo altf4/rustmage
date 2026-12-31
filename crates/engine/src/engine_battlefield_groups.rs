@@ -710,6 +710,13 @@ impl Game {
             if !predicates.is_empty() {
                 self.filter_permanent_group(item, &mut ids, predicates);
             }
+            if effect == ReturnToHandBelowSacrificedToughness {
+                let Some(&threshold) = item.sacrificed_toughness.as_deref() else {
+                    return Vec::new();
+                };
+                let query = self.characteristic_query().with_stat_provider_index();
+                ids.retain(|&id| query.stats(id).toughness < threshold);
+            }
             ids
         });
         let source = || item.source.or_rollback("battlefield group source").object;
@@ -900,7 +907,9 @@ impl Game {
             }
             Regenerate => self.grant_regeneration_to(item, ids),
             Destroy | Exile => self.move_battlefield_ids(ids, effect == Exile),
-            ReturnToHand => self.return_battlefield_ids(&ids, None),
+            ReturnToHand | ReturnToHandBelowSacrificedToughness => {
+                self.return_battlefield_ids(&ids, None);
+            }
         }
     }
 
