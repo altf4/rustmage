@@ -214,14 +214,22 @@ impl Game {
             .count()
     }
     pub(super) fn declared_attack_this_combat(&self, object: ObjectRef) -> bool {
+        self.declared_attack_with_others_this_combat(object, 0)
+    }
+
+    pub(super) fn declared_attack_with_others_this_combat(
+        &self,
+        object: ObjectRef,
+        minimum_others: u16,
+    ) -> bool {
         self.state
             .declared_attack_history
             .as_ref()
             .is_some_and(|history| {
-                history
-                    .combat_rows()
-                    .iter()
-                    .any(|row| row.view.object == object)
+                // There is just one actual declaration per exact attacker in a combat.
+                let rows = history.combat_rows();
+                rows.len() > usize::from(minimum_others)
+                    && rows.iter().any(|row| row.view.object == object)
             })
     }
 

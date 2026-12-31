@@ -288,6 +288,26 @@ impl FundingState<'_> {
         })
     }
 
+    pub(super) fn visit_projected_life_gain_events(
+        &self,
+        gains: &[(Player, u16)],
+        emit: &mut dyn FnMut(&Self) -> bool,
+    ) -> bool {
+        let game = self.projected_event_game();
+        game.visit_projected_event(
+            &|branch| {
+                for &(player, amount) in gains {
+                    branch.gain_life(player, i128::from(amount));
+                }
+            },
+            &mut |branch| {
+                visit_choices(branch, &mut |result| {
+                    result.outcome().is_none() && emit(&self.after_projected_event(result))
+                })
+            },
+        )
+    }
+
     /// This is the projected outcome of a selected manual mana ability.
     pub(super) fn visit_mana_life_loss(
         self,
@@ -353,10 +373,9 @@ impl FundingState<'_> {
                 colors,
                 amount as u128,
             );
-            self.resources[idx]
-                .object
-                .record_dealt_damage_this_turn(false);
-            self.resources[idx].object.dealt_damage_this_incarnation = true;
+            let object = &mut self.resources[idx].object;
+            object.record_dealt_damage_this_turn(false);
+            object.incarnation_history.record_damage(false);
             self.life = self
                 .life
                 .checked_sub(i128::from(amount))

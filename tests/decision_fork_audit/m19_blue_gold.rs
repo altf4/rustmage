@@ -3,6 +3,7 @@ use super::*;
 pub(super) fn exercise(audit: &mut Audit) {
     revealed_exact_library_play(audit);
     resolved_entry_replacement_source(audit);
+    inclusive_entry_replacement_orders_a_token_copy(audit);
     private_hand_artifact_deployment(audit);
     creature_blueprint_chosen_as_aura_enters(audit);
 }
@@ -79,6 +80,59 @@ fn resolved_entry_replacement_source(audit: &mut Audit) {
             if *provider == source)
     });
     assert_eq!(t.game().object_view(devour).zone, Zone::Exile);
+}
+
+fn inclusive_entry_replacement_orders_a_token_copy(audit: &mut Audit) {
+    const REPLACE: CardRules =
+        spell(&[Instruction::ExileUncastCreatureEntriesIncludingTokensUntilCleanup]);
+    const DEVOURER: CardRules = CardRules {
+        extras: &CardExtras {
+            opening_hand_battlefield: true,
+            devour: Some(DevourSpec {
+                kinds: CREATURE_KIND,
+                counters_per_permanent: 1,
+            }),
+            ..CardExtras::EMPTY
+        },
+        ..opener(2, 2)
+    };
+    let mut t = Deal::new(&["Opt", "Grizzly Bears", "Quasiduplicate"])
+        .rules("Opt", &REPLACE)
+        .rules("Grizzly Bears", &DEVOURER)
+        .start(audit);
+    t.resolve("Opt");
+    let source = t
+        .game()
+        .observe(P0)
+        .uncast_creature_token_entry_exile
+        .unwrap();
+    t.cast("Quasiduplicate", Some(t.target("Grizzly Bears")));
+    t.pass();
+    assert_eq!(t.kind(), K::EntryReplacement);
+    for viewer in [P0, P1] {
+        let order = t.game().observe(viewer).entry_replacement_order.unwrap();
+        assert!(
+            order
+                .effects
+                .iter()
+                .any(|effect| effect.source == source && !effect.intrinsic)
+        );
+    }
+    t.pick(|action| {
+        matches!(action, Action::ChooseEntryReplacement { source: provider, intrinsic: false }
+            if *provider == source)
+    });
+    assert!(
+        !t.game()
+            .observe(P0)
+            .objects
+            .iter()
+            .any(|object| { object.zone == Zone::Battlefield && object.is_token() })
+    );
+    assert_eq!(
+        t.game().object_view(t.id("Grizzly Bears")).zone,
+        Zone::Battlefield
+    );
 }
 
 fn private_hand_artifact_deployment(audit: &mut Audit) {

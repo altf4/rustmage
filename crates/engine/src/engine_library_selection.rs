@@ -2460,22 +2460,36 @@ impl Game {
                     f.bottom = std::mem::take(&mut f.remaining);
                     self.state.rng.shuffle(&mut f.bottom);
                 }
-                // A reveal identifies the old top, while a random bottom order
-                // hides the exact positions of the objects moved there.
-                if self.state.players[owner.index()].library.len() > 1
-                    && self
-                        .public_library_top(owner)
-                        .is_some_and(|top| f.bottom.contains(&top))
-                {
-                    self.forget_library_top(owner);
-                }
-                self.place_library_bottom(owner, &f.bottom);
+                self.bottom_library_remainder(owner, &f.bottom);
                 if f.public && f.spec.count == LibrarySelectionCount::DistinctTwoColorPairs {
                     self.remember_revealed_library_singleton(owner, &f.bottom);
                 }
             }
         }
     }
+    pub(super) fn bottom_library_remainder(&mut self, owner: Player, order: &[ObjectRef]) {
+        if order.is_empty() {
+            return;
+        }
+        // A known top entering a hidden order stops being known before it
+        // moves. Whether it happens to land back on top cannot leak the order.
+        let library = &self.state.players[owner.index()].library;
+        let mut cards = legality_work::rows(library)
+            .iter()
+            .rev()
+            .copied()
+            .filter(|&id| self.state.objects[id as usize].is_card());
+        if cards.next().is_some_and(|top| {
+            legality_work::rows(order)
+                .iter()
+                .any(|object| object.card == top)
+        }) && cards.next().is_some()
+        {
+            self.forget_library_top(owner);
+        }
+        self.place_library_bottom(owner, order);
+    }
+
     pub(super) fn place_library_bottom(&mut self, owner: Player, order: &[ObjectRef]) {
         let mut selected = linear::IdSet::default();
         for object in order {

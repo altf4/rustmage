@@ -39,6 +39,55 @@ impl Announcement {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
+    pub(super) fn visit_printed_activation_counter_payments(
+        &self,
+        actor: Player,
+        source: CardId,
+        ability: &ActivatedAbility,
+        proposed: Option<&Action>,
+        mut visit: impl FnMut(Counters) -> bool,
+    ) -> bool {
+        let Some((kind, color)) = ability.variable_counter_mana() else {
+            return self.visit_activation_counter_payments(
+                actor,
+                ability,
+                self.counter_amounts(source),
+                visit,
+            );
+        };
+        let maximum = self.variable_mana_counter_limit(actor, source, kind, color);
+        if let Some(Action::ActivateMana {
+            counter_payment, ..
+        }) = proposed
+        {
+            let amount = counter_payment.get(kind);
+            return amount <= u64::from(maximum)
+                && *counter_payment == Counters::of(kind, amount)
+                && visit(counter_payment.clone());
+        }
+        let visit_amount = |amount| visit(Counters::of(kind, u64::from(amount)));
+        if maximum <= 64 {
+            (0..=maximum).any(visit_amount)
+        } else {
+            // The announcement presents the full compact quantity domain.
+            [0, maximum / 2, maximum].into_iter().any(visit_amount)
+        }
+    }
+
+    pub(super) fn variable_mana_counter_limit(
+        &self,
+        actor: Player,
+        source: CardId,
+        kind: CounterKind,
+        color: usize,
+    ) -> u32 {
+        let pool = self.state.players[actor.index()].mana;
+        let capacity = mana_tap_bonus::capture(self, actor, source, false)
+            .with_event_effects(self, actor, Some(self.object_ref(source)))
+            .unreplaced_capacity(pool.map(|amount| u32::MAX - amount))[color];
+        self.counter_count(source, kind).min(u64::from(capacity)) as u32
+    }
+
     /// At most one amount per distinct eligible target mana value, even if the
     /// source has billions of loyalty counters. Preserve ordinary activation
     /// funding, including taxes and the exact counters reserved for payment.
@@ -111,7 +160,7 @@ impl Game {
         let StackKind::ActivatedAbility { ability } = a.item.kind else {
             return None;
         };
-        let values = source
+        let mut values = source
             .card
             .activation(ability)
             .loyalty_target_value_base()
@@ -121,7 +170,15 @@ impl Game {
             None => self.counter_count(source.id, kind),
         };
         let definition = source.card.activation(ability);
-        let minimum = if let Some((_, base)) = definition.counter_target_ceiling() {
+        if let Some((_, color)) = definition.variable_counter_mana() {
+            maximum = u64::from(self.variable_mana_counter_limit(
+                a.item.controller,
+                source.id,
+                kind,
+                color,
+            ));
+        }
+        let mut minimum = if let Some((_, base)) = definition.counter_target_ceiling() {
             self.counter_target_minimum(&a.item, base)?
         } else {
             0
@@ -135,6 +192,31 @@ impl Game {
             });
             maximum = maximum.min(targets);
         }
+        if definition.variable_counter_mana().is_some() && maximum <= 64 {
+            let mut fundable = 0u128;
+            if self
+                .visit_fundable_mana_counter_amounts(None, &mut |amount| {
+                    if amount <= maximum {
+                        fundable |= 1u128 << amount;
+                    }
+                    false
+                })
+                .is_some()
+            {
+                if fundable == 0 {
+                    return None;
+                }
+                minimum = u64::from(fundable.trailing_zeros());
+                maximum = u64::from(u128::BITS - 1 - fundable.leading_zeros());
+                if maximum - minimum + 1 != u64::from(fundable.count_ones()) {
+                    values = Some(
+                        (minimum..=maximum)
+                            .filter(|&amount| fundable & (1u128 << amount) != 0)
+                            .collect(),
+                    );
+                }
+            }
+        }
         if maximum < minimum {
             return None;
         }
@@ -144,6 +226,17 @@ impl Game {
             minimum,
             maximum,
             values,
+        })
+    }
+
+    pub(super) fn source_counter_amount_legal(&self, amount: u64) -> bool {
+        self.source_counter_choice().is_some_and(|domain| {
+            domain.contains(amount)
+                && (domain.maximum <= 64
+                    || domain.values.is_some()
+                    || self
+                        .visit_fundable_mana_counter_amounts(Some(amount), &mut |_| true)
+                        .unwrap_or(true))
         })
     }
     fn counter_transfer_choice(&self) -> Option<(SourceCounterChoiceView, ObjectRef, Player)> {
@@ -238,6 +331,14 @@ impl Game {
             _ => unreachable!("activated counter cost"),
         };
         let exact = legality_work::rows(definition.program).contains(&Instruction::TargetsExactlyX);
+        if let Some((_, color)) = definition.variable_counter_mana() {
+            let mut production = [0; 6];
+            production[color] = u32::try_from(amount).capacity("selected mana amount");
+            a.production = Some(production);
+            if let Some(output) = a.mana_output.as_mut() {
+                output.recipe = ManaProduction::Fixed(production);
+            }
+        }
         if exact {
             a.item.x = Some(u32::try_from(amount).capacity("target count fits X"));
         }

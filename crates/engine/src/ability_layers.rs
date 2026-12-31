@@ -982,6 +982,8 @@ pub enum StaticAbilityFragment {
     CannotBeTargetedByOpposingAbilities,
     /// Opposing spells or opposing ability sources must have this color to target the permanent.
     CannotBeTargetedByOpposingSourcesWithoutColor(ChoiceColor),
+    /// Any spell or ability source must have this color to target the permanent.
+    CannotBeTargetedBySourcesWithoutColor(ChoiceColor),
     CannotBeBlockedByArtifactCreatures,
     CannotBlockArtifactCreatures,
     /// Opposing creatures with even mana values cannot be declared as blockers.
@@ -1014,6 +1016,7 @@ pub enum StaticAbilityFragment {
     },
     LifeGainAdditional(u16),
     LifeGainDouble,
+    OpponentLifeGainBecomesLoss,
     OpponentLifeLossDoubleOnOwnTurn,
     /// Replace a reduction to zero or less by transforming this source and
     /// setting its controller's life total. A failed transform loses the game.
@@ -1137,6 +1140,11 @@ pub enum StaticAbilityFragment {
     },
     /// Add card types to this battlefield source while retaining its other characteristics.
     SourceAdditionalCardTypes(u16),
+    /// While controlling enough enchantments, animate each other non-Aura enchantment
+    /// and set its base power and toughness to its mana value.
+    OtherNonAuraEnchantmentsBecomeCreatures {
+        minimum: u16,
+    },
     /// Add artifact and creature while controlling enough permanents with this name.
     SourceArtifactCreatureWhileControlNamed {
         name: &'static str,
@@ -1529,6 +1537,8 @@ pub enum StaticAbilityFragment {
     ForbiddenBlocker(&'static [TargetPredicate]),
     /// This permanent can block only attacking creatures with flying.
     CanBlockOnlyFlying,
+    /// This attachment restricts its bearer to blocking attacking creatures with flying.
+    AttachedCanBlockOnlyFlying,
     /// Controlled creatures meeting either live stat bound cannot be blocked.
     ControlledCreaturesCannotBeBlockedIfPowerOrToughnessAtMost(i128),
     /// A source-owned blocking restriction on controlled creatures with +1/+1 counters.

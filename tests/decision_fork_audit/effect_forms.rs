@@ -27,6 +27,45 @@ pub(super) fn exercise(audit: &mut Audit) {
     choose_announced_graveyard_targets_to_keep(audit);
     choose_a_hand_card_or_permanent_to_exile(audit);
     return_tapped_permanent(audit);
+    keep_a_land_in_a_permanent_type_slot(audit);
+}
+
+fn keep_a_land_in_a_permanent_type_slot(audit: &mut Audit) {
+    const SWEEP: CardRules = spell(&[SacrificeNonlandsExceptChosenPermanentsByType]);
+    let mut t = Deal::new(&["Opt", "Scene of the Crime", "Gingerbrute", "Hill Giant"])
+        .rules("Opt", &SWEEP)
+        .start(audit);
+    let land = t.id("Scene of the Crime");
+    let artifact = t.id("Gingerbrute");
+    let creature = t.id("Hill Giant");
+    t.act(Action::PlayLand { card: land });
+    t.resolve("Gingerbrute");
+    t.resolve("Hill Giant");
+    t.resolve("Opt");
+
+    assert_eq!(t.kind(), K::EffectChoice);
+    let land_ref = t.game().object_ref(land);
+    let creature_ref = t.game().object_ref(creature);
+    for viewer in [P0, P1] {
+        let choice = t.game().observe(viewer).effect_choice.unwrap();
+        assert!(choice.candidates.contains(&land_ref));
+        assert!(!choice.candidates.contains(&creature_ref));
+    }
+    t.act(Action::ChooseEffectObject { object: land_ref });
+    assert_eq!(t.kind(), K::EffectChoice);
+    t.act(Action::ChooseEffectObject {
+        object: creature_ref,
+    });
+    let leyline = t.game().object_ref(t.id(STARTER));
+    assert_eq!(t.kind(), K::EffectChoice);
+    assert_eq!(
+        t.game().observe(P1).effect_choice.unwrap().candidates,
+        [leyline]
+    );
+    t.act(Action::ChooseEffectObject { object: leyline });
+    assert_eq!(t.game().object_view(artifact).zone, Zone::Graveyard);
+    assert_eq!(t.game().object_view(land).zone, Zone::Battlefield);
+    assert_eq!(t.game().object_view(creature).zone, Zone::Battlefield);
 }
 
 fn choose_amassed_army(audit: &mut Audit) {

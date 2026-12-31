@@ -90,6 +90,101 @@ fn library(game: &mut Game, player: Player, top_first: &[&str]) -> Vec<CardId> {
     ids
 }
 
+#[test]
+fn shared_nonland_colors_repeat_exact_mills_only_from_public_results() {
+    const OBSERVER: CardRules = CardRules {
+        effect: Effect::Permanent,
+        triggers: &[TriggeredAbility {
+            condition: TriggerCondition::CardDrawn {
+                relation: CastRelation::You,
+                ordinal: None,
+            },
+            targets: TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT)),
+            program: &[
+                Instruction::mill(PlayerSet::Targeted, 2),
+                Instruction::RepeatMillingIfTwoNonlandsShareColor,
+            ],
+        }],
+        ..CardRules::EMPTY
+    };
+    const DRAW: CardRules = CardRules {
+        effect: Effect::Spell(TargetPlan::NONE, &[Instruction::draw(1)]),
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[(card(SAGA), &OBSERVER), (card("Opt"), &DRAW)]);
+    let player = Player::P1;
+    let opponent = player.other();
+    for (provider, top, expected) in [
+        (
+            Some("Rest in Peace"),
+            &["Growth Spiral", "Grizzly Bears", "Island", "Opt", "Shock"][..],
+            &[
+                Zone::Exile,
+                Zone::Exile,
+                Zone::Exile,
+                Zone::Exile,
+                Zone::Library,
+            ][..],
+        ),
+        (
+            None,
+            &["Progenitus", "Opt", "Grizzly Bears"][..],
+            &[Zone::Library, Zone::Graveyard, Zone::Library][..],
+        ),
+        (
+            None,
+            &["Ornithopter", "Fountainport Bell", "Shock"][..],
+            &[Zone::Graveyard, Zone::Graveyard, Zone::Library][..],
+        ),
+        (
+            Some("The Water Crystal"),
+            &[
+                "Island",
+                "Ornithopter",
+                "Growth Spiral",
+                "Mountain",
+                "Forest",
+                "Grizzly Bears",
+                "Shock",
+            ][..],
+            &[Zone::Graveyard; 7][..],
+        ),
+    ] {
+        let mut game = scenario(player);
+        put(&mut game, player, SAGA, Zone::Battlefield);
+        if let Some(provider) = provider {
+            put(&mut game, player, provider, Zone::Battlefield);
+        }
+        let ids = library(&mut game, opponent, top);
+        let draw = put(&mut game, player, "Opt", Zone::Hand);
+        cast(&mut game, draw, None);
+        act(&mut game, Action::Pass);
+        act(&mut game, Action::Pass);
+        reject(
+            &mut game,
+            Action::ChooseTarget {
+                target: Target::Player(player),
+            },
+        );
+        act(
+            &mut game,
+            Action::ChooseTarget {
+                target: Target::Player(opponent),
+            },
+        );
+        settle(&mut game);
+        for (&id, &zone) in ids.iter().zip(expected) {
+            assert_eq!(
+                game.object_view(id).zone,
+                zone,
+                "{:?}",
+                game.object_view(id).card
+            );
+        }
+        assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 1);
+    }
+}
+
 fn target(card: CardId) -> Action {
     Action::ChooseTarget {
         target: Target::Card(card),

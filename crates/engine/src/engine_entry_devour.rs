@@ -33,6 +33,7 @@ pub enum EntryReplacementEffectKind {
     Reveal,
     PayLife,
     LookAtOpponentHand,
+    RevealOpponentHand,
     Value,
     Processor,
     Exile,
@@ -282,10 +283,15 @@ impl Game {
         kind: EntryReplacementEffectKind,
     ) -> Option<EntryReplacementOrderView> {
         let movement = &self.state.entry_batch.as_ref()?.moves[index];
-        if !movement.is_uncast_card_entry(self) {
+        let is_card = self.state.objects[movement.before.id as usize].is_card();
+        let exile = if is_card {
+            self.uncast_creature_entry_exile_source()?
+        } else {
+            self.uncast_creature_token_entry_exile_source()?
+        };
+        if !movement.is_uncast_entry(self, !is_card) {
             return None;
         }
-        let exile = self.uncast_creature_entry_exile_source()?;
         if !self.uncast_entry_is_projected_creature(movement) {
             return None;
         }
@@ -321,6 +327,7 @@ impl Game {
     ) -> Option<(usize, EntryReplacementOrderView)> {
         let batch = self.state.entry_batch.as_ref()?;
         self.uncast_creature_entry_exile_source()?;
+        let include_tokens = self.uncast_creature_token_entry_exile_source().is_some();
         let selected = batch.moves.iter().any(|m| m.entry_replacement_selected);
         [self.state.active, self.state.active.other()]
             .into_iter()
@@ -333,7 +340,7 @@ impl Game {
                         if movement.controller != player
                             || selected && !movement.entry_replacement_selected
                             || movement.early_entry_choice.is_some()
-                            || !movement.is_uncast_card_entry(self)
+                            || !movement.is_uncast_entry(self, include_tokens)
                         {
                             return None;
                         }
@@ -401,7 +408,8 @@ impl Game {
         movement: &entries::EntryMove,
         exile: &processor::ExileCapacity,
     ) -> Option<EntryReplacementEffectKind> {
-        if !movement.is_uncast_card_entry(self)
+        let include_tokens = self.uncast_creature_token_entry_exile_source().is_some();
+        if !movement.is_uncast_entry(self, include_tokens)
             || !self.uncast_entry_is_projected_creature(movement)
         {
             return None;
@@ -526,18 +534,10 @@ impl Game {
         let exile = processor::ExileCapacity::default();
         loop {
             if let Some(index) = self.early_entry_value_index() {
-                if self.apply_random_entry_value(index) {
-                    continue;
+                if self.offer_entry_value(index) {
+                    return true;
                 }
-                let player = self
-                    .state
-                    .entry_batch
-                    .as_ref()
-                    .or_rollback("entry batch")
-                    .moves[index]
-                    .controller;
-                self.state.pending = Pending::EntryValue { player };
-                return true;
+                continue;
             }
             let batch = self.state.entry_batch.as_ref().or_rollback("entry batch");
             let selected = batch.moves.iter().any(|m| m.entry_replacement_selected);
@@ -617,7 +617,9 @@ impl Game {
         movement.early_entry_choice = Some(EarlyEntryChoice::Selected);
         if matches!(
             kind,
-            EntryReplacementEffectKind::LookAtOpponentHand | EntryReplacementEffectKind::Value
+            EntryReplacementEffectKind::LookAtOpponentHand
+                | EntryReplacementEffectKind::RevealOpponentHand
+                | EntryReplacementEffectKind::Value
         ) {
             return;
         }

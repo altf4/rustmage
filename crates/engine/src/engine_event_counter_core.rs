@@ -288,6 +288,23 @@ impl Game {
             })
     }
 
+    pub(super) fn damage_dealt_this_turn(&self, source: ObjectRef) -> u128 {
+        let player_damage =
+            [Player::P0, Player::P1].map(|player| self.damage_to_player_this_turn(source, player));
+        let permanent_damage = self
+            .state
+            .permanent_damage_history
+            .iter()
+            .flat_map(|rows| rows.iter())
+            .filter(|row| row.view.source == source)
+            .map(|row| row.view.amount);
+        player_damage
+            .into_iter()
+            .chain(permanent_damage)
+            .try_fold(0u128, u128::checked_add)
+            .capacity("damage dealt this turn amount exhausted")
+    }
+
     pub(super) fn source_combat_damage_recipient_triggers(&mut self, events: &[DamageEvent]) {
         let qualifies = |event: &DamageEvent| {
             event.combat

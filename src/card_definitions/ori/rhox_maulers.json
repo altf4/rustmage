@@ -1,0 +1,64 @@
+{
+  "name": "Rhox Maulers",
+  "catalogue_id": 18823,
+  "oracle_id": "019461d9-63ae-43d3-a9d4-bd745d0cf46c",
+  "facts_sha256": "e0537f85f1f2c8666cd8bafcfa15cebb58420a963adb3863270741ae89643b1b",
+  "physical_metadata_sha256": "3c4418c39c3fca0ef83a176bff2e4fcd7377298dd63d1ba3e666e963507c7af0",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/r/RhoxMaulers.java",
+  "java_sha256": "677795e4622a0d70f9824cdafc93ee44bb7f6755cbfaf36d94a9766a32b7267a",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/RenownAbility.java",
+      "sha256": "57d9eece9d5a2c57d70099271580de8226c497dcee2bd5b058dea60eb534257b"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/TrampleAbility.java",
+      "sha256": "a0e3aeaa0f5ede614d3fdaef33117e209fbcace32a90015732d65d6d5ef8133c"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/magic-origins-release-notes-2015-07-08",
+  "scryfall_reference": {
+    "scryfall_id": "64c3c972-82f6-46ea-8f9f-090c65c22e44",
+    "set": "ori",
+    "collector_number": "196",
+    "uri": "https://scryfall.com/card/ori/196/rhox-maulers?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/64c3c972-82f6-46ea-8f9f-090c65c22e44",
+    "type_line": "Creature — Rhino Soldier",
+    "source_page": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=true&order=set&page=2&q=set%3Aori+lang%3Aen+game%3Apaper&unique=prints",
+    "response_sha256": "281520168327a49f1df0f84ce8748e580ff15e80b3441307639f1d658739dd1f",
+    "oracle_text_sha256": "7c69b4866e4b74612115b16212bab1ac1049023758eca83d1ad6ebdb9ebe83c3"
+  },
+  "complete": true,
+  "rules_tests": [
+    "ori_green_gold_cards::origins_renown_creatures_receive_their_printed_counters_once",
+    "ori_green_gold_cards::renown_combat_respects_colossus_block_cap_deathtouch_and_trample"
+  ]
+}

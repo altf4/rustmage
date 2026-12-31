@@ -5,6 +5,7 @@ use crate::cards::SearchFilter;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum HandDeploymentMode {
     CreaturesEach,
+    LandsEach,
     ControllerCreatures,
     ControllerFaceDownArtifacts,
     ControllerPermanents {
@@ -31,7 +32,7 @@ pub struct HandDeploymentView {
 impl HandDeployment {
     fn player_count(&self) -> usize {
         match self.mode {
-            HandDeploymentMode::CreaturesEach => 2,
+            HandDeploymentMode::CreaturesEach | HandDeploymentMode::LandsEach => 2,
             HandDeploymentMode::ControllerCreatures
             | HandDeploymentMode::ControllerFaceDownArtifacts
             | HandDeploymentMode::ControllerPermanents { .. } => 1,
@@ -100,6 +101,38 @@ impl Game {
                 }
             }
             self.finish_zone_events(&events, &[]);
+        }
+    }
+
+    pub(super) fn shuffle_hands_and_owned_permanents_then_draw(&mut self) {
+        let cards: Vec<_> = self
+            .state
+            .objects
+            .iter()
+            .enumerate()
+            .filter(|(_, object)| {
+                object.zone == Zone::Battlefield || object.zone == Zone::Hand && object.is_card()
+            })
+            .map(|(id, _)| id as CardId)
+            .collect();
+        let events = self.move_objects_raw(&cards, Zone::Library);
+        let mut draws = [0; 2];
+        for event in &events {
+            if event.moved && event.destination == Zone::Library {
+                // Count one departing permanent, even when it has multiple card components
+                // or is a token. The ordered library index already excludes tokens.
+                draws[event.before.owner.index()] += 1;
+            }
+        }
+
+        let players = [self.state.active, self.state.active.other()];
+        for player in players {
+            self.shuffle_library_cards(player);
+        }
+        self.finish_zone_events(&events, &[]);
+        for player in players {
+            // Interruptible draws queue behind any earlier player's unresolved draw.
+            self.draw_many(player, draws[player.index()]);
         }
     }
 
@@ -192,6 +225,9 @@ impl Game {
     pub(super) fn start_hand_deployment(&mut self) {
         self.start_hand_deployment_mode(self.state.active, HandDeploymentMode::CreaturesEach);
     }
+    pub(super) fn start_hand_land_deployment(&mut self) {
+        self.start_hand_deployment_mode(self.state.active, HandDeploymentMode::LandsEach);
+    }
     pub(super) fn start_controller_hand_creature_deployment(&mut self, item: &SpellView) {
         self.start_hand_deployment_mode(item.controller, HandDeploymentMode::ControllerCreatures);
     }
@@ -238,6 +274,7 @@ impl Game {
                 HandDeploymentMode::CreaturesEach | HandDeploymentMode::ControllerCreatures => {
                     o.card.is_creature()
                 }
+                HandDeploymentMode::LandsEach => o.card.is_land(),
                 HandDeploymentMode::ControllerFaceDownArtifacts => true,
                 HandDeploymentMode::ControllerPermanents { filter, .. } => {
                     self.card_search_filter_matches(filter, player, object.card)
@@ -307,6 +344,7 @@ impl Game {
                 HandDeploymentMode::CreaturesEach | HandDeploymentMode::ControllerCreatures => {
                     HandChoiceKind::DeployCreatures
                 }
+                HandDeploymentMode::LandsEach => HandChoiceKind::DeployLands,
                 HandDeploymentMode::ControllerPermanents { .. } => HandChoiceKind::DeployPermanents,
                 HandDeploymentMode::ControllerFaceDownArtifacts => {
                     HandChoiceKind::DeployFaceDownArtifacts

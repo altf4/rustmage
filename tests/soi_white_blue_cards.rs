@@ -1,6 +1,7 @@
 //! Played Shadows over Innistrad white and blue card scenarios.
 use crate::support::*;
 use rustmage as _;
+use rustmage_core::cards::authored::{CardExtras, CardRules};
 use rustmage_core::{cards::*, engine::*};
 
 const P: Player = Player::P0;
@@ -704,6 +705,48 @@ fn engulf_counts_controlled_islands_and_uses_live_toughness_for_both_players() {
     assert!(g.on_battlefield(high));
     for id in [small, equal] {
         assert_eq!(g.object_view(id).zone, Zone::Hand);
+    }
+}
+
+#[test]
+fn mass_return_uses_chosen_x_for_every_nonland_without_targeting() {
+    const RETURN: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::NONE,
+            &[Instruction::ReturnNonlandsAtMostManaValue(
+                AmountValue::ChosenX,
+            )],
+        ),
+        extras: &CardExtras {
+            x_symbols: 1,
+            ..CardExtras::EMPTY
+        },
+        ..CardRules::EMPTY
+    };
+    let definition = Card::from_name("Entrancing Melody").unwrap();
+    let _rules = fixture_rules::activate(&[(definition, &RETURN)]);
+    for value in [0, 2] {
+        let mut game = scenario(P);
+        let zero = put(&mut game, P, "Ornithopter", Zone::Battlefield);
+        let two = put(&mut game, Q, "Grizzly Bears", Zone::Battlefield);
+        let above = put(&mut game, P, "Hill Giant", Zone::Battlefield);
+        let land = put(&mut game, Q, "Scene of the Crime", Zone::Battlefield);
+        let token = spawn(&mut game, Q, Card(5266), Zone::Battlefield);
+        assert!(game.object_view(token).is_token());
+        game.state.objects[two as usize].controller = P;
+        game.state.objects[two as usize].gained_keywords = Keywords::HEXPROOF;
+
+        let spell = spawn(&mut game, P, definition, Zone::Hand);
+        act(&mut game, Action::AnnounceCast { card: spell });
+        act(&mut game, Action::ChooseX { value });
+        pay(&mut game);
+        settle(&mut game);
+
+        assert_eq!(game.object_view(zero).zone, Zone::Hand);
+        assert_eq!(game.object_view(two).zone == Zone::Hand, value == 2);
+        assert_eq!(game.object_view(two).owner, Q);
+        assert!(!game.on_battlefield(token));
+        assert!(game.on_battlefield(above) && game.on_battlefield(land));
     }
 }
 

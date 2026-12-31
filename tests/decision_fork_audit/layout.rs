@@ -46,7 +46,7 @@ check_record!(
         non_zombie_creature_died_this_turn, free_tokens, static_sources, token_replacement_sources, cast_sources,
         expend_sources, bend_sources, activation_observers, attack_sources, tap_sources,
         damage_sources, discard_sources, draw_sources, cleanup_discards, triggered_this_turn,
-        counted_resolutions, creature_type_casts, step_sources, life_sources, scry_sources,
+        counted_resolutions, creature_type_casts, step_sources, life_sources, scry_sources, renown_sources,
         investigate_sources,
         counter_sources, death_sources, ability_target_sources, attachment_sources, exile_links,
         exile_permissions, hand_play_bans, borrowed_links, graveyard_borrowing, borrowed_slots,
@@ -62,6 +62,12 @@ check_record!(
         attackers, blocking, blocks, selected_attackers, selected_blocks, hits, damage_choices,
         first_strikers, outcome
     ]
+);
+
+check_record!(
+    PlaneswalkerAttackRequirementView,
+    switch [],
+    replay [attacker, defender, next_controller_turn, first_declaration_reached]
 );
 
 // Replaying the grant fixes its donor and initial controller, and replaying
@@ -217,6 +223,24 @@ check_record!(
         life_payments, life_gains, gain_followup, shuffles, moves, allocations, triggers,
         delayed_stack_triggers, irreversible
     ]
+);
+
+check_record!(
+    cast_rollback_mana::LifeGainReceipt,
+    switch [],
+    replay [player, base, plan]
+);
+
+check_record!(
+    DamageResults,
+    switch [],
+    replay [gains, from_white_spell, excess_recipients, excess_damage_controllers]
+);
+
+check_record!(
+    life_gain::DamageLifelink,
+    switch [],
+    replay [event, result, applied]
 );
 
 check_record!(
@@ -402,7 +426,7 @@ check_record!(
         entered_kicked,
         cast_marker, damage, damaged_this_turn, damage_dealt_this_turn,
         targeted_this_turn_by, exerted_this_turn,
-        dealt_damage_this_incarnation, dealt_combat_damage_this_incarnation,
+        incarnation_history,
         deathtouch_since_sba, growth, gained_keywords, counters, used_abilities, loyalty_usage,
         class_level, attached_to, attached_to_player
     ]
@@ -416,7 +440,8 @@ check_record!(
         clock, deferred_timestamps, toughness_combat_damage, land_entry_tap_sources,
         next_enchantment_creature_entry_counters, next_entry_copies,
         creature_flash_and_entry_counters, creature_entry_counters_this_turn,
-        prohibit_opponent_nonhand_casts, uncast_creature_entry_exile, opposing_noncreature_tax_until_next_turn,
+        prohibit_opponent_nonhand_casts, uncast_creature_entry_exile, uncast_creature_token_entry_exile,
+        opposing_noncreature_tax_until_next_turn,
         prohibited_opponent_cast_values, prohibited_opponent_cast_names, owner_cast_prohibitions, attached,
         attachment_origins, base_stats, until_next_turn_stats, power_toughness_switches,
         live_static, stat_subjects, ability_timestamps, creature_types, basic_land_types,
@@ -515,6 +540,12 @@ check_record!(
 );
 
 check_record!(
+    stack_copies::Retarget,
+    switch [],
+    replay [item, template, remaining, victim, required_target, keywords]
+);
+
+check_record!(
     programs::RememberedDamage,
     switch [],
     replay [permanents, record, missing_colors, players, amount]
@@ -549,6 +580,7 @@ check_record!(
     switch [],
     replay [
         card_type, targets, copy_targets, damage, excess, creature_destruction_power, revealed_library_batch,
+        revealed_creature_stats,
         revealed_library_life, remembered_controller_counts, removed_counter_amount, sacrificed_card_types,
         remembered_counter_distribution, resolution_x, resolution_discard_mana_value, die_roll
     ]

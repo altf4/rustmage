@@ -1,0 +1,64 @@
+{
+  "name": "Firefiend Elemental",
+  "catalogue_id": 18754,
+  "oracle_id": "59c898d8-14f0-4645-84e7-aeedb2ee6c5e",
+  "facts_sha256": "6387daede13a11666b352bb2f4d10feb0f1a8967164632f950e2ef08470a3288",
+  "physical_metadata_sha256": "3bc07f5bf1382cf1f9cae4098387c045c4cc7718af2f181f72a3946f24fd59e6",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/f/FirefiendElemental.java",
+  "java_sha256": "85cba5f3e7d3882f88511e10780b21d63e8fe903e1aef56069aa74f4aacdf7e7",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/HasteAbility.java",
+      "sha256": "259dc3ba82dbcd795628254f1b6460092901fb27bf66d4de1158b9e979994fc1"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/RenownAbility.java",
+      "sha256": "57d9eece9d5a2c57d70099271580de8226c497dcee2bd5b058dea60eb534257b"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/magic-origins-release-notes-2015-07-08",
+  "scryfall_reference": {
+    "scryfall_id": "55051412-8749-4b65-ac76-c20ef57fd2e3",
+    "set": "ori",
+    "collector_number": "146",
+    "uri": "https://scryfall.com/card/ori/146/firefiend-elemental?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/55051412-8749-4b65-ac76-c20ef57fd2e3",
+    "type_line": "Creature — Elemental",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Aori+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "5e627cf2bcdd08e4884f1e106e4e0f37e1f9cb9eb6405036b61867d65ad45f5e",
+    "oracle_text_sha256": "389d79ea930eda11c3da21f1921d777172798288400024e361dc62c171ef9c0d"
+  },
+  "complete": true,
+  "rules_tests": [
+    "ori_artifacts_lands_cards::six_renown_printings_mark_after_real_player_combat_damage",
+    "ori_renown_engine::renown_checks_actual_player_combat_damage_and_marks_the_source_only_once"
+  ]
+}

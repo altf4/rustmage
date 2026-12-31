@@ -506,3 +506,198 @@ fn a_death_return_tapped_uses_the_resolving_controller_and_the_exact_graveyard_f
         assert!(returned.tapped);
     }
 }
+
+#[test]
+fn damage_threshold_uses_settled_hits_across_control_changes_but_not_zone_changes() {
+    const DEALER: CardRules = CardRules {
+        activated: &[ActivatedAbility::battlefield(
+            ActivationCost::TAP,
+            TargetPlan::Single(TargetSpec::one(TargetRule::PLAYER)),
+            &[
+                Instruction::damage(1),
+                Instruction::IfAmountAtLeast {
+                    value: AmountValue::SourceDamageDealtThisTurn,
+                    minimum: 3,
+                    skip: 1,
+                },
+                Instruction::ExileBattlefieldSourceReturn {
+                    transformed: true,
+                    under_owner: true,
+                },
+            ],
+        )],
+        ..FRONT_RULES
+    };
+    let front = Card::from_name(FRONT).unwrap();
+    let back = front.back_face().unwrap();
+    let _rules = fixture_rules::activate(&[(front, &DEALER), (back, &BACK_RULES)]);
+    let player = Player::P0;
+    let owner = player.other();
+    for (prevented, blinked, transforms) in [
+        (false, false, true),
+        (true, false, false),
+        (false, true, false),
+    ] {
+        let mut game = scenario(player);
+        let source = put(&mut game, owner, FRONT, Zone::Battlefield);
+        let creature = put(&mut game, owner, "Hill Giant", Zone::Battlefield);
+        let walker = put(&mut game, owner, "Elspeth, Storm Slayer", Zone::Battlefield);
+        game.add_counter(walker, CounterKind::Loyalty, 4);
+        if prevented {
+            game.add_counter(creature, CounterKind::Shield, 1);
+        }
+        let dealer = game.damage_source(source);
+        game.apply_damage_batch(&[creature, walker].map(|card| DamageEvent {
+            source: dealer,
+            target: Target::Card(card),
+            amount: 1,
+            combat: card == creature,
+            preventable: true,
+        }));
+        game.advance_replacements(false);
+        while matches!(game.state.pending, Pending::Replacement { .. }) {
+            choose(&mut game, |action| {
+                matches!(
+                    action,
+                    Action::ChooseDamageEvent { .. } | Action::ChooseReplacement { .. }
+                )
+            });
+        }
+        assert_eq!(game.object_view(creature).damage, i128::from(!prevented));
+        let settled_amount = 1 + u128::from(!prevented);
+        assert_eq!(
+            game.damage_dealt_this_turn(dealer.reference),
+            settled_amount
+        );
+        game.move_object(creature, Zone::Graveyard);
+        if blinked {
+            game.move_object(source, Zone::Exile);
+            game.move_object(source, Zone::Battlefield);
+        }
+        let current = game.object_ref(source);
+        assert_eq!(
+            game.damage_dealt_this_turn(current),
+            if blinked { 0 } else { settled_amount }
+        );
+        game.state.objects[source as usize].controller = player;
+        game.state.objects[source as usize].summoning_sick = false;
+        activate(&mut game, source);
+        act(
+            &mut game,
+            Action::ChooseTarget {
+                target: Target::Player(owner),
+            },
+        );
+        if game.legal_actions().contains(&Action::FinishTargets) {
+            act(&mut game, Action::FinishTargets);
+        }
+        if matches!(game.state.pending, Pending::PayCosts { .. }) {
+            pay(&mut game);
+        }
+        act(&mut game, Action::Pass);
+        act(&mut game, Action::Pass);
+        assert_eq!(
+            matches!(game.state.pending, Pending::EntryValue { .. }),
+            transforms,
+            "prevented={prevented} blinked={blinked} retained amount={}",
+            game.damage_dealt_this_turn(current)
+        );
+        if !transforms {
+            settle(&mut game);
+            assert_eq!(game.object_ref(source), current);
+            assert_eq!(game.object_view(source).card, front);
+            continue;
+        }
+        assert_eq!(game.actor(), Some(owner));
+        let saved = game.snapshot();
+        let action = color(ChoiceColor::Green);
+        let index = game
+            .legal_actions()
+            .iter()
+            .position(|candidate| candidate == &action)
+            .unwrap();
+        let mut indexed = game.clone();
+        indexed.apply_index(owner, game.revision(), index).unwrap();
+        act(&mut game, action.clone());
+        settle(&mut game);
+        settle(&mut indexed);
+        assert_eq!(game.snapshot(), indexed.snapshot());
+        let result = game.object_view(source);
+        assert_eq!((result.card, result.controller), (back, owner));
+        assert_ne!(result.reference, current);
+        indexed.restore(&saved).unwrap();
+        act(&mut indexed, action);
+        settle(&mut indexed);
+        assert_eq!(game.snapshot(), indexed.snapshot());
+    }
+}
+
+#[test]
+fn transformed_return_receipt_follows_actual_entry_and_pays_the_original_controller() {
+    const RETURNER: CardRules = CardRules {
+        activated: &[ActivatedAbility {
+            program: &[
+                Instruction::CaptureEntryResult,
+                Instruction::ExileBattlefieldSourceReturn {
+                    transformed: true,
+                    under_owner: true,
+                },
+                Instruction::IfAmountAtLeast {
+                    value: AmountValue::CapturedEntryResultCount,
+                    minimum: 1,
+                    skip: 1,
+                },
+                Instruction::create_tokens(Card::from_catalogue_id(5258), 1),
+            ],
+            ..TRANSFORM_ENTRY
+        }],
+        ..FRONT_RULES
+    };
+    let front = Card::from_name(FRONT).unwrap();
+    let _rules = fixture_rules::activate(&[(front, &RETURNER)]);
+    let caster = Player::P0;
+    let owner = caster.other();
+    for (blocked, returns) in [(true, false), (false, true)] {
+        let mut game = scenario(caster);
+        let source = put(&mut game, owner, FRONT, Zone::Battlefield);
+        game.state.objects[source as usize].controller = caster;
+        if blocked {
+            put(&mut game, owner, "Containment Priest", Zone::Battlefield);
+        }
+        activate(&mut game, source);
+        assert_eq!(game.controlled_token_ids(caster).count(), 0);
+        let saved = game.snapshot();
+        let actor = game.actor().unwrap();
+        let index = game
+            .legal_actions()
+            .iter()
+            .position(|action| *action == Action::Pass)
+            .unwrap();
+        let mut indexed = game.clone();
+        indexed.apply_index(actor, game.revision(), index).unwrap();
+        act(&mut game, Action::Pass);
+        settle(&mut indexed);
+        settle(&mut game);
+        assert_eq!(game.snapshot(), indexed.snapshot());
+        let ended = game.object_view(source);
+        assert_eq!(
+            ended.zone,
+            if returns {
+                Zone::Battlefield
+            } else {
+                Zone::Exile
+            }
+        );
+        assert_eq!(game.controlled_token_ids(owner).count(), 0);
+        let tokens: Vec<_> = game.controlled_token_ids(caster).collect();
+        assert_eq!(tokens.len(), usize::from(returns));
+        if let [token] = tokens.as_slice() {
+            assert_eq!(ended.controller, owner);
+            assert_eq!(game.object_view(*token).card, Card::from_catalogue_id(5258));
+        }
+        indexed.restore(&saved).unwrap();
+        act(&mut indexed, Action::Pass);
+        settle(&mut indexed);
+        assert_eq!(game.snapshot(), indexed.snapshot());
+    }
+}

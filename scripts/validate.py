@@ -205,7 +205,7 @@ def main(argv=None):
         ('format', [sys.executable, 'scripts/format_workspace.py', '--check'],
          90 if windows or macos_test_artifacts else 45),
         ('card format', [sys.executable, 'scripts/format_cards.py', '--check'], 90),
-        # Windows run 52053624333 and macOS run 52994546708 reached 60s
+        # Windows run 52053624333 and macOS run 53007345679 reached 60s
         # during the full catalogue render.
         ('script contracts', [sys.executable, 'scripts/test_assurance_runner.py'],
          90 if windows or macos_test_artifacts else 60),

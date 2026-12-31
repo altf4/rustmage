@@ -256,3 +256,93 @@ fn attack_based_cast_permission_survives_the_source_and_reopens_after_a_later_ma
     assert_eq!(g.state.players[1].life, 18);
     assert_eq!(g.object_view(top).zone, Zone::Graveyard);
 }
+
+#[test]
+fn graveyard_source_observes_each_opposing_creature_card_and_pays_to_return_only_itself() {
+    const RETURNER: CardRules = CardRules {
+        effect: Effect::Creature(5, 5),
+        triggers: &[TriggeredAbility::untargeted(
+            TriggerCondition::InZone {
+                zone: TargetZone::Graveyard,
+                event: &TriggerCondition::CreatureCardLeavesOpponentGraveyard,
+            },
+            &[
+                Instruction::may_discard(1, 2),
+                Instruction::If {
+                    guard: StepGuard::SourceInYourGraveyard,
+                    skip: 1,
+                },
+                Instruction::ReturnSourceToHand(TargetZone::Graveyard),
+            ],
+        )],
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &RETURNER)]);
+    let mut game = scenario(P0);
+    let source = put(&mut game, P0, "Hill Giant", Zone::Graveyard);
+    let inactive = put(&mut game, P0, "Hill Giant", Zone::Battlefield);
+    let own = put(&mut game, P0, "Bear Cub", Zone::Graveyard);
+    let [first, second, noncreature] = ["Bear Cub", "Grizzly Bears", "Shock"]
+        .map(|name| put(&mut game, P1, name, Zone::Graveyard));
+    let discard = put(&mut game, P0, "Forest", Zone::Hand);
+    let events = game.move_objects_raw(&[own, first, second, noncreature], Zone::Exile);
+    game.finish_zone_events(&events, &[]);
+    game.prepare_triggers();
+    finish_ordering(&mut game);
+    assert_eq!(game.state.stack.len(), 2);
+    assert!(
+        game.state
+            .stack
+            .iter()
+            .all(|item| item.source.unwrap().object == game.object_ref(source))
+    );
+    for _ in 0..2 {
+        act(&mut game, Action::Pass);
+    }
+    assert_eq!(game.actor(), Some(P0));
+    assert!(game.observe(P1).effect_choice.is_none());
+    assert_eq!(
+        game.observe(P0).effect_choice.unwrap().candidates,
+        [game.object_ref(discard)]
+    );
+    let action = Action::Discard { card: discard };
+    let index = game
+        .legal_actions()
+        .iter()
+        .position(|a| a == &action)
+        .unwrap();
+    let snapshot = game.snapshot();
+    let mut stale = game.clone();
+    stale.move_object(source, Zone::Exile);
+    stale.move_object(source, Zone::Graveyard);
+    let mut indexed = game.clone();
+    indexed.apply_index(P0, game.revision(), index).unwrap();
+    act(&mut game, action.clone());
+    act(&mut stale, action.clone());
+    let finish = |branch: &mut Game| {
+        for _ in 0..10 {
+            if branch.state.pending == Pending::Priority && branch.state.stack.is_empty() {
+                return;
+            }
+            choose(branch, |action| {
+                matches!(
+                    action,
+                    Action::Pass | Action::DeclineEffectPayment | Action::FinishEffectChoice
+                )
+            });
+        }
+        panic!("graveyard trigger fixture did not finish");
+    };
+    finish(&mut game);
+    finish(&mut indexed);
+    finish(&mut stale);
+    assert_eq!(game.snapshot(), indexed.snapshot());
+    assert_eq!(game.object_view(source).zone, Zone::Hand);
+    assert_eq!(game.object_view(discard).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(inactive).zone, Zone::Battlefield);
+    assert_eq!(stale.object_view(source).zone, Zone::Graveyard);
+    indexed.restore(&snapshot).unwrap();
+    act(&mut indexed, action);
+    finish(&mut indexed);
+    assert_eq!(game.snapshot(), indexed.snapshot());
+}

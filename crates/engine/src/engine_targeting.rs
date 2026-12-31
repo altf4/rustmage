@@ -35,6 +35,7 @@ fn stack_only_target_rule(mut rule: TargetRule) -> bool {
             | TargetRule::CreatureOrLegendarySpell
             | TargetRule::SpellOrAbilityTargetsYouOrControlledCreature
             | TargetRule::SpellTargetsPlayer(_)
+            | TargetRule::SpellOfKindsTargetsPlayer { .. }
             | TargetRule::SpellTargetsPermanent { .. }
             | TargetRule::SpellTypes { .. }
             | TargetRule::ColorlessSpell
@@ -3768,7 +3769,7 @@ impl Game {
         }
     }
 
-    fn opposing_source_blocks<W: CharacteristicWorld + ?Sized>(
+    fn source_restriction_blocks<W: CharacteristicWorld + ?Sized>(
         &self,
         world: &W,
         id: CardId,
@@ -3778,7 +3779,7 @@ impl Game {
     ) -> bool {
         use crate::cards::StaticAbilityFragment::{
             CannotBeTargetedByOpposingAbilities, CannotBeTargetedByOpposingArtifactAbilities,
-            CannotBeTargetedByOpposingSourcesWithoutColor,
+            CannotBeTargetedByOpposingSourcesWithoutColor, CannotBeTargetedBySourcesWithoutColor,
         };
         let object = world.object(id);
         if object.zone != Zone::Battlefield {
@@ -3795,6 +3796,7 @@ impl Game {
                         CannotBeTargetedByOpposingAbilities
                             | CannotBeTargetedByOpposingArtifactAbilities
                             | CannotBeTargetedByOpposingSourcesWithoutColor(_)
+                            | CannotBeTargetedBySourcesWithoutColor(_)
                     )
                 })
         };
@@ -3810,11 +3812,8 @@ impl Game {
         };
         let ability = qualification.is_some_and(|q| q.snapshot.is_some() && q.spell.is_none());
         let qualities = std::cell::OnceCell::new();
-        let source_qualities = || {
-            opposing_controller.and_then(|opponent| {
-                self.target_source_qualities(world, opponent, source, qualification)
-            })
-        };
+        let source_qualities =
+            || self.target_source_qualities(world, controller, source, qualification);
         let opposing_source = opposing_controller.is_some_and(|actor| actor != object.controller);
         let query = characteristic_query::CharacteristicQuery::in_world(world);
         restrictions().any(|fragment| {
@@ -3826,7 +3825,10 @@ impl Game {
                         .is_some_and(|(_, kinds)| kinds & 16 != 0)
                 }
                 CannotBeTargetedByOpposingSourcesWithoutColor(color)
-                    if (spell || ability) && opposing_source =>
+                | CannotBeTargetedBySourcesWithoutColor(color)
+                    if (spell || ability)
+                        && (opposing_source
+                            || matches!(fragment, CannotBeTargetedBySourcesWithoutColor(_))) =>
                 {
                     qualities
                         .get_or_init(source_qualities)
@@ -5042,6 +5044,10 @@ impl Game {
                         let stats = characteristics().stats(id);
                         stats.power.saturating_add(stats.toughness) <= i128::from(n)
                     }
+                    TargetPredicate::UnequalPowerAndToughness => {
+                        let stats = characteristics().stats(id);
+                        stats.power != stats.toughness
+                    }
                     TargetPredicate::Colors(mask) => world.colors(id) & mask != 0,
                     TargetPredicate::WithoutColors(mask) => world.colors(id) & mask == 0,
                     TargetPredicate::ColorCount(count) => count.matches(world.colors(id)),
@@ -5113,7 +5119,7 @@ impl Game {
                 let Some(obj) = lookup(id) else {
                     return false;
                 };
-                if self.opposing_source_blocks(world, id, controller, source, qualification) {
+                if self.source_restriction_blocks(world, id, controller, source, qualification) {
                     return false;
                 }
                 let battlefield_keywords =

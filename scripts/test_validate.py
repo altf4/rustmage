@@ -331,7 +331,7 @@ class ValidatorTests(unittest.TestCase):
                 contracts_index = next(i for i, (command, _) in enumerate(commands)
                                        if 'scripts/test_assurance_runner.py' in command)
                 self.assertEqual(self.command_timeouts[first_command + contracts_index],
-                                 60 if platform == 'linux' else 90)
+                                 90 if platform in ('win32', 'darwin') else 60)
                 lint_index = next(i for i, (command, _) in enumerate(commands)
                                   if command[:2] == ['cargo', 'clippy'])
                 self.assertEqual(self.command_timeouts[first_command + lint_index], lint_seconds)

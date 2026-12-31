@@ -155,9 +155,7 @@ impl Game {
             0,
             LibraryCastMode::PublicSpellOrHand,
         );
-        if self.visit_resolution_casts(player, &mut |action| {
-            matches!(action, Action::CastRevealedDuringResolution { .. })
-        }) {
+        if self.has_revealed_library_cast(player) {
             return true;
         }
         self.finish_resolution_free_casts();
@@ -173,10 +171,6 @@ impl Game {
         spell_kinds: u16,
         mode: LibraryCastMode,
     ) {
-        let objects = exile::top_library_cards(self, player, amount)
-            .into_iter()
-            .map(|id| self.object_ref(id))
-            .collect::<Vec<_>>();
         let uncast_to_hand = matches!(
             mode,
             LibraryCastMode::PrivatePlayOrHand | LibraryCastMode::PublicSpellOrHand
@@ -185,6 +179,27 @@ impl Game {
             mode,
             LibraryCastMode::PublicCast | LibraryCastMode::PublicSpellOrHand
         );
+        let objects = self.remember_library_cast_look(player, amount, greatest_power, public);
+        self.offer_resolution_casts(ResolutionFreeCasts {
+            uncast_to_hand,
+            spell_kinds,
+            maximum_mana_value,
+            allow_lands: matches!(mode, LibraryCastMode::PrivatePlayOrHand),
+            ..ResolutionFreeCasts::new(player, Zone::Library, objects, Some(1))
+        });
+    }
+
+    fn remember_library_cast_look(
+        &mut self,
+        player: Player,
+        amount: u128,
+        greatest_power: i128,
+        public: bool,
+    ) -> Vec<ObjectRef> {
+        let objects: Vec<_> = exile::top_library_cards(self, player, amount)
+            .into_iter()
+            .map(|id| self.object_ref(id))
+            .collect();
         if public && let Some(&top) = objects.first() {
             self.remember_library_top(player, top);
             for object in &objects {
@@ -204,14 +219,38 @@ impl Game {
             public,
             objects: objects.clone().into(),
         }));
-        self.offer_resolution_casts(ResolutionFreeCasts {
-            uncast_to_hand,
-            spell_kinds,
-            maximum_mana_value,
-            allow_lands: matches!(mode, LibraryCastMode::PrivatePlayOrHand),
-            ..ResolutionFreeCasts::new(player, Zone::Library, objects, Some(1))
-        });
+        objects
     }
+
+    pub(super) fn reveal_target_library_cast_free_else_graveyard(
+        &mut self,
+        player: Player,
+        owner: Player,
+        cards: u16,
+        casts: u16,
+        spell_kinds: u16,
+    ) -> bool {
+        if cards == 0 || self.top_library_card(owner).is_none() {
+            return false;
+        }
+        let objects = self.remember_library_cast_look(owner, u128::from(cards), 0, true);
+        self.offer_resolution_casts(ResolutionFreeCasts {
+            spell_kinds,
+            ..ResolutionFreeCasts::new(player, Zone::Library, objects, Some(casts))
+        });
+        if self.has_revealed_library_cast(player) {
+            return true;
+        }
+        self.finish_resolution_free_casts();
+        false
+    }
+
+    fn has_revealed_library_cast(&self, player: Player) -> bool {
+        self.visit_resolution_casts(player, &mut |action| {
+            matches!(action, Action::CastRevealedDuringResolution { .. })
+        })
+    }
+
     pub(super) fn reveal_library_top_play_free_else_exile(&mut self, player: Player) -> bool {
         let Some(id) = self.top_library_card(player) else {
             return false;
@@ -249,11 +288,19 @@ impl Game {
             .resolution_free_casts
             .as_ref()
             .is_some_and(|offer| {
-                offer.origin == Zone::Library
-                    && offer.remaining.is_empty()
+                if offer.origin != Zone::Library {
+                    return false;
+                }
+                let instruction = self.resolution_cast_instruction();
+                if matches!(
+                    instruction,
+                    Some(Instruction::RevealTargetLibraryCastFreeElseGraveyard { .. })
+                ) {
+                    return !self.has_revealed_library_cast(offer.player);
+                }
+                offer.remaining.is_empty()
                     && (offer.uncast_to_hand
-                        || self.resolution_cast_instruction()
-                            == Some(Instruction::RevealLibraryTopPlayFreeElseExile))
+                        || instruction == Some(Instruction::RevealLibraryTopPlayFreeElseExile))
             })
         {
             self.finish_resolution_free_casts();
@@ -261,6 +308,15 @@ impl Game {
         } else {
             false
         }
+    }
+
+    pub(super) fn revealed_library_owner(&self) -> Player {
+        self.state
+            .linked_choices
+            .as_ref()
+            .and_then(|choices| choices.library_cast.as_ref())
+            .or_rollback("revealed exact library")
+            .player
     }
 
     pub(super) fn move_unplayed_library_cards(
@@ -272,8 +328,8 @@ impl Game {
         let revealed = self
             .state
             .linked_choices
-            .as_mut()
-            .and_then(|choices| choices.library_cast.take())
+            .as_ref()
+            .and_then(|choices| choices.library_cast.as_ref())
             .is_some_and(|looked| looked.public);
         let ids: Vec<_> = remaining
             .iter()
@@ -284,17 +340,34 @@ impl Game {
             })
             .map(|object| object.card)
             .collect();
-        if !ids.is_empty() {
-            let events = self.move_objects_raw(&ids, destination);
-            if revealed && destination == Zone::Hand {
-                for event in &events {
-                    if event.moved && event.destination == Zone::Hand {
-                        self.remember_public_hand(event.after);
-                    }
+        // The exact reveal remains visible if this batch suspends for a
+        // replacement choice. Clear it when all its movements are committed.
+        let events = if ids.is_empty() {
+            Vec::new()
+        } else {
+            self.move_objects_raw(&ids, destination)
+        };
+        if let Some(choices) = &mut self.state.linked_choices {
+            choices.library_cast = None;
+        }
+        if revealed && destination == Zone::Hand {
+            for event in &events {
+                if event.moved && event.destination == Zone::Hand {
+                    self.remember_public_hand(event.after);
                 }
             }
+        }
+        if !events.is_empty() {
             self.finish_zone_events(&events, &[]);
         }
+    }
+
+    pub(super) fn public_library_cast_contains(&self, object: ObjectRef) -> bool {
+        self.state
+            .linked_choices
+            .as_ref()
+            .and_then(|choices| choices.library_cast.as_ref())
+            .is_some_and(|looked| looked.public && looked.objects.contains(&object))
     }
 
     pub(super) fn finish_library_cast_look(&mut self) {

@@ -1754,8 +1754,7 @@ impl FundingState<'_> {
         object.damage_dealt_this_turn = DamageDealtThisTurn::None;
         object.targeted_this_turn_by = 0;
         object.exerted_this_turn = false;
-        object.dealt_damage_this_incarnation = false;
-        object.dealt_combat_damage_this_incarnation = false;
+        object.incarnation_history = IncarnationHistory::EMPTY;
         object.deathtouch_since_sba = false;
         object.gained_keywords = Keywords::NONE;
         object.used_abilities = 0;
@@ -1800,8 +1799,12 @@ impl FundingState<'_> {
         }
         let mut next = self.clone();
         for &(player, base) in gains {
-            let Some(amount) = life_gain::projected_gain(&next, player, i128::from(base)) else {
-                return false;
+            let amount = match life_gain::projected_gain(&next, player, i128::from(base)) {
+                Some(life_gain::LifeGainAmount::Gain(amount)) => amount,
+                Some(life_gain::LifeGainAmount::Lose(_)) => {
+                    return self.visit_projected_life_gain_events(gains, emit);
+                }
+                None => return false,
             };
             if amount > 0 {
                 let life = if player == next.actor {

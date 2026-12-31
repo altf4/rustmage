@@ -31,6 +31,36 @@ pub(super) fn exercise(audit: &mut Audit) {
     }
 
     {
+        const CREATURE_NAME: CardRules = CardRules {
+            effect: Effect::Spell(
+                TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT)),
+                &[
+                    Instruction::ChooseCreatureCardName,
+                    Instruction::ExileAnyNumberTargetNamedCards,
+                ],
+            ),
+            ..CardRules::EMPTY
+        };
+        let name = |value| Action::ChooseEntryValue {
+            value: EntryChoiceValue::CardName(CardName::from_name(value).unwrap()),
+        };
+        let mut t = Deal::new(&["Opt"])
+            .other(&["Bear Cub"])
+            .other_top(&["Bear Cub"])
+            .rules("Opt", &CREATURE_NAME)
+            .start(audit);
+        t.cast("Opt", Some(Target::Player(P1)));
+        t.pass();
+        assert_eq!(t.kind(), K::CardName);
+        t.reject(name("Forest"));
+        t.act(name("Bear Cub"));
+        assert!(t.game().observe(P1).effect_choice.is_none());
+        assert_eq!(t.kind(), K::EffectChoice);
+        t.pick(|action| matches!(action, Action::SelectResolutionExile { .. }));
+        t.act(Action::FinishSearch);
+    }
+
+    {
         const LOOK: CardRules = spell(&[Instruction::SelectTopLandOrCreatureAtMost(
             AmountValue::Fixed(2),
         )]);

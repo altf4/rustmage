@@ -23,6 +23,9 @@ impl DelayedTargetTriggerView {
     }
 
     fn watches_departure(&self, subject: ObjectRef) -> bool {
+        if self.event == DelayedTargetEvent::CreatureDamagedBySubjectDies {
+            return false;
+        }
         self.subject == subject
             || self.event == DelayedTargetEvent::FirstRememberedEntrantLeaves
                 && self
@@ -421,6 +424,7 @@ impl Game {
                     | DelayedTargetEvent::CombatDamage
                     | DelayedTargetEvent::CombatDamageUntilControllerNextTurn
                     | DelayedTargetEvent::DealsDamage
+                    | DelayedTargetEvent::CreatureDamagedBySubjectDies
                     | DelayedTargetEvent::LinkedExileReturnUnderController
                     | DelayedTargetEvent::ControlLostWhileAttached => false,
                 };
@@ -474,6 +478,63 @@ impl Game {
             self.state.delayed_target_events = Some(Box::new(retained.into()));
         }
     }
+    pub(super) fn creatures_damaged_by_delayed_subjects_died(&mut self, events: &[ZoneChange]) {
+        let Some(rows) = self.state.delayed_target_events.as_ref() else {
+            return;
+        };
+        let Some(damage) = self.state.permanent_damage_history.as_ref() else {
+            return;
+        };
+        let mut by_victim = linear::IdMap::<usize>::default();
+        let mut victims = Vec::new();
+        for event in events
+            .iter()
+            .filter(|event| event.is_creature_death() && !event.death_triggers_suppressed())
+        {
+            *by_victim.entry(linear::identity(Some(event.before.reference))) = victims.len();
+            victims.push((event, Vec::new()));
+        }
+        if victims.is_empty() {
+            return;
+        }
+        let mut dealers = linear::IdMap::<Vec<usize>>::default();
+        for (index, row) in rows.iter().enumerate() {
+            if row.event == DelayedTargetEvent::CreatureDamagedBySubjectDies
+                && row.expires_turn == Some(self.state.turn)
+            {
+                dealers
+                    .entry(linear::identity(Some(row.subject)))
+                    .push(index);
+            }
+        }
+        if dealers.values().is_empty() {
+            return;
+        }
+        for record in damage.iter() {
+            if let Some(watched) = dealers.get(linear::identity(Some(record.view.source)))
+                && let Some(&victim) = by_victim.get(linear::identity(Some(record.view.recipient)))
+            {
+                victims[victim].1.extend(watched.iter().copied());
+            }
+        }
+        let mut matches = Vec::new();
+        for (event, mut watched) in victims {
+            // Keep registration order for a casualty hit by several watched dealers.
+            linear::order(&mut watched, |index| *index as u128);
+            matches.extend(
+                watched
+                    .into_iter()
+                    .map(|index| (event, rows[index].packet.clone())),
+            );
+        }
+        for (event, mut packet) in matches {
+            packet.id = self.next_stack_id();
+            packet.refer_zone_event(event);
+            packet.event_player = Some(event.before.controller);
+            self.state.pending_triggers.push(packet);
+        }
+    }
+
     pub(super) fn delayed_target_control_losses(
         &mut self,
         losses: &[(ObjectRef, Player)],
@@ -518,6 +579,9 @@ impl Game {
         let watch_player = rows
             .iter()
             .any(|row| row.event == DelayedTargetEvent::CombatDamageToPlayer);
+        if !watch_combat && !watch_any && !watch_player {
+            return;
+        }
         let mut dealers = linear::IdSet::default();
         let mut player_hits = linear::IdMap::<[u128; 2]>::default();
         let mut amounts = linear::IdMap::<u128>::default();

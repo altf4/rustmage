@@ -13,6 +13,7 @@ pub(super) enum ExchangedStat {
 pub enum LifeGainReplacement {
     Add(u16),
     Double,
+    LoseInstead,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -21,8 +22,52 @@ impl LifeGainReplacement {
         match self {
             Self::Add(extra) => amount.checked_add(i128::from(extra)),
             Self::Double => amount.checked_mul(2),
+            Self::LoseInstead => unreachable!("a converted event is no longer a gain"),
         }
         .capacity("life gain replacement exhausted")
+    }
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum LifeGainAmount {
+    Gain(i128),
+    Lose(i128),
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(super) struct DamageLifelink {
+    pub event: LifeTriggerView,
+    pub result: LifeGainAmount,
+    pub applied: legality_work::Rows<LifeGainReplacementEffect>,
+}
+
+impl DamageLifelink {
+    pub(super) fn heap_bytes(&self) -> usize {
+        std::mem::size_of_val(self.applied.as_slice())
+    }
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(super) enum LifeGainPlan {
+    Gain(i128),
+    Converted(life_loss::LossPlan),
+}
+
+impl Default for LifeGainPlan {
+    fn default() -> Self {
+        Self::Gain(0)
+    }
+}
+
+impl LifeGainPlan {
+    pub(super) fn heap_bytes(&self) -> usize {
+        match self {
+            Self::Gain(_) => 0,
+            Self::Converted(plan) => std::mem::size_of_val(plan.transforms.as_slice()),
+        }
     }
 }
 
@@ -112,6 +157,11 @@ fn replacements<W: CharacteristicWorld + ?Sized>(
                 {
                     LifeGainReplacement::Double
                 }
+                StaticAbilityFragment::OpponentLifeGainBecomesLoss
+                    if source.controller != player && available() =>
+                {
+                    LifeGainReplacement::LoseInstead
+                }
                 _ => continue,
             };
             effects.push(LifeGainReplacementEffect {
@@ -125,40 +175,44 @@ fn replacements<W: CharacteristicWorld + ?Sized>(
     Some(effects)
 }
 
-/// A projection must be independent of the affected player's order.
-/// All doublings commute, as do all additions. Mixed effects need the
-/// real choice, even if one order would make a later cost payable.
+/// A deterministic projection cannot choose between different amounts or kinds of event.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn projected_gain<W: CharacteristicWorld + ?Sized>(
     world: &W,
     player: Player,
     base: i128,
-) -> Option<i128> {
+) -> Option<LifeGainAmount> {
     if base <= 0 {
-        return Some(0);
+        return Some(LifeGainAmount::Gain(0));
     }
     let Some(effects) = replacements(world, player) else {
-        return Some(0);
+        return Some(LifeGainAmount::Gain(0));
     };
     let mut amount = base;
-    let mut doubles = false;
-    let mut additions = false;
+    let mut groups = 0u8;
     for effect in effects {
         match effect.replacement {
             LifeGainReplacement::Double => {
-                doubles = true;
+                groups |= 1;
                 amount = amount.checked_mul(2)?;
             }
             LifeGainReplacement::Add(n) => {
-                additions |= n != 0;
-                amount = amount.checked_add(i128::from(n))?;
+                if n != 0 {
+                    groups |= 2;
+                    amount = amount.checked_add(i128::from(n))?;
+                }
             }
+            LifeGainReplacement::LoseInstead => groups |= 4,
         }
-        if doubles && additions {
+        if groups.count_ones() > 1 {
             return None;
         }
     }
-    Some(amount)
+    Some(if groups == 4 {
+        LifeGainAmount::Lose(amount)
+    } else {
+        LifeGainAmount::Gain(amount)
+    })
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -216,14 +270,14 @@ impl Game {
         // Resolve all replacement decisions against the pre-exchange state.
         // A prohibited gain makes the entire exchange impossible (CR 701.12).
         let gain = self.plan_life_gain(gainer, loss);
-        if gain == 0 {
+        if gain == LifeGainPlan::Gain(0) {
             return;
         }
         let plan = self.plan_life_loss(loser, loss, 0);
         let actual_loss = plan.lost;
         let mut first = [false; 2];
         first[loser.index()] = self.commit_loss_plan(loser, &plan);
-        self.commit_life_gain(gainer, gain);
+        self.commit_life_gain_plan(gainer, &gain);
         let mut plans = [
             life_loss::LossPlan::default(),
             life_loss::LossPlan::default(),
@@ -266,7 +320,7 @@ impl Game {
                     .capacity("life exchange gain exhausted"),
             )
         } else {
-            0
+            LifeGainPlan::default()
         };
         let loss = (life > value).then(|| {
             let amount = life
@@ -276,7 +330,7 @@ impl Game {
         });
 
         self.set_permanent_base_stats(item, Subject::Source, base_power, base_toughness);
-        self.commit_life_gain(player, gain);
+        self.commit_life_gain_plan(player, &gain);
         if let Some(loss) = loss {
             self.apply_single_loss_plan(player, loss);
         }
@@ -311,12 +365,12 @@ impl Game {
 
     pub(super) fn gain_life_from_mana_ability(&mut self, player: Player, base: i128) {
         let amount = self.plan_life_gain(player, base);
-        self.commit_life_gain_caused_by(player, amount, false);
+        self.commit_life_gain_plan_caused_by(player, &amount, false);
     }
 
     pub(super) fn gain_life(&mut self, player: Player, base: i128) {
         let amount = self.plan_life_gain(player, base);
-        self.commit_life_gain(player, amount);
+        self.commit_life_gain_plan(player, &amount);
     }
 
     pub(super) fn gain_life_for_damage_event_players(&mut self, item: &SpellView) {
@@ -336,43 +390,116 @@ impl Game {
         let gains = [self.state.active, self.state.active.other()]
             .map(|player| (player, self.plan_life_gain(player, amount)));
         for (player, gain) in gains {
-            self.commit_life_gain(player, gain);
+            self.commit_life_gain_plan(player, &gain);
         }
     }
 
-    pub(super) fn plan_life_gain(&mut self, player: Player, base: i128) -> i128 {
-        if base <= 0 {
-            return 0;
-        }
-        // A retained mana event must use its settled amount without reopening
-        // an ordered decision or querying providers from a different history.
-        if let Some(amount) = self.take_frozen_mana_life_gain(player, base) {
-            return amount;
-        }
-        let amount = self.choose_life_gain_amount(player, base);
-        self.record_cast_mana_life_gain(player, base, amount);
-        amount
+    pub(super) fn commit_life_gain_plan(&mut self, player: Player, plan: &LifeGainPlan) {
+        self.commit_life_gain_plan_caused_by(
+            player,
+            plan,
+            self.resolving_white_spell_causes_life_gain(),
+        );
     }
-    pub(super) fn choose_life_gain_amount(&mut self, player: Player, base: i128) -> i128 {
+
+    pub(super) fn commit_life_gain_plan_caused_by(
+        &mut self,
+        player: Player,
+        plan: &LifeGainPlan,
+        from_white_spell: bool,
+    ) {
+        match plan {
+            LifeGainPlan::Gain(amount) => {
+                self.commit_life_gain_caused_by(player, *amount, from_white_spell)
+            }
+            LifeGainPlan::Converted(loss) => {
+                self.apply_single_loss_plan_caused_by(player, loss.clone(), from_white_spell)
+            }
+        }
+    }
+
+    pub(super) fn retained_life_gain_possible(&self, plan: &LifeGainPlan) -> bool {
+        match plan {
+            LifeGainPlan::Gain(_) => true,
+            LifeGainPlan::Converted(loss) => self.retained_loss_possible(loss),
+        }
+    }
+
+    pub(super) fn plan_life_gain(&mut self, player: Player, base: i128) -> LifeGainPlan {
+        if base <= 0 {
+            return LifeGainPlan::default();
+        }
+        // A retained mana event uses its original settled gain or loss without
+        // reopening an ordered choice in a different battlefield history.
+        if let Some(plan) = self.take_frozen_mana_life_gain(player, base) {
+            return plan;
+        }
+        let mut applied = Vec::new();
+        let plan = match self.choose_life_gain_amount(player, base, &mut applied) {
+            LifeGainAmount::Gain(amount) => LifeGainPlan::Gain(amount),
+            LifeGainAmount::Lose(amount) => {
+                LifeGainPlan::Converted(self.plan_converted_life_gain(player, amount, &mut applied))
+            }
+        };
+        self.record_cast_mana_life_gain(player, base, &plan);
+        plan
+    }
+
+    /// Settle this source's own gain replacements. Converted losses share the
+    /// damage batch's resulting life total and are not committed here.
+    pub(super) fn plan_damage_lifelink(&mut self, event: LifeTriggerView) -> DamageLifelink {
+        let mut applied = Vec::new();
+        let result = self.choose_life_gain_amount(event.player, event.amount, &mut applied);
+        if matches!(result, LifeGainAmount::Gain(_)) {
+            applied = Vec::new();
+        }
+        DamageLifelink {
+            event,
+            result,
+            applied: applied.into(),
+        }
+    }
+
+    pub(super) fn choose_life_gain_amount(
+        &mut self,
+        player: Player,
+        base: i128,
+        applied: &mut Vec<LifeGainReplacementEffect>,
+    ) -> LifeGainAmount {
         // A prohibition takes precedence and produces no life-gain event.
         let Some(mut effects) = replacements(self, player) else {
-            return 0;
+            return LifeGainAmount::Gain(0);
         };
+        effects.retain(|effect| !applied.contains(effect));
         let mut amount = base;
-        let mut doubles = effects
-            .iter()
-            .filter(|effect| effect.replacement == LifeGainReplacement::Double)
-            .count();
-        while doubles != 0 && doubles != effects.len() {
+        while let Some(first) = effects.first() {
+            let group = |replacement| match replacement {
+                LifeGainReplacement::Add(_) => 0,
+                LifeGainReplacement::Double => 1,
+                LifeGainReplacement::LoseInstead => 2,
+            };
+            if effects
+                .iter()
+                .all(|effect| group(effect.replacement) == group(first.replacement))
+            {
+                if first.replacement == LifeGainReplacement::LoseInstead {
+                    applied.push(*first);
+                    return LifeGainAmount::Lose(amount);
+                }
+                for effect in effects {
+                    amount = effect.replacement.apply(amount);
+                    applied.push(effect);
+                }
+                break;
+            }
             let choice = self.select_life_gain_replacement(player, amount, &effects);
             let effect = effects.remove(choice);
-            doubles -= usize::from(effect.replacement == LifeGainReplacement::Double);
+            applied.push(effect);
+            if effect.replacement == LifeGainReplacement::LoseInstead {
+                return LifeGainAmount::Lose(amount);
+            }
             amount = effect.replacement.apply(amount);
         }
-        // The remaining additions or doublings commute.
-        for effect in effects {
-            amount = effect.replacement.apply(amount);
-        }
-        amount
+        LifeGainAmount::Gain(amount)
     }
 }

@@ -942,10 +942,12 @@ impl Game {
                 }
                 continue;
             }
-            let done = self.visit_activation_counter_payments(
+            let variable_mana = ability.variable_counter_mana();
+            let done = self.visit_printed_activation_counter_payments(
                 actor,
+                card,
                 ability,
-                self.counter_amounts(card),
+                proposed,
                 |counter_payment| {
                     // A tap whose only cost is the source was checked for legality
                     // above. It needs neither an announcement snapshot nor a second
@@ -956,12 +958,13 @@ impl Game {
                         && ability.cost.life == 0
                         && ability.targets == TargetPlan::NONE
                         && ordinary_mana::activation(object.card, index as u16, ability)
-                        && matches!(
-                            ability.program,
-                            [Instruction::AddMana(
-                                ManaProduction::Fixed(_) | ManaProduction::Choice { .. }
-                            )]
-                        )
+                        && (variable_mana.is_some()
+                            || matches!(
+                                ability.program,
+                                [Instruction::AddMana(
+                                    ManaProduction::Fixed(_) | ManaProduction::Choice { .. }
+                                )]
+                            ))
                         && !ability.has_phyrexian_activation_cost()
                         && object.card.activation_snow_cost(index as u16) == 0
                         && ability_world::CharacteristicWorld::mana_activation_life_increase(
@@ -1024,7 +1027,11 @@ impl Game {
                     if !targets_available {
                         return false;
                     }
-                    if fundable() {
+                    if (variable_mana.is_none()
+                        || counter_payment.is_empty()
+                            && !matches!(proposed, Some(Action::ActivateMana { .. })))
+                        && fundable()
+                    {
                         let done = if let Some(production) = ability.mana_production() {
                             self.visit_activation_mana_outputs(
                                 production,
@@ -1154,7 +1161,7 @@ impl Game {
                     // costs. Legacy direct actions cannot encode that declaration.
                     if modes.is_some()
                         || ability.has_x_cost()
-                        || ability.source_counter_cost().is_some()
+                        || ability.source_counter_cost().is_some() && variable_mana.is_none()
                     {
                         return false;
                     }
@@ -1175,6 +1182,17 @@ impl Game {
                             cost,
                         );
                         if rows.visit(cost.required, cost.generic, |payment| {
+                            if let Some((kind, color)) = variable_mana {
+                                let mut production = [0; 6];
+                                production[color] = counter_payment.get(kind) as u32;
+                                return emit(Action::ActivateMana {
+                                    card,
+                                    ability: index as u16,
+                                    payment,
+                                    counter_payment: counter_payment.clone(),
+                                    production,
+                                });
+                            }
                             if let Some(production) = ability.mana_production() {
                                 return self.visit_activation_mana_outputs(
                                     production,

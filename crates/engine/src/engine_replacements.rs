@@ -27,9 +27,11 @@ impl DamageProviderIndex {
             let (mut general, mut controller, mut exact) = (false, false, false);
             for fragment in object.card.static_fragments() {
                 match fragment {
-                    Fragment::Replacement(_, ReplacementSpec::DoubleDamageToController) => {
-                        controller = true
-                    }
+                    Fragment::Replacement(
+                        _,
+                        ReplacementSpec::DoubleDamageToController
+                        | ReplacementSpec::PreventCreatureDamageToController(_),
+                    ) => controller = true,
                     Fragment::Replacement(
                         _,
                         ReplacementSpec::DoubleDamageToSelf
@@ -1694,7 +1696,11 @@ impl ReplacementState {
                         ..
                     } => {
                         events.len() * std::mem::size_of::<DamageEvent>()
-                            + results.gains.len() * std::mem::size_of::<LifeTriggerView>()
+                            + results
+                                .gains
+                                .iter()
+                                .map(|row| std::mem::size_of_val(row) + row.heap_bytes())
+                                .sum::<usize>()
                             + results.excess_recipients.len()
                                 * std::mem::size_of::<ExcessDamageRecipient>()
                             + prevention_trigger_bytes(prevention_triggers)
@@ -3284,9 +3290,16 @@ impl Game {
                             && *planeswalker_recipient == Some(object.controller)
                             && self.damage_prevention_allowed(event)
                     }
-                    ReplacementSpec::PreventOpposingDamageToController(amount) => {
+                    ReplacementSpec::PreventOpposingDamageToController(amount)
+                    | ReplacementSpec::PreventCreatureDamageToController(amount) => {
+                        let source_matches = match spec {
+                            ReplacementSpec::PreventCreatureDamageToController(_) => {
+                                event.source.facts.is_creature()
+                            }
+                            _ => event.source.controller != object.controller,
+                        };
                         amount != 0
-                            && event.source.controller != object.controller
+                            && source_matches
                             && event.target == Target::Player(object.controller)
                             && self.damage_prevention_allowed(event)
                     }
@@ -4111,6 +4124,7 @@ impl Game {
                 );
             }
             ReplacementSpec::PreventOpposingDamageToController(amount)
+            | ReplacementSpec::PreventCreatureDamageToController(amount)
             | ReplacementSpec::PreventOpposingDamageToControllerOrPermanent(amount)
             | ReplacementSpec::PreventDamageToEquippedCreature(amount)
             | ReplacementSpec::PreventDamageToControlledPlaneswalkers(amount) => {

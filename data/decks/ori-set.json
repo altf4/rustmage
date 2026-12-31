@@ -1,0 +1,737 @@
+{
+  "decks": [
+    {
+      "id": "gw_renown",
+      "name": "Green-white Renown",
+      "cards": [
+        {
+          "name": "Plains",
+          "oracle_id": "bc71ebf6-2056-41f7-be35-b2e5c34afa99",
+          "count": 12
+        },
+        {
+          "name": "Forest",
+          "oracle_id": "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6",
+          "count": 8
+        },
+        {
+          "name": "Evolving Wilds",
+          "oracle_id": "a75445d3-1303-4bb5-89ad-26ea93fecd48",
+          "count": 4
+        },
+        {
+          "name": "Topan Freeblade",
+          "oracle_id": "9e2cd0d5-1537-412b-9ecd-989ab4ac2700",
+          "count": 4
+        },
+        {
+          "name": "Citadel Castellan",
+          "oracle_id": "b9e93832-93b7-409d-91aa-13757225824d",
+          "count": 4
+        },
+        {
+          "name": "Honored Hierarch",
+          "oracle_id": "ae42fa8a-b0f6-43dc-a4c6-e2531890ca3a",
+          "count": 4
+        },
+        {
+          "name": "Valeron Wardens",
+          "oracle_id": "d1202573-2105-4d4d-ae7d-7164974b6d89",
+          "count": 4
+        },
+        {
+          "name": "Undercity Troll",
+          "oracle_id": "b7851b17-faa2-4767-9716-86997b882690",
+          "count": 4
+        },
+        {
+          "name": "Relic Seeker",
+          "oracle_id": "1f101363-c7d1-405a-b3a9-e93b46928dbf",
+          "count": 4
+        },
+        {
+          "name": "Swift Reckoning",
+          "oracle_id": "82b0c006-bf58-4f05-8801-e5d2857a6fd6",
+          "count": 4
+        },
+        {
+          "name": "Patron of the Valiant",
+          "oracle_id": "4d36ea21-e8cb-442d-ba3f-c399289ac208",
+          "count": 4
+        },
+        {
+          "name": "Titanic Growth",
+          "oracle_id": "61e09dd9-7870-48c2-9177-d6abc3162692",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "rw_kytheon",
+      "name": "Red-white Kytheon and Goblins",
+      "cards": [
+        {
+          "name": "Plains",
+          "oracle_id": "bc71ebf6-2056-41f7-be35-b2e5c34afa99",
+          "count": 10
+        },
+        {
+          "name": "Mountain",
+          "oracle_id": "a3fb7228-e76b-4e96-a40e-20b5fed75685",
+          "count": 10
+        },
+        {
+          "name": "Battlefield Forge",
+          "oracle_id": "6b75b94e-83b7-457e-ac41-7ca90b5a59aa",
+          "count": 4
+        },
+        {
+          "name": "Kytheon, Hero of Akros // Gideon, Battle-Forged",
+          "oracle_id": "e49d745c-5130-4b54-bcbb-643b08528456",
+          "count": 4
+        },
+        {
+          "name": "Goblin Glory Chaser",
+          "oracle_id": "cad1cd10-4810-495e-9305-0ae812596f6a",
+          "count": 4
+        },
+        {
+          "name": "Consul's Lieutenant",
+          "oracle_id": "a38b672f-4739-4b7e-8958-2a455510656e",
+          "count": 4
+        },
+        {
+          "name": "Topan Freeblade",
+          "oracle_id": "9e2cd0d5-1537-412b-9ecd-989ab4ac2700",
+          "count": 4
+        },
+        {
+          "name": "Dragon Fodder",
+          "oracle_id": "d0d2c45b-b6e3-4999-bdab-976e8f0d6617",
+          "count": 4
+        },
+        {
+          "name": "Goblin Piledriver",
+          "oracle_id": "4d74d12b-1ffb-482f-8bac-635a8d4d32e9",
+          "count": 4
+        },
+        {
+          "name": "Valor in Akros",
+          "oracle_id": "56a60fcb-f9b7-438f-9221-eaca8fb2649b",
+          "count": 4
+        },
+        {
+          "name": "Kytheon's Tactics",
+          "oracle_id": "8ecbbf14-68c3-4378-9fce-383f9d901bfa",
+          "count": 4
+        },
+        {
+          "name": "Fiery Impulse",
+          "oracle_id": "27c84ad1-1491-459b-bf8a-0146062084dc",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "ur_thopters",
+      "name": "Blue-red Thopter Artificers",
+      "cards": [
+        {
+          "name": "Island",
+          "oracle_id": "b2c6aa39-2d2a-459c-a555-fb48ba993373",
+          "count": 12
+        },
+        {
+          "name": "Mountain",
+          "oracle_id": "a3fb7228-e76b-4e96-a40e-20b5fed75685",
+          "count": 8
+        },
+        {
+          "name": "Shivan Reef",
+          "oracle_id": "0fe16212-66c3-4e45-a641-7391e9b2e304",
+          "count": 4
+        },
+        {
+          "name": "Hangarback Walker",
+          "oracle_id": "dde55256-5259-44e7-a267-fca45a7f0d04",
+          "count": 4
+        },
+        {
+          "name": "Ghirapur Gearcrafter",
+          "oracle_id": "710dc9b1-7d32-4330-95a8-3e91a668202a",
+          "count": 4
+        },
+        {
+          "name": "Chief of the Foundry",
+          "oracle_id": "4fdfa41a-75a5-4b36-8c9e-083e26d137e2",
+          "count": 4
+        },
+        {
+          "name": "Thopter Engineer",
+          "oracle_id": "4ac53b34-20d2-4a53-bade-4f998fb6ae67",
+          "count": 4
+        },
+        {
+          "name": "Pia and Kiran Nalaar",
+          "oracle_id": "86084ed9-b8bb-4289-9579-6056194787bc",
+          "count": 4
+        },
+        {
+          "name": "Whirler Rogue",
+          "oracle_id": "7060f2c8-fca0-4b7a-bddf-37682f434596",
+          "count": 4
+        },
+        {
+          "name": "Ghirapur Aether Grid",
+          "oracle_id": "05d75b10-4f20-4083-af27-f85c6e207fd0",
+          "count": 4
+        },
+        {
+          "name": "Artificer's Epiphany",
+          "oracle_id": "ed10bb4c-f7ef-4046-8dde-465041b55078",
+          "count": 4
+        },
+        {
+          "name": "Reclusive Artificer",
+          "oracle_id": "de2c7724-647c-4ca2-be4d-f0e348a59262",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "ur_spells",
+      "name": "Blue-red Prowess and Spell Mastery",
+      "cards": [
+        {
+          "name": "Mountain",
+          "oracle_id": "a3fb7228-e76b-4e96-a40e-20b5fed75685",
+          "count": 12
+        },
+        {
+          "name": "Island",
+          "oracle_id": "b2c6aa39-2d2a-459c-a555-fb48ba993373",
+          "count": 8
+        },
+        {
+          "name": "Shivan Reef",
+          "oracle_id": "0fe16212-66c3-4e45-a641-7391e9b2e304",
+          "count": 4
+        },
+        {
+          "name": "Jace, Vryn's Prodigy // Jace, Telepath Unbound",
+          "oracle_id": "594f6881-c059-46f8-aa4e-7151d502de73",
+          "count": 4
+        },
+        {
+          "name": "Jhessian Thief",
+          "oracle_id": "b917c3aa-2d54-49e0-924a-dfd02eaf4b2d",
+          "count": 4
+        },
+        {
+          "name": "Ringwarden Owl",
+          "oracle_id": "4a8b3316-a01a-4206-bbed-d7aac6c834bd",
+          "count": 4
+        },
+        {
+          "name": "Abbot of Keral Keep",
+          "oracle_id": "09be0f69-9c7f-491f-964d-bfbbc2d4251f",
+          "count": 4
+        },
+        {
+          "name": "Fiery Impulse",
+          "oracle_id": "27c84ad1-1491-459b-bf8a-0146062084dc",
+          "count": 4
+        },
+        {
+          "name": "Exquisite Firecraft",
+          "oracle_id": "e83c617f-1e07-40db-9b12-ae01122a3e24",
+          "count": 4
+        },
+        {
+          "name": "Calculated Dismissal",
+          "oracle_id": "d8e63065-9ebc-419d-b7af-5867fd81edff",
+          "count": 4
+        },
+        {
+          "name": "Titan's Strength",
+          "oracle_id": "b0206b34-68b4-4b1f-ae79-6e2d0432ad4b",
+          "count": 4
+        },
+        {
+          "name": "Chandra, Fire of Kaladesh // Chandra, Roaring Flame",
+          "oracle_id": "6f6b8e14-c247-4dfd-8b39-38c7a5f2f354",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "gb_elves",
+      "name": "Green-black Elves",
+      "cards": [
+        {
+          "name": "Forest",
+          "oracle_id": "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6",
+          "count": 12
+        },
+        {
+          "name": "Swamp",
+          "oracle_id": "56719f6a-1a6c-4c0a-8d21-18f7d7350b68",
+          "count": 8
+        },
+        {
+          "name": "Llanowar Wastes",
+          "oracle_id": "32116127-cf96-4a1b-8896-a1ebc087b597",
+          "count": 4
+        },
+        {
+          "name": "Gnarlroot Trapper",
+          "oracle_id": "d3cc22ea-2ccf-409b-b471-51adb63c7fda",
+          "count": 4
+        },
+        {
+          "name": "Thornbow Archer",
+          "oracle_id": "a9b35457-0f1c-495c-a508-6f6693835051",
+          "count": 4
+        },
+        {
+          "name": "Dwynen's Elite",
+          "oracle_id": "3d4a7dd3-9258-4bd1-adc4-08f0205e196a",
+          "count": 4
+        },
+        {
+          "name": "Elvish Visionary",
+          "oracle_id": "c6a3a882-a127-4590-93d7-679ef4313efe",
+          "count": 4
+        },
+        {
+          "name": "Leaf Gilder",
+          "oracle_id": "61324e37-4b79-4325-bf46-621b4270afe2",
+          "count": 4
+        },
+        {
+          "name": "Shaman of the Pack",
+          "oracle_id": "39c7d2cc-4fd1-4f1a-be1a-a6ae56d2356d",
+          "count": 4
+        },
+        {
+          "name": "Dwynen, Gilt-Leaf Daen",
+          "oracle_id": "30d0d75f-e94c-460b-b957-9f1d655c0f65",
+          "count": 4
+        },
+        {
+          "name": "Sylvan Messenger",
+          "oracle_id": "ba310102-8272-4d64-a00b-9e7346cb5f46",
+          "count": 4
+        },
+        {
+          "name": "Eyeblight Massacre",
+          "oracle_id": "3b90dd70-798e-4dc4-99e7-b36d6823af2b",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "br_sacrifice",
+      "name": "Black-red Sacrifice and Graveyard",
+      "cards": [
+        {
+          "name": "Swamp",
+          "oracle_id": "56719f6a-1a6c-4c0a-8d21-18f7d7350b68",
+          "count": 12
+        },
+        {
+          "name": "Mountain",
+          "oracle_id": "a3fb7228-e76b-4e96-a40e-20b5fed75685",
+          "count": 8
+        },
+        {
+          "name": "Evolving Wilds",
+          "oracle_id": "a75445d3-1303-4bb5-89ad-26ea93fecd48",
+          "count": 4
+        },
+        {
+          "name": "Liliana, Heretical Healer // Liliana, Defiant Necromancer",
+          "oracle_id": "b96a8ad2-3d86-459b-a34f-19c9dc07c3c4",
+          "count": 4
+        },
+        {
+          "name": "Nantuko Husk",
+          "oracle_id": "0dcefc00-9425-43e3-bd47-1e34fff8b0e2",
+          "count": 4
+        },
+        {
+          "name": "Deadbridge Shaman",
+          "oracle_id": "a57389ad-7f2a-47a6-8ae6-2821503cbb28",
+          "count": 4
+        },
+        {
+          "name": "Dragon Fodder",
+          "oracle_id": "d0d2c45b-b6e3-4999-bdab-976e8f0d6617",
+          "count": 4
+        },
+        {
+          "name": "Act of Treason",
+          "oracle_id": "9d08af23-9f4a-4097-9abc-3b17475ab744",
+          "count": 4
+        },
+        {
+          "name": "Cruel Revival",
+          "oracle_id": "836d074a-8888-42a0-8dce-11ffce00d2f5",
+          "count": 4
+        },
+        {
+          "name": "Necromantic Summons",
+          "oracle_id": "2f921740-de98-4276-8196-47a38a1e4591",
+          "count": 4
+        },
+        {
+          "name": "Chandra's Ignition",
+          "oracle_id": "f61680da-606e-4d16-b0a0-361aa5210901",
+          "count": 4
+        },
+        {
+          "name": "Blazing Hellhound",
+          "oracle_id": "598a7410-35e8-4d62-9bf1-d44ee7717040",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "gw_enchantments",
+      "name": "Green-white Enchantments",
+      "cards": [
+        {
+          "name": "Plains",
+          "oracle_id": "bc71ebf6-2056-41f7-be35-b2e5c34afa99",
+          "count": 12
+        },
+        {
+          "name": "Forest",
+          "oracle_id": "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6",
+          "count": 8
+        },
+        {
+          "name": "Evolving Wilds",
+          "oracle_id": "a75445d3-1303-4bb5-89ad-26ea93fecd48",
+          "count": 4
+        },
+        {
+          "name": "Herald of the Pantheon",
+          "oracle_id": "9ef24a79-fade-4c38-b63c-22983206b4ad",
+          "count": 4
+        },
+        {
+          "name": "Blessed Spirits",
+          "oracle_id": "5fb899c1-3a2f-4b5e-a82d-fece51bdf786",
+          "count": 4
+        },
+        {
+          "name": "Auramancer",
+          "oracle_id": "bd5eb181-6a69-4dc2-93a0-fa000291bc3d",
+          "count": 4
+        },
+        {
+          "name": "Starfield of Nyx",
+          "oracle_id": "922d603e-6623-4455-b91f-fad76f94045a",
+          "count": 4
+        },
+        {
+          "name": "Sigil of the Empty Throne",
+          "oracle_id": "3b9b5b22-5a7d-4e37-a870-ca0f0efa4f36",
+          "count": 4
+        },
+        {
+          "name": "Suppression Bonds",
+          "oracle_id": "e844ded0-821a-4378-8f58-bf1e1c0269d5",
+          "count": 4
+        },
+        {
+          "name": "Mantle of Webs",
+          "oracle_id": "7549206e-22a9-4d56-b3bc-f6f2f5e87e8a",
+          "count": 4
+        },
+        {
+          "name": "Caustic Caterpillar",
+          "oracle_id": "45d35128-76e6-43f9-8d23-41f7506c3a71",
+          "count": 4
+        },
+        {
+          "name": "Grasp of the Hieromancer",
+          "oracle_id": "51310af7-796d-4cf0-871e-5055765ffcdd",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "g_nissa",
+      "name": "Green Nissa and Ramp",
+      "cards": [
+        {
+          "name": "Forest",
+          "oracle_id": "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6",
+          "count": 22
+        },
+        {
+          "name": "Mage-Ring Network",
+          "oracle_id": "136596a0-b179-40be-b42d-c0b992621c95",
+          "count": 2
+        },
+        {
+          "name": "Leaf Gilder",
+          "oracle_id": "61324e37-4b79-4325-bf46-621b4270afe2",
+          "count": 4
+        },
+        {
+          "name": "Honored Hierarch",
+          "oracle_id": "ae42fa8a-b0f6-43dc-a4c6-e2531890ca3a",
+          "count": 4
+        },
+        {
+          "name": "Nissa, Vastwood Seer // Nissa, Sage Animist",
+          "oracle_id": "35754a21-9fba-4370-a254-292918a777ba",
+          "count": 4
+        },
+        {
+          "name": "Nissa's Pilgrimage",
+          "oracle_id": "e83236f8-1c45-4d31-8937-1c76db549955",
+          "count": 4
+        },
+        {
+          "name": "Animist's Awakening",
+          "oracle_id": "6f1bfe50-b61a-4fdd-963c-40d59117bdf4",
+          "count": 4
+        },
+        {
+          "name": "Managorger Hydra",
+          "oracle_id": "b3f2265b-dd65-4b74-8b74-35ee0b147617",
+          "count": 4
+        },
+        {
+          "name": "Outland Colossus",
+          "oracle_id": "5b034e04-70e5-4783-8ac8-04d8e5a9f961",
+          "count": 4
+        },
+        {
+          "name": "Woodland Bellower",
+          "oracle_id": "5859fd59-8732-414a-8932-007980af495d",
+          "count": 4
+        },
+        {
+          "name": "Nissa's Revelation",
+          "oracle_id": "ba9cd7bc-846f-4b5c-a1dc-9763a60dafc9",
+          "count": 4
+        }
+      ]
+    }
+  ],
+  "pairings": [
+    {
+      "p0": "gw_renown",
+      "p1": "ur_spells",
+      "runs": [
+        {
+          "seed": 2711,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 2711,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 2713,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 2713,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "rw_kytheon",
+      "p1": "gb_elves",
+      "runs": [
+        {
+          "seed": 2719,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 2719,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 2729,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 2729,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "ur_thopters",
+      "p1": "br_sacrifice",
+      "runs": [
+        {
+          "seed": 2731,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 2731,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 2741,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 2741,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "gw_enchantments",
+      "p1": "g_nissa",
+      "runs": [
+        {
+          "seed": 2749,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 2749,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 2753,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 2753,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "gw_renown",
+      "p1": "ur_thopters",
+      "runs": [
+        {
+          "seed": 2767,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 2767,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 2777,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 2777,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "ur_spells",
+      "p1": "br_sacrifice",
+      "runs": [
+        {
+          "seed": 2789,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 2789,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 2791,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 2791,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "gb_elves",
+      "p1": "g_nissa",
+      "runs": [
+        {
+          "seed": 2797,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 2797,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 2801,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 2801,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "rw_kytheon",
+      "p1": "gw_enchantments",
+      "runs": [
+        {
+          "seed": 2803,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 2803,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 2819,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 2819,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    }
+  ]
+}

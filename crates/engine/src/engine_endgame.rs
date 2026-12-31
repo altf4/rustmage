@@ -3,7 +3,7 @@ use super::*;
 use crate::cards::StaticAbilityFragment;
 
 pub(super) struct StartingLifePlans {
-    gains: [i128; 2],
+    gains: [life_gain::LifeGainPlan; 2],
     losses: [life_loss::LossPlan; 2],
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -140,7 +140,7 @@ impl Game {
             return None;
         }
         let mut plans = StartingLifePlans {
-            gains: [0; 2],
+            gains: Default::default(),
             losses: std::array::from_fn(|_| life_loss::LossPlan::default()),
         };
         for player in [self.state.active, self.state.active.other()] {
@@ -173,7 +173,7 @@ impl Game {
         let order = [self.state.active, self.state.active.other()];
         self.commit_and_observe_loss_plans_caused_by(&plans.losses, order, false);
         for player in order {
-            self.commit_life_gain_caused_by(player, plans.gains[player.index()], false);
+            self.commit_life_gain_plan_caused_by(player, &plans.gains[player.index()], false);
         }
     }
 

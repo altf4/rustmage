@@ -107,14 +107,8 @@ pub(super) fn has_rows<W: CharacteristicWorld + ?Sized>(world: &W) -> bool {
         .is_some_and(|roles| roles.returned_auras.is_some())
 }
 pub(super) fn row<W: CharacteristicWorld + ?Sized>(world: &W, id: CardId) -> Option<Row> {
-    let rows = world.roles()?.returned_auras.as_ref()?;
-    let object = world.object(id);
-    (object.zone == Zone::Battlefield)
-        .then(|| {
-            rows.iter()
-                .find(|row| row.object == world.reference(id))
-                .copied()
-        })
+    (world.object(id).zone == Zone::Battlefield)
+        .then(|| ability_evaluation::returned_aura(world, world.reference(id)))
         .flatten()
 }
 impl Row {

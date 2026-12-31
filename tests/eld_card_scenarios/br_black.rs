@@ -1076,3 +1076,46 @@ fn vengeance_weakens_the_exact_creatures_of_the_chosen_type_on_both_sides() {
     g.finish_cleanup();
     assert_eq!(stats(&g, survivor), (4, 4));
 }
+
+#[test]
+fn an_unequal_power_and_toughness_target_is_rechecked_after_a_real_pump_spell() {
+    use rustmage_core::cards::authored::CardRules;
+    const UNEQUAL: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
+                base: &TargetRule::Filtered {
+                    base: &TargetRule::CREATURE,
+                    predicate: &TargetPredicate::WithoutSubtype("Elf"),
+                },
+                predicate: &TargetPredicate::UnequalPowerAndToughness,
+            })),
+            &[Instruction::DESTROY],
+        ),
+        ..CardRules::EMPTY
+    };
+    let spell = Card::from_name("Reave Soul").unwrap();
+    let _rules = fixture_rules::activate(&[(spell, &UNEQUAL)]);
+    let mut game = scenario(P0);
+    let unequal = put(&mut game, P1, "Shambling Ghoul", Zone::Battlefield);
+    let equal = put(&mut game, P1, "Grizzly Bears", Zone::Battlefield);
+    let elf = put(&mut game, P1, "Elvish Visionary", Zone::Battlefield);
+    game.state.objects[elf as usize].growth.toughness += 1;
+    let spell = put(&mut game, P0, spell.name(), Zone::Hand);
+    act(&mut game, Action::AnnounceCast { card: spell });
+    reject(&mut game, target(equal));
+    reject(&mut game, target(elf));
+    aim(&mut game, Target::Card(unequal));
+    pay(&mut game);
+    let mut puffed = game.clone();
+    if puffed.actor() != Some(P1) {
+        act(&mut puffed, Action::Pass);
+    }
+    let pump = put(&mut puffed, P1, "Infuriate", Zone::Hand);
+    cast(&mut puffed, pump, Some(Target::Card(unequal)));
+    settle(&mut puffed);
+    settle(&mut game);
+    assert_eq!(puffed.object_view(unequal).zone, Zone::Battlefield);
+    let stats = puffed.stats(unequal);
+    assert_eq!((stats.power, stats.toughness), (5, 5));
+    assert_eq!(game.object_view(unequal).zone, Zone::Graveyard);
+}

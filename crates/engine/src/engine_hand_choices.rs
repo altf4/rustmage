@@ -24,6 +24,7 @@ pub enum HandChoiceKind {
         ability: u16,
     },
     DeployCreatures,
+    DeployLands,
     DeployPermanents,
     DeployFaceDownArtifacts,
     RevealSubset,
@@ -1055,6 +1056,7 @@ proposed.is_none_or(|a| matches!(a,Action::ChooseHandCard {object:Some(wanted)} 
                 in_hand && self.has_subtype(reference.card, subtype)
             }
             HandChoiceKind::DeployCreatures
+            | HandChoiceKind::DeployLands
             | HandChoiceKind::DeployPermanents
             | HandChoiceKind::DeployFaceDownArtifacts => unreachable!(),
             HandChoiceKind::LookDiscardNonland
@@ -1575,6 +1577,7 @@ proposed.is_none_or(|a| matches!(a,Action::ChooseHandCard {object:Some(wanted)} 
                 | HandChoiceKind::RevealSubtypeReflexive { .. }
                 | HandChoiceKind::DiscardAnyReflexive { .. }
                 | HandChoiceKind::DeployCreatures
+                | HandChoiceKind::DeployLands
                 | HandChoiceKind::DeployPermanents
                 | HandChoiceKind::DeployFaceDownArtifacts => unreachable!(),
             }

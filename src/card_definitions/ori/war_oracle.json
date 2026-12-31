@@ -1,0 +1,64 @@
+{
+  "name": "War Oracle",
+  "catalogue_id": 18862,
+  "oracle_id": "aa26fb50-1b53-488e-90d1-b0c7af273622",
+  "facts_sha256": "6d525c0a7645afe036bc6ab1a6445385171614d1acd0462e7d6b43bb5e078567",
+  "physical_metadata_sha256": "83615dddb7f401ae76a7affb771902014c6db04b3df6fc64d4a11efb8794ac15",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/w/WarOracle.java",
+  "java_sha256": "b53b6b6fa2768a06b6274d5ee5ac6b6c15214e6438d791afe458d9c71b448a28",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/LifelinkAbility.java",
+      "sha256": "69092b45fa1ae21ecaadabdb5bc28e6ae306ed510a894839155a5ec9dc9ada81"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/RenownAbility.java",
+      "sha256": "57d9eece9d5a2c57d70099271580de8226c497dcee2bd5b058dea60eb534257b"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/magic-origins-release-notes-2015-07-08",
+  "scryfall_reference": {
+    "scryfall_id": "3d8827bf-11c3-4f78-b7aa-ae953442c709",
+    "set": "ori",
+    "collector_number": "41",
+    "uri": "https://scryfall.com/card/ori/41/war-oracle?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/3d8827bf-11c3-4f78-b7aa-ae953442c709",
+    "type_line": "Creature — Human Cleric",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Aori+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "5e627cf2bcdd08e4884f1e106e4e0f37e1f9cb9eb6405036b61867d65ad45f5e",
+    "oracle_text_sha256": "ca5d18384f80ba4b75417e4518c74faab69886b263a5074b4b7fd8273198720a"
+  },
+  "complete": true,
+  "rules_tests": [
+    "ori_artifacts_lands_cards::six_renown_printings_mark_after_real_player_combat_damage",
+    "ori_renown_engine::renown_checks_actual_player_combat_damage_and_marks_the_source_only_once"
+  ]
+}

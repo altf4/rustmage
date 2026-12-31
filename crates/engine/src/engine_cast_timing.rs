@@ -1,6 +1,6 @@
 //! Immutable as-though casting permissions, indexed with battlefield statics.
 use super::*;
-use crate::cards::{CastFilter, SelfCastTiming};
+use crate::cards::{CastFilter, CountFilter, SelfCastTiming};
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -30,7 +30,8 @@ pub(super) fn self_cast_timing_applies<W: ability_world::CharacteristicWorld + ?
     condition: SelfCastTiming,
 ) -> bool {
     match condition {
-        SelfCastTiming::AsThoughFlashAtMostX(_) => false,
+        SelfCastTiming::AsThoughFlashAtMostX(_)
+        | SelfCastTiming::AsThoughFlashWithGraveyardKinds { .. } => false,
         SelfCastTiming::ControlSubtype(subtype)
         | SelfCastTiming::FlashWhileControlSubtype(subtype) => {
             (0..world.game().state.objects.len()).any(|id| {
@@ -193,7 +194,19 @@ impl Game {
             additional_types.contains(&subtype)
                 || self.proposed_spell_has_subtype(actor, object, chosen, subtype)
         };
-        if own_timing.is_some_and(|condition| self_cast_timing_applies(self, actor, condition))
+        let own_timing_applies = own_timing.is_some_and(|condition| match condition {
+            SelfCastTiming::AsThoughFlashWithGraveyardKinds { kinds, minimum } => {
+                minimum == 0
+                    || self.count_filter_in_world(
+                        self,
+                        CountFilter::in_your_graveyard(kinds),
+                        object,
+                        actor,
+                    ) >= i128::from(minimum)
+            }
+            condition => self_cast_timing_applies(self, actor, condition),
+        });
+        if own_timing_applies
             || chosen.is_creature()
                 && self
                     .state

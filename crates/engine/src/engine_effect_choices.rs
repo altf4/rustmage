@@ -267,18 +267,23 @@ impl Game {
         };
         true
     }
-    pub(super) fn start_nonland_type_choices(
+    pub(super) fn start_keep_types_then_sacrifice(
         &mut self,
         item: &SpellView,
         by_controller: bool,
+        include_lands: bool,
     ) -> bool {
         let query = self.characteristic_query();
+        let filter = SacrificeFilter {
+            nonland: !include_lands,
+            ..SacrificeFilter::ANY
+        };
         let mut available = [0; 2];
         for (index, object) in self.state.objects.iter().enumerate() {
             let card = index as CardId;
             if self.on_battlefield(card) {
                 let kinds = query.kinds(card);
-                if kinds & 2 == 0 {
+                if filter.matches_kinds_and_token(kinds, object.is_token()) {
                     available[object.controller.index()] |= kinds & (16 | 1 | 32 | 64);
                 }
             }
@@ -290,7 +295,7 @@ impl Game {
                 available,
             },
             PlayerSet::Each,
-            SacrificeFilter::ANY,
+            filter,
             1,
             None,
         )
@@ -882,7 +887,9 @@ impl Game {
                 .nth(choice.selected[player.index()].len());
             let kinds = self.current_kinds(object.card);
             return next.is_some_and(|(owner, kind)| {
-                o.controller == owner && kinds & 2 == 0 && kinds & kind != 0
+                o.controller == owner
+                    && kinds & kind != 0
+                    && choice.filter.matches_kinds_and_token(kinds, o.is_token())
             });
         }
         if let EffectChoiceKind::KeepOneOfKindsThenSacrificeOthers(kinds) = choice.kind {

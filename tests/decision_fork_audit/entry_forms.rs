@@ -28,6 +28,13 @@ const ARTIFACT: CardRules = CardRules {
     },
     ..NONBASIC
 };
+const PUBLIC_HAND: CardRules = CardRules {
+    extras: &CardExtras {
+        entry_choice: Some(E::NonlandNameFromRevealedOpponentHand),
+        ..CardExtras::EMPTY
+    },
+    ..NONBASIC
+};
 
 const EXCLUDE_GREEN: CardRules = CardRules {
     effect: Effect::Land,
@@ -36,6 +43,13 @@ const EXCLUDE_GREEN: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY
+};
+const CREATURE: CardRules = CardRules {
+    extras: &CardExtras {
+        entry_choice: Some(E::CreatureCardName),
+        ..CardExtras::EMPTY
+    },
+    ..NONBASIC
 };
 const LAND: CardRules = CardRules {
     extras: &CardExtras {
@@ -76,9 +90,11 @@ entry_cases! {
     CardName() => "Pithing Needle",
     NonlandCardName() => "Skyseer's Chariot",
     NonbasicCardName() => "Bear Cub" with NONBASIC,
+    CreatureCardName() => "Bear Cub" with CREATURE,
     ArtifactCardName() => "Bear Cub" with ARTIFACT,
     NonartifactNonlandCardName() => "Bear Cub" with NONARTIFACT_NONLAND,
     CardNameAfterOpponentHand() => "Sorcerous Spyglass",
+    NonlandNameFromRevealedOpponentHand() => "Bear Cub" with PUBLIC_HAND,
     NoncreatureCardTypeAfterOpponentHand() => "Arachne, Psionic Weaver",
     NonlandNoncreatureCardType() => "Stenn, Paranoid Partisan",
     AnyCardType() => "Umori, the Collector",
@@ -118,19 +134,21 @@ fn check(audit: &mut Audit, deal: Deal, name: &str, expected: &str) {
         entry.kind,
         E::CardNameAfterOpponentHand | E::NoncreatureCardTypeAfterOpponentHand
     );
-    assert_eq!(entry.opponent_hand.is_some(), private);
+    let revealed = entry.kind == E::NonlandNameFromRevealedOpponentHand;
+    assert_eq!(entry.opponent_hand.is_some(), private || revealed);
     if let Some(hand) = entry.opponent_hand {
         assert!(
             hand.iter()
                 .any(|o| o.owner == P1 && o.card == named("Shock"))
         );
-        assert!(
+        assert_eq!(
             t.game()
                 .observe(P1)
                 .entry_value
                 .unwrap()
                 .opponent_hand
-                .is_none()
+                .is_some(),
+            revealed
         );
     }
 
@@ -139,7 +157,11 @@ fn check(audit: &mut Audit, deal: Deal, name: &str, expected: &str) {
         | E::NonlandCardName
         | E::NonbasicCardName
         | E::NonartifactNonlandCardName
-        | E::CardNameAfterOpponentHand => V::CardName(CardName::from_name("Shock").unwrap()),
+        | E::CardNameAfterOpponentHand
+        | E::NonlandNameFromRevealedOpponentHand => {
+            V::CardName(CardName::from_name("Shock").unwrap())
+        }
+        E::CreatureCardName => V::CardName(CardName::from_name("Grizzly Bears").unwrap()),
         E::LandCardName => V::CardName(CardName::from_name("Forest").unwrap()),
         E::ArtifactCardName => V::CardName(CardName::from_name("Mind Stone").unwrap()),
         E::NoncreatureCardTypeAfterOpponentHand => V::CardType(NoncreatureCardType::Instant),
@@ -158,6 +180,15 @@ fn check(audit: &mut Audit, deal: Deal, name: &str, expected: &str) {
     assert!(entry.kind.matches(value));
     t.act(Action::ChooseEntryValue { value });
     assert_eq!(t.game().object_view(id).entry_choice, Some(value), "{name}");
+    if revealed {
+        for viewer in [P0, P1] {
+            let view = t.game().observe(viewer);
+            assert!(
+                view.known_hand
+                    .contains(&t.game().object_ref(t.id("Shock")))
+            );
+        }
+    }
     if private {
         // The immediately following fork must still explain the earlier look,
         // even though the current view can no longer inspect the hand.

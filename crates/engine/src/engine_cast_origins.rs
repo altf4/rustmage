@@ -1322,6 +1322,7 @@ impl Game {
                     | Instruction::RevealLibraryUntilMayCastFree(_)
                     | Instruction::RevealLibraryTopMayCastFreeUpTo(_)
                     | Instruction::RevealLibraryTopSpellBelowManaValueElseHand(_)
+                    | Instruction::RevealTargetLibraryCastFreeElseGraveyard { .. }
                     | Instruction::RevealLibraryTopPlayFreeElseExile
             )
         )
@@ -1436,6 +1437,12 @@ impl Game {
             == Some(Instruction::RevealLibraryTopPlayFreeElseExile)
         {
             self.move_unplayed_library_cards(offer.player, &offer.remaining, Zone::Exile);
+        } else if matches!(
+            self.resolution_cast_instruction(),
+            Some(Instruction::RevealTargetLibraryCastFreeElseGraveyard { .. })
+        ) {
+            let owner = self.revealed_library_owner();
+            self.move_unplayed_library_cards(owner, &offer.remaining, Zone::Graveyard);
         } else if offer.uncast_to_hand {
             if offer.origin == Zone::Library {
                 self.move_unplayed_library_cards(offer.player, &offer.remaining, Zone::Hand);

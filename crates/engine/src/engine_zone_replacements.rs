@@ -1630,7 +1630,9 @@ impl Game {
         #[cfg(not(feature = "test-support"))]
         let test_replacement = None;
         let exile_uncast_entry = || {
-            self.state.objects[before.id as usize].is_card()
+            let include_tokens = self.uncast_creature_token_entry_exile_source().is_some();
+            let entrant = &self.state.objects[before.id as usize];
+            (entrant.is_card() || include_tokens && (entrant.is_token() || entrant.is_spell_copy()))
                 && self.exiles_uncast_creature_entries()
                 && self.uncast_entry_is_projected_creature(&entries::EntryMove::from_view(
                     before.clone(),
@@ -1782,9 +1784,13 @@ impl Game {
                     return finalize(pick.effect);
                 }
                 let affected = affected_player(before);
+                let revealed_library_card = before.zone == Zone::Library
+                    && self.public_library_cast_contains(before.reference);
                 let can_view_card = match before.zone {
                     Zone::Library => {
-                        self.visible_library_top(affected, before.owner) == Some(before.reference)
+                        revealed_library_card
+                            || self.visible_library_top(affected, before.owner)
+                                == Some(before.reference)
                     }
                     Zone::Exile => self.can_view_hideaway(affected, before.reference),
                     _ => true,
@@ -1795,6 +1801,7 @@ impl Game {
                     affected,
                     public: match before.zone {
                         Zone::Battlefield | Zone::Stack | Zone::Graveyard | Zone::Command => true,
+                        Zone::Library => revealed_library_card,
                         Zone::Exile => !self.exiled_face_down(before.reference),
                         _ => false,
                     },

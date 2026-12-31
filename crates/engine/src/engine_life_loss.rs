@@ -216,7 +216,14 @@ impl Game {
         amount: i128,
         simultaneous_gain: i128,
     ) -> LossPlan {
-        self.plan_life_loss_results(player, amount, simultaneous_gain, false)
+        self.plan_life_loss_results(
+            player,
+            amount,
+            simultaneous_gain,
+            false,
+            &mut [],
+            &mut Vec::new(),
+        )
     }
 
     pub(super) fn plan_damage_life_loss(
@@ -224,8 +231,26 @@ impl Game {
         player: Player,
         amount: i128,
         simultaneous_gain: i128,
+        converted_lifelink: &mut [&mut i128],
+        applied_life_gains: &mut Vec<life_gain::LifeGainReplacementEffect>,
     ) -> LossPlan {
-        self.plan_life_loss_results(player, amount, simultaneous_gain, true)
+        self.plan_life_loss_results(
+            player,
+            amount,
+            simultaneous_gain,
+            true,
+            converted_lifelink,
+            applied_life_gains,
+        )
+    }
+
+    pub(super) fn plan_converted_life_gain(
+        &mut self,
+        player: Player,
+        amount: i128,
+        applied: &mut Vec<life_gain::LifeGainReplacementEffect>,
+    ) -> LossPlan {
+        self.plan_life_loss_results(player, amount, 0, false, &mut [], applied)
     }
 
     fn plan_life_loss_results(
@@ -234,17 +259,26 @@ impl Game {
         amount: i128,
         simultaneous_gain: i128,
         damage_result: bool,
+        converted_lifelink: &mut [&mut i128],
+        applied_life_gains: &mut Vec<life_gain::LifeGainReplacementEffect>,
     ) -> LossPlan {
         let mut plan = LossPlan {
             lost: amount.max(0),
             ..LossPlan::default()
         };
-        if plan.lost == 0 {
+        let mut converted_total = converted_lifelink
+            .iter()
+            .try_fold(0i128, |total, loss| total.checked_add(**loss))
+            .capacity("simultaneous converted lifelink exhausted");
+        if plan.lost == 0 && converted_total == 0 {
             return plan;
         }
         let current_life = self.state.players[player.index()].life;
         let damage_floors = self.state.roles.as_ref().filter(|roles| {
-            damage_result && current_life > 0 && !roles.damage_life_floors.is_empty()
+            damage_result
+                && plan.lost > 0
+                && current_life > 0
+                && !roles.damage_life_floors.is_empty()
         });
         if self.state.static_sources.is_empty() && damage_floors.is_none() {
             return plan;
@@ -272,11 +306,19 @@ impl Game {
         let prior = current_life
             .checked_add(simultaneous_gain)
             .capacity("simultaneous life total exhausted");
-        while plan.lost > 0 {
+        while plan.lost > 0 || converted_total > 0 {
+            let total_loss = plan
+                .lost
+                .checked_add(converted_total)
+                .capacity("simultaneous life loss exhausted");
             let applicable: Vec<_> = remaining
                 .iter()
                 .copied()
-                .filter(|e| e.replacement == LifeLossReplacement::Double || plan.lost >= prior)
+                .filter(|effect| match effect.replacement {
+                    LifeLossReplacement::Double => true,
+                    LifeLossReplacement::DamageLifeFloor => plan.lost > 0 && total_loss >= prior,
+                    LifeLossReplacement::TransformToLife(_) => total_loss >= prior,
+                })
                 .collect();
             let Some(first) = applicable.first() else {
                 break;
@@ -291,7 +333,7 @@ impl Game {
                 }) {
                 *first
             } else {
-                applicable[self.select_life_loss_replacement(player, plan.lost, &applicable)]
+                applicable[self.select_life_loss_replacement(player, total_loss, &applicable)]
             };
             remaining.retain(|e| *e != selected);
             match selected.replacement {
@@ -300,11 +342,30 @@ impl Game {
                         .lost
                         .checked_mul(2)
                         .capacity("life loss replacement exhausted");
+                    for loss in &mut *converted_lifelink {
+                        **loss = loss
+                            .checked_mul(2)
+                            .capacity("life loss replacement exhausted");
+                    }
+                    converted_total = converted_total
+                        .checked_mul(2)
+                        .capacity("simultaneous converted lifelink exhausted");
                 }
                 LifeLossReplacement::DamageLifeFloor => {
-                    plan.lost = prior - 1;
+                    // This replacement changes damage's own life loss. It
+                    // cannot prevent the separate losses from converted gains.
+                    plan.lost = prior
+                        .saturating_sub(converted_total)
+                        .saturating_sub(1)
+                        .max(0);
                 }
                 LifeLossReplacement::TransformToLife(goal) => {
+                    // A replacement of the combined resulting life total
+                    // supersedes the losses that would have produced it.
+                    for loss in &mut *converted_lifelink {
+                        **loss = 0;
+                    }
+                    converted_total = 0;
                     plan.transforms.push((
                         selected.source,
                         self.unbound_transform_face(selected.source),
@@ -314,12 +375,13 @@ impl Game {
                         .capacity("life loss replacement exhausted");
                     plan.lost = offset.max(0);
                     if offset < 0 {
-                        plan.gained = self.choose_life_gain_amount(
-                            player,
-                            offset
-                                .checked_neg()
-                                .capacity("life gain replacement exhausted"),
-                        );
+                        let gain = offset
+                            .checked_neg()
+                            .capacity("life gain replacement exhausted");
+                        match self.choose_life_gain_amount(player, gain, applied_life_gains) {
+                            life_gain::LifeGainAmount::Gain(amount) => plan.gained = amount,
+                            life_gain::LifeGainAmount::Lose(amount) => plan.lost = amount,
+                        }
                     }
                 }
             }
