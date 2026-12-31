@@ -12,7 +12,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 }),
                 ..ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Black; 2]))
             },
-            &[Instruction::ReturnSource(ReturnSpec::OWNER)],
+            &[
+                Instruction::If {
+                    guard: StepGuard::SourceInYourGraveyard,
+                    skip: 1,
+                },
+                Instruction::ReturnSource(ReturnSpec::OWNER),
+            ],
         )
     }],
     ..CardRules::EMPTY

@@ -935,6 +935,9 @@ fn despoiler_only_exiles_other_creature_cards_and_cannot_block_after_returning()
     let player = Player::P0;
     let mut game = scenario(player);
     let source = put(&mut game, player, "Despoiler of Souls", Zone::Graveyard);
+    let reference = game.object_ref(source);
+    let opponent = player.other();
+    let favor = put(&mut game, opponent, "Return the Favor", Zone::Hand);
     let first = put(&mut game, player, "Grizzly Bears", Zone::Graveyard);
     let noncreature = put(&mut game, player, "Swamp", Zone::Graveyard);
     let announce = Action::AnnounceActivate {
@@ -955,6 +958,31 @@ fn despoiler_only_exiles_other_creature_cards_and_cannot_block_after_returning()
     for cost in [first, second] {
         assert_eq!(game.object_view(cost).zone, Zone::Exile);
     }
+    let ability = game.state.stack.last().unwrap().id;
+    pass(&mut game);
+    act(&mut game, Action::AnnounceCast { card: favor });
+    act(&mut game, Action::ChooseMode { mode: 0 });
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Stack(ability),
+        },
+    );
+    if game.legal_actions().contains(&Action::FinishTargets) {
+        act(&mut game, Action::FinishTargets);
+    }
+    pay(&mut game);
+    pass(&mut game);
+    pass(&mut game);
+    let copy = game.state.stack.last().unwrap();
+    assert!(copy.is_copy);
+    assert_eq!(copy.controller, opponent);
+    pass(&mut game);
+    pass(&mut game);
+    assert_eq!(game.object_view(source).zone, Zone::Graveyard);
+    assert_eq!(game.object_ref(source), reference);
+    assert_eq!(game.state.stack.last().unwrap().id, ability);
+
     settle(&mut game);
     assert_eq!(game.object_view(source).zone, Zone::Battlefield);
     assert!(game.keywords(source).contains(Keywords::CANT_BLOCK));
