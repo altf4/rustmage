@@ -724,8 +724,8 @@ fn the_fifth_enchantment_qualifies_for_entry_triggers_before_the_sixth_qualifies
     );
     spawn(&mut game, player, source, Zone::Battlefield);
     put(&mut game, player, "Paladin Class", Zone::Battlefield);
-    put(&mut game, player, "Grim Guardian", Zone::Battlefield);
-    put(&mut game, player, "Harvestguard Alseids", Zone::Battlefield);
+    put(&mut game, player, "Bamboo Grove Archer", Zone::Battlefield);
+    put(&mut game, player, "Jukai Naturalist", Zone::Battlefield);
 
     let fifth = put(&mut game, player, "Phyrexian Arena", Zone::Hand);
     cast(&mut game, fifth, None);
