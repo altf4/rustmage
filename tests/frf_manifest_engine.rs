@@ -8,6 +8,8 @@ use rustmage_core::{
     engine::*,
 };
 
+const GRANTED: Keywords = Keywords::FLYING.union(Keywords::LIFELINK);
+
 const FORM: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility::untargeted(
@@ -22,7 +24,7 @@ const FORM: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::AttachmentKeywords(Keywords::FLYING)],
+        fragments: &[StaticAbilityFragment::AttachmentKeywords(GRANTED)],
     }],
     ..CardRules::EMPTY
 };
@@ -116,31 +118,59 @@ fn a_form_becomes_an_aura_only_on_resolution_and_enchants_the_exact_face_down_en
     let source = spawn(&mut game, player, form, Zone::Hand);
     cast(&mut game, source, None);
     passes(&mut game);
+    let entering = game.object_ref(source);
+    assert!(!game.has_subtype(source, "Aura"));
     assert!(!game.object_view(source).has_subtype("Aura"));
     assert_eq!(game.object_view(top).zone, Zone::Library);
     let mut gone = game.clone();
     gone.move_object(source, Zone::Graveyard);
     settle(&mut gone);
     assert_eq!(gone.object_view(top).zone, Zone::Battlefield);
-    assert!(!gone.keywords(top).contains(Keywords::FLYING));
+    assert!(!gone.keywords(top).intersects(GRANTED));
 
     settle(&mut game);
+    let bearer = game.object_ref(top);
+    assert!(game.has_subtype(source, "Aura"));
     assert!(game.object_view(source).has_subtype("Aura"));
-    assert_eq!(
-        game.object_view(source).attached_to,
-        Some(game.object_ref(top))
+    assert_eq!(game.object_view(source).attached_to, Some(bearer));
+    assert!(game.keywords(top).contains(GRANTED));
+    for viewer in [player, player.other()] {
+        let view = game.observe(viewer);
+        let aura = view
+            .objects
+            .iter()
+            .find(|row| row.reference == entering)
+            .unwrap();
+        assert!(aura.has_subtype("Aura"));
+        assert_eq!(aura.attached_to, Some(bearer));
+        let creature = view
+            .objects
+            .iter()
+            .find(|row| row.reference == bearer)
+            .unwrap();
+        assert!(creature.keywords.contains(GRANTED));
+        let hidden = &view.face_down_permanents[0];
+        assert_eq!(hidden.object, bearer);
+        assert_eq!(hidden.underlying.is_some(), viewer == player);
+    }
+    choose(
+        &mut game,
+        |action| matches!(action, Action::BeginFaceUp { object, .. } if *object == bearer),
     );
-    assert!(game.keywords(top).contains(Keywords::FLYING));
-    assert_eq!(
-        game.observe(player.other()).face_down_permanents[0].underlying,
-        None
-    );
-    game.change_controller(game.object_ref(top), player.other());
+    choose(&mut game, |action| {
+        matches!(action, Action::PayFaceUp { .. })
+    });
+    assert!(game.observe(player.other()).face_down_permanents.is_empty());
+    assert_eq!(game.object_ref(top), bearer);
+    assert_eq!(game.object_view(source).attached_to, Some(bearer));
+    assert!(game.keywords(top).contains(GRANTED));
+    game.change_controller(bearer, player.other());
     game.state_based_actions();
     assert_eq!(game.object_view(source).zone, Zone::Battlefield);
     game.move_object(top, Zone::Exile);
     game.state_based_actions();
     assert_eq!(game.object_view(source).zone, Zone::Graveyard);
+    assert!(!game.has_subtype(source, "Aura"));
 
     let mut empty = scenario(player);
     empty_library(&mut empty, player);

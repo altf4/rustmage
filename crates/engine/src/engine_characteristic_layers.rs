@@ -1850,6 +1850,8 @@ pub(super) fn subtype_changes<W: CharacteristicWorld + ?Sized>(
     if world.roles().is_none_or(|r| {
         r.characteristic_sources.is_empty()
             && r.animations.is_empty()
+            // An enchantment can gain the Aura subtype without changing card types.
+            && r.returned_auras.is_none()
             && source_conditional_creature(world, id).is_none()
             && remove_creature_timestamp(world, id).is_none()
             && source_type_forms(world, id).next().is_none()
