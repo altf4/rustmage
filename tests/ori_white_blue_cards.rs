@@ -187,19 +187,33 @@ fn alhammarret_reveals_the_opposing_hand_and_restricts_only_the_named_spell() {
     let shock = put(&mut game, Q, "Shock", Zone::Hand);
     let opt = put(&mut game, Q, "Opt", Zone::Hand);
     let land = put(&mut game, Q, "Island", Zone::Hand);
+    let valki = put(&mut game, Q, "Valki, God of Lies", Zone::Hand);
+    let hagra = put(&mut game, Q, "Hagra Mauling", Zone::Hand);
+    let abbey = put(&mut game, Q, "Westvale Abbey", Zone::Hand);
     cast(&mut game, alhammarret, None);
     passes(&mut game);
     assert_eq!(game.state.pending, Pending::EntryValue { player: P });
     for viewer in [P, Q] {
         let view = game.observe(viewer);
-        for id in [land, shock, opt] {
+        for id in [land, shock, opt, valki, hagra, abbey] {
             assert!(view.known_hand.contains(&game.object_ref(id)));
         }
     }
-    let choose_shock = Action::ChooseEntryValue {
-        value: EntryChoiceValue::CardName(rustmage::CardName::from_name("Shock").unwrap()),
+    let name = |name| Action::ChooseEntryValue {
+        value: EntryChoiceValue::CardName(rustmage::CardName::from_name(name).unwrap()),
     };
-    act(&mut game, choose_shock);
+    assert_eq!(
+        game.legal_actions(),
+        ["Shock", "Opt", "Valki, God of Lies", "Hagra Mauling"].map(name)
+    );
+    for reverse in [
+        "Tibalt, Cosmic Impostor",
+        "Hagra Broodpit",
+        "Ormendahl, Profane Prince",
+    ] {
+        reject(&mut game, name(reverse));
+    }
+    act(&mut game, name("Shock"));
     assert!(game.keywords(alhammarret).contains(Keywords::FLYING));
     act(&mut game, Action::Pass);
     reject(&mut game, Action::AnnounceCast { card: shock });
