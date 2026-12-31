@@ -126,5 +126,8 @@
     "response_sha256": "74b8b61da61daf080d6e3f8bbe162bac6c9812b53343ba39e4ac31d75a2626cc",
     "oracle_text_sha256": "f26b1a34cf73408f9d52268dd1804c6fd8ee6636844229dc1b667b6e5509e054"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "dtk_green_gold_cards::formidable_bear_arynx_and_shaman_check_live_power_and_resolve_their_own_effects"
+  ]
 }

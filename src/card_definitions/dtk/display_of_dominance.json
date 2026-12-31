@@ -116,5 +116,8 @@
     "response_sha256": "74b8b61da61daf080d6e3f8bbe162bac6c9812b53343ba39e4ac31d75a2626cc",
     "oracle_text_sha256": "25ff653b19aae06d81e3dd896c9abfdce82ddffa20b6f26b5f0c810502060f91"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "dtk_green_gold_cards::display_checks_color_and_creature_type_and_can_protect_an_existing_target"
+  ]
 }

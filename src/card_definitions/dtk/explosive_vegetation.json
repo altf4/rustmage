@@ -51,5 +51,8 @@
     "response_sha256": "74b8b61da61daf080d6e3f8bbe162bac6c9812b53343ba39e4ac31d75a2626cc",
     "oracle_text_sha256": "6788285423f2d710e86c15df9b30a663c49eec030b0b462a1aa4b2727fd2db45"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "dtk_green_gold_cards::vegetation_only_searches_basic_lands_and_enters_exact_tapped_cards"
+  ]
 }

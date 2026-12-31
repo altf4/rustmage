@@ -41,5 +41,8 @@
     "response_sha256": "74b8b61da61daf080d6e3f8bbe162bac6c9812b53343ba39e4ac31d75a2626cc",
     "oracle_text_sha256": "9a32db4c143dbbaafe528fa3955c7d784e6775913a4d7f9148441fc055e6138c"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "dtk_green_gold_cards::bolster_cards_apply_their_printed_amounts_and_follow_up_after_placement"
+  ]
 }

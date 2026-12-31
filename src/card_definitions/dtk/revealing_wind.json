@@ -111,5 +111,8 @@
     "response_sha256": "74b8b61da61daf080d6e3f8bbe162bac6c9812b53343ba39e4ac31d75a2626cc",
     "oracle_text_sha256": "dc1a042c6da13195d26e8cd542c8933b2ab5b2a64fece8bd9f95c06edf4d7476"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "dtk_green_gold_cards::revealing_wind_privately_views_attackers_but_not_bench_and_fogs_either_choice"
+  ]
 }

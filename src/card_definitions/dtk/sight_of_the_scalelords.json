@@ -91,5 +91,8 @@
     "response_sha256": "74b8b61da61daf080d6e3f8bbe162bac6c9812b53343ba39e4ac31d75a2626cc",
     "oracle_text_sha256": "d5566a66917222bd4aad5c56b69575b753a812a40f12e8edf083c35c9fe7d74f"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "dtk_green_gold_cards::sight_snapshots_toughness_and_press_preserves_its_remaining_target"
+  ]
 }

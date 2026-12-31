@@ -86,5 +86,8 @@
     "response_sha256": "74b8b61da61daf080d6e3f8bbe162bac6c9812b53343ba39e4ac31d75a2626cc",
     "oracle_text_sha256": "6d600c1900153dc570511ba419996078e46881413f75bf61a12171f99d25a1d1"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "dtk_green_gold_cards::quartermasters_pay_a_counter_and_servant_transfers_its_death_snapshot"
+  ]
 }
