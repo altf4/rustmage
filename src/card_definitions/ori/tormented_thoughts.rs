@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         one(TargetRule::PLAYER),
         &[Instruction::discard_from(
             PlayerSet::Targeted,
-            AmountValue::SacrificedPower,
+            AmountValue::SacrificeCostPower,
         )],
     ),
     extras: &CardExtras {

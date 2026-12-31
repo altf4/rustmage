@@ -918,6 +918,9 @@ fn dark_petition_finds_any_card_and_adds_black_mana_only_at_mastery() {
         pass(&mut game);
         assert!(game.observe(player.other()).search_choice.is_none());
         act(&mut game, Action::ChooseSearch { card: prize });
+        if game.legal_actions().contains(&Action::FinishSearch) {
+            act(&mut game, Action::FinishSearch);
+        }
         settle(&mut game);
         assert_eq!(game.object_view(prize).zone, Zone::Hand);
         assert_eq!(
@@ -1230,11 +1233,10 @@ fn shadows_scries_for_any_creature_and_only_activates_with_four_creature_cards()
     game.prepare_triggers();
     pass(&mut game);
     pass(&mut game);
-    let object = game.object_ref(top);
     act(
         &mut game,
-        Action::ChooseLibraryDestination {
-            object,
+        Action::ArrangeLibrary {
+            card: top,
             destination: LibraryDestination::Top,
         },
     );

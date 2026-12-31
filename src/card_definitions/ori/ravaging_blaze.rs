@@ -15,5 +15,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::DamagePlayers(PlayerSet::TargetController, AmountValue::ChosenX),
         ],
     ),
+    extras: &CardExtras {
+        x_symbols: 1,
+        ..CardExtras::EMPTY
+    },
     ..CardRules::EMPTY
 };
