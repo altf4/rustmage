@@ -16,6 +16,113 @@ const OBSERVER: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 
+const COUNTER_AND_COPY: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Single(TargetSpec::one(TargetRule::SpellOfKindsTargetsPlayer {
+            kinds: INSTANT_OR_SORCERY,
+            relation: CastRelation::You,
+        })),
+        &[
+            Instruction::CounterSpellAndCaptureForCopy,
+            Instruction::IfAmountAtLeast {
+                value: AmountValue::Stat(StatValue::Count(CountFilter::in_your_graveyard(
+                    INSTANT_OR_SORCERY,
+                ))),
+                minimum: 2,
+                skip: 1,
+            },
+            Instruction::MayCopyCastSpellWithKeywords(Keywords::NONE),
+        ],
+    ),
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn the_copy_offer_requires_a_successful_counter_and_samples_mastery_afterward() {
+    let _rules =
+        fixture_rules::activate(&[(Card::from_name("Negate").unwrap(), &COUNTER_AND_COPY)]);
+    let player = Player::P0;
+    let opponent = player.other();
+    for (caster, mastery, provider, expected_destination, offers_copy) in [
+        (player, false, None, Zone::Graveyard, true),
+        (opponent, true, Some("Rest in Peace"), Zone::Exile, true),
+        (
+            opponent,
+            true,
+            Some("Sphinx of the Final Word"),
+            Zone::Stack,
+            false,
+        ),
+        (opponent, false, None, Zone::Graveyard, false),
+    ] {
+        let mut game = scenario(caster);
+        put(&mut game, player, "Divination", Zone::Graveyard);
+        if mastery {
+            put(&mut game, player, "Opt", Zone::Graveyard);
+        }
+        if let Some(provider) = provider {
+            put(&mut game, opponent, provider, Zone::Battlefield);
+        }
+        let victim = put(&mut game, caster, "Shock", Zone::Hand);
+        let counter = put(&mut game, player, "Negate", Zone::Hand);
+        cast(&mut game, victim, Some(Target::Player(player)));
+        if game.actor() != Some(player) {
+            act(&mut game, Action::Pass);
+        }
+        cast(&mut game, counter, Some(Target::Spell(victim)));
+        pass_pair(&mut game);
+        assert_eq!(game.object_view(victim).zone, expected_destination);
+        assert_eq!(
+            matches!(game.state.pending, Pending::EffectOptional { .. }),
+            offers_copy
+        );
+        if !offers_copy {
+            settle(&mut game);
+            assert_eq!(game.state.players[opponent.index()].life, STARTING_LIFE);
+            continue;
+        }
+        let mut decline = game.clone();
+        act(&mut decline, Action::ChooseOptional { accept: false });
+        assert!(decline.state.stack.is_empty());
+        act(&mut game, Action::ChooseOptional { accept: true });
+        assert_eq!(game.state.pending, Pending::Retarget { player });
+        act(
+            &mut game,
+            Action::SetStackTarget {
+                index: 0,
+                target: Target::Player(opponent),
+            },
+        );
+        act(&mut game, Action::FinishStackTargets);
+        assert!(game.state.stack[0].is_copy);
+        settle(&mut game);
+        assert_eq!(game.state.players[player.index()].life, STARTING_LIFE);
+        assert_eq!(game.state.players[opponent.index()].life, STARTING_LIFE - 2);
+    }
+}
+
+#[test]
+fn the_counter_targets_only_instant_or_sorcery_spells_actually_targeting_you() {
+    let _rules =
+        fixture_rules::activate(&[(Card::from_name("Negate").unwrap(), &COUNTER_AND_COPY)]);
+    let player = Player::P0;
+    let opponent = player.other();
+    for name in ["Shock", "Curse of Hospitality"] {
+        let mut game = scenario(opponent);
+        let creature = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+        let miss = put(&mut game, opponent, name, Zone::Hand);
+        let counter = put(&mut game, player, "Negate", Zone::Hand);
+        let target = if name == "Shock" {
+            Target::Card(creature)
+        } else {
+            Target::Player(player)
+        };
+        cast(&mut game, miss, Some(target));
+        act(&mut game, Action::Pass);
+        reject(&mut game, Action::AnnounceCast { card: counter });
+    }
+}
+
 #[test]
 fn countering_a_spell_triggers_only_its_countering_controller() {
     let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &OBSERVER)]);

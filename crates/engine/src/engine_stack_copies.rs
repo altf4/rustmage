@@ -403,6 +403,10 @@ impl Game {
             TargetRule::SpellTargetsPlayer(relation) => {
                 item.kind == StackKind::Spell && targets_player(relation)
             }
+            TargetRule::SpellOfKindsTargetsPlayer { kinds, relation } => {
+                spell_kinds(kinds).is_some_and(|current| current & kinds != 0)
+                    && targets_player(relation)
+            }
             TargetRule::LegendarySpell => {
                 item.kind == StackKind::Spell
                     && item

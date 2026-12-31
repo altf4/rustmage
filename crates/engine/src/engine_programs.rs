@@ -21212,6 +21212,9 @@ impl Game {
                         }
                     }
                 }
+                Instruction::CounterSpellAndCaptureForCopy => {
+                    self.counter_spell_and_capture_for_copy(&item);
+                }
                 Instruction::Suspect { subject } => {
                     self.set_suspected_subject(&item, subject, true)
                 }

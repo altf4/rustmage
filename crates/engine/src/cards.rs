@@ -653,6 +653,11 @@ pub enum TargetRule {
     /// A spell that is a creature or legendary.
     CreatureOrLegendarySpell,
     SpellTargetsPlayer(CastRelation),
+    /// Match the effective spell face and one of its bound player targets.
+    SpellOfKindsTargetsPlayer {
+        kinds: u16,
+        relation: CastRelation,
+    },
     SpellTargetsPermanent {
         controller: CastRelation,
         kinds: u16,
@@ -9943,6 +9948,8 @@ pub enum Instruction {
         toughness: i32,
     },
     Counter,
+    /// Counter the target spell and retain its exact template only on success.
+    CounterSpellAndCaptureForCopy,
     /// Counter the target. A successfully countered spell goes to exile.
     CounterExile,
     /// If successfully countered, put the card on top of its owner's library.

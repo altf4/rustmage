@@ -35,6 +35,7 @@ fn stack_only_target_rule(mut rule: TargetRule) -> bool {
             | TargetRule::CreatureOrLegendarySpell
             | TargetRule::SpellOrAbilityTargetsYouOrControlledCreature
             | TargetRule::SpellTargetsPlayer(_)
+            | TargetRule::SpellOfKindsTargetsPlayer { .. }
             | TargetRule::SpellTargetsPermanent { .. }
             | TargetRule::SpellTypes { .. }
             | TargetRule::ColorlessSpell

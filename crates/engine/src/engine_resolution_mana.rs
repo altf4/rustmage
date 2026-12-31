@@ -606,6 +606,24 @@ impl Game {
         }
     }
 
+    pub(super) fn counter_spell_and_capture_for_copy(&mut self, item: &SpellView) {
+        let template = item
+            .targets
+            .first()
+            .and_then(|bound| self.bound_stack_item(bound))
+            .filter(|victim| victim.kind == StackKind::Spell)
+            .cloned();
+        let receipt = template
+            .filter(|spell| self.counter_stack_item(spell.id, false))
+            .filter(|spell| {
+                spell
+                    .source
+                    .is_some_and(|source| !source.card.spell_cannot_be_copied())
+            })
+            .map(|spell| Box::new(CopyEvent { spell, amount: 1 }));
+        self.state.active_resolution_mut().item.copy_event = receipt;
+    }
+
     pub(super) fn target_acquisition_event(
         &mut self,
         item: &SpellView,

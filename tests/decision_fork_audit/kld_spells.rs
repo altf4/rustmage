@@ -121,3 +121,49 @@ fn a_forced_single_retarget_has_a_public_exact_recipient_and_replays_once() {
     }
     audit.check(&[K::Retarget]);
 }
+
+#[test]
+fn a_countered_spells_public_template_survives_the_optional_copy_fork() {
+    const COUNTER: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Single(TargetSpec::one(TargetRule::SpellOfKindsTargetsPlayer {
+                kinds: INSTANT_OR_SORCERY,
+                relation: CastRelation::You,
+            })),
+            &[
+                Instruction::CounterSpellAndCaptureForCopy,
+                Instruction::MayCopyCastSpellWithKeywords(Keywords::NONE),
+            ],
+        ),
+        ..CardRules::EMPTY
+    };
+    let mut audit = Audit::default();
+    for accept in [false, true] {
+        let mut trial = Deal::new(&["Shock", "Negate"])
+            .rules("Negate", &COUNTER)
+            .start(&mut audit);
+        trial.cast("Shock", Some(Target::Player(P0)));
+        let victim = trial.id("Shock");
+        trial.cast("Negate", Some(Target::Spell(victim)));
+        trial.pass();
+        assert_eq!(trial.kind(), K::EffectOptional);
+        assert_eq!(trial.game().object_view(victim).zone, Zone::Graveyard);
+        trial.act(Action::ChooseOptional { accept });
+        if accept {
+            assert_eq!(trial.kind(), K::Retarget);
+            trial.act(Action::SetStackTarget {
+                index: 0,
+                target: Target::Player(P1),
+            });
+            trial.act(Action::FinishStackTargets);
+            assert!(trial.game().observe(P1).stack[0].is_copy);
+            trial.pass();
+        }
+        assert_eq!(trial.game().state.players[P0.index()].life, 20);
+        assert_eq!(
+            trial.game().state.players[P1.index()].life,
+            if accept { 18 } else { 20 }
+        );
+    }
+    audit.check(&[K::EffectOptional, K::Retarget]);
+}
