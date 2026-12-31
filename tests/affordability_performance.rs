@@ -3187,6 +3187,29 @@ fn equivalent_spells_after_the_first_eight_share_one_affordability_check() {
 }
 
 #[test]
+fn priority_inventory_keeps_goal_specific_storage_amounts_separate() {
+    use rustmage_core::engine::funding::TEST_SOURCE_PROBES;
+    let p = Player::P0;
+    for (storage, probes) in [(64, 1), (65, 2)] {
+        let mut game = scenario(p);
+        game.state.players[p.index()].mana = [0; 6];
+        let land = put(&mut game, p, "Mage-Ring Network", Zone::Battlefield);
+        game.add_counter(land, CounterKind::Storage, storage);
+        let before = game.snapshot();
+        for costs in [[3, 7], [7, 3]] {
+            TEST_SOURCE_PROBES.set(0);
+            ability_evaluation::during_visit(&game, || {
+                for cost in costs {
+                    assert!(game.can_fund(spell_goal(p, [0; 6], cost)));
+                }
+            });
+            assert_eq!(TEST_SOURCE_PROBES.get(), probes, "{storage} counters");
+            assert_eq!(game.snapshot(), before);
+        }
+    }
+}
+
+#[test]
 fn priority_inventory_prices_restricted_mana_for_each_spell() {
     use rustmage_core::cards::CreatureType;
     use rustmage_core::engine::funding::TEST_SOURCE_PROBES;

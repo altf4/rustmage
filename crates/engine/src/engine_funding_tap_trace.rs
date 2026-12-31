@@ -28,6 +28,7 @@ impl FundingState<'_> {
         // Use the same public action shape and once-per-activation checks as
         // action_moves. Do not open a nested mana or object payment.
         self.mana_moves_for(goal, Some(source), Some(action))
+            .steps
             .into_iter()
             .find(|step| {
                 step.external.is_none()

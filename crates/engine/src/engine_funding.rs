@@ -44,6 +44,13 @@ pub(super) struct PrioritySources {
     activations: OnceCell<Vec<FundingMove>>,
 }
 
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Default)]
+struct ManaMoves {
+    steps: Vec<FundingMove>,
+    goal_specific: bool,
+}
+
 type FundingManaActivation = (
     u16,
     &'static ActivatedAbility,
@@ -2242,14 +2249,14 @@ impl<'g> FundingState<'g> {
     /// never walk the pool or compute an allocation for the source itself.
     /// A source needing an input payment is activated at priority instead.
     fn moves(&self, goal: &FundingGoal) -> Vec<FundingMove> {
-        self.mana_moves_for(goal, None, None)
+        self.mana_moves_for(goal, None, None).steps
     }
     fn mana_moves_for(
         &self,
         goal: &FundingGoal,
         only: Option<usize>,
         proposed: Option<&Action>,
-    ) -> Vec<FundingMove> {
+    ) -> ManaMoves {
         ability_evaluation::during_visit(self, || self.collect_mana_moves(goal, only, proposed))
     }
     fn collect_mana_moves(
@@ -2257,11 +2264,12 @@ impl<'g> FundingState<'g> {
         goal: &FundingGoal,
         only: Option<usize>,
         proposed: Option<&Action>,
-    ) -> Vec<FundingMove> {
-        let mut moves: Vec<FundingMove> = Vec::new();
+    ) -> ManaMoves {
         if !self.mana_window_open(goal) {
-            return moves;
+            return ManaMoves::default();
         }
+        let mut moves: Vec<FundingMove> = Vec::new();
+        let mut goal_specific = false;
         let query = characteristic_query::CharacteristicQuery::in_world(self);
         let actual_active;
         let active = if let Some(keys) = self.active_mana_keys.as_deref() {
@@ -2626,6 +2634,9 @@ impl<'g> FundingState<'g> {
                     } else if maximum <= 64 {
                         (0..=maximum).rev().for_each(output_for);
                     } else {
+                        // Large counter ranges use representatives chosen for
+                        // this payment's total and colored requirements.
+                        goal_specific = true;
                         let amount_for = |needed| {
                             receipt.unreplaced_required(needed).min(u128::from(maximum)) as u32
                         };
@@ -2666,7 +2677,10 @@ impl<'g> FundingState<'g> {
             }
             spans[resource] = start..moves.len();
         }
-        moves
+        ManaMoves {
+            steps: moves,
+            goal_specific,
+        }
     }
     fn action_moves(&self, goal: &FundingGoal) -> Vec<FundingMove> {
         let mut moves = self.moves(goal);
@@ -2723,6 +2737,7 @@ impl<'g> FundingState<'g> {
                         .variable_counter_mana().is_some());
                 return self
                     .mana_moves_for(goal, Some(index), exact_counter_payment.then_some(action))
+                    .steps
                     .iter()
                     .any(|step| {
                         (self.action(step) == *action
@@ -5267,22 +5282,14 @@ impl<'g> FundingState<'g> {
         self.reachable_with_evidence(goal, None)
     }
     fn reachable_with_evidence(&self, goal: &FundingGoal, evidence: Option<u64>) -> bool {
-        self.reachable_with_completion(goal, evidence, &mut |world| world.cost_completion())
+        self.reachable_with_completion(goal, evidence, None, &mut |world| world.cost_completion())
     }
     fn reachable_with_completion(
         &self,
         goal: &FundingGoal,
         evidence: Option<u64>,
-        completion: &mut dyn FnMut(&Self) -> bool,
-    ) -> bool {
-        self.search(goal, evidence, completion, None)
-    }
-    fn search(
-        &self,
-        goal: &FundingGoal,
-        evidence: Option<u64>,
-        completion: &mut dyn FnMut(&Self) -> bool,
         modes: Option<&OnceCell<Vec<FundingMove>>>,
+        completion: &mut dyn FnMut(&Self) -> bool,
     ) -> bool {
         legality_work::charge(self.resources.len().saturating_add(self.lots.len()));
         ability_evaluation::during_visit(self, || {
@@ -5963,7 +5970,7 @@ impl Game {
                 &cache.spells
             }
         });
-        state.search(&goal, None, &mut |world| world.cost_completion(), modes)
+        state.reachable_with_completion(&goal, None, modes, &mut |world| world.cost_completion())
     }
     // Numeric funding fixtures use the default-purpose convenience wrapper;
     // runtime spell callers always provide their actual face purpose.
@@ -7627,7 +7634,7 @@ impl Game {
             let goal = request.goal();
             let mut world = FundingState::from_game(self, &goal);
             world.set_purpose(mana_lots::Purpose::UnlockDoor);
-            world.reachable_with_completion(&goal, None, &mut |world| {
+            world.reachable_with_completion(&goal, None, None, &mut |world| {
                 request.source_is_current(world) && world.cost_completion()
             })
         })
@@ -8186,7 +8193,7 @@ impl FundingState<'_> {
         requirement: CounterCostRequirement,
         selected: &[(ObjectRef, CounterKind)],
     ) -> bool {
-        self.reachable_with_completion(goal, None, &mut |w| {
+        self.reachable_with_completion(goal, None, None, &mut |w| {
             w.counter_payment_possible(goal, requirement, selected)
         })
     }
@@ -8310,7 +8317,7 @@ impl Game {
         if game.state.attack_enlist.is_none() && game.chosen_attack_exertions().next().is_none() {
             return state.reachable(goal);
         }
-        state.reachable_with_completion(goal, None, &mut |world| {
+        state.reachable_with_completion(goal, None, None, &mut |world| {
             game.combat_costs_payable_in(world, goal.actor) && world.cost_completion()
         })
     }
@@ -8570,7 +8577,7 @@ impl FundingState<'_> {
         if let Pending::PlotPayment { .. } = pending {
             next.required_plot_payment = self.game.plot_payment();
         }
-        next.reachable_with_completion(&goal, None, &mut |world| {
+        next.reachable_with_completion(&goal, None, None, &mut |world| {
             let valid = match pending {
                 Pending::RoomUnlockPayment { .. } => world
                     .game
@@ -8717,6 +8724,7 @@ impl Game {
         Some(
             world
                 .mana_moves_for(&goal, Some(resource), proposed.as_ref())
+                .steps
                 .iter()
                 .filter(|step| step.ability == Some(key.ability))
                 .any(|step| {

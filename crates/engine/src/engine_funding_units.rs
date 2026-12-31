@@ -272,10 +272,16 @@ impl<'g> Search<'_, 'g> {
         // Contribution mechanics can change how SourceClasses groups lands.
         let shared = self.modes.filter(|_| !inventory.contributions);
         let local;
-        let modes = match shared {
-            Some(cache) => cache.get_or_init(|| w.moves(self.goal)),
-            None => {
-                local = w.moves(self.goal);
+        let modes = if let Some(modes) = shared.and_then(OnceCell::get) {
+            modes
+        } else {
+            let found = w.mana_moves_for(self.goal, None, None);
+            if let Some(cache) = shared
+                && !found.goal_specific
+            {
+                cache.get_or_init(|| found.steps)
+            } else {
+                local = found.steps;
                 &local
             }
         };
