@@ -586,6 +586,8 @@ pub struct CardExtras {
     pub companion: Option<CompanionCondition>,
     /// Printed total toxic value before copy exceptions and continuous effects.
     pub toxic: u32,
+    /// The selected face has devoid. Its Oracle color mask is zero even with colored symbols.
+    pub devoid: bool,
     pub snow: bool,
     /// Snow symbols in the cost of each listed printed activation.
     pub activation_snow_costs: &'static [(u16, u8)],
@@ -857,6 +859,7 @@ impl CardExtras {
         draft: None,
         companion: None,
         toxic: 0,
+        devoid: false,
         snow: false,
         activation_snow_costs: &[],
         has_rules_abilities: None,

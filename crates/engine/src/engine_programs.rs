@@ -1726,6 +1726,7 @@ impl Game {
                     }
                     TriggerCondition::SelfEvokedEnters => same && event.evoked,
                     TriggerCondition::SelfSpectacleEnters => same && event.spectacle,
+                    TriggerCondition::SelfSurged => same && event.surged,
                     TriggerCondition::SelfEntersSameColorManaSpent(minimum) => {
                         same && event
                             .cast_event
@@ -1913,6 +1914,7 @@ impl Game {
                     | TriggerCondition::ControlledCreatureCombatDamagesPlaneswalker
                     | TriggerCondition::ControlledDeathtouchCreatureDamagesPlaneswalker
                     | TriggerCondition::ControlledDeathtouchCreatureDamagesPlayerOrPlaneswalker
+                    | TriggerCondition::AttachedDealtDamage
                     | TriggerCondition::AttachedDealtCombatDamage
                     | TriggerCondition::AttachedDealtCombatDamageToCreature
                     | TriggerCondition::AttachedDealtCombatDamageToPlayerOrBattle
@@ -6049,6 +6051,7 @@ impl Game {
                         movement.warp_controller = item.delayed_warp_controller();
                         movement.apply_impending_cost(item.cast);
                         movement.spectacle = item.cast.is_some_and(|cast| cast.spectacle);
+                        movement.surged = item.surge_payment_symbols().is_some();
                         self.stage_entries(vec![movement], None);
                         self.give_priority();
                         return;
@@ -6106,6 +6109,7 @@ impl Game {
                                 || c.evidence == Some(true)
                                 || c.impending
                                 || c.spectacle
+                                || item.surge_payment_symbols().is_some()
                                 || c.phyrexian_life != 0
                                 || matches!(c.gift, Some(GiftDeclaration::Promised { .. }))
                                 || matches!(
@@ -6177,6 +6181,7 @@ impl Game {
                                 item.cast.filter(|_| !item.is_copy).map(|c| c.origin);
                             movement.evoked = item.cast.is_some_and(|c| c.evoked);
                             movement.spectacle = item.cast.is_some_and(|c| c.spectacle);
+                            movement.surged = item.surge_payment_symbols().is_some();
                             movement.apply_impending_cost(item.cast);
                             movement.linked_cast_exile = linked_cast_exile.into();
                             movement.offspring_paid =
@@ -8079,6 +8084,25 @@ impl Game {
                 Instruction::CopyEnteringOnSourceUntilEndKeepingName => {
                     self.copy_entering_on_source_until_end_keeping_name(&item);
                 }
+                Instruction::RevealTopIfCreature { skip } => {
+                    if !self.reveal_top_for_copy(&item) {
+                        self.state.active_resolution_mut().pc += skip;
+                    }
+                }
+                Instruction::CopyRevealedTopToOtherCreaturesUntilEnd => {
+                    self.copy_revealed_top_to_others(&item);
+                }
+                Instruction::MayBottomRevealedTop => {
+                    if self.remembered_library_top(item.controller).is_some()
+                        && self.start_optional_bottom_of_top(&item) {
+                        return Ok(());
+                    }
+                }
+                Instruction::RevealTopMayDeployPermanent { maximum } => {
+                    if self.start_public_top_deployment(&item, maximum) {
+                        return Ok(());
+                    }
+                }
                 Instruction::RevealTopCopyCreatureOnSourceUntilEnd(keywords) => {
                     self.reveal_top_copy_creature_on_source_until_end(&item, keywords);
                 }
@@ -8731,8 +8755,11 @@ impl Game {
                         return Ok(());
                     }
                 }
+                Instruction::PreventNextDamageFromTarget => {
+                    self.shield_next_target_damage(&item, None);
+                }
                 Instruction::PreventNextTargetCombatDamageToPlayersForTokens(token) => {
-                    self.shield_target_combat_damage_for_tokens(&item, token);
+                    self.shield_next_target_damage(&item, Some(token));
                 }
                 Instruction::CopyEntryBatchCreature => {
                     if !self.entry_batch_copy_options().is_empty() {
@@ -9547,6 +9574,9 @@ impl Game {
                             }
                             crate::cards::LiveTargetPredicate::Colors(colors) => {
                                 ability_world::CharacteristicWorld::colors(self, id) & colors != 0
+                            }
+                            crate::cards::LiveTargetPredicate::Attacking => {
+                                ability_world::CharacteristicWorld::attacking(self, id)
                             }
                             crate::cards::LiveTargetPredicate::Blocking => {
                                 self.state.blocking.contains(&id)
@@ -12241,7 +12271,7 @@ impl Game {
                         }
                         _ => unreachable!(),
                     };
-                    if self.start_private_top_type_selection(&item, destination, kinds) {
+                    if self.start_top_type_selection(&item, destination, kinds, false) {
                         return Ok(());
                     }
                 }
@@ -13184,8 +13214,14 @@ impl Game {
                         self.attach_equipment(equipment, target);
                     }
                 }
-                Instruction::AttachTargetEquipmentToEntering => {
-                    if let Some(recipient) = item.entering_object
+                Instruction::AttachTargetEquipmentToEntering
+                | Instruction::AttachTargetEquipmentToSource => {
+                    let recipient = if instruction == Instruction::AttachTargetEquipmentToSource {
+                        item.source.map(|source| source.object)
+                    } else {
+                        item.entering_object
+                    };
+                    if let Some(recipient) = recipient
                         && let Some(equipment) = item
                             .targets
                             .iter()
@@ -15094,6 +15130,13 @@ impl Game {
                         .get_or_insert_with(Default::default)
                         .blocker_colors_prohibited_this_turn |= colors;
                 }
+                Instruction::TargetsCannotBlockSourceThisTurn => {
+                    self.prohibit_targets_blocking_source(&item);
+                }
+                Instruction::ProhibitBlocksByGreaterToughnessThisTurn => {
+                    self.state.combat_rules.get_or_insert_with(Default::default)
+                        .greater_toughness_cannot_block_this_turn = true;
+                }
                 Instruction::ProhibitMonocoloredBlocksThisTurn => {
                     self.state
                         .combat_rules
@@ -16806,7 +16849,10 @@ impl Game {
                     );
                 }
                 Instruction::ExileEachLibraryExceptBottomFaceDown(keep) => {
-                    self.exile_each_library_except_bottom_face_down(keep);
+                    self.exile_libraries_face_down(self.program_players(PlayerSet::Each, &item), keep);
+                }
+                Instruction::ExileLibrariesFaceDown(players) => {
+                    self.exile_libraries_face_down(self.program_players(players, &item), 0);
                 }
                 Instruction::ExileTopFaceDownPlay { amount, subtype } => {
                     self.exile_top_face_down_play(&item, amount, subtype)
@@ -16821,6 +16867,14 @@ impl Game {
                 Instruction::RevealHandForControlledCast(amount) => {
                     if self.start_hand_subset_controlled_cast(&item, amount) {
                         return Ok(());
+                    }
+                }
+                Instruction::RevealHandCheckOwnedName { name, skip } => {
+                    if !self.reveal_hand_check_owned_name(item.controller, name) {
+                        let resolution = self.state.resolving.as_mut().ok_or("active resolution")?;
+                        let skip_to = resolution.pc.checked_add(skip).ok_or("program offset")?;
+                        assert!(skip_to <= resolution.program.len());
+                        resolution.pc = skip_to;
                     }
                 }
                 Instruction::RevealHandCheckDistinctManaValues { minimum, skip } => {

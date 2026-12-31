@@ -32,6 +32,8 @@ pub struct ResolvedStatSubjectView {
     /// Power immediately before the latest departure or phase-out of this incarnation.
     /// A currently phased-in subject still uses its live stats.
     pub departure_power: Option<i128>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub departure_toughness: Option<i128>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
@@ -130,31 +132,32 @@ impl Game {
         }
     }
     pub(super) fn bind_stat_subject(&mut self, object: ObjectRef, program: &[Instruction]) {
-        let reads_power = linear::instructions(program).any(|instruction| {
+        use ResolvedStatValue::{EnteringPower, EnteringToughness};
+        let reads_stat = linear::instructions(program).any(|instruction| {
             matches!(
                 instruction,
                 Instruction::SetResolvedBaseStats {
-                    power: Some(ResolvedStatValue::EnteringPower),
+                    power: Some(EnteringPower | EnteringToughness),
                     ..
                 } | Instruction::SetResolvedBaseStats {
-                    toughness: Some(ResolvedStatValue::EnteringPower),
+                    toughness: Some(EnteringPower | EnteringToughness),
                     ..
                 } | Instruction::SetPermanentGroupBaseStats {
-                    power: Some(ResolvedStatValue::EnteringPower),
+                    power: Some(EnteringPower | EnteringToughness),
                     ..
                 } | Instruction::SetPermanentGroupBaseStats {
-                    toughness: Some(ResolvedStatValue::EnteringPower),
+                    toughness: Some(EnteringPower | EnteringToughness),
                     ..
                 } | Instruction::IfResolvedStatAtLeast {
-                    value: ResolvedStatValue::EnteringPower,
+                    value: EnteringPower | EnteringToughness,
                     ..
                 } | Instruction::SetPlayersLife {
-                    value: ResolvedStatValue::EnteringPower,
+                    value: EnteringPower | EnteringToughness,
                     ..
                 } | Instruction::IfEnteringPowerGreaterThanSource { .. }
             ) || instruction.reads_amount(|value| value == AmountValue::EnteringPower)
         });
-        if !reads_power {
+        if !reads_stat {
             return;
         }
         let facts = &mut self
@@ -166,21 +169,20 @@ impl Game {
             facts.push(ResolvedStatSubjectView {
                 object,
                 departure_power: None,
+                departure_toughness: None,
             });
         }
     }
-    pub(super) fn capture_stat_subject_battlefield_power(&mut self, before: &ObjectView) {
+    pub(super) fn capture_stat_subject_battlefield_stats(&mut self, before: &ObjectView) {
         if let Some(fact) = self.state.roles.as_mut().and_then(|roles| {
             roles
                 .stat_subjects
                 .iter_mut()
                 .find(|fact| fact.object == before.reference)
         }) {
-            fact.departure_power = Some(if before.is_creature() {
-                before.power
-            } else {
-                0
-            });
+            let creature = before.is_creature();
+            fact.departure_power = Some(if creature { before.power } else { 0 });
+            fact.departure_toughness = Some(if creature { before.toughness } else { 0 });
         }
     }
     pub(super) fn resolved_stat_value(
@@ -237,7 +239,8 @@ impl Game {
                     }))
                 }
             }
-            ResolvedStatValue::EnteringPower => {
+            ResolvedStatValue::EnteringPower | ResolvedStatValue::EnteringToughness => {
+                let power = value == ResolvedStatValue::EnteringPower;
                 let subject = item.entering_object?;
                 let fact = self
                     .state
@@ -247,13 +250,16 @@ impl Game {
                     .iter()
                     .find(|fact| fact.object == subject)?;
                 if self.on_battlefield(subject.card) && self.object_ref(subject.card) == subject {
-                    Some(if self.is_creature(subject.card) {
-                        self.stats(subject.card).power
+                    let stats = if self.is_creature(subject.card) {
+                        self.stats(subject.card)
                     } else {
-                        0
-                    })
-                } else {
+                        Stats::default()
+                    };
+                    Some(if power { stats.power } else { stats.toughness })
+                } else if power {
                     fact.departure_power
+                } else {
+                    fact.departure_toughness
                 }
             }
             ResolvedStatValue::GreatestOtherAttackingCreaturePower => {

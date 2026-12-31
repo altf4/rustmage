@@ -130,6 +130,7 @@ pub(super) struct EntryMove {
     pub phyrexian_life: u16,
     pub evoked: bool,
     pub spectacle: bool,
+    pub surged: bool,
     pub cast_for_impending: bool,
     pub linked_cast_exile: legality_work::Rows<ObjectRef>,
     pub cast_event: Option<Box<CastPaymentEvent>>,
@@ -173,12 +174,7 @@ pub(super) fn apply_player_entry_counter_grants<W: ability_world::Characteristic
         {
             continue;
         }
-        let kinds = if movement.requires_characteristic_preview(world) {
-            preview(&movement.replacement_preview())
-                .map_or_else(|| movement.entry_kinds(), |v| v.kinds)
-        } else {
-            movement.entry_kinds()
-        };
+        let kinds = movement.prospective_kinds(world, |m| preview(&m.replacement_preview()));
         if kinds & 1 != 0 && each_creature != 0 {
             movement.counters.add(CounterKind::PlusOne, each_creature);
         }
@@ -376,6 +372,7 @@ pub(super) enum EntryOffer {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct EntryBatch {
+    pub frozen: Option<replacements::FrozenTokenSources>,
     pub atomic_cost: Option<Box<AtomicCostCheckpoint>>,
     pub temporary_copy: Option<Box<SpellView>>,
     completion: Option<EntryCompletion>,
@@ -616,6 +613,17 @@ impl EntryMove {
         ))
         .then_some(choice)
     }
+    fn prospective_kinds<W: ability_world::CharacteristicWorld + ?Sized>(
+        &self,
+        world: &W,
+        preview: impl FnOnce(&Self) -> Option<ObjectView>,
+    ) -> u16 {
+        if self.requires_characteristic_preview(world) {
+            preview(self).map_or_else(|| self.entry_kinds(), |view| view.kinds)
+        } else {
+            self.entry_kinds()
+        }
+    }
     pub(super) fn qualify_effect_counter<W: ability_world::CharacteristicWorld + ?Sized>(
         &mut self,
         world: &W,
@@ -626,11 +634,7 @@ impl EntryMove {
         {
             return;
         }
-        let kinds = if self.requires_characteristic_preview(world) {
-            preview(self).map_or_else(|| self.entry_kinds(), |view| view.kinds)
-        } else {
-            self.entry_kinds()
-        };
+        let kinds = self.prospective_kinds(world, preview);
         if self.effect_counter_kinds != 0 && kinds & self.effect_counter_kinds == 0 {
             self.effect_counter = None;
         }
@@ -843,6 +847,7 @@ impl EntryMove {
             phyrexian_life: 0,
             evoked: false,
             spectacle: false,
+            surged: false,
             cast_for_impending: false,
             linked_cast_exile: Default::default(),
             cast_event: None,
@@ -863,6 +868,7 @@ impl EntryMove {
 impl EntryBatch {
     pub fn bytes(&self) -> usize {
         std::mem::size_of::<Self>()
+            + self.frozen.as_ref().map_or(0, |sources| sources.bytes())
             + match &self.offer {
                 Some(EntryOffer::Copy { external, .. }) => {
                     external.len() * std::mem::size_of::<u64>()
@@ -1381,7 +1387,36 @@ impl Game {
             }))),
         );
     }
+    pub(super) fn stage_simultaneous_entries(
+        &mut self,
+        moves: Vec<EntryMove>,
+        frozen: Option<replacements::FrozenTokenSources>,
+    ) {
+        self.stage_entry_transaction(moves, None, None, None, None, None, frozen);
+    }
+
     fn stage_entries_inner(
+        &mut self,
+        moves: Vec<EntryMove>,
+        shuffle_after: Option<Player>,
+        discard_context: Option<discard_events::DiscardContext>,
+        temporary_copy: Option<Box<SpellView>>,
+        atomic_cost: Option<Box<AtomicCostCheckpoint>>,
+        completion: Option<EntryCompletion>,
+    ) {
+        self.stage_entry_transaction(
+            moves,
+            shuffle_after,
+            discard_context,
+            temporary_copy,
+            atomic_cost,
+            completion,
+            None,
+        );
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn stage_entry_transaction(
         &mut self,
         mut moves: Vec<EntryMove>,
         shuffle_after: Option<Player>,
@@ -1389,6 +1424,7 @@ impl Game {
         temporary_copy: Option<Box<SpellView>>,
         atomic_cost: Option<Box<AtomicCostCheckpoint>>,
         completion: Option<EntryCompletion>,
+        frozen: Option<replacements::FrozenTokenSources>,
     ) {
         if atomic_cost.is_none() && self.replay_frozen_mana_entries() {
             return;
@@ -1430,6 +1466,7 @@ impl Game {
             }
         }
         let batch = EntryBatch {
+            frozen,
             atomic_cost,
             temporary_copy,
             completion,
@@ -1517,6 +1554,25 @@ impl Game {
         movement.reject_aura_entry();
     }
 
+    fn batch_has_counter_replacements(&self, moves: &[EntryMove]) -> bool {
+        // Every member sees the same pre-entry battlefield. Only the
+        // entrant's own replacement text varies within this batch.
+        let external = std::cell::LazyCell::new(|| {
+            replacements::entry_kind_sensitive(self)
+                || self.state.static_sources.iter().any(|&id| {
+                    self.state.objects[id as usize]
+                        .card
+                        .replacement_effects()
+                        .any(|spec| spec.replaces_permanent_counters())
+                })
+        });
+        legality_work::rows(moves).iter().any(|m| {
+            m.destination == Zone::Battlefield
+                && m.counters.has_any()
+                && (m.before.card.replacement_effects().next().is_some() || *external)
+        })
+    }
+
     fn initialize_entry_batch(&mut self, mut batch: EntryBatch) {
         let mut moves = std::mem::take(&mut batch.moves);
         // Freeze counter quantities before any entry payment or tap decision.
@@ -1570,6 +1626,7 @@ impl Game {
             }
         }
         let mut tap_events = Vec::new();
+        let mut group = death_entries::Group::default();
         for (index, movement) in moves.iter_mut().enumerate() {
             if movement.skipped {
                 continue;
@@ -1609,21 +1666,37 @@ impl Game {
                     ),
                 }
             };
-            let mut effects = self.entry_tap_effects(movement);
-            let preview = movement
-                .requires_characteristic_preview(self)
+            let frozen = batch
+                .frozen
+                .as_ref()
+                .map(|frozen| group.get(self, &frozen.entries, movement));
+            let mut effects = if let Some(rules) = frozen {
+                movement.tapped |= rules.tapped;
+                movement.riot = rules.riot;
+                for (&kind, &amount) in &rules.bonuses {
+                    movement.counters.add(kind, amount);
+                }
+                rules.taps.clone()
+            } else {
+                self.entry_tap_effects(movement)
+            };
+            let preview = (frozen.is_none() && movement.requires_characteristic_preview(self))
                 .then(|| self.ghost_entry_preview(&movement.replacement_preview()))
                 .flatten();
             let prospective_kinds = preview
                 .as_ref()
                 .map_or_else(|| movement.entry_kinds(), |view| view.kinds);
-            if !entry_tap::controlled_creature_attacking_entry_sources(
-                self,
-                movement.controller,
-                prospective_kinds,
-            )
-            .is_empty()
-            {
+            if frozen.map_or_else(
+                || {
+                    !entry_tap::controlled_creature_attacking_entry_sources(
+                        self,
+                        movement.controller,
+                        prospective_kinds,
+                    )
+                    .is_empty()
+                },
+                |rules| rules.attacking,
+            ) {
                 movement.attacking_entry_creature = true;
                 if movement.attacking.is_none() {
                     movement.choose_attacking_defender = true;
@@ -1641,12 +1714,13 @@ impl Game {
             }
             if effects.is_empty() {
                 movement.tapped |= intrinsic_tapped
-                    || self.external_entry_kinds_require_tapped(
-                        prospective_kinds,
-                        movement.controller,
-                        movement.before.card.is_basic_land(),
-                        movement.entry_snow(preview.as_ref()),
-                    );
+                    || frozen.is_none()
+                        && self.external_entry_kinds_require_tapped(
+                            prospective_kinds,
+                            movement.controller,
+                            movement.before.card.is_basic_land(),
+                            movement.entry_snow(preview.as_ref()),
+                        );
             } else {
                 // The incoming event retains instruction-level tapped entry;
                 // intrinsic/global tapped replacements have not yet applied.
@@ -1709,11 +1783,17 @@ impl Game {
             .map(|(i, _)| i)
             .collect::<Vec<_>>();
         linear::order(&mut counter_order, controller_order);
-        let riot_grant = riot::grants_riot(self);
+        let riot_grant = if batch.frozen.is_some() {
+            riot::GrantRecipients::default()
+        } else {
+            riot::grants_riot(self)
+        };
         let mut riot_order: Vec<_> = moves
             .iter()
             .enumerate()
-            .filter_map(|(i, movement)| riot::potential(movement, riot_grant).then_some(i))
+            .filter_map(|(i, movement)| {
+                (movement.riot.is_some() || riot::potential(movement, riot_grant)).then_some(i)
+            })
             .collect();
         if !riot_order.is_empty() {
             linear::order(&mut riot_order, controller_order);
@@ -1737,22 +1817,15 @@ impl Game {
                 )
             })
         {
-            self.add_entry_counter_bonuses(&mut batch.moves);
+            self.add_entry_counter_bonuses(&mut batch.moves, batch.frozen.is_some());
             batch.entry_bonuses_ready = true;
             Self::rebuild_entry_counter_order(&mut batch, self.state.active);
         }
-        let counter_replacements = batch.moves.iter().any(|m| {
-            m.destination == Zone::Battlefield
-                && m.counters.has_any()
-                && (replacements::entry_kind_sensitive(self)
-                    || m.before.card.replacement_effects().next().is_some()
-                    || self.state.static_sources.iter().any(|&id| {
-                        self.state.objects[id as usize]
-                            .card
-                            .replacement_effects()
-                            .any(|spec| spec.replaces_permanent_counters())
-                    }))
-        });
+        let counter_replacements = batch
+            .frozen
+            .as_ref()
+            .is_some_and(|sources| sources.entries.has_counter_replacements())
+            || self.batch_has_counter_replacements(&batch.moves);
         // Atomic costs must always pass through advance_entries, even when
         // there are no entry choices: that path revalidates every component
         // and rolls the entire payment back before any event is committed.
@@ -2487,6 +2560,7 @@ impl Game {
             }
             event.evoked = movement.evoked;
             event.spectacle = movement.spectacle;
+            event.surged = movement.surged;
             if event.moved
                 && event.destination == Zone::Battlefield
                 && !movement.linked_cast_exile.is_empty()
@@ -3284,7 +3358,7 @@ impl Game {
                 .entry_bonuses_ready
             {
                 let mut batch = self.state.entry_batch.take().or_rollback("entry batch");
-                self.add_entry_counter_bonuses(&mut batch.moves);
+                self.add_entry_counter_bonuses(&mut batch.moves, batch.frozen.is_some());
                 batch.entry_bonuses_ready = true;
                 Self::rebuild_entry_counter_order(&mut batch, self.state.active);
                 self.state.entry_batch = Some(batch);
@@ -3321,7 +3395,7 @@ impl Game {
                 } else {
                     None
                 };
-                let p = replacements::CounterPlacement {
+                let mut p = replacements::CounterPlacement {
                     placed_by: m.controller,
                     object: m.before.reference,
                     card: m.before.card,
@@ -3350,6 +3424,16 @@ impl Game {
                     phyrexian_life: m.intrinsic_entry_phyrexian_life(),
                     private: !visible(&m, m.before.owner.other(), &self.state.known_hand),
                 };
+                if let Some(frozen) = self
+                    .state
+                    .entry_batch
+                    .as_ref()
+                    .and_then(|b| b.frozen.as_ref())
+                {
+                    frozen
+                        .entries
+                        .apply_types(p.controller, &mut p.kind, &mut p.subtypes);
+                }
                 self.stage_counter_placements(vec![p], replacements::ResumeMode::Entry);
                 if self.advance_replacements(false) {
                     return true;
@@ -3936,6 +4020,7 @@ impl Game {
                                     | crate::cards::StaticAbilityFragment::OtherControlledNonHumanEntryCounter
                                     | crate::cards::StaticAbilityFragment::OtherControlledChosenCreatureEntryCounter
                                     | crate::cards::StaticAbilityFragment::ControlledLegendaryCreatureEntryCounter(_)
+                                    | crate::cards::StaticAbilityFragment::ControlledPlaneswalkerEntryLoyalty
                             )
                         })
         })
@@ -3954,13 +4039,19 @@ impl Game {
             u128::from(batch.moves[i].controller != active)
         });
     }
-    fn add_entry_counter_bonuses(&self, moves: &mut [EntryMove]) {
+    fn add_entry_counter_bonuses(&self, moves: &mut [EntryMove], frozen: bool) {
         apply_player_entry_counter_grants(self, moves, |m| self.ghost_entry_preview(m));
+        // A token replacing a death already used the complete pre-event set.
+        if frozen {
+            return;
+        }
         let mut chosen_counters = [
             std::collections::BTreeMap::new(),
             std::collections::BTreeMap::new(),
         ];
         let mut chosen_providers = std::collections::BTreeMap::new();
+        let mut loyalty = [0u64; 2];
+        let query = std::cell::LazyCell::new(|| self.characteristic_query());
         // Only a live provider unlocks the battlefield count. Ordinary entry
         // batches never acquire an all-object scan from this mechanic.
         for &id in &self.state.static_sources {
@@ -3998,6 +4089,16 @@ impl Game {
                         .checked_add(1)
                         .capacity("entry counter providers exhausted");
                     chosen_providers.insert(self.object_ref(id), (source.controller, name));
+                }
+                if matches!(
+                    fragment,
+                    StaticAbilityFragment::ControlledPlaneswalkerEntryLoyalty
+                ) && query.continuous_fragment_available(id, |f| std::ptr::eq(f, fragment))
+                {
+                    let count = &mut loyalty[source.controller.index()];
+                    *count = count
+                        .checked_add(1)
+                        .capacity("entry counter providers exhausted");
                 }
                 if let StaticAbilityFragment::ControlledLegendaryCreatureEntryCounter(kind) =
                     *fragment
@@ -4161,6 +4262,26 @@ impl Game {
                     }
                 }
             }
+        }
+        // Count only providers already on the battlefield. Evaluate each entrant
+        // once, before the ordinary counter replacement and prohibition pass.
+        if loyalty != [0; 2] {
+            ability_evaluation::during_visit(self, || {
+                legality_work::charge(moves.len());
+                for movement in moves.iter_mut() {
+                    let amount = loyalty[movement.controller.index()];
+                    if amount == 0 || movement.skipped || movement.destination != Zone::Battlefield
+                    {
+                        continue;
+                    }
+                    let kinds = movement.prospective_kinds(self, |m| {
+                        self.ghost_entry_preview(&m.replacement_preview())
+                    });
+                    if kinds & crate::cards::PLANESWALKER_KIND != 0 {
+                        movement.counters.add(CounterKind::Loyalty, amount);
+                    }
+                }
+            });
         }
         if chosen_providers.is_empty() {
             return;

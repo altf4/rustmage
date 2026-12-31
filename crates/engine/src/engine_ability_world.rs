@@ -1018,7 +1018,23 @@ pub(super) trait CharacteristicWorld {
             .unwrap_or_else(|| recipe.top().name())
     }
     fn intrinsic_keywords(&self, id: CardId) -> Keywords {
-        self.recipe(id).intrinsic_keywords()
+        let recipe = self.recipe(id);
+        let mut keywords = recipe.intrinsic_keywords();
+        // Printed hexproof from a quality participates in layer six alongside
+        // ordinary hexproof. Reading the printed fragment again after that
+        // layer would resurrect an ability removed by a later effect.
+        if self.object(id).zone == Zone::Battlefield {
+            for group in recipe.definition.static_ability_groups() {
+                for fragment in group.fragments {
+                    if let StaticAbilityFragment::QualifiedHexproof(filter) = fragment
+                        && entry_modes::group_enabled(self, self.reference(id), group)
+                    {
+                        keywords = keywords.union(filter.hexproof_keyword());
+                    }
+                }
+            }
+        }
+        keywords
     }
     fn copied_keywords(&self, id: CardId) -> Keywords {
         let recipe = self.recipe(id);
@@ -1053,21 +1069,37 @@ pub(super) trait CharacteristicWorld {
     }
     fn snow(&self, id: CardId) -> bool {
         let recipe = self.recipe(id);
-        (recipe.top().is_snow() || recipe.exceptions.add_snow) && !self.face_down(id)
-// Type changes start before ability removal (CR 613.6).
-// A layer-six condition may itself read snow. Resolve the
-// printed type group here without re-entering that evaluation.
-|| self.object(id).zone == Zone::Battlefield
-    && self.attachment_sources().iter().any(|&source| {
-        let provider = self.object(source);
-        provider.attached_to == Some(self.reference(id))
-            && self.recipe(source).definition.static_ability_groups().iter().any(|group| {
-                group.first_layer == crate::cards::AbilityLayer::Type
-                    && group.fragments.iter().any(|f| matches!(f, StaticAbilityFragment::AttachedSnow))
-                    && entry_modes::group_enabled(self, self.reference(source), group)
-            })
-            && self.attached(self.reference(source), id)
-    })
+        if (recipe.top().is_snow() || recipe.exceptions.add_snow) && !self.face_down(id) {
+            return true;
+        }
+        if self.object(id).zone != Zone::Battlefield || !self.has_attachment_sources() {
+            return false;
+        }
+        // Type changes start before ability removal (CR 613.6). A layer-six
+        // condition can read snow, so inspect the printed type group directly.
+        let recipient = self.reference(id);
+        let providers = self.contributor_providers();
+        let candidates = providers.as_ref().map_or_else(
+            || self.attachment_sources(),
+            |index| index.attachments_for(recipient),
+        );
+        candidates.iter().any(|&source| {
+            self.object(source).attached_to == Some(recipient)
+                && self
+                    .recipe(source)
+                    .definition
+                    .static_ability_groups()
+                    .iter()
+                    .any(|group| {
+                        group.first_layer == crate::cards::AbilityLayer::Type
+                            && group
+                                .fragments
+                                .iter()
+                                .any(|f| matches!(f, StaticAbilityFragment::AttachedSnow))
+                            && entry_modes::group_enabled(self, self.reference(source), group)
+                    })
+                && self.attached(self.reference(source), id)
+        })
     }
     fn intrinsic_mana_color(&self, id: CardId) -> Option<usize> {
         self.intrinsic_mana_color_with_layers(id, None)
@@ -2661,10 +2693,7 @@ pub(super) trait CharacteristicWorld {
     }
     fn equipped(&self, id: CardId) -> bool {
         self.object(id).zone == Zone::Battlefield
-            && self
-                .attachment_sources()
-                .iter()
-                .any(|&source| self.equipment_attached_to(source, self.reference(id)))
+            && ability_evaluation::equipped(self, self.reference(id))
     }
     /// Whether an Aura or Equipment is attached, and whether one qualifies as a modification.
     fn attachment_status(&self, target: ObjectRef) -> (bool, bool) {
@@ -2672,8 +2701,12 @@ pub(super) trait CharacteristicWorld {
         if object.zone != Zone::Battlefield || self.reference(target.card) != target {
             return (false, false);
         }
+        self.attachment_status_from(target, self.attachment_sources())
+    }
+    fn attachment_status_from(&self, target: ObjectRef, sources: &[CardId]) -> (bool, bool) {
+        let object = self.object(target.card);
         let mut enchanted = false;
-        for &id in self.attachment_sources() {
+        for &id in sources {
             let attachment = self.object(id);
             if attachment.zone != Zone::Battlefield || attachment.attached_to != Some(target) {
                 continue;

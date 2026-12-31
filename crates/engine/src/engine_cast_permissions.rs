@@ -338,7 +338,11 @@ impl Game {
             .linked_choices
             .as_ref()
             .filter(|state| !state.links.is_empty() || !state.ability_exile_links.is_empty());
-        if (linked.is_some() || self.state.entry_values.is_some()) && {
+        let timed_names = self.state.roles.as_ref().is_some_and(|roles| {
+            roles.owner_cast_prohibitions.is_some()
+                || roles.prohibited_opponent_cast_names.is_some()
+        });
+        if (timed_names || linked.is_some() || self.state.entry_values.is_some()) && {
             let prohibited = ability_evaluation::source_cast_name_bans(self, actor, || {
                 self.source_cast_name_bans(actor, linked.map(Box::as_ref))
             });
@@ -346,21 +350,6 @@ impl Game {
                 && linear::name_keys(proposed_name()).any(|key| prohibited.contains(key))
         } {
             return true;
-        }
-        if let Some(names) = self
-            .state
-            .roles
-            .as_ref()
-            .and_then(|roles| roles.prohibited_opponent_cast_names.as_ref())
-            && !definition.name().is_empty()
-        {
-            let proposed = proposed_name();
-            if names
-                .iter()
-                .any(|(controller, name)| *controller != actor && name.matches(proposed))
-            {
-                return true;
-            }
         }
         let prohibited = self.prohibited_cast_values(actor);
         if !prohibited.is_empty()
@@ -409,6 +398,26 @@ impl Game {
         linked: Option<&linked_choices::ChoiceState>,
     ) -> SourceCastNameBans {
         let mut names = SourceCastNameBans::new();
+        // Collect timed and source-dependent restrictions once per actor and
+        // visit. Check the proposed spell face, independent of who owns it.
+        if let Some(roles) = &self.state.roles {
+            if let Some(bans) = &roles.owner_cast_prohibitions {
+                for row in bans {
+                    legality_work::relation_reads(1);
+                    if row.player == actor {
+                        names.extend(linear::name_keys(row.name));
+                    }
+                }
+            }
+            if let Some(bans) = &roles.prohibited_opponent_cast_names {
+                for &(controller, name) in bans {
+                    legality_work::relation_reads(1);
+                    if controller != actor {
+                        names.extend(linear::name_keys(name.as_str()));
+                    }
+                }
+            }
+        }
         if let Some(rows) = &self.state.entry_values {
             for row in rows.iter() {
                 let EntryChoiceValue::CardName(name) = row.value else {
@@ -1564,7 +1573,8 @@ impl Game {
         let flashback_counter_x =
             method == CastMethod::Flashback && definition.flashback_uses_counter_x();
         let resolution_cast_x_symbols = self.resolution_cast_x_symbols(&item);
-        let fixed_x = source_alternative
+        let surge_x = item.surge_payment_symbols().is_some_and(|n| n > 0);
+        let fixed_x = source_alternative && !surge_x
             || cleave.is_some_and(|spec| spec.x_symbols == 0)
             || method == CastMethod::Madness && resolution_cast_x_symbols == 0
             || matches!(
@@ -1635,7 +1645,8 @@ impl Game {
                 || definition.foretell_x_symbols() > 0,
                 |face| face.x_symbols() > 0,
             );
-        let scalar_x = foretell_x
+        let scalar_x = surge_x
+            || foretell_x
             || flashback_counter_x
             || waterbend_x
             || resolution_cast_x_symbols > 0
@@ -1723,7 +1734,10 @@ impl Game {
         {
             return false;
         }
+        // A variable printed alternative may have fewer X symbols than
+        // the normal cost. Test its own funded domain on the proposal below.
         if scalar_x
+            && !surge_x
             && resolution_cast_x_symbols == 0
             && !method.is_escape()
             && method != CastMethod::Foretell

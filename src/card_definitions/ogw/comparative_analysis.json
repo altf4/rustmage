@@ -1,0 +1,58 @@
+{
+  "name": "Comparative Analysis",
+  "catalogue_id": 18400,
+  "oracle_id": "59b869b9-cb48-4152-ad91-52f582e2df5b",
+  "facts_sha256": "e9868892482096d9c611ba008e0644acccbc0357c7b878d120ad740ae91f8b13",
+  "physical_metadata_sha256": "7b87b774f160c382cd018ca85cb6e9e04059187d2f94082f7f744d2b1de6a416",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/c/ComparativeAnalysis.java",
+  "java_sha256": "d848754c15d4b141e29a99a53b33860049ad37e66eab4174de495f6237f197d1",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardTargetEffect.java",
+      "sha256": "1d131bf3ff4ac75e46660190098938610581d961ad6d8f39e553c9c200f7a467"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/SurgeAbility.java",
+      "sha256": "14975c9ea114eebed2dd5578a3b4c4ea47ea3c0396e866c143398555c946d8c6"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/TargetPlayer.java",
+      "sha256": "36179d4a02c9e6216c0844db52d312bde0be07181238041064691b98d92a6eba"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/oath-gatewatch-mechanics-2015-12-28",
+  "scryfall_reference": {
+    "scryfall_id": "dd83129b-7e8c-4cc5-a7b3-e0ae221d7ad4",
+    "set": "ogw",
+    "collector_number": "51",
+    "uri": "https://scryfall.com/card/ogw/51/comparative-analysis?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/dd83129b-7e8c-4cc5-a7b3-e0ae221d7ad4",
+    "type_line": "Instant",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+    "oracle_text_sha256": "1415064e7993d1b8e1ac50fd27cde67696befb7336c6f1b3adecb2475cb7805e"
+  },
+  "complete": true,
+  "rules_tests": [
+    "ogw_wu_surge::analysis_can_give_either_player_two_cards_even_on_the_opponents_turn"
+  ]
+}

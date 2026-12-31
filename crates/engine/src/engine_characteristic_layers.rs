@@ -235,7 +235,7 @@ pub(super) fn has_equipment_form<W: CharacteristicWorld + ?Sized>(world: &W, id:
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn grants_legendary<W: CharacteristicWorld + ?Sized>(world: &W, id: CardId) -> bool {
     if world.object(id).zone != Zone::Battlefield
-        || (world.attachment_sources().is_empty()
+        || (!world.has_attachment_sources()
             && world.roles().is_none_or(|r| r.animations.is_empty()))
     {
         return false;

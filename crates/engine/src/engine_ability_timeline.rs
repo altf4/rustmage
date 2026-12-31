@@ -327,9 +327,6 @@ impl Game {
         let mut recipients = Vec::new();
         let found = ability_evaluation::during_visit(self, || {
             let query = self.characteristic_query();
-            let qualified = allowed
-                .intersection(Keywords::HEXPROOF_ABILITIES)
-                .without(Keywords::HEXPROOF);
             let mut found = Keywords::NONE;
             for (id, object) in self.state.objects.iter().enumerate() {
                 legality_work::relation_reads(1);
@@ -345,10 +342,6 @@ impl Game {
                         }
                     }
                     found = found.union(query.keywords(id).intersection(allowed));
-                    let missing = qualified.without(found);
-                    if missing != Keywords::NONE {
-                        found = found.union(query.printed_qualified_hexproof_keywords(id, missing));
-                    }
                     if !share && found.contains(allowed) {
                         break;
                     }

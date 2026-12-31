@@ -182,6 +182,22 @@ impl Game {
         self.apply_damage_batch(&events);
     }
 
+    pub(super) fn group_power_damage_to_target(&mut self, item: &SpellView, sources: &[CardId]) {
+        let Some(target) = self.single_permanent_subject(item, Subject::Targets) else {
+            return;
+        };
+        let events = ability_evaluation::during_visit(self, || {
+            let query = self.characteristic_query().with_contributor_index();
+            sources
+                .iter()
+                .map(|&id| event_objects::actor(&query.object_view(id)))
+                .filter(|source| source.facts.power > 0)
+                .map(|source| power_damage_event(source, Target::Card(target)))
+                .collect::<Vec<_>>()
+        });
+        self.apply_damage_batch(&events);
+    }
+
     pub(super) fn permanents_deal_power_damage_to_themselves(
         &mut self,
         item: &SpellView,

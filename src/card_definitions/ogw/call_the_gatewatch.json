@@ -1,0 +1,58 @@
+{
+  "name": "Call the Gatewatch",
+  "catalogue_id": 18399,
+  "oracle_id": "652bfa31-b2eb-4cba-850f-1db02a83bb35",
+  "facts_sha256": "9f9f73c87f3a31d2c22def6dd8df451e1c1c5aa07ba73036946a9fb18ceeb114",
+  "physical_metadata_sha256": "e5c4197bd2394992ef1aca9330ce2ba3f072138fdd4fcf816408b45996ce50a6",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/c/CallTheGatewatch.java",
+  "java_sha256": "0ce89300b0c77cc57e5fe41da0268b1e16dd8dd08d9a0437724a01c96b23c78a",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/search/SearchLibraryPutInHandEffect.java",
+      "sha256": "d627ed22804c7861e4c4eba4a79711c429ab9a5ca2a975c26a0e174eca75a97a"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/common/FilterPlaneswalkerCard.java",
+      "sha256": "3cddbb9d0f7651b81d586f462ca10bf4a4cdb229013c7aa73fc71df06f1c0d24"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetCardInLibrary.java",
+      "sha256": "aa232149829b5411c2a88ce033c7317b0043920accd12409aea42a1e3d5d71c4"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/oath-gatewatch-mechanics-2015-12-28",
+  "scryfall_reference": {
+    "scryfall_id": "4719ac60-2cff-4abb-b9cc-b677d3ac945c",
+    "set": "ogw",
+    "collector_number": "16",
+    "uri": "https://scryfall.com/card/ogw/16/call-the-gatewatch?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/4719ac60-2cff-4abb-b9cc-b677d3ac945c",
+    "type_line": "Sorcery",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+    "oracle_text_sha256": "7c9ea527cb1a6a63f418022997de9ae4f2966a8671d4191cbea51d3eeb980fc5"
+  },
+  "complete": true,
+  "rules_tests": [
+    "ogw_wu_white::call_searches_for_a_planeswalker_and_shuffles_even_after_failing_to_find"
+  ]
+}

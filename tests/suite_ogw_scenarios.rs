@@ -1,0 +1,41 @@
+#![allow(dead_code)]
+use rustmage as _;
+#[path = "support/iko.rs"]
+mod iko;
+mod support;
+
+mod ogw_block_work_engine;
+mod ogw_br_cards;
+mod ogw_br_cohort;
+mod ogw_br_eldrazi;
+mod ogw_br_permanents;
+mod ogw_br_spells;
+mod ogw_br_surge;
+mod ogw_colorless_cards;
+mod ogw_colorless_engine;
+mod ogw_combat_engine;
+mod ogw_damage_engine;
+mod ogw_death_engine;
+mod ogw_death_links_engine;
+mod ogw_discard_engine;
+mod ogw_entry_engine;
+mod ogw_equipment_engine;
+mod ogw_gg_cards;
+mod ogw_group_damage_engine;
+mod ogw_groups_engine;
+mod ogw_library_engine;
+mod ogw_mana_engine;
+mod ogw_name_engine;
+mod ogw_prevention_entry_engine;
+mod ogw_punishment_engine;
+mod ogw_reprints;
+mod ogw_surge_engine;
+mod ogw_target_engine;
+mod ogw_target_lki_engine;
+mod ogw_wu_allies;
+mod ogw_wu_blue;
+mod ogw_wu_devoid;
+mod ogw_wu_support;
+mod ogw_wu_surge;
+mod ogw_wu_white;
+mod ogw_zone_engine;

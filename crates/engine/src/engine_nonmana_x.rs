@@ -316,6 +316,42 @@ impl Game {
         }
         if spec.min == 1
             && spec.max == 1
+            && matches!(base, TargetRule::Spell { .. })
+            && definition.cost
+                == (ActivationCost {
+                    additional: Some(AdditionalCost {
+                        kind: EffectChoiceKind::DiscardManaValue { value: None },
+                        ..AdditionalCost::DISCARD
+                    }),
+                    ..ActivationCost::ZERO
+                })
+            && definition.program.first() == Some(&Instruction::ActivationNonmanaX)
+            && self.item_activation_generic_increase(&a.item, false) == 0
+            && !self.item_has_activation_subtype_target_tax(&a.item)
+        {
+            // The sole payment is one card. Intersect the two ordered domains
+            // once instead of rescanning the private hand for each stack value.
+            let mut hand = Vec::new();
+            for (i, object) in self.state.objects.iter().enumerate() {
+                if object.zone == Zone::Hand
+                    && object.owner == a.item.controller
+                    && object.is_card()
+                    && i != source.id as usize
+                    && let Ok(value) = u32::try_from(self.object_mana_value(i as CardId))
+                {
+                    hand.push(value);
+                }
+            }
+            linear::order(&mut hand, |&v| u128::from(v));
+            let mut available = hand.into_iter().peekable();
+            values.retain(|value| {
+                while available.peek().is_some_and(|next| next < value) {
+                    available.next();
+                }
+                available.peek() == Some(value)
+            });
+        } else if spec.min == 1
+            && spec.max == 1
             && matches!(base, TargetRule::Object(_) | TargetRule::Spell { .. })
             && matches!(
                 definition.program.first(),

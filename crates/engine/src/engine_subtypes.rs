@@ -936,13 +936,25 @@ fn add_cross_zone_creature_subtypes<W: super::ability_world::CharacteristicWorld
     let (all, added) = ability_evaluation::cross_zone_creature_subtypes(world, player, || {
         collect_cross_zone_creature_subtypes(world, player)
     });
-    if all {
-        mask.set_flag(ALL_CREATURE_TYPES, true);
-    }
-    mask.additional_creature_types.union(added);
+    mask.include_creature_grants((all, added));
 }
 
-fn collect_cross_zone_creature_subtypes<W: super::ability_world::CharacteristicWorld + ?Sized>(
+impl GrantedSubtypes {
+    pub(super) fn include_food(&mut self) {
+        self.set_flag(ADDED_FOOD, true);
+    }
+
+    pub(super) fn include_creature_grants(&mut self, (all, added): (bool, CreatureTypeSet)) {
+        if all {
+            self.set_flag(ALL_CREATURE_TYPES, true);
+        }
+        self.additional_creature_types.union(added);
+    }
+}
+
+pub(super) fn collect_cross_zone_creature_subtypes<
+    W: super::ability_world::CharacteristicWorld + ?Sized,
+>(
     world: &W,
     player: Player,
 ) -> (bool, CreatureTypeSet) {

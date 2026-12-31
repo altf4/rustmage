@@ -256,7 +256,7 @@ impl<'g> Search<'_, 'g> {
         });
         let mut last = None;
         let mut starts = Vec::new();
-        let mut reserved = legality_work::table(false, w.game.state.objects.len());
+        let mut reserved = legality_work::table(false, w.resource_by_id.len());
         let mut taps = legality_work::table(false, reserved.len());
         for r in w.game.enlist_contributors() {
             reserved[r.card as usize] = true;
@@ -355,7 +355,7 @@ impl<'g> Search<'_, 'g> {
                     continue;
                 }
                 let present = ability_evaluation::graveyard_card_colors(w)[w.actor.index()];
-                w.game.physical_definition(entry.id).front_face().colors() & !present & 0b1_1111
+                w.game().physical_definition(entry.id).front_face().colors() & !present & 0b1_1111
             } else {
                 0
             };

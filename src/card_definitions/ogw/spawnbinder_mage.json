@@ -1,0 +1,73 @@
+{
+  "name": "Spawnbinder Mage",
+  "catalogue_id": 18429,
+  "oracle_id": "2d49c50b-3e2d-4e74-9b8a-c2f9a495e470",
+  "facts_sha256": "e57b96367b80e09fd1c5f3ec0370f9f3b1d34113d3a124dc7fa4fbc4d094557e",
+  "physical_metadata_sha256": "bda4a5d88b928440b34e63225b5ee4ea3729d977e283925c0af9cd35297941ac",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/s/SpawnbinderMage.java",
+  "java_sha256": "04850622ab91fec5ae8e250ad8fed60afc8c902ea7586d409a52b879cb5a8284",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/Ability.java",
+      "sha256": "013065404a9a86318329e698299b6fe0f9abc8aac86759382c56abf274cb3a6b"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/abilityword/CohortAbility.java",
+      "sha256": "d45f3b036bcc361f3e59e82065f1e3ee1de1eb0abad1731782dd226d63288ef8"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/TapTargetEffect.java",
+      "sha256": "b5034a8802be9867ee395d5222aa4d7574fd79e9a2746ae746eb94cbc77139bb"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/oath-gatewatch-mechanics-2015-12-28",
+  "scryfall_reference": {
+    "scryfall_id": "5677bd49-69eb-41dc-8e64-2df3b7f5c45f",
+    "set": "ogw",
+    "collector_number": "35",
+    "uri": "https://scryfall.com/card/ogw/35/spawnbinder-mage?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/5677bd49-69eb-41dc-8e64-2df3b7f5c45f",
+    "type_line": "Creature — Human Wizard Ally",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+    "oracle_text_sha256": "13b66225f4526bea4b935a0aa5575398a70d2f3b5668c7ef8aa35a73a36524ee"
+  },
+  "complete": true,
+  "rules_tests": [
+    "ogw_wu_allies::spawnbinder_targets_before_tapping_two_allies_and_can_target_either_of_them"
+  ]
+}

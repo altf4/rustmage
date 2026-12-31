@@ -1,0 +1,64 @@
+{
+  "name": "Void Shatter",
+  "catalogue_id": 18436,
+  "oracle_id": "3d9f854e-1ee5-4aa1-a33b-d3ae08f15dd0",
+  "facts_sha256": "64ba76f3bcd48e22db9e7aeade7e972603bc3a563c2777e7252c21772890a3ad",
+  "physical_metadata_sha256": "2797a14ec7e01dd710273d98853b9034c6e86862500b2a7f2ff46be5a9046c83",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/v/VoidShatter.java",
+  "java_sha256": "c5dee577a0e2b7ceed6bc5c17141c16ffe67e0be0c5dc31bbd8839cdcdce2b80",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CounterTargetWithReplacementEffect.java",
+      "sha256": "8a8b01606e6b2af82070ecc7b743a5ff9f8b7470cff6b1e04f520701b6dee011"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/DevoidAbility.java",
+      "sha256": "5bebddc1fe63d83247d62266bd08698a48a10f9a0cc76927582a8ffdb8cc8778"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/PutCards.java",
+      "sha256": "6db1cb69eada87b2cc4db088d8b20fac65ced4dca5f50bdc85f1247138e45253"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/TargetSpell.java",
+      "sha256": "349d67f29235bc2e3ad846c3b177f18dc1097e87e80327a77c852667289f94cc"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/oath-gatewatch-mechanics-2015-12-28",
+  "scryfall_reference": {
+    "scryfall_id": "4bf13c5e-3968-48ad-ba08-99ba58873223",
+    "set": "ogw",
+    "collector_number": "49",
+    "uri": "https://scryfall.com/card/ogw/49/void-shatter?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/4bf13c5e-3968-48ad-ba08-99ba58873223",
+    "type_line": "Instant",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+    "oracle_text_sha256": "ff7e26bf3c5ad54d2c58e06c72c30df3b36fe4d58289510d769534970505c18a"
+  },
+  "complete": true,
+  "rules_tests": [
+    "ogw_wu_devoid::void_shatter_exiles_a_countered_spell_but_leaves_an_uncounterable_spell_alone",
+    "ogw_wu_devoid::devoid_spells_are_colorless_with_their_own_colored_printed_prices"
+  ]
+}

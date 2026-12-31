@@ -1,0 +1,63 @@
+{
+  "name": "Ondu War Cleric",
+  "catalogue_id": 18422,
+  "oracle_id": "d011153e-d12a-4eb1-b105-64729e37be12",
+  "facts_sha256": "7ac9282f1ce5e2b07937ba6e55c5a05a0fa0e3378a516105e0cdefc0f5e2e383",
+  "physical_metadata_sha256": "3124a890a21097ceae0bdb15318edc24e51ef666ee5b068279b4abddf6d87419",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/o/OnduWarCleric.java",
+  "java_sha256": "948d649d89291f72e60633472b50f0932abc2ad835f24f7c4e9168d2f110f645",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/abilityword/CohortAbility.java",
+      "sha256": "d45f3b036bcc361f3e59e82065f1e3ee1de1eb0abad1731782dd226d63288ef8"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/GainLifeEffect.java",
+      "sha256": "26f9a577e4c05bdc220b36536a5ec882a66ba7b0cee1acde0539e06590723029"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/oath-gatewatch-mechanics-2015-12-28",
+  "scryfall_reference": {
+    "scryfall_id": "9b255d34-04fa-4d3b-9fc1-8f980ef1f054",
+    "set": "ogw",
+    "collector_number": "31",
+    "uri": "https://scryfall.com/card/ogw/31/ondu-war-cleric?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/9b255d34-04fa-4d3b-9fc1-8f980ef1f054",
+    "type_line": "Creature — Human Cleric Ally",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+    "oracle_text_sha256": "1f49911c40db0e2e09e9552a8a23c1abd74be591ae1b5b12dea97f2a7addf0b5"
+  },
+  "complete": true,
+  "rules_tests": [
+    "ogw_wu_allies::new_knight_allies_can_help_the_cleric_but_cannot_replace_its_tap_symbol"
+  ]
+}

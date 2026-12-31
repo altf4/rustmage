@@ -1,0 +1,59 @@
+{
+  "name": "Reality Hemorrhage",
+  "catalogue_id": 18470,
+  "oracle_id": "21465dcd-c93a-4a2c-ae10-e22ebd5cae2f",
+  "facts_sha256": "fcdb1e81eff9656d37ee24dd1ad5ac1071a5b16c78a5241a17d5358588488921",
+  "physical_metadata_sha256": "f7fb13bd2fa7a743cc6ed85b8556ebb209bb22d0ca981092bc2bf994020ce956",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/r/RealityHemorrhage.java",
+  "java_sha256": "196eeb517db4f2f2ccd0b8db1d5cf1d692b10b3d8298f77c9fd5b2922151e31d",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageTargetEffect.java",
+      "sha256": "92a79e273683635fa00ad89fa36b3792b6ac1c6b050d879025d0b0dc97f20f25"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/DevoidAbility.java",
+      "sha256": "5bebddc1fe63d83247d62266bd08698a48a10f9a0cc76927582a8ffdb8cc8778"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetAnyTarget.java",
+      "sha256": "94f28b8a4a9908ef9b7599805c0ac39faf0aae249231969cd51373db206ebf34"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/oath-gatewatch-mechanics-2015-12-28",
+  "scryfall_reference": {
+    "scryfall_id": "c044168d-cb08-493d-98c1-b66b6149fe5a",
+    "set": "ogw",
+    "collector_number": "100",
+    "uri": "https://scryfall.com/card/ogw/100/reality-hemorrhage?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/c044168d-cb08-493d-98c1-b66b6149fe5a",
+    "type_line": "Instant",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+    "oracle_text_sha256": "e8efa3ed599f21aed4712640a42fd5f45751f5a07b8d55e0c9d1755eff16431b"
+  },
+  "complete": true,
+  "rules_tests": [
+    "ogw_br_spells::reality_hemorrhage_requires_red_mana_but_pierces_protection_from_red",
+    "ogw_br_cards::devoid_keeps_colorless_characteristics_and_the_printed_colored_price_across_zones"
+  ]
+}

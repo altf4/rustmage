@@ -778,33 +778,49 @@ impl Game {
         }
     }
     pub(super) fn controlled_combat_damage_triggers(&mut self, events: &[DamageEvent]) {
-        let sources = self.state.damage_sources.clone();
-        for id in sources {
-            let source = self.object_view(id);
-            if source.controller != self.state.active {
-                continue;
+        let condition = TriggerCondition::ControlledCreatureCombatDamageOwnTurn;
+        let ids: Vec<_> = self
+            .state
+            .damage_sources
+            .iter()
+            .copied()
+            .filter(|&id| {
+                self.state.objects[id as usize].controller == self.state.active
+                    && self.has_trigger(id, |ability| ability.condition.event() == condition)
+            })
+            .collect();
+        if ids.is_empty() {
+            return;
+        }
+        let mut amounts = std::collections::BTreeMap::<ObjectRef, u128>::new();
+        for event in events {
+            if event.combat
+                && event.amount > 0
+                && event.source.controller == self.state.active
+                && event.source.facts.is_creature()
+                && event.source.facts.battlefield
+            {
+                let n = amounts.entry(event.source.reference).or_default();
+                *n = n
+                    .checked_add(event.amount as u128)
+                    .capacity("damage amount exhausted");
             }
+        }
+        if amounts.is_empty() {
+            return;
+        }
+        let sources = {
+            let world = self.characteristic_query().with_contributor_index();
+            ids.into_iter()
+                .map(|id| world.object_view(id))
+                .collect::<Vec<_>>()
+        };
+        for source in sources {
             for (index, ability) in source.trigger_templates() {
-                if ability.condition.event()
-                    != TriggerCondition::ControlledCreatureCombatDamageOwnTurn
-                {
+                if ability.condition.event() != condition {
                     continue;
                 }
-                let mut amounts = std::collections::BTreeMap::<ObjectRef, u128>::new();
-                for event in events {
-                    if event.combat
-                        && event.amount > 0
-                        && event.source.controller == source.controller
-                        && event.source.facts.is_creature()
-                        && event.source.facts.battlefield
-                    {
-                        let n = amounts.entry(event.source.reference).or_default();
-                        *n = n
-                            .checked_add(event.amount as u128)
-                            .capacity("damage amount exhausted");
-                    }
-                }
-                for (dealer, amount) in amounts {
+                for (&dealer, &amount) in &amounts {
                     if self.queue_trigger(&source, index) {
                         self.state.pending_trigger_mut().creature_combat_event =
                             Some(Box::new(CreatureCombatEventView { dealer, amount }));

@@ -687,6 +687,7 @@ impl Game {
             matches!(
                 condition,
                 TriggerCondition::SourceDealtCombatDamage
+                    | TriggerCondition::AttachedDealtDamage
                     | TriggerCondition::AttachedDealtCombatDamage
             )
         };
@@ -701,17 +702,27 @@ impl Game {
         if ids.is_empty() && granted.is_empty() {
             return;
         }
-        let mut totals = std::collections::BTreeMap::<_, u128>::new();
-        for event in events
-            .iter()
-            .filter(|event| event.combat && event.amount > 0)
-        {
-            let amount = totals.entry(event.source.reference).or_default();
-            *amount = amount
-                .checked_add(event.amount as u128)
-                .capacity("combat damage exhausted");
+        #[derive(Default)]
+        struct DamageTotals {
+            all: u128,
+            combat: u128,
         }
-        if totals.is_empty() {
+        let mut totals = linear::IdMap::<DamageTotals>::default();
+        for event in legality_work::rows(events)
+            .iter()
+            .filter(|event| event.amount > 0)
+        {
+            let hit = totals.entry(linear::identity(Some(event.source.reference)));
+            let amount = event.amount as u128;
+            hit.all = hit.all.checked_add(amount).capacity("damage exhausted");
+            if event.combat {
+                hit.combat = hit
+                    .combat
+                    .checked_add(amount)
+                    .capacity("combat damage exhausted");
+            }
+        }
+        if totals.values().is_empty() {
             return;
         }
         let sources = self
@@ -730,7 +741,8 @@ impl Game {
                 }
                 let dealer = match ability.condition.event() {
                     TriggerCondition::SourceDealtCombatDamage => source.reference,
-                    TriggerCondition::AttachedDealtCombatDamage => {
+                    TriggerCondition::AttachedDealtDamage
+                    | TriggerCondition::AttachedDealtCombatDamage => {
                         let Some(bearer) = source.attached_to else {
                             continue;
                         };
@@ -744,13 +756,34 @@ impl Game {
                     }
                     _ => continue,
                 };
-                if let Some(&amount) = totals.get(&dealer)
+                let Some(hit) = totals.get(linear::identity(Some(dealer))) else {
+                    continue;
+                };
+                if ability.condition.event() == TriggerCondition::AttachedDealtDamage {
+                    if self.queue_trigger_from(&source, index, grant.map(Box::new)) {
+                        let controller = self.state.objects[dealer.card as usize].controller;
+                        self.state
+                            .pending_trigger_mut()
+                            .set_event_object(EventObjectView {
+                                object: dealer,
+                                facts: EventObjectFacts::DamageDealtWithController {
+                                    amount: hit.all,
+                                    controller,
+                                },
+                                semantic_objects: None,
+                                conniver_creature: None,
+                                subtype_lki: None,
+                            });
+                    }
+                } else if hit.combat > 0
                     && self.queue_trigger_from(&source, index, grant.map(Box::new))
                 {
                     let trigger = self.state.pending_trigger_mut();
                     trigger.refer_objects([dealer]);
-                    trigger.creature_combat_event =
-                        Some(Box::new(CreatureCombatEventView { dealer, amount }));
+                    trigger.creature_combat_event = Some(Box::new(CreatureCombatEventView {
+                        dealer,
+                        amount: hit.combat,
+                    }));
                 }
             }
         }

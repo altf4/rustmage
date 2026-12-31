@@ -14,6 +14,8 @@ use crate::cards::{
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize)]
 pub enum ManaRestrictionView {
+    DevoidSpell,
+    ColorlessSpellOrPermanentActivationOrColorlessCost,
     Nongeneric,
     SpellManaValueAtLeast(u64),
     SpellManaValueAtLeastOrX(u64),
@@ -242,6 +244,10 @@ impl Quality {
     ) -> Self {
         Self {
             restriction: match quality.restriction {
+                ManaRestriction::DevoidSpell => ManaRestrictionView::DevoidSpell,
+                ManaRestriction::ColorlessSpellOrPermanentActivationOrColorlessCost => {
+                    ManaRestrictionView::ColorlessSpellOrPermanentActivationOrColorlessCost
+                }
                 ManaRestriction::Nongeneric => ManaRestrictionView::Nongeneric,
                 ManaRestriction::ColoredSpellWithoutX => ManaRestrictionView::ColoredSpellWithoutX,
                 ManaRestriction::SpellColorCount(count) => {
@@ -439,6 +445,14 @@ impl Quality {
             return false;
         }
         match self.restriction {
+            ManaRestrictionView::DevoidSpell => {
+                matches!(purpose, Purpose::Spell(source) if source.card.has_devoid())
+            }
+            ManaRestrictionView::ColorlessSpellOrPermanentActivationOrColorlessCost => {
+                purpose.has_colorless_cost()
+                    || matches!(purpose, Purpose::Spell(source) if source.colorless)
+                    || matches!(purpose, Purpose::Activation(source) if source.on_battlefield && source.colorless)
+            }
             // Eligibility by purpose precedes the check of individual cost symbols.
             ManaRestrictionView::Nongeneric => true,
             ManaRestrictionView::ColoredSpellWithoutX => {
@@ -588,12 +602,16 @@ impl Quality {
                 matches!(purpose, Purpose::Spell(facts) if facts.kinds & 64 != 0)
             }
             ManaRestrictionView::RoomSpellOrUnlockDoor => {
-                purpose == Purpose::UnlockDoor
-                    || matches!(purpose, Purpose::Spell(facts) if facts.has_subtype("Room"))
+                matches!(
+                    purpose,
+                    Purpose::UnlockDoor | Purpose::UnlockDoorColorlessCost
+                ) || matches!(purpose, Purpose::Spell(facts) if facts.has_subtype("Room"))
             }
             ManaRestrictionView::EnchantmentSpellOrUnlockDoorOrFaceUp => {
-                matches!(purpose, Purpose::UnlockDoor | Purpose::FaceUp { .. })
-                    || matches!(purpose, Purpose::Spell(facts) if facts.kinds & 32 != 0)
+                matches!(
+                    purpose,
+                    Purpose::UnlockDoor | Purpose::UnlockDoorColorlessCost | Purpose::FaceUp { .. }
+                ) || matches!(purpose, Purpose::Spell(facts) if facts.kinds & 32 != 0)
             }
             ManaRestrictionView::Unrestricted => true,
             ManaRestrictionView::Unavailable => false,
@@ -628,14 +646,70 @@ impl Quality {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum Purpose {
     Other,
+    OtherColorlessCost,
     Foretell,
     UnlockDoor,
-    FaceUp { object: ObjectRef, creature: bool },
+    UnlockDoorColorlessCost,
+    FaceUp {
+        object: ObjectRef,
+        creature: bool,
+        colorless_cost: bool,
+    },
     Spell(Source),
     Activation(Source),
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Purpose {
+    /// Evaluate the whole price before spend-as substitutions. A {C} symbol
+    /// allows this mana to pay even the generic portion of that same cost.
+    pub(super) fn with_required(self, required: Mana) -> Self {
+        self.with_colorless_cost(required[5] != 0)
+    }
+
+    pub(super) fn with_colorless_cost(self, present: bool) -> Self {
+        match self {
+            Self::Spell(mut source) => {
+                source.colorless_cost = present;
+                Self::Spell(source)
+            }
+            Self::Activation(mut source) => {
+                source.colorless_cost = present;
+                Self::Activation(source)
+            }
+            Self::FaceUp {
+                object, creature, ..
+            } => Self::FaceUp {
+                object,
+                creature,
+                colorless_cost: present,
+            },
+            Self::UnlockDoor | Self::UnlockDoorColorlessCost => {
+                if present {
+                    Self::UnlockDoorColorlessCost
+                } else {
+                    Self::UnlockDoor
+                }
+            }
+            Self::Other | Self::OtherColorlessCost => {
+                if present {
+                    Self::OtherColorlessCost
+                } else {
+                    Self::Other
+                }
+            }
+            Self::Foretell => self,
+        }
+    }
+
+    pub(super) fn has_colorless_cost(self) -> bool {
+        match self {
+            Self::Spell(source) | Self::Activation(source) => source.colorless_cost,
+            Self::FaceUp { colorless_cost, .. } => colorless_cost,
+            Self::OtherColorlessCost | Self::UnlockDoorColorlessCost => true,
+            _ => false,
+        }
+    }
+
     #[cfg(feature = "test-support")]
     pub(super) fn opposing_ice_exile(self) -> bool {
         matches!(self, Self::Spell(source) if source.opposing_ice_exile)
@@ -677,7 +751,11 @@ impl Purpose {
         let creature = world.reference(object.card) == object
             && world.object(object.card).zone == Zone::Battlefield
             && world.kinds(object.card) & CREATURE_KIND != 0;
-        Self::FaceUp { object, creature }
+        Self::FaceUp {
+            object,
+            creature,
+            colorless_cost: false,
+        }
     }
 
     pub(super) fn with_live_characteristics<W: ability_world::CharacteristicWorld + ?Sized>(
@@ -687,6 +765,10 @@ impl Purpose {
     ) -> Self {
         match self {
             Self::Spell(mut spell) => {
+                if let Some(object) = spell.source_object {
+                    spell.colorless =
+                        characteristic_layers::stack_colors(world, object.card, spell.card) == 0;
+                }
                 spell.subtypes =
                     subtypes::spell_subtypes(world, caster, spell.card, spell.subtypes);
                 spell.kinds = characteristic_layers::add_nonland_permanent_artifact(
@@ -696,7 +778,11 @@ impl Purpose {
                 );
                 Self::Spell(spell)
             }
-            Self::FaceUp { object, .. } => Self::face_up(world, object),
+            Self::FaceUp {
+                object,
+                colorless_cost,
+                ..
+            } => Self::face_up(world, object).with_colorless_cost(colorless_cost),
             _ => self,
         }
     }
@@ -707,6 +793,8 @@ pub(super) struct Source {
     pub card: Card,
     pub mana_value: u64,
     pub kinds: u16,
+    pub colorless: bool,
+    pub colorless_cost: bool,
     /// The actual selected face and copiable legendary supertype for a spell.
     pub legendary: bool,
     pub kicked: bool,
@@ -737,6 +825,7 @@ pub(super) struct Source {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Source {
     pub(super) fn with_activation(mut self, ability: &ActivatedAbility) -> Self {
+        self.colorless_cost = ability.cost.colored[5] != 0;
         self.equip = ability.is_equip();
         self.gains_class_level = matches!(ability.guard, ActivationGuard::ClassLevelExactly(_))
             && matches!(ability.program, [Instruction::GainClassLevel(_)]);
@@ -754,6 +843,8 @@ impl Source {
             card: world.object(id).card,
             mana_value: world.mana_value(id),
             kinds: world.kinds(id),
+            colorless: world.colors(id) == 0,
+            colorless_cost: false,
             legendary: false,
             kicked: false,
             subtypes: world.subtypes(id),
@@ -784,6 +875,8 @@ impl Source {
             card,
             mana_value: card.fixed_mana_value(),
             kinds: card.kind_mask(),
+            colorless: card.colors() == 0,
+            colorless_cost: card.cost().0[5] != 0,
             legendary: card.is_legendary(),
             kicked: false,
             subtypes: GrantedSubtypes::default(),
@@ -814,6 +907,8 @@ impl From<DamageFacts> for Source {
             card: facts.card,
             mana_value: facts.card.fixed_mana_value(),
             kinds: facts.kinds,
+            colorless: facts.colors == 0,
+            colorless_cost: false,
             legendary: false,
             kicked: false,
             subtypes: facts.granted_subtypes,
@@ -2012,6 +2107,9 @@ impl Game {
             return Ok(());
         }
         self.state.pending = choice.pending;
+        if !choice.request.costs.is_empty() {
+            lots.prepared = Some(choice.request.costs.clone());
+        }
         lots.replay = Some(
             choice
                 .request
@@ -2027,6 +2125,7 @@ impl Game {
         if item.kind == StackKind::Spell && !item.is_copy {
             let mut source = Source::printed(identity.card);
             source.kinds = self.spell_face_kinds(identity.object, identity.card);
+            source.colorless = identity.facts.colors == 0;
             source.legendary = self.spell_face_legendary(identity.object, identity.card);
             source.mana_value = item.mana_value();
             source.kicked = item.cast.is_some_and(|cast| cast.kicker_count() != 0);
@@ -2179,9 +2278,13 @@ impl Game {
             return SpendOutcome::default();
         }
         let pool = self.state.players[actor.index()].mana.map(u128::from);
+        let state = self.state.mana_lots.as_mut().or_rollback("mana lots");
+        let costs = state.prepared.take();
+        let lots = state.pools[actor.index()].clone();
         let purpose = purpose.with_live_characteristics(self, actor);
-        let lots =
-            self.state.mana_lots.as_ref().or_rollback("mana lots").pools[actor.index()].clone();
+        let purpose = costs.as_ref().map_or(purpose, |prices| {
+            purpose.with_colorless_cost(prices.iter().any(|cost| cost.contains_colorless()))
+        });
         let qualifying_spell = lots
             .iter()
             .any(|lot| lot.quality.grants_multicolored_entry_counter())
@@ -2219,7 +2322,7 @@ impl Game {
             let state = self.state.mana_lots.as_mut().or_rollback("mana lots");
             assert!(state.trace.is_none(), "one committed payment per action");
             let request = SpendRequest {
-                costs: state.prepared.take().unwrap_or_default(),
+                costs: costs.unwrap_or_default(),
                 actor,
                 purpose,
                 payment,
@@ -2366,6 +2469,7 @@ pub(super) struct PaymentPool {
     purpose: Purpose,
     available: Mana,
     supply: Option<payment_symbols::Supply>,
+    colorless_cost: Option<Box<payment_symbols::Supply>>,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -2388,28 +2492,58 @@ impl Game {
         if payment == [0; 6] {
             return true;
         }
+        let purpose = purpose.with_colorless_cost(false);
         let cache = match last {
             Some(cache) if cache.actor == actor && cache.purpose == purpose => cache,
             _ => {
-                let available = self.available_mana(actor, purpose);
-                let supply = payment_symbols::Supply::eligible(
-                    available.map(u128::from),
-                    self.mana_lots(actor),
-                    purpose,
+                let purpose_live = purpose.with_live_characteristics(self, actor);
+                let lots = self.mana_lots(actor);
+                let available = available(
+                    self.state.players[actor.index()].mana.map(u128::from),
+                    lots,
+                    purpose_live,
                 );
+                let (supply, colorless_cost) = if payment_symbols::checks_colorless_cost(lots) {
+                    // Direct actions can represent multiple prices. Reuse both
+                    // pools across all splits of this immutable payment.
+                    let with_symbol = purpose_live.with_colorless_cost(true);
+                    (
+                        Some(payment_symbols::Supply::for_purpose(
+                            available,
+                            lots,
+                            purpose_live,
+                        )),
+                        Some(Box::new(self.symbol_supply(actor, with_symbol))),
+                    )
+                } else {
+                    (
+                        payment_symbols::Supply::eligible(available, lots, purpose_live),
+                        None,
+                    )
+                };
                 last.insert(PaymentPool {
                     actor,
                     purpose,
-                    available,
+                    available: available
+                        .map(|n| u32::try_from(n).capacity("subset of concrete mana pool")),
                     supply,
+                    colorless_cost,
                 })
             }
         };
-        payment
-            .iter()
-            .zip(cache.available)
-            .all(|(paid, held)| *paid <= held)
-            && self.payment_symbols_allow(actor, action, purpose, payment, cache.supply)
+        (cache.colorless_cost.is_some()
+            || payment
+                .iter()
+                .zip(cache.available)
+                .all(|(paid, held)| *paid <= held))
+            && self.payment_symbols_allow(
+                actor,
+                action,
+                purpose,
+                payment,
+                cache.supply.as_ref(),
+                cache.colorless_cost.as_deref(),
+            )
     }
 
     pub(super) fn action_payment(
@@ -2417,7 +2551,7 @@ impl Game {
         actor: Player,
         action: &Action,
     ) -> Result<Option<(Mana, Purpose)>, Error> {
-        Ok(Some(match action {
+        let (payment, purpose) = match action {
             Action::Cast { card, payment, .. } | Action::BeginCast { card, payment } => (
                 *payment,
                 self.spell_mana_purpose_for_card(actor, *card, self.effective_spell_card(*card)),
@@ -2483,7 +2617,8 @@ impl Game {
             | Action::PayAttackCost { payment }
             | Action::PayBlockCost { payment } => (*payment, Purpose::Other),
             _ => return Ok(None),
-        }))
+        };
+        Ok(Some((payment, purpose)))
     }
 }
 

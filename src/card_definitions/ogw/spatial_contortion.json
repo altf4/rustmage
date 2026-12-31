@@ -1,0 +1,58 @@
+{
+  "name": "Spatial Contortion",
+  "catalogue_id": 18388,
+  "oracle_id": "7346337e-ac12-4dd2-826d-77ec0013e74f",
+  "facts_sha256": "fd219149079c0ca9f0045690b7988242697e54387b4c9b041c52c734e5d2fde6",
+  "physical_metadata_sha256": "4663cae4c978c6f0c0b5bb043dd7c58786a00b78694bed07b1f4c30d6d036faa",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/s/SpatialContortion.java",
+  "java_sha256": "64a1d79899a1c45730f91950e949e2f9650355b0b6ad457eac6b9e4193a469a1",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostTargetEffect.java",
+      "sha256": "a5c11133fd9545d40641b3a8dad43238f557c33d1371f210bc8bb351697fffe9"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/oath-gatewatch-mechanics-2015-12-28",
+  "scryfall_reference": {
+    "scryfall_id": "4e2acf70-7625-4b77-83c1-0e08436da31f",
+    "set": "ogw",
+    "collector_number": "8",
+    "uri": "https://scryfall.com/card/ogw/8/spatial-contortion?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/4e2acf70-7625-4b77-83c1-0e08436da31f",
+    "type_line": "Instant",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+    "oracle_text_sha256": "4d8c9e5f43cea6c17404db7406d391c43b827f3b29174ff6896aed5799a9b273"
+  },
+  "complete": true,
+  "rules_tests": [
+    "ogw_colorless_cards::spatial_contortion_needs_colorless_and_ends_at_cleanup_or_zero_toughness"
+  ]
+}

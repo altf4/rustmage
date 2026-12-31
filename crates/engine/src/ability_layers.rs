@@ -129,6 +129,12 @@ pub enum StaticAbilityFragment {
     },
     /// This spell may be cast for the specified fixed alternative mana cost.
     SelfAlternativeManaCost(ManaCost),
+    /// A printed alternative after the caster's first spell this turn. Its
+    /// variable component is independent of the printed mana value.
+    Surge {
+        mana: ManaCost,
+        x_symbols: u8,
+    },
     /// An intrinsic alternative price, checked when declaring the spell.
     /// The nonmana payment is additional to taxes and other cost modifiers.
     /// Sacrifice one controlled creature and reduce this alternative's generic cost by its mana value.
@@ -568,6 +574,8 @@ pub enum StaticAbilityFragment {
     },
     /// An unlimited permission has no numerical bonus.
     BlockAdditionalAttackers(Option<u16>),
+    /// The permanent bearing this attachment can block additional attackers.
+    AttachedAdditionalBlocks(u16),
     AdditionalTriggers {
         scope: AdditionalTriggerScope,
         condition: StatValue,
@@ -690,6 +698,8 @@ pub enum StaticAbilityFragment {
     SpendAnyManaForCreatures,
     /// Spend mana as though it were any color for all payments.
     SpendManaAsAnyColor,
+    /// Spend mana as any color when casting a spell with a listed card type.
+    SpendAnyColorForSpellKinds(u16),
     /// Spend any mana as a color when casting a spell with this effective subtype.
     SpendAnyColorForSpellSubtype(&'static str),
     /// Actual mana can meet WUBRG requirements of controlled creatures' activations.
@@ -796,6 +806,8 @@ pub enum StaticAbilityFragment {
     OtherControlledChosenCreatureEntryCounter,
     /// One additional counter on each controlled creature entering as legendary.
     ControlledLegendaryCreatureEntryCounter(CounterKind),
+    /// Each controlled planeswalker enters with one additional loyalty counter.
+    ControlledPlaneswalkerEntryLoyalty,
     /// Add a live quantity of counters to other controlled creatures as they enter.
     OtherControlledCreatureEntryCountersByStat {
         kind: CounterKind,
@@ -1151,6 +1163,9 @@ pub enum StaticAbilityFragment {
     AttachedLegendary,
     AttachedSnow,
     AttachmentStats(Stats),
+    /// +1/+1 for each other creature the attachment controller controls
+    /// that shares one or more creature types with the recipient.
+    AttachmentBonusForSharedCreatureTypes,
     AttachmentKeywords(Keywords),
     /// Evaluate the earlier-layer condition for the attachment and its controller.
     AttachmentConditionalBonus {
