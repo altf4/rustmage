@@ -96,5 +96,8 @@
     "response_sha256": "68763df287d52a9a2d6f947f2fae674c56b8aa04784991e655219fae2ec9ea24",
     "oracle_text_sha256": "339fa4be1d0ef4626e953b4a61f43956c01cb40a806e09e86ad06b43468973a9"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "frf_white_blue_cards::marang_river_prowler_requires_a_live_black_or_green_permanent_for_a_normal_graveyard_cast"
+  ]
 }

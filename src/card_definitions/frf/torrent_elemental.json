@@ -121,5 +121,8 @@
     "response_sha256": "68763df287d52a9a2d6f947f2fae674c56b8aa04784991e655219fae2ec9ea24",
     "oracle_text_sha256": "56e1319d8e28c3239f2ebb702bde354b855c7ce6b3cd37251f6521279d5a1b31"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "frf_white_blue_cards::torrent_elemental_returns_from_delve_only_at_sorcery_speed_and_taps_the_defending_team"
+  ]
 }

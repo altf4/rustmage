@@ -56,5 +56,8 @@
     "response_sha256": "68763df287d52a9a2d6f947f2fae674c56b8aa04784991e655219fae2ec9ea24",
     "oracle_text_sha256": "4f9704fe31e8d7548a970bc89eceb1360c3dece5b3b32a95c4e9adeddb47c375"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "frf_white_blue_cards::frost_walker_sacrifices_before_targeting_spells_and_abilities_resolve"
+  ]
 }

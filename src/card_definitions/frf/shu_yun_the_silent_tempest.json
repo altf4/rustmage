@@ -101,5 +101,8 @@
     "response_sha256": "68763df287d52a9a2d6f947f2fae674c56b8aa04784991e655219fae2ec9ea24",
     "oracle_text_sha256": "352d837c44594eca22172d48783c3adb137aaf71a2cc93a787a057872bd4cbb7"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "frf_white_blue_cards::mistfire_adept_and_shu_yun_keep_prowess_even_if_the_separate_target_leaves"
+  ]
 }

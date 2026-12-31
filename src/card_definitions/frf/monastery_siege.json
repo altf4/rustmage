@@ -101,5 +101,9 @@
     "response_sha256": "68763df287d52a9a2d6f947f2fae674c56b8aa04784991e655219fae2ec9ea24",
     "oracle_text_sha256": "efbf9d767caa19e5486f3bf5f1f88249f40274e065b49844e3c20d80ee882071"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "frf_white_blue_cards::monastery_siege_khans_draws_after_the_turn_draw_then_requires_a_private_discard",
+    "frf_white_blue_cards::monastery_siege_dragons_taxes_a_spell_once_for_both_protected_targets"
+  ]
 }

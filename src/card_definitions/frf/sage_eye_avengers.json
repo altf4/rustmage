@@ -101,5 +101,8 @@
     "response_sha256": "68763df287d52a9a2d6f947f2fae674c56b8aa04784991e655219fae2ec9ea24",
     "oracle_text_sha256": "10846b0f493f07fc153fbb0b0ecee8f001754d10ee4f9f406ce528117e17e67d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "frf_white_blue_cards::sage_eye_avengers_compare_power_on_resolution_including_prowess_and_departure"
+  ]
 }

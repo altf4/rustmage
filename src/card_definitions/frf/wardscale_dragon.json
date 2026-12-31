@@ -91,5 +91,8 @@
     "response_sha256": "68763df287d52a9a2d6f947f2fae674c56b8aa04784991e655219fae2ec9ea24",
     "oracle_text_sha256": "8d41daea73891729f134036aaf97c543a8018bf47bafbec473866cbe00f07dbb"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "frf_white_blue_cards::wardscale_dragon_restricts_defender_spells_but_allows_activated_abilities"
+  ]
 }

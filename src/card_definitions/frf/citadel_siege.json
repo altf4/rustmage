@@ -111,5 +111,8 @@
     "response_sha256": "68763df287d52a9a2d6f947f2fae674c56b8aa04784991e655219fae2ec9ea24",
     "oracle_text_sha256": "1ef0462e867e15449f3bd5c7741700863f24f7c648d53c39e04fedc4d8cee23d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "frf_white_blue_cards::citadel_siege_modes_trigger_only_in_the_right_combat_and_recheck_control"
+  ]
 }

@@ -71,5 +71,8 @@
     "response_sha256": "68763df287d52a9a2d6f947f2fae674c56b8aa04784991e655219fae2ec9ea24",
     "oracle_text_sha256": "a046f70a40820be64b86a6fc1d53d8d6935e095bb55bb820c1840d644ee449ee"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "frf_white_blue_cards::mindscour_dragon_can_mill_either_player_after_hitting_an_opponent"
+  ]
 }
