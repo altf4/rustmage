@@ -130,18 +130,31 @@ impl Game {
                 .all(|o| o.card.static_ability_groups().is_empty())
     }
 
+    pub(super) fn block_target_witnesses(&self, started: &[bool]) -> Vec<CardId> {
+        // An unstarted target may be the last open member of a long row of
+        // identical attackers. Keep started targets in the search as well:
+        // a menace requirement might already be satisfied only on those.
+        let candidates = [false, true].into_iter().flat_map(|occupied| {
+            self.state.attackers.iter().filter_map(move |attack| {
+                (started[attack.card as usize] == occupied).then_some(attack.card)
+            })
+        });
+        self.block_witnesses(candidates, Some(started))
+    }
+
     /// Probe different evasion profiles and distinct on-card records before
     /// repeated bodies. External grants only affect the probe order. Every
     /// prospective pair still passes the complete live restriction check.
     pub(super) fn block_witnesses(
         &self,
         candidates: impl Iterator<Item = CardId>,
-        unused_blockers: bool,
+        started: Option<&[bool]>,
     ) -> Vec<CardId> {
-        let mut profiles = [0usize; 32];
+        let mut profiles = [0usize; 64];
         let mut groups = Groups::default();
         let mut counts = [0; CLASSES];
-        let interchangeable = unused_blockers && self.plain_armies();
+        let plain = self.plain_armies();
+        let interchangeable = started.is_none() && plain;
         let mut priority = [Vec::new(), Vec::new(), Vec::new()];
         let mut distinct = Vec::new();
         let mut repeated = Vec::new();
@@ -165,7 +178,16 @@ impl Game {
         }
         for id in candidates {
             let row = &self.state.objects[id as usize];
-            let key = profile(row.card.keywords().union(row.gained_keywords))
+            let occupied = started.is_some_and(|slots| slots[id as usize]);
+            let keywords = row.card.keywords().union(row.gained_keywords);
+            // Only plain rows prove the restriction without a live query.
+            // Other rows get a distinct occupied profile; the bounded pair
+            // check still validates their actual maximum and minimum.
+            if occupied && plain && keywords.contains(Keywords::MAX_ONE_BLOCKER) {
+                continue;
+            }
+            let key = u8::from(occupied) << 5
+                | profile(keywords)
                 | grants
                     .get(linear::identity(Some(self.object_ref(id))))
                     .copied()
@@ -218,9 +240,29 @@ impl Game {
         }
         let mut attackers = Groups::default();
         let mut members = Vec::new();
+        // Reserve the same target classes used by the forced-block proof
+        // before listing actions in their original declaration order. Raw
+        // lookup still validates the exact named pair, even outside the menu.
+        let mut preferred = linear::IdMap::default();
+        let prioritize = pair.is_none()
+            && s.attackers.len() > CLASSES
+            && self.block_declaration_chooser() != s.active.other();
+        if prioritize {
+            for id in self.block_target_witnesses(&started) {
+                if let Some(index) = attackers.insert(s, id, plain && !started[id as usize]) {
+                    *preferred.entry(u128::from(id)) = index;
+                }
+            }
+        }
         for a in &s.attackers {
-            if pair.is_none_or(|(_, id)| id == a.card)
-                && let Some(index) = attackers.insert(s, a.card, plain && !started[a.card as usize])
+            if pair.is_some_and(|(_, id)| id != a.card) {
+                continue;
+            }
+            let occupied = started[a.card as usize];
+            if prioritize && let Some(&index) = preferred.get(u128::from(a.card)) {
+                members.push((index, a.card));
+            } else if (!prioritize || !occupied)
+                && let Some(index) = attackers.insert(s, a.card, plain && !occupied)
             {
                 members.push((index, a.card));
             }

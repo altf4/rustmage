@@ -967,9 +967,9 @@ impl Game {
         let chosen = &self.state.selected_blocks;
         let selected = BlockSelections::from_pairs(chosen);
         legality_work::relation_reads(chosen.len());
-        let mut started = linear::IdSet::default();
+        let mut started = legality_work::table(false, self.state.objects.len());
         for &(_, attacker) in chosen {
-            started.insert(attacker);
+            started[attacker as usize] = true;
         }
         // Give possible animation effects the same separate search budget
         // as the optimizer. Untapped lands cannot crowd out later creatures.
@@ -988,7 +988,7 @@ impl Game {
                 .then_some(id)
             });
         let available: Vec<_> = self
-            .block_witnesses(candidates, true)
+            .block_witnesses(candidates, None)
             .into_iter()
             .filter(|&id| self.can_be_blocker(id))
             .collect();
@@ -996,11 +996,9 @@ impl Game {
             return false;
         }
         let mut remaining = MAX_PAIRS;
-        let targets =
-            self.block_witnesses(self.state.attackers.iter().map(|attack| attack.card), false);
-        for attacker in targets {
+        for attacker in self.block_target_witnesses(&started) {
             let one = self.attacker_at_most_one_blocker(attacker);
-            let started = started.contains(attacker);
+            let started = started[attacker as usize];
             let minimum = if started {
                 1
             } else {
