@@ -66,5 +66,8 @@
     "response_sha256": "74b8b61da61daf080d6e3f8bbe162bac6c9812b53343ba39e4ac31d75a2626cc",
     "oracle_text_sha256": "e766f03f9effa8744a12bba9a8db3047860b5f632d17e712b52ae9bf22735f98"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "dtk_remaining_cards::collected_company_privately_deploys_two_eligible_creatures_and_bottoms_the_rest"
+  ]
 }

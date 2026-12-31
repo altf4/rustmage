@@ -86,5 +86,8 @@
     "response_sha256": "c02d8bcd9274c04b45eb220e73b5e7708c17d864183cbaa23aa9bb943d216cae",
     "oracle_text_sha256": "773797efb80588cc7a458ed900734ed09e59906317e542ff098ff88c66050155"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "dtk_remaining_cards::blessed_reincarnation_exiles_the_opposing_creature_and_deploys_its_controllers_reveal"
+  ]
 }

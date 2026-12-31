@@ -111,5 +111,8 @@
     "response_sha256": "c02d8bcd9274c04b45eb220e73b5e7708c17d864183cbaa23aa9bb943d216cae",
     "oracle_text_sha256": "297449c2cbf61bd3794b8445ef120b5bc938cee00c90e569d66f784864f56012"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "dtk_remaining_cards::blood_chin_fanatic_sacrifices_another_warrior_and_uses_its_paid_power"
+  ]
 }

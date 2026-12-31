@@ -71,5 +71,8 @@
     "response_sha256": "c02d8bcd9274c04b45eb220e73b5e7708c17d864183cbaa23aa9bb943d216cae",
     "oracle_text_sha256": "10688141cfb1e4c4bea94e417b96b59b4fa1ff84117b8b0841f70f7687383afb"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "dtk_remaining_cards::dance_of_the_skywise_changes_subtypes_base_abilities_and_color_until_cleanup"
+  ]
 }

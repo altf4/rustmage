@@ -91,5 +91,8 @@
     "response_sha256": "c02d8bcd9274c04b45eb220e73b5e7708c17d864183cbaa23aa9bb943d216cae",
     "oracle_text_sha256": "45322957e10b6da436d5331b50e73cd856e1af848764aebe1b5613b4b6132689"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "dtk_remaining_cards::atarka_efreet_damages_a_player_and_ainok_survivalist_only_targets_hostile_gear"
+  ]
 }

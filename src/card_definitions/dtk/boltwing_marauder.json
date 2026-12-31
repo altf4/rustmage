@@ -86,5 +86,8 @@
     "response_sha256": "74b8b61da61daf080d6e3f8bbe162bac6c9812b53343ba39e4ac31d75a2626cc",
     "oracle_text_sha256": "7562ab132da70189e62f6361502d1b7680cfc5a2b090d998d626ac4510af4297"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "dtk_remaining_cards::the_actual_creature_triggers_keep_their_cast_entry_and_target_distinctions"
+  ]
 }

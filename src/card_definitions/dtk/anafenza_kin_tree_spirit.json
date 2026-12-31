@@ -81,5 +81,8 @@
     "response_sha256": "c02d8bcd9274c04b45eb220e73b5e7708c17d864183cbaa23aa9bb943d216cae",
     "oracle_text_sha256": "8f75926b5618dca68292cd3b44ed7cee5571981dabf47a269c8ef51c553e91b0"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "dtk_remaining_cards::anafenza_and_aven_tactician_bolster_the_smallest_friendly_creature"
+  ]
 }

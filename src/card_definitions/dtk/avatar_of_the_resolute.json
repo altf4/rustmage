@@ -86,5 +86,8 @@
     "response_sha256": "c02d8bcd9274c04b45eb220e73b5e7708c17d864183cbaa23aa9bb943d216cae",
     "oracle_text_sha256": "43d5035a3f9f0e53e0aaf9cf4c3b16994069fb75ed74b5c635ebfe9e2f9d7c3f"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "dtk_remaining_cards::avatar_of_the_resolute_counts_other_friendly_creatures_and_keeps_its_keywords"
+  ]
 }

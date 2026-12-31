@@ -76,5 +76,8 @@
     "response_sha256": "c02d8bcd9274c04b45eb220e73b5e7708c17d864183cbaa23aa9bb943d216cae",
     "oracle_text_sha256": "90d576c6a31f6b29759e5c8b4d3ce47b79dd17e486a78ab2fb2a154175e45091"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "dtk_remaining_cards::commune_with_lava_exiles_its_exact_x_and_permits_play_at_ordinary_costs"
+  ]
 }

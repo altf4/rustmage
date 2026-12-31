@@ -91,5 +91,8 @@
     "response_sha256": "74b8b61da61daf080d6e3f8bbe162bac6c9812b53343ba39e4ac31d75a2626cc",
     "oracle_text_sha256": "19855b5f6c334f197703f1b9e99277ae46c959aef3e1b39614433e3afffd4339"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "dtk_remaining_cards::atarkas_command_applies_its_untargeted_pairs_with_an_optional_hand_land"
+  ]
 }

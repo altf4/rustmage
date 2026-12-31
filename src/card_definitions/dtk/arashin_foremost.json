@@ -86,5 +86,8 @@
     "response_sha256": "c02d8bcd9274c04b45eb220e73b5e7708c17d864183cbaa23aa9bb943d216cae",
     "oracle_text_sha256": "02a11f52b09dc5e2ea987358bc1a6698f5356f9a8d628670dfa3dc670e0538ad"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "dtk_remaining_cards::arashin_foremost_and_battle_mastery_grant_double_strike_to_their_own_recipients"
+  ]
 }

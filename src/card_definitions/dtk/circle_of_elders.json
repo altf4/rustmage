@@ -91,5 +91,8 @@
     "response_sha256": "74b8b61da61daf080d6e3f8bbe162bac6c9812b53343ba39e4ac31d75a2626cc",
     "oracle_text_sha256": "8d0ddea854d3ca9b296b0b1da07e9c4b2e77ae35be876676590655eaa6a3f259"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "dtk_remaining_cards::formidable_pummeler_and_circle_require_eight_friendly_power"
+  ]
 }

@@ -91,5 +91,8 @@
     "response_sha256": "c02d8bcd9274c04b45eb220e73b5e7708c17d864183cbaa23aa9bb943d216cae",
     "oracle_text_sha256": "e0142e869983518c1b83193733a913b4cf3c7b7722fd1d0f2c6bdcee36a31093"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "dtk_remaining_cards::printed_megamorph_creatures_use_their_own_costs_keywords_and_dragon_group"
+  ]
 }

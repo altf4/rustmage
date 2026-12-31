@@ -86,5 +86,8 @@
     "response_sha256": "c02d8bcd9274c04b45eb220e73b5e7708c17d864183cbaa23aa9bb943d216cae",
     "oracle_text_sha256": "f2d0cefbba95b687ba88cd83f3ba398e04d67076e5a3ba42d076a0235be60570"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "dtk_remaining_cards::clone_legion_copies_the_target_players_current_creatures_without_counters"
+  ]
 }
