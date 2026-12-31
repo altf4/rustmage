@@ -193,22 +193,27 @@ impl Game {
             maximum = maximum.min(targets);
         }
         if definition.variable_counter_mana().is_some() && maximum <= 64 {
-            let mut fundable = Vec::new();
+            let mut fundable = 0u128;
             if self
                 .visit_fundable_mana_counter_amounts(None, &mut |amount| {
                     if amount <= maximum {
-                        fundable.push(amount);
+                        fundable |= 1u128 << amount;
                     }
                     false
                 })
                 .is_some()
             {
-                fundable.sort_unstable();
-                fundable.dedup();
-                minimum = *fundable.first()?;
-                maximum = *fundable.last()?;
-                if maximum - minimum + 1 != fundable.len() as u64 {
-                    values = Some(fundable);
+                if fundable == 0 {
+                    return None;
+                }
+                minimum = u64::from(fundable.trailing_zeros());
+                maximum = u64::from(u128::BITS - 1 - fundable.leading_zeros());
+                if maximum - minimum + 1 != u64::from(fundable.count_ones()) {
+                    values = Some(
+                        (minimum..=maximum)
+                            .filter(|&amount| fundable & (1u128 << amount) != 0)
+                            .collect(),
+                    );
                 }
             }
         }

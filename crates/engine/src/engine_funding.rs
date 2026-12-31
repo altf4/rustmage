@@ -2620,16 +2620,17 @@ impl<'g> FundingState<'g> {
                         let amount_for = |needed| {
                             receipt.unreplaced_required(needed).min(u128::from(maximum)) as u32
                         };
-                        let mut amounts = [
+                        // The total requirement covers its color component, and
+                        // zero and one already have their own representatives.
+                        let amounts = [
                             maximum,
-                            amount_for(goal.mana_total()),
-                            amount_for(u128::from(goal.required[color])),
+                            amount_for(goal.mana_total()).max(1),
+                            amount_for(u128::from(goal.required[color])).max(1),
                             1,
                             0,
                         ];
-                        amounts.sort_unstable();
                         let mut last = None;
-                        for amount in amounts.into_iter().rev() {
+                        for amount in amounts {
                             if last.replace(amount) != Some(amount) {
                                 output_for(amount);
                             }
@@ -2723,18 +2724,17 @@ impl<'g> FundingState<'g> {
             }
             let actions = self.action_moves(goal);
             let mut proofs = legality_work::table(None, actions.len());
-            let mut announced = Vec::new();
+            let mut announced = linear::IdSet::default();
             actions.into_iter().any(|step| {
                 if !*proofs[step.proof].get_or_insert_with(|| viable(&step)) {
                     return false;
                 }
-                if let Some(action) = self.variable_mana_announcement(&step)
-                    && !announced.contains(&(step.resource, step.ability))
+                if let Some(ability) = step.ability
+                    && let Some(action) = self.variable_mana_announcement(&step)
+                    && announced.insert((step.resource as u128) << u16::BITS | u128::from(ability))
+                    && emit(action)
                 {
-                    announced.push((step.resource, step.ability));
-                    if emit(action) {
-                        return true;
-                    }
+                    return true;
                 }
                 emit(self.action(&step))
             })
