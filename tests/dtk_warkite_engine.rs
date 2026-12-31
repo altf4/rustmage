@@ -148,7 +148,13 @@ fn a_late_deployment_waits_for_the_following_end_step_and_countering_return_keep
     let creature = put(&mut game, P, "Grizzly Bears", Zone::Graveyard);
     let blink = put(&mut game, P, "Essence Flux", Zone::Hand);
     let counter = put(&mut game, Q, "Tale's End", Zone::Hand);
+    let own_island = put(&mut game, P, "Island", Zone::Battlefield);
+    let opposing_islands = [
+        put(&mut game, Q, "Island", Zone::Battlefield),
+        put(&mut game, Q, "Island", Zone::Battlefield),
+    ];
     begin_end_step(&mut game, P);
+    act(&mut game, Action::TapMana { card: own_island });
     cast(&mut game, blink, Some(Target::Card(source)));
     resolve_top(&mut game);
     resolve_top(&mut game);
@@ -167,6 +173,9 @@ fn a_late_deployment_waits_for_the_following_end_step_and_countering_return_keep
     settle(&mut uncountered);
     assert_eq!(uncountered.object_view(creature).zone, Zone::Hand);
 
+    for card in opposing_islands {
+        act(&mut game, Action::TapMana { card });
+    }
     cast(&mut game, counter, Some(delayed));
     settle(&mut game);
     assert!(game.observe(P).delayed_steps.is_none());
