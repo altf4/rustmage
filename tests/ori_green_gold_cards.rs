@@ -436,3 +436,252 @@ fn undercity_troll_regenerates_in_response_without_losing_renown() {
     assert!(game.object_view(troll).renowned && game.object_view(troll).tapped);
     assert_eq!(game.object_view(troll).damage, 0);
 }
+
+fn clear_library(game: &mut Game, player: Player) {
+    for card in game.state.players[player.index()]
+        .library
+        .clone()
+        .iter()
+        .copied()
+    {
+        game.move_object(card, Zone::Exile);
+    }
+}
+
+#[test]
+fn animists_awakening_reveals_the_paid_x_and_untaps_only_with_spell_mastery() {
+    let player = Player::P1;
+    let opponent = player.other();
+    for (mastery, value) in [(false, 4), (true, 4), (true, 0)] {
+        let mut game = scenario(player);
+        clear_library(&mut game, player);
+        let existing = put(&mut game, player, "Island", Zone::Battlefield);
+        game.state.objects[existing as usize].tapped = true;
+        put(&mut game, player, "Opt", Zone::Graveyard);
+        put(&mut game, opponent, "Opt", Zone::Graveyard);
+        if mastery {
+            put(&mut game, player, "Divination", Zone::Graveyard);
+        }
+        let [below, forest, beast, mountain, spell] =
+            ["Swamp", "Forest", "Bear Cub", "Mountain", "Giant Growth"]
+                .map(|name| put(&mut game, player, name, Zone::Library));
+        let awakening = put(&mut game, player, "Animist's Awakening", Zone::Hand);
+        act(&mut game, Action::AnnounceCast { card: awakening });
+        act(&mut game, Action::ChooseX { value });
+        pay(&mut game);
+        let raw = game.snapshot();
+        settle(&mut game);
+        let expected = game.snapshot();
+        game.restore(&raw).unwrap();
+        settle(&mut game);
+        assert_eq!(game.snapshot(), expected);
+        assert!(game.object_view(existing).tapped);
+        let reveals = game.observe(opponent).zone_reveals;
+        let library = &game.state.players[player.index()].library;
+        if value == 0 {
+            assert!(reveals.is_empty());
+            assert_eq!(library.as_slice(), &[below, forest, beast, mountain, spell]);
+        } else {
+            assert_eq!(reveals.len(), 4);
+            for card in [forest, mountain] {
+                assert_eq!(game.object_view(card).zone, Zone::Battlefield);
+                assert_eq!(game.object_view(card).tapped, !mastery);
+            }
+            assert_eq!(library.last(), Some(&below));
+            assert!(library.contains(&beast) && library.contains(&spell));
+            assert_eq!(library.len(), 3);
+        }
+    }
+}
+
+#[test]
+fn gaeas_revenge_survives_cancel_and_rejects_both_players_nongreen_sources() {
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let elemental = put(&mut game, player, "Gaea's Revenge", Zone::Hand);
+    let cancel = put(&mut game, opponent, "Cancel", Zone::Hand);
+    let shock = put(&mut game, opponent, "Shock", Zone::Hand);
+    let boots = put(&mut game, player, "Swiftfoot Boots", Zone::Battlefield);
+    let bear = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+    let growth = put(&mut game, player, "Giant Growth", Zone::Hand);
+    cast(&mut game, elemental, None);
+    act(&mut game, Action::Pass);
+    cast(&mut game, cancel, Some(Target::Spell(elemental)));
+    settle(&mut game);
+    assert_eq!(stats(&game, elemental), (8, 5));
+    let choice = Action::ChooseTarget {
+        target: Target::Card(elemental),
+    };
+    let mut own = game.clone();
+    act(
+        &mut own,
+        Action::AnnounceActivate {
+            card: boots,
+            ability: 0,
+            counter_payment: Counters::default(),
+        },
+    );
+    reject(&mut own, choice.clone());
+    choose_target(&mut own, Target::Card(bear));
+    let mut enemy = game.clone();
+    act(&mut enemy, Action::Pass);
+    act(&mut enemy, Action::AnnounceCast { card: shock });
+    reject(&mut enemy, choice);
+    cast(&mut game, growth, Some(Target::Card(elemental)));
+    settle(&mut game);
+    assert_eq!(stats(&game, elemental), (11, 8));
+    begin_attacks(&mut game);
+    act(&mut game, Action::Attack { card: elemental });
+}
+
+#[test]
+fn nissas_revelation_scries_five_and_uses_the_revealed_incarnates_exact_stats() {
+    let player = Player::P0;
+    let opponent = player.other();
+    for (name, draw, life) in [
+        ("Zendikar Incarnate", 3, 24),
+        ("Ornithopter", 0, 22),
+        ("Forest", 0, 20),
+    ] {
+        let mut game = scenario(player);
+        clear_library(&mut game, player);
+        for _ in 0..3 {
+            put(&mut game, player, "Forest", Zone::Battlefield);
+        }
+        let chosen = put(&mut game, player, name, Zone::Library);
+        let rest = ["Forest", "Island", "Mountain", "Swamp"]
+            .map(|name| put(&mut game, player, name, Zone::Library));
+        let revelation = put(&mut game, player, "Nissa's Revelation", Zone::Hand);
+        cast(&mut game, revelation, None);
+        passes(&mut game);
+        assert!(game.observe(opponent).zone_reveals.is_empty());
+        act(
+            &mut game,
+            Action::ArrangeLibrary {
+                card: chosen,
+                destination: LibraryDestination::Top,
+            },
+        );
+        for card in rest {
+            act(
+                &mut game,
+                Action::ArrangeLibrary {
+                    card,
+                    destination: LibraryDestination::Bottom,
+                },
+            );
+        }
+        settle(&mut game);
+        let public = game.observe(opponent);
+        assert_eq!(public.zone_reveals.len(), 1);
+        assert_eq!(public.zone_reveals[0].card, game.object_view(chosen).card);
+        assert_eq!(
+            game.state.players[player.index()].cards_drawn_this_turn,
+            draw
+        );
+        assert_eq!(game.state.players[player.index()].life, life);
+        assert_eq!(
+            game.object_view(chosen).zone,
+            if draw == 0 { Zone::Library } else { Zone::Hand }
+        );
+    }
+}
+
+#[test]
+fn the_great_aurora_returns_stolen_property_and_stages_both_private_land_choices() {
+    let active = Player::P0;
+    let other = active.other();
+    let mut game = scenario(active);
+    for player in [active, other] {
+        clear_library(&mut game, player);
+    }
+    let stolen = put(&mut game, active, "Forest", Zone::Battlefield);
+    let token = spawn(&mut game, active, Card::DrakeToken, Zone::Battlefield);
+    let mountain = put(&mut game, active, "Mountain", Zone::Hand);
+    let extra = put(&mut game, active, "Swamp", Zone::Library);
+    let grave = put(&mut game, active, "Bear Cub", Zone::Graveyard);
+    let island = put(&mut game, other, "Island", Zone::Battlefield);
+    let shock = put(&mut game, other, "Shock", Zone::Hand);
+    let aurora = put(&mut game, active, "The Great Aurora", Zone::Hand);
+    game.change_controller(game.object_ref(stolen), other);
+    cast(&mut game, aurora, None);
+    passes(&mut game);
+    assert_eq!(game.actor(), Some(active));
+    assert_eq!(game.hand_count(active), 3);
+    assert_eq!(game.hand_count(other), 2);
+    assert_eq!(game.object_view(grave).zone, Zone::Graveyard);
+    assert_ne!(game.object_view(token).zone, Zone::Hand);
+    assert_eq!(game.object_view(stolen).controller, active);
+    for card in [stolen, mountain, extra, island, shock] {
+        assert_eq!(game.object_view(card).zone, Zone::Hand);
+    }
+    let stolen_ref = game.object_ref(stolen);
+    act(
+        &mut game,
+        Action::ChooseHandCard {
+            object: Some(stolen_ref),
+        },
+    );
+    act(&mut game, Action::ChooseHandCard { object: None });
+    assert_eq!(game.actor(), Some(other));
+    assert_eq!(game.object_view(stolen).zone, Zone::Hand);
+    let island_ref = game.object_ref(island);
+    let shock_ref = game.object_ref(shock);
+    reject(
+        &mut game,
+        Action::ChooseHandCard {
+            object: Some(shock_ref),
+        },
+    );
+    act(
+        &mut game,
+        Action::ChooseHandCard {
+            object: Some(island_ref),
+        },
+    );
+    act(&mut game, Action::ChooseHandCard { object: None });
+    settle(&mut game);
+    assert_eq!(game.object_view(aurora).zone, Zone::Exile);
+    assert_eq!(game.object_view(stolen).zone, Zone::Battlefield);
+    assert_eq!(game.object_view(island).zone, Zone::Battlefield);
+    assert_eq!(game.object_view(mountain).zone, Zone::Hand);
+}
+
+#[test]
+fn woodland_bellower_may_decline_or_search_only_private_nonlegendary_green_creatures() {
+    let player = Player::P1;
+    let mut game = scenario(player);
+    let [elf, x_creature, legendary, pricey, wrong_color, wrong_kind] = [
+        "Llanowar Elves",
+        "Wildwood Scourge",
+        "Kinnan, Bonder Prodigy",
+        "Colossal Dreadmaw",
+        "Goblin Piker",
+        "Giant Growth",
+    ]
+    .map(|name| put(&mut game, player, name, Zone::Library));
+    let bellower = put(&mut game, player, "Woodland Bellower", Zone::Hand);
+    cast(&mut game, bellower, None);
+    passes(&mut game);
+    passes(&mut game);
+    let mut decline = game.clone();
+    let unsearched = decline.state.players[player.index()].library.clone();
+    act(&mut decline, Action::ChooseOptional { accept: false });
+    assert_eq!(decline.state.players[player.index()].library, unsearched);
+    act(&mut game, Action::ChooseOptional { accept: true });
+    assert!(game.observe(player).search_choice.is_some());
+    assert!(game.observe(player.other()).search_choice.is_none());
+    assert!(
+        game.legal_actions()
+            .contains(&Action::ChooseSearch { card: x_creature })
+    );
+    for card in [legendary, pricey, wrong_color, wrong_kind] {
+        reject(&mut game, Action::ChooseSearch { card });
+    }
+    act(&mut game, Action::ChooseSearch { card: elf });
+    act(&mut game, Action::FinishSearch);
+    settle(&mut game);
+    assert_eq!(game.object_view(elf).zone, Zone::Battlefield);
+    assert!(!game.object_view(elf).tapped);
+}

@@ -101,5 +101,8 @@
     "response_sha256": "281520168327a49f1df0f84ce8748e580ff15e80b3441307639f1d658739dd1f",
     "oracle_text_sha256": "ecfd101acf05330310e98ce2e00c7e79761265f2a2b386ea767dcf4d6af5affb"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_green_gold_cards::the_great_aurora_returns_stolen_property_and_stages_both_private_land_choices"
+  ]
 }

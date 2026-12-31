@@ -81,5 +81,8 @@
     "response_sha256": "5e627cf2bcdd08e4884f1e106e4e0f37e1f9cb9eb6405036b61867d65ad45f5e",
     "oracle_text_sha256": "425cb466bb9844e72e239c95e00123fbcf90787567d478e06d74afce0043672b"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_green_gold_cards::animists_awakening_reveals_the_paid_x_and_untaps_only_with_spell_mastery"
+  ]
 }

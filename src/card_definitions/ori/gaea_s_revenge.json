@@ -101,5 +101,8 @@
     "response_sha256": "281520168327a49f1df0f84ce8748e580ff15e80b3441307639f1d658739dd1f",
     "oracle_text_sha256": "f7a547e07a3cc70d30843baecc023ca8b14011d03f189b052f261fbdb0e9cb42"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_green_gold_cards::gaeas_revenge_survives_cancel_and_rejects_both_players_nongreen_sources"
+  ]
 }

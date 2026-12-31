@@ -96,5 +96,8 @@
     "response_sha256": "281520168327a49f1df0f84ce8748e580ff15e80b3441307639f1d658739dd1f",
     "oracle_text_sha256": "b2bf00cead1ef138a74995f33637e3f71860250867db535bcda9ee8068cb696a"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_green_gold_cards::woodland_bellower_may_decline_or_search_only_private_nonlegendary_green_creatures"
+  ]
 }

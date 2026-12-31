@@ -86,5 +86,8 @@
     "response_sha256": "281520168327a49f1df0f84ce8748e580ff15e80b3441307639f1d658739dd1f",
     "oracle_text_sha256": "8fde0776bfbbe7c87ec2985e6afb9da4766515005cab3a2e627aed7fbf00b580"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_green_gold_cards::nissas_revelation_scries_five_and_uses_the_revealed_incarnates_exact_stats"
+  ]
 }
