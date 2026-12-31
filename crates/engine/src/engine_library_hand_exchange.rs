@@ -104,6 +104,38 @@ impl Game {
         }
     }
 
+    pub(super) fn shuffle_hands_and_owned_permanents_then_draw(&mut self) {
+        let cards: Vec<_> = self
+            .state
+            .objects
+            .iter()
+            .enumerate()
+            .filter(|(_, object)| {
+                object.zone == Zone::Battlefield || object.zone == Zone::Hand && object.is_card()
+            })
+            .map(|(id, _)| id as CardId)
+            .collect();
+        let events = self.move_objects_raw(&cards, Zone::Library);
+        let mut draws = [0; 2];
+        for event in &events {
+            if event.moved && event.destination == Zone::Library {
+                // Count one departing permanent, even when it has multiple card components
+                // or is a token. The ordered library index already excludes tokens.
+                draws[event.before.owner.index()] += 1;
+            }
+        }
+
+        let players = [self.state.active, self.state.active.other()];
+        for player in players {
+            self.shuffle_library_cards(player);
+        }
+        self.finish_zone_events(&events, &[]);
+        for player in players {
+            // Interruptible draws queue behind any earlier player's unresolved draw.
+            self.draw_many(player, draws[player.index()]);
+        }
+    }
+
     pub(super) fn exile_all_creatures_remember(&mut self) {
         let ids = self
             .state

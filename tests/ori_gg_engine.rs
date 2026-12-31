@@ -357,3 +357,141 @@ fn the_revealed_land_batch_untaps_only_actual_entrants_with_two_graveyard_spells
         assert!(library.contains(&second_spell));
     }
 }
+
+const SHUFFLE_AND_DEPLOY: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[
+            Instruction::ShuffleHandsAndOwnedPermanentsThenDraw,
+            Instruction::DeployHandLandsEach,
+            Instruction::ExileResolvingSpell,
+        ],
+    ),
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn the_wheel_counts_actual_owned_permanents_and_finishes_draws_in_turn_order() {
+    const FIRST_DRAW: CardRules = CardRules {
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[StaticAbilityFragment::RevealFirstDraw { trigger: 0 }],
+        }],
+        triggers: &[TriggeredAbility {
+            condition: TriggerCondition::RevealedFirstDraw,
+            targets: TargetPlan::NONE,
+            program: &[Instruction::gain_life(1)],
+        }],
+        effect: Effect::Creature(3, 3),
+        ..CardRules::EMPTY
+    };
+    struct ResetMovePrevention;
+    impl Drop for ResetMovePrevention {
+        fn drop(&mut self) {
+            zone_replacements::TEST_PREVENT_ZONE_MOVE.with(|slot| slot.set(None));
+        }
+    }
+    let spell = Card::from_name("Opt").unwrap();
+    let _rules =
+        fixture_rules::activate(&[(spell, &SHUFFLE_AND_DEPLOY), (Card::HillGiant, &FIRST_DRAW)]);
+    let active = Player::P0;
+    let other = active.other();
+    let mut game = scenario(active);
+    clear_library(&mut game, active);
+    clear_library(&mut game, other);
+    let stolen = put(&mut game, active, "Forest", Zone::Battlefield);
+    let protected = put(&mut game, active, "Hill Giant", Zone::Battlefield);
+    let phased = put(&mut game, active, "Bear Cub", Zone::Battlefield);
+    let mountain = put(&mut game, active, "Mountain", Zone::Hand);
+    let below = put(&mut game, active, "Forest", Zone::Library);
+    let token = spawn(&mut game, active, Card::DrakeToken, Zone::Battlefield);
+    let grave = put(&mut game, active, "Grizzly Bears", Zone::Graveyard);
+    let island = put(&mut game, other, "Island", Zone::Battlefield);
+    let shock = put(&mut game, other, "Shock", Zone::Hand);
+    let source = spawn(&mut game, other, spell, Zone::Hand);
+
+    game.change_controller(game.object_ref(stolen), other);
+    assert_eq!(game.object_view(stolen).controller, other);
+    game.phase_out_batch(&[phased]);
+    let _reset = ResetMovePrevention;
+    zone_replacements::TEST_PREVENT_ZONE_MOVE
+        .with(|slot| slot.set(Some(game.object_ref(protected))));
+    act(&mut game, Action::Pass);
+    cast(&mut game, source, None);
+    passes(&mut game);
+
+    assert_eq!(game.actor(), Some(active));
+    assert!(game.observe(active).first_draw_reveal.is_some());
+    assert!(game.observe(other).first_draw_reveal.is_none());
+    assert_eq!(game.state.players[active.index()].cards_drawn_this_turn, 1);
+    assert_eq!(game.state.players[other.index()].cards_drawn_this_turn, 0);
+    act(&mut game, Action::DeclineDrawnCardReveal);
+
+    assert_eq!(game.actor(), Some(active));
+    assert_eq!(game.state.players[active.index()].cards_drawn_this_turn, 3);
+    assert_eq!(game.state.players[other.index()].cards_drawn_this_turn, 2);
+    assert_eq!(game.object_view(protected).zone, Zone::Battlefield);
+    assert_eq!(game.object_view(phased).zone, Zone::PhasedOut);
+    assert_eq!(game.object_view(grave).zone, Zone::Graveyard);
+    assert_ne!(game.object_view(token).zone, Zone::Hand);
+    assert!(
+        [stolen, mountain, below, island, shock]
+            .into_iter()
+            .all(|id| game.object_view(id).zone == Zone::Hand)
+    );
+    assert_eq!(game.object_view(stolen).owner, active);
+    assert_eq!(game.object_view(stolen).controller, active);
+
+    let stolen_ref = game.object_ref(stolen);
+    act(
+        &mut game,
+        Action::ChooseHandCard {
+            object: Some(stolen_ref),
+        },
+    );
+    act(&mut game, Action::ChooseHandCard { object: None });
+    assert_eq!(game.actor(), Some(other));
+    assert_eq!(game.object_view(stolen).zone, Zone::Hand);
+    let island_ref = game.object_ref(island);
+    act(
+        &mut game,
+        Action::ChooseHandCard {
+            object: Some(island_ref),
+        },
+    );
+    act(&mut game, Action::ChooseHandCard { object: None });
+    settle(&mut game);
+
+    assert_eq!(game.object_view(stolen).zone, Zone::Battlefield);
+    assert_eq!(game.object_view(island).zone, Zone::Battlefield);
+    assert_eq!(game.object_view(source).zone, Zone::Exile);
+    assert!(game.outcome().is_none());
+}
+
+#[test]
+fn two_token_only_empty_library_draws_lose_at_the_same_state_based_boundary() {
+    let spell = Card::from_name("Opt").unwrap();
+    let _rules = fixture_rules::activate(&[(spell, &SHUFFLE_AND_DEPLOY)]);
+    let active = Player::P0;
+    let mut game = scenario(active);
+    for player in [active, active.other()] {
+        clear_library(&mut game, player);
+        spawn(&mut game, player, Card::DrakeToken, Zone::Battlefield);
+    }
+    let source = spawn(&mut game, active, spell, Zone::Hand);
+    cast(&mut game, source, None);
+    passes(&mut game);
+
+    // The spell is still resolving after both attempted draws. Each player
+    // finishes the empty land selection before state-based losses are checked.
+    assert!(game.outcome().is_none());
+    for player in [active, active.other()] {
+        assert_eq!(game.actor(), Some(player));
+        assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 0);
+        assert!(game.state.players[player.index()].attempted_empty_draw);
+        act(&mut game, Action::ChooseHandCard { object: None });
+    }
+    assert_eq!(game.outcome(), Some(Outcome::Draw));
+    assert_eq!(game.object_view(source).zone, Zone::Exile);
+}

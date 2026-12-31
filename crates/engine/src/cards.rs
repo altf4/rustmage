@@ -9391,6 +9391,8 @@ pub enum Instruction {
         players: PlayerSet,
         amount: u16,
     },
+    /// Shuffle hands and owned permanents into their libraries, then draw by actual arrivals.
+    ShuffleHandsAndOwnedPermanentsThenDraw,
     /// Freeze the current controlled attacking creatures, then save successful moves.
     ExileAttackingCreatures(PlayerSet),
     ExileAndGainLifeEqualPower,

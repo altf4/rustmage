@@ -9898,6 +9898,9 @@ impl Game {
                         shuffle,
                     });
                 }
+                Instruction::ShuffleHandsAndOwnedPermanentsThenDraw => {
+                    self.shuffle_hands_and_owned_permanents_then_draw();
+                }
                 Instruction::ShuffleHandAndGraveyardThenDraw { players, amount } => {
                     let mut choices = [Some(false); 2];
                     for player in self.program_players(players, &item) {
