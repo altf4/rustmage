@@ -136,5 +136,8 @@
     "response_sha256": "68763df287d52a9a2d6f947f2fae674c56b8aa04784991e655219fae2ec9ea24",
     "oracle_text_sha256": "16708de310e54fb8821a7779220f06f8cb2c68fe8659aa70f1bfa9feeb9c654f"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "frf_black_red_cards::shaman_rewards_each_dealer_then_draws_for_current_four_power_creatures"
+  ]
 }

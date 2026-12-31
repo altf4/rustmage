@@ -101,5 +101,9 @@
     "response_sha256": "68763df287d52a9a2d6f947f2fae674c56b8aa04784991e655219fae2ec9ea24",
     "oracle_text_sha256": "ab27b5cd42e80686a94a75c55b41393f3bffa91cbfaf2b9d88db4c7b05beb167"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "frf_black_red_cards::outpost_khans_allows_one_exact_land_or_paid_spell_that_turn",
+    "frf_black_red_cards::outpost_dragons_sees_a_dash_return_and_departures_with_the_siege"
+  ]
 }

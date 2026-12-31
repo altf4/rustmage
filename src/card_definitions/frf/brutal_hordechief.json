@@ -106,5 +106,8 @@
     "response_sha256": "68763df287d52a9a2d6f947f2fae674c56b8aa04784991e655219fae2ec9ea24",
     "oracle_text_sha256": "6b1251092264b81454783ab8bd3a9bd9823e1ac68711b236333fcae96b1411f0"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "frf_black_red_cards::hordechief_drains_per_attacker_and_chooses_the_opposing_creatures_blocks"
+  ]
 }

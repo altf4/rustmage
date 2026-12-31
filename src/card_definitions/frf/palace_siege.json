@@ -96,5 +96,8 @@
     "response_sha256": "68763df287d52a9a2d6f947f2fae674c56b8aa04784991e655219fae2ec9ea24",
     "oracle_text_sha256": "434ec69ac930388b014ddcdfc3ce102abb92617b22f8cfdfffc99247dacac685"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "frf_black_red_cards::palace_siege_returns_a_creature_or_drains_only_on_its_controllers_upkeep"
+  ]
 }

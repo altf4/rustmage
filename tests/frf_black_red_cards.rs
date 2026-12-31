@@ -760,3 +760,286 @@ fn wild_slash_checks_ferocious_before_its_own_damage_and_only_on_resolution() {
         assert_eq!(g.state.players[1].life, if power == 4 { 18 } else { 20 });
     }
 }
+
+fn pay_hybrid_activation(g: &mut Game, source: CardId, payment: Mana) {
+    g.state.players[0].mana = payment;
+    act(g, activation(source));
+    choose(g, |a| matches!(a, Action::ChooseActivationCost { .. }));
+    act(g, Action::PayCosts { payment });
+    assert_eq!(g.state.players[0].mana, [0; 6]);
+}
+
+const GREEN_BLUE: [Mana; 3] = [[0, 0, 0, 0, 2, 2], [0, 1, 0, 0, 1, 2], [0, 2, 0, 0, 0, 2]];
+
+#[test]
+fn hordechief_drains_per_attacker_and_chooses_the_opposing_creatures_blocks() {
+    for payment in [[0, 0, 0, 2, 0, 3], [1, 0, 0, 1, 0, 3], [2, 0, 0, 0, 0, 3]] {
+        let mut g = scenario(P);
+        let chief = put(&mut g, P, "Brutal Hordechief", Zone::Battlefield);
+        let bear = put(&mut g, P, "Bear Cub", Zone::Battlefield);
+        g.state.players[0].mana = [0, 0, 0, 1, 0, 4];
+        reject(&mut g, activation(chief));
+        pay_hybrid_activation(&mut g, chief, payment);
+        settle(&mut g);
+        let late = put(&mut g, Q, "Hill Giant", Zone::Battlefield);
+        let other = put(&mut g, Q, "Grizzly Bears", Zone::Battlefield);
+        attack(&mut g, &[chief, bear]);
+        order_triggers(&mut g);
+        assert_eq!(g.state.stack.len(), 2);
+        settle(&mut g);
+        assert_eq!((g.state.players[0].life, g.state.players[1].life), (22, 18));
+        passes(&mut g);
+        assert_eq!(g.actor(), Some(P));
+        reject(&mut g, Action::FinishBlockers);
+        act(
+            &mut g,
+            Action::Block {
+                blocker: late,
+                attacker: bear,
+            },
+        );
+        reject(&mut g, Action::FinishBlockers);
+        act(
+            &mut g,
+            Action::Block {
+                blocker: other,
+                attacker: chief,
+            },
+        );
+        assert!(g.observe(Q).blocks.is_empty());
+        act(&mut g, Action::FinishBlockers);
+        assert_eq!(g.observe(Q).blocks, [(late, bear), (other, chief)]);
+        assert_eq!(g.object_view(late).controller, Q);
+    }
+}
+
+#[test]
+fn alesha_targets_before_the_optional_payment_and_returns_a_small_attacker() {
+    let mut g = scenario(P);
+    let alesha = put(&mut g, P, "Alesha, Who Smiles at Death", Zone::Battlefield);
+    assert!(g.keywords(alesha).contains(Keywords::FIRST_STRIKE));
+    let large = put(&mut g, P, "Hill Giant", Zone::Graveyard);
+    let enemy = put(&mut g, Q, "Bear Cub", Zone::Graveyard);
+    let bear = put(&mut g, P, "Bear Cub", Zone::Graveyard);
+    let spear = put(&mut g, P, "Mardu Shadowspear", Zone::Graveyard);
+    attack(&mut g, &[alesha]);
+    reject(&mut g, target(large));
+    reject(&mut g, target(enemy));
+    assert!(g.legal_actions().contains(&target(bear)));
+    act(&mut g, target(spear));
+    let mut stale = g.clone();
+    stale.move_object(spear, Zone::Exile);
+    settle(&mut stale);
+    assert_eq!(stale.state.attackers.len(), 1);
+    passes(&mut g);
+    let mut decline = g.clone();
+    act(&mut decline, Action::DeclineResolutionMana);
+    settle(&mut decline);
+    assert_eq!(decline.object_view(spear).zone, Zone::Graveyard);
+    for payment in [[2, 0, 0, 0, 0, 0], [1, 0, 1, 0, 0, 0], [0, 0, 2, 0, 0, 0]] {
+        let mut paid = g.clone();
+        paid.state.players[0].mana = payment;
+        act(&mut paid, Action::PayResolutionMana { payment });
+        settle(&mut paid);
+        assert_eq!(paid.state.players[0].mana, [0; 6]);
+        assert!(paid.object_view(spear).tapped);
+        assert!(paid.state.attackers.iter().any(|a| a.card == spear));
+        assert_eq!(paid.declared_attackers_this_turn(P), 1);
+        assert_eq!(paid.state.players[1].life, 20);
+    }
+}
+
+#[test]
+fn shaman_rewards_each_dealer_then_draws_for_current_four_power_creatures() {
+    let mut g = scenario(P);
+    let shaman = put(&mut g, P, "Shaman of the Great Hunt", Zone::Hand);
+    cast(&mut g, shaman, None);
+    settle(&mut g);
+    assert!(g.keywords(shaman).contains(Keywords::HASTE));
+    let ally = put(&mut g, P, "Hill Giant", Zone::Battlefield);
+    let idle = put(&mut g, P, "Bear Cub", Zone::Battlefield);
+    let enemy = put(&mut g, Q, "Serra Angel", Zone::Battlefield);
+    attack(&mut g, &[shaman, ally]);
+    advance(&mut g, |g| g.state.step == Step::Main2);
+    assert_eq!(g.state.players[1].life, 13);
+    for id in [shaman, ally] {
+        assert_eq!(g.counter_count(id, CounterKind::PlusOne), 1);
+    }
+    for id in [idle, enemy] {
+        assert_eq!(g.counter_count(id, CounterKind::PlusOne), 0);
+    }
+    for payment in GREEN_BLUE {
+        let mut paid = g.clone();
+        pay_hybrid_activation(&mut paid, shaman, payment);
+        let mut lost = paid.clone();
+        lost.move_object(shaman, Zone::Graveyard);
+        settle(&mut lost);
+        settle(&mut paid);
+        assert_eq!(paid.hand_count(P), 2);
+        assert_eq!(lost.hand_count(P), 1);
+    }
+}
+
+#[test]
+fn tasigur_mills_then_the_opponent_returns_a_nonland_from_the_whole_graveyard() {
+    let mut g = scenario(P);
+    let tasigur = put(&mut g, P, "Tasigur, the Golden Fang", Zone::Hand);
+    let fuel = [0; 5].map(|_| put(&mut g, P, "Forest", Zone::Graveyard));
+    delve(&mut g, tasigur, &fuel, 1);
+    settle(&mut g);
+    assert_eq!(stats(&g, tasigur), (4, 5));
+    let mut empty = g.clone();
+    pay_hybrid_activation(&mut empty, tasigur, GREEN_BLUE[0]);
+    settle(&mut empty);
+    assert_eq!(empty.hand_count(P), 0);
+    assert_eq!(empty.state.players[0].library.len(), 6);
+    let old = put(&mut g, P, "Bear Cub", Zone::Graveyard);
+    let foreign = put(&mut g, Q, "Opt", Zone::Graveyard);
+    let land = put(&mut g, P, "Island", Zone::Library);
+    let new = put(&mut g, P, "Shock", Zone::Library);
+    for payment in GREEN_BLUE {
+        let mut paid = g.clone();
+        pay_hybrid_activation(&mut paid, tasigur, payment);
+        passes(&mut paid);
+        assert_eq!(paid.actor(), Some(Q));
+        assert_eq!(paid.object_view(new).zone, Zone::Graveyard);
+        assert_eq!(paid.object_view(land).zone, Zone::Graveyard);
+        let select = |id| Action::SelectGraveyardReturn {
+            object: paid.object_ref(id),
+        };
+        let [bad_land, bad_opponent, previous, milled] = [land, foreign, old, new].map(select);
+        reject(&mut paid, bad_land);
+        reject(&mut paid, bad_opponent);
+        reject(&mut paid, Action::DeclineEffectPayment);
+        for (action, chosen, left) in [(previous, old, new), (milled, new, old)] {
+            let mut branch = paid.clone();
+            act(&mut branch, action);
+            settle(&mut branch);
+            assert_eq!(branch.object_view(chosen).zone, Zone::Hand);
+            assert_eq!(branch.object_view(left).zone, Zone::Graveyard);
+            assert_eq!(branch.hand_count(Q), 0);
+        }
+    }
+}
+
+fn siege(g: &mut Game, name: &str, mode: u16) -> CardId {
+    let card = put(g, P, name, Zone::Hand);
+    cast(g, card, None);
+    passes(g);
+    act(
+        g,
+        Action::ChooseEntryValue {
+            value: EntryChoiceValue::NamedMode(mode),
+        },
+    );
+    settle(g);
+    assert_eq!(g.object_view(card).active_entry_mode, Some(mode));
+    card
+}
+
+fn next_upkeep(g: &mut Game) {
+    advance(g, |g| g.state.active == Q && g.state.step == Step::Upkeep);
+    assert!(g.state.stack.is_empty());
+    advance(g, |g| g.state.active == P && g.state.step == Step::Upkeep);
+}
+
+#[test]
+fn palace_siege_returns_a_creature_or_drains_only_on_its_controllers_upkeep() {
+    for mode in [0, 1] {
+        let mut g = scenario(P);
+        let bear = put(&mut g, P, "Bear Cub", Zone::Graveyard);
+        let land = put(&mut g, P, "Island", Zone::Graveyard);
+        let enemy = put(&mut g, Q, "Hill Giant", Zone::Graveyard);
+        siege(&mut g, "Palace Siege", mode);
+        next_upkeep(&mut g);
+        if mode == 0 {
+            reject(&mut g, target(land));
+            reject(&mut g, target(enemy));
+            act(&mut g, target(bear));
+        }
+        settle(&mut g);
+        assert_eq!(
+            g.object_view(bear).zone,
+            if mode == 0 {
+                Zone::Hand
+            } else {
+                Zone::Graveyard
+            }
+        );
+        assert_eq!(
+            (g.state.players[0].life, g.state.players[1].life),
+            if mode == 0 { (20, 20) } else { (22, 18) }
+        );
+    }
+}
+
+#[test]
+fn outpost_khans_allows_one_exact_land_or_paid_spell_that_turn() {
+    for name in ["Mountain", "Bear Cub"] {
+        let mut g = scenario(P);
+        let source = siege(&mut g, "Outpost Siege", 0);
+        let top = put(&mut g, P, name, Zone::Library);
+        let unrelated = put(&mut g, P, name, Zone::Exile);
+        next_upkeep(&mut g);
+        settle(&mut g);
+        assert_eq!(g.object_view(top).zone, Zone::Exile);
+        let play = |card| {
+            if name == "Mountain" {
+                Action::PlayLand { card }
+            } else {
+                Action::AnnounceExile { card }
+            }
+        };
+        g.state.players[0].mana = [0, 0, 0, 0, 1, 1];
+        reject(&mut g, play(top));
+        advance(&mut g, |g| g.state.step == Step::Main1);
+        g.state.players[0].mana = [0, 0, 0, 0, 1, 1];
+        g.move_object(source, Zone::Graveyard);
+        reject(&mut g, play(unrelated));
+        let mut expired = g.clone();
+        expired.finish_cleanup();
+        assert!(expired.observe(P).exile_permissions.is_empty());
+        act(&mut g, play(top));
+        if name == "Bear Cub" {
+            pay(&mut g);
+            assert_eq!(g.state.players[0].mana, [0; 6]);
+            settle(&mut g);
+        }
+        assert_eq!(g.object_view(top).zone, Zone::Battlefield);
+    }
+}
+
+#[test]
+fn outpost_dragons_sees_a_dash_return_and_departures_with_the_siege() {
+    let mut g = scenario(P);
+    let source = siege(&mut g, "Outpost Siege", 1);
+    let dashed = dashed(&mut g, "Mardu Scout");
+    let ally = put(&mut g, P, "Bear Cub", Zone::Battlefield);
+    let enemy = put(&mut g, Q, "Hill Giant", Zone::Battlefield);
+    let mut returned = g.clone();
+    advance(&mut returned, |g| {
+        matches!(g.state.pending, Pending::Targets { .. })
+    });
+    assert_eq!(returned.object_view(dashed).zone, Zone::Hand);
+    act(&mut returned, target(enemy));
+    settle(&mut returned);
+    assert_eq!(returned.object_view(enemy).damage, 1);
+
+    let sweeper = put(&mut g, P, "Planar Cleansing", Zone::Hand);
+    cast(&mut g, sweeper, None);
+    passes(&mut g);
+    for id in [source, dashed, ally, enemy] {
+        assert_eq!(g.object_view(id).zone, Zone::Graveyard);
+    }
+    for _ in 0..2 {
+        order_triggers(&mut g);
+        act(
+            &mut g,
+            Action::ChooseTarget {
+                target: Target::Player(Q),
+            },
+        );
+    }
+    settle(&mut g);
+    assert_eq!(g.state.players[1].life, 18);
+}

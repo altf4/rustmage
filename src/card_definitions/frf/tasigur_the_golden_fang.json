@@ -106,5 +106,8 @@
     "response_sha256": "68763df287d52a9a2d6f947f2fae674c56b8aa04784991e655219fae2ec9ea24",
     "oracle_text_sha256": "2f8aa8f188ca01e396198e873d41c096c0b0f0247e2aeb2a3570538a97786b5f"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "frf_black_red_cards::tasigur_mills_then_the_opponent_returns_a_nonland_from_the_whole_graveyard"
+  ]
 }

@@ -106,5 +106,8 @@
     "response_sha256": "68763df287d52a9a2d6f947f2fae674c56b8aa04784991e655219fae2ec9ea24",
     "oracle_text_sha256": "9728f048c65ac90bfa7a6ff1b982894690a6baaedb820bbb74e3be9ef87bdf0e"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "frf_black_red_cards::alesha_targets_before_the_optional_payment_and_returns_a_small_attacker"
+  ]
 }
