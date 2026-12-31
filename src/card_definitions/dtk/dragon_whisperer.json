@@ -101,5 +101,8 @@
     "response_sha256": "c02d8bcd9274c04b45eb220e73b5e7708c17d864183cbaa23aa9bb943d216cae",
     "oracle_text_sha256": "ee3d2d41f37af598bd3a995a960ae60a6ca52605b92be16d4a2ab2cdf8ace661"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "dtk_black_red_cards::formidable_crater_and_whisperer_observe_threshold_then_apply_exact_effects"
+  ]
 }

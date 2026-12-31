@@ -1,2 +1,10 @@
-// Gated Dragons of Tarkir catalogue definition.
-pub(in crate::cards) const RULES: CardRules = CardRules::EMPTY;
+pub(in crate::cards) const RULES: CardRules = CardRules {
+    effect: Effect::Creature(4, 4),
+    keywords: Keywords::FLYING,
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::OpponentTargetsControlledPermanentOfSubtype("Dragon"),
+        &[Instruction::damage_players(PlayerSet::EventPlayer, 3)],
+    )],
+
+    ..CardRules::EMPTY
+};

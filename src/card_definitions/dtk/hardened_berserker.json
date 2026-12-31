@@ -96,5 +96,8 @@
     "response_sha256": "c02d8bcd9274c04b45eb220e73b5e7708c17d864183cbaa23aa9bb943d216cae",
     "oracle_text_sha256": "a2020c0ad18d704abc5068d69f998f1be7c7ac485ea2f58e6ab9aa697b593db0"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "dtk_black_red_cards::shriek_counts_attacking_creatures_and_berserker_discounts_only_the_next_spell"
+  ]
 }

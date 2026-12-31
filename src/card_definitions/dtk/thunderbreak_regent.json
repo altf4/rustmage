@@ -76,5 +76,8 @@
     "response_sha256": "c02d8bcd9274c04b45eb220e73b5e7708c17d864183cbaa23aa9bb943d216cae",
     "oracle_text_sha256": "bab07f9532a1012506d8b9d62d9f401c3166e1a638eb06fe99ba23434df2972b"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "dtk_black_red_cards::thunderbreak_damages_only_the_opposing_caster_while_ukud_exchanges_via_deathtouch"
+  ]
 }

@@ -61,5 +61,8 @@
     "response_sha256": "c02d8bcd9274c04b45eb220e73b5e7708c17d864183cbaa23aa9bb943d216cae",
     "oracle_text_sha256": "2da3851db0f339589be8b67bbdaccf6d2034e418abea84225b7ea12bc03e55c7"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "dtk_black_red_cards::red_removal_enforces_live_target_qualifications_and_rending_cannot_be_countered"
+  ]
 }

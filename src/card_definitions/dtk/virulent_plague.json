@@ -66,5 +66,8 @@
     "response_sha256": "c02d8bcd9274c04b45eb220e73b5e7708c17d864183cbaa23aa9bb943d216cae",
     "oracle_text_sha256": "fc06e02fbd5de3c46e83e26ec370d9bf2e239f26b961ea4723f3213c7d659510"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "dtk_black_red_cards::deadly_wanderings_and_virulent_plague_follow_live_creature_status"
+  ]
 }

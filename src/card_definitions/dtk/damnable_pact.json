@@ -71,5 +71,8 @@
     "response_sha256": "c02d8bcd9274c04b45eb220e73b5e7708c17d864183cbaa23aa9bb943d216cae",
     "oracle_text_sha256": "91c50c8d8ba2da75530b2af0a10b9e520f644fc065bf497165372fe496d4aba4"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "dtk_black_red_cards::damnable_pact_draws_and_then_charges_the_selected_player_the_same_x"
+  ]
 }

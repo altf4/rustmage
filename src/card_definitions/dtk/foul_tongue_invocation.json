@@ -76,5 +76,8 @@
     "response_sha256": "c02d8bcd9274c04b45eb220e73b5e7708c17d864183cbaa23aa9bb943d216cae",
     "oracle_text_sha256": "100fed4b8604d49a3f3d1ca4ec699a5824eb7d0eaef2a8bab96f5ea514254fca"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "dtk_black_red_cards::dragon_reveal_or_control_qualifies_roar_and_invocation_independently"
+  ]
 }

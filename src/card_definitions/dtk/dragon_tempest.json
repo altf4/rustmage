@@ -101,5 +101,8 @@
     "response_sha256": "c02d8bcd9274c04b45eb220e73b5e7708c17d864183cbaa23aa9bb943d216cae",
     "oracle_text_sha256": "ab828edf16e6c25461e94eaffb37db2645e64ca2dbc53229024eb20094dd4fce"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "dtk_black_red_cards::dragon_tempest_gives_haste_and_uses_the_departed_entrant_as_its_damage_source"
+  ]
 }
