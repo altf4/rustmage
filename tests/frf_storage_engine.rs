@@ -381,3 +381,62 @@ fn storage_can_provide_a_color_missing_from_dual_lands_for_a_spell() {
 fn storage_can_provide_a_color_missing_from_dual_lands_for_an_activation() {
     storage_and_two_duals(true);
 }
+
+#[test]
+fn two_storage_activations_share_the_remaining_colors_with_a_single_dual_land() {
+    let _fixture = fixture_rules::activate(&[(Card::from_name("Rogue's Passage").unwrap(), &LAND)]);
+    for dual_first in [false, true] {
+        let mut g = scenario(P);
+        g.state.players[0].mana = [0; 6];
+        let mut add = |dual: bool| {
+            if dual {
+                put(&mut g, P, "Tranquil Cove", Zone::Battlefield)
+            } else {
+                let source = put(&mut g, P, "Rogue's Passage", Zone::Battlefield);
+                g.add_counter(source, STORAGE, 2);
+                source
+            }
+        };
+        let a = add(dual_first);
+        let b = add(false);
+        let c = add(!dual_first);
+        let (dual, storage) = if dual_first { (a, c) } else { (c, a) };
+        let dragon = put(&mut g, P, "Niv-Mizzet Reborn", Zone::Hand);
+        let cast = Action::AnnounceCast { card: dragon };
+        let mut announced = g.clone();
+        let produce = [
+            tap(storage, 2, [0, 0, 1, 1, 0, 0]),
+            tap(b, 2, [0, 1, 0, 0, 1, 0]),
+            Action::ActivateMana {
+                card: dual,
+                ability: 0,
+                counter_payment: Counters::default(),
+                payment: [0; 6],
+                production: [1, 0, 0, 0, 0, 0],
+            },
+        ];
+        for action in &produce {
+            act(&mut g, action.clone());
+        }
+        act(&mut g, cast.clone());
+        pay(&mut g);
+        assert!(
+            announced.legal_actions().contains(&cast),
+            "dual first = {dual_first}"
+        );
+        act(&mut announced, cast);
+        reject(&mut announced, tap(storage, 2, [1, 1, 0, 0, 0, 0]));
+        for action in produce {
+            act(&mut announced, action);
+        }
+        pay(&mut announced);
+        for paid in [&g, &announced] {
+            assert_eq!(paid.state.players[P.index()].mana, [0; 6]);
+            assert_eq!(paid.object_view(dragon).zone, Zone::Stack);
+            for source in [dual, storage, b] {
+                assert!(paid.object_view(source).tapped);
+                assert_eq!(paid.counter_count(source, STORAGE), 0);
+            }
+        }
+    }
+}
