@@ -19,7 +19,7 @@
     "oracle_text_sha256": "c0018b7a379e4327e0c3d7643d7634ee6c4ce7a2aab9dd042bb4c0f5608e6469"
   },
   "official_rules_source": "https://magic.wizards.com/en/news/feature/battle-for-zendikar-mechanics",
-  "complete": false,
+  "complete": true,
   "xmage_dependencies": [
     {
       "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
@@ -116,5 +116,8 @@
       "path": "Mage/src/main/java/mage/players/Player.java",
       "sha256": "81ab7eab7d469f6a29fb0a469b295a1971f495b98a095f377aac52f2d27eb31f"
     }
+  ],
+  "rules_tests": [
+    "bfz_gg_eldrazi::fathom_feeder_ingests_combat_damage_to_a_player_and_the_paid_ability_draws_then_exiles"
   ]
 }

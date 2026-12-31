@@ -19,7 +19,7 @@
     "oracle_text_sha256": "d3cfb560e96945c5f7e6ef48eec7d3dddf55bd0d4da9a1584b4cf5673c01821d"
   },
   "official_rules_source": "https://magic.wizards.com/en/news/feature/battle-for-zendikar-mechanics",
-  "complete": false,
+  "complete": true,
   "xmage_dependencies": [
     {
       "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
@@ -106,5 +106,8 @@
       "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
       "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
     }
+  ],
+  "rules_tests": [
+    "bfz_gg_eldrazi::forerunner_grants_haste_to_an_opposing_colorless_creature_until_cleanup"
   ]
 }

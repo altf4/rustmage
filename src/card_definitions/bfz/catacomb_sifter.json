@@ -19,7 +19,7 @@
     "oracle_text_sha256": "6b64ae4a0e6f29a4a4805747d9a69dbcc2fad43c18054dc52ab33c1f08a1dfcf"
   },
   "official_rules_source": "https://magic.wizards.com/en/news/feature/battle-for-zendikar-mechanics",
-  "complete": false,
+  "complete": true,
   "xmage_dependencies": [
     {
       "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
@@ -81,5 +81,8 @@
       "path": "Mage/src/main/java/mage/game/permanent/token/EldraziScionToken.java",
       "sha256": "b0ee39993be0c058c78cad6b6344a56860ce0f7f23836cadfc9d0ce1db69ed8b"
     }
+  ],
+  "rules_tests": [
+    "bfz_gg_eldrazi::catacomb_sifter_scries_when_its_scion_dies_and_keeps_that_choice_private"
   ]
 }

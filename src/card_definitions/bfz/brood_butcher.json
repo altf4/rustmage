@@ -19,7 +19,7 @@
     "oracle_text_sha256": "bf91ab378ca652ee14d35e6352a6584694b94f282d499c3188695520039d92b6"
   },
   "official_rules_source": "https://magic.wizards.com/en/news/feature/battle-for-zendikar-mechanics",
-  "complete": false,
+  "complete": true,
   "xmage_dependencies": [
     {
       "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
@@ -111,5 +111,8 @@
       "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
       "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
     }
+  ],
+  "rules_tests": [
+    "bfz_gg_eldrazi::brood_butcher_can_sacrifice_itself_as_part_of_bg_to_shrink_another_creature"
   ]
 }

@@ -19,7 +19,7 @@
     "oracle_text_sha256": "4270f89d29c1fed3b05a473ffd229e664cfabbf522ff587243d0a3b7bde4a697"
   },
   "official_rules_source": "https://magic.wizards.com/en/news/feature/battle-for-zendikar-mechanics",
-  "complete": false,
+  "complete": true,
   "xmage_dependencies": [
     {
       "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
@@ -91,5 +91,8 @@
       "path": "Mage/src/main/java/mage/game/permanent/token/EldraziScionToken.java",
       "sha256": "b0ee39993be0c058c78cad6b6344a56860ce0f7f23836cadfc9d0ce1db69ed8b"
     }
+  ],
+  "rules_tests": [
+    "bfz_gg_eldrazi::void_attendant_processes_at_activation_and_creates_the_scion_at_resolution"
   ]
 }
