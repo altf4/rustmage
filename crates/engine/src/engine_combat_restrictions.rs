@@ -865,30 +865,19 @@ impl Game {
         inventory
     }
 
-    /// Prove one more exact, untaxed attack without counting any prospective
-    /// mana activation or changing a submitted attacker or defender.
-    fn funded_exact_attack_extension(
+    /// Prove a better declaration by adding or reassigning one exact walker
+    /// attack. Score every existing route before limiting alternative probes.
+    fn specific_attack_route_improves(
         &self,
         actor: Player,
         chosen: &[Attacker],
-        inventory: &SpecificAttackInventory,
+        has_tax: bool,
     ) -> bool {
-        if chosen.is_empty() || self.attack_controller_taxes(actor.other()).1 != 0 {
-            return false;
-        }
-        let floating = |game: &Game| {
-            game.available_mana(actor, mana_lots::Purpose::Other)
-                .into_iter()
-                .map(u64::from)
-                .sum::<u64>()
-        };
-        let chosen_tax = self.projected_attack_tax();
-        if floating(self) < u64::from(chosen_tax) {
-            return false;
-        }
+        let mut positions = legality_work::table(None, self.state.objects.len());
         let mut occupied = linear::IdSet::default();
         let mut player_attacks = 0u32;
-        for attack in legality_work::rows(chosen) {
+        for (index, attack) in legality_work::rows(chosen).iter().enumerate() {
+            positions[attack.card as usize] = Some(index);
             match attack.defender {
                 Some(CombatDefender::Planeswalker(walker)) => {
                     occupied.insert(linear::identity(Some(walker)));
@@ -897,46 +886,117 @@ impl Game {
                 _ => (),
             }
         }
-        let mut free_slots = linear::IdSet::default();
-        for &(walker, limited) in &inventory.walkers {
-            let key = linear::identity(Some(walker));
-            if !limited || !occupied.contains(key) {
-                free_slots.insert(key);
+        let player_preference = std::cell::OnceCell::new();
+        let mut player_requirements = linear::IdMap::<usize>::default();
+        if player_attacks != 0
+            && let Some(roles) = &self.state.roles
+        {
+            for row in &roles.source_linked_effects {
+                if row.kind == SourceLinkedEffectKind::AttackPlayerUntilNextTurn
+                    && positions[row.recipient.card as usize].is_some_and(|index| {
+                        matches!(chosen[index].defender, Some(CombatDefender::Player(_)))
+                    })
+                    && source_linked_effects::active(self, row)
+                {
+                    *player_requirements.entry(u128::from(row.recipient.card)) += 1;
+                }
             }
         }
-        let attackers = linear::IdSet::cards(&inventory.attackers);
-        let mut pairs = linear::IdSet::default();
-        let mut extended = legality_work::rows(chosen).to_vec();
-        self.active_planeswalker_attack_requirements()
-            .filter(|row| {
-                attackers.contains(u128::from(row.attacker.card))
-                    && self.object_ref(row.attacker.card) == row.attacker
-                    && free_slots.contains(linear::identity(Some(row.defender)))
-                    && pairs
-                        .insert((u64::from(row.attacker.card) << 32) | u64::from(row.defender.card))
+
+        let pair =
+            |attacker: CardId, walker: CardId| (u128::from(attacker) << 32) | u128::from(walker);
+        let mut weights = linear::IdMap::<usize>::default();
+        let mut candidates = Vec::new();
+        for row in self.active_planeswalker_attack_requirements() {
+            let attacker = &self.state.objects[row.attacker.card as usize];
+            let walker = &self.state.objects[row.defender.card as usize];
+            if attacker.zone != Zone::Battlefield
+                || attacker.controller != actor
+                || attacker.tapped
+                || self.object_ref(row.attacker.card) != row.attacker
+                || walker.zone != Zone::Battlefield
+                || walker.controller != actor.other()
+                || self.object_ref(row.defender.card) != row.defender
+            {
+                continue;
+            }
+            let weight = weights.entry(pair(row.attacker.card, row.defender.card));
+            if *weight == 0 {
+                candidates.push(row);
+            }
+            *weight += 1;
+        }
+        let chosen_tax = std::cell::OnceCell::new();
+        let mut alternative = has_tax.then(|| legality_work::rows(chosen).to_vec());
+        legality_work::charge(candidates.len());
+        candidates
+            .into_iter()
+            .filter_map(|row| {
+                let card = row.attacker.card;
+                let walker = row.defender;
+                let position = positions[card as usize];
+                let old = position.and_then(|index| chosen[index].defender);
+                let old_score = match old {
+                    Some(CombatDefender::Planeswalker(previous)) if previous == walker => {
+                        return None;
+                    }
+                    Some(CombatDefender::Planeswalker(previous)) => {
+                        weights.get(pair(card, previous.card)).copied().unwrap_or(0)
+                    }
+                    Some(CombatDefender::Player(_)) => {
+                        *player_preference.get_or_init(|| self.player_attack_preference(actor))
+                            + player_requirements
+                                .get(u128::from(card))
+                                .copied()
+                                .unwrap_or(0)
+                    }
+                    _ => 0,
+                };
+                let score = *weights
+                    .get(pair(card, walker.card))
+                    .or_rollback("exact route score");
+                (score > old_score).then_some((card, walker, position, old))
             })
             .take(COMBATANTS)
-            .any(|row| {
-                let card = row.attacker.card;
-                let defender = CombatDefender::Planeswalker(row.defender);
-                if !self.can_declare_attacker(actor, card)
+            .any(|(card, walker, position, old)| {
+                let defender = CombatDefender::Planeswalker(walker);
+                if self.current_kinds(walker.card) & PLANESWALKER_KIND == 0
+                    || occupied.contains(linear::identity(Some(walker)))
+                        && self.planeswalker_attack_limited(walker)
+                    || chosen.is_empty() && self.attack_requires_company(card)
+                    || !self.can_declare_attacker(actor, card)
                     || !self.can_attack_defender(card, defender)
                 {
                     return false;
                 }
-                extended.push(Attacker {
-                    card,
-                    defender: Some(defender),
-                    blocked: false,
-                });
-                let funded = self.after_attacker_taps(&extended, |preview| {
+                let Some(alternative) = &mut alternative else {
+                    return true;
+                };
+                if let Some(index) = position {
+                    alternative[index].defender = Some(defender);
+                } else {
+                    alternative.push(Attacker {
+                        card,
+                        defender: Some(defender),
+                        blocked: false,
+                    });
+                }
+                let player_attacks =
+                    player_attacks - u32::from(matches!(old, Some(CombatDefender::Player(_))));
+                let funded = self.after_attacker_taps(alternative, |preview| {
                     let (player_cost, walker_cost) = preview.attack_controller_taxes(actor.other());
                     let tax = player_cost
                         .checked_mul(player_attacks)
                         .capacity("attack tax exhausted");
-                    walker_cost == 0 && tax <= chosen_tax && floating(preview) >= u64::from(tax)
+                    walker_cost == 0
+                        && tax <= *chosen_tax.get_or_init(|| self.projected_attack_tax())
+                        && preview.combat_tax_fundable(actor, tax)
                 });
-                extended.pop();
+                if let Some(index) = position {
+                    alternative[index].defender = old;
+                } else {
+                    alternative.pop();
+                }
                 funded
             })
     }
@@ -1689,12 +1749,15 @@ impl Game {
         if !partial {
             return true;
         }
+        if self.specific_attack_route_improves(actor, chosen, has_tax) {
+            return false;
+        }
+        if has_tax {
+            return true;
+        }
         // Already submitted attackers do not consume space in the bounded
         // extension, and their required walkers need not claim priority.
         let remaining = self.specific_attack_inventory(actor, &selected);
-        if has_tax {
-            return !self.funded_exact_attack_extension(actor, chosen, &remaining);
-        }
         self.maximum_attack_requirements(
             actor,
             chosen,
