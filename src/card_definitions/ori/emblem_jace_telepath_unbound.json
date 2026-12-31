@@ -1,0 +1,73 @@
+{
+  "name": "@emblem/ori-jace-telepath-unbound",
+  "catalogue_id": 18870,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "f845be9e8c2997f7291c4111e56483f96c72b183e3aa04b90b75b1dd2282832c",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage/src/main/java/mage/game/command/emblems/JaceTelepathUnboundEmblem.java",
+  "java_sha256": "dae84e451366ed78be124fcd6d57959f3a61ee14089b47653065da7a4a1eba1e",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/Ability.java",
+      "sha256": "013065404a9a86318329e698299b6fe0f9abc8aac86759382c56abf274cb3a6b"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/SpellCastControllerTriggeredAbility.java",
+      "sha256": "ce0e43dcafae177c0b5ad79437bfd9ed8bd3f63c57557dda4bbe27ed77ac94a2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/Effect.java",
+      "sha256": "92f49363848fa1b18215e3a0d516923e10d917638a38e5bbad73f274f6a1e917"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/MillCardsTargetEffect.java",
+      "sha256": "5a01d741ed0a7d1449d5d4591025205bc130e7e5eb5f861d2761b1fd64557365"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SetTargetPointer.java",
+      "sha256": "a8f2e34b69d3cf460248cf90b28dbea3bb31fa6c912d89a6fdb32b0fd46ad4e6"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/Zone.java",
+      "sha256": "4d8040e25af69a6e12c441a029b7cb44f1115d1016148738eafa4d2096f5610e"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "c37c0bf0ea99fe000c8262cedbb3375bd188ca48267e45eafd0eee2a34d3b105"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/command/Emblem.java",
+      "sha256": "a3e808f23d208af21a3e3312599b2481555f49fe330a533878931e69dbc2189d"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetOpponent.java",
+      "sha256": "7adc313a31365110b54db2054eba79059f3af8a5145f34591bb0272d9f1e304a"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/magic-origins-release-notes-2015-07-08",
+  "scryfall_reference": {
+    "scryfall_id": "458e37b1-a849-41ae-b63c-3e09ffd814e4",
+    "set": "tori",
+    "collector_number": "12",
+    "uri": "https://scryfall.com/card/tori/12/jace-telepath-unbound-emblem?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/458e37b1-a849-41ae-b63c-3e09ffd814e4",
+    "type_line": "Emblem — Jace",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Atori%20lang%3Aen%20game%3Apaper&unique=prints&include_extras=true&include_variations=true&order=set",
+    "response_sha256": "68a8d21676e27bbc4d111b3a520e3c7cf03fe9f47d9091dd8579fa0a651ab93f",
+    "oracle_text_sha256": "dfa387f55de43b8f7a1a59660ed4a52728ca47cc33f465d0766e37573a249c69"
+  },
+  "complete": true,
+  "rules_tests": [
+    "ori_white_blue_cards::jace_loots_into_his_exact_back_face_and_uses_each_loyalty_ability"
+  ]
+}

@@ -551,6 +551,20 @@ impl Game {
         );
     }
 
+    pub(super) fn return_nonlands_at_most_mana_value(
+        &mut self,
+        item: &SpellView,
+        amount: AmountValue,
+    ) {
+        let ids = ability_evaluation::during_visit(self, || {
+            let maximum = self.item_amount(amount, item);
+            let mut ids = self.battlefield_group(item, &[BattlefieldFilter::NONLAND]);
+            ids.retain(|&id| u128::from(self.object_mana_value(id)) <= maximum);
+            ids
+        });
+        self.return_battlefield_ids(&ids, None);
+    }
+
     fn return_battlefield_ids(&mut self, ids: &[CardId], count: Option<HandReturnCount>) {
         let events = self.move_objects_raw(ids, Zone::Hand);
         if let Some(count) = count {
@@ -884,6 +898,7 @@ impl Game {
                     .collect();
                 self.effect_counters(changes, replacements::ResumeMode::Program);
             }
+            Regenerate => self.grant_regeneration_to(item, ids),
             Destroy | Exile => self.move_battlefield_ids(ids, effect == Exile),
             ReturnToHand => self.return_battlefield_ids(&ids, None),
         }

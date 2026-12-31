@@ -1,0 +1,63 @@
+{
+  "name": "Citadel Castellan",
+  "catalogue_id": 18735,
+  "oracle_id": "b9e93832-93b7-409d-91aa-13757225824d",
+  "facts_sha256": "c976c256c15fa788b47e6bbf530a29edac94bd9298e3ac3a6267260c68581b97",
+  "physical_metadata_sha256": "bc87a97b8481f3d37df26b8b51612687c5d706e7205721d0b4ac2aaaa0d3fec1",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/c/CitadelCastellan.java",
+  "java_sha256": "4089663cfc407f989002ac2e8b17e72399a33ef0fa07dc8384e1432487922344",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/RenownAbility.java",
+      "sha256": "57d9eece9d5a2c57d70099271580de8226c497dcee2bd5b058dea60eb534257b"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/VigilanceAbility.java",
+      "sha256": "b13667e57e722e4e7d363513465e99b399fd04b268ec6ec4039edc1142420a7a"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/magic-origins-release-notes-2015-07-08",
+  "scryfall_reference": {
+    "scryfall_id": "9aa11f30-f2b7-4279-9176-c336c74538bf",
+    "set": "ori",
+    "collector_number": "213",
+    "uri": "https://scryfall.com/card/ori/213/citadel-castellan?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/9aa11f30-f2b7-4279-9176-c336c74538bf",
+    "type_line": "Creature — Human Knight",
+    "source_page": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=true&order=set&page=2&q=set%3Aori+lang%3Aen+game%3Apaper&unique=prints",
+    "response_sha256": "281520168327a49f1df0f84ce8748e580ff15e80b3441307639f1d658739dd1f",
+    "oracle_text_sha256": "2b50add82d7a6d6a9807b59341a9e7935ea6ff1498d739a93250b79b015da01b"
+  },
+  "complete": true,
+  "rules_tests": [
+    "ori_green_gold_cards::origins_renown_creatures_receive_their_printed_counters_once"
+  ]
+}

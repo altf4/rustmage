@@ -19,6 +19,187 @@ const HALO: CardRules = CardRules {
     },
     ..CardRules::EMPTY
 };
+
+const HAND_NAME_BAN: CardRules = CardRules {
+    effect: Effect::Creature(3, 3),
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::OpponentCannotCastChosenName],
+    }],
+    extras: &CardExtras {
+        entry_choice: Some(EntryChoiceKind::NonlandNameFromRevealedOpponentHand),
+        ..CardExtras::EMPTY
+    },
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn an_entry_reveals_both_copies_and_its_name_ban_follows_control() {
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &HAND_NAME_BAN)]);
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let source = put(&mut game, player, "Hill Giant", Zone::Hand);
+    let own = put(&mut game, player, "Shock", Zone::Hand);
+    let first = put(&mut game, opponent, "Shock", Zone::Hand);
+    let second = put(&mut game, opponent, "Shock", Zone::Hand);
+    let land = put(&mut game, opponent, "Island", Zone::Hand);
+    let split = put(&mut game, opponent, "Fire // Ice", Zone::Hand);
+    let unseen = put(&mut game, opponent, "Murder", Zone::Library);
+    assert!(
+        !game
+            .observe(player)
+            .known_hand
+            .contains(&game.object_ref(first))
+    );
+    cast(&mut game, source, None);
+    pass_pair(&mut game);
+    assert_eq!(game.object_view(source).zone, Zone::Stack);
+    assert_eq!(game.state.pending, Pending::EntryValue { player });
+
+    for viewer in [player, opponent] {
+        let view = game.observe(viewer);
+        let known = [first, second, land, split].map(|id| game.object_ref(id));
+        assert!(known.iter().all(|card| view.known_hand.contains(card)));
+        assert!(!view.known_hand.contains(&game.object_ref(unseen)));
+        assert!(
+            view.entry_value
+                .unwrap()
+                .opponent_hand
+                .unwrap()
+                .iter()
+                .all(|card| known.contains(&card.reference))
+        );
+    }
+    let offered = game
+        .legal_actions()
+        .into_iter()
+        .filter(|action| matches!(action, Action::ChooseEntryValue { .. }))
+        .collect::<Vec<_>>();
+    assert_eq!(
+        offered,
+        [
+            name_choice("Shock"),
+            name_choice("Fire"),
+            name_choice("Ice")
+        ]
+    );
+    reject(&mut game, name_choice("Island"));
+    reject(&mut game, name_choice("Murder"));
+
+    let mut split_name = game.clone();
+    act(&mut split_name, name_choice("Fire"));
+    act(&mut split_name, Action::Pass);
+    reject(
+        &mut split_name,
+        Action::AnnounceSplit {
+            card: split,
+            half: SplitHalf::Left,
+            method: CastMethod::Normal,
+            flash_surcharge: false,
+        },
+    );
+    assert!(split_name.legal_actions().contains(&Action::AnnounceSplit {
+        card: split,
+        half: SplitHalf::Right,
+        method: CastMethod::Normal,
+        flash_surcharge: false,
+    }));
+
+    act(&mut game, name_choice("Shock"));
+    let source = game.object_ref(source);
+    assert!(
+        game.legal_actions()
+            .contains(&Action::AnnounceCast { card: own })
+    );
+    act(&mut game, Action::Pass);
+    reject(&mut game, Action::AnnounceCast { card: first });
+    reject(&mut game, Action::AnnounceCast { card: second });
+    game.record_control(source, opponent, None);
+    assert!(
+        game.legal_actions()
+            .contains(&Action::AnnounceCast { card: first })
+    );
+    game.state.priority = player;
+    reject(&mut game, Action::AnnounceCast { card: own });
+    game.move_object(source.card, Zone::Graveyard);
+    assert!(
+        game.legal_actions()
+            .contains(&Action::AnnounceCast { card: own })
+    );
+}
+
+#[test]
+fn the_opposing_hand_is_revealed_only_if_its_entry_replacement_applies() {
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &HAND_NAME_BAN)]);
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let priest = put(&mut game, opponent, "Containment Priest", Zone::Battlefield);
+    let entrant = put(&mut game, player, "Hill Giant", Zone::Graveyard);
+    let hidden = put(&mut game, opponent, "Shock", Zone::Hand);
+    let reanimate = put(&mut game, player, "Zombify", Zone::Hand);
+    cast(&mut game, reanimate, Some(Target::Card(entrant)));
+    pass_pair(&mut game);
+    assert!(matches!(
+        game.state.pending,
+        Pending::EntryReplacement { .. }
+    ));
+    let object = game.object_ref(entrant);
+    let priest = game.object_ref(priest);
+    let hand_card = game.object_ref(hidden);
+    assert!(!game.observe(player).known_hand.contains(&hand_card));
+
+    let mut exile_first = game.clone();
+    act(
+        &mut exile_first,
+        Action::ChooseEntryReplacement {
+            source: priest,
+            intrinsic: false,
+        },
+    );
+    settle(&mut exile_first);
+    assert_eq!(exile_first.object_view(entrant).zone, Zone::Exile);
+    assert!(!exile_first.observe(player).known_hand.contains(&hand_card));
+
+    act(
+        &mut game,
+        Action::ChooseEntryReplacement {
+            source: object,
+            intrinsic: true,
+        },
+    );
+    assert_eq!(game.state.pending, Pending::EntryValue { player });
+    assert!(game.observe(player).known_hand.contains(&hand_card));
+    act(&mut game, name_choice("Shock"));
+    settle(&mut game);
+    assert_eq!(game.object_view(entrant).zone, Zone::Exile);
+    assert!(game.observe(player).known_hand.contains(&hand_card));
+    assert_eq!(game.entry_value(game.object_ref(entrant)), None);
+}
+
+#[test]
+fn an_all_land_reveal_is_public_and_skips_the_name_decision() {
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &HAND_NAME_BAN)]);
+    let player = Player::P0;
+    for hand_has_land in [false, true] {
+        let mut game = scenario(player);
+        let land = hand_has_land.then(|| put(&mut game, player.other(), "Island", Zone::Hand));
+        let source = put(&mut game, player, "Hill Giant", Zone::Hand);
+        cast(&mut game, source, None);
+        settle(&mut game);
+        assert_eq!(game.object_view(source).zone, Zone::Battlefield);
+        assert_eq!(game.entry_value(game.object_ref(source)), None);
+        if let Some(land) = land {
+            assert!(
+                game.observe(player)
+                    .known_hand
+                    .contains(&game.object_ref(land))
+            );
+        }
+    }
+}
 const PLAYER_AURA: CardRules = CardRules {
     effect: Effect::Aura(one(TargetRule::PLAYER)),
     extras: &CardExtras {

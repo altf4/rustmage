@@ -533,7 +533,7 @@ pub mod combat_allocations;
 pub use combat_allocations::{
     BlockerColorProhibitionView, BlockerKeywordRequirementView, BlockerPowerLimitView,
     BlockerRestrictionView, BlockerSubtypeProhibitionView, CombatDamagePlayerView,
-    PlayerCombatDamageView,
+    PlaneswalkerAttackRequirementView, PlayerCombatDamageView,
 };
 #[doc(hidden)]
 #[path = "engine_combat_schedule.rs"]
@@ -1088,9 +1088,7 @@ struct Object {
     targeted_this_turn_by: u8,
     /// Committed exert this turn, independent of the current untap obligation.
     exerted_this_turn: bool,
-    // Histories belong to this exact zone incarnation and persist across turns.
-    dealt_damage_this_incarnation: bool,
-    dealt_combat_damage_this_incarnation: bool,
+    incarnation_history: IncarnationHistory,
     deathtouch_since_sba: bool,
     growth: Stats,
     gained_keywords: Keywords,
@@ -1102,6 +1100,42 @@ struct Object {
     class_level: u8,
     attached_to: Option<ObjectRef>,
     attached_to_player: Option<Player>,
+}
+
+/// These facts belong to the exact zone incarnation and persist across turns.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+struct IncarnationHistory(u8);
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+impl IncarnationHistory {
+    const EMPTY: Self = Self(0);
+    const DEALT_DAMAGE: u8 = 1;
+    const DEALT_COMBAT_DAMAGE: u8 = 1 << 1;
+    const RENOWNED: u8 = 1 << 2;
+
+    fn dealt_damage(self) -> bool {
+        self.0 & Self::DEALT_DAMAGE != 0
+    }
+
+    fn dealt_combat_damage(self) -> bool {
+        self.0 & Self::DEALT_COMBAT_DAMAGE != 0
+    }
+
+    fn renowned(self) -> bool {
+        self.0 & Self::RENOWNED != 0
+    }
+
+    fn record_damage(&mut self, combat: bool) {
+        self.0 |= Self::DEALT_DAMAGE;
+        if combat {
+            self.0 |= Self::DEALT_COMBAT_DAMAGE;
+        }
+    }
+
+    fn mark_renowned(&mut self) {
+        self.0 |= Self::RENOWNED;
+    }
 }
 
 /// Combat damage to a creature also satisfies the general damage fact.
@@ -2876,7 +2910,7 @@ pub struct CounterPlacementView {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct DamageResults {
-    gains: legality_work::Rows<LifeTriggerView>,
+    gains: legality_work::Rows<life_gain::DamageLifelink>,
     from_white_spell: bool,
     excess_recipients: legality_work::Rows<ExcessDamageRecipient>,
     excess_damage_controllers: u8,
@@ -3589,6 +3623,7 @@ struct State {
     step_sources: legality_work::Rows<CardId>,
     life_sources: legality_work::Rows<CardId>,
     scry_sources: stats::SparseSources,
+    renown_sources: stats::SparseSources,
     investigate_sources: stats::SparseSources,
     counter_sources: legality_work::Rows<CardId>,
     death_sources: legality_work::Rows<CardId>,
@@ -3779,6 +3814,8 @@ pub struct ObjectView {
     pub damaged_this_turn: bool,
     pub dealt_damage_this_turn: bool,
     pub dealt_combat_damage_this_incarnation: bool,
+    #[serde(skip_serializing_if = "is_false")]
+    pub renowned: bool,
     pub counters: Counters,
     pub used_abilities: u64,
     /// Loyalty use is shared by all of this exact permanent's abilities.
@@ -4474,14 +4511,14 @@ pub struct SourceCounterPaymentView {
     pub amount: u64,
     pub paid: bool,
 }
-/// A counter payment ranges from zero through maximum unless the target's
-/// mana value restricts it to the listed values.
+/// Bounds and any discrete values for a source counter payment. Large mana
+/// payments can also depend on the suspended spell or ability's funding.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct SourceCounterChoiceView {
     pub source: ObjectRef,
     pub kind: CounterKind,
-    /// First payable quantity when a target's mana value sets a lower bound.
+    /// Lower bound after the current target and cost requirements.
     pub minimum: u64,
     pub maximum: u64,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -4679,6 +4716,9 @@ pub struct Observation {
     /// Source of the public uncast creature entry replacement through cleanup.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub uncast_creature_entry_exile: Option<ObjectRef>,
+    /// Source of the public entry replacement that also covers creature tokens.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub uncast_creature_token_entry_exile: Option<ObjectRef>,
     pub additional_combats: u64,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub after_main_combats: Option<MainPhaseCombatView>,
@@ -4735,6 +4775,8 @@ pub struct Observation {
     pub cannot_block_this_combat: Vec<ObjectRef>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub must_attack_next_combat: Vec<ObjectRef>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub planeswalker_attack_requirements: Vec<PlaneswalkerAttackRequirementView>,
     /// Resolving-controller counts, expiring at each controller's next turn.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub require_all_attack_until_next_turn: Option<[usize; 2]>,
@@ -5580,8 +5622,7 @@ impl Game {
                     damage_dealt_this_turn: DamageDealtThisTurn::None,
                     targeted_this_turn_by: 0,
                     exerted_this_turn: false,
-                    dealt_damage_this_incarnation: false,
-                    dealt_combat_damage_this_incarnation: false,
+                    incarnation_history: IncarnationHistory::EMPTY,
                     deathtouch_since_sba: false,
                     growth: Stats::default(),
                     gained_keywords: Keywords::NONE,
@@ -5704,6 +5745,7 @@ impl Game {
                 step_sources: Default::default(),
                 life_sources: Default::default(),
                 scry_sources: Default::default(),
+                renown_sources: Default::default(),
                 investigate_sources: Default::default(),
                 counter_sources: Default::default(),
                 death_sources: Default::default(),
@@ -6301,8 +6343,7 @@ impl Game {
                         self.player_counter_removal_domain()
                             .is_some_and(|domain| domain.contains(counters))
                     } else if let Action::ChooseSourceCounterAmount { amount } = &action {
-                        self.source_counter_choice()
-                            .is_some_and(|domain| domain.contains(*amount))
+                        self.source_counter_amount_legal(*amount)
                     } else if let Action::ChoosePlayerCounterAmount { amount } = &action {
                         self.player_counter_choice()
                             .is_some_and(|domain| *amount <= domain.maximum)
@@ -9493,6 +9534,12 @@ impl Game {
                                 return true;
                             }
                         }
+                    } else if let Some(done) = self
+                        .visit_fundable_mana_counter_amounts(None, &mut |amount| {
+                            emit(Action::ChooseSourceCounterAmount { amount })
+                        })
+                    {
+                        return done;
                     } else {
                         for amount in [
                             domain.minimum,
@@ -13346,7 +13393,17 @@ impl Game {
     }
 
     fn object_view(&self, id: CardId) -> ObjectView {
-        self.characteristic_query().object_view(id)
+        let view = || self.characteristic_query().object_view(id);
+        if self
+            .state
+            .roles
+            .as_ref()
+            .is_some_and(|roles| !roles.characteristic_sources.is_empty())
+        {
+            ability_evaluation::during_visit(self, view)
+        } else {
+            view()
+        }
     }
 
     /// Move an object to a zone, placing cards on top by default in the library.
@@ -14166,6 +14223,7 @@ impl Game {
             card.kind_mask(),
             card.starting_loyalty(),
             true,
+            card.has_subtype("Aura"),
         );
         self.external_entry_kinds_require_tapped(
             kinds,
@@ -14209,6 +14267,7 @@ impl Game {
             kinds,
             object.card.starting_loyalty(),
             !object.is_token(),
+            object.card.has_subtype("Aura"),
         );
         let basic = object.card.is_basic_land();
         if entry_tap::subtype_entry_tap_needed(self) {
@@ -15267,6 +15326,7 @@ impl Game {
             self.state.step_sources.retain(|&source| source != id);
             self.state.life_sources.retain(|&source| source != id);
             self.state.scry_sources.forget(id);
+            self.state.renown_sources.forget(id);
             self.state.investigate_sources.forget(id);
             self.state.counter_sources.retain(|&source| source != id);
             self.state.death_sources.retain(|&source| source != id);
@@ -15403,8 +15463,7 @@ impl Game {
         obj.damage_dealt_this_turn = DamageDealtThisTurn::None;
         obj.targeted_this_turn_by = 0;
         obj.exerted_this_turn = false;
-        obj.dealt_damage_this_incarnation = false;
-        obj.dealt_combat_damage_this_incarnation = false;
+        obj.incarnation_history = IncarnationHistory::EMPTY;
         obj.deathtouch_since_sba = false;
         obj.growth = Stats::default();
         obj.gained_keywords = Keywords::NONE;
@@ -16085,6 +16144,7 @@ impl Game {
                 self.give_priority();
             }
             Step::BeginCombat => {
+                self.latch_planeswalker_attack_requirements();
                 self.state.step = Step::Attackers;
                 self.state.pending = Pending::Attackers;
             }
@@ -16167,6 +16227,7 @@ impl Game {
     }
 
     fn finish_cleanup(&mut self) {
+        self.expire_planeswalker_attack_requirements();
         let control_watch = self.freeze_control_watch();
         // CR 514.2: decide which abilities apply before damage removal and the
         // expiration of until-end-of-turn effects happen simultaneously.
@@ -16290,6 +16351,7 @@ impl Game {
             roles.regeneration_shields.clear();
             roles.land_entry_tap_sources = None;
             roles.uncast_creature_entry_exile = None;
+            roles.uncast_creature_token_entry_exile = None;
             roles.next_enchantment_creature_entry_counters = [0; 2];
             roles.creature_entry_counters_this_turn = [0; 2];
             roles.next_entry_copies = None;
@@ -16563,9 +16625,9 @@ impl Game {
         // Lifelink is simultaneous with the other damage results. Freeze
         // per-source gains after prevention, and settle their replacement
         // choices before exposing any of the damage results.
-        let mut gains: Vec<LifeTriggerView> = Vec::new();
+        let mut gains = legality_work::Rows::<LifeTriggerView>::default();
         let mut indices = std::collections::BTreeMap::<DamageSource, usize>::new();
-        for event in events {
+        for event in legality_work::rows(events) {
             if event.amount <= 0 || !event.source.keywords.contains(Keywords::LIFELINK) {
                 continue;
             }
@@ -16582,9 +16644,12 @@ impl Game {
                 });
             }
         }
+        let mut pending = legality_work::table(None, gains.len());
         for player in [self.state.active, self.state.active.other()] {
-            for gain in gains.iter_mut().filter(|gain| gain.player == player) {
-                gain.amount = self.plan_life_gain(player, gain.amount);
+            for (&event, slot) in gains.iter().zip(&mut pending) {
+                if event.player == player {
+                    *slot = Some(self.plan_damage_lifelink(event));
+                }
             }
         }
         self.refresh_excess_threshold(events);
@@ -16604,7 +16669,10 @@ impl Game {
             excess()
         };
         DamageResults {
-            gains: gains.into(),
+            gains: pending
+                .into_iter()
+                .map(|result| result.or_rollback("settled damage lifelink"))
+                .collect(),
             from_white_spell,
             excess_recipients: excess_recipients.into(),
             excess_damage_controllers,
@@ -16633,15 +16701,34 @@ impl Game {
             life_loss::LossPlan::default(),
             life_loss::LossPlan::default(),
         ];
+        let mut life_amounts: Vec<_> = results.gains.iter().map(|gain| gain.result).collect();
         for player in [self.state.active, self.state.active.other()] {
-            let gain = results
-                .gains
-                .iter()
-                .filter(|e| e.player == player)
-                .try_fold(0i128, |n, e| n.checked_add(e.amount))
-                .capacity("simultaneous life gains exhausted");
-            plans[player.index()] =
-                self.plan_damage_life_loss(player, losses[player.index()], gain);
+            let mut total_gain = 0i128;
+            let mut converted = Vec::new();
+            let mut applied = Vec::new();
+            for (gain, amount) in results.gains.iter().zip(&mut life_amounts) {
+                if gain.event.player != player {
+                    continue;
+                }
+                match amount {
+                    life_gain::LifeGainAmount::Gain(amount) => {
+                        total_gain = total_gain
+                            .checked_add(*amount)
+                            .capacity("simultaneous life gains exhausted");
+                    }
+                    life_gain::LifeGainAmount::Lose(amount) => {
+                        converted.push(amount);
+                        applied.extend_from_slice(&gain.applied);
+                    }
+                }
+            }
+            plans[player.index()] = self.plan_damage_life_loss(
+                player,
+                losses[player.index()],
+                total_gain,
+                &mut converted,
+                &mut applied,
+            );
         }
         let capture_damage = self
             .state
@@ -16756,8 +16843,24 @@ impl Game {
             [Player::P0, Player::P1],
             results.from_white_spell,
         );
-        for gain in &results.gains {
-            self.commit_life_gain_caused_by(gain.player, gain.amount, results.from_white_spell);
+        for (gain, amount) in results.gains.iter().zip(life_amounts) {
+            let plan = match amount {
+                life_gain::LifeGainAmount::Gain(amount) => life_gain::LifeGainPlan::Gain(amount),
+                life_gain::LifeGainAmount::Lose(amount) => {
+                    life_gain::LifeGainPlan::Converted(life_loss::LossPlan {
+                        lost: amount,
+                        ..life_loss::LossPlan::default()
+                    })
+                }
+            };
+            // The receipt must match commit order, even though replacement
+            // decisions for the gain events were made in APNAP order.
+            self.record_cast_mana_life_gain(gain.event.player, gain.event.amount, &plan);
+            self.commit_life_gain_plan_caused_by(
+                gain.event.player,
+                &plan,
+                results.from_white_spell,
+            );
         }
         self.record_combat_and_excess_damage(events);
         // Cohort guards see the actual life lost to this completed damage batch.
@@ -16858,10 +16961,7 @@ impl Game {
             && source.generation == event.source.reference.generation
         {
             source.record_dealt_damage_this_turn(dealt_combat_damage_to_creature);
-            source.dealt_damage_this_incarnation = true;
-            if event.combat {
-                source.dealt_combat_damage_this_incarnation = true;
-            }
+            source.incarnation_history.record_damage(event.combat);
         }
     }
 
@@ -17602,7 +17702,7 @@ impl Game {
                                 .as_ref()?
                                 .revealed_library_batch
                                 .as_ref()
-                                .map(|rows| rows.as_slice())
+                                .map(library_top::RevealedLibraryRemainder::cards)
                         })
                 })
                 .into_iter()
@@ -17852,6 +17952,10 @@ impl Game {
                 .roles
                 .as_ref()
                 .and_then(|r| r.uncast_creature_entry_exile),
+            uncast_creature_token_entry_exile: s
+                .roles
+                .as_ref()
+                .and_then(|r| r.uncast_creature_token_entry_exile),
             additional_combats: s.combat_rules.as_ref().map_or(0, |r| {
                 r.after_combat
                     .iter()
@@ -17938,6 +18042,17 @@ impl Game {
                     })
                     .collect()
             }),
+            planeswalker_attack_requirements: s.combat_rules.as_ref().map_or_else(
+                Vec::new,
+                |rules| {
+                    rules
+                        .planeswalker_attack_requirements
+                        .iter()
+                        .copied()
+                        .filter(|&row| self.attack_requirement_pair_exists(row))
+                        .collect()
+                },
+            ),
             require_all_attack_until_next_turn: s.combat_rules.as_ref().and_then(|rules| {
                 (rules.require_all_attack_until_next_turn != [0; 2])
                     .then_some(rules.require_all_attack_until_next_turn)
@@ -19581,6 +19696,7 @@ impl Game {
             + s.token_replacement_sources.owned_bytes()
             + s.discard_sources.owned_bytes()
             + s.scry_sources.owned_bytes()
+            + s.renown_sources.owned_bytes()
             + s.investigate_sources.owned_bytes()
             + (s.free_tokens.len()
                 + s.static_sources.len()
@@ -19646,10 +19762,13 @@ impl Game {
                                     .revealed_library_life
                                     .as_ref()
                                     .map_or(0, |frame| frame.bytes())
-                                + facts.revealed_library_batch.as_ref().map_or(0, |rows| {
-                                    std::mem::size_of::<Vec<ObjectRef>>()
-                                        + std::mem::size_of_val(rows.as_slice())
-                                })
+                                + facts
+                                    .revealed_library_batch
+                                    .as_ref()
+                                    .map_or(0, |remainder| {
+                                        std::mem::size_of::<Vec<ObjectRef>>()
+                                            + std::mem::size_of_val(remainder.cards())
+                                    })
                         })
                         + resolution.power_difference.as_ref().map_or(0, |effect| {
                             std::mem::size_of::<effect_choices::PowerDifferenceView>()

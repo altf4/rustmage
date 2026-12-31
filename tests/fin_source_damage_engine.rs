@@ -239,3 +239,107 @@ fn combat_receipt_survives_lethal_damage_and_checks_the_threshold_after_life_los
         }
     }
 }
+
+#[test]
+fn delayed_death_watch_uses_exact_damage_history_and_the_dying_creatures_controller() {
+    const DEATH_WATCH: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Single(TargetSpec::one(TargetRule::YOUR_CREATURE)),
+            &[
+                Instruction::grow(Subject::Targets, 1, 0),
+                Instruction::GrantKeywords {
+                    subject: Subject::Targets,
+                    keywords: Keywords::DEATHTOUCH,
+                },
+                Instruction::DelayTargetEvent {
+                    event: DelayedTargetEvent::CreatureDamagedBySubjectDies,
+                    ability: 0,
+                },
+            ],
+        ),
+        triggers: &[TriggeredAbility::untargeted(
+            TriggerCondition::DelayedTargetEvent,
+            &[Instruction::LoseLife(
+                PlayerSet::EventPlayer,
+                AmountValue::Fixed(2),
+            )],
+        )],
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[(Card::Shock, &DEATH_WATCH)]);
+    let caster = Player::P0;
+    let opponent = caster.other();
+    let mut game = scenario(caster);
+    let dealer = put(&mut game, caster, "Grizzly Bears", Zone::Battlefield);
+    let [early, later, prevented, stale, wrong_dealer] =
+        [(); 5].map(|_| put(&mut game, opponent, "Hill Giant", Zone::Battlefield));
+    game.add_counter(prevented, CounterKind::Shield, 1);
+    let hit = |source, card| DamageEvent {
+        source,
+        target: Target::Card(card),
+        amount: 1,
+        combat: false,
+        preventable: true,
+    };
+    let original = game.damage_source(dealer);
+    game.apply_damage_batch(&[early, prevented, stale].map(|card| hit(original, card)));
+    let spell = put(&mut game, caster, "Shock", Zone::Hand);
+    cast(&mut game, spell, Some(Target::Card(dealer)));
+    settle(&mut game);
+    assert!(game.keywords(dealer).contains(Keywords::DEATHTOUCH));
+    assert_eq!(game.stats(dealer).power, 3);
+    game.record_control(game.object_ref(early), caster, None);
+    game.move_object(stale, Zone::Exile);
+    game.move_object(stale, Zone::Battlefield);
+    game.apply_damage_batch(&[hit(game.damage_source(dealer), later)]);
+    game.move_object(dealer, Zone::Exile);
+    game.move_object(dealer, Zone::Battlefield);
+    game.apply_damage_batch(&[hit(game.damage_source(dealer), wrong_dealer)]);
+    let victims = [early, later, prevented, stale, wrong_dealer];
+    let refs = victims.map(|id| game.object_ref(id));
+    let mut expired = game.clone();
+    expired.finish_cleanup();
+    expired.destroy_objects_outcome(refs);
+    expired.prepare_triggers();
+    assert!(expired.state.stack.is_empty());
+    game.destroy_objects_outcome(refs);
+    game.prepare_triggers();
+    assert_eq!(game.state.ordering_triggers.len(), 2);
+    assert!(
+        game.state
+            .ordering_triggers
+            .iter()
+            .any(|item| item.event_player == Some(caster))
+    );
+    assert!(
+        game.state
+            .ordering_triggers
+            .iter()
+            .any(|item| item.event_player == Some(opponent))
+    );
+    let saved = game.snapshot();
+    let actions = game.legal_actions();
+    let index = actions
+        .iter()
+        .position(|a| matches!(a, Action::PutTrigger { .. }))
+        .unwrap();
+    let action = actions[index].clone();
+    let finish = |game: &mut Game| {
+        while matches!(game.state.pending, Pending::OrderTriggers { .. }) {
+            choose(game, |action| matches!(action, Action::PutTrigger { .. }));
+        }
+        settle(game);
+    };
+    let mut indexed = game.clone();
+    indexed.apply_index(caster, game.revision(), index).unwrap();
+    act(&mut game, action.clone());
+    finish(&mut game);
+    finish(&mut indexed);
+    assert_eq!(game.snapshot(), indexed.snapshot());
+    assert_eq!(game.state.players[caster.index()].life, 18);
+    assert_eq!(game.state.players[opponent.index()].life, 18);
+    indexed.restore(&saved).unwrap();
+    act(&mut indexed, action);
+    finish(&mut indexed);
+    assert_eq!(game.snapshot(), indexed.snapshot());
+}

@@ -1,0 +1,78 @@
+{
+  "name": "Nissa's Pilgrimage",
+  "catalogue_id": 18805,
+  "oracle_id": "e83236f8-1c45-4d31-8937-1c76db549955",
+  "facts_sha256": "a52e4b2c330e2c861b579a2f28f3733033edae3a1c0f50cb55a9da01b39c6103",
+  "physical_metadata_sha256": "9086a7fed6a5bc950f4c74e65a5ffbe917892215b47f00c27b95c5b3f91ed978",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/n/NissasPilgrimage.java",
+  "java_sha256": "bbd828540f8b76026116bcd84f3a6a2a0fef999626e37ff4b2c8b7785e9aad46",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/condition/common/SpellMasteryCondition.java",
+      "sha256": "247d30694cb84a805e25c68196b3d485a6fc81256bf439152f656f0a35ef8f75"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/decorator/ConditionalOneShotEffect.java",
+      "sha256": "f2c65781fd6b4afa9420ae66cad6d37dfa52e0bcfd6fb0ae6ad91ae6f3929c7c"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/search/SearchLibraryPutOntoBattlefieldTappedRestInHandEffect.java",
+      "sha256": "52b593d496c49f76c87e729cc95fb31bf44350f75df260960df6dd4132eea67f"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/FilterCard.java",
+      "sha256": "84b94ddf1a688a21cc9967d198dcd0745547bc91c072dd75c604d8d744e382d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/common/FilterBasicCard.java",
+      "sha256": "8c80c816be8541c94ea9963a7273a76a20532f075a20388a15a9d8bdf59e48f5"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetCardInLibrary.java",
+      "sha256": "aa232149829b5411c2a88ce033c7317b0043920accd12409aea42a1e3d5d71c4"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/magic-origins-release-notes-2015-07-08",
+  "scryfall_reference": {
+    "scryfall_id": "800cef89-e90c-4f84-a7a0-3cd203532169",
+    "set": "ori",
+    "collector_number": "190",
+    "uri": "https://scryfall.com/card/ori/190/nissas-pilgrimage?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/800cef89-e90c-4f84-a7a0-3cd203532169",
+    "type_line": "Sorcery",
+    "source_page": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=true&order=set&page=2&q=set%3Aori+lang%3Aen+game%3Apaper&unique=prints",
+    "response_sha256": "281520168327a49f1df0f84ce8748e580ff15e80b3441307639f1d658739dd1f",
+    "oracle_text_sha256": "a70bc6a1a3ac2293d3268d4c21a2d73c8919137b73e1d73fa96f08ed7e596aa7"
+  },
+  "complete": true,
+  "rules_tests": [
+    "ori_green_gold_cards::nissas_pilgrimage_selects_only_basic_forests_and_increases_its_search_limit_at_mastery"
+  ]
+}

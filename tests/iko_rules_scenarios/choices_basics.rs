@@ -66,6 +66,52 @@ fn keeping_nonlands_allows_a_repeated_object_and_defers_all_sacrifices() {
     }
 }
 
+#[test]
+fn keeping_permanents_by_type_allows_a_land_to_fill_an_artifact_slot() {
+    const RULES: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::NONE,
+            &[Instruction::SacrificeNonlandsExceptChosenPermanentsByType],
+        ),
+        ..CardRules::EMPTY
+    };
+    let _fixture = fixture_rules::activate(&[(Card::Divination, &RULES)]);
+    let player = Player::P1;
+    let mut game = scenario(player);
+    let land = put(&mut game, player, "Scene of the Crime", Zone::Battlefield);
+    let artifact = put(&mut game, player, "Gingerbrute", Zone::Battlefield);
+    let creature = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+    let opposing_creature = put(&mut game, player.other(), "Bear Cub", Zone::Battlefield);
+    let opposing_land = put(&mut game, player.other(), "Forest", Zone::Battlefield);
+    let spell = put(&mut game, player, "Divination", Zone::Hand);
+    cast(&mut game, spell, None);
+    resolve(&mut game);
+
+    assert_eq!(
+        game.observe(player.other())
+            .effect_choice
+            .unwrap()
+            .candidates,
+        [game.object_ref(land), game.object_ref(artifact)]
+    );
+    let illegal = pick(&game, creature);
+    reject(&mut game, illegal);
+    let chosen_land = pick(&game, land);
+    branch(&mut game, chosen_land);
+    let chosen_creature = pick(&game, creature);
+    branch(&mut game, chosen_creature);
+    assert_eq!(game.actor(), Some(player));
+    assert_eq!(game.object_view(artifact).zone, Zone::Battlefield);
+    let chosen_opposing_creature = pick(&game, opposing_creature);
+    branch(&mut game, chosen_opposing_creature);
+    settle(&mut game);
+
+    assert_eq!(game.object_view(artifact).zone, Zone::Graveyard);
+    for id in [land, creature, opposing_creature, opposing_land] {
+        assert_eq!(game.object_view(id).zone, Zone::Battlefield);
+    }
+}
+
 const EXILE_PARITY: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,

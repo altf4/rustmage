@@ -920,6 +920,20 @@ impl Game {
                 })
                 .count() as u128,
             AmountValue::MovedCount => moved_count(),
+            AmountValue::RevealedCreaturePower | AmountValue::RevealedCreatureToughness => self
+                .state
+                .resolving
+                .as_ref()
+                .and_then(|resolution| resolution.facts.as_ref())
+                .and_then(|facts| facts.revealed_creature_stats)
+                .map_or(0, |stats| {
+                    let value = if value == AmountValue::RevealedCreaturePower {
+                        stats.power
+                    } else {
+                        stats.toughness
+                    };
+                    value.max(0) as u128
+                }),
             AmountValue::PaidPlayerCounters => self
                 .state
                 .resolving
@@ -944,7 +958,13 @@ impl Game {
                     .resolving
                     .as_ref()
                     .and_then(|resolution| resolution.search_result.as_ref())
-                    .is_some_and(|frame| frame.entered.is_some()),
+                    .is_some_and(|frame| {
+                        frame.entered.is_some()
+                            || frame
+                                .blink_companions
+                                .iter()
+                                .any(|(_, entry)| entry.is_some())
+                    }),
             ),
             AmountValue::TargetPlayerLibraryToGraveyardThisTurn => item
                 .targets
@@ -1010,6 +1030,18 @@ impl Game {
                 .map_or(0, |object| {
                     let controller = self.state.objects[object.card as usize].controller;
                     self.stat_value(value, object, controller).max(0) as u128
+                }),
+            AmountValue::CountExceptSubject { filter, subject } => self
+                .single_permanent_subject(item, subject)
+                .map_or(0, |id| {
+                    self.stat_value(
+                        StatValue::Count(crate::cards::CountFilter {
+                            other: true,
+                            ..filter
+                        }),
+                        self.object_ref(id),
+                        item.controller,
+                    ) as u128
                 }),
             AmountValue::TargetPermanentManaValue(group)
             | AmountValue::TargetCardManaValue(group) => item

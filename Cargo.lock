@@ -393,6 +393,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "rustmage-cards-ori"
+version = "0.1.0"
+dependencies = [
+ "rustmage-card-types",
+]
+
+[[package]]
 name = "rustmage-cards-otj"
 version = "0.1.0"
 dependencies = [
@@ -626,6 +633,7 @@ dependencies = [
  "rustmage-cards-neo",
  "rustmage-cards-ogw",
  "rustmage-cards-one",
+ "rustmage-cards-ori",
  "rustmage-cards-otj",
  "rustmage-cards-pauper",
  "rustmage-cards-pspl",

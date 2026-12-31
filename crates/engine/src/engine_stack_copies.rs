@@ -19,11 +19,12 @@ pub struct CopyEvent {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
-struct Retarget {
+pub(super) struct Retarget {
     item: SpellView,
     template: SpellView,
     remaining: u64,
     victim: Option<(u64, bool)>,
+    required_target: Option<ObjectRef>,
     keywords: Keywords,
 }
 #[derive(Default)]
@@ -49,6 +50,9 @@ pub struct RetargetView {
     pub item: SpellView,
     pub original: Vec<BoundTarget>,
     pub victim: Option<u64>,
+    /// If present, selecting one legal slot commits its replacement immediately.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub required_target: Option<ObjectRef>,
     pub remaining_copies: u64,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -89,6 +93,7 @@ impl CopyState {
                 template,
                 remaining: 0,
                 victim: None,
+                required_target: None,
                 keywords: Keywords::NONE,
             }),
         }
@@ -397,6 +402,10 @@ impl Game {
             } => item.kind == StackKind::Spell && targets_permanent(relation, kinds),
             TargetRule::SpellTargetsPlayer(relation) => {
                 item.kind == StackKind::Spell && targets_player(relation)
+            }
+            TargetRule::SpellOfKindsTargetsPlayer { kinds, relation } => {
+                spell_kinds(kinds).is_some_and(|current| current & kinds != 0)
+                    && targets_player(relation)
             }
             TargetRule::LegendarySpell => {
                 item.kind == StackKind::Spell
@@ -968,8 +977,7 @@ impl Game {
             damage_dealt_this_turn: DamageDealtThisTurn::None,
             targeted_this_turn_by: 0,
             exerted_this_turn: false,
-            dealt_damage_this_incarnation: false,
-            dealt_combat_damage_this_incarnation: false,
+            incarnation_history: IncarnationHistory::EMPTY,
             deathtouch_since_sba: false,
             growth: Stats::default(),
             gained_keywords: Keywords::NONE,
@@ -1114,6 +1122,7 @@ impl Game {
             template,
             remaining: 0,
             victim: None,
+            required_target: None,
             keywords: Keywords::NONE,
         });
         if retarget {
@@ -1267,6 +1276,7 @@ impl Game {
             template,
             remaining: amount - 1,
             victim: None,
+            required_target: None,
             keywords: Keywords::NONE,
         });
         self.advance_copy_targets()
@@ -1489,6 +1499,7 @@ impl Game {
             template,
             remaining: amount - 1,
             victim: None,
+            required_target: None,
             keywords,
         });
         if retarget {
@@ -1518,7 +1529,26 @@ impl Game {
         else {
             return false;
         };
-        self.start_existing_spell_retarget(victim, false)
+        self.start_existing_spell_retarget(victim, false, None)
+    }
+
+    pub(super) fn change_one_stack_target_to_source(&mut self, item: &SpellView) -> bool {
+        let Some(source) = item.source.map(|source| source.object) else {
+            return false;
+        };
+        if !self.on_battlefield(source.card) || self.object_ref(source.card) != source {
+            return false;
+        }
+        let Some(victim) = item
+            .targets
+            .first()
+            .and_then(|bound| self.bound_stack_item(bound))
+            .filter(|victim| !victim.targets.is_empty())
+            .cloned()
+        else {
+            return false;
+        };
+        self.start_existing_spell_retarget(victim, true, Some(source))
     }
 
     pub(super) fn change_target_spell_targets(&mut self, item: &SpellView) -> bool {
@@ -1532,7 +1562,7 @@ impl Game {
         else {
             return false;
         };
-        self.start_existing_spell_retarget(victim, true)
+        self.start_existing_spell_retarget(victim, true, None)
     }
 
     /// Targeting copy callbacks retain the exact source's departure types.
@@ -1567,16 +1597,22 @@ impl Game {
         else {
             return false;
         };
-        self.start_existing_spell_retarget(victim, true)
+        self.start_existing_spell_retarget(victim, true, None)
     }
 
-    fn start_existing_spell_retarget(&mut self, victim: SpellView, optional: bool) -> bool {
+    fn start_existing_spell_retarget(
+        &mut self,
+        victim: SpellView,
+        optional: bool,
+        required_target: Option<ObjectRef>,
+    ) -> bool {
         let id = victim.id;
         self.state.stack_copy_data.get_or_insert_default().retarget = Some(Retarget {
             item: victim.clone(),
             template: victim,
             remaining: 0,
             victim: Some((id, optional)),
+            required_target,
             keywords: Keywords::NONE,
         });
         self.advance_copy_targets()
@@ -1634,6 +1670,7 @@ impl Game {
             item: r.item.clone(),
             original: r.template.targets.clone(),
             victim: r.victim.map(|(id, _)| id),
+            required_target: r.required_target,
             remaining_copies: r.remaining,
         })
     }
@@ -1883,6 +1920,136 @@ impl Game {
         self.item_target_matches(item, rule, bound.target)
             && self.stack_target_relations_hold(item, index)
     }
+
+    fn visit_required_retarget_slots(
+        &self,
+        r: &Retarget,
+        source: ObjectRef,
+        proposed: Option<&Action>,
+        mut emit: impl FnMut(Action) -> bool,
+    ) -> bool {
+        if !self.on_battlefield(source.card) || self.object_ref(source.card) != source {
+            return false;
+        }
+        let target = Target::Card(source.card);
+        let range = match proposed {
+            None => 0..r.item.targets.len(),
+            Some(Action::SetStackTarget {
+                index,
+                target: requested,
+            }) if *requested == target && (*index as usize) < r.item.targets.len() => {
+                *index as usize..*index as usize + 1
+            }
+            _ => return false,
+        };
+        // A target already named in a group cannot replace a different slot
+        // of that group. Separate groups keep their independent target rules.
+        let mut bound_groups = linear::IdSet::default();
+        let mut first_bound_group = u16::MAX;
+        let mut retained_exclusions = Vec::new();
+        let plan = self.target_spec(&r.item);
+        let mut other_relations = false;
+        for bound in legality_work::rows(&r.item.targets) {
+            let is_source = bound.target == target && bound.object == Some(source);
+            if is_source {
+                bound_groups.insert(u128::from(bound.group));
+                first_bound_group = first_bound_group.min(bound.group);
+            }
+            let Some(spec) = plan.group(bound.group) else {
+                continue;
+            };
+            match spec.rule.group_constraint() {
+                Some(
+                    TargetGroupConstraint::OtherThanGroup(_)
+                    | TargetGroupConstraint::OptionalOtherThanEarlierGroups,
+                ) if is_source => retained_exclusions.push((bound.group, spec.rule)),
+                None
+                | Some(
+                    TargetGroupConstraint::OtherThanGroup(_)
+                    | TargetGroupConstraint::OptionalOtherThanEarlierGroups,
+                ) => {}
+                Some(_) => other_relations = true,
+            }
+        }
+
+        let excludes_source = |group, rule: TargetRule| match rule.group_constraint() {
+            Some(TargetGroupConstraint::OtherThanGroup(other)) => {
+                other != group && bound_groups.contains(u128::from(other))
+            }
+            Some(TargetGroupConstraint::OptionalOtherThanEarlierGroups) => {
+                first_bound_group < group
+            }
+            _ => false,
+        };
+        let mut excluded_groups = linear::IdSet::default();
+        let mut excluded_before = 0;
+        if !other_relations {
+            // Removing the old binding can only relax these exclusions.
+            // Adding the new binding can only invalidate a retained
+            // occurrence of this same exact object that was already legal.
+            for &(group, rule) in legality_work::rows(&retained_exclusions) {
+                if excludes_source(group, rule) || !self.item_target_matches(&r.item, rule, target)
+                {
+                    continue;
+                }
+                match rule.group_constraint() {
+                    Some(TargetGroupConstraint::OtherThanGroup(other)) => {
+                        excluded_groups.insert(u128::from(other));
+                    }
+                    Some(TargetGroupConstraint::OptionalOtherThanEarlierGroups) => {
+                        excluded_before = excluded_before.max(group);
+                    }
+                    _ => unreachable!("target exclusion"),
+                }
+            }
+        }
+
+        let mut cached = None;
+        for index in range {
+            let group = r.item.targets[index].group;
+            if bound_groups.contains(u128::from(group)) {
+                continue;
+            }
+            let Some(spec) = plan.group(group) else {
+                continue;
+            };
+            if cached.is_none_or(|(previous, _)| previous != group) {
+                let group_allowed = other_relations
+                    || (group >= excluded_before
+                        && !excluded_groups.contains(u128::from(group))
+                        && !excludes_source(group, spec.rule));
+                let legal = group_allowed
+                    && self.visit_retarget_candidates(&r.item, spec.rule, Some(target), |_| true);
+                cached = Some((group, legal));
+            }
+            if cached.is_some_and(|(_, legal)| !legal)
+                || self.target_fits_assigned_slot(&r.item, index, spec.rule, target) == Some(false)
+            {
+                continue;
+            }
+            if other_relations {
+                let mut trial = r.clone();
+                let new = BoundTarget {
+                    target,
+                    object: Some(source),
+                    group,
+                };
+                trial.item.retarget_allocation(&trial.template, index, new);
+                trial.item.targets[index] = new;
+                if !self.stack_targets_finished(&trial) {
+                    continue;
+                }
+            }
+            if emit(Action::SetStackTarget {
+                index: index as u32,
+                target,
+            }) {
+                return true;
+            }
+        }
+        false
+    }
+
     pub(super) fn visit_retarget_actions(
         &self,
         proposed: Option<&Action>,
@@ -1903,6 +2070,9 @@ impl Game {
             && emit(Action::FinishStackTargets)
         {
             return true;
+        }
+        if let Some(source) = r.required_target {
+            return self.visit_required_retarget_slots(r, source, proposed, emit);
         }
         let (range, requested) = match proposed {
             None => (0..r.item.targets.len(), None),
@@ -1991,6 +2161,9 @@ impl Game {
         bound.group = r.item.targets[index].group;
         r.item.retarget_allocation(&r.template, index, bound);
         r.item.targets[index] = bound;
+        if r.required_target.is_some() {
+            self.finish_stack_targets();
+        }
     }
     pub(super) fn restore_stack_target(&mut self, index: u32) {
         let r = self
@@ -2378,6 +2551,7 @@ impl Game {
             template,
             remaining: u64::from(remaining),
             victim: None,
+            required_target: None,
             keywords: Keywords::NONE,
         });
     }
@@ -2407,9 +2581,13 @@ impl Game {
                     }
                 }
             };
-            if !r.item.targets.is_empty()
-                && (r.victim.is_none() || self.visit_retarget_actions(None, |_| true))
-            {
+            let needs_targets = if let Some(source) = r.required_target {
+                self.visit_required_retarget_slots(r, source, None, |_| true)
+            } else {
+                !r.item.targets.is_empty()
+                    && (r.victim.is_none() || self.visit_retarget_actions(None, |_| true))
+            };
+            if needs_targets {
                 // The player copying a spell chooses its new targets. An effect
                 // changing an existing spell's targets keeps its own chooser.
                 let player = if r.victim.is_some() {

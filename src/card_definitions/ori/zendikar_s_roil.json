@@ -1,0 +1,58 @@
+{
+  "name": "Zendikar's Roil",
+  "catalogue_id": 18867,
+  "oracle_id": "a842cc2b-52eb-4dc5-86c6-6575c2ed913d",
+  "facts_sha256": "76cdd59c0688468cc0059796926b9f709ca881b7699dd44cd03ea1ff33e31ca8",
+  "physical_metadata_sha256": "8a0bf559f7521bfde49726f3df0d7c82fbf20cd9bd4443139543cf442e1ee5f1",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/z/ZendikarsRoil.java",
+  "java_sha256": "b06241ce5ccbbeee5e1a360ffb91c04c25466bdb807ede5db7898bc327b71cad",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/LandfallAbility.java",
+      "sha256": "aeae9b06e1910d69c88eca416249ba9d5629f7cb9d3626c9de9bbd3f7fdd1be1"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CreateTokenEffect.java",
+      "sha256": "3e8f27f61963a5e18ee548f257aebd310e6fd141c1a5798beb9f8c53f838ece3"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/permanent/token/ZendikarsRoilElementalToken.java",
+      "sha256": "78c9eaf86adbe8f0649cb07c5a83e6dfc35b9dbbe5f92072dca9d60b40cf3a72"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/magic-origins-release-notes-2015-07-08",
+  "scryfall_reference": {
+    "scryfall_id": "f75c0783-936d-4fa2-bdcb-01dae7a67fdb",
+    "set": "ori",
+    "collector_number": "209",
+    "uri": "https://scryfall.com/card/ori/209/zendikars-roil?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/f75c0783-936d-4fa2-bdcb-01dae7a67fdb",
+    "type_line": "Enchantment",
+    "source_page": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=true&order=set&page=2&q=set%3Aori+lang%3Aen+game%3Apaper&unique=prints",
+    "response_sha256": "281520168327a49f1df0f84ce8748e580ff15e80b3441307639f1d658739dd1f",
+    "oracle_text_sha256": "f8209783eb35cb08fefe3f6b2d2a2b0217c3d6272bd2e1a975bbd5d26044f785"
+  },
+  "complete": true,
+  "rules_tests": [
+    "ori_green_gold_cards::zendikars_roil_creates_one_exact_elemental_for_each_land_in_a_batch"
+  ]
+}

@@ -1,0 +1,551 @@
+{
+  "schema": 1,
+  "source": "https://api.scryfall.com/cards/search?q=t%3Acreature+game%3Apaper&unique=cards&order=name",
+  "pages": [
+    {
+      "url": "https://api.scryfall.com/cards/search?q=t%3Acreature+game%3Apaper&unique=cards&order=name",
+      "sha256": "4c44865a1c2f1371fed9b96c240d797c3bc435bcff40f3cba9eef2115c6f0819",
+      "cards": 175
+    },
+    {
+      "url": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=name&page=2&q=t%3Acreature+game%3Apaper&unique=cards",
+      "sha256": "e46f30627e4835e1c1a53aa1bd8787fb23eec619735f5979a18ac69fa2a548fd",
+      "cards": 175
+    },
+    {
+      "url": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=name&page=3&q=t%3Acreature+game%3Apaper&unique=cards",
+      "sha256": "d48b494e33b5d83f29490c0f17e9b52e8be7ebfe3fdd989a819640579d62beb6",
+      "cards": 175
+    },
+    {
+      "url": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=name&page=4&q=t%3Acreature+game%3Apaper&unique=cards",
+      "sha256": "19f658527f80fe2ebc43d5414d6a174ecb9cde6e7cb592ab76321dfdcdb307d0",
+      "cards": 175
+    },
+    {
+      "url": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=name&page=5&q=t%3Acreature+game%3Apaper&unique=cards",
+      "sha256": "f0ecae9206ccf156e191decee478754d3e12a5a3f817cd42f29067d5769e73a5",
+      "cards": 175
+    },
+    {
+      "url": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=name&page=6&q=t%3Acreature+game%3Apaper&unique=cards",
+      "sha256": "ff7fb60799f4fcbda671f21d31533a0ccc51a7ed49e5d92c701cc59fb1c86107",
+      "cards": 175
+    },
+    {
+      "url": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=name&page=7&q=t%3Acreature+game%3Apaper&unique=cards",
+      "sha256": "b9f404a7877b6601c9670b0a79345adcbe649b529a17b1dbe60b76b23ec64cec",
+      "cards": 175
+    },
+    {
+      "url": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=name&page=8&q=t%3Acreature+game%3Apaper&unique=cards",
+      "sha256": "270211967379437aa13ba4fba779dbf1903dd2414326cc57bc29420892a76880",
+      "cards": 175
+    },
+    {
+      "url": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=name&page=9&q=t%3Acreature+game%3Apaper&unique=cards",
+      "sha256": "780378b3b5d0a4936790aafb58ddc81778a320737af6c7c651336d35a9c34e67",
+      "cards": 175
+    },
+    {
+      "url": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=name&page=10&q=t%3Acreature+game%3Apaper&unique=cards",
+      "sha256": "611ca127f8044c639a5922744425c860cf59fa454f94c8959fead64855a7cb39",
+      "cards": 175
+    },
+    {
+      "url": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=name&page=11&q=t%3Acreature+game%3Apaper&unique=cards",
+      "sha256": "4837ad24b55db50bd4ce97b732ac051ae26905a73970a6e38481dfd17b73d2b2",
+      "cards": 175
+    },
+    {
+      "url": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=name&page=12&q=t%3Acreature+game%3Apaper&unique=cards",
+      "sha256": "93385f248a6cb3a62c1f1042e04c6e8d956452d99e2c2e9d0cf978ae0253b34a",
+      "cards": 175
+    },
+    {
+      "url": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=name&page=13&q=t%3Acreature+game%3Apaper&unique=cards",
+      "sha256": "8c75a3a664dfb3d58c5995597e3ca0cf9bfd97f302b4909c1b89156daa0d62a5",
+      "cards": 175
+    },
+    {
+      "url": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=name&page=14&q=t%3Acreature+game%3Apaper&unique=cards",
+      "sha256": "249eea34afd7f4ebba094a3c99becb32bc4a5b9134dcb7e295e9654af9875ee0",
+      "cards": 175
+    },
+    {
+      "url": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=name&page=15&q=t%3Acreature+game%3Apaper&unique=cards",
+      "sha256": "409914c35e4a03bea7282518ca2e45e5afa643493edcf66d07525896ea11faf5",
+      "cards": 175
+    },
+    {
+      "url": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=name&page=16&q=t%3Acreature+game%3Apaper&unique=cards",
+      "sha256": "a4ecdee3983a8e369ea612ace67c18d2eaecd161d1232a87a79bdadf93556962",
+      "cards": 175
+    },
+    {
+      "url": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=name&page=17&q=t%3Acreature+game%3Apaper&unique=cards",
+      "sha256": "9493896a33a4af4cb8624b78961c56ef5406cbefa8eb602522bde4831a4d14eb",
+      "cards": 175
+    },
+    {
+      "url": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=name&page=18&q=t%3Acreature+game%3Apaper&unique=cards",
+      "sha256": "a1a012431ed80adf505755907fd2828c4dc793744b6e7886ea3bce4b89e2d2f3",
+      "cards": 175
+    },
+    {
+      "url": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=name&page=19&q=t%3Acreature+game%3Apaper&unique=cards",
+      "sha256": "f5a73fbec4471d10b654e6772485b649efd4c033c557d9c2faf9dd994040c048",
+      "cards": 175
+    },
+    {
+      "url": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=name&page=20&q=t%3Acreature+game%3Apaper&unique=cards",
+      "sha256": "259b6688bcbea66d195e83a40f19f7840ebe8ebddd2f55ce53f05a953191d0f6",
+      "cards": 175
+    },
+    {
+      "url": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=name&page=21&q=t%3Acreature+game%3Apaper&unique=cards",
+      "sha256": "72872bf1ac678f22a0eab27c3d8ef52733634e9c47386db68138940dd4cc66e6",
+      "cards": 175
+    },
+    {
+      "url": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=name&page=22&q=t%3Acreature+game%3Apaper&unique=cards",
+      "sha256": "245801e679820786bd11071b4fb2ba7973d9f75ae93f326631da2cf3a38e6229",
+      "cards": 175
+    },
+    {
+      "url": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=name&page=23&q=t%3Acreature+game%3Apaper&unique=cards",
+      "sha256": "0d5879732b65393667e1ae78fc90ff97fb6bf5b50761010cc3a244f6000613c5",
+      "cards": 175
+    },
+    {
+      "url": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=name&page=24&q=t%3Acreature+game%3Apaper&unique=cards",
+      "sha256": "a9adb436c9c9e13e6ba8f977d29ac2eb8db2402851fa95aa43d2bc01e055c2da",
+      "cards": 175
+    },
+    {
+      "url": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=name&page=25&q=t%3Acreature+game%3Apaper&unique=cards",
+      "sha256": "ddeb0f3420ac69bd480f192948e9c5650f87aaff9555128831717d1ec82103f9",
+      "cards": 175
+    },
+    {
+      "url": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=name&page=26&q=t%3Acreature+game%3Apaper&unique=cards",
+      "sha256": "dac35cdba235f38d1a6df31b3523cb4a072a9d13c2e7430cdae37129f0a2ad04",
+      "cards": 175
+    },
+    {
+      "url": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=name&page=27&q=t%3Acreature+game%3Apaper&unique=cards",
+      "sha256": "6d77325df59c3dd7f9fabb05fce1cfc124fa328c377d0ea2244bda547276ff77",
+      "cards": 175
+    },
+    {
+      "url": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=name&page=28&q=t%3Acreature+game%3Apaper&unique=cards",
+      "sha256": "c7d52d6842e079124c189bff1c4512987c6e132959c32fbe4bf92de7d0fc4826",
+      "cards": 175
+    },
+    {
+      "url": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=name&page=29&q=t%3Acreature+game%3Apaper&unique=cards",
+      "sha256": "e42bfdaad8413439607c2584188d4418352e75e308d7c7cbc0c5b9e1af2fde63",
+      "cards": 175
+    },
+    {
+      "url": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=name&page=30&q=t%3Acreature+game%3Apaper&unique=cards",
+      "sha256": "f2054638d321af99f8d881d319419b4cb0e647e26362f8aee60c0594e4bd9928",
+      "cards": 175
+    },
+    {
+      "url": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=name&page=31&q=t%3Acreature+game%3Apaper&unique=cards",
+      "sha256": "deeeb2b4b89bb1f8352f6adcdd552286668962bdb130c3650b374db02bbb78d5",
+      "cards": 175
+    },
+    {
+      "url": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=name&page=32&q=t%3Acreature+game%3Apaper&unique=cards",
+      "sha256": "053dbe1f2994285bc1db3f2bed1618c58b1a12d7009108c57b107d16d350c488",
+      "cards": 175
+    },
+    {
+      "url": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=name&page=33&q=t%3Acreature+game%3Apaper&unique=cards",
+      "sha256": "96538920118fea0d36dfca6fe17c5c0dbd855820f733404daffdb349fad773d0",
+      "cards": 175
+    },
+    {
+      "url": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=name&page=34&q=t%3Acreature+game%3Apaper&unique=cards",
+      "sha256": "7e4f1ae6c8a5ea174487a35bfcb5b60f0c62e9b796e1dc12b4c83fc1086a70b2",
+      "cards": 175
+    },
+    {
+      "url": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=name&page=35&q=t%3Acreature+game%3Apaper&unique=cards",
+      "sha256": "eb2e6d08e9033eb48da54befe67e13fefd6d625f581c0be5855d2480c1da88f6",
+      "cards": 175
+    },
+    {
+      "url": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=name&page=36&q=t%3Acreature+game%3Apaper&unique=cards",
+      "sha256": "81a4f6336e0fdc5f4dfce906bc0247b3e0646f2a739a6db38f6e4dcb182851e2",
+      "cards": 175
+    },
+    {
+      "url": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=name&page=37&q=t%3Acreature+game%3Apaper&unique=cards",
+      "sha256": "4f7af317e733471efd7f75d6da581cf00633127176315591978e0870e789809a",
+      "cards": 175
+    },
+    {
+      "url": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=name&page=38&q=t%3Acreature+game%3Apaper&unique=cards",
+      "sha256": "42e1c3d0f97292d7be84c66927d0df69ce2d7d9b487914da6990d4427578e12e",
+      "cards": 175
+    },
+    {
+      "url": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=name&page=39&q=t%3Acreature+game%3Apaper&unique=cards",
+      "sha256": "d5048e31293fac0e9e723ed365a0269c4de4cb491b938e880853831ffde79def",
+      "cards": 175
+    },
+    {
+      "url": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=name&page=40&q=t%3Acreature+game%3Apaper&unique=cards",
+      "sha256": "293e016e0a52a8733c09c07cc594b2ec67640b9b7ca4fe2e752b381107629d1c",
+      "cards": 175
+    },
+    {
+      "url": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=name&page=41&q=t%3Acreature+game%3Apaper&unique=cards",
+      "sha256": "a5beabdf045f2340e0248399a3c292ef4dbd57cc5cd3add8eeac99d265961ea4",
+      "cards": 175
+    },
+    {
+      "url": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=name&page=42&q=t%3Acreature+game%3Apaper&unique=cards",
+      "sha256": "490795c11e2850d55f973319a4e5e79f466d9fad2c00a4ef988c4a506372777c",
+      "cards": 175
+    },
+    {
+      "url": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=name&page=43&q=t%3Acreature+game%3Apaper&unique=cards",
+      "sha256": "a7019e1f21dda5ef06f64fe971e855725624504a750400a9ea30b4adc85b1f24",
+      "cards": 175
+    },
+    {
+      "url": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=name&page=44&q=t%3Acreature+game%3Apaper&unique=cards",
+      "sha256": "e56d87db0a08d79894c5566cbd1ce27a4dbb06f2e1fa9aa39c36bf6414d3786c",
+      "cards": 175
+    },
+    {
+      "url": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=name&page=45&q=t%3Acreature+game%3Apaper&unique=cards",
+      "sha256": "5c71eb37c2685027e7a87b65fd81ea5307bd0e5b55e44852baa66f4bc28d3f8f",
+      "cards": 175
+    },
+    {
+      "url": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=name&page=46&q=t%3Acreature+game%3Apaper&unique=cards",
+      "sha256": "c24cc67b4676d15ab1e916587df1a1cf1fde11415e9ffdb4c488af8814d0fec6",
+      "cards": 175
+    },
+    {
+      "url": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=name&page=47&q=t%3Acreature+game%3Apaper&unique=cards",
+      "sha256": "42a21c315d4da9b14f0e9ad51481f74dfb95dcd09281f3a3a3df99949e94c1d4",
+      "cards": 175
+    },
+    {
+      "url": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=name&page=48&q=t%3Acreature+game%3Apaper&unique=cards",
+      "sha256": "05d113c0105c289ff1a2e2a56646319060095bea8ddbf4f01b27acdf39fac5bd",
+      "cards": 175
+    },
+    {
+      "url": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=name&page=49&q=t%3Acreature+game%3Apaper&unique=cards",
+      "sha256": "18b306186fa959f184da3a831de5555c2b24c8b748b2557aeb9a786c85b0a3ef",
+      "cards": 175
+    },
+    {
+      "url": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=name&page=50&q=t%3Acreature+game%3Apaper&unique=cards",
+      "sha256": "e0e444371578ce14e76079176a3927af29171550b1a7d71341ecd4ad2b9d9b9b",
+      "cards": 175
+    },
+    {
+      "url": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=name&page=51&q=t%3Acreature+game%3Apaper&unique=cards",
+      "sha256": "9e0adb5bca62abacb348efcc597023c8dfe97a789e38092af4df3178dcb01ef3",
+      "cards": 175
+    },
+    {
+      "url": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=name&page=52&q=t%3Acreature+game%3Apaper&unique=cards",
+      "sha256": "1948b0009e6703ad5d53370cc2300d54d13d1c06b117c6201db25a70e2a214ad",
+      "cards": 175
+    },
+    {
+      "url": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=name&page=53&q=t%3Acreature+game%3Apaper&unique=cards",
+      "sha256": "7f362302e1065a911b678a69f2f959ef1957352eec400abdd298accffc506025",
+      "cards": 175
+    },
+    {
+      "url": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=name&page=54&q=t%3Acreature+game%3Apaper&unique=cards",
+      "sha256": "44c9ef74c0ff05fbbc8fc8004b33dcb129bb90fa5804e933dbb6dc1adcf837db",
+      "cards": 175
+    },
+    {
+      "url": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=name&page=55&q=t%3Acreature+game%3Apaper&unique=cards",
+      "sha256": "10ed563c3125e8803c1a71bb7d95a801d6b9c86dad10f86eba3db62a7adc471b",
+      "cards": 175
+    },
+    {
+      "url": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=name&page=56&q=t%3Acreature+game%3Apaper&unique=cards",
+      "sha256": "7f02f8655ad7918ada49cd52c5b7e62ac56bd00cbef49ad640b12ca19e221882",
+      "cards": 175
+    },
+    {
+      "url": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=name&page=57&q=t%3Acreature+game%3Apaper&unique=cards",
+      "sha256": "c77bbced302e65616d293a09c961bbc989ac6f3cc8ebd351d27e75b9f2cc6bc1",
+      "cards": 175
+    },
+    {
+      "url": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=name&page=58&q=t%3Acreature+game%3Apaper&unique=cards",
+      "sha256": "c38863e5297f4fc85f16149405d9ee9b15adba45c401a5786f11f45e057eac8e",
+      "cards": 175
+    },
+    {
+      "url": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=name&page=59&q=t%3Acreature+game%3Apaper&unique=cards",
+      "sha256": "3b247207468843d3c18aef896cf6bc05117b5eba0f4cb21d34effff473bcc1d3",
+      "cards": 175
+    },
+    {
+      "url": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=name&page=60&q=t%3Acreature+game%3Apaper&unique=cards",
+      "sha256": "387a1916acd005c0e142f2e5308d390b35440568f4d32466e8a09fe5c06b8b77",
+      "cards": 175
+    },
+    {
+      "url": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=name&page=61&q=t%3Acreature+game%3Apaper&unique=cards",
+      "sha256": "f18248c4a1c6cc1a7cf184351466b1b2d010c5e36414ed8e52228d1112e11bf9",
+      "cards": 175
+    },
+    {
+      "url": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=name&page=62&q=t%3Acreature+game%3Apaper&unique=cards",
+      "sha256": "1b5546bf3c85434d7301f2815178d551d0e2f2e8c6fc21ef4317d17e380f8c37",
+      "cards": 175
+    },
+    {
+      "url": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=name&page=63&q=t%3Acreature+game%3Apaper&unique=cards",
+      "sha256": "e2c5edd8e861146a56bca2c154a3abcac417ffc2117e5777e5236542227e7e0f",
+      "cards": 175
+    },
+    {
+      "url": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=name&page=64&q=t%3Acreature+game%3Apaper&unique=cards",
+      "sha256": "898078930ef35c40baa28df70f00e7672000598aed0f246375f343cdd2ae1da6",
+      "cards": 175
+    },
+    {
+      "url": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=name&page=65&q=t%3Acreature+game%3Apaper&unique=cards",
+      "sha256": "0cb7aa8408cc63a55ab95ee434c0c44b9ad339d7ae52d8ba7fa6dfe72a1ce8d4",
+      "cards": 175
+    },
+    {
+      "url": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=name&page=66&q=t%3Acreature+game%3Apaper&unique=cards",
+      "sha256": "cb433dca62e02f6dd64542b3e2275bb092560e75ef3038d1ba83752b939652fb",
+      "cards": 175
+    },
+    {
+      "url": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=name&page=67&q=t%3Acreature+game%3Apaper&unique=cards",
+      "sha256": "a3b0d0b46611d6bad3364fea73e566c64fe87b79987b92059ec63d01926042db",
+      "cards": 175
+    },
+    {
+      "url": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=name&page=68&q=t%3Acreature+game%3Apaper&unique=cards",
+      "sha256": "694a25253262a40351b8f38844abddb3b50f4cebfff23542bf22eaf72d88d5ed",
+      "cards": 175
+    },
+    {
+      "url": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=name&page=69&q=t%3Acreature+game%3Apaper&unique=cards",
+      "sha256": "881b08b8bfb7be947e822f097249ce176e2e1701c9237e4da6916ddd36c22f11",
+      "cards": 175
+    },
+    {
+      "url": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=name&page=70&q=t%3Acreature+game%3Apaper&unique=cards",
+      "sha256": "d80a94f94a1f9f4ce4eac7cd650b4893ca1e49d533a2c71efcf04b42d220c7ce",
+      "cards": 175
+    },
+    {
+      "url": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=name&page=71&q=t%3Acreature+game%3Apaper&unique=cards",
+      "sha256": "bb5135bf09f13800d1ea393bab0bd0c56c71f54fbb52a12f43a88edca1597c92",
+      "cards": 175
+    },
+    {
+      "url": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=name&page=72&q=t%3Acreature+game%3Apaper&unique=cards",
+      "sha256": "0ff5bc88d2d3772133be85eae293f918f5514cec6915c33c86ee3ebb5d3e13f9",
+      "cards": 175
+    },
+    {
+      "url": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=name&page=73&q=t%3Acreature+game%3Apaper&unique=cards",
+      "sha256": "ea2f15694d6eea42c9705351d1d99bbd8870a728542fe0f857806a9819b693d6",
+      "cards": 175
+    },
+    {
+      "url": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=name&page=74&q=t%3Acreature+game%3Apaper&unique=cards",
+      "sha256": "5e57ff6ee4060e86b3eb694a1a9cddc83a6fd978ea802a8df9b2d3bfeca94d9a",
+      "cards": 175
+    },
+    {
+      "url": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=name&page=75&q=t%3Acreature+game%3Apaper&unique=cards",
+      "sha256": "d2dfe6c65b7f80d136edd3a2593271520923aa9a515decabb2bd337dbf7350e7",
+      "cards": 175
+    },
+    {
+      "url": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=name&page=76&q=t%3Acreature+game%3Apaper&unique=cards",
+      "sha256": "a04bb312bcc601239b093cd7b8901e27c4be70c3ec6f2cd73cf70e5fc399ecb9",
+      "cards": 175
+    },
+    {
+      "url": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=name&page=77&q=t%3Acreature+game%3Apaper&unique=cards",
+      "sha256": "c51403b57262cf0e48ae78762a14553055d13ca06f37d083bd99aaf6a683f8f7",
+      "cards": 175
+    },
+    {
+      "url": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=name&page=78&q=t%3Acreature+game%3Apaper&unique=cards",
+      "sha256": "1c3160e480f1c564070df7a3204cb0c71629566d3bd212fb6a06eb917b431719",
+      "cards": 175
+    },
+    {
+      "url": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=name&page=79&q=t%3Acreature+game%3Apaper&unique=cards",
+      "sha256": "f2d39605a3abdba1838e9d3ada57e180d5f3077f1b50d5558fbae079a2badec1",
+      "cards": 175
+    },
+    {
+      "url": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=name&page=80&q=t%3Acreature+game%3Apaper&unique=cards",
+      "sha256": "cab2671114d5fb4b1b360e4f1ae07c4fc8d49a15f11dee4af7514dc341f70b10",
+      "cards": 175
+    },
+    {
+      "url": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=name&page=81&q=t%3Acreature+game%3Apaper&unique=cards",
+      "sha256": "4b56450033e48544407ca9c64e6456a1c171bd9b626338524f82db667a4d4098",
+      "cards": 175
+    },
+    {
+      "url": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=name&page=82&q=t%3Acreature+game%3Apaper&unique=cards",
+      "sha256": "5d67e0effa45783dac42f8b5db6fbca9be537dcf6ef536e2215902853156b178",
+      "cards": 175
+    },
+    {
+      "url": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=name&page=83&q=t%3Acreature+game%3Apaper&unique=cards",
+      "sha256": "7bf869592fe3fc741723bcd5fe90d70659ede11f0cda3b17022c300a0d64c227",
+      "cards": 175
+    },
+    {
+      "url": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=name&page=84&q=t%3Acreature+game%3Apaper&unique=cards",
+      "sha256": "7f89c98ff4cf804721953c37fb65f7d6863882d686078d58d9fe3686423256f5",
+      "cards": 175
+    },
+    {
+      "url": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=name&page=85&q=t%3Acreature+game%3Apaper&unique=cards",
+      "sha256": "83536ac581871fe5f68c44ac515a708527c385ee2b50d1f21c05f154a8d79092",
+      "cards": 175
+    },
+    {
+      "url": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=name&page=86&q=t%3Acreature+game%3Apaper&unique=cards",
+      "sha256": "fc3758466337efd112bb29f520fb5a1547331d3fe0667269c3cc490f80fbecd1",
+      "cards": 175
+    },
+    {
+      "url": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=name&page=87&q=t%3Acreature+game%3Apaper&unique=cards",
+      "sha256": "ef4b1265aba170debf6b61c59e28e123c794224eddb3fd3a88b38d5f9b0808e7",
+      "cards": 175
+    },
+    {
+      "url": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=name&page=88&q=t%3Acreature+game%3Apaper&unique=cards",
+      "sha256": "4aea5fa8a0179c1df8f89b280c7be6b85b655c8d59ff7d00d05b78fea761b630",
+      "cards": 175
+    },
+    {
+      "url": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=name&page=89&q=t%3Acreature+game%3Apaper&unique=cards",
+      "sha256": "5d8df8eea16d69edc48dc2ea9d7ee8c45d7681951706bb7ec46b7c96e1492252",
+      "cards": 175
+    },
+    {
+      "url": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=name&page=90&q=t%3Acreature+game%3Apaper&unique=cards",
+      "sha256": "4b3c98147c9fa28a7bdf26a79b6e270275eee8cba9fb72c51a1f1ac9973bed4d",
+      "cards": 175
+    },
+    {
+      "url": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=name&page=91&q=t%3Acreature+game%3Apaper&unique=cards",
+      "sha256": "f284b8b129ae966825c876d87f3359cd2f33c5102b590fee2c8c2e10d966fd3a",
+      "cards": 175
+    },
+    {
+      "url": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=name&page=92&q=t%3Acreature+game%3Apaper&unique=cards",
+      "sha256": "8bc502619c1aee24cfbc7955239f7884acfffdb7747d7e0e80982bb63dd209cc",
+      "cards": 175
+    },
+    {
+      "url": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=name&page=93&q=t%3Acreature+game%3Apaper&unique=cards",
+      "sha256": "70276bd295426585e26c5eb7425784582e3373ff2a3a5f22bc5841ac322e97b5",
+      "cards": 175
+    },
+    {
+      "url": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=name&page=94&q=t%3Acreature+game%3Apaper&unique=cards",
+      "sha256": "b0e67a1b69dabe58ec39ca074f86b5f72c10dfecddfa7424b1f920dcfb9d7f66",
+      "cards": 175
+    },
+    {
+      "url": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=name&page=95&q=t%3Acreature+game%3Apaper&unique=cards",
+      "sha256": "aceefd7130b57db02719462cea0d339c5b838fad4c1d52b0ae4cb2a5df41367d",
+      "cards": 175
+    },
+    {
+      "url": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=name&page=96&q=t%3Acreature+game%3Apaper&unique=cards",
+      "sha256": "b24c6377304a6bf051edb52372b96416d1c3bebc6d4450973211bb374b876010",
+      "cards": 175
+    },
+    {
+      "url": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=name&page=97&q=t%3Acreature+game%3Apaper&unique=cards",
+      "sha256": "b74278f57ebd00823c81dc8392a08cfb444fa8b537095fdf73ee37abb50de332",
+      "cards": 175
+    },
+    {
+      "url": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=name&page=98&q=t%3Acreature+game%3Apaper&unique=cards",
+      "sha256": "9df083ebdd58d215d0dcbd43a0079fc22163e2ac2a3fb08eee9a3c147bd2c1eb",
+      "cards": 175
+    },
+    {
+      "url": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=name&page=99&q=t%3Acreature+game%3Apaper&unique=cards",
+      "sha256": "bc145d8ce2cffae8a43eb9a54eeb817c2f0545bb47c5f1e3a52a89eb596ccaab",
+      "cards": 175
+    },
+    {
+      "url": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=name&page=100&q=t%3Acreature+game%3Apaper&unique=cards",
+      "sha256": "ace6d22c8fb0709f5cb37ad0b0cf10e142b5963c9724676d6e8b82641e4096e6",
+      "cards": 175
+    },
+    {
+      "url": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=name&page=101&q=t%3Acreature+game%3Apaper&unique=cards",
+      "sha256": "02012eaa9ba0712af0dbf351812c2655895ee0bab952d5ab121e7c229353707a",
+      "cards": 175
+    },
+    {
+      "url": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=name&page=102&q=t%3Acreature+game%3Apaper&unique=cards",
+      "sha256": "a143aded5826d09302f416c561fe006bca6863f0e74fe67abb4f2264e25aa40b",
+      "cards": 175
+    },
+    {
+      "url": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=name&page=103&q=t%3Acreature+game%3Apaper&unique=cards",
+      "sha256": "99f63b3eab7d2b8ebaeb7b9cc31272d4625f8bd16bc9a3829a51ecc45d7ad271",
+      "cards": 175
+    },
+    {
+      "url": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=name&page=104&q=t%3Acreature+game%3Apaper&unique=cards",
+      "sha256": "44a420c58687e43a087c5375db7a8ef356d0f0f63e74be489095b8d84b8d9581",
+      "cards": 175
+    },
+    {
+      "url": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=name&page=105&q=t%3Acreature+game%3Apaper&unique=cards",
+      "sha256": "587cf32c142ef6843e35609f75e54468a52d95a4b2bc2d2a3f95ccffc4348377",
+      "cards": 175
+    },
+    {
+      "url": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=name&page=106&q=t%3Acreature+game%3Apaper&unique=cards",
+      "sha256": "de710449a42dc6aa76b0db4f2e4ef9af45868305bd9905bcc9cb60d872044734",
+      "cards": 175
+    },
+    {
+      "url": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=name&page=107&q=t%3Acreature+game%3Apaper&unique=cards",
+      "sha256": "78c662a9bd6d5778d8607b419c0c1b24cc73d251e7568278b01f9dca28b136f6",
+      "cards": 42
+    }
+  ],
+  "facts_snapshot": "data/creature-card-name-facts.json",
+  "facts_sha256": "5ed7f1172da49affedcf7abbbd75cb70a302c514838493c65122cd34469366e8",
+  "selectable_names_sha256": "8a50062ea0bec42d9fbbed20d2de5ce5f0bf462da47caf8415f2817e6441c7d3",
+  "interchangeable_names_sha256": "1ae09acb7ba69f6cea08dd643c98142e460b551aff16548a6f64fcc0420870e5",
+  "standard_cards_sha256": "8ec8f5bfe381d96fbea5cf233f1d208b0ee5f8042baf611ac35eec9fc684eac6",
+  "name_count": 18717,
+  "packed_sha256": "eff32a47717b014d703f31f1b29a1b3f7f2c8f8d94d4deeb6d0ced10d8db37b4",
+  "rule": "CR201.4a-g. Restrict each name to a creature Oracle face, account for interchangeable names, and intersect the selectable paper name pool.",
+  "rules_source": "https://media.wizards.com/2026/downloads/MagicCompRules%2020261106.pdf",
+  "derivation": "python3 scripts/link_catalogue.py"
+}

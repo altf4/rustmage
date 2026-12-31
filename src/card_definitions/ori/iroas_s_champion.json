@@ -1,0 +1,58 @@
+{
+  "name": "Iroas's Champion",
+  "catalogue_id": 18777,
+  "oracle_id": "8f2252f6-69b9-4c56-b078-803db301a874",
+  "facts_sha256": "65e34e2316d5054c899a30a9cc21a66463e7d0dea3d15aa09a6a106bb802489b",
+  "physical_metadata_sha256": "f089d387cc418eb73540ff04849a9f4e3ce7ab1713e54f31ace0b302bf63a7e3",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/i/IroassChampion.java",
+  "java_sha256": "1d20e853689ca899a3ffa55fd45d4f4b86d1d4d72883a03a13d7467abc7321b1",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/DoubleStrikeAbility.java",
+      "sha256": "dabf9a6900a6fb32bb83f222d00b3dfb0b11705fe9029838c50f8500a23afd27"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/magic-origins-release-notes-2015-07-08",
+  "scryfall_reference": {
+    "scryfall_id": "c0441583-c9d5-47a1-8754-c9162cec64bc",
+    "set": "ori",
+    "collector_number": "214",
+    "uri": "https://scryfall.com/card/ori/214/iroass-champion?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/c0441583-c9d5-47a1-8754-c9162cec64bc",
+    "type_line": "Creature — Human Soldier",
+    "source_page": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=true&order=set&page=2&q=set%3Aori+lang%3Aen+game%3Apaper&unique=prints",
+    "response_sha256": "281520168327a49f1df0f84ce8748e580ff15e80b3441307639f1d658739dd1f",
+    "oracle_text_sha256": "4f46aad8014e530541ba98c4abd904a3cb2ce7806c8a07d65a6ef3c79a301bf0"
+  },
+  "complete": true,
+  "rules_tests": [
+    "ori_green_gold_cards::iroas_champion_deals_two_damage_in_both_combat_damage_steps"
+  ]
+}

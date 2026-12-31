@@ -509,3 +509,58 @@ fn role_reversal_does_not_pair_permanents_that_share_only_kindred() {
     assert_eq!(game.object_view(artifact).controller, defender);
     assert_eq!(game.object_view(enchantment).controller, defender);
 }
+
+#[test]
+fn countering_uses_the_spell_controllers_live_graveyard_after_responses() {
+    use rustmage_core::cards::authored::CardExtras;
+    const GRAVEYARD_PROTECTION: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Single(TargetSpec::one(TargetRule::PLAYER)),
+            &[Instruction::damage(4)],
+        ),
+        extras: &CardExtras {
+            uncounterable_stat_minimum: Some((
+                StatValue::Count(CountFilter::in_your_graveyard(INSTANT_KIND | SORCERY_KIND)),
+                2,
+            )),
+            ..CardExtras::EMPTY
+        },
+        ..CardRules::EMPTY
+    };
+    let spell = Card::from_name("Opt").unwrap();
+    let _rules = fixture_rules::activate(&[(spell, &GRAVEYARD_PROTECTION)]);
+    let caster = Player::P0;
+    let opponent = caster.other();
+    for (shrink, resolves) in [(false, true), (true, false)] {
+        let mut game = scenario(caster);
+        let grave = put(&mut game, caster, "Shock", Zone::Graveyard);
+        put(&mut game, caster, "Forest", Zone::Graveyard);
+        put(&mut game, opponent, "Shock", Zone::Graveyard);
+        put(&mut game, opponent, "Island", Zone::Library);
+        if shrink {
+            put(&mut game, caster, "Divination", Zone::Graveyard);
+        }
+        let spell = put(&mut game, caster, spell.name(), Zone::Hand);
+        cast(&mut game, spell, Some(Target::Player(opponent)));
+        act(&mut game, Action::Pass);
+        assert_eq!(game.actor(), Some(opponent));
+        let counter = put(&mut game, opponent, "Counterspell", Zone::Hand);
+        cast(&mut game, counter, Some(Target::Spell(spell)));
+        if shrink {
+            assert_eq!(game.actor(), Some(opponent));
+            let answer = put(&mut game, opponent, "Cremate", Zone::Hand);
+            cast(&mut game, answer, Some(Target::Card(grave)));
+        } else {
+            act(&mut game, Action::Pass);
+            assert_eq!(game.actor(), Some(caster));
+            let creature = put(&mut game, caster, "Bear Cub", Zone::Battlefield);
+            let answer = put(&mut game, caster, "Unsummon", Zone::Hand);
+            cast(&mut game, answer, Some(Target::Card(creature)));
+        }
+        settle(&mut game);
+        assert_eq!(
+            game.state.players[opponent.index()].life,
+            if resolves { 16 } else { 20 }
+        );
+    }
+}

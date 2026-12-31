@@ -101,6 +101,9 @@ impl ObservableEntryEffect {
         match self {
             Self::Reveal(_) => EntryReplacementEffectKind::Reveal,
             Self::PayLife(_) => EntryReplacementEffectKind::PayLife,
+            Self::Value(EntryChoiceKind::NonlandNameFromRevealedOpponentHand) => {
+                EntryReplacementEffectKind::RevealOpponentHand
+            }
             Self::Value(kind) if kind.looks_at_opponent_hand() => {
                 EntryReplacementEffectKind::LookAtOpponentHand
             }

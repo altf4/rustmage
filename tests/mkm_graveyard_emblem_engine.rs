@@ -391,3 +391,175 @@ fn opponent_owned_emblems_each_damage_their_controller_at_upkeep() {
         assert_eq!(game.state.players[opponent.index()].life, 18);
     }
 }
+
+#[test]
+fn command_emblem_returns_each_exact_dead_card_under_its_control_at_the_next_end_step() {
+    const DEATH_EMBLEM: CardRules = CardRules {
+        effect: Effect::Emblem,
+        triggers: &[
+            TriggeredAbility::on_departure(
+                DepartureRule::CREATURE_DIES,
+                &[Instruction::ScheduleNextEndStepWithDeathCards { ability: 1 }],
+            ),
+            TriggeredAbility::untargeted(
+                TriggerCondition::DelayedTargetEvent,
+                &[Instruction::ReturnDelayedGraveyardObjectsUnderControl],
+            ),
+        ],
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[(EMBLEM, &DEATH_EMBLEM)]);
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(opponent);
+    game.begin_step(Step::End);
+    game.create_emblem(player, EMBLEM);
+    let own = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+    let stolen = put(&mut game, opponent, "Grizzly Bears", Zone::Battlefield);
+    let stale = put(&mut game, opponent, "Hill Giant", Zone::Battlefield);
+    game.destroy_objects_outcome([own, stolen, stale].map(|id| game.object_ref(id)));
+    game.prepare_triggers();
+    let put_trigger_or_pass =
+        |action: &Action| matches!(action, Action::Pass | Action::PutTrigger { .. });
+    for _ in 0..12 {
+        if game.state.pending == Pending::Priority && game.state.stack.is_empty() {
+            break;
+        }
+        choose(&mut game, put_trigger_or_pass);
+    }
+    assert_eq!(game.state.step, Step::End);
+    for id in [own, stolen, stale] {
+        assert_eq!(game.object_view(id).zone, Zone::Graveyard);
+    }
+    game.move_object(stale, Zone::Exile);
+    game.move_object(stale, Zone::Graveyard);
+    let stale_ref = game.object_ref(stale);
+    game.begin_step(Step::End);
+    game.prepare_triggers();
+    let snapshot = game.snapshot();
+    let action = game
+        .legal_actions()
+        .into_iter()
+        .find(|action| matches!(action, Action::PutTrigger { .. }))
+        .unwrap();
+    let index = game
+        .legal_actions()
+        .iter()
+        .position(|candidate| candidate == &action)
+        .unwrap();
+    let mut indexed = game.clone();
+    indexed.apply_index(player, game.revision(), index).unwrap();
+    act(&mut game, action.clone());
+    let resolve_returns = |game: &mut Game| {
+        for _ in 0..12 {
+            if game.state.pending == Pending::Priority && game.state.stack.is_empty() {
+                return;
+            }
+            choose(game, put_trigger_or_pass);
+        }
+        panic!("delayed return fixture did not finish");
+    };
+    resolve_returns(&mut game);
+    resolve_returns(&mut indexed);
+    assert_eq!(indexed.snapshot(), game.snapshot());
+    for (id, owner) in [(own, player), (stolen, opponent)] {
+        let returned = game.object_view(id);
+        assert_eq!(
+            (returned.zone, returned.controller, returned.owner),
+            (Zone::Battlefield, player, owner)
+        );
+    }
+    assert_eq!(game.object_ref(stale), stale_ref);
+    assert_eq!(game.object_view(stale).zone, Zone::Graveyard);
+    indexed.restore(&snapshot).unwrap();
+    act(&mut indexed, action);
+    resolve_returns(&mut indexed);
+    assert_eq!(indexed.snapshot(), game.snapshot());
+}
+
+#[test]
+fn only_actual_player_damage_recipients_get_the_emblem_after_an_untargeted_batch() {
+    const DAMAGE_EMBLEM: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::NONE,
+            &[
+                Instruction::DamageOpponentsRecordPlayers(AmountValue::Fixed(6)),
+                Instruction::CreateEmblems {
+                    players: PlayerSet::RecordedDamagePlayers,
+                    factory: EMBLEM,
+                },
+            ],
+        ),
+        ..CardRules::EMPTY
+    };
+    const REDIRECTION: CardRules = CardRules {
+        effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(
+            TargetRule::YOUR_CREATURE,
+        ))),
+        aura: Some(AuraSpec::YOUR_CREATURE),
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[StaticAbilityFragment::Replacement(
+                0,
+                ReplacementSpec::RedirectControllerDamageToEnchantedCreature,
+            )],
+        }],
+        ..CardRules::EMPTY
+    };
+    let spell = Card::from_name("Opt").unwrap();
+    let redirecting_aura = Card::from_name("Pacifism").unwrap();
+    let _rules = fixture_rules::activate(&[
+        (spell, &DAMAGE_EMBLEM),
+        (EMBLEM, &OPPONENT_EMBLEM),
+        (redirecting_aura, &REDIRECTION),
+    ]);
+    let caster = Player::P0;
+    let recipient = caster.other();
+    for (amount, protector) in [(6, None), (0, Some("The Wanderer")), (0, Some("Pacifism"))] {
+        let mut game = scenario(caster);
+        let redirect = put(&mut game, recipient, "Gigantosaurus", Zone::Battlefield);
+        if let Some(name) = protector {
+            let object = put(&mut game, recipient, name, Zone::Battlefield);
+            if name == "Pacifism" {
+                game.state.objects[object as usize].attached_to = Some(game.object_ref(redirect));
+            } else {
+                game.add_counter(object, CounterKind::Loyalty, 5);
+            }
+        }
+        let spell = put(&mut game, caster, spell.name(), Zone::Hand);
+        cast(&mut game, spell, None);
+        let saved = game.snapshot();
+        let actor = game.actor().unwrap();
+        let index = game
+            .legal_actions()
+            .iter()
+            .position(|action| *action == Action::Pass)
+            .unwrap();
+        let mut indexed = game.clone();
+        indexed.apply_index(actor, game.revision(), index).unwrap();
+        act(&mut game, Action::Pass);
+        settle(&mut game);
+        settle(&mut indexed);
+        assert_eq!(game.snapshot(), indexed.snapshot());
+        assert_eq!(game.state.players[recipient.index()].life, 20 - amount);
+        assert_eq!(
+            game.object_view(redirect).damage,
+            if protector == Some("Pacifism") { 6 } else { 0 }
+        );
+        let emblems: Vec<_> = game
+            .state
+            .objects
+            .iter()
+            .filter(|object| object.card == EMBLEM && object.zone == Zone::Command)
+            .collect();
+        assert_eq!(emblems.len(), usize::from(amount > 0));
+        if let [emblem] = emblems.as_slice() {
+            assert_eq!((emblem.owner, emblem.controller), (recipient, recipient));
+        }
+        indexed.restore(&saved).unwrap();
+        act(&mut indexed, Action::Pass);
+        settle(&mut indexed);
+        assert_eq!(game.snapshot(), indexed.snapshot());
+    }
+}

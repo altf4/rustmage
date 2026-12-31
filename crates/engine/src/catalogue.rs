@@ -24,6 +24,7 @@ pub struct Catalogue {
     pub card_names: &'static str,
     pub land_names: &'static str,
     pub artifact_names: &'static str,
+    pub creature_names: &'static str,
     pub basic_land_names: &'static str,
     pub interchangeable_names: &'static str,
     pub outside_names: &'static str,

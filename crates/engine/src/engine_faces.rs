@@ -284,7 +284,7 @@ impl Game {
         if let Some(source) = item.source
             && let Some(event) = self.exile_moving_source(source.object, Zone::Battlefield)
         {
-            let entries = event
+            let entries: Vec<_> = event
                 .objects_after()
                 .filter_map(|object| {
                     self.source_return_entry(
@@ -295,6 +295,19 @@ impl Game {
                     )
                 })
                 .collect();
+            if let Some(frame) = self
+                .state
+                .resolving
+                .as_mut()
+                .and_then(|resolution| resolution.search_result.as_mut())
+                .filter(|frame| frame.capture_next_entry)
+            {
+                frame.blink_companions = entries
+                    .iter()
+                    .skip(1)
+                    .map(|entry| (entry.before.reference, None))
+                    .collect();
+            }
             self.stage_entries(entries, None);
         }
     }

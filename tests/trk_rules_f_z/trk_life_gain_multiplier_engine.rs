@@ -149,7 +149,7 @@ fn life_gain_cause_doubles_controlled_permanent_triggers_only() {
         assert_eq!(game.counter_count(observer, CounterKind::PlusOne), 5);
         assert_eq!(game.counter_count(limited, CounterKind::PlusOne), 1);
 
-        game.commit_life_gain(player.other(), 2);
+        game.gain_life(player.other(), 2);
         settle_triggers(&mut game);
         assert_eq!(game.counter_count(enemy_observer, CounterKind::PlusOne), 1);
         assert_eq!(game.counter_count(observer, CounterKind::PlusOne), 5);

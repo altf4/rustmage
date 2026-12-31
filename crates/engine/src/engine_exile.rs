@@ -1589,7 +1589,7 @@ impl Game {
         // Keep one gain event per actual linked exile, even for the same controller.
         for (player, amount) in events.iter().filter_map(|event| event.linked_exile_life) {
             let gain = self.plan_life_gain(player, i128::from(amount));
-            self.commit_life_gain_caused_by(player, gain, from_white_spell);
+            self.commit_life_gain_plan_caused_by(player, &gain, from_white_spell);
         }
         self.queue_earthbend_returns(events);
         self.record_entry_turn_facts(events);
@@ -1598,6 +1598,7 @@ impl Game {
         self.queue_manifest_deaths(events);
         self.battlefield_departure_batch_triggers(events);
         self.creature_death_turn_callbacks(events);
+        self.creatures_damaged_by_delayed_subjects_died(events);
         self.self_library_graveyard_triggers(events);
         self.card_arrivals_in_graveyard(events);
         self.creatures_exiled_batch_triggers(events);
@@ -1626,7 +1627,7 @@ impl Game {
         // post-event views once instead of rescanning the arena per newcomer.
         let sources: Vec<_> = if events
             .iter()
-            .any(|e| e.moved && e.destination == Zone::Battlefield)
+            .any(|e| e.token_created || e.moved && e.destination == Zone::Battlefield)
         {
             self.state
                 .objects

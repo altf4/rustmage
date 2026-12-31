@@ -127,7 +127,7 @@ impl Game {
         use CreaturePowerDamageRecipients::*;
         let query = self.characteristic_query();
         let targets: Vec<_> = match recipients {
-            OtherCreatures => self
+            OtherCreatures | OtherCreaturesAndOpponents => self
                 .state
                 .objects
                 .iter()
@@ -166,12 +166,16 @@ impl Game {
                 .checked_mul(i128::from(factor))
                 .capacity("damage representation exhausted");
             let include_self = matches!(recipients, TargetGroupAndSelf(_));
+            let exclude_source = matches!(recipients, OtherCreatures | OtherCreaturesAndOpponents);
+            let opponent = (recipients == OtherCreaturesAndOpponents)
+                .then_some(Target::Player(item.controller.other()));
             for target in targets
                 .iter()
                 .copied()
                 .chain(include_self.then_some(Target::Card(id)))
+                .chain(opponent)
             {
-                if recipients != OtherCreatures || target != Target::Card(id) {
+                if !exclude_source || target != Target::Card(id) {
                     events.push(DamageEvent {
                         amount,
                         ..power_damage_event(source, target)

@@ -12,6 +12,18 @@ const FLASH_SORCERY: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 
+const MASTERY_SORCERY: CardRules = CardRules {
+    effect: Effect::Spell(TargetPlan::NONE, &[]),
+    extras: &CardExtras {
+        self_cast_timing: Some(SelfCastTiming::AsThoughFlashWithGraveyardKinds {
+            kinds: INSTANT_OR_SORCERY,
+            minimum: 2,
+        }),
+        ..CardExtras::EMPTY
+    },
+    ..CardRules::EMPTY
+};
+
 const DEFICIT_DISCOUNT: SpellReduction = SpellReduction {
     source_only: true,
     filter: CastFilter::Any,
@@ -58,6 +70,33 @@ fn flash_uses_distinct_graveyard_mana_values_and_is_a_stack_characteristic() {
     pay(&mut game);
     assert!(game.keywords(spell).contains(Keywords::FLASH));
     game.move_object(fifth_value, Zone::Exile);
+    assert!(!game.keywords(spell).contains(Keywords::FLASH));
+    settle(&mut game);
+    assert_eq!(game.object_view(spell).zone, Zone::Graveyard);
+}
+
+#[test]
+fn as_though_flash_counts_instant_and_sorcery_cards_without_granting_flash() {
+    let _rules = fixture_rules::activate(&[(Card::Divination, &MASTERY_SORCERY)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let spell = put(&mut game, player, "Divination", Zone::Hand);
+    let announce = Action::AnnounceCast { card: spell };
+
+    assert!(game.legal_actions().contains(&announce));
+    game.state.active = player.other();
+    put(&mut game, player.other(), "Opt", Zone::Graveyard);
+    put(&mut game, player, "Grizzly Bears", Zone::Graveyard);
+    put(&mut game, player, "Opt", Zone::Graveyard);
+    reject(&mut game, announce.clone());
+
+    let second = put(&mut game, player, "Ponder", Zone::Graveyard);
+    assert!(game.legal_actions().contains(&announce));
+    game.move_object(second, Zone::Exile);
+    reject(&mut game, announce.clone());
+    game.move_object(second, Zone::Graveyard);
+    act(&mut game, announce);
+    pay(&mut game);
     assert!(!game.keywords(spell).contains(Keywords::FLASH));
     settle(&mut game);
     assert_eq!(game.object_view(spell).zone, Zone::Graveyard);

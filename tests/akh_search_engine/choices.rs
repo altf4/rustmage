@@ -345,3 +345,60 @@ fn discarded_and_cycled_cards_use_exact_graveyard_incarnations() {
     assert_eq!(game.object_view(stale).zone, Zone::Graveyard);
     assert_eq!(game.object_view(opposing).zone, Zone::Graveyard);
 }
+
+#[test]
+fn creature_card_names_use_oracle_faces_and_pick_any_number_without_a_hand_refund() {
+    const CREATURE_NAME: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT)),
+            &[
+                Instruction::ChooseCreatureCardName,
+                Instruction::ExileAnyNumberTargetNamedCards,
+            ],
+        ),
+        ..CardRules::EMPTY
+    };
+    let spell = search_spell();
+    let _rules = fixture_rules::activate(&[(spell, &CREATURE_NAME)]);
+    let caster = Player::P0;
+    let victim = caster.other();
+    let mut game = scenario(caster);
+    let [hand, graveyard, library] = [Zone::Hand, Zone::Graveyard, Zone::Library]
+        .map(|zone| put(&mut game, victim, "Bear Cub", zone));
+    let noncreature = put(&mut game, victim, "Opt", Zone::Hand);
+    let source = spawn(&mut game, caster, spell, Zone::Hand);
+    cast(&mut game, source, Some(Target::Player(victim)));
+    pass_pair(&mut game);
+    for forbidden in ["Westvale Abbey", "Forest", "Opt"] {
+        reject(&mut game, name(forbidden));
+    }
+    let choices = game.legal_actions();
+    assert!(choices.contains(&name("Ormendahl, Profane Prince")));
+    assert!(choices.contains(&name("Barktooth Warbeard")));
+    let mut absent = game.clone();
+    checked(&mut absent, name("Barktooth Warbeard"));
+    if absent.legal_actions().contains(&Action::FinishSearch) {
+        act(&mut absent, Action::FinishSearch);
+    }
+    settle(&mut absent);
+    assert_eq!(absent.hand_count(victim), 2);
+    checked(&mut game, name("Bear Cub"));
+    assert!(game.observe(victim).effect_choice.is_none());
+    let noncreature = game.object_ref(noncreature);
+    reject(
+        &mut game,
+        Action::SelectResolutionExile {
+            object: noncreature,
+        },
+    );
+    for card in [hand, graveyard] {
+        let object = game.object_ref(card);
+        act(&mut game, Action::SelectResolutionExile { object });
+    }
+    checked(&mut game, Action::FinishSearch);
+    for id in [hand, graveyard] {
+        assert_eq!(game.object_view(id).zone, Zone::Exile);
+    }
+    assert_eq!(game.object_view(library).zone, Zone::Library);
+    assert_eq!(game.hand_count(victim), 1);
+}

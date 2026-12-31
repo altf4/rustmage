@@ -640,3 +640,39 @@ fn scaled_death_counters_read_each_opposing_creatures_actual_pre_departure_power
     drain(&mut game);
     assert_eq!(game.counter_count(source, CounterKind::PlusOne), 5);
 }
+
+#[test]
+fn opponents_ownership_controls_each_death_trigger_even_when_control_was_swapped() {
+    const OBSERVER: CardRules = CardRules {
+        effect: Effect::Creature(2, 2),
+        triggers: &[TriggeredAbility::on_departure(
+            DepartureRule {
+                subject: DepartureSubject::OwnedByOpponentOfSourceController,
+                ..DepartureRule::DIES
+            },
+            &[Instruction::draw(1), Instruction::lose_life(1)],
+        )],
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &OBSERVER)]);
+    let caster = Player::P0;
+    let opponent = caster.other();
+    let mut game = scenario(caster);
+    let observer = put(&mut game, caster, "Hill Giant", Zone::Battlefield);
+    let stolen = put(&mut game, opponent, "Bear Cub", Zone::Battlefield);
+    let donated = put(&mut game, caster, "Grizzly Bears", Zone::Battlefield);
+    let land = put(&mut game, opponent, "Forest", Zone::Battlefield);
+    game.record_control(game.object_ref(stolen), caster, None);
+    game.record_control(game.object_ref(donated), opponent, None);
+    put(&mut game, caster, "Island", Zone::Library);
+    put(&mut game, caster, "Swamp", Zone::Library);
+    let objects = [observer, stolen, donated, land].map(|id| game.object_ref(id));
+    game.destroy_objects_outcome(objects);
+    game.prepare_triggers();
+    assert_eq!(packets(&game, observer).len(), 2);
+    drain(&mut game);
+    assert_eq!(game.object_view(observer).zone, Zone::Graveyard);
+    assert_eq!(game.state.players[caster.index()].life, 18);
+    assert_eq!(game.state.players[opponent.index()].life, 20);
+    assert_eq!(game.hand_count(caster), 2);
+}

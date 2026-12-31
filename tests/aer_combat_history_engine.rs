@@ -104,6 +104,66 @@ fn a_declared_block_qualifies_only_its_own_combat_even_on_an_opponents_turn() {
 }
 
 #[test]
+fn end_of_combat_counts_departed_declarations_but_not_entering_attackers() {
+    const LEADER: CardRules = CardRules {
+        effect: Effect::Creature(2, 2),
+        keywords: Keywords::VIGILANCE,
+        triggers: &[TriggeredAbility::untargeted(
+            TriggerCondition::InterveningIf {
+                guard: StepGuard::SourceDeclaredAttackWithOthersThisCombat(2),
+                event: &TriggerCondition::AtStep {
+                    step: TriggerStep::EndCombat,
+                    relation: CastRelation::Any,
+                },
+            },
+            &[Instruction::gain_life(1)],
+        )],
+        ..CardRules::EMPTY
+    };
+    let _fixture = fixture_rules::activate(&[
+        (Card::GrizzlyBears, &LEADER),
+        (Card::Divination, &MORE_COMBAT),
+    ]);
+    let player = Player::P0;
+    for declare_third in [false, true] {
+        let mut game = scenario(player);
+        let leader = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+        let adeline = put(
+            &mut game,
+            player,
+            "Adeline, Resplendent Cathar",
+            Zone::Battlefield,
+        );
+        let third = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+        let extra_combat = put(&mut game, player, "Divination", Zone::Hand);
+        cast(&mut game, extra_combat, None);
+        settle(&mut game);
+
+        reach(&mut game, |g| g.state.pending == Pending::Attackers);
+        for card in [leader, adeline] {
+            act(&mut game, Action::Attack { card });
+        }
+        if declare_third {
+            act(&mut game, Action::Attack { card: third });
+        }
+        act(&mut game, Action::FinishAttackers);
+        game.move_object(third, Zone::Hand);
+        reach(&mut game, |g| g.state.pending == Pending::Blockers);
+        assert_eq!(game.state.attackers.len(), 3);
+        act(&mut game, Action::FinishBlockers);
+        reach(&mut game, |g| g.state.step == Step::EndCombat);
+        assert_eq!(game.state.stack.len(), usize::from(declare_third));
+        settle(&mut game);
+        let life = STARTING_LIFE + i128::from(declare_third);
+        assert_eq!(game.state.players[player.index()].life, life);
+
+        finish_combat(&mut game, leader, None);
+        assert!(game.state.stack.is_empty());
+        assert_eq!(game.state.players[player.index()].life, life);
+    }
+}
+
+#[test]
 fn a_departing_source_uses_its_exact_last_velocity_and_draws_without_a_sacrifice() {
     let attacker = Player::P0;
     let defender = attacker.other();

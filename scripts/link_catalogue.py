@@ -282,6 +282,7 @@ def render(metadata,records,version):
     outputs = workspace_catalogue.render(ROOT,metadata,records,version,definition_lines,'\n'.join(lines)+'\n',json.dumps(report,ensure_ascii=False,indent=2)+'\n')
     outputs[ROOT/'data/outside-card-names.tsv']=link_outside_names.render()
     outputs[ROOT/'data/artifact-card-names.txt'] = artifact_card_names.render(ROOT)
+    outputs[ROOT/'data/creature-card-names.txt'] = artifact_card_names.render_kind(ROOT, 'Creature')
     return outputs
 
 def main():

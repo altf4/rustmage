@@ -173,6 +173,7 @@ impl Game {
 pub(super) struct StaticBlockRules {
     counter_evasion: [bool; 2],
     odd_blockers_only: [bool; 2],
+    attached_flying_only: linear::IdSet,
     pair_sources: Vec<CardId>,
 }
 
@@ -182,6 +183,7 @@ impl StaticBlockRules {
         let mut rules = Self {
             counter_evasion: [false; 2],
             odd_blockers_only: [false; 2],
+            attached_flying_only: linear::IdSet::default(),
             pair_sources: Vec::new(),
         };
         for &source in legality_work::rows(&game.state.static_sources) {
@@ -200,6 +202,15 @@ impl StaticBlockRules {
             let present = &mut rules.counter_evasion[object.controller.index()];
             if !*present && game.active_rule_fragment(source, counter_evasion) {
                 *present = true;
+            }
+            if let Some(bearer) = object.attached_to
+                && game.active_rule_fragment(source, |fragment| {
+                    matches!(fragment, AttachedCanBlockOnlyFlying)
+                })
+            {
+                rules
+                    .attached_flying_only
+                    .insert(linear::identity(Some(bearer)));
             }
             let opposing_rule = &mut rules.odd_blockers_only[object.controller.other().index()];
             if !*opposing_rule
@@ -288,11 +299,20 @@ impl Game {
             })
     }
 
-    fn static_creature_block_forbidden(&self, attacker: CardId, blocker: CardId) -> bool {
+    fn static_creature_block_forbidden(
+        &self,
+        attacker: CardId,
+        blocker: CardId,
+        attacker_keywords: Keywords,
+    ) -> bool {
         let controller = self.state.objects[attacker as usize].controller;
         let rules = ability_evaluation::static_block_rules(self);
-        if rules.counter_evasion[controller.index()]
-            && self.counter_count(attacker, CounterKind::PlusOne) != 0
+        if (rules.counter_evasion[controller.index()]
+            && self.counter_count(attacker, CounterKind::PlusOne) != 0)
+            || (!attacker_keywords.contains(Keywords::FLYING)
+                && rules
+                    .attached_flying_only
+                    .contains(linear::identity(Some(self.object_ref(blocker)))))
         {
             return true;
         }
@@ -525,7 +545,7 @@ impl Game {
             || self.source_forbids_block(attacker, blocker)
             || self.combat_pair_excluded_by_subtype(attacker, blocker)
             || self.combat_pair_excluded_by_subtype(blocker, attacker)
-            || self.static_creature_block_forbidden(attacker, blocker)
+            || self.static_creature_block_forbidden(attacker, blocker, keywords)
             || self.blocker_subtype_excluded(attacker, blocker)
             || self.live_static_forbids_block(blocker, attacker)
             || self.attachment_forbids_block(attacker, blocker)

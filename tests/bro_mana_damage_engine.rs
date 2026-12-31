@@ -79,7 +79,11 @@ fn self_damage_resolves_at_priority_and_survives_later_rollback() {
     assert_eq!(indexed.snapshot(), game.snapshot());
     assert_eq!(game.state.players[p.index()].life, 1);
     assert_eq!(game.state.players[p.index()].mana, RED);
-    assert!(game.state.objects[source as usize].dealt_damage_this_incarnation);
+    assert!(
+        game.state.objects[source as usize]
+            .incarnation_history
+            .dealt_damage()
+    );
     assert!(game.state.outcome.is_none());
     assert!(game.state.stack.is_empty());
     let forest = put(&mut game, p, "Forest", Zone::Battlefield);
@@ -106,7 +110,11 @@ fn self_damage_resolves_at_priority_and_survives_later_rollback() {
         act(&mut branch, Action::ChooseManaRollback { keep });
         assert_eq!(branch.state.players[p.index()].life, 1);
         assert!(branch.object_view(source).tapped);
-        assert!(branch.state.objects[source as usize].dealt_damage_this_incarnation);
+        assert!(
+            branch.state.objects[source as usize]
+                .incarnation_history
+                .dealt_damage()
+        );
         assert_eq!(branch.object_view(forest).tapped, keep);
         assert_eq!(
             branch.state.players[p.index()].mana,
@@ -195,7 +203,11 @@ fn prior_painland_damage_can_leave_insufficient_life_for_an_activation() {
     act(&mut protected, mana(source));
     act(&mut protected, announce);
     assert_eq!(protected.state.players[p.index()].life, 2);
-    assert!(!protected.state.objects[source as usize].dealt_damage_this_incarnation);
+    assert!(
+        !protected.state.objects[source as usize]
+            .incarnation_history
+            .dealt_damage()
+    );
     pay(&mut protected);
     assert_eq!(protected.state.players[p.index()].life, 0);
 }

@@ -428,3 +428,107 @@ fn the_top_copy_reveals_even_a_noncreature_or_after_its_source_left() {
         }
     }
 }
+
+#[test]
+fn copied_entrants_use_last_known_values_and_the_exact_hasty_cohort_exiles_next_end_step() {
+    const COPY_ENTRANT: CardRules = CardRules {
+        effect: Effect::Permanent,
+        triggers: &[
+            TriggeredAbility::untargeted(
+                TriggerCondition::Enters {
+                    relation: CastRelation::You,
+                    other: false,
+                    predicate: EntryPredicate::nontoken(CREATURE_KIND),
+                },
+                &[
+                    Instruction::may_pay(&[ResolutionCost::mana(ManaCost::RED)], 1),
+                    Instruction::CreateHastyEnteringCreatureCopyNextEndExile { ability: 1 },
+                ],
+            ),
+            TriggeredAbility::untargeted(
+                TriggerCondition::DelayedTargetEvent,
+                &[Instruction::ExileDelayedBattlefieldObjects],
+            ),
+        ],
+        ..CardRules::EMPTY
+    };
+    let copy_effect = named("Glorious Anthem");
+    let _rules = fixture_rules::activate(&[(copy_effect, &COPY_ENTRANT)]);
+    let player = PLAYER;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    game.begin_step(Step::End);
+    let enchantment = put(&mut game, player, copy_effect.name(), Zone::Battlefield);
+    let doubling = put(&mut game, player, "Doubling Season", Zone::Battlefield);
+    let model = put(&mut game, player, "Hill Giant", Zone::Battlefield);
+    let entrant = put(&mut game, player, "Snapping Sailback", Zone::Hand);
+    cast(&mut game, entrant, None);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    assert_eq!(game.state.stack.len(), 1);
+    let entrant_ref = game.object_ref(entrant);
+    game.apply_temporary_copy(
+        entrant_ref,
+        game.copiable_recipe(game.object_ref(model)),
+        CopyDeadline::EndOfTurn,
+    );
+    let bounce = put(&mut game, player, "Unsummon", Zone::Hand);
+    if game.actor() != Some(player) {
+        act(&mut game, Action::Pass);
+    }
+    cast(&mut game, bounce, Some(Target::Card(entrant)));
+    for _ in 0..4 {
+        act(&mut game, Action::Pass);
+    }
+    assert_eq!(game.object_view(entrant).zone, Zone::Hand);
+    let saved = game.snapshot();
+    let action = Action::PayResolutionMana {
+        payment: [0, 0, 0, 1, 0, 0],
+    };
+    let index = game
+        .legal_actions()
+        .iter()
+        .position(|candidate| candidate == &action)
+        .unwrap();
+    let mut indexed = game.clone();
+    indexed.apply_index(player, game.revision(), index).unwrap();
+    act(&mut game, action.clone());
+    settle(&mut game);
+    settle(&mut indexed);
+    assert_eq!(game.snapshot(), indexed.snapshot());
+    indexed.restore(&saved).unwrap();
+    act(&mut indexed, action);
+    settle(&mut indexed);
+    assert_eq!(game.snapshot(), indexed.snapshot());
+    let mut declined = game.clone();
+    declined.restore(&saved).unwrap();
+    act(&mut declined, Action::DeclineResolutionMana);
+    settle(&mut declined);
+    assert_eq!(declined.controlled_token_ids(player).count(), 0);
+
+    let copies: Vec<_> = game.controlled_token_ids(player).collect();
+    assert_eq!(copies.len(), 2);
+    assert!(
+        copies
+            .iter()
+            .all(|&id| game.object_view(id).name == "Hill Giant"
+                && game.keywords(id).contains(Keywords::HASTE))
+    );
+    game.move_object(enchantment, Zone::Hand);
+    game.move_object(doubling, Zone::Hand);
+    game.stage_copy_creation(player, game.copiable_recipe(game.object_ref(copies[0])), 1);
+    let independent = game
+        .controlled_token_ids(player)
+        .find(|id| !copies.contains(id))
+        .unwrap();
+    assert!(!game.keywords(independent).contains(Keywords::HASTE));
+    game.record_control(game.object_ref(copies[0]), opponent, None);
+    game.finish_cleanup();
+    assert!(game.keywords(copies[0]).contains(Keywords::HASTE));
+    game.begin_step(Step::End);
+    game.prepare_triggers();
+    assert_eq!(game.state.stack.len(), 1);
+    settle(&mut game);
+    assert!(copies.iter().all(|&id| !game.on_battlefield(id)));
+    assert!(game.on_battlefield(independent));
+}

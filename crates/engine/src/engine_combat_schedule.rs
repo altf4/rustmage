@@ -57,20 +57,32 @@ impl Game {
             }
             true
         });
+        rules.planeswalker_attack_requirements.retain_mut(|row| {
+            if row.first_declaration_reached || !self.attack_requirement_pair_exists(*row) {
+                return false;
+            }
+            let attacker = &self.state.objects[row.attacker.card as usize];
+            row.next_controller_turn = (attacker.controller == active).then_some(turn);
+            true
+        });
         if continuing != [0; 2]
             || opposing != [0; 2]
             || attack_taxes != [0; 2]
             || !rules.turn_callbacks.is_empty()
             || !rules.must_attack_next_combat.is_empty()
+            || !rules.planeswalker_attack_requirements.is_empty()
         {
             let turn_callbacks = std::mem::take(&mut rules.turn_callbacks);
             let must_attack_next_combat = std::mem::take(&mut rules.must_attack_next_combat);
+            let planeswalker_attack_requirements =
+                std::mem::take(&mut rules.planeswalker_attack_requirements);
             *rules = Default::default();
             rules.require_all_attack_until_next_turn = continuing;
             rules.require_opposing_attack_until_next_turn = opposing;
             rules.attack_taxes_until_next_turn = attack_taxes;
             rules.turn_callbacks = turn_callbacks;
             rules.must_attack_next_combat = must_attack_next_combat;
+            rules.planeswalker_attack_requirements = planeswalker_attack_requirements;
             self.state.combat_rules = Some(rules);
         }
     }
@@ -93,6 +105,82 @@ impl Game {
             .get_or_insert_with(Default::default)
             .must_attack_next_combat
             .extend(recipients);
+    }
+
+    pub(super) fn attack_requirement_pair_exists(
+        &self,
+        row: PlaneswalkerAttackRequirementView,
+    ) -> bool {
+        [row.attacker, row.defender].into_iter().all(|reference| {
+            self.object_ref(reference.card) == reference
+                && matches!(
+                    self.state.objects[reference.card as usize].zone,
+                    Zone::Battlefield | Zone::PhasedOut
+                )
+        })
+    }
+
+    pub(super) fn require_targets_attack_source_next_turn(&mut self, item: &SpellView) {
+        let Some(defender) = item.source.map(|source| source.object) else {
+            return;
+        };
+        let requirements: Vec<_> = item
+            .targets
+            .iter()
+            .filter(|&&bound| self.same_target_object(bound))
+            .filter_map(|bound| bound.object)
+            .map(|attacker| PlaneswalkerAttackRequirementView {
+                attacker,
+                defender,
+                next_controller_turn: None,
+                first_declaration_reached: false,
+            })
+            .filter(|&row| self.attack_requirement_pair_exists(row))
+            .collect();
+        if !requirements.is_empty() {
+            self.state
+                .combat_rules
+                .get_or_insert_with(Default::default)
+                .planeswalker_attack_requirements
+                .extend(requirements);
+        }
+    }
+
+    pub(super) fn latch_planeswalker_attack_requirements(&mut self) {
+        let Some(rules) = &mut self.state.combat_rules else {
+            return;
+        };
+        for row in &mut rules.planeswalker_attack_requirements {
+            if row.next_controller_turn != Some(self.state.turn) || row.first_declaration_reached {
+                continue;
+            }
+            let attacker = &self.state.objects[row.attacker.card as usize];
+            // Control may have changed since untap. Losing and regaining a creature
+            // this turn also breaks the continuous control from when the turn began.
+            if attacker.controller == self.state.active
+                && (!attacker.summoning_sick || attacker.zone == Zone::PhasedOut)
+            {
+                row.first_declaration_reached = true;
+            } else {
+                row.next_controller_turn = None;
+            }
+        }
+    }
+
+    pub(super) fn expire_planeswalker_attack_requirements(&mut self) {
+        let Some(rules) = &mut self.state.combat_rules else {
+            return;
+        };
+        rules.planeswalker_attack_requirements.retain(|row| {
+            if row.next_controller_turn != Some(self.state.turn) {
+                return true;
+            }
+            let attacker = &self.state.objects[row.attacker.card as usize];
+            // The next turn expires even if its combat was skipped.
+            !row.first_declaration_reached
+                && (attacker.controller != self.state.active
+                    || attacker.summoning_sick && attacker.zone != Zone::PhasedOut)
+        });
     }
 
     pub(super) fn begin_combat_attack_requirements(&mut self) {

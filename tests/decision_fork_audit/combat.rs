@@ -29,6 +29,7 @@ const ORDINARY: CardRules = opener(2, 2);
 pub(super) fn exercise(audit: &mut Audit) {
     super::hou_combat::exercise(audit);
     capped_chosen_source(audit);
+    attacks_an_exact_planeswalker_next_turn(audit);
     colored_source(audit);
     all_recipient_source(audit);
     sacrifice_exact_declared_combatants(audit);
@@ -384,4 +385,42 @@ fn all_recipient_source(audit: &mut Audit) {
     let shields = t.game().observe(P1).chosen_source_shields.unwrap();
     assert_eq!(shields[0].chosen, DamageSourceRef::Object(source));
     assert_eq!(shields[0].required_color, Some(ChoiceColor::Green));
+}
+
+fn attacks_an_exact_planeswalker_next_turn(audit: &mut Audit) {
+    const LOYALTY: CardRules = CardRules {
+        effect: Effect::Permanent,
+        extras: &CardExtras {
+            starting_loyalty: 3,
+            ..CardExtras::EMPTY
+        },
+        activated: &[ActivatedAbility::loyalty(
+            2,
+            TargetPlan::up_to(1, TargetRule::OPPOSING_CREATURE),
+            &[Instruction::RequireTargetsAttackSourcePlaneswalkerNextTurn],
+        )],
+        ..CardRules::EMPTY
+    };
+    let name = "Liliana, Dreadhorde General";
+    let mut t = Deal::new(&[name])
+        .other(&["Ornithopter"])
+        .rules(name, &LOYALTY)
+        .start(audit);
+    t.resolve(name);
+    t.main_phase(2);
+    t.resolve("Ornithopter");
+    t.main_phase(3);
+    t.announce_ability(name, 0);
+    t.target_card("Ornithopter");
+    t.finish_payment();
+    t.pass();
+    t.main_phase(4);
+    t.until(K::Attackers);
+    assert_eq!(t.game().actor(), Some(P1));
+    let card = t.id("Ornithopter");
+    let defender = t.game().object_ref(t.id(name));
+    t.reject(Action::FinishAttackers);
+    t.reject(Action::Attack { card });
+    t.act(Action::AttackPlaneswalker { card, defender });
+    t.act(Action::FinishAttackers);
 }

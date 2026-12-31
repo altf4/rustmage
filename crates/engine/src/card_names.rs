@@ -29,6 +29,17 @@ fn artifact_names() -> &'static [CardName] {
     })
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+fn creature_names() -> &'static [CardName] {
+    static CREATURES: OnceLock<Box<[CardName]>> = OnceLock::new();
+    CREATURES.get_or_init(|| {
+        crate::cards::generated::catalogue()
+            .creature_names
+            .lines()
+            .filter_map(CardName::from_name)
+            .collect()
+    })
+}
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 fn packed_names() -> &'static str {
     crate::cards::generated::catalogue().card_names
 }
@@ -116,6 +127,14 @@ impl CardName {
         artifact_names()
             .binary_search_by_key(&self.0, |name| name.0)
             .is_ok()
+    }
+    pub fn is_creature(self) -> bool {
+        creature_names()
+            .binary_search_by_key(&self.0, |name| name.0)
+            .is_ok()
+    }
+    pub fn creatures() -> impl Iterator<Item = Self> {
+        creature_names().iter().copied()
     }
     pub fn artifacts() -> impl Iterator<Item = Self> {
         artifact_names().iter().copied()

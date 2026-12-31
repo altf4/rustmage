@@ -808,11 +808,14 @@ impl Game {
                 object.zone == Zone::Battlefield && object.class_level >= level
             })),
             StatValue::SourceHasNotDealtCombatDamage => i128::from(
-                source_object().is_some_and(|object| !object.dealt_combat_damage_this_incarnation),
+                source_object().is_some_and(|object| !object.incarnation_history.dealt_combat_damage()),
             ),
             StatValue::SourceHasNotDealtDamage => i128::from(
-                source_object().is_some_and(|object| !object.dealt_damage_this_incarnation),
+                source_object().is_some_and(|object| !object.incarnation_history.dealt_damage()),
             ),
+            StatValue::SourceRenowned => i128::from(source_object().is_some_and(|object| {
+                object.zone == Zone::Battlefield && object.incarnation_history.renowned()
+            })),
             StatValue::MulticoloredPermanentsYouControl => objects()
                 .filter(|(id, object)| {
                     object.zone == Zone::Battlefield
@@ -1895,6 +1898,7 @@ impl Game {
             AmountValue::SourceMutations => u128::from(self.mutation_count(source)),
             AmountValue::CrewContributorCount => self.crew_contributors(source).len() as u128,
             AmountValue::SourceDamageReceivedThisTurn => self.damage_received_this_turn(source),
+            AmountValue::SourceDamageDealtThisTurn => self.damage_dealt_this_turn(source),
             AmountValue::CraftMaterialManaValue => self
                 .crafted_exiled_cards(source)
                 .into_iter()
@@ -2018,6 +2022,7 @@ impl Game {
             | AmountValue::TargetPlayerStat { .. }
             | AmountValue::TargetPlayerCounterDeficit { .. }
             | AmountValue::TargetPermanentStat { .. }
+            | AmountValue::CountExceptSubject { .. }
             | AmountValue::TargetPermanentManaValue(_)
             | AmountValue::TargetCardManaValue(_)
             | AmountValue::TargetSpellManaValue(_)
@@ -2081,6 +2086,8 @@ impl Game {
             | AmountValue::TargetCreaturePower
             | AmountValue::EnteringCreaturePower
             | AmountValue::EnteringCreatureToughness
+            | AmountValue::RevealedCreaturePower
+            | AmountValue::RevealedCreatureToughness
             | AmountValue::SacrificedToughness
             | AmountValue::SourcePower
             | AmountValue::SourceToughness

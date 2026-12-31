@@ -384,6 +384,15 @@ impl Game {
         item: &SpellView,
         kind: SourceLinkedEffectKind,
     ) {
+        self.resolve_source_linked_effect_to(item, kind, Subject::Targets);
+    }
+
+    pub(super) fn resolve_source_linked_effect_to(
+        &mut self,
+        item: &SpellView,
+        kind: SourceLinkedEffectKind,
+        subject: Subject,
+    ) {
         let Some(source) = item.source else {
             return;
         };
@@ -433,7 +442,7 @@ impl Game {
         {
             self.captured_entry_result().into_iter().collect()
         } else {
-            self.permanent_subjects(item, Subject::Targets)
+            self.permanent_subjects(item, subject)
                 .into_iter()
                 .filter(|&id| {
                     self.on_battlefield(id)

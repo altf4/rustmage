@@ -214,7 +214,9 @@ fn only_positive_unprevented_damage_marks_exact_incarnation_across_turn_control_
         assert!(!unspent(&g, source));
         assert!(!g.keywords(source).contains(Keywords::HEXPROOF));
         assert!(
-            !g.state.objects[source as usize].dealt_combat_damage_this_incarnation,
+            !g.state.objects[source as usize]
+                .incarnation_history
+                .dealt_combat_damage(),
             "noncombat was sufficient"
         );
         let old = g.object_ref(source);
@@ -244,7 +246,11 @@ fn only_positive_unprevented_damage_marks_exact_incarnation_across_turn_control_
         let hit = event(&g, source, Target::Player(p), 1, true);
         g.apply_damage_batch(&[hit]);
         assert!(!unspent(&g, source));
-        assert!(g.state.objects[source as usize].dealt_combat_damage_this_incarnation);
+        assert!(
+            g.state.objects[source as usize]
+                .incarnation_history
+                .dealt_combat_damage()
+        );
     }
 }
 

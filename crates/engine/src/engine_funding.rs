@@ -113,7 +113,6 @@ impl FundingGoal {
                 })
     }
 
-    #[cfg(feature = "test-support")]
     fn mana_total(&self) -> u128 {
         u128::from(self.generic) + self.required.into_iter().map(u128::from).sum::<u128>()
     }
@@ -2330,7 +2329,8 @@ impl<'g> FundingState<'g> {
                              ability: Option<u16>,
                              key: mana_announcements::ManaActivationKey,
                              late: bool,
-                             granted: Option<ObjectRef>| {
+                             granted: Option<ObjectRef>,
+                             counters: Counters| {
                 if active.contains(&key) {
                     return;
                 }
@@ -2354,7 +2354,7 @@ impl<'g> FundingState<'g> {
                         borrowed: None,
                         self_grant: key.self_grant.map(|time| (key.definition, time)),
                         payment: [0; 6],
-                        counters: Counters::default(),
+                        counters: counters.clone(),
                         production,
                         quality,
                         allocation: Vec::new(),
@@ -2419,6 +2419,7 @@ impl<'g> FundingState<'g> {
                         key(index, Some(target)),
                         grant.sacrifice || extra_life != 0,
                         Some(grant.source),
+                        Counters::default(),
                     );
                 }
             }
@@ -2472,6 +2473,7 @@ impl<'g> FundingState<'g> {
                     template,
                     self.fixed_mana_choice_can_be_late(id, giver, index),
                     None,
+                    Counters::default(),
                 );
             }
             if proposed.is_none_or(|a| matches!(a, Action::AnnounceGrantedManaTemplate { .. })) {
@@ -2503,6 +2505,7 @@ impl<'g> FundingState<'g> {
                         template,
                         self.fixed_mana_choice_can_be_late(id, giver, index),
                         Some(grant.source),
+                        Counters::default(),
                     );
                 }
             }
@@ -2521,6 +2524,7 @@ impl<'g> FundingState<'g> {
                     key(Card::intrinsic_mana_activation_index(color), None),
                     false,
                     None,
+                    Counters::default(),
                 );
             }
             for (index, ability) in definition.activations().iter().enumerate() {
@@ -2580,6 +2584,60 @@ impl<'g> FundingState<'g> {
                     continue;
                 }
                 let grant = from_template.then_some((source, definition, origin));
+                if let Some((kind, color)) = ability.variable_counter_mana() {
+                    let receipt = mana_tap_bonus::capture(self, goal.actor, id, false)
+                        .with_event_effects(self, goal.actor, Some(source));
+                    let capacity = receipt.unreplaced_capacity(
+                        self.mana
+                            .map(|amount| u128::from(u32::MAX).saturating_sub(amount) as u32),
+                    )[color];
+                    let maximum = self.counter_count(id, kind).min(u64::from(capacity)) as u32;
+                    let mut output_for = |amount: u32| {
+                        let mut production = [0; 6];
+                        production[color] = amount;
+                        offer(
+                            ManaProduction::Fixed(production),
+                            Some(index),
+                            key(index, grant),
+                            false,
+                            None,
+                            Counters::of(kind, u64::from(amount)),
+                        );
+                    };
+                    if let Some(Action::ActivateMana {
+                        counter_payment, ..
+                    }) = proposed
+                    {
+                        let amount = counter_payment.get(kind);
+                        if amount <= u64::from(maximum)
+                            && *counter_payment == Counters::of(kind, amount)
+                        {
+                            output_for(amount as u32);
+                        }
+                    } else if maximum <= 64 {
+                        (0..=maximum).rev().for_each(output_for);
+                    } else {
+                        let amount_for = |needed| {
+                            receipt.unreplaced_required(needed).min(u128::from(maximum)) as u32
+                        };
+                        // The total requirement covers its color component, and
+                        // zero and one already have their own representatives.
+                        let amounts = [
+                            maximum,
+                            amount_for(goal.mana_total()).max(1),
+                            amount_for(u128::from(goal.required[color])).max(1),
+                            1,
+                            0,
+                        ];
+                        let mut last = None;
+                        for amount in amounts {
+                            if last.replace(amount) != Some(amount) {
+                                output_for(amount);
+                            }
+                        }
+                    }
+                    continue;
+                }
                 let late = matches!(
                     recipe.base(),
                     ManaProduction::Choice { .. }
@@ -2588,7 +2646,14 @@ impl<'g> FundingState<'g> {
                         | ManaProduction::LinkedExileCardColor
                         | ManaProduction::GraveyardCardColors
                 ) && self.fixed_mana_choice_can_be_late(id, definition, index);
-                offer(recipe, Some(index), key(index, grant), late, None);
+                offer(
+                    recipe,
+                    Some(index),
+                    key(index, grant),
+                    late,
+                    None,
+                    Counters::default(),
+                );
             }
             spans[resource] = start..moves.len();
         }
@@ -2644,18 +2709,51 @@ impl<'g> FundingState<'g> {
                 if index >= self.resources.len() {
                     return false;
                 }
+                let exact_counter_payment = matches!(action, Action::ActivateMana { ability, .. }
+                    if self.resources[index].object.card.activation(*ability)
+                        .variable_counter_mana().is_some());
                 return self
-                    .mana_moves_for(goal, Some(index), None)
+                    .mana_moves_for(goal, Some(index), exact_counter_payment.then_some(action))
                     .iter()
                     .any(|step| {
-                        self.action(step) == *action && viable(step) && emit(action.clone())
+                        (self.action(step) == *action
+                            || self.variable_mana_announcement(step).as_ref() == Some(action))
+                            && viable(step)
+                            && emit(action.clone())
                     });
             }
             let actions = self.action_moves(goal);
             let mut proofs = legality_work::table(None, actions.len());
+            let mut announced = linear::IdSet::default();
             actions.into_iter().any(|step| {
-                *proofs[step.proof].get_or_insert_with(|| viable(&step)) && emit(self.action(&step))
+                if !*proofs[step.proof].get_or_insert_with(|| viable(&step)) {
+                    return false;
+                }
+                if let Some(ability) = step.ability
+                    && let Some(action) = self.variable_mana_announcement(&step)
+                    && announced.insert((step.resource as u128) << u16::BITS | u128::from(ability))
+                    && emit(action)
+                {
+                    return true;
+                }
+                emit(self.action(&step))
             })
+        })
+    }
+
+    fn variable_mana_announcement(&self, step: &FundingMove) -> Option<Action> {
+        let resource = &self.resources[step.resource];
+        let ability = step.ability?;
+        resource
+            .object
+            .card
+            .activation(ability)
+            .variable_counter_mana()?;
+        Some(Action::AnnounceMana {
+            card: resource.id,
+            ability,
+            counter_payment: Counters::default(),
+            production: [0; 6],
         })
     }
     /// Test the requested activation directly. Alternative payments, costs
@@ -4126,6 +4224,7 @@ impl<'g> FundingState<'g> {
                         | StaticAbilityFragment::AttachmentRule(_)
                         | StaticAbilityFragment::CanOnlyBlockOrBeBlockedBySubtype(_)
                         | StaticAbilityFragment::CanBlockOnlyFlying
+                        | StaticAbilityFragment::AttachedCanBlockOnlyFlying
                         | StaticAbilityFragment::ControlledSubtypeCannotBeBlockedByKeyword { .. }
                         | StaticAbilityFragment::ControlledSubtypeCannotBeBlockedBySubtype { .. }
                         | StaticAbilityFragment::ControlledSubtypesBlockedOnlyByGroup(_)
@@ -4692,6 +4791,7 @@ impl<'g> FundingState<'g> {
                     .any(|(_, ability, _, _, _)| {
                         (!object.tapped || !ability.cost.tap)
                             && (ability.all_source_counter_cost().is_some()
+                                || ability.variable_counter_mana().is_some()
                                 || matches!(
                                     ability.mana_followup(),
                                     Some(
@@ -8504,18 +8604,69 @@ impl Game {
     }
     pub(super) fn mana_output_parent_goal(&self) -> Option<FundingGoal> {
         let a = self.state.announcing.as_ref()?;
-        let output = a.mana_output.as_ref()?;
         self.state
             .mana_announcement_stack
             .as_deref()
             .and_then(|frames| frames.last())
             .map(|frame| self.funding_goal(&frame.announcement))
             .or_else(|| {
-                output
+                a.mana_output
+                    .as_ref()?
                     .resume
                     .as_deref()
                     .and_then(|pending| self.guided_mana_goal(pending))
             })
+    }
+
+    pub(super) fn visit_fundable_mana_counter_amounts(
+        &self,
+        requested: Option<u64>,
+        emit: &mut dyn FnMut(u64) -> bool,
+    ) -> Option<bool> {
+        let a = self.state.announcing.as_ref()?;
+        let key = a.item.mana_activation_key()?;
+        let (kind, color) = key
+            .definition
+            .activation(key.ability)
+            .variable_counter_mana()?;
+        let goal = self.mana_output_parent_goal()?;
+        let mut world = self.paid_mana_parent_world(a);
+        // This projection completes the current child while preserving every
+        // other open announcement's reservations.
+        let mut active = self.active_mana_activation_keys();
+        active.retain(|candidate| *candidate != key);
+        world.active_mana_keys = Some(active.into());
+        let card = key.source.card;
+        let resource = world.resource_by_id[card as usize];
+        if resource >= world.resources.len() {
+            return Some(false);
+        }
+        let proposed = if let Some(amount) = requested {
+            let Ok(units) = u32::try_from(amount) else {
+                return Some(false);
+            };
+            let mut production = [0; 6];
+            production[color] = units;
+            Some(Action::ActivateMana {
+                card,
+                ability: key.ability,
+                payment: [0; 6],
+                counter_payment: Counters::of(kind, amount),
+                production,
+            })
+        } else {
+            None
+        };
+        Some(
+            world
+                .mana_moves_for(&goal, Some(resource), proposed.as_ref())
+                .iter()
+                .filter(|step| step.ability == Some(key.ability))
+                .any(|step| {
+                    world.visit_applied(step, &mut |next| next.paid_mana_parent_fundable(a))
+                        && emit(step.counters.get(kind))
+                }),
+        )
     }
 
     pub(super) fn mana_output_choice_fundable(&self, production: Mana) -> bool {

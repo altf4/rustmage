@@ -217,7 +217,11 @@ fn redirected_combat_damage_keeps_its_source_and_lifelink() {
     assert_eq!(game.object_view(turtle).damage, 1);
     assert_eq!(game.state.players[opponent.index()].life, 20);
     assert_eq!(game.state.players[player.index()].life, 21);
-    assert!(game.state.objects[attacker as usize].dealt_combat_damage_this_incarnation);
+    assert!(
+        game.state.objects[attacker as usize]
+            .incarnation_history
+            .dealt_combat_damage()
+    );
 }
 
 #[test]

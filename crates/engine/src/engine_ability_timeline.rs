@@ -116,6 +116,7 @@ impl CardLayers for Card {
                             | AttachedChosenColor
                             | AttachmentManaBonus(..)
                             | SourceAdditionalCardTypes(_)
+                            | OtherNonAuraEnchantmentsBecomeCreatures { .. }
                             | SourceArtifactCreatureWhileControlNamed { .. }
                             | SourceOffTurnCreature
                             | SourceNoncreatureBelowDevotion { .. }
@@ -193,6 +194,7 @@ impl Game {
                         | StaticAbilityFragment::ControlledArtifactFood(_)
                         | StaticAbilityFragment::OtherCreaturesFood(_)
                         | StaticAbilityFragment::ControlledLandsAllBasicTypes
+                        | StaticAbilityFragment::OtherNonAuraEnchantmentsBecomeCreatures { .. }
                         | StaticAbilityFragment::ControlledNontokenArtifactsAreLands
                         | StaticAbilityFragment::ControlledNontokenCreaturesGainLandType(_)
                         | StaticAbilityFragment::ControlledNonlandPermanentsAreArtifacts

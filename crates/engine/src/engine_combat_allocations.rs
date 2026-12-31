@@ -28,6 +28,16 @@ pub struct PlayerCombatDamageView {
     pub amounts: [u128; 2],
     pub by_legendary_creature: [bool; 2],
 }
+/// An exact attack requirement, pending or in effect for the indicated turn.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+pub struct PlaneswalkerAttackRequirementView {
+    pub attacker: ObjectRef,
+    pub defender: ObjectRef,
+    pub next_controller_turn: Option<u32>,
+    pub first_declaration_reached: bool,
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(super) struct CombatRulesState {
@@ -70,6 +80,7 @@ pub(super) struct CombatRulesState {
     pub must_attack_this_combat: legality_work::Rows<ObjectRef>,
     pub cannot_block_this_combat: legality_work::Rows<ObjectRef>,
     pub must_attack_next_combat: legality_work::Rows<ObjectRef>,
+    pub planeswalker_attack_requirements: legality_work::Rows<PlaneswalkerAttackRequirementView>,
     pub require_all_attack_until_next_turn: [usize; 2],
     pub require_opposing_attack_until_next_turn: [usize; 2],
     pub require_attack_until_cleanup: [usize; 2],
@@ -192,6 +203,8 @@ impl CombatRulesState {
                 + self.must_attack_next_combat.len())
                 * std::mem::size_of::<ObjectRef>()
             + self.creature_requirements.len() * std::mem::size_of::<CombatRequirementRow>()
+            + self.planeswalker_attack_requirements.len()
+                * std::mem::size_of::<PlaneswalkerAttackRequirementView>()
             + self.extra_blocks.len() * std::mem::size_of::<(ObjectRef, Option<u64>)>()
             + self.blocker_power_ceilings.len() * std::mem::size_of::<(ObjectRef, i32)>()
             + self.blocker_power_limits.len() * std::mem::size_of::<BlockerPowerLimitView>()
