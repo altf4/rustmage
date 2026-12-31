@@ -654,6 +654,9 @@ impl FundingState<'_> {
             o.targeted_this_turn_by = 0;
             o.exerted_this_turn = false;
             o.incarnation_history = IncarnationHistory::EMPTY;
+            if m.destination == Zone::Battlefield {
+                o.incarnation_history.delved_keywords = m.delved_keywords;
+            }
             o.deathtouch_since_sba = false;
             o.attached_to = m.attachment;
             o.attached_to_player = m.player_attachment;

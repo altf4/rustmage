@@ -145,6 +145,7 @@ pub(super) struct EntryMove {
     pub warp_controller: Option<Player>,
     pub blitz_paid: bool,
     pub dash_paid: bool,
+    pub delved_keywords: Keywords,
     pub kicker_count: u8,
     pub bargained: bool,
     pub x: u32,
@@ -870,6 +871,7 @@ impl EntryMove {
             warp_controller: None,
             blitz_paid: false,
             dash_paid: false,
+            delved_keywords: Keywords::NONE,
             kicker_count: 0,
             bargained: false,
             x: 0,
@@ -2445,6 +2447,7 @@ impl Game {
             if event.moved && event.destination == Zone::Battlefield {
                 let object = &mut self.state.objects[event.after.card as usize];
                 object.cast_marker = cast_marker;
+                object.incarnation_history.delved_keywords = movement.delved_keywords;
                 object.attached_to_player = movement.player_attachment;
                 if movement
                     .copy_preparation

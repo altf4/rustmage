@@ -1026,10 +1026,21 @@ pub(super) trait CharacteristicWorld {
         if self.object(id).zone == Zone::Battlefield {
             for group in recipe.definition.static_ability_groups() {
                 for fragment in group.fragments {
-                    if let StaticAbilityFragment::QualifiedHexproof(filter) = fragment
-                        && entry_modes::group_enabled(self, self.reference(id), group)
-                    {
-                        keywords = keywords.union(filter.hexproof_keyword());
+                    let granted = match fragment {
+                        StaticAbilityFragment::QualifiedHexproof(filter) => {
+                            filter.hexproof_keyword()
+                        }
+                        // Like a printed keyword, this source-only ability is removed
+                        // normally by layer six. A copied permanent has its own history.
+                        StaticAbilityFragment::DelvedCreatureKeywords(mask) => self
+                            .object(id)
+                            .incarnation_history
+                            .delved_keywords
+                            .intersection(*mask),
+                        _ => continue,
+                    };
+                    if entry_modes::group_enabled(self, self.reference(id), group) {
+                        keywords = keywords.union(granted);
                     }
                 }
             }

@@ -1106,36 +1106,40 @@ struct Object {
 /// These facts belong to the exact zone incarnation and persist across turns.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-struct IncarnationHistory(u8);
+struct IncarnationHistory {
+    flags: u8,
+    /// Historical payment, attached to this permanent and independent of later exile moves.
+    delved_keywords: Keywords,
+}
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl IncarnationHistory {
-    const EMPTY: Self = Self(0);
+    const EMPTY: Self = Self { flags: 0, delved_keywords: Keywords::NONE };
     const DEALT_DAMAGE: u8 = 1;
     const DEALT_COMBAT_DAMAGE: u8 = 1 << 1;
     const RENOWNED: u8 = 1 << 2;
 
     fn dealt_damage(self) -> bool {
-        self.0 & Self::DEALT_DAMAGE != 0
+        self.flags & Self::DEALT_DAMAGE != 0
     }
 
     fn dealt_combat_damage(self) -> bool {
-        self.0 & Self::DEALT_COMBAT_DAMAGE != 0
+        self.flags & Self::DEALT_COMBAT_DAMAGE != 0
     }
 
     fn renowned(self) -> bool {
-        self.0 & Self::RENOWNED != 0
+        self.flags & Self::RENOWNED != 0
     }
 
     fn record_damage(&mut self, combat: bool) {
-        self.0 |= Self::DEALT_DAMAGE;
+        self.flags |= Self::DEALT_DAMAGE;
         if combat {
-            self.0 |= Self::DEALT_COMBAT_DAMAGE;
+            self.flags |= Self::DEALT_COMBAT_DAMAGE;
         }
     }
 
     fn mark_renowned(&mut self) {
-        self.0 |= Self::RENOWNED;
+        self.flags |= Self::RENOWNED;
     }
 }
 
@@ -1505,6 +1509,9 @@ pub struct CastInfo {
     pub face: CastFace,
     /// Canonical physical identity, distinct from the chosen inset definition.
     pub physical_card: Option<Card>,
+    /// The spell can refer to the original payment objects even when copied (CR707.10).
+    #[serde(skip_serializing_if = "delve::no_keywords")]
+    pub delved_keywords: Keywords,
     /// Actual mana spent on this cast, including additional mana costs.
     pub payment: Mana,
     #[serde(skip_serializing_if = "std::ops::Not::not")]

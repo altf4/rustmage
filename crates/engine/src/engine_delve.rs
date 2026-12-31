@@ -4,6 +4,10 @@ use super::*;
 use crate::cards::StaticAbilityFragment;
 use ability_world::CharacteristicWorld;
 
+pub(super) fn no_keywords(value: &Keywords) -> bool {
+    *value == Keywords::NONE
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn potential<W: CharacteristicWorld + ?Sized>(world: &W, card: Card) -> bool {
     card.has_delve()
@@ -159,16 +163,54 @@ impl Game {
         let delved = std::mem::take(&mut frame.delved);
         if !delved.is_empty() {
             assert!(
-                delved.iter().all(|&object| eligible(
-                    self,
-                    a.item.controller,
-                    object,
-                    a.item.source.map(|s| s.object)
-                )),
+                !self.graveyard_exiles_prohibited()
+                    && delved.iter().all(|&object| is_material(
+                        self,
+                        a.item.controller,
+                        object,
+                        a.item.source.map(|s| s.object)
+                    )),
                 "selected delve payment became illegal"
             );
             let ids = delved.iter().map(|object| object.card).collect::<Vec<_>>();
             let events = self.move_objects_raw(&ids, Zone::Exile);
+            // Only actual creature cards exiled for this spell count. The receipt
+            // follows the spell, even if the paid cards later change zones.
+            let allowed = a.item.source.map_or(Keywords::NONE, |source| {
+                source
+                    .card
+                    .static_fragments()
+                    .fold(Keywords::NONE, |allowed, fragment| {
+                        if let StaticAbilityFragment::DelvedCreatureKeywords(mask) = fragment {
+                            allowed.union(*mask)
+                        } else {
+                            allowed
+                        }
+                    })
+            });
+            if allowed != Keywords::NONE
+                && let Some(cast) = &mut a.item.cast
+            {
+                let world = self.characteristic_query();
+                for event in &events {
+                    let id = event.after.card;
+                    if !event.moved
+                        || event.destination != Zone::Exile
+                        || !world.object(id).is_card()
+                        || world.kinds(id) & 1 == 0
+                    {
+                        continue;
+                    }
+                    let mut donated = world.intrinsic_keywords(id);
+                    for fragment in world.definition(id).static_fragments() {
+                        if let StaticAbilityFragment::QualifiedHexproof(filter) = fragment {
+                            donated = donated.union(filter.hexproof_keyword());
+                        }
+                    }
+                    cast.delved_keywords =
+                        cast.delved_keywords.union(donated.intersection(allowed));
+                }
+            }
             self.finish_zone_events(&events, &[]);
         }
     }

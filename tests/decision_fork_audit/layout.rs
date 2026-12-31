@@ -273,6 +273,8 @@ check_record!(
 
 // The copy blueprint and in-flight characteristics are reconstructed from
 // the chosen donor and current layer state before committing the entry batch.
+// Delve receipts replay from actual exiles in CastInfo, travel through the
+// corresponding entry, then persist only in that object's IncarnationHistory.
 check_record!(
     entries::EntryMove,
     switch [],
@@ -294,7 +296,7 @@ check_record!(
         cast_payment, phyrexian_life, evoked, spectacle, surged, cast_for_impending, linked_cast_exile,
         cast_event, cast_with_revealed_or_controlled_subtype, convokers,
         cast_added_creature_types, cast_origin, warp_controller,
-        blitz_paid, dash_paid, kicker_count, bargained, x, evidence_collected, counters
+        blitz_paid, dash_paid, delved_keywords, kicker_count, bargained, x, evidence_collected, counters
     ]
 );
 
