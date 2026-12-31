@@ -116,5 +116,8 @@
     "response_sha256": "68763df287d52a9a2d6f947f2fae674c56b8aa04784991e655219fae2ec9ea24",
     "oracle_text_sha256": "26c13f5927b7b2325aef269cdba101b7fdb51fd111a0802ec5b38220cec358e8"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "frf_green_gold_cards::whisperwood_elemental_end_step_and_sacrifice_only_reward_the_face_up_nontokens"
+  ]
 }

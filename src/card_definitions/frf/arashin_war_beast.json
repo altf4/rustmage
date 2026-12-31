@@ -96,5 +96,8 @@
     "response_sha256": "68763df287d52a9a2d6f947f2fae674c56b8aa04784991e655219fae2ec9ea24",
     "oracle_text_sha256": "a73293c3409665dc59cd90b4791e2191deeefefafbf38c45371dfa2c9d4c01de"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "frf_green_gold_cards::arashin_war_beast_manifests_once_when_it_damages_two_blockers"
+  ]
 }

@@ -91,5 +91,8 @@
     "response_sha256": "68763df287d52a9a2d6f947f2fae674c56b8aa04784991e655219fae2ec9ea24",
     "oracle_text_sha256": "2c220be992a9c8ecd1b1e55f62e0e35a2316e4f785bb61987efa656a18f0235d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "frf_green_gold_cards::formless_nurturing_and_wildcall_keep_the_manifest_counters_through_turn_up"
+  ]
 }

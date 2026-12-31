@@ -81,5 +81,8 @@
     "response_sha256": "68763df287d52a9a2d6f947f2fae674c56b8aa04784991e655219fae2ec9ea24",
     "oracle_text_sha256": "168ffbbedc3f0d19b55ba6c9eef1117a574b54452b4f216444a1c5b674cb1fb3"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "frf_green_gold_cards::grim_contest_uses_both_current_toughness_values_and_requires_both_targets"
+  ]
 }

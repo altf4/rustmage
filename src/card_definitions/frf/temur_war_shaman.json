@@ -111,5 +111,8 @@
     "response_sha256": "68763df287d52a9a2d6f947f2fae674c56b8aa04784991e655219fae2ec9ea24",
     "oracle_text_sha256": "30a895069ccd7aae9ac67dd1035f9044c9c2e5e28ca4acf2df3ed4cc0b241834"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "frf_green_gold_cards::temur_war_shaman_manifests_on_entry_then_offers_the_turned_creature_a_fight"
+  ]
 }

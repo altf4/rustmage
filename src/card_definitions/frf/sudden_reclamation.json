@@ -106,5 +106,8 @@
     "response_sha256": "68763df287d52a9a2d6f947f2fae674c56b8aa04784991e655219fae2ec9ea24",
     "oracle_text_sha256": "ad6c92294be623e17dca941fdc1f6a3db206e7b9912cca0d77df0714168ca964"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "frf_green_gold_cards::sudden_reclamation_mills_four_before_a_mandatory_distinct_pair_from_the_whole_graveyard"
+  ]
 }

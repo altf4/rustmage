@@ -66,5 +66,8 @@
     "response_sha256": "68763df287d52a9a2d6f947f2fae674c56b8aa04784991e655219fae2ec9ea24",
     "oracle_text_sha256": "d03fae9b9adf3e73a292fbfadb1f60457f8e3bee963c1d1ddd2cc9a4adf9f22d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "frf_green_gold_cards::abzan_beastmaster_draws_for_a_tie_gained_in_response_to_its_upkeep_trigger"
+  ]
 }
