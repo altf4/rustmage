@@ -15579,6 +15579,8 @@ pub enum TriggerCondition {
     OpponentSpellTargetsControlledCreatureWithCounter(CounterKind),
     /// One event for each distinct controlled permanent acquired as a target.
     OpponentTargetsControlledPermanent,
+    /// An opposing spell or ability newly targets a permanent you control with this subtype.
+    OpponentTargetsControlledPermanentOfSubtype(&'static str),
     /// Opposing stack object targets this controller or a different permanent they control.
     OpponentTargetsController,
     OpponentTargetsControllerOrPermanents,

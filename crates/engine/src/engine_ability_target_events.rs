@@ -49,6 +49,7 @@ struct ControllerObservers {
     creature_types: BTreeMap<usize, Vec<Observer>>,
     instant_sorcery_types: BTreeMap<usize, Vec<Observer>>,
     other_subtypes: BTreeMap<&'static str, Vec<Observer>>,
+    opposing_item_subtypes: BTreeMap<&'static str, Vec<Observer>>,
     controlled_abilities: Vec<Observer>,
     named_land_abilities: BTreeMap<&'static str, Vec<Observer>>,
 }
@@ -87,6 +88,13 @@ impl ControllerObservers {
                         .or_default()
                         .push(observer);
                 }
+                return;
+            }
+            TriggerCondition::OpponentTargetsControlledPermanentOfSubtype(subtype) => {
+                self.opposing_item_subtypes
+                    .entry(subtype)
+                    .or_default()
+                    .push(observer);
                 return;
             }
             TriggerCondition::OpponentSpellTargetsControlledCreatureWithCounter(kind) => {
@@ -166,7 +174,8 @@ impl ControllerObservers {
             let match_creature = creature && !inherent;
             let match_creature_types = match_creature && !self.creature_types.is_empty();
             let match_other = match_creature && !self.other_subtypes.is_empty();
-            if match_creature_types || match_spell_types || match_other {
+            let match_opposing = opponent && !inherent && !self.opposing_item_subtypes.is_empty();
+            if match_creature_types || match_spell_types || match_other || match_opposing {
                 let subtypes = game.granted_subtypes(id);
                 let card = game.state.objects[id as usize].card;
                 if match_creature_types || match_spell_types {
@@ -190,6 +199,14 @@ impl ControllerObservers {
                     legality_work::charge(self.other_subtypes.len());
                     for (&name, rows) in &self.other_subtypes {
                         if subtypes.has(card, name) {
+                            append_observers(&mut found, rows);
+                        }
+                    }
+                }
+                if match_opposing {
+                    legality_work::charge(self.opposing_item_subtypes.len());
+                    for (&subtype, rows) in &self.opposing_item_subtypes {
+                        if subtypes.has(card, subtype) {
                             append_observers(&mut found, rows);
                         }
                     }
@@ -392,6 +409,7 @@ impl Game {
                             | TriggerCondition::OpponentTargetsController
                             | TriggerCondition::OpponentTargetsControllerOrPermanents
                             | TriggerCondition::OpponentTargetsControlledPermanent
+                            | TriggerCondition::OpponentTargetsControlledPermanentOfSubtype(_)
                             | TriggerCondition::OpponentTargetsControllerOrOtherPermanent
                     )
                 }
@@ -835,6 +853,14 @@ impl Game {
                         opponent && creature
                     }
                     TriggerCondition::OpponentTargetsControlledPermanent => opponent && permanent,
+                    TriggerCondition::OpponentTargetsControlledPermanentOfSubtype(subtype) => {
+                        opponent
+                            && !matches!(item.kind, StackKind::InherentRule { .. })
+                            && matches!(bound.target, Target::Card(id) if {
+                                let live = recipient_types.get_or_init(|| self.granted_subtypes(id));
+                                live.has(self.state.objects[id as usize].card, subtype)
+                            })
+                    }
                     TriggerCondition::OpponentTargetsController => {
                         opponent
                             && !matches!(item.kind, StackKind::InherentRule { .. })
@@ -878,7 +904,11 @@ impl Game {
         ) {
             packet.entering_object = bound.object;
         }
-        if event == TriggerCondition::OpponentTargetsControllerOrPermanents {
+        if matches!(
+            event,
+            TriggerCondition::OpponentTargetsControllerOrPermanents
+                | TriggerCondition::OpponentTargetsControlledPermanentOfSubtype(_)
+        ) {
             packet.event_player = Some(item.controller);
         }
         if matches!(
