@@ -71,5 +71,8 @@
     "response_sha256": "281520168327a49f1df0f84ce8748e580ff15e80b3441307639f1d658739dd1f",
     "oracle_text_sha256": "a70bc6a1a3ac2293d3268d4c21a2d73c8919137b73e1d73fa96f08ed7e596aa7"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_green_gold_cards::nissas_pilgrimage_selects_only_basic_forests_and_increases_its_search_limit_at_mastery"
+  ]
 }

@@ -76,5 +76,8 @@
     "response_sha256": "281520168327a49f1df0f84ce8748e580ff15e80b3441307639f1d658739dd1f",
     "oracle_text_sha256": "a7708f92104ac705701a63ce1ddbd242b100d741b1ba17ec1acac4ee35a0aaf6"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_green_gold_cards::evolutionary_leap_pays_one_creature_and_reveals_through_the_first_creature_or_all"
+  ]
 }

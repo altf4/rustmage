@@ -66,5 +66,8 @@
     "response_sha256": "281520168327a49f1df0f84ce8748e580ff15e80b3441307639f1d658739dd1f",
     "oracle_text_sha256": "1b89ce259ef350f21d8aaaaf78a45cd355357f792fda15eb1fafe497364469fa"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_green_gold_cards::gather_the_pack_takes_up_to_one_or_two_creatures_and_mills_the_revealed_remainder"
+  ]
 }

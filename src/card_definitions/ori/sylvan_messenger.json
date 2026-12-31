@@ -71,5 +71,8 @@
     "response_sha256": "281520168327a49f1df0f84ce8748e580ff15e80b3441307639f1d658739dd1f",
     "oracle_text_sha256": "045d5adece7cac436f7df4f7cba22218c826fbc3a92e8fce8c0a28ac2da7e644"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_green_gold_cards::sylvan_messenger_reveals_four_and_takes_creature_and_kindred_elves"
+  ]
 }

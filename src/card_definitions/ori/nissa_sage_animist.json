@@ -166,10 +166,13 @@
     "response_sha256": "281520168327a49f1df0f84ce8748e580ff15e80b3441307639f1d658739dd1f",
     "oracle_text_sha256": "7d1e6442667bc633739c90f641d052ca236ff0dbb15f64eb1586bd04e3ee8c42"
   },
-  "complete": false,
+  "complete": true,
   "oracle_face": {
     "oracle_id": "35754a21-9fba-4370-a254-292918a777ba",
     "index": 1,
     "sha256": "e14d52287e6d528ecea10bda93619b4c76203cddc1e2cbfb8eb4c16e10fe1851"
-  }
+  },
+  "rules_tests": [
+    "ori_green_gold_cards::sage_animist_reveals_makes_legendary_ashaya_and_permanently_animates_lands"
+  ]
 }

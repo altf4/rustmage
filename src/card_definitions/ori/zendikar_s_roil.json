@@ -51,5 +51,8 @@
     "response_sha256": "281520168327a49f1df0f84ce8748e580ff15e80b3441307639f1d658739dd1f",
     "oracle_text_sha256": "f8209783eb35cb08fefe3f6b2d2a2b0217c3d6272bd2e1a975bbd5d26044f785"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_green_gold_cards::zendikars_roil_creates_one_exact_elemental_for_each_land_in_a_batch"
+  ]
 }

@@ -106,5 +106,8 @@
     "response_sha256": "281520168327a49f1df0f84ce8748e580ff15e80b3441307639f1d658739dd1f",
     "oracle_text_sha256": "d3fb8f3384425d03cedca0df7e604c711bae86bc738e222e7b6ef8088a7ecb3e"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_green_gold_cards::llanowar_empath_scries_privately_and_reveals_the_new_top_even_when_not_a_creature"
+  ]
 }

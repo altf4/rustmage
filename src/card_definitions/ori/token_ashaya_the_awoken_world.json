@@ -41,5 +41,8 @@
     "response_sha256": "68a8d21676e27bbc4d111b3a520e3c7cf03fe9f47d9091dd8579fa0a651ab93f",
     "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_green_gold_cards::sage_animist_reveals_makes_legendary_ashaya_and_permanently_animates_lands"
+  ]
 }
