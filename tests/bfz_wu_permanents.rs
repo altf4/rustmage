@@ -76,6 +76,15 @@ fn gideon_animates_with_prevention_and_creates_the_knight_and_emblem() {
     assert_eq!(game.counter_count(gideon, CounterKind::Loyalty), 4);
 
     let mut animation = game.clone();
+    animation.change_object_form(
+        animation.object_ref(gideon),
+        AnimationSpec {
+            creature_types: AnimationCreatureTypes::Named(&["Dragon"]),
+            base: Some((4, 4)),
+            ..AnimationSpec::UNTIL_END_OF_TURN
+        },
+        AnimationTypeMode::AddCreature,
+    );
     activate(&mut animation, gideon, 0);
     settle(&mut animation);
     let view = animation.object_view(gideon);
@@ -86,6 +95,7 @@ fn gideon_animates_with_prevention_and_creates_the_knight_and_emblem() {
     );
     assert_eq!((view.power, view.toughness), (5, 5));
     assert!(view.has_subtype("Human") && view.has_subtype("Soldier") && view.has_subtype("Ally"));
+    assert!(view.has_subtype("Dragon"));
     assert!(view.keywords.contains(Keywords::INDESTRUCTIBLE));
     animation.apply_damage_batch(&[DamageEvent {
         source: animation.damage_source(enemy),

@@ -131,7 +131,7 @@ fn hellkite_and_overseer_distinguish_the_named_basic_land_types_even_after_depar
                 assert_eq!(game.state.players[q.index()].life, 20 - bonus);
                 assert_eq!(
                     game.state.players[q.index()].damage_received_this_turn,
-                    bonus
+                    u128::try_from(bonus).unwrap()
                 );
             } else {
                 assert_eq!(stats(&game, bear), (2 + bonus, 2));
@@ -155,7 +155,7 @@ fn tunneling_geopede_deals_damage_only_on_its_controllers_land_entries() {
         assert_eq!(game.state.players[q.index()].life, 20 - expected);
         assert_eq!(
             game.state.players[q.index()].damage_received_this_turn,
-            expected
+            u128::try_from(expected).unwrap()
         );
     }
 }

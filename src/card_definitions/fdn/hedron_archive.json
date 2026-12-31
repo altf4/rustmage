@@ -8,5 +8,8 @@
     "revision": "e287b66bab60272ac7c043510fc0051a87a6b68a",
     "definition_sha256": "632ff1ba0e44c95c98753d6c239284870d2a51181304746ce54d27b6f5ca73de"
   },
-  "physical_metadata_sha256": "37603073fab32f15abb488c675e020273774e3d88411f1376815a0e7e3876372"
+  "physical_metadata_sha256": "37603073fab32f15abb488c675e020273774e3d88411f1376815a0e7e3876372",
+  "rules_tests": [
+    "bfz_artifacts::hedron_archive_taps_for_two_colorless_or_pays_two_and_sacrifices_to_draw_two"
+  ]
 }

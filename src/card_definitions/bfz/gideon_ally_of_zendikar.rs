@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     subject: Subject::Source,
                     mode: AnimationTypeMode::AddCreature,
                     spec: &AnimationSpec {
-                        creature_types: AnimationCreatureTypes::Named(&[
+                        creature_types: AnimationCreatureTypes::Additional(&[
                             "Human", "Soldier", "Ally",
                         ]),
                         base: Some((5, 5)),

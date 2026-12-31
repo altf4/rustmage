@@ -1,5 +1,5 @@
 const PREVENT: ReplacementSpec =
-    ReplacementSpec::PreventSelfDamageAndRemoveCounterIfPresent(CounterKind::PlusOne);
+    ReplacementSpec::PreventSelfDamageAndRemoveOneCounter(CounterKind::PlusOne);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),

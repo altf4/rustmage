@@ -29,10 +29,13 @@ fn bane_exiles_two_permanents_that_the_defender_controls_and_chooses() {
     pass_pair(&mut game);
     assert_eq!(game.actor(), Some(defender));
     let own_land = game.object_ref(attacker_land);
-    reject(&mut game, Action::ChooseEffectObject { object: own_land });
+    reject(
+        &mut game,
+        Action::SelectResolutionExile { object: own_land },
+    );
     for id in [enemy_land, enemy_artifact] {
         let object = game.object_ref(id);
-        act(&mut game, Action::ChooseEffectObject { object });
+        act(&mut game, Action::SelectResolutionExile { object });
     }
     assert_eq!(game.object_view(enemy_land).zone, Zone::Exile);
     assert_eq!(game.object_view(enemy_artifact).zone, Zone::Exile);
@@ -158,7 +161,10 @@ fn conduit_tutors_only_large_colorless_creatures_and_reduces_the_first_creature(
     act(&mut game, Action::FinishSearch);
     assert_eq!(game.top_library_card(player), Some(qualifying));
     assert_eq!(
-        game.observe(player.other()).zone_reveals[0].card.name(),
+        game.observe(player.other()).known_library_top[player.index()]
+            .unwrap()
+            .card
+            .name(),
         "Eldrazi Devastator"
     );
     settle(&mut game);
@@ -219,13 +225,16 @@ fn behemoth_uses_two_eldrazi_scions_to_return_at_sorcery_speed() {
     let mut game = scenario(player);
     let behemoth = put(&mut game, player, "Deathless Behemoth", Zone::Graveyard);
     let first = put(&mut game, player, "Universal Automaton", Zone::Battlefield);
-    let second = put(&mut game, player, "Changeling Outcast", Zone::Battlefield);
+    let second = put(&mut game, player, "Firdoch Core", Zone::Battlefield);
     let eldrazi = put(&mut game, player, "Kozilek's Channeler", Zone::Battlefield);
     let announce = Action::AnnounceActivate {
         card: behemoth,
         ability: 0,
         counter_payment: Counters::default(),
     };
+    let kindred = game.object_view(second);
+    assert!(!kindred.is_creature());
+    assert!(kindred.has_subtype("Eldrazi") && kindred.has_subtype("Scion"));
     let mut combat = game.clone();
     combat.state.step = Step::BeginCombat;
     reject(&mut combat, announce.clone());

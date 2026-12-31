@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "4e1c4332fa8b712d4b8bced70f20f5ef0db4b66adc9449239a6813d99eca0a50",
+  "catalogue_version": "5fd85fea3c1a387bcef02f3e823b340f818ef3742d9067cfdde87d7bc2bb875c",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 17396,
+  "implemented_total": 17404,
   "token_definitions": 466,
   "emblem_definitions": 60,
   "adventure_definitions": 116,
@@ -138154,8 +138154,8 @@
     {
       "name": "Bloodbond Vampire",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/bloodbond_vampire.rs",
       "set": "bfz"
     },
@@ -138322,8 +138322,8 @@
     {
       "name": "Defiant Bloodlord",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/defiant_bloodlord.rs",
       "set": "bfz"
     },
@@ -138562,8 +138562,8 @@
     {
       "name": "Hagra Sharpshooter",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/hagra_sharpshooter.rs",
       "set": "bfz"
     },
@@ -138698,8 +138698,8 @@
     {
       "name": "Malakir Familiar",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/malakir_familiar.rs",
       "set": "bfz"
     },
@@ -139106,8 +139106,8 @@
     {
       "name": "Silent Skimmer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/silent_skimmer.rs",
       "set": "bfz"
     },
@@ -139122,8 +139122,8 @@
     {
       "name": "Skitterskin",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/skitterskin.rs",
       "set": "bfz"
     },
@@ -139162,8 +139162,8 @@
     {
       "name": "Smothering Abomination",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/smothering_abomination.rs",
       "set": "bfz"
     },
@@ -139410,8 +139410,8 @@
     {
       "name": "Zulaport Cutthroat",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/zulaport_cutthroat.rs",
       "set": "bfz"
     }
