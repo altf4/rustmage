@@ -113,7 +113,6 @@ impl FundingGoal {
                 })
     }
 
-    #[cfg(feature = "test-support")]
     fn mana_total(&self) -> u128 {
         u128::from(self.generic) + self.required.into_iter().map(u128::from).sum::<u128>()
     }
