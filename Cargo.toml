@@ -645,6 +645,10 @@ name = "soi_complete_games"
 path = "tests/soi_complete_games.rs"
 
 [[test]]
+name = "ori_scenarios"
+path = "tests/suite_ori_scenarios.rs"
+
+[[test]]
 name = "ogw_scenarios"
 path = "tests/suite_ogw_scenarios.rs"
 

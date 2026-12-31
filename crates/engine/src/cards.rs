@@ -7267,6 +7267,7 @@ pub enum Instruction {
         skip_if_unpaid: usize,
     },
     Train,
+    BecomeRenowned,
     PutSourceCounterReflexive {
         kind: CounterKind,
         amount: u64,
@@ -12182,6 +12183,8 @@ pub enum StatValue {
     SourceHasNotDealtCombatDamage,
     /// No positive combat or noncombat damage in this exact incarnation.
     SourceHasNotDealtDamage,
+    /// The exact permanent has the renowned designation.
+    SourceRenowned,
     /// The source's current battlefield incarnation is suspected.
     SourceSuspected,
     /// Suspected permanents controlled by this player with the effective subtype.
@@ -15220,6 +15223,10 @@ pub enum TriggerCondition {
     Surveilled,
     /// The controller completed their first positive surveil of this turn.
     FirstSurveilThisTurn,
+    /// The source itself, or any creature its controller controls, becomes renowned.
+    BecomesRenowned {
+        source_only: bool,
+    },
     /// The controller completed their first Investigate action this turn.
     FirstInvestigateThisTurn,
     ScryToBottom,
@@ -16203,6 +16210,10 @@ impl TriggerCondition {
         combat_only: true,
         opponent_only: false,
         one_or_more: false,
+    };
+    pub const RENOWN: Self = Self::InterveningIf {
+        guard: StepGuard::exactly(StatValue::SourceRenowned, 0),
+        event: &Self::COMBAT_DAMAGE_TO_PLAYER,
     };
     pub const ATTACHED_COMBAT_DAMAGE_TO_PLAYER: Self = Self::PlayerDamaged {
         subject: DamageSubject::Attached,

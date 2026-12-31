@@ -243,6 +243,7 @@ impl Game {
                             | TriggerCondition::Surveilled
                             | TriggerCondition::FirstSurveilThisTurn
                             | TriggerCondition::ScryToBottom
+                            | TriggerCondition::BecomesRenowned { .. }
                             | TriggerCondition::FirstInvestigateThisTurn
                             | TriggerCondition::Proliferated(_)
                             | TriggerCondition::PermanentCardsEnterYourGraveyard

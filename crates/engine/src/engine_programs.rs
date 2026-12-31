@@ -627,6 +627,37 @@ impl Game {
         }
     }
 
+    fn become_renowned(&mut self, id: CardId) {
+        if self.state.objects[id as usize].renowned {
+            return;
+        }
+        self.state.objects[id as usize].renowned = true;
+        let observers = self.state.renown_sources.as_slice();
+        if observers.is_empty() {
+            return;
+        }
+        let subject = self.object_ref(id);
+        let controller = self.state.objects[id as usize].controller;
+        let creature = self.is_creature(id);
+        let sources = self.indexed_trigger_sources(observers);
+        for (source, grant) in sources {
+            for (index, ability) in source.trigger_templates_from(grant.as_ref()) {
+                let matches = match ability.condition.event() {
+                    TriggerCondition::BecomesRenowned { source_only: true } => {
+                        source.reference == subject
+                    }
+                    TriggerCondition::BecomesRenowned { source_only: false } => {
+                        creature && source.controller == controller
+                    }
+                    _ => false,
+                };
+                if matches && self.queue_trigger_from(&source, index, grant.map(Box::new)) {
+                    self.state.pending_trigger_mut().refer_objects([subject]);
+                }
+            }
+        }
+    }
+
     pub(super) fn next_stack_id(&mut self) -> u64 {
         let id = self.state.next_stack_id;
         self.state.next_stack_id = id.checked_add(1).capacity("stack identity exhausted");
@@ -9051,6 +9082,11 @@ impl Game {
                     }
                 }
                 Instruction::Train => self.train(&item),
+                Instruction::BecomeRenowned => {
+                    if let Some(id) = self.single_permanent_subject(&item, Subject::Source) {
+                        self.become_renowned(id);
+                    }
+                }
                 Instruction::PutSourceCounterReflexive {
                     kind,
                     amount,

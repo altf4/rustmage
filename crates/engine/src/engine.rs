@@ -1087,6 +1087,7 @@ struct Object {
     // Histories belong to this exact zone incarnation and persist across turns.
     dealt_damage_this_incarnation: bool,
     dealt_combat_damage_this_incarnation: bool,
+    renowned: bool,
     deathtouch_since_sba: bool,
     growth: Stats,
     gained_keywords: Keywords,
@@ -3527,6 +3528,7 @@ struct State {
     step_sources: legality_work::Rows<CardId>,
     life_sources: legality_work::Rows<CardId>,
     scry_sources: stats::SparseSources,
+    renown_sources: stats::SparseSources,
     investigate_sources: stats::SparseSources,
     counter_sources: legality_work::Rows<CardId>,
     death_sources: legality_work::Rows<CardId>,
@@ -3717,6 +3719,8 @@ pub struct ObjectView {
     pub damaged_this_turn: bool,
     pub dealt_damage_this_turn: bool,
     pub dealt_combat_damage_this_incarnation: bool,
+    #[serde(skip_serializing_if = "is_false")]
+    pub renowned: bool,
     pub counters: Counters,
     pub used_abilities: u64,
     /// Loyalty use is shared by all of this exact permanent's abilities.
@@ -5514,6 +5518,7 @@ impl Game {
                     exerted_this_turn: false,
                     dealt_damage_this_incarnation: false,
                     dealt_combat_damage_this_incarnation: false,
+                    renowned: false,
                     deathtouch_since_sba: false,
                     growth: Stats::default(),
                     gained_keywords: Keywords::NONE,
@@ -5636,6 +5641,7 @@ impl Game {
                 step_sources: Default::default(),
                 life_sources: Default::default(),
                 scry_sources: Default::default(),
+                renown_sources: Default::default(),
                 investigate_sources: Default::default(),
                 counter_sources: Default::default(),
                 death_sources: Default::default(),
@@ -15187,6 +15193,7 @@ impl Game {
             self.state.step_sources.retain(|&source| source != id);
             self.state.life_sources.retain(|&source| source != id);
             self.state.scry_sources.forget(id);
+            self.state.renown_sources.forget(id);
             self.state.investigate_sources.forget(id);
             self.state.counter_sources.retain(|&source| source != id);
             self.state.death_sources.retain(|&source| source != id);
@@ -15325,6 +15332,7 @@ impl Game {
         obj.exerted_this_turn = false;
         obj.dealt_damage_this_incarnation = false;
         obj.dealt_combat_damage_this_incarnation = false;
+        obj.renowned = false;
         obj.deathtouch_since_sba = false;
         obj.growth = Stats::default();
         obj.gained_keywords = Keywords::NONE;
@@ -19494,6 +19502,7 @@ impl Game {
             + s.token_replacement_sources.owned_bytes()
             + s.discard_sources.owned_bytes()
             + s.scry_sources.owned_bytes()
+            + s.renown_sources.owned_bytes()
             + s.investigate_sources.owned_bytes()
             + (s.free_tokens.len()
                 + s.static_sources.len()

@@ -54,6 +54,7 @@ impl Game {
             exerted_this_turn: false,
             dealt_damage_this_incarnation: false,
             dealt_combat_damage_this_incarnation: false,
+            renowned: false,
             deathtouch_since_sba: false,
             growth: Stats::default(),
             gained_keywords: Keywords::NONE,

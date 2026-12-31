@@ -423,6 +423,14 @@ impl Game {
             self.state.scry_sources.register(id, already_registered);
         }
         if triggers().any(|ability| {
+            matches!(
+                ability.condition.event(),
+                TriggerCondition::BecomesRenowned { .. }
+            )
+        }) {
+            self.state.renown_sources.register(id, already_registered);
+        }
+        if triggers().any(|ability| {
             ability.condition.origin() != Some(TargetZone::Graveyard)
                 && ability.condition.event() == TriggerCondition::FirstInvestigateThisTurn
         }) {

@@ -810,6 +810,9 @@ impl Game {
             StatValue::SourceHasNotDealtDamage => i128::from(
                 source_object().is_some_and(|object| !object.dealt_damage_this_incarnation),
             ),
+            StatValue::SourceRenowned => i128::from(source_object().is_some_and(|object| {
+                object.zone == Zone::Battlefield && object.renowned
+            })),
             StatValue::MulticoloredPermanentsYouControl => objects()
                 .filter(|(id, object)| {
                     object.zone == Zone::Battlefield
