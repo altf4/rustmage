@@ -1,0 +1,80 @@
+{
+  "name": "Hixus, Prison Warden",
+  "catalogue_id": 18757,
+  "oracle_id": "02bff648-fbad-4d61-ab09-93993a5fda58",
+  "facts_sha256": "aa23d02b49e74678cf4b3552e3e0dcb7d011345d4f6b1083255be65518dbfbb1",
+  "physical_metadata_sha256": "2fefa4958d2815566f1dafdf5074694ae6003cf37707831140e4141b97924f51",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/h/HixusPrisonWarden.java",
+  "java_sha256": "b3536124a5826a55cfbcacfc14e6f087394b5c2a229ed8bbe7cc6b6da3c41b8a",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/DealsDamageToYouAllTriggeredAbility.java",
+      "sha256": "dd8ce8f940411a406dd5cbff9362bdd6924723f260b2ff5dd99474d1b471eec4"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/condition/common/SourceEnteredThisTurnCondition.java",
+      "sha256": "b9c22aae1f1981e0f78f0a779ad8490493d2fc1ee61ed52a0e71782a4f2a8612"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ExileUntilSourceLeavesEffect.java",
+      "sha256": "b996095b17f25f3acb6d649beaf87d3f4abca10338c9444419cca03029d940bf"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/FlashAbility.java",
+      "sha256": "f5bbe5b3d23af9bc03709718cf2fc47ca00dd9413b5d19a68adbd0fe48a53549"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SuperType.java",
+      "sha256": "4ec4cf97e8c73dee7d1d0e4be9f4b90eb980dcdcd26698fcb610aed30da9e6cc"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "c37c0bf0ea99fe000c8262cedbb3375bd188ca48267e45eafd0eee2a34d3b105"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/magic-origins-release-notes-2015-07-08",
+  "scryfall_reference": {
+    "scryfall_id": "d0c21a35-4b70-4de4-93ff-c0ccabdc39e0",
+    "set": "ori",
+    "collector_number": "19",
+    "uri": "https://scryfall.com/card/ori/19/hixus-prison-warden?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/d0c21a35-4b70-4de4-93ff-c0ccabdc39e0",
+    "type_line": "Legendary Creature — Human Soldier",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Aori+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "5e627cf2bcdd08e4884f1e106e4e0f37e1f9cb9eb6405036b61867d65ad45f5e",
+    "oracle_text_sha256": "47a973bb13f662895e7af6ebc96138ad82aa59592ea72fbebe5e1589f659a6e7"
+  },
+  "complete": false
+}

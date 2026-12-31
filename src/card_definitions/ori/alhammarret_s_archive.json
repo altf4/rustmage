@@ -1,0 +1,65 @@
+{
+  "name": "Alhammarret's Archive",
+  "catalogue_id": 18702,
+  "oracle_id": "d5c4d36c-54b3-4149-906b-a57a670260fc",
+  "facts_sha256": "47cc988ff23f04bd8f3cbcfaeea7565dc256478d7e1fc6f78d3bfb8ba8d617ac",
+  "physical_metadata_sha256": "f9368c0ab30f1659f2ed2d46ec1d4850b65b42180a4490683eb3060b6a132498",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/a/AlhammarretsArchive.java",
+  "java_sha256": "120a98211bc7549cba9c8f30520a675aa4169744f9f55bda60286de7808db187",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/SimpleStaticAbility.java",
+      "sha256": "1c9a66a2159199adcaae9d4286a63b525791d4974175c39bba959fb1599fb789"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/replacement/DrawExceptFirstDrawTwoReplacementEffect.java",
+      "sha256": "0be111da9f39048557d51ac5cfb023b0f6aa7e8b9d15a4a4dacc4a4f058f3d9e"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/replacement/GainDoubleLifeReplacementEffect.java",
+      "sha256": "e6c67472d01091fbaabe0a39ed992560934cd27598574c6d298509acb6ce5f5c"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SuperType.java",
+      "sha256": "4ec4cf97e8c73dee7d1d0e4be9f4b90eb980dcdcd26698fcb610aed30da9e6cc"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/watchers/common/CardsDrawnDuringDrawStepWatcher.java",
+      "sha256": "76313c1b0920d5b327d3e39600a9d94848fee1896522c452712e2d773701bd2d"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/magic-origins-release-notes-2015-07-08",
+  "scryfall_reference": {
+    "scryfall_id": "70afb856-6697-411b-b1aa-e9290a0bfd68",
+    "set": "ori",
+    "collector_number": "221",
+    "uri": "https://scryfall.com/card/ori/221/alhammarrets-archive?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/70afb856-6697-411b-b1aa-e9290a0bfd68",
+    "type_line": "Legendary Artifact",
+    "source_page": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=true&order=set&page=2&q=set%3Aori+lang%3Aen+game%3Apaper&unique=prints",
+    "response_sha256": "281520168327a49f1df0f84ce8748e580ff15e80b3441307639f1d658739dd1f",
+    "oracle_text_sha256": "08617e6709c5c54822dbbc1c1840e0abd944542d4b6269f6a7013bcc02158542"
+  },
+  "complete": false
+}

@@ -1,0 +1,55 @@
+{
+  "name": "Gold-Forged Sentinel",
+  "catalogue_id": 18750,
+  "oracle_id": "c338fb29-2dd2-4f76-ba3d-fa6770adcce8",
+  "facts_sha256": "ee2873c131c61c8c7cb2c14f31633b3e84761f541b454c8d7e3448fb77483a73",
+  "physical_metadata_sha256": "f71a6bafda5c64a3bf09c0af41e075dc1aa60ef33c74ca4443fa217a787841d1",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/g/GoldForgedSentinel.java",
+  "java_sha256": "91842ea09fd704eb30c27e3882bc1380dc58ca8e386e901f80a53f80ae9abdf8",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/FlyingAbility.java",
+      "sha256": "09562a8c8f00bf210252fa0449f9e729404937cfabd5d3664527ddc6e10b8ecb"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/magic-origins-release-notes-2015-07-08",
+  "scryfall_reference": {
+    "scryfall_id": "c9fdf08b-b812-4ad9-a4ca-3a9b7000b749",
+    "set": "ori",
+    "collector_number": "226",
+    "uri": "https://scryfall.com/card/ori/226/gold-forged-sentinel?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/c9fdf08b-b812-4ad9-a4ca-3a9b7000b749",
+    "type_line": "Artifact Creature — Chimera",
+    "source_page": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=true&order=set&page=2&q=set%3Aori+lang%3Aen+game%3Apaper&unique=prints",
+    "response_sha256": "281520168327a49f1df0f84ce8748e580ff15e80b3441307639f1d658739dd1f",
+    "oracle_text_sha256": "75a4c2fe3b9e4d3cd2bd3d7787c7c138adf405fad5c27011227787947baf9b14"
+  },
+  "complete": false
+}

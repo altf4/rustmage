@@ -1,0 +1,60 @@
+{
+  "name": "Topan Freeblade",
+  "catalogue_id": 18837,
+  "oracle_id": "9e2cd0d5-1537-412b-9ecd-989ab4ac2700",
+  "facts_sha256": "4fe2976fb6d9514e4adb92031d6018ebca12ea7a7c946951f984ab33f10c11c3",
+  "physical_metadata_sha256": "b93c76b1b768f152b7d373b7768c04d28ef9a7931ad16e3859970c4494df2dba",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/t/TopanFreeblade.java",
+  "java_sha256": "a2910bf2ff97a130f0627f94c8c97bc9a1e70ba2ded60bbcb50ed63a82783737",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/RenownAbility.java",
+      "sha256": "57d9eece9d5a2c57d70099271580de8226c497dcee2bd5b058dea60eb534257b"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/VigilanceAbility.java",
+      "sha256": "b13667e57e722e4e7d363513465e99b399fd04b268ec6ec4039edc1142420a7a"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/magic-origins-release-notes-2015-07-08",
+  "scryfall_reference": {
+    "scryfall_id": "b9ef727b-3e67-46d2-80f9-b1d483977b05",
+    "set": "ori",
+    "collector_number": "36",
+    "uri": "https://scryfall.com/card/ori/36/topan-freeblade?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/b9ef727b-3e67-46d2-80f9-b1d483977b05",
+    "type_line": "Creature — Human Soldier",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Aori+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "5e627cf2bcdd08e4884f1e106e4e0f37e1f9cb9eb6405036b61867d65ad45f5e",
+    "oracle_text_sha256": "50213ed400afa11d2f28dfeffcac154ef6b07bee03820b46c23eb9563edba9b0"
+  },
+  "complete": false
+}

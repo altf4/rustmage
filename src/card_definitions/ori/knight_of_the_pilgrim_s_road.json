@@ -1,0 +1,55 @@
+{
+  "name": "Knight of the Pilgrim's Road",
+  "catalogue_id": 18767,
+  "oracle_id": "40999aa6-6424-42e4-9d47-33bee6bbb886",
+  "facts_sha256": "6815dce441766db681c6676f0c97d79f0d872d42fab67a6d21b2a9007c80dd04",
+  "physical_metadata_sha256": "0aadf2d09e06e511d60a9e23bf651dfcf2e9874942a380b6fbab962ff0d09374",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/k/KnightOfThePilgrimsRoad.java",
+  "java_sha256": "f1afe55e02acc859db7875aca8e47fda2d431d85ae6ccbc10f3bb6dc7cfbc5ae",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/RenownAbility.java",
+      "sha256": "57d9eece9d5a2c57d70099271580de8226c497dcee2bd5b058dea60eb534257b"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/magic-origins-release-notes-2015-07-08",
+  "scryfall_reference": {
+    "scryfall_id": "b9de5f39-b07a-4272-8992-ed971132c9c4",
+    "set": "ori",
+    "collector_number": "20",
+    "uri": "https://scryfall.com/card/ori/20/knight-of-the-pilgrims-road?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/b9de5f39-b07a-4272-8992-ed971132c9c4",
+    "type_line": "Creature — Human Knight",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Aori+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "5e627cf2bcdd08e4884f1e106e4e0f37e1f9cb9eb6405036b61867d65ad45f5e",
+    "oracle_text_sha256": "ba871c3f2155ebe1365568f57a1ad341427a5fbda594d5340d2a65c3894698bc"
+  },
+  "complete": false
+}
