@@ -955,6 +955,21 @@ fn paid_colors_bound_a_private_creature_instant_or_sorcery_search_before_a_free_
         },
     );
     act(&mut game, Action::PayCosts { payment: [0; 6] });
+    let cast = game.state.stack.last().unwrap();
+    assert_eq!(cast.cast.unwrap().method, CastMethod::Free);
+    assert_eq!(cast.source.unwrap().id, instant);
+    assert_eq!(
+        game.observe(player)
+            .resolution_free_casts
+            .unwrap()
+            .casts_remaining,
+        Some(0)
+    );
+    assert_eq!(
+        game.legal_actions(),
+        [Action::Concede, Action::FinishResolutionCasts]
+    );
+    act(&mut game, Action::FinishResolutionCasts);
     settle(&mut game);
     assert_eq!(game.state.players[opponent.index()].life, 18);
 
