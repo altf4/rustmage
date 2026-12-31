@@ -11291,8 +11291,15 @@ impl Game {
                         self.item_amount(amount, &item),
                     );
                 }
-                Instruction::SacrificeNonlandsExceptTypeChoices { by_controller } => {
-                    if self.start_nonland_type_choices(&item, by_controller) {
+                Instruction::SacrificeNonlandsExceptTypeChoices { .. }
+                | Instruction::SacrificeNonlandsExceptChosenPermanentsByType => {
+                    let (by_controller, include_lands) = match instruction {
+                        Instruction::SacrificeNonlandsExceptTypeChoices { by_controller } => {
+                            (by_controller, false)
+                        }
+                        _ => (true, true),
+                    };
+                    if self.start_keep_types_then_sacrifice(&item, by_controller, include_lands) {
                         return Ok(());
                     }
                 }

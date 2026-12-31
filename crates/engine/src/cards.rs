@@ -8001,6 +8001,9 @@ pub enum Instruction {
     SacrificeNonlandsExceptTypeChoices {
         by_controller: bool,
     },
+    /// The controller keeps a permanent of each eligible type for each player.
+    /// Lands can fill a type slot and are never sacrificed by this instruction.
+    SacrificeNonlandsExceptChosenPermanentsByType,
     /// Each player chooses one controlled nonland, then return all other nonlands together.
     ReturnNonlandsExceptEachPlayersChoice,
     /// Each player chooses creatures within the power budget in APNAP order,
