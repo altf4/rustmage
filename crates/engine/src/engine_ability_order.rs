@@ -822,6 +822,62 @@ fn independent_grants(
     Some(order.into_iter())
 }
 
+/// With only additive grants, a single-keyword reader cannot resolve while
+/// another effect can still make a recipient qualify. Evaluate the shared
+/// grants once if no reader writes a watched keyword. A reader that adds
+/// an ordered ability can move past a different grant, so keep dependency
+/// ordering whenever that would be observable in a frozen view.
+fn independent_keyword_readers(
+    effects: &[LayerSixEffect],
+    objects: &[LayerSixObject],
+) -> Option<Vec<usize>> {
+    let mut watched = Keywords::NONE;
+    let mut ordinary = Keywords::NONE;
+    let mut grantors = 0;
+    let mut conditional_ability = false;
+    legality_work::layer_six_dependency_rows(effects.len());
+    for effect in legality_work::rows(effects) {
+        if !effect.active(objects) {
+            return None;
+        }
+        match &effect.action {
+            LayerSixAction::PlusOneKeywords(_)
+            | LayerSixAction::CreatureKeywords {
+                prohibit: false, ..
+            } => {}
+            LayerSixAction::SubtypeActivation { .. } => grantors += 1,
+            LayerSixAction::GrantEach(rows) => {
+                let mut conditional = false;
+                let mut grants = false;
+                for row in legality_work::rows(rows) {
+                    if !row.mana.is_empty() {
+                        return None;
+                    }
+                    match row.condition {
+                        GrantCondition::Always => {}
+                        GrantCondition::Keyword(keyword) if keyword.is_single_keyword() => {
+                            watched = watched.union(keyword);
+                            conditional = true;
+                        }
+                        _ => return None,
+                    }
+                    ordinary = ordinary.union(row.keywords);
+                    grants |= !row.abilities.is_empty();
+                }
+                conditional_ability |= conditional && grants;
+                grantors += usize::from(grants);
+            }
+            _ => return None,
+        }
+    }
+    if ordinary.intersects(watched) || conditional_ability && grantors > 1 {
+        return None;
+    }
+    let mut order: Vec<_> = (0..effects.len()).collect();
+    linear::order(&mut order, |&i| u128::from(effects[i].timestamp));
+    Some(order)
+}
+
 /// Effects that already started in an earlier layer have no provider
 /// dependency here. With only unconditional rows, their changes still
 /// apply in timestamp order, including unconditional ability removal.
@@ -940,6 +996,16 @@ pub(super) fn apply_layer_six<W: ability_world::CharacteristicWorld + ?Sized>(
     });
     let mut removal_cutoff =
         legality_work::table(0usize, if share_activations { objects.len() } else { 0 });
+    if shared_keywords
+        && keyword_readers
+        && let Some(order) = independent_keyword_readers(effects, &objects)
+    {
+        apply_shared_keywords(world, &mut objects, effects, order.clone());
+        independent = Some(order.into_iter());
+        // Only the ordinary rows are left to apply in the forward pass.
+        shared_keywords = false;
+        keyword_readers = false;
+    }
     let defer_shared_keywords = shared_keywords && !keyword_readers;
     loop {
         let next =
@@ -1448,8 +1514,8 @@ impl CreatureGrants {
     }
 }
 
-/// If no effect reads the granted keywords, walk the selected effects in
-/// reverse order. At each removal only the later grants survive.
+/// Walk the selected effects in reverse order. At each removal only the
+/// later grants survive.
 /// The final pass visits each potential recipient once. No provider/recipient
 /// product is needed, and the original per-provider start flags are preserved.
 fn apply_shared_keywords<W: ability_world::CharacteristicWorld + ?Sized>(

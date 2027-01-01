@@ -213,8 +213,10 @@ effects backwards. Track grants per controller and exclude a provider
 that grants a keyword only to other creatures. A second distinct provider
 can cover that exclusion. At a removal, preserve later grants and block
 earlier grants of the removed keywords on that recipient. Finish with a
-single pass over the creatures. Keep individual grants for counted
-instances and for effects that read a keyword during ordering.
+single pass over the creatures. A single-keyword condition can read
+this shared result when grants only add keywords, readers do not change
+watched keywords and changing the order cannot reorder visible abilities.
+Keep individual grants for counted instances and other dependencies.
 
 Fixed bonuses for a single controlled creature subtype can share a sum
 by controller and type. Only subtract a provider's own contribution for

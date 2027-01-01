@@ -1212,6 +1212,11 @@ fn scan(root: &Path) -> BTreeSet<String> {
         ("engine_ability_order.rs", "independent_grants", "order"),
         (
             "engine_ability_order.rs",
+            "independent_keyword_readers",
+            "order",
+        ),
+        (
+            "engine_ability_order.rs",
             "apply_layer_six",
             "apply_shared_keywords",
         ),
