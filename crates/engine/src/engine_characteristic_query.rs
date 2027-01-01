@@ -355,6 +355,10 @@ fn battlefield_keywords(fragment: &StaticAbilityFragment) -> Option<Keywords> {
 struct AttackHaste {
     source_only: linear::IdSet,
     shared: Vec<(crate::cards::KeywordGrant, Player, Option<CardId>)>,
+    multicolored: Option<ObjectRef>,
+    counter: Option<(ObjectRef, crate::cards::CounterGrant)>,
+    equipped: bool,
+    modified: bool,
     possible_for_all: bool,
 }
 
@@ -1706,37 +1710,98 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         }
         (stats, keywords)
     }
+    /// Only resolve printed conditions built entirely from point lookups.
+    /// A board-wide predicate still belongs to the bounded attacker check.
+    fn possible_haste_condition(&self, source: CardId, condition: StatValue) -> bool {
+        let unknown = std::cell::Cell::new(false);
+        let value = linear::stat(condition, |term| match term {
+            StatValue::Fixed(_)
+            | StatValue::ControllerTurn
+            | StatValue::SourceClassLevelAtLeast(_)
+            | StatValue::SourceEnteredThisTurn => {
+                self.stat_value(term, self.reference(source), self.object(source).controller)
+            }
+            _ => {
+                unknown.set(true);
+                0
+            }
+        });
+        unknown.get() || value != 0
+    }
+
     /// Pool identical haste filters, keeping the exclusion for "other" until
-    /// a second source supplies the same grant. Ignore conditions only here:
-    /// each survivor still needs an actual eligibility check. Exceptional
+    /// a second source supplies the same grant. Only test indexed source
+    /// conditions here. Each survivor still needs the full check. Exceptional
     /// grants or more than one menu's worth of filters keep all candidates.
     fn attack_haste_sources(&self) -> AttackHaste {
         use StaticAbilityFragment as F;
         let mut haste = AttackHaste::default();
-        if self.roles().is_some_and(|roles| {
-            legality_work::rows(&self.live_stat_index().keywords)
-                .iter()
-                .any(|&(i, slot)| {
-                    roles.live_static[i].effects[slot]
-                        .keywords
-                        .contains(Keywords::HASTE)
-                })
-        }) {
-            haste.possible_for_all = true;
-            return haste;
+        if let Some(roles) = self.roles() {
+            for &(i, slot) in legality_work::rows(&self.live_stat_index().keywords) {
+                let row = &roles.live_static[i];
+                let effect = &row.effects[slot];
+                if !effect.keywords.contains(Keywords::HASTE) {
+                    continue;
+                }
+                let ours = self.object(row.source.card).controller == self.state.active;
+                match effect.recipients {
+                    LiveStatRecipients::EquippedCreaturesYouControl => haste.equipped |= ours,
+                    LiveStatRecipients::ModifiedCreaturesYouControl => haste.modified |= ours,
+                    _ => {
+                        haste.possible_for_all = true;
+                        return haste;
+                    }
+                }
+            }
         }
         for &source in legality_work::rows(&self.index_contributors().keywords) {
             let controller = self.object(source).controller;
+            let ours = controller == self.state.active;
             for fragment in self.recipe(source).definition.static_fragments() {
                 if battlefield_keywords(fragment).is_none_or(|mask| !mask.contains(Keywords::HASTE))
                 {
                     continue;
                 }
-                let (F::KeywordGrant(grant) | F::StaticRuleGrant(grant)) = *fragment else {
-                    haste.possible_for_all = true;
-                    return haste;
+                let grant = match *fragment {
+                    F::ControlledMulticoloredCreatureKeywords(_) => {
+                        if ours {
+                            haste.multicolored = Some(self.reference(source));
+                        }
+                        continue;
+                    }
+                    F::ConditionalEquippedCreatureKeywords { condition, .. } => {
+                        haste.equipped |= ours && self.possible_haste_condition(source, condition);
+                        continue;
+                    }
+                    F::ControlledEquippedCreatureKeywords(_)
+                    | F::ControlledEquippedSubtypeKeywords { .. } => {
+                        haste.equipped |= ours;
+                        continue;
+                    }
+                    F::CounterKeywords(filter) | F::CounterRule(filter) => {
+                        // Repeated +1/+1 grants already use the ordered layer.
+                        if ours
+                            && haste
+                                .counter
+                                .replace((self.reference(source), filter))
+                                .is_some()
+                        {
+                            haste.possible_for_all = true;
+                            return haste;
+                        }
+                        continue;
+                    }
+                    F::KeywordGrant(grant) | F::StaticRuleGrant(grant) => grant,
+                    _ => {
+                        haste.possible_for_all = true;
+                        return haste;
+                    }
                 };
-                if grant.own_turn && controller != self.state.active {
+                if grant.own_turn && !ours
+                    || grant
+                        .condition
+                        .is_some_and(|condition| !self.possible_haste_condition(source, condition))
+                {
                     continue;
                 }
                 if grant.source_only() {
@@ -1763,6 +1828,31 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
             }
         }
         haste
+    }
+
+    /// The contributor index gives this recipient's attachments only. Inspect
+    /// each edge a bounded number of times even with many copies of a lord.
+    fn possible_attached_haste(&self, haste: &AttackHaste, id: CardId) -> bool {
+        use StaticAbilityFragment as F;
+        let target = self.reference(id);
+        let attachments = self.index_contributors().attachments_for(target);
+        if attachments.is_empty() {
+            return false;
+        }
+        haste.equipped && self.equipped(id)
+            || haste.modified && self.attachment_status_from(target, attachments).1
+            || attachments.iter().any(|&source| {
+                self.object(source)
+                    .card
+                    .static_fragments()
+                    .any(|fragment| match *fragment {
+                        F::AttachmentKeywords(mask) => mask.contains(Keywords::HASTE),
+                        F::AttachmentConditionalBonus { bonus, .. } => {
+                            bonus.keywords.contains(Keywords::HASTE)
+                        }
+                        _ => false,
+                    })
+            })
     }
 
     /// Return whether defender is certain and haste is possible.
@@ -1797,10 +1887,14 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                 || present.contains(Keywords::HASTE)
                 || haste.possible_for_all
                 || haste.source_only.contains(id)
-                || !self
-                    .index_contributors()
-                    .attachments_for(self.reference(id))
-                    .is_empty()
+                || haste
+                    .multicolored
+                    .is_some_and(|source| self.controlled_multicolored_creature(source, id))
+                || haste.counter.is_some_and(|(source, filter)| {
+                    ability_evaluation::counter_keywords(self, source, id, filter).is_some()
+                })
+                || haste.modified && self.counter_amounts(id).has_any()
+                || self.possible_attached_haste(&haste, id)
                 || recipe.definition.static_fragments().any(has_haste_fragment)
                 || object.card.static_fragments().any(has_haste_fragment)
                 || {
