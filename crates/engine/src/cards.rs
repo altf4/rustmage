@@ -9370,6 +9370,11 @@ pub enum Instruction {
     IfPaidDiscardWasNonland {
         skip: usize,
     },
+    /// Check the effective creature types of a known card discarded to pay this cost.
+    IfPaidDiscardWasSubtype {
+        subtype: &'static str,
+        skip: usize,
+    },
     /// Resolve one instance of firebending and add its combat-retained red mana.
     AddCombatRed(AmountValue),
     /// Scry or surveil for one player, preserving private card order
@@ -15897,6 +15902,8 @@ pub enum TriggerCondition {
     CreatureCardsEnterYourGraveyard,
     /// One trigger for each matching physical card, including simultaneous arrivals.
     CreatureCardEntersYourGraveyard,
+    /// One trigger per actual creature card entering an opponent's graveyard from any zone.
+    CreatureCardEntersOpponentGraveyard,
     /// One post-move trigger for each physical card entering a related player's graveyard.
     CardEntersGraveyard(CastRelation),
     /// One simultaneous batch of physical creature cards arriving in any graveyards.
@@ -16086,11 +16093,17 @@ pub enum TriggerCondition {
         relation: CastRelation,
         kinds: u16,
     },
-    /// One event for one or more discarded cards with any of the specified kinds.
+    /// One trigger per discard with known characteristics and none of these kinds.
+    DiscardedExcludingKinds {
+        relation: CastRelation,
+        excluded: u16,
+    },
+    /// One event for one or more discarded cards with none of these kinds.
     DiscardedOneOrMoreExcludingKinds {
         relation: CastRelation,
         excluded: u16,
     },
+    /// One event for one or more discarded cards with any of the specified kinds.
     DiscardedKindsOneOrMore {
         relation: CastRelation,
         kinds: u16,

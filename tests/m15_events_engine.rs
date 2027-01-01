@@ -313,3 +313,247 @@ fn subtype_attack_requirements_share_providers_across_the_declaration() {
         }
     }
 }
+
+const ZOMBIE: Card = Card::from_catalogue_id(5258);
+
+#[test]
+fn paid_discard_subtype_uses_known_predeparture_types_and_survives_restore() {
+    const REWARD: CardRules = CardRules {
+        effect: Effect::Permanent,
+        activated: &[ActivatedAbility::untargeted(
+            ActivationCost {
+                additional: Some(AdditionalCost {
+                    kind: EffectChoiceKind::Discard,
+                    filter: SacrificeFilter::CREATURE,
+                }),
+                ..ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::Black]))
+            },
+            &[
+                Instruction::draw(1),
+                Instruction::IfPaidDiscardWasSubtype {
+                    subtype: "Zombie",
+                    skip: 1,
+                },
+                Instruction::create_tapped_tokens(ZOMBIE, 1),
+            ],
+        )],
+        ..CardRules::EMPTY
+    };
+    let provider = Card::from_name("Short Bow").unwrap();
+    let _rules = fixture_rules::activate(&[(provider, &REWARD)]);
+    let p = Player::P1;
+    let q = p.other();
+    for (name, nexus, redirect, expected) in [
+        ("Walking Corpse", false, false, 1),
+        ("Universal Automaton", false, true, 1),
+        ("Goblin Assailant", true, false, 1),
+        ("Goblin Assailant", false, false, 0),
+    ] {
+        let mut g = scenario(p);
+        let card = spawn(&mut g, p, provider, Zone::Battlefield);
+        let nexus = nexus.then(|| put(&mut g, p, "Maskwood Nexus", Zone::Battlefield));
+        if redirect {
+            put(&mut g, q, "Rest in Peace", Zone::Battlefield);
+        }
+        let land = put(&mut g, p, "Forest", Zone::Hand);
+        let opposing = put(&mut g, q, name, Zone::Hand);
+        let activate = Action::AnnounceActivate {
+            card,
+            ability: 0,
+            counter_payment: Counters::default(),
+        };
+        reject(&mut g, activate.clone());
+        let selected = put(&mut g, p, name, Zone::Hand);
+        put(&mut g, p, "Bear Cub", Zone::Hand);
+        act(&mut g, activate);
+        for illegal in [opposing, land] {
+            let object = g.object_ref(illegal);
+            reject(&mut g, Action::ChooseAdditionalCost { object });
+        }
+        let choose = Action::ChooseAdditionalCost {
+            object: g.object_ref(selected),
+        };
+        let index = g
+            .legal_actions()
+            .iter()
+            .position(|action| *action == choose)
+            .unwrap();
+        let revision = g.revision();
+        let mut indexed = g.clone();
+        act(&mut g, choose);
+        indexed.apply_index(p, revision, index).unwrap();
+        assert_eq!(indexed.snapshot(), g.snapshot());
+        assert!(g.observe(q).additional_cost.is_none());
+        assert!(g.observe(q).objects.iter().all(|view| view.id != selected));
+        pay(&mut g);
+        assert_eq!(
+            g.object_view(selected).zone,
+            if redirect {
+                Zone::Exile
+            } else {
+                Zone::Graveyard
+            }
+        );
+        let paid = g.snapshot();
+        if let Some(id) = nexus {
+            g.move_object(id, Zone::Exile);
+        }
+        g.move_object(card, Zone::Exile);
+        g.move_object(selected, Zone::Hand);
+        settle(&mut g);
+        assert_eq!(g.controlled_token_ids(p).count(), expected, "{name}");
+        assert_eq!(g.state.players[p.index()].cards_drawn_this_turn, 1);
+        g.restore(&paid).unwrap();
+        settle(&mut g);
+        assert_eq!(g.controlled_token_ids(p).count(), expected);
+        assert!(g.controlled_token_ids(p).all(|id| {
+            let token = g.object_view(id);
+            token.tapped && token.card == ZOMBIE
+        }));
+    }
+}
+
+#[test]
+fn opposing_discards_queue_each_matching_condition_per_card() {
+    const WATCH: CardRules = CardRules {
+        effect: Effect::Permanent,
+        triggers: &[
+            TriggeredAbility::untargeted(
+                TriggerCondition::DiscardedKinds {
+                    relation: CastRelation::Opponent,
+                    kinds: CREATURE_KIND,
+                },
+                &[Instruction::create_tokens(ZOMBIE, 1)],
+            ),
+            TriggeredAbility::untargeted(
+                TriggerCondition::DiscardedKinds {
+                    relation: CastRelation::Opponent,
+                    kinds: LAND_KIND,
+                },
+                &[Instruction::AddMana(ManaProduction::Fixed([
+                    0, 0, 2, 0, 0, 0,
+                ]))],
+            ),
+            TriggeredAbility::untargeted(
+                TriggerCondition::DiscardedExcludingKinds {
+                    relation: CastRelation::Opponent,
+                    excluded: CREATURE_KIND | LAND_KIND,
+                },
+                &[Instruction::draw(1)],
+            ),
+        ],
+        ..CardRules::EMPTY
+    };
+    let provider = Card::from_name("Short Bow").unwrap();
+    let _rules = fixture_rules::activate(&[(provider, &WATCH)]);
+    for p in [Player::P0, Player::P1] {
+        let q = p.other();
+        let mut g = scenario(q);
+        spawn(&mut g, p, provider, Zone::Battlefield);
+        let spell = put(&mut g, q, "Shock", Zone::Hand);
+        let second = put(&mut g, q, "Opt", Zone::Hand);
+        let ally = put(&mut g, p, "Shock", Zone::Hand);
+        let land = put(&mut g, q, "Forest", Zone::Hand);
+        g.set_copy_recipe(
+            g.object_ref(land),
+            CopyRecipe::new(Card::Forest).with_exceptions(CopyExceptions {
+                add_card_types: CREATURE_KIND,
+                ..CopyExceptions::NONE
+            }),
+        );
+        assert_eq!(g.current_kinds(land) & 3, 3);
+        let mana = g.state.players[p.index()].mana[2];
+        g.discard_batch(&[spell, second, ally, land], None);
+        assert_eq!(g.state.pending_triggers.len(), 4);
+        assert!(
+            g.state
+                .pending_triggers
+                .iter()
+                .all(|trigger| trigger.discard_event.unwrap().amount == 1)
+        );
+        g.prepare_triggers();
+        order(&mut g);
+        assert_eq!(g.state.stack.len(), 4);
+        assert_eq!(g.state.players[p.index()].mana[2], mana);
+        settle(&mut g);
+        assert_eq!(g.state.players[p.index()].cards_drawn_this_turn, 2);
+        assert_eq!(g.controlled_token_ids(p).count(), 1);
+        assert_eq!(g.state.players[p.index()].mana[2], mana + 2);
+
+        let picker = put(&mut g, q, "Goblin Picker", Zone::Battlefield);
+        let discarded = put(&mut g, q, "Shock", Zone::Hand);
+        act(
+            &mut g,
+            Action::AnnounceActivate {
+                card: picker,
+                ability: 0,
+                counter_payment: Counters::default(),
+            },
+        );
+        let object = g.object_ref(discarded);
+        act(&mut g, Action::ChooseAdditionalCost { object });
+        pay(&mut g);
+        assert_eq!(g.state.stack.len(), 2);
+        settle(&mut g);
+        assert_eq!(g.state.players[p.index()].cards_drawn_this_turn, 3);
+        assert_eq!(g.state.players[q.index()].cards_drawn_this_turn, 1);
+    }
+}
+
+#[test]
+fn opponent_graveyard_arrivals_use_destination_owner_and_surviving_observers() {
+    const WATCH: CardRules = CardRules {
+        effect: Effect::Permanent,
+        triggers: &[TriggeredAbility::untargeted(
+            TriggerCondition::CreatureCardEntersOpponentGraveyard,
+            &[Instruction::gain_life(1)],
+        )],
+        ..CardRules::EMPTY
+    };
+    let provider = Card::from_name("Short Bow").unwrap();
+    let _rules = fixture_rules::activate(&[(provider, &WATCH)]);
+    for p in [Player::P0, Player::P1] {
+        let q = p.other();
+        let mut g = scenario(p);
+        let source = spawn(&mut g, p, provider, Zone::Battlefield);
+        for name in ["Hill Giant", "Shock", "Bear Cub"] {
+            put(&mut g, q, name, Zone::Library);
+        }
+        let mut redirected = g.clone();
+        put(&mut redirected, p, "Rest in Peace", Zone::Battlefield);
+        redirected.mill_without_resolution_results(q, 3);
+        assert!(redirected.state.pending_triggers.is_empty());
+        g.mill_without_resolution_results(q, 3);
+        assert_eq!(g.state.pending_triggers.len(), 2);
+        g.prepare_triggers();
+        order(&mut g);
+        settle(&mut g);
+        assert_eq!(g.state.players[p.index()].life, 22);
+        let stolen = put(&mut g, q, "Hill Giant", Zone::Battlefield);
+        let donated = put(&mut g, p, "Hill Giant", Zone::Battlefield);
+        g.record_control(g.object_ref(stolen), p, None);
+        g.record_control(g.object_ref(donated), q, None);
+        g.create_tokens(q, ZOMBIE, 1, false);
+        let token = g.controlled_token_ids(q).next().unwrap();
+        for lose_source in [true, false] {
+            let mut branch = g.clone();
+            let mut batch = vec![stolen, donated, token];
+            if lose_source {
+                batch.push(source);
+            }
+            let sources = branch.death_trigger_sources();
+            let events = branch.move_objects_raw(&batch, Zone::Graveyard);
+            branch.finish_zone_events(&events, &sources);
+            assert_eq!(
+                branch.state.pending_triggers.len(),
+                usize::from(!lose_source)
+            );
+            branch.prepare_triggers();
+            settle(&mut branch);
+            assert_eq!(
+                branch.state.players[p.index()].life,
+                if lose_source { 22 } else { 23 }
+            );
+        }
+    }
+}

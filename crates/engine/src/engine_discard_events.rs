@@ -197,27 +197,32 @@ impl Game {
     ) {
         self.discard_batch_with_cycle_x(cards, cycled, cause, after, None);
     }
-    pub(super) fn discard_card_cost(&mut self, card: ObjectRef) -> Option<PaidAdditionalCostView> {
-        assert_eq!(self.object_ref(card.card), card);
-        let paid = self.discard_cost_batch(&[card.card], false);
-        (paid.count != 0).then_some(paid)
-    }
-
     pub(super) fn discard_cost_batch(
         &mut self,
         cards: &[CardId],
         record_mana_value: bool,
+        record_creature_types: bool,
     ) -> PaidAdditionalCostView {
         let events = self.discard_batch_with_cycle_x(cards, None, None, None, None);
         // Movement freezes each exact card before it leaves the hand. Apply
         // the same known-characteristics rule as discard type receipts.
         let mut discarded_kinds = None;
         let mut discarded_mana_value = None;
+        let mut discarded_creature_types: Option<subtypes::CreatureTypeSet> = None;
         for event in legality_work::rows(&events) {
             let Some(kinds) = self.discarded_card_kinds(event) else {
                 continue;
             };
             discarded_kinds = Some(discarded_kinds.unwrap_or(0) | kinds);
+            if record_creature_types {
+                let types = event
+                    .before
+                    .granted_subtypes
+                    .creature_type_set(event.before.card);
+                discarded_creature_types
+                    .get_or_insert_default()
+                    .union(types);
+            }
             if record_mana_value {
                 discarded_mana_value = Some(
                     discarded_mana_value
@@ -240,6 +245,7 @@ impl Game {
             sacrificed_characteristics: None,
             sacrificed_creature_types: None,
             discarded_kinds,
+            discarded_creature_types,
             discarded_mana_value,
         }
     }
@@ -590,6 +596,9 @@ impl Game {
                     TriggerCondition::DiscardedKindsOneOrMore { relation, kinds } => {
                         (relation, true, kinds)
                     }
+                    TriggerCondition::DiscardedExcludingKinds { relation, .. } => {
+                        (relation, false, 0)
+                    }
                     TriggerCondition::DiscardedOneOrMoreExcludingKinds { relation, .. } => {
                         (relation, true, 0)
                     }
@@ -612,7 +621,10 @@ impl Game {
                                     TriggerCondition::Cycled { .. } => {
                                         cycled == Some(event.before.reference)
                                     }
-                                    TriggerCondition::DiscardedOneOrMoreExcludingKinds {
+                                    TriggerCondition::DiscardedExcludingKinds {
+                                        excluded, ..
+                                    }
+                                    | TriggerCondition::DiscardedOneOrMoreExcludingKinds {
                                         excluded,
                                         ..
                                     } => self

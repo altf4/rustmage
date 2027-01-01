@@ -253,6 +253,7 @@ impl Game {
                             | TriggerCondition::CardEntersGraveyard(_)
                             | TriggerCondition::LandCardEntersYourGraveyard
                             | TriggerCondition::CreatureCardEntersYourGraveyard
+                            | TriggerCondition::CreatureCardEntersOpponentGraveyard
                             | TriggerCondition::LandCardsEnterYourGraveyard
                             | TriggerCondition::FirstLandCardsEnterYourGraveyard
                             | TriggerCondition::CreatureDiesOrCreatureCardEntersGraveyardFromLibrary

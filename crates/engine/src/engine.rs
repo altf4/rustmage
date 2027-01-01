@@ -13951,6 +13951,7 @@ impl Game {
                     && event.before.has_subtype("Klingon")
             }),
             discarded_kinds: None,
+            discarded_creature_types: None,
             discarded_mana_value: None,
             sacrificed_suspected: events.iter().any(|event| {
                 event.sacrificed_by.is_some() && suspected.contains(&event.before.reference)

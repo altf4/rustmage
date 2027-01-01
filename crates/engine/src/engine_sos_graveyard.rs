@@ -348,6 +348,12 @@ impl Game {
                         (1, None, true, None)
                     }
                     TriggerCondition::CreatureCardEntersYourGraveyard => (1, None, true, owner),
+                    TriggerCondition::CreatureCardEntersOpponentGraveyard => (
+                        crate::cards::CREATURE_KIND,
+                        None,
+                        true,
+                        Some(source.controller.other()),
+                    ),
                     TriggerCondition::CardEntersGraveyard(relation) => (
                         u16::MAX,
                         None,

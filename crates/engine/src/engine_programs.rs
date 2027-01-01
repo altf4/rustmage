@@ -1897,6 +1897,7 @@ impl Game {
                     | TriggerCondition::CardEntersGraveyard(_)
                     | TriggerCondition::LandCardEntersYourGraveyard
                     | TriggerCondition::CreatureCardEntersYourGraveyard
+                    | TriggerCondition::CreatureCardEntersOpponentGraveyard
                     | TriggerCondition::LandCardsEnterYourGraveyard
                     | TriggerCondition::FirstLandCardsEnterYourGraveyard
                     | TriggerCondition::CreatureDiesOrCreatureCardEntersGraveyardFromLibrary
@@ -1955,6 +1956,7 @@ impl Game {
                     | TriggerCondition::DiscardedKinds { .. }
                     | TriggerCondition::DiscardedSubtypeOrDisturb(_)
                     | TriggerCondition::DiscardedKindsOneOrMore { .. }
+                    | TriggerCondition::DiscardedExcludingKinds { .. }
                     | TriggerCondition::DiscardedOneOrMoreExcludingKinds { .. }
                     | TriggerCondition::ControlledCreatureCombatDamageOwnTurn
                     | TriggerCondition::SourceDealtDamage
@@ -16247,6 +16249,14 @@ impl Game {
                                 }
                                 _ => unreachable!("sacrifice condition"),
                             });
+                    if !matches {
+                        self.state.resolving.as_mut().ok_or("active resolution")?.pc += skip;
+                    }
+                }
+                Instruction::IfPaidDiscardWasSubtype { subtype, skip } => {
+                    let matches = item.paid_additional_cost.as_ref()
+                        .and_then(|paid| paid.discarded_creature_types)
+                        .is_some_and(|types| types.contains(subtype));
                     if !matches {
                         self.state.resolving.as_mut().ok_or("active resolution")?.pc += skip;
                     }

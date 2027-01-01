@@ -490,6 +490,7 @@ impl Game {
                     | TriggerCondition::NontokenSacrificedOrPermanentDiscarded(_)
                     | TriggerCondition::DiscardedSubtypeOrDisturb(_)
                     | TriggerCondition::DiscardedKindsOneOrMore { .. }
+                    | TriggerCondition::DiscardedExcludingKinds { .. }
                     | TriggerCondition::DiscardedOneOrMoreExcludingKinds { .. }
             )
         }) {
@@ -565,6 +566,7 @@ impl Game {
                         | TriggerCondition::CardEntersGraveyard(_)
                         | TriggerCondition::LandCardEntersYourGraveyard
                         | TriggerCondition::CreatureCardEntersYourGraveyard
+                        | TriggerCondition::CreatureCardEntersOpponentGraveyard
                         | TriggerCondition::LandCardsEnterYourGraveyard
                         | TriggerCondition::FirstLandCardsEnterYourGraveyard
                         | TriggerCondition::PermanentCardEntersYourGraveyardFromLibrary
