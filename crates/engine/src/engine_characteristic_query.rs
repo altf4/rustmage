@@ -4,8 +4,11 @@
 use super::ability_evaluation::AbilityEvaluation;
 use super::ability_world::CharacteristicWorld;
 use super::*;
-use crate::cards::{LiveStatValue, LiveStaticEffect, RoleKind, StaticAbilityFragment};
+use crate::cards::{
+    CreatureType, LiveStatValue, LiveStaticEffect, RoleKind, StaticAbilityFragment,
+};
 use std::cell::{LazyCell, OnceCell, RefCell};
+use std::collections::BTreeMap;
 use std::ops::RangeBounds;
 
 #[cfg(feature = "test-support")]
@@ -36,9 +39,52 @@ struct StatProviderIndex {
     shared: Vec<CardId>,
     // Fixed modifiers shared by the face-down creatures of each controller.
     face_down: Option<Box<[Stats; 2]>>,
+    other_subtypes: Option<Box<[SubtypeBonuses; 2]>>,
     // Each local source keeps its position relative to the shared providers.
     local_positions: linear::IdMap<Vec<(usize, CardId)>>,
     battlefield_counts: [RefCell<Vec<(CountFilter, i128)>>; 2],
+}
+
+type SubtypeBonuses = BTreeMap<CreatureType, SubtypeBonus>;
+
+#[derive(Default)]
+struct SubtypeBonus {
+    total: Stats,
+    by_source: linear::IdMap<Stats>,
+}
+
+impl SubtypeBonus {
+    fn excluding(&self, recipient: ObjectRef) -> Stats {
+        let Some(own) = self.by_source.get(linear::identity(Some(recipient))) else {
+            return self.total;
+        };
+        Stats {
+            power: self
+                .total
+                .power
+                .checked_sub(own.power)
+                .capacity("power representation exhausted"),
+            toughness: self
+                .total
+                .toughness
+                .checked_sub(own.toughness)
+                .capacity("toughness representation exhausted"),
+        }
+    }
+}
+
+// Only a single exact subtype predicate can be grouped this way. Unions
+// apply once even when multiple types match, so keep them in the normal loop.
+fn other_subtype_bonus(fragment: &StaticAbilityFragment) -> Option<(CreatureType, Stats)> {
+    let StaticAbilityFragment::CreatureGroupBonus { filters, stats } = *fragment else {
+        return None;
+    };
+    let [filter] = filters else { return None };
+    let name = filter.subtype?;
+    if *filter != CreatureFilter::OTHER_YOURS.with_subtype(name) {
+        return None;
+    }
+    Some((CreatureType::from_name(name)?, stats))
 }
 
 #[derive(Clone, Copy)]
@@ -377,13 +423,14 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
             let object = self.world.object(source);
             let mut own = None;
             let mut attached = None;
-            let mut face_down = false;
+            let mut fixed_bonus = false;
             let shared = object.card.static_fragments().any(|fragment| {
                 if matches!(
                     fragment,
                     StaticAbilityFragment::ControlledFaceDownCreatureBonus(_)
-                ) {
-                    face_down = true;
+                ) || other_subtype_bonus(fragment).is_some()
+                {
+                    fixed_bonus = true;
                     false
                 } else if let StaticAbilityFragment::ScalingModifier(modifier) = fragment {
                     match modifier.subject {
@@ -399,7 +446,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
             });
             // A shared modifier already visits both recipients. Never visit
             // a mixed source twice, even with multiple matching fragments.
-            if shared || face_down && (own.is_some() || attached.is_some()) {
+            if shared || fixed_bonus && (own.is_some() || attached.is_some()) {
                 if let Some(index) = &mut index {
                     index.shared.push(source);
                 }
@@ -411,7 +458,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
             });
             // Evaluate this fixed anthem once per live printed group. A source
             // with another shared modifier still takes the ordinary loop above.
-            if face_down
+            if fixed_bonus
                 && (object.zone == Zone::Battlefield
                     || object.zone == Zone::Command && object.card.is_emblem())
             {
@@ -425,6 +472,14 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                         {
                             let totals = index.face_down.get_or_insert_with(Default::default);
                             totals[object.controller.index()] += *bonus;
+                        } else if let Some((kind, bonus)) = other_subtype_bonus(fragment)
+                            && (object.zone == Zone::Command
+                                || self.continuous_group_available(reference, i, group))
+                        {
+                            let totals = index.other_subtypes.get_or_insert_with(Default::default);
+                            let group = totals[object.controller.index()].entry(kind).or_default();
+                            group.total += bonus;
+                            *group.by_source.entry(linear::identity(Some(reference))) += bonus;
                         }
                     }
                 }
@@ -990,7 +1045,10 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         // maintain it, and snapshots own it; no derived stat cache needs invalidation.
         let mut recipient_colors = None;
         let face_down = LazyCell::new(|| self.world.face_down(id));
-        for source in self.stat_providers_for(id) {
+        let recipient_subtypes = LazyCell::new(|| self.granted_subtypes(id));
+        let providers = self.stat_providers_for(id);
+        let indexed = self.stat_providers.get().and_then(Option::as_ref);
+        for source in providers {
             #[cfg(feature = "test-support")]
             {
                 let (sources, counts) = LAYERED_STAT_WORK.get();
@@ -1116,6 +1174,17 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                         && object.controller == self.object(id).controller
                     {
                         stats += bonus;
+                    }
+                    // The first unindexed read still needs only one layer-four lookup.
+                    if let Some((kind, bonus)) = other_subtype_bonus(fragment) {
+                        let recipient = self.object(id);
+                        if source != id
+                            && object.controller == recipient.controller
+                            && recipient_subtypes.has(recipient.card, kind.name())
+                        {
+                            stats += bonus;
+                        }
+                        continue;
                     }
                     let group_bonus = match *fragment {
                         StaticAbilityFragment::CreatureGroupTapStateBonus {
@@ -1245,14 +1314,25 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                 }
             }
         }
-        if let Some(bonuses) = self
-            .stat_providers
-            .get()
-            .and_then(Option::as_ref)
-            .and_then(|index| index.face_down.as_deref())
+        if let Some(bonuses) = indexed.and_then(|index| index.face_down.as_deref())
             && *face_down
         {
             stats += bonuses[object.controller.index()];
+        }
+        if let Some(bonuses) = indexed.and_then(|index| index.other_subtypes.as_deref())
+            && !bonuses[object.controller.index()].is_empty()
+        {
+            let bonuses = &bonuses[object.controller.index()];
+            let types = self.shared_creature_types().by_object[id as usize];
+            let recipient = self.reference(id);
+            // At most one row per validated creature type, independent of
+            // provider count. Only an applicable grant excludes its source.
+            legality_work::charge(bonuses.len());
+            for (&kind, group) in bonuses {
+                if types.contains_type(kind) {
+                    stats += group.excluding(recipient);
+                }
+            }
         }
         // CR 613.4e: switches apply after all stat setters, boosts and counters.
         if self
@@ -1285,8 +1365,8 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
             .map_or(&[], |sources| legality_work::rows(sources))
     }
 
-    fn shared_creature_type_bonus(&self, recipient: CardId, controller: Player) -> i128 {
-        let index = self.shared_types.get_or_init(|| {
+    fn shared_creature_types(&self) -> &SharedTypeCounts {
+        self.shared_types.get_or_init(|| {
             // The immutable underlying world owns the same layer-four facts.
             // Share its attachment and subtype indexes for the whole census.
             ability_evaluation::during_visit(self.world, || {
@@ -1313,7 +1393,11 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                 }
                 groups
             })
-        });
+        })
+    }
+
+    fn shared_creature_type_bonus(&self, recipient: CardId, controller: Player) -> i128 {
+        let index = self.shared_creature_types();
         let types = index.by_object[recipient as usize];
         if types.is_empty() {
             return 0;
