@@ -91,10 +91,18 @@ fn the_hunter_counts_current_devotion_and_cannot_grow_a_new_incarnation() {
     passes(&mut g);
     assert_eq!(stats(&g, hunter), (1, 1));
     let mut blink = g.clone();
+    let original = blink.object_ref(hunter);
     blink.move_object(hunter, Hand);
     blink.move_object(hunter, Battlefield);
+    assert_ne!(blink.object_ref(hunter), original);
+    blink.prepare_triggers();
+    assert_eq!(blink.state.stack.len(), 2);
+    // The re-entering Hunter has a new trigger above the one for the original object.
+    passes(&mut blink);
+    assert_eq!(blink.counter_count(hunter, CounterKind::PlusOne), 4);
+    assert_eq!(blink.state.stack.len(), 1);
     settle(&mut blink);
-    assert_eq!(blink.counter_count(hunter, CounterKind::PlusOne), 0);
+    assert_eq!(blink.counter_count(hunter, CounterKind::PlusOne), 4);
     let mut less = g.clone();
     less.move_object(green, Hand);
     settle(&mut less);
