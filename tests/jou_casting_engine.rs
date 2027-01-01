@@ -868,10 +868,9 @@ fn exact_x_can_be_payable_only_after_reserving_life_for_the_colored_symbol() {
     let locked = game.observe(P).attempt.unwrap().locked_cost.unwrap();
     assert_eq!((locked.generic, locked.colored), (0, U));
     crate::support::choose(&mut game, |a| {
-        matches!(a, Action::AnnounceMana { card, production, .. }
+        matches!(a, Action::ActivateMana { card, production, .. }
             if *card == source && *production == U)
     });
-    pay(&mut game);
     assert_eq!(game.state.players[P.index()].life, 8);
     pay(&mut game);
     for _ in 0..2 {
