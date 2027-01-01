@@ -51,5 +51,8 @@
     "response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
     "oracle_text_sha256": "d6f90f2034b1086eb46fdc56acc30d804b590a5a8d48afebc61d2f190fbd1980"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "jou_black_red_cards::both_monsters_require_five_and_two_red_and_become_monstrous_only_once"
+  ]
 }

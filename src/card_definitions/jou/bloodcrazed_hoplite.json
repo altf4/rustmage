@@ -106,5 +106,8 @@
     "response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
     "oracle_text_sha256": "fce072e0e7b5c98bf46552f37dc471cd3fd1d87d411e14d1883b94a58cec3422"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "jou_black_red_cards::hoplite_heroic_and_a_separate_doubled_placement_strip_independent_opposing_counters"
+  ]
 }

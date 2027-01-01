@@ -76,5 +76,8 @@
     "response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
     "oracle_text_sha256": "7a2f4b558652dcc994287048fc3c7e73a6c01e5918f109e44fd2711202cec22b"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "jou_black_red_cards::petrifier_grants_deathtouch_to_both_hasty_red_minotaurs_from_flurry_of_horns"
+  ]
 }
