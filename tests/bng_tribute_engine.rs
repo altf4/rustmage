@@ -214,7 +214,14 @@ fn simultaneous_entrants_keep_independent_answers_and_hidden_zone_references() {
         g.observe(P0).entry_tribute.unwrap().entrant,
         Some(g.object_ref(first))
     );
+    let mut paid = g.clone();
+    forks::branch(&mut paid, Action::ChooseEntryTribute { pay: true });
     forks::branch(&mut g, Action::ChooseEntryTribute { pay: false });
+    assert_ne!(
+        serde_json::to_value(paid.observe(P0)).unwrap(),
+        serde_json::to_value(g.observe(P0)).unwrap(),
+        "the second chooser needs the first player's public answer"
+    );
     assert_eq!(g.object_view(first).zone, Zone::Hand);
     assert_eq!(g.actor(), Some(P0));
     assert_eq!(
