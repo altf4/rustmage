@@ -7,6 +7,7 @@ mod ktk_attack_engine;
 mod ktk_combat_engine;
 mod ktk_damage_engine;
 mod ktk_delve_engine;
+mod ktk_equipment_engine;
 mod ktk_exile_engine;
 mod ktk_graveyard_engine;
 mod ktk_morph_engine;
