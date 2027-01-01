@@ -91,5 +91,9 @@
     "response_sha256": "813b8bf22f3ace34ff5513adef9f74f232fd5685287d1bc2d742c11519c11cd7",
     "oracle_text_sha256": "8cc720779e386b7a2dbbcb82352b84022af2fc434bbd0e9ad9ba41e162387a13"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ktk_white_blue_cards::spellsnatcher_exiles_a_countered_spell_and_grants_one_persistent_free_cast",
+    "ktk_white_blue_cards::pearl_lake_ancient_resists_countering_then_returns_three_controlled_lands_as_a_cost"
+  ]
 }

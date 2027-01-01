@@ -96,5 +96,8 @@
     "response_sha256": "813b8bf22f3ace34ff5513adef9f74f232fd5685287d1bc2d742c11519c11cd7",
     "oracle_text_sha256": "21c58ac63a100b6d10770d1efc99dd7aaee707f46775949c949ae50f0b04d168"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ktk_white_blue_cards::reveal_morph_shows_only_the_paid_card_and_separates_life_from_hand_inspection"
+  ]
 }

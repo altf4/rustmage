@@ -46,5 +46,8 @@
     "response_sha256": "813b8bf22f3ace34ff5513adef9f74f232fd5685287d1bc2d742c11519c11cd7",
     "oracle_text_sha256": "7cd9666a99b9f8dd6bb200d19b432a9579aff5e201cafe62e73f9be55bd73fb2"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ktk_white_blue_cards::waterwhirl_can_target_zero_or_two_and_only_returns_the_same_incarnations"
+  ]
 }

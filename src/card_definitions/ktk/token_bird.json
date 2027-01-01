@@ -41,5 +41,8 @@
     "response_sha256": "4d154cb96a2a7a3debd2227c10ecd5ff322de99eac91318c3c88e7a22bb05274",
     "oracle_text_sha256": "75a4c2fe3b9e4d3cd2bd3d7787c7c138adf405fad5c27011227787947baf9b14"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ktk_white_blue_cards::raid_reanimates_only_a_small_friendly_creature_or_makes_a_white_bird"
+  ]
 }

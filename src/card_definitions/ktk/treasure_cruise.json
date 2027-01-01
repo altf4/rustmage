@@ -46,5 +46,8 @@
     "response_sha256": "813b8bf22f3ace34ff5513adef9f74f232fd5685287d1bc2d742c11519c11cd7",
     "oracle_text_sha256": "f982d785a1314a4fab87f67d061bcf2d2faa087a054087715a77ee5602099c6e"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ktk_white_blue_cards::cruise_draws_three_while_adrift_puts_a_borrowed_nonland_on_its_owners_library"
+  ]
 }

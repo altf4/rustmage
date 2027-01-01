@@ -96,5 +96,8 @@
     "response_sha256": "813b8bf22f3ace34ff5513adef9f74f232fd5685287d1bc2d742c11519c11cd7",
     "oracle_text_sha256": "79a6f3c9aaf890f10ab00188c2b3e6029c89abb5953d928585f9d44b3232dc7a"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ktk_white_blue_cards::mistfire_and_icefeather_have_different_turn_up_targets_and_only_aven_can_decline"
+  ]
 }

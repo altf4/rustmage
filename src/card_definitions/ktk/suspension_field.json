@@ -71,5 +71,8 @@
     "response_sha256": "813b8bf22f3ace34ff5513adef9f74f232fd5685287d1bc2d742c11519c11cd7",
     "oracle_text_sha256": "eb49191cf68d47855a32a234298bc1a8931df5c1c76114b3ed46ecc6e21ceb7f"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ktk_white_blue_cards::suspension_field_may_exile_either_sides_large_creature_until_the_source_leaves"
+  ]
 }

@@ -66,5 +66,8 @@
     "response_sha256": "813b8bf22f3ace34ff5513adef9f74f232fd5685287d1bc2d742c11519c11cd7",
     "oracle_text_sha256": "e9638176b0fb923bea9959bbffd448002049078c8cdfba9180762b8b291b2607"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ktk_white_blue_cards::end_hostilities_destroys_attachments_even_on_an_indestructible_creature"
+  ]
 }

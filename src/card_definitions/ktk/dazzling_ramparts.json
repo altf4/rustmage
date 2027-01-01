@@ -86,5 +86,8 @@
     "response_sha256": "813b8bf22f3ace34ff5513adef9f74f232fd5685287d1bc2d742c11519c11cd7",
     "oracle_text_sha256": "ea44ce67192baa033f3ffd21f94ceddaf839b57113643d7e440daac4bc83c113"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ktk_white_blue_cards::ramparts_taps_to_commit_before_a_creature_target_can_leave"
+  ]
 }

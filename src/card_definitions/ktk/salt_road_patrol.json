@@ -56,5 +56,8 @@
     "response_sha256": "813b8bf22f3ace34ff5513adef9f74f232fd5685287d1bc2d742c11519c11cd7",
     "oracle_text_sha256": "6daf6cf76fdee67e4e3afed06fadb6bc06a845eb14b187e89d73df258a75878a"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ktk_white_blue_cards::white_outlast_requires_a_ready_source_sorcery_timing_and_each_printed_mana_cost"
+  ]
 }

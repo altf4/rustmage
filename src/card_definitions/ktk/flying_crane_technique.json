@@ -71,5 +71,8 @@
     "response_sha256": "6dab2fcbe8013573c235bd0792b785d1202a49183b70898a0b291626d0b7c793",
     "oracle_text_sha256": "f0d017bd9f606a8aaab1c53cd92e2079ba56c52805fe7167eeddbf6bff1074ae"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ktk_white_blue_cards::flying_crane_technique_grants_double_strike_even_if_untapping_is_replaced"
+  ]
 }

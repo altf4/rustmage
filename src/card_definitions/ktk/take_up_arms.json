@@ -46,5 +46,8 @@
     "response_sha256": "813b8bf22f3ace34ff5513adef9f74f232fd5685287d1bc2d742c11519c11cd7",
     "oracle_text_sha256": "0c726dcb2a9fc738fd047f4603fb63b12385e3634029ea3a46b4cf0df3719d74"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ktk_white_blue_cards::take_up_arms_creates_three_white_warriors_for_rush_of_battle"
+  ]
 }

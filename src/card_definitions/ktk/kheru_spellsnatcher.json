@@ -91,5 +91,9 @@
     "response_sha256": "813b8bf22f3ace34ff5513adef9f74f232fd5685287d1bc2d742c11519c11cd7",
     "oracle_text_sha256": "b02ae57017b88db775d5e36a99da00d7d7bced564f4c4f91cb699afdd716517b"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ktk_white_blue_cards::ordinary_morph_creatures_keep_their_printed_bodies_and_receive_no_extra_counter",
+    "ktk_white_blue_cards::spellsnatcher_exiles_a_countered_spell_and_grants_one_persistent_free_cast"
+  ]
 }

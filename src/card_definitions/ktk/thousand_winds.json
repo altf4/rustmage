@@ -86,5 +86,9 @@
     "response_sha256": "813b8bf22f3ace34ff5513adef9f74f232fd5685287d1bc2d742c11519c11cd7",
     "oracle_text_sha256": "dfe43e6bd2f565474ca791111925909139c90a3653388568020ed880bb93a1d0"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ktk_white_blue_cards::ordinary_morph_creatures_keep_their_printed_bodies_and_receive_no_extra_counter",
+    "ktk_white_blue_cards::pearls_and_winds_take_their_distinct_creature_groups_at_resolution"
+  ]
 }

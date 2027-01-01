@@ -81,5 +81,8 @@
     "response_sha256": "813b8bf22f3ace34ff5513adef9f74f232fd5685287d1bc2d742c11519c11cd7",
     "oracle_text_sha256": "7af296498a78c58c62d0d372383c22a040075fe500a2b746d4719fbee98cdd1f"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ktk_white_blue_cards::stubborn_denial_only_offers_payment_for_a_noncreature_without_ferocious"
+  ]
 }

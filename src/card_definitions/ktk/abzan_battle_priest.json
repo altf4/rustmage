@@ -66,5 +66,9 @@
     "response_sha256": "813b8bf22f3ace34ff5513adef9f74f232fd5685287d1bc2d742c11519c11cd7",
     "oracle_text_sha256": "0eb55878bca7498a18964541feffbb81f1ef8f54d026cb7b30c78e12179d2aba"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ktk_white_blue_cards::white_outlast_requires_a_ready_source_sorcery_timing_and_each_printed_mana_cost",
+    "ktk_white_blue_cards::brave_the_sands_and_counter_grants_change_real_block_and_damage_choices"
+  ]
 }

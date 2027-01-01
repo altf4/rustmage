@@ -56,5 +56,9 @@
     "response_sha256": "813b8bf22f3ace34ff5513adef9f74f232fd5685287d1bc2d742c11519c11cd7",
     "oracle_text_sha256": "a72e0bd7af52efe55cad5f646a50f19af775d0e333394db632152e779a861ca2"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ktk_white_blue_cards::ordinary_morph_creatures_keep_their_printed_bodies_and_receive_no_extra_counter",
+    "ktk_white_blue_cards::icy_blast_uses_exactly_x_targets_and_checks_ferocious_once_at_resolution"
+  ]
 }

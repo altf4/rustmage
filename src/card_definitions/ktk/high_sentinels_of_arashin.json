@@ -116,5 +116,8 @@
     "response_sha256": "813b8bf22f3ace34ff5513adef9f74f232fd5685287d1bc2d742c11519c11cd7",
     "oracle_text_sha256": "6620c3ef1ef8ca135f3c6d3df3e35dfd2c1127d9a5d7610698a115659b768c58"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ktk_white_blue_cards::sentinels_count_bearers_not_counters_and_exclude_themselves"
+  ]
 }

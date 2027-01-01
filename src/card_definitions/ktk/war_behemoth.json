@@ -56,5 +56,8 @@
     "response_sha256": "813b8bf22f3ace34ff5513adef9f74f232fd5685287d1bc2d742c11519c11cd7",
     "oracle_text_sha256": "3e9f660dc3cfa4c86cb3ca06f327cdde8ab9d27dffcad24dd12fa960e4beba54"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ktk_white_blue_cards::ordinary_morph_creatures_keep_their_printed_bodies_and_receive_no_extra_counter"
+  ]
 }

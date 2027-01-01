@@ -91,5 +91,8 @@
     "response_sha256": "813b8bf22f3ace34ff5513adef9f74f232fd5685287d1bc2d742c11519c11cd7",
     "oracle_text_sha256": "29a585325eedd8f57e371178b6aa37ff637f46398bd833eceb8ec5252436a8d7"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ktk_white_blue_cards::weaponmaster_boosts_only_another_ally_on_entry_or_turn_up"
+  ]
 }

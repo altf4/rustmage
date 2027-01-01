@@ -51,5 +51,8 @@
     "response_sha256": "813b8bf22f3ace34ff5513adef9f74f232fd5685287d1bc2d742c11519c11cd7",
     "oracle_text_sha256": "f9849b40817b28a934dabb4713d15f0b2288529affa2638ea3e26f321512dd87"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ktk_white_blue_cards::dig_through_time_privately_takes_two_and_orders_the_other_five_without_drawing"
+  ]
 }

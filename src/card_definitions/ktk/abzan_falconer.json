@@ -66,5 +66,9 @@
     "response_sha256": "813b8bf22f3ace34ff5513adef9f74f232fd5685287d1bc2d742c11519c11cd7",
     "oracle_text_sha256": "b0c50ab871147c012fec89c0740c599581bebf0861cfce346908b4012409b43a"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ktk_white_blue_cards::white_outlast_requires_a_ready_source_sorcery_timing_and_each_printed_mana_cost",
+    "ktk_white_blue_cards::a_countered_attacker_has_vigilance_and_flight_until_the_respective_sources_leave"
+  ]
 }

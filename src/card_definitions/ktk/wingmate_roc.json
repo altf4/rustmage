@@ -106,5 +106,9 @@
     "response_sha256": "813b8bf22f3ace34ff5513adef9f74f232fd5685287d1bc2d742c11519c11cd7",
     "oracle_text_sha256": "934d7a944098baf7e064175709cc0af475b0ad975b6eaa952f4ce7195eb40234"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ktk_white_blue_cards::raid_reanimates_only_a_small_friendly_creature_or_makes_a_white_bird",
+    "ktk_white_blue_cards::roc_counts_the_attackers_still_attacking_when_its_trigger_resolves"
+  ]
 }

@@ -71,5 +71,8 @@
     "response_sha256": "813b8bf22f3ace34ff5513adef9f74f232fd5685287d1bc2d742c11519c11cd7",
     "oracle_text_sha256": "93b39b5cc78f4d1c9bc70bfde1a78415829d3d8f30c45c43cf98088720c07160"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ktk_white_blue_cards::scion_trades_toughness_for_power_until_cleanup_and_can_die_from_repeated_activations"
+  ]
 }

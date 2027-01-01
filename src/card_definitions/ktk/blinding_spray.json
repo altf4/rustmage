@@ -56,5 +56,8 @@
     "response_sha256": "813b8bf22f3ace34ff5513adef9f74f232fd5685287d1bc2d742c11519c11cd7",
     "oracle_text_sha256": "9919470916b1587251510676756667a9806ec32f510eb68a5785f8448430075d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ktk_white_blue_cards::blinding_spray_shrinks_only_current_opponents_and_draws_even_on_an_empty_board"
+  ]
 }
