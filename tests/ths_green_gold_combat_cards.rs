@@ -150,6 +150,33 @@ fn a_lesson_triggers_twice_for_double_strike_but_never_for_hitting_a_walker() {
 }
 
 #[test]
+fn the_hearth_stops_trample_over_a_blocker_without_preventing_either_creatures_damage() {
+    let mut g = scenario(Q);
+    let attacker = put(&mut g, Q, "Polis Crusher", Battlefield);
+    let blocker = put(&mut g, P, "Bear Cub", Battlefield);
+    let hearth = put(&mut g, P, "Defend the Hearth", Hand);
+    attackers(&mut g, &[attacker]);
+    passes(&mut g);
+    act(&mut g, block(blocker, attacker));
+    act(&mut g, Action::FinishBlockers);
+    act(&mut g, Action::Pass);
+    g.state.players[P.index()].mana = [0, 0, 0, 0, 1, 1];
+    cast(&mut g, hearth, None);
+    settle(&mut g);
+    passes(&mut g);
+    branch(
+        &mut g,
+        Action::AssignDamage {
+            target: Target::Card(blocker),
+            amount: 2,
+        },
+    );
+    assert_eq!(g.object_view(blocker).zone, Graveyard);
+    assert_eq!(g.object_view(attacker).damage, 2);
+    assert_eq!(g.state.players[P.index()].life, 20);
+}
+
+#[test]
 fn a_piper_cannot_force_an_illegal_block_and_the_helm_still_allows_walls() {
     let mut g = scenario(P);
     let piper = put(&mut g, P, "Satyr Piper", Battlefield);
@@ -205,6 +232,15 @@ fn daxos_restricts_large_blockers_and_only_casts_the_exact_hit_this_turn() {
     assert_eq!(land.state.players[P.index()].life, 20);
     reject(&mut land, Action::PlayLand { card: forest });
     reject(&mut land, Action::AnnounceExile { card: forest });
+    let mut empty = g.clone();
+    for id in empty.state.players[Q.index()].library.clone() {
+        empty.move_object(id, Graveyard);
+    }
+    assert!(empty.state.players[Q.index()].library.is_empty());
+    act(&mut empty, Action::FinishBlockers);
+    advance(&mut empty, |g| g.state.step == Step::Main2);
+    assert_eq!(empty.state.players[P.index()].life, 20);
+    assert!(empty.outcome().is_none());
     act(&mut g, Action::FinishBlockers);
     advance(&mut g, |g| g.state.step == Step::EndCombat);
     assert_eq!(g.object_view(draw).zone, Exile);
@@ -249,6 +285,28 @@ fn medomai_earns_a_turn_but_cannot_attack_during_it() {
     advance(&mut g, |g| g.state.step == Step::Main2);
     end(&mut g);
     assert_eq!(g.state.active, P);
+}
+
+#[test]
+fn a_double_striking_medomai_creates_two_separate_extra_turns() {
+    let mut g = scenario(P);
+    let sphinx = put(&mut g, P, "Medomai the Ageless", Battlefield);
+    let double = put(&mut g, P, "Double Cleave", Hand);
+    cast(&mut g, double, Some(Target::Card(sphinx)));
+    settle(&mut g);
+    attackers(&mut g, &[sphinx]);
+    advance(&mut g, |g| g.state.step == Step::Main2);
+    assert_eq!(g.state.players[Q.index()].life, 12);
+    for _ in 0..2 {
+        end(&mut g);
+        assert_eq!(g.state.active, P);
+        advance(&mut g, |g| g.state.pending == Pending::Attackers);
+        reject(&mut g, Action::Attack { card: sphinx });
+        act(&mut g, Action::FinishAttackers);
+        advance(&mut g, |g| g.state.step == Step::Main2);
+    }
+    end(&mut g);
+    assert_eq!(g.state.active, Q);
 }
 
 #[test]

@@ -227,7 +227,7 @@ fn steam_augury_publicly_splits_five_or_fewer_and_the_opponent_can_choose_an_emp
     for count in [3, 5] {
         let mut g = scenario(P);
         if count < 5 {
-            while let Some(id) = g.state.players[P.index()].library.last().copied() {
+            for id in g.state.players[P.index()].library.clone() {
                 g.move_object(id, Exile);
             }
         }

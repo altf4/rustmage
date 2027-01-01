@@ -181,7 +181,14 @@ fn nemesis_recounts_only_own_creature_cards_for_each_price() {
         put(&mut g, P, "Bear Cub", Graveyard);
     }
     g.state.players[P.index()].mana = [0, 0, 0, 0, 2, 1];
-    assert!(!g.legal_actions().iter().any(|action|matches!(action,Action::AnnounceCast{card}|Action::Cast{card,..}|Action::BeginCast{card,..} if *card==snake)));
+    assert!(!g.legal_actions().iter().any(|action| {
+        matches!(
+            action,
+            Action::AnnounceCast { card }
+                | Action::Cast { card, .. }
+                | Action::BeginCast { card, .. } if *card == snake
+        )
+    }));
     g.state.players[P.index()].mana = [0, 0, 0, 0, 2, 2];
     cast(&mut g, snake, None);
     settle(&mut g);
@@ -231,6 +238,34 @@ fn hydra_ignores_a_legal_counterspell_and_cannot_be_blocked_by_blue() {
         reject(&mut g, block(blue, hydra));
         branch(&mut g, block(green, hydra));
     }
+}
+
+#[test]
+fn a_doubled_hydra_rejects_blue_spells_and_prevents_damage_from_a_blue_attacker() {
+    let mut g = scenario(P);
+    put(&mut g, P, "Doubling Season", Battlefield);
+    let hydra = put(&mut g, P, "Mistcutter Hydra", Hand);
+    let attacker = put(&mut g, Q, "Maritime Guard", Battlefield);
+    let bounce = put(&mut g, Q, "Unsummon", Hand);
+    cast_x(&mut g, hydra, 2, &[]);
+    settle(&mut g);
+    assert_eq!(g.counter_count(hydra, CounterKind::PlusOne), 4);
+    let mut try_bounce = g.clone();
+    act(&mut try_bounce, Action::Pass);
+    act(&mut try_bounce, Action::AnnounceCast { card: bounce });
+    reject(&mut try_bounce, target(hydra));
+    aim(&mut try_bounce, Target::Card(attacker));
+    pay(&mut try_bounce);
+    settle(&mut try_bounce);
+    assert_eq!(try_bounce.object_view(attacker).zone, Hand);
+    end(&mut g);
+    attackers(&mut g, &[attacker]);
+    passes(&mut g);
+    act(&mut g, block(hydra, attacker));
+    act(&mut g, Action::FinishBlockers);
+    advance(&mut g, |g| g.state.step == Step::EndCombat);
+    assert_eq!(g.object_view(attacker).zone, Graveyard);
+    assert_eq!(g.object_view(hydra).damage, 0);
 }
 
 #[test]
@@ -301,6 +336,10 @@ fn polis_crusher_protection_and_monster_trigger_check_the_damaged_player() {
             moved.change_controller(moved.object_ref(theirs), P);
             settle(&mut moved);
             assert_eq!(moved.object_view(theirs).zone, Battlefield);
+            let mut gone = g.clone();
+            gone.move_object(crusher, Graveyard);
+            settle(&mut gone);
+            assert_eq!(gone.object_view(theirs).zone, Graveyard);
             settle(&mut g);
         }
         assert_eq!(
