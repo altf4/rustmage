@@ -135,6 +135,7 @@ fn activated_counter_x_counts_units_on_controlled_creatures_only() {
         }]
     );
     check_numeric_proposal(&g, Action::ChooseX { value: 50 }, true);
+    check_numeric_proposal(&g, Action::ChooseX { value: 51 }, false);
     reject(&mut g, Action::ChooseX { value: 51 });
 }
 

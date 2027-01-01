@@ -459,11 +459,11 @@ fn mixed_reveal_morphs_share_removal_and_attachment_checks_within_the_visit() {
         let (mut game, objects) = mixed_morphs(width);
         let bear = put(&mut game, Q, "Bear Cub", Zone::Battlefield);
         let unrelated = game.object_ref(bear);
-        for i in 0..width {
+        for (i, &object) in objects.iter().enumerate() {
             let aura = put(&mut game, Q, "Ray of Frost", Zone::Battlefield);
             // Both concealed objects start out colorless. Only the first
             // would be red after turning face up and lose its morph ability.
-            let target = if i < 2 { objects[i] } else { unrelated };
+            let target = if i < 2 { object } else { unrelated };
             game.state.objects[aura as usize].attached_to = Some(target);
         }
         let reveal = hand(&mut game, P, "Lightning Helix");

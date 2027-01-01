@@ -6862,6 +6862,12 @@ impl Game {
         if emit(Action::Concede) {
             return true;
         }
+        // A proposed X may be inside a payable interval without appearing in
+        // its abbreviated menu. Check only that value, as in raw application.
+        if let Some(&Action::ChooseX { value }) = proposed {
+            return self.x_choice().is_some_and(|domain| domain.contains(value))
+                && emit(Action::ChooseX { value });
+        }
         match s.pending {
             Pending::OutsideEntryReplacement { .. } => {
                 if self.visit_outside_entry_replacements(&mut emit) {
