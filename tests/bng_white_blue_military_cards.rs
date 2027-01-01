@@ -117,6 +117,8 @@ fn inspired_drum_cost_and_untap_trigger_allow_exact_payment_after_departure() {
         let champion = put(&mut g, P, "Setessan Champion", Zone::Battlefield);
         let trick = put(&mut g, P, "Crypsis", Zone::Hand);
         let production = [0, 1, 0, 0, 0, 0];
+        // Crypsis spends the entire pool including the Drum mana.
+        g.state.players[0].mana = [0, 0, 0, 0, 0, 1];
         let before = g.state.players[0].mana;
         act(
             &mut g,
