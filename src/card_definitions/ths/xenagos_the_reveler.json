@@ -106,5 +106,9 @@
     "response_sha256": "a9c47d1b74e07cc07a420b13ef74926d557b5915c56fcf3e18e5c229a8b0753e",
     "oracle_text_sha256": "fac66ccd58850b2d721b2c6ca3af68fb579356ffb1304bdf331ef47ccf72769b"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ths_green_gold_exile_cards::xenagos_counts_at_resolution_splits_mana_or_creates_a_hasty_satyr",
+    "ths_green_gold_exile_cards::xenagos_ultimate_offers_exactly_the_eligible_subset_of_seven"
+  ]
 }

@@ -338,6 +338,8 @@ fn polis_crusher_protection_and_monster_trigger_check_the_damaged_player() {
             assert_eq!(moved.object_view(theirs).zone, Battlefield);
             let mut gone = g.clone();
             gone.move_object(crusher, Graveyard);
+            gone.move_object(crusher, Battlefield);
+            assert!(!gone.object_view(crusher).monstrous);
             settle(&mut gone);
             assert_eq!(gone.object_view(theirs).zone, Graveyard);
             settle(&mut g);

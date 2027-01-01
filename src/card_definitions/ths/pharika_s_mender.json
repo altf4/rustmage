@@ -81,5 +81,8 @@
     "response_sha256": "a9c47d1b74e07cc07a420b13ef74926d557b5915c56fcf3e18e5c229a8b0753e",
     "oracle_text_sha256": "3a323a456478216145d7de5ff128f9e51f1b836b356fc0690a4bb9f33bf76a50"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ths_green_gold_permanents_cards::mender_may_recover_an_enchantment_or_a_creature_but_the_lock_can_stop_resolution"
+  ]
 }

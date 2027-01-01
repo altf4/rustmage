@@ -96,5 +96,8 @@
     "response_sha256": "a9c47d1b74e07cc07a420b13ef74926d557b5915c56fcf3e18e5c229a8b0753e",
     "oracle_text_sha256": "b2badf19003705ea12ddeb7a8e8a380ce804485b9789a5836458dc245cdd8d75"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ths_green_gold_exile_cards::ashiok_connects_both_exile_abilities_and_deploys_an_exact_mana_value"
+  ]
 }

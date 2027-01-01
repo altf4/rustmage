@@ -111,6 +111,9 @@ fn ashiok_connects_both_exile_abilities_and_deploys_an_exact_mana_value() {
         let row = child.object_view(id);
         assert_eq!((row.zone, row.owner, row.controller), (Battlefield, Q, P));
         assert!(row.has_subtype("Bear") && row.has_subtype("Nightmare"));
+        end(&mut child);
+        assert_eq!(child.state.active, Q);
+        assert!(child.has_subtype(id, "Nightmare") && child.has_subtype(id, "Bear"));
         child.move_object(id, Hand);
         child.move_object(id, Battlefield);
         assert!(!child.has_subtype(id, "Nightmare"));

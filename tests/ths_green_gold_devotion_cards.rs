@@ -182,6 +182,49 @@ fn caryatid_can_tap_for_each_color_but_cannot_attack_or_be_targeted_by_its_oppon
 }
 
 #[test]
+fn removing_the_bow_revises_lethal_damage_even_when_nylea_stops_being_a_creature() {
+    let mut root = scenario(P);
+    let god = put(&mut root, P, "Nylea, God of the Hunt", Battlefield);
+    let bow = put(&mut root, P, "Bow of Nylea", Battlefield);
+    let attacker = put(&mut root, P, "Arbor Colossus", Battlefield);
+    let blocker = put(&mut root, Q, "Hill Giant", Battlefield);
+    assert!(root.is_creature(god));
+    attackers(&mut root, &[attacker]);
+    passes(&mut root);
+    act(&mut root, block(blocker, attacker));
+    act(&mut root, Action::FinishBlockers);
+    for (keep, lethal) in [(true, 1), (false, 3)] {
+        let mut g = root.clone();
+        if !keep {
+            g.move_object(bow, Graveyard);
+        }
+        assert_eq!(g.is_creature(god), keep);
+        assert!(g.keywords(attacker).contains(Keywords::TRAMPLE));
+        assert_eq!(g.keywords(attacker).contains(Keywords::DEATHTOUCH), keep);
+        passes(&mut g);
+        let target = Target::Card(blocker);
+        assert_eq!(g.damage_assignment_range().unwrap().minimum, lethal);
+        reject(
+            &mut g,
+            Action::AssignDamage {
+                target,
+                amount: lethal - 1,
+            },
+        );
+        branch(
+            &mut g,
+            Action::AssignDamage {
+                target,
+                amount: lethal,
+            },
+        );
+        assert_eq!(g.object_view(blocker).zone, Graveyard);
+        assert_eq!(g.object_view(attacker).damage, 3);
+        assert_eq!(g.state.players[Q.index()].life, if keep { 15 } else { 17 });
+    }
+}
+
+#[test]
 fn bow_checks_attack_status_and_each_mode_target_while_sharing_one_tap() {
     let mut base = scenario(P);
     let bow = put(&mut base, P, "Bow of Nylea", Battlefield);

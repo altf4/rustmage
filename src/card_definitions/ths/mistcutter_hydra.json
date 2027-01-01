@@ -81,5 +81,9 @@
     "response_sha256": "de0cabc8d2c49cedd1b9ccc25f75e02f507df2d28ab14815a44f08400dc1db03",
     "oracle_text_sha256": "99c0d533ebde78495a02e73727431fcdfcaae95e643d47d51c2f313b683f5fe5"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ths_green_gold_cards::hydra_ignores_a_legal_counterspell_and_cannot_be_blocked_by_blue",
+    "ths_green_gold_cards::a_doubled_hydra_rejects_blue_spells_and_prevents_damage_from_a_blue_attacker"
+  ]
 }

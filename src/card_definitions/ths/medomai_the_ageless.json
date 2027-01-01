@@ -86,5 +86,9 @@
     "response_sha256": "a9c47d1b74e07cc07a420b13ef74926d557b5915c56fcf3e18e5c229a8b0753e",
     "oracle_text_sha256": "712c799ce076f57214ce1281dd074ce5d149ed6116671893694a14ef3f84c206"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ths_green_gold_combat_cards::medomai_earns_a_turn_but_cannot_attack_during_it",
+    "ths_green_gold_combat_cards::a_double_striking_medomai_creates_two_separate_extra_turns"
+  ]
 }

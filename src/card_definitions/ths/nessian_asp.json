@@ -56,5 +56,8 @@
     "response_sha256": "de0cabc8d2c49cedd1b9ccc25f75e02f507df2d28ab14815a44f08400dc1db03",
     "oracle_text_sha256": "aaef0393c8a7e59a381beaf436e5fa206c3b13cb2ddf5a9be0d8bb749a334ebd"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ths_green_gold_cards::fixed_monstrosity_uses_each_printed_price_only_the_first_resolution_grows"
+  ]
 }

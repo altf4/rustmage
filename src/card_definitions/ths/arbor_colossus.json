@@ -106,5 +106,9 @@
     "response_sha256": "de0cabc8d2c49cedd1b9ccc25f75e02f507df2d28ab14815a44f08400dc1db03",
     "oracle_text_sha256": "7b01c76ab2a219460ad502a4825776c7d7402dae222a8b3448c8adc5e3016b7d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ths_green_gold_cards::arbor_colossus_can_only_destroy_an_opposing_flyer_once",
+    "ths_green_gold_devotion_cards::removing_the_bow_revises_lethal_damage_even_when_nylea_stops_being_a_creature"
+  ]
 }

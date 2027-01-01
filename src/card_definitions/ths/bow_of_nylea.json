@@ -131,5 +131,9 @@
     "response_sha256": "de0cabc8d2c49cedd1b9ccc25f75e02f507df2d28ab14815a44f08400dc1db03",
     "oracle_text_sha256": "3095b03ad610eee6e62ec4097111a417998df7d2e1ca781793af15bc29a24246"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ths_green_gold_devotion_cards::bow_checks_attack_status_and_each_mode_target_while_sharing_one_tap",
+    "ths_green_gold_devotion_cards::removing_the_bow_revises_lethal_damage_even_when_nylea_stops_being_a_creature"
+  ]
 }

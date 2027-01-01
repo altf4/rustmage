@@ -111,5 +111,10 @@
     "response_sha256": "a9c47d1b74e07cc07a420b13ef74926d557b5915c56fcf3e18e5c229a8b0753e",
     "oracle_text_sha256": "c780d43730acccf7c7b851cac3a546ad20e1d1e970151a772408092033fe7a21"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ths_green_gold_cards::fixed_monstrosity_uses_each_printed_price_only_the_first_resolution_grows",
+    "ths_green_gold_cards::polis_crusher_protection_and_monster_trigger_check_the_damaged_player",
+    "ths_green_gold_combat_cards::the_hearth_stops_trample_over_a_blocker_without_preventing_either_creatures_damage"
+  ]
 }

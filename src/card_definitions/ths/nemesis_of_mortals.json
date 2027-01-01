@@ -116,5 +116,8 @@
     "response_sha256": "de0cabc8d2c49cedd1b9ccc25f75e02f507df2d28ab14815a44f08400dc1db03",
     "oracle_text_sha256": "8119e3e35c460a29a63d5f2c053020a7789643e4dad0d77fb67e124b8cc0c83a"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ths_green_gold_cards::nemesis_recounts_only_own_creature_cards_for_each_price"
+  ]
 }

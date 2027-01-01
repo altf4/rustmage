@@ -283,6 +283,16 @@ fn horse_changes_controller_without_targeting_then_gives_a_soldier_to_its_owner(
     assert_eq!(stats(&g, horse), (0, 4));
     end(&mut g);
     assert_eq!(g.state.active, Q);
+    let mut gone = g.clone();
+    gone.move_object(horse, Graveyard);
+    settle(&mut gone);
+    assert!(gone.observe(P).objects.iter().any(|o| {
+        o.zone == Battlefield
+            && o.is_token()
+            && o.has_subtype("Soldier")
+            && o.owner == P
+            && o.controller == P
+    }));
     settle(&mut g);
     let soldiers: Vec<_> = g
         .observe(P)

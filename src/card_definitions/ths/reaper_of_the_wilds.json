@@ -91,5 +91,9 @@
     "response_sha256": "a9c47d1b74e07cc07a420b13ef74926d557b5915c56fcf3e18e5c229a8b0753e",
     "oracle_text_sha256": "e89d680cee448479da0dd8a3e7cf16ce12727cb571b7f3f9244b3d9d53f63aff"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ths_green_gold_permanents_cards::reaper_keeps_its_activated_keywords_until_cleanup_and_scries_only_for_others",
+    "ths_green_gold_permanents_cards::a_sweep_queues_a_separate_scry_for_each_other_death_even_after_cerberus_returns_reaper"
+  ]
 }

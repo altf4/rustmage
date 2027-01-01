@@ -101,5 +101,8 @@
     "response_sha256": "a9c47d1b74e07cc07a420b13ef74926d557b5915c56fcf3e18e5c229a8b0753e",
     "oracle_text_sha256": "bcaedf0f6e8216225fb69a2ad25faa4107966007c18eec804f6c229e370ee1c1"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ths_green_gold_devotion_cards::shrine_chooses_one_devotion_total_without_spending_its_own_tap"
+  ]
 }

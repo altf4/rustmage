@@ -108,6 +108,27 @@ fn warriors_lesson_rewards_combat_hits_on_players_only_and_the_hearth_prevents_t
 }
 
 #[test]
+fn a_lesson_grants_the_draw_to_the_creatures_controller_when_it_hits() {
+    let mut g = scenario(P);
+    let bear = put(&mut g, Q, "Bear Cub", Battlefield);
+    let lesson = put(&mut g, Q, "Warriors' Lesson", Hand);
+    let borrow = put(&mut g, P, "Act of Treason", Hand);
+    act(&mut g, Action::Pass);
+    cast(&mut g, lesson, Some(Target::Card(bear)));
+    settle(&mut g);
+    cast(&mut g, borrow, Some(Target::Card(bear)));
+    settle(&mut g);
+    assert_eq!(g.object_view(bear).controller, P);
+    attackers(&mut g, &[bear]);
+    advance(&mut g, |g| g.state.step == Step::EndCombat);
+    assert_eq!(g.state.players[Q.index()].life, 18);
+    assert_eq!(g.hand_count(P), 1);
+    assert_eq!(g.hand_count(Q), 0);
+    end(&mut g);
+    assert_eq!(g.object_view(bear).controller, Q);
+}
+
+#[test]
 fn a_lesson_triggers_twice_for_double_strike_but_never_for_hitting_a_walker() {
     for (hit_player, prevent) in [(true, false), (false, false), (false, true)] {
         let mut g = scenario(P);

@@ -86,5 +86,8 @@
     "response_sha256": "a9c47d1b74e07cc07a420b13ef74926d557b5915c56fcf3e18e5c229a8b0753e",
     "oracle_text_sha256": "d7b4573d79de554af515e8d882197eda476f27e029147a01a129fd938bbeb652"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ths_green_gold_combat_cards::the_prophet_untaps_creatures_and_lands_and_grants_only_creature_timing"
+  ]
 }
