@@ -8052,6 +8052,11 @@ impl Game {
                         return Ok(());
                     }
                 }
+                Instruction::SeparatePermanentsIntoThreePilesAndSacrificeAtRandom => {
+                    if self.start_random_sacrifice_piles(item.controller) {
+                        return Ok(());
+                    }
+                }
                 Instruction::PartitionTargetPlayersPermanents => {
                     if let Some(target) = self.program_players(PlayerSet::Targeted, &item).next() {
                         self.start_battlefield_piles(item.controller, target);

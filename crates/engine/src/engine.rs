@@ -189,7 +189,7 @@ pub mod zone_replacements;
 pub use emblems::EntryEmblemLink;
 pub use linked_choices::{
     AbilityExileLinkView, BattlefieldPile, BattlefieldPilesView, KeepTypesView, LibraryPile,
-    LibraryPilesView, LinkedCardName, LinkedExileView,
+    LibraryPilesView, LinkedCardName, LinkedExileView, SacrificePilesView,
 };
 pub use zone_replacements::GameLossReplacementChoice;
 pub use zone_replacements::{
@@ -4726,6 +4726,8 @@ pub struct Observation {
     pub library_piles: Option<LibraryPilesView>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub battlefield_piles: Option<BattlefieldPilesView>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub sacrifice_piles: Option<Box<SacrificePilesView>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub hand_choice: Option<HandChoiceView>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -17783,6 +17785,7 @@ impl Game {
                 .map_or_else(Vec::new, |rows| rows.to_vec()),
             library_piles: self.library_piles_view(viewer),
             battlefield_piles: self.battlefield_piles_view(),
+            sacrifice_piles: self.sacrifice_piles_view(),
             mana_rollback: self.mana_rollback_view(viewer),
             cast_costs: self
                 .state

@@ -4,6 +4,7 @@ mod choices;
 
 pub(super) fn exercise(audit: &mut Audit) {
     activation(audit);
+    partition(audit);
 }
 
 fn activation(audit: &mut Audit) {
@@ -31,4 +32,27 @@ fn activation(audit: &mut Audit) {
         t.game().object_view(t.id("Bear Cub")).zone,
         Zone::Battlefield
     );
+}
+
+fn partition(audit: &mut Audit) {
+    const BEAR: CardRules = opener(2, 2);
+    let mut t = Deal::new(&["Shock", "Grizzly Bears"])
+        .other(&["Bear Cub"])
+        .rules("Shock", &choices::PARTITION)
+        .rules("Grizzly Bears", &BEAR)
+        .rules("Bear Cub", &BEAR)
+        .start(audit);
+    t.resolve("Shock");
+    for (actor, name, pile) in [
+        (P0, "Grizzly Bears", BattlefieldPile::Third),
+        (P0, STARTER, BattlefieldPile::First),
+        (P1, "Bear Cub", BattlefieldPile::Second),
+    ] {
+        assert_eq!(t.kind(), K::LinkedChoice);
+        assert_eq!(t.game().actor(), Some(actor));
+        let object = t.game().object_ref(t.id(name));
+        t.reject(Action::ChooseBattlefieldPile { pile });
+        t.act(Action::AssignBattlefieldPile { object, pile });
+    }
+    assert_eq!(t.kind(), K::Priority);
 }

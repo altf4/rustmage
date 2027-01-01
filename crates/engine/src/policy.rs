@@ -350,6 +350,10 @@ fn choose(observation: &Observation, actions: &[Action], attempts: &AttackAttemp
                 -(piles.counts()[pile.index()] as i128)
             }
             Action::AssignBattlefieldPile { pile, .. } => {
+                if let Some(partition) = &observation.sacrifice_piles {
+                    // The player chooses their own distribution. Prefer even sizes.
+                    return -(partition.piles[actor.index()][pile.index()].len() as i128);
+                }
                 let Some(view) = &observation.battlefield_piles else {
                     return 0;
                 };
@@ -359,7 +363,9 @@ fn choose(observation: &Observation, actions: &[Action], attempts: &AttackAttemp
                 let Some(view) = &observation.battlefield_piles else {
                     return 0;
                 };
-                -(view.piles[pile.index()].len() as i128)
+                view.piles
+                    .get(pile.index())
+                    .map_or(0, |objects| -(objects.len() as i128))
             }
             Action::KeepPermanentType { object } => observation
                 .objects

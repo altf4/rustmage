@@ -21,3 +21,11 @@ pub(super) const RETURN_X: CardRules = CardRules {
     )],
     ..CardRules::EMPTY
 };
+
+pub(super) const PARTITION: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[Instruction::SeparatePermanentsIntoThreePilesAndSacrificeAtRandom],
+    ),
+    ..CardRules::EMPTY
+};

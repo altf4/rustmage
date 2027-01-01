@@ -407,3 +407,158 @@ fn sacrifice_activation_quantity_is_limited_by_the_smaller_group_on_wide_boards(
         check_numeric_proposal(&game, Action::ChooseX { value: 41 }, false);
     }
 }
+
+fn assign(object: ObjectRef, pile: BattlefieldPile) -> Action {
+    Action::AssignBattlefieldPile { object, pile }
+}
+
+#[test]
+fn public_piles_start_with_the_caster_and_draw_two_indices_only_after_every_assignment() {
+    let _fixture = fixture_rules::activate(&[(Card::Shock, &choices::PARTITION)]);
+    let mut game = scenario(Q);
+    let mut seats = [[0; 3]; 2];
+    for actor in [P, Q] {
+        seats[actor.index()] = ["Bear Cub", "Forest", "Grizzly Bears"]
+            .map(|name| put(&mut game, actor, name, Zone::Battlefield));
+    }
+    act(&mut game, Action::Pass);
+    let spell = spawn(&mut game, P, Card::Shock, Zone::Hand);
+    cast(&mut game, spell, None);
+    passes(&mut game);
+    let initial = game.state.rng;
+    let outside = game.object_ref(seats[1][0]);
+    reject(&mut game, assign(outside, BattlefieldPile::First));
+    let mut expected = initial;
+    let selected = [expected.below(3) as usize, expected.below(3) as usize];
+    for player in [P, Q] {
+        for (index, pile) in BattlefieldPile::ALL.into_iter().enumerate() {
+            assert_eq!(game.actor(), Some(player));
+            assert_eq!(game.state.rng, initial);
+            let view = game.observe(P).sacrifice_piles.unwrap();
+            assert_eq!(game.observe(Q).sacrifice_piles, Some(view.clone()));
+            assert_eq!(view.controller, P);
+            assert_eq!(view.remaining[player.index()].len(), 3 - index);
+            if player == Q {
+                assert!(view.remaining[0].is_empty());
+                for (group, id) in view.piles[0].iter().zip(seats[0]) {
+                    assert_eq!(group, &[game.object_ref(id)]);
+                    assert_eq!(game.object_view(id).zone, Zone::Battlefield);
+                }
+            }
+            let object = game.object_ref(seats[player.index()][index]);
+            let action = assign(object, pile);
+            let saved = game.snapshot();
+            let slot = game
+                .legal_actions()
+                .iter()
+                .position(|candidate| candidate == &action)
+                .unwrap();
+            let mut indexed = game.clone();
+            indexed
+                .apply_index(player, indexed.revision(), slot)
+                .unwrap();
+            act(&mut game, action.clone());
+            assert_eq!(indexed.snapshot(), game.snapshot());
+            game.restore(&saved).unwrap();
+            assert_eq!(game.snapshot(), saved);
+            act(&mut game, action.clone());
+            if index < 2 {
+                reject(&mut game, action);
+            }
+        }
+    }
+    assert_eq!(game.state.rng, expected);
+    assert!(game.observe(P).sacrifice_piles.is_none());
+    for (cohort, chosen) in seats.into_iter().zip(selected) {
+        for (index, id) in cohort.into_iter().enumerate() {
+            assert_eq!(
+                game.object_view(id).zone,
+                if index == chosen {
+                    Zone::Graveyard
+                } else {
+                    Zone::Battlefield
+                }
+            );
+        }
+    }
+}
+
+#[test]
+fn random_piles_can_be_empty_and_sacrifice_limits_apply_to_the_actual_batch() {
+    let _fixture = fixture_rules::activate(&[(Card::Shock, &choices::PARTITION)]);
+    for scenario_kind in 0..3 {
+        let mut game = scenario(P);
+        let spell = spawn(&mut game, P, Card::Shock, Zone::Hand);
+        let mut board = Vec::new();
+        if scenario_kind != 0 {
+            board.push(put(&mut game, Q, "Bear Cub", Zone::Battlefield));
+            if scenario_kind == 2 {
+                let protector = put(
+                    &mut game,
+                    Q,
+                    "Tamiyo, Collector of Tales",
+                    Zone::Battlefield,
+                );
+                game.set_counters(protector, Counters::of(CounterKind::Loyalty, 5));
+                board.push(protector);
+            }
+        }
+        cast(&mut game, spell, None);
+        passes(&mut game);
+        if board.is_empty() {
+            assert_eq!(game.state.pending, Pending::Priority);
+            continue;
+        }
+        let mut predicted = game.state.rng;
+        predicted.below(3);
+        let index = predicted.below(3) as usize;
+        for offset in 0..3 {
+            let mut branch = game.clone();
+            let pile = BattlefieldPile::ALL[(index + offset) % 3];
+            for &id in &board {
+                let object = branch.object_ref(id);
+                assert_eq!(branch.actor(), Some(Q));
+                act(&mut branch, assign(object, pile));
+            }
+            for &id in &board {
+                assert_eq!(
+                    branch.object_view(id).zone,
+                    if offset == 0 && scenario_kind == 1 {
+                        Zone::Graveyard
+                    } else {
+                        Zone::Battlefield
+                    }
+                );
+            }
+            assert_eq!(branch.state.rng, predicted);
+        }
+    }
+}
+
+#[test]
+fn face_down_permanents_can_be_assigned_without_showing_their_underlying_card() {
+    const MANIFEST: CardRules = CardRules {
+        effect: Effect::Spell(TargetPlan::NONE, &[Instruction::ManifestLibraryTop]),
+        ..CardRules::EMPTY
+    };
+    let opt = Card::from_name("Opt").unwrap();
+    let _fixture = fixture_rules::activate(&[(Card::Shock, &choices::PARTITION), (opt, &MANIFEST)]);
+    let mut game = scenario(P);
+    let card = put(&mut game, P, "Grizzly Bears", Zone::Library);
+    let spell = spawn(&mut game, P, opt, Zone::Hand);
+    cast(&mut game, spell, None);
+    settle(&mut game);
+    let other = put(&mut game, Q, "Forest", Zone::Battlefield);
+    let spell = spawn(&mut game, P, Card::Shock, Zone::Hand);
+    cast(&mut game, spell, None);
+    passes(&mut game);
+    let object = game.object_ref(card);
+    act(&mut game, assign(object, BattlefieldPile::Third));
+    let public = game.observe(Q);
+    assert_eq!(public.face_down_permanents[0].underlying, None);
+    assert!(game.observe(P).face_down_permanents[0].underlying.is_some());
+    assert_eq!(public.sacrifice_piles.unwrap().piles[0][2], [object]);
+    let object = game.object_ref(other);
+    act(&mut game, assign(object, BattlefieldPile::First));
+    assert_eq!(game.state.pending, Pending::Priority);
+}

@@ -854,11 +854,18 @@ check_record!(
     replay [steps, active_player, wait_for_next_turn, expires_turn, item]
 );
 
+// Pile assignments use public permanent references. Both random indices are
+// consumed only after the final assignment on the current branch.
+check_record!(SacrificePilesView, switch [], replay [controller, remaining, piles]);
+check_record!(PreventionDamageShieldView, switch [], replay [
+    id, source, recipient, mandatory_target, from_white_spell
+]);
+
 check_record!(
     linked_choices::ChoiceState,
     switch [],
     replay [
-        hand, hand_library_search, zone_search, library_cast, deployment, piles, keep_types,
+        hand, hand_library_search, zone_search, library_cast, deployment, piles, sacrifice_piles, keep_types,
         sacrifice, links, ability_exile_links, card_names, entry_emblems, evidence_links, craft_links,
         free_cast_uses, free_cast_approvals, exile_zero_uses, graveyard_paid_permissions,
         ordinary_graveyard_plays,

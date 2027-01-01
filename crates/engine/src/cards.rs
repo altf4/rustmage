@@ -6107,6 +6107,8 @@ pub enum Instruction {
     OpponentPartitionsHiddenLibraryPiles(u16),
     /// Split the targeted player's permanents into public piles. They sacrifice their chosen pile.
     PartitionTargetPlayersPermanents,
+    /// Each player partitions their own permanents, beginning with the spell's controller.
+    SeparatePermanentsIntoThreePilesAndSacrificeAtRandom,
     KeepOneOfEachPermanentType,
     KeepSharedCreatureTypes,
     RememberOwnSacrifice,

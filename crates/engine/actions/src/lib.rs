@@ -206,11 +206,13 @@ pub enum CombatDefender {
 pub enum BattlefieldPile {
     First,
     Second,
+    Third,
 }
 
 #[doc(hidden)]
 impl BattlefieldPile {
-    pub const ALL: [Self; 2] = [Self::First, Self::Second];
+    pub const PAIR: [Self; 2] = [Self::First, Self::Second];
+    pub const ALL: [Self; 3] = [Self::First, Self::Second, Self::Third];
 
     pub fn index(self) -> usize {
         self as usize
