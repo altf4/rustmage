@@ -15,6 +15,16 @@ macro_rules! check_record {
     };
 }
 
+// Resolve the exact public entrants and rotate their summaries only when
+// advancing to an actual turn. None of these facts comes from a hidden zone.
+check_record!(turn_facts::TurnEventHistory, switch [], replay [
+    previous_creature_entries, zone_changes, damage_sources, damage_to_players,
+    pirate_combat_damage, noncombat_damage_received, activated_permanents,
+    repeated_loyalty, cast_names, declared_blockers, combat_blockers,
+    combat_block_pairs, zombie_block_opponents, plus_one_counter_recipients,
+    plus_one_counters_put_on_controlled_creatures
+]);
+
 // Extra turns are inserted from a committed effect. Taking or replacing a
 // turn, including one decision within a run, replays the remaining count.
 check_record!(TurnScheduleView, switch [], replay [pending, current, normal_successor]);

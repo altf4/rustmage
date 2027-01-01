@@ -227,6 +227,10 @@ fn previous_entries_exclude_the_source_but_include_a_prior_incarnation() {
         let mut only = g.clone();
         next_upkeep(&mut only);
         assert!(only.state.stack.is_empty());
+        assert_eq!(
+            only.observe(p).previous_creature_entries[p.index()],
+            PreviousCreatureEntries::Only(g.object_ref(source))
+        );
         let old = g.object_ref(source);
         g.move_object(source, Zone::Exile);
         g.move_object(source, Zone::Battlefield);
@@ -256,6 +260,9 @@ fn last_turn_entries_are_public_and_do_not_reveal_the_upkeep_draw() {
         assert_eq!(g.state.active, p);
         assert_eq!(g.state.stack.len(), 1);
         assert!(g.state.creature_entry_history.is_none());
+        let evidence = g.observe(p).previous_creature_entries;
+        assert_eq!(evidence, g.observe(p.other()).previous_creature_entries);
+        assert_eq!(evidence[p.index()], PreviousCreatureEntries::Multiple);
         reject(&mut g, Action::FinishTargets);
         act(&mut g, Action::Pass);
         branch(&mut g, Action::Pass);
@@ -274,5 +281,30 @@ fn last_turn_entries_are_public_and_do_not_reveal_the_upkeep_draw() {
         next_upkeep(&mut g);
         assert_eq!(g.state.active, p);
         assert!(g.state.stack.is_empty());
+    }
+}
+
+#[test]
+fn a_single_departed_entrant_counts_by_its_original_side_without_an_observer() {
+    let _guard = fixture_rules::activate(&[(Card::HillGiant, &LAST_TURN)]);
+    for p in [Player::P0, Player::P1] {
+        let mut g = scenario(p.other());
+        let creature = put(&mut g, p, "Bear Cub", Zone::Hand);
+        g.move_object(creature, Zone::Battlefield);
+        let entry = g.object_ref(creature);
+        g.state.objects[creature as usize].controller = p.other();
+        g.move_object(creature, Zone::Exile);
+        put(&mut g, p, "Hill Giant", Zone::Battlefield);
+        put(&mut g, p.other(), "Hill Giant", Zone::Battlefield);
+        next_upkeep(&mut g);
+        assert_eq!(g.state.stack.len(), 1);
+        assert_eq!(g.state.stack[0].controller, p);
+        assert_eq!(
+            g.observe(p.other()).previous_creature_entries[p.index()],
+            PreviousCreatureEntries::Only(entry)
+        );
+        settle(&mut g);
+        assert_eq!(g.state.players[p.index()].cards_drawn_this_turn, 1);
+        assert_eq!(g.state.players[p.other().index()].cards_drawn_this_turn, 0);
     }
 }

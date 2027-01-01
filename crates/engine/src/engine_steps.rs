@@ -1290,7 +1290,9 @@ impl Game {
             }
             StepGuard::GainedLife => p.life_gained_this_turn > 0,
             StepGuard::LostLifeLastTurn => p.lost_life_last_turn,
-            StepGuard::AnotherCreatureEnteredLastTurn => false,
+            StepGuard::AnotherCreatureEnteredLastTurn => {
+                self.previous_creature_entries()[player.index()].includes_another(source)
+            }
             StepGuard::OpponentLostLifeLastTurn => {
                 self.state.players[player.other().index()].lost_life_last_turn
             }

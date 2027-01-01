@@ -452,7 +452,7 @@ pub mod declared_attack_history;
 pub use declared_attack_history::DeclaredAttackHistoryView;
 #[path = "engine_entry_history.rs"]
 pub mod entry_history;
-pub use entry_history::CreatureEntryHistoryView;
+pub use entry_history::{CreatureEntryHistoryView, PreviousCreatureEntries};
 #[path = "engine_delayed_target_events.rs"]
 pub mod delayed_target_events;
 pub use delayed_target_events::DelayedTargetTriggerView;
@@ -4964,6 +4964,7 @@ pub struct Observation {
     pub zombie_block_opponents_this_turn: Vec<ObjectRef>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub creature_entry_history: Option<Vec<CreatureEntryHistoryView>>,
+    pub previous_creature_entries: [PreviousCreatureEntries; 2],
     #[serde(skip_serializing_if = "Option::is_none")]
     pub delayed_target_events: Option<Vec<DelayedTargetTriggerView>>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -16172,7 +16173,7 @@ impl Game {
         self.prune_modal_history();
         self.state.entered_this_turn = None;
         self.state.entered_creature_types = None;
-        self.state.creature_entry_history = None;
+        let completed_entries = self.state.creature_entry_history.take();
         let objects = &self.state.objects;
         let active_player = self.state.active;
         self.state
@@ -16219,6 +16220,12 @@ impl Game {
             .map_or([false; 2], |history| {
                 history.noncombat_damage_received.map(|amount| amount != 0)
             });
+        // Only an actual turn boundary rotates this public history. Keep the
+        // exact entrant when it was alone, even if it died or changed sides.
+        if let Some(entries) = completed_entries {
+            self.turn_event_history_mut().previous_creature_entries =
+                PreviousCreatureEntries::summarize(&entries);
+        }
         self.state.tap_history = None;
         self.state.counter_placement_history = None;
         self.state.first_counter_kind_events = None;
@@ -18041,6 +18048,7 @@ impl Game {
                         )
                 })
                 .collect(),
+            previous_creature_entries: self.previous_creature_entries(),
             creature_entry_history: self
                 .state
                 .creature_entry_history
