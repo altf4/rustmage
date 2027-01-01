@@ -35,10 +35,22 @@ impl Game {
         recipient: ObjectRef,
         predicate: impl Fn(&crate::cards::StaticAbilityFragment) -> bool + Copy + 'a,
     ) -> impl Iterator<Item = CardId> + 'a {
-        self.state
-            .attachment_sources
+        let providers = (!self.state.attachment_sources.is_empty())
+            .then(|| ability_evaluation::contributor_providers(self))
+            .flatten();
+        let fallback = if providers.is_none() {
+            self.state.attachment_sources.as_slice()
+        } else {
+            &[]
+        };
+        fallback
             .iter()
             .copied()
+            .chain(
+                providers
+                    .into_iter()
+                    .flat_map(move |index| index.attachment_ids(recipient)),
+            )
             .filter(move |&id| {
                 let attachment = &self.state.objects[id as usize];
                 attachment.zone == Zone::Battlefield

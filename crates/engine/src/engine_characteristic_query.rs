@@ -172,6 +172,21 @@ impl ContributorProviders {
             .map_or(&[], |sources| legality_work::rows(sources))
     }
 
+    /// An iterator can outlive the local handle to an immutable query index.
+    /// Debit the list once, then use point reads in attachment order.
+    pub(super) fn attachment_ids(
+        self: std::rc::Rc<Self>,
+        target: ObjectRef,
+    ) -> impl Iterator<Item = CardId> {
+        let key = linear::identity(Some(target));
+        let length = self.attachments_for(target).len();
+        (0..length).map(move |slot| {
+            self.attachments
+                .get(key)
+                .or_rollback("attachment provider index")[slot]
+        })
+    }
+
     pub(super) fn protection_attachments_for(&self, target: ObjectRef) -> &[CardId] {
         self.protection_attachments
             .get(linear::identity(Some(target)))

@@ -366,11 +366,21 @@ fn wide_batches_skip_unrelated_equipment_and_emblem_providers() {
                 preventable: true,
             });
         }
-        Game::limit_next_legality_check(1024 + 64 * width);
+        // The same per-input allowance as the shared wide-doubler test.
+        // Each event here contributes two unrelated printed providers.
+        let allowance = 1024 + 64 * (game.state.static_sources.len() + events.len());
+        Game::limit_next_legality_check(allowance);
         assert_eq!(
             game.check_work(|| game.damage_replacement_candidates_exist(&events)),
             Some(false)
         );
+        for staged in [false, true] {
+            Game::limit_next_legality_check(allowance);
+            assert_eq!(
+                game.check_work(|| game.sample_damage_prevention(&events, staged).is_none()),
+                Some(true)
+            );
+        }
         for (event, &bearer) in events.iter_mut().zip(&bearers) {
             event.target = Target::Card(bearer);
         }
