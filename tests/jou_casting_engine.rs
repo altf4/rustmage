@@ -502,3 +502,58 @@ fn uniform_creature_discounts_preserve_the_whole_exact_x_domain() {
         assert_eq!(game.object_view(*id).tapped, i < 85);
     }
 }
+
+#[test]
+fn strive_shares_a_bundle_tax_and_reserves_life_before_ranking_mana_savings() {
+    const PROVIDER: CardRules = CardRules {
+        effect: Effect::Permanent,
+        ..DISCOUNT
+    };
+    let equipment = Card::from_name("Short Sword").unwrap();
+    let _scope = fixture_rules::activate(&[(equipment, &PROVIDER), (Card::Divination, &STRIVE)]);
+    let mut game = scenario(P);
+    for _ in 0..3 {
+        spawn(&mut game, P, equipment, Zone::Battlefield);
+    }
+    let tax = put(&mut game, Q, "Kasmina, Enigmatic Mentor", Zone::Battlefield);
+    game.add_counter(tax, CounterKind::Loyalty, 5);
+    let crab = put(&mut game, Q, "Charix, the Raging Isle", Zone::Battlefield);
+    let dragons = (0..12)
+        .map(|_| put(&mut game, Q, "Terror of the Peaks", Zone::Battlefield))
+        .collect::<Vec<_>>();
+    let bear = put(&mut game, Q, "Bear Cub", Zone::Battlefield);
+    let card = spawn(&mut game, P, Card::Divination, Zone::Hand);
+    game.state.players[P.index()].mana = [0, 2, 0, 0, 0, 0];
+    game.state.players[P.index()].life = 4;
+    // The first creature costs one generic mana after the shared tax.
+    // Exactly two can fit by sharing that increase and paying three life once.
+    let mut short = game.clone();
+    short.state.players[P.index()].life = 2;
+    reject(&mut short, Action::AnnounceCast { card });
+    act(&mut game, Action::AnnounceCast { card });
+    Game::take_target_payment_proofs();
+    let menu = game.legal_action_space();
+    let proofs = Game::take_target_payment_proofs();
+    assert!(!menu.manual_actions);
+    assert!(proofs <= 4, "{proofs} proofs for three classes and finish");
+    assert!(!menu.choices.contains(&choose(crab)));
+    assert!(menu.choices.contains(&choose(bear)));
+    assert!(dragons.iter().all(|&id| menu.choices.contains(&choose(id))));
+    reject(&mut game, choose(crab));
+    for [first, second] in [[dragons[0], bear], [bear, dragons[0]]] {
+        let mut branch = game.clone();
+        fork(&mut branch, choose(first));
+        reject(&mut branch, Action::FinishTargets);
+        if first != bear {
+            reject(&mut branch, choose(dragons[1]));
+        }
+        fork(&mut branch, choose(second));
+        act(&mut branch, Action::FinishTargets);
+        pay(&mut branch);
+        crate::support::choose(&mut branch, |a| matches!(a, Action::ChooseCastCost { .. }));
+        settle(&mut branch);
+        assert_eq!(branch.state.players[P.index()].life, 1);
+        assert_eq!(branch.state.players[P.index()].mana, [0; 6]);
+        assert!(branch.object_view(first).tapped && branch.object_view(second).tapped);
+    }
+}
