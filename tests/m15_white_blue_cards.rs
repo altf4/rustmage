@@ -662,6 +662,7 @@ fn return_to_the_ranks_requires_exactly_x_distinct_small_creatures_and_returns_r
     let enemy = put(&mut g, Q, "Bear Cub", Zone::Graveyard);
     let mut zero = g.clone();
     act(&mut zero, Action::AnnounceCast { card });
+    reject(&mut zero, Action::ChooseX { value: 3 });
     act(&mut zero, Action::ChooseX { value: 0 });
     finish_targets(&mut zero);
     pay(&mut zero);
@@ -670,7 +671,6 @@ fn return_to_the_ranks_requires_exactly_x_distinct_small_creatures_and_returns_r
 
     g.state.players[P.index()].mana = [0, 0, 0, 0, 0, 2];
     act(&mut g, Action::AnnounceCast { card });
-    reject(&mut g, Action::ChooseX { value: 3 });
     act(&mut g, Action::ChooseX { value: 2 });
     act(&mut g, target(bear));
     reject(&mut g, Action::FinishTargets);
