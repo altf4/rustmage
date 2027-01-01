@@ -131,5 +131,9 @@
     "response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
     "oracle_text_sha256": "cd2239e689ac1450b81e85642c906d45c4f18bb99b17e7adbfa879964e1b1f45"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "jou_green_gods_cards::each_god_contributes_two_symbols_and_needs_seven_for_creature_status",
+    "jou_green_gods_cards::athreos_tracks_owned_deaths_even_when_stolen_and_the_opponent_pays_or_declines"
+  ]
 }

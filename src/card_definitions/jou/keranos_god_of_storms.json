@@ -136,5 +136,9 @@
     "response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
     "oracle_text_sha256": "2258499f7d8fbde005d812d183b7be89a49e4876e57524de1427091b46cca0b8"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "jou_green_gods_cards::each_god_contributes_two_symbols_and_needs_seven_for_creature_status",
+    "jou_green_gods_cards::keranos_reveals_only_the_first_own_turn_draw_then_draws_or_deals_damage"
+  ]
 }

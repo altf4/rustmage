@@ -41,5 +41,8 @@
     "response_sha256": "e62a18b5d3ae6c1506d4878250c6bb585b405e370987d11dfc9efb407b515c7d",
     "oracle_text_sha256": "344d4bec5f4050f7acd8e796cc64a31760610909ba3070b1b70f36a77aeb7afc"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "jou_green_gods_cards::pharika_exiles_a_creature_from_either_graveyard_for_its_owners_enchantment_snake"
+  ]
 }
