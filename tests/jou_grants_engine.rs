@@ -144,3 +144,29 @@ fn trigger_dispatch_shares_declaration_and_ability_indexes_over_a_large_army() {
         }
     }
 }
+
+#[test]
+fn many_attack_grants_on_one_creature_check_each_exact_origin_once() {
+    let _scope = fixture_rules::activate(&[(spell(), &ATTACK)]);
+    for n in [40, 171] {
+        let mut g = scenario(P);
+        let spell = spawn(&mut g, P, spell(), Zone::Hand);
+        announce(&mut g, spell, &[]);
+        let item = g.state.stack[0].clone();
+        let card = put(&mut g, P, "Bear Cub", Zone::Battlefield);
+        for _ in 0..n {
+            g.grant_temporary_ability_to(&item, 0, &[card]);
+        }
+        let attack = AttackDeclaration {
+            card,
+            defender: Some(CombatDefender::Player(Q)),
+            blocked: false,
+        };
+        g.state.attackers.push(attack);
+        let mut child = g.clone();
+        Game::limit_next_legality_check(200 * g.state.objects.len() + 100 * n);
+        g.check_work(|| child.temporary_attack_triggers(P, &[attack]))
+            .expect("repeated grants must share the attacker's frozen grant slots");
+        assert_eq!(child.state.pending_triggers.len(), n);
+    }
+}
