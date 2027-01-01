@@ -771,7 +771,12 @@ fn haunted_plate_mail_checks_for_creatures_at_activation_and_returns_to_equipmen
     let first = put(&mut g, P, "Haunted Plate Mail", Zone::Battlefield);
     let second = put(&mut g, P, "Haunted Plate Mail", Zone::Battlefield);
     put(&mut g, Q, "Bear Cub", Zone::Battlefield);
-    activate(&mut g, first, 0, None);
+    let forest = put(&mut g, P, "Forest", Zone::Battlefield);
+    let printed = g.object_view(first).card.activations()[0].cost;
+    assert!(printed.mana_component && printed.generic == 0);
+    act(&mut g, start(first, 0));
+    reject(&mut g, Action::TapMana { card: forest });
+    pay(&mut g);
     activate(&mut g, second, 0, None);
     settle(&mut g);
     for id in [first, second] {

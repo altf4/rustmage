@@ -233,11 +233,11 @@ Frozen tabletop/MTGO snapshot as of **2026-11-14**.
 
 ## Pioneer tracker
 
-**57 / 68 sets complete · 84%**
+**58 / 68 sets complete · 85%**
 
 `█████████████████░░░`
 
-**12,816 / 15,079 unique Pioneer-legal cards implemented · 85%**
+**12,946 / 15,079 unique Pioneer-legal cards implemented · 86%**
 
 `█████████████████░░░`
 
@@ -245,11 +245,11 @@ Tabletop snapshot through **2026-10-15**.
 
 ## Modern tracker
 
-**57 / 113 sets complete · 50%**
+**58 / 113 sets complete · 51%**
 
 `██████████░░░░░░░░░░`
 
-**12,841 / 22,711 unique Modern-legal cards implemented · 57%**
+**12,971 / 22,711 unique Modern-legal cards implemented · 57%**
 
 `███████████░░░░░░░░░`
 
@@ -257,7 +257,7 @@ Tabletop snapshot through **2026-10-15**.
 
 ## Pauper tracker
 
-**9,104 / 10,986 unique Pauper-legal cards implemented · 82.9%**
+**9,112 / 10,986 unique Pauper-legal cards implemented · 82.9%**
 
 `█████████████████░░░`
 
