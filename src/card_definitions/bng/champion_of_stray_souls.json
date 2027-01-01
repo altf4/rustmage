@@ -116,5 +116,9 @@
     "response_sha256": "56b2c0be533223c346a29e12ef53aff4e6d31e37588e69783646ae456b2dabb1",
     "oracle_text_sha256": "c950c5af938fc331116090cc1a72cf87bb87541c621a424b3864e24d68bf112d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "bng_black_red_graveyard_cards::champion_sacrifices_other_creatures_only_after_locking_x_graveyard_targets",
+    "bng_black_red_graveyard_cards::champion_can_only_topdeck_its_exact_graveyard_incarnation"
+  ]
 }

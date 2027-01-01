@@ -111,5 +111,9 @@
     "response_sha256": "56b2c0be533223c346a29e12ef53aff4e6d31e37588e69783646ae456b2dabb1",
     "oracle_text_sha256": "3eb87cd7388e695843ce6ba03309eeea804475ef1ba003c786849cbbd9d5bd0d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "bng_black_red_graveyard_cards::eater_may_destroy_itself_or_target_its_own_sacrifice_but_must_pay_two_distinct_others",
+    "bng_black_red_graveyard_cards::eater_sacrifices_borrowed_drifters_to_regenerate_once_and_mills_its_own_short_library"
+  ]
 }

@@ -91,5 +91,8 @@
     "response_sha256": "56b2c0be533223c346a29e12ef53aff4e6d31e37588e69783646ae456b2dabb1",
     "oracle_text_sha256": "7b5748065860a12d1369388f3457c7caf5fd974a7dc76ade61b1e38368efda44"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "bng_black_red_graveyard_cards::fated_return_grants_indestructible_only_to_the_actual_entrant_before_scrying"
+  ]
 }

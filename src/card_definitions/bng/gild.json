@@ -61,5 +61,8 @@
     "response_sha256": "56b2c0be533223c346a29e12ef53aff4e6d31e37588e69783646ae456b2dabb1",
     "oracle_text_sha256": "bdb33033e9a54870ee7587a80cffecd96067c39d52ceba86f400f70a33d7cc40"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "bng_black_red_graveyard_cards::gild_can_exile_a_token_and_its_tapped_gold_sacrifices_for_each_color"
+  ]
 }
