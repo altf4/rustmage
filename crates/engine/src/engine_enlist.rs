@@ -56,7 +56,99 @@ impl EnlistPreview {
     }
 }
 
-fn eligible_contributor<W: CharacteristicWorld + ?Sized>(
+/// CR 508.1j. The player can return an enchantment before paying an enlist
+/// tap. An already present creature might gain haste, or recover its type
+/// when an Aura leaves. Keep its original identity through the whole cost.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Default)]
+struct EnlistReturns {
+    required: linear::IdSet,
+    waiting: Vec<ObjectRef>,
+}
+
+impl EnlistReturns {
+    fn payable<W: AttackReturnWorld + ?Sized>(
+        &self,
+        world: &W,
+        player: Player,
+        due: usize,
+        departing: Option<ObjectRef>,
+        proposed: Option<ObjectRef>,
+        budget: &mut usize,
+    ) -> bool {
+        let required = |source| self.required.contains(linear::identity(Some(source)));
+        let used = self.required.len() + usize::from(proposed.is_some_and(|s| !required(s)));
+        if used > due {
+            return false;
+        }
+        if self.waiting.is_empty() {
+            return true;
+        }
+        if *budget == 0 || due == 0 && departing.is_none() {
+            return false;
+        }
+        let payment = world.attack_return_projection(player);
+        // A projected payment has removed the enchantment, but not yet
+        // applied the immediate return of the public cards it exiled.
+        if let Some(source) = departing.filter(|s| world.reference(s.card) != *s) {
+            *budget -= 1;
+            if self.ready_after(&payment, player, source) {
+                return true;
+            }
+        }
+        if due == 0 {
+            return false;
+        }
+        for card in Game::attack_return_candidates(world, player) {
+            if *budget == 0 {
+                break;
+            }
+            let source = world.reference(card);
+            if used == due && Some(source) != proposed && !required(source) {
+                continue;
+            }
+            *budget -= 1;
+            if payment.cost_departures(&[source], Zone::Hand, &mut |after| {
+                self.ready_after(after, player, source)
+            }) {
+                return true;
+            }
+        }
+        false
+    }
+
+    fn ready_after(
+        &self,
+        after: &funding::FundingState<'_>,
+        player: Player,
+        source: ObjectRef,
+    ) -> bool {
+        let ready = |board: &funding::FundingState<'_>| {
+            ability_evaluation::during_visit(board, || {
+                legality_work::rows(&self.waiting)
+                    .iter()
+                    .all(|&object| eligible_contributor(board, player, object))
+            })
+        };
+        if after.reference(source.card) == source || after.game().state.exile_links.is_empty() {
+            return ready(after);
+        }
+        let board = after.projected_event_game();
+        let moves = ability_evaluation::during_visit(&board, || {
+            board.project_enlist_companions(source, None)
+        });
+        let Some(moves) = moves else { return false };
+        if moves.is_empty() {
+            return ready(after);
+        }
+        let order: Vec<_> = (0..moves.len()).collect();
+        board
+            .attack_return_projection(player)
+            .commit_projected_entries(moves, &order, &mut |final_board| ready(final_board))
+    }
+}
+
+pub(super) fn eligible_contributor<W: CharacteristicWorld + ?Sized>(
     world: &W,
     player: Player,
     reference: ObjectRef,
@@ -220,6 +312,103 @@ impl Game {
         releases
     }
 
+    // CR 614.12. Each entry is assessed against the same pre-return board.
+    // Share only that assessment; every actual move retains its own object.
+    pub(super) fn project_enlist_companions(
+        &self,
+        source: ObjectRef,
+        exclude: Option<CardId>,
+    ) -> Option<Vec<entries::EntryMove>> {
+        let hidden = self.face_down_exile_identities();
+        let query = self.characteristic_query();
+        let exiles = self.exiles_uncast_creature_entries();
+        let layers = self.roles().is_some_and(|roles| {
+            !roles.characteristic_sources.is_empty() || !roles.ability_removal_sources.is_empty()
+        });
+        let mut others = Vec::new();
+        let mut named = None;
+        let mut seen = linear::IdSet::default();
+        let mut checked = Vec::new();
+        for link in legality_work::rows(&self.state.exile_links) {
+            let id = link.exiled.card;
+            if link.source != source
+                || Some(id) == exclude
+                || link.return_zone != Zone::Battlefield
+                || hidden.contains(linear::identity(Some(link.exiled)))
+                || self.object_ref(id) != link.exiled
+                || !seen.insert(id)
+            {
+                continue;
+            }
+            let object = &self.state.objects[id as usize];
+            if object.zone != Zone::Exile
+                || !object.is_card()
+                || self.battlefield_entry_prohibited(
+                    id,
+                    object.card.front_face().kind_mask(),
+                    false,
+                )
+            {
+                continue;
+            }
+            let mut entry =
+                entries::EntryMove::from_view(query.object_view(id), Zone::Battlefield, false);
+            let card = entry.before.card;
+            if !layers
+                && !entry.needs_aura_attachment()
+                && !card.enters_under_opponent_control()
+                && (!exiles
+                    || (card.bound_face().is_none()
+                        && !entry.requires_characteristic_preview(self)))
+            {
+                if !exiles || !entry.before.is_creature() {
+                    others.push(entry);
+                }
+                continue;
+            }
+            // An Aura host search or a hypothetical entry can read the whole
+            // board. Bound distinct forms before doing either kind of work.
+            let key = (
+                card,
+                entry.controller,
+                entry.before.owner,
+                entry.before.kinds,
+                entry.before.copy_recipe.is_some().then_some(id),
+            );
+            let result = if let Some((_, result)) = legality_work::rows(&checked)
+                .iter()
+                .find(|(k, _)| *k == key)
+            {
+                *result
+            } else {
+                if checked.len() == combat_menu::CLASSES {
+                    return None;
+                }
+                entry.refresh_printed_entry_abilities(self, &mut named, |m| {
+                    self.ghost_entry_preview(&m.replacement_preview())
+                });
+                self.replace_entry_controller(&mut entry);
+                let enters = !(exiles && self.uncast_entry_is_projected_creature(&entry))
+                    && (!entry.needs_aura_attachment()
+                        || Self::attack_return_aura_has_host(self, entry.controller, card, source));
+                let result = enters.then_some((
+                    entry.controller,
+                    entry.opponent_controller_replaced,
+                    entry.loses_printed_entry_abilities,
+                ));
+                checked.push((key, result));
+                result
+            };
+            if let Some((controller, replaced, loses)) = result {
+                entry.controller = controller;
+                entry.opponent_controller_replaced = replaced;
+                entry.loses_printed_entry_abilities = loses;
+                others.push(entry);
+            }
+        }
+        Some(others)
+    }
+
     pub(super) fn returning_enlist_candidate(
         &self,
         source: ObjectRef,
@@ -240,44 +429,8 @@ impl Game {
                         source,
                     ))
         };
-        let companions = std::cell::LazyCell::new(|| {
-            let hidden = self.face_down_exile_identities();
-            let mut others = Vec::new();
-            let mut named = None;
-            let mut seen = linear::IdSet::default();
-            for link in legality_work::rows(&self.state.exile_links) {
-                let other = link.exiled.card;
-                if link.source != source
-                    || other == id
-                    || link.return_zone != Zone::Battlefield
-                    || hidden.contains(linear::identity(Some(link.exiled)))
-                    || self.object_ref(other) != link.exiled
-                    || !seen.insert(other)
-                {
-                    continue;
-                }
-                let object = &self.state.objects[other as usize];
-                if object.zone != Zone::Exile
-                    || !object.is_card()
-                    || self.battlefield_entry_prohibited(
-                        other,
-                        object.card.front_face().kind_mask(),
-                        false,
-                    )
-                {
-                    continue;
-                }
-                let mut entry = self.entry_move(other, Zone::Battlefield, false);
-                entry.refresh_printed_entry_abilities(self, &mut named, |m| {
-                    self.ghost_entry_preview(&m.replacement_preview())
-                });
-                self.replace_entry_controller(&mut entry);
-                if enters(&entry) {
-                    others.push(entry);
-                }
-            }
-            others
-        });
+        let companions =
+            std::cell::LazyCell::new(|| self.project_enlist_companions(source, Some(id)));
         self.released_attack_cost_form(id, u16::MAX, &mut preview.models, |movement| {
             let mut candidate = movement.clone();
             self.replace_entry_controller(&mut candidate);
@@ -317,7 +470,9 @@ impl Game {
             {
                 return usable(*form);
             }
-            let mut moves = companions.clone();
+            let Some(mut moves) = companions.clone() else {
+                return false;
+            };
             moves.push(candidate);
             let objects: Vec<_> = moves.iter().map(|m| m.before.reference).collect();
             let order: Vec<_> = (0..moves.len()).collect();
@@ -379,17 +534,20 @@ impl Game {
             self.enlist_release_sources(self, player, None)
         };
         let mut reserved = linear::IdSet::default();
-        let mut required = linear::IdSet::default();
+        let mut returns = EnlistReturns::default();
         for attack in &self.state.selected_attackers {
             reserved.insert(attack.card);
         }
         for contributor in enlist.slots.iter().filter_map(|slot| slot.contributor) {
             reserved.insert(contributor.card);
             if let Some(Some(source)) = releases.get(contributor.card as usize) {
-                required.insert(linear::identity(Some(*source)));
+                returns.required.insert(linear::identity(Some(*source)));
+            } else if !eligible_contributor(self, player, contributor) {
+                returns.waiting.push(contributor);
             }
         }
         let mut projections = 0;
+        let mut departures = combat_menu::CLASSES;
         let mut preview = EnlistPreview::new();
         let payment = std::cell::LazyCell::new(|| self.attack_return_projection(player));
         for index in self.entry_candidate_ids(only) {
@@ -401,7 +559,9 @@ impl Game {
             if let Some(Some(source)) = releases.get(index) {
                 // Several contributors can share a release, but two distinct
                 // prisons cannot be returned for a single Serpent.
-                if required.len() == due && !required.contains(linear::identity(Some(*source))) {
+                if returns.required.len() == due
+                    && !returns.required.contains(linear::identity(Some(*source)))
+                {
                     continue;
                 }
                 // A prospective Haste query can read the entire board. Bound
@@ -418,8 +578,32 @@ impl Game {
                 if !legal {
                     continue;
                 }
+                if !returns.waiting.is_empty()
+                    && !returns.payable(self, player, due, None, Some(*source), &mut departures)
+                {
+                    *partial |= departures == 0;
+                    continue;
+                }
             } else if !eligible_contributor(self, player, reference) {
-                continue;
+                let object = &self.state.objects[index];
+                if due == 0
+                    || object.zone != Zone::Battlefield
+                    || object.tapped
+                    || object.controller != player
+                {
+                    continue;
+                }
+                if departures == 0 {
+                    *partial = true;
+                    continue;
+                }
+                returns.waiting.push(reference);
+                let legal = returns.payable(self, player, due, None, None, &mut departures);
+                returns.waiting.pop();
+                if !legal {
+                    *partial |= departures == 0;
+                    continue;
+                }
             }
             if tax != 0 {
                 let mut preview = self.clone();
@@ -509,14 +693,20 @@ impl Game {
         let payment = std::cell::LazyCell::new(|| world.attack_return_projection(player));
         let mut preview = EnlistPreview::new();
         let mut checked = Vec::new();
-        let mut required = linear::IdSet::default();
+        let mut returns = EnlistReturns::default();
         for object in self.enlist_contributors() {
             if eligible_contributor(world, player, object) {
                 continue;
             }
-            if world.reference(object.card) != object
-                || world.object(object.card).zone != Zone::Exile
-            {
+            if world.reference(object.card) != object {
+                return false;
+            }
+            let body = world.object(object.card);
+            if body.zone == Zone::Battlefield && body.controller == player && !body.tapped {
+                returns.waiting.push(object);
+                continue;
+            }
+            if body.zone != Zone::Exile {
                 return false;
             }
             let Some(Some(source)) = releases.get(object.card as usize) else {
@@ -532,12 +722,15 @@ impl Game {
                 checked.push(key);
             }
             if Some(*source) != departing || world.reference(source.card) == *source {
-                required.insert(linear::identity(Some(*source)));
+                returns.required.insert(linear::identity(Some(*source)));
             }
         }
-        required.len() == 0
-            || required.len()
-                <= projection.map_or_else(|| self.attack_returns_due(), |(due, _)| due)
+        if returns.waiting.is_empty() && returns.required.len() == 0 {
+            return true;
+        }
+        let due = projection.map_or_else(|| self.attack_returns_due(), |(due, _)| due);
+        let mut departures = combat_menu::CLASSES;
+        returns.payable(world, player, due, departing, None, &mut departures)
     }
 
     // Follow only the reserved exile incarnation through a committed return.

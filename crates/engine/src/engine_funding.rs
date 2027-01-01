@@ -8465,7 +8465,7 @@ impl Game {
             && world.kinds(id) & crate::cards::ENCHANTMENT_KIND != 0
     }
 
-    fn attack_return_candidates<W: CharacteristicWorld + ?Sized>(
+    pub(super) fn attack_return_candidates<W: CharacteristicWorld + ?Sized>(
         world: &W,
         player: Player,
     ) -> impl Iterator<Item = CardId> + '_ {
@@ -8881,8 +8881,10 @@ impl Game {
             // CR 508.1j. Each chosen cost may precede any return. After
             // the final return, settle the remaining costs together.
             for contributor in self.enlist_contributors() {
-                // Linked reservations cannot be tapped while still in exile.
-                if self.on_battlefield(contributor.card) && emit(Action::PayEnlist { contributor })
+                // A reservation can depend on a future type change or haste
+                // grant. Pay it only when it is actually eligible to tap.
+                if enlist::eligible_contributor(self, payment.player, contributor)
+                    && emit(Action::PayEnlist { contributor })
                 {
                     return true;
                 }

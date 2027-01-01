@@ -254,6 +254,83 @@ fn linked_enlist_marks_a_wide_release_menu_as_partial_even_on_a_small_board() {
 }
 
 #[test]
+fn returning_lockdown_enables_a_summoning_sick_battlefield_contributor() {
+    let mut g = scenario(P);
+    let gallia = put(&mut g, P, "Gallia of the Endless Dance", Zone::Battlefield);
+    let prison = put(&mut g, P, "Temporary Lockdown", Zone::Hand);
+    cast(&mut g, prison, None);
+    settle(&mut g);
+    assert_eq!(g.object_view(gallia).zone, Zone::Exile);
+    let satyr = put(&mut g, P, "Satyr Wayfinder", Zone::Hand);
+    cast(&mut g, satyr, None);
+    for _ in 0..4 {
+        act(&mut g, Action::Pass);
+    }
+    act(&mut g, Action::FinishLibrarySelection);
+    settle(&mut g);
+    let other = put(&mut g, P, "Leyline of Anticipation", Zone::Battlefield);
+    let serpent = put(&mut g, P, "Floodtide Serpent", Zone::Battlefield);
+    let attacker = put(&mut g, P, "Benalish Faithbonder", Zone::Battlefield);
+    select_attackers(&mut g, &[serpent, attacker]);
+    let before = g.snapshot();
+    act(&mut g, Action::FinishAttackers);
+    let contributor = g.object_ref(satyr);
+    let enlist = Action::ChooseEnlist {
+        contributor: Some(contributor),
+    };
+    let mut barred = g.clone();
+    put(
+        &mut barred,
+        P.other(),
+        "Containment Priest",
+        Zone::Battlefield,
+    );
+    reject(&mut barred, enlist.clone());
+    assert!(g.legal_actions().contains(&enlist));
+    branch(&mut g, enlist);
+    reject(&mut g, Action::PayEnlist { contributor });
+    let object = g.object_ref(other);
+    reject(&mut g, Action::ChooseAttackReturn { object });
+    let mut cancel = g.clone();
+    branch(&mut cancel, Action::AbortAttackPayment);
+    assert_eq!(cancel.snapshot(), before);
+    let object = g.object_ref(prison);
+    branch(&mut g, Action::ChooseAttackReturn { object });
+    assert_eq!(g.object_ref(satyr), contributor);
+    assert!(g.object_view(satyr).tapped);
+    assert_eq!(stats(&g, satyr), (2, 2));
+    settle(&mut g);
+    assert_eq!(stats(&g, attacker), (3, 3));
+}
+
+#[test]
+fn returning_a_type_changing_aura_can_restore_a_contributor() {
+    let mut g = scenario(P);
+    let bear = put(&mut g, P, "Bear Cub", Zone::Battlefield);
+    let moon = put(&mut g, P, "Imprisoned in the Moon", Zone::Hand);
+    cast(&mut g, moon, Some(Target::Card(bear)));
+    settle(&mut g);
+    assert_eq!(g.object_view(bear).kinds, LAND_KIND);
+    let serpent = put(&mut g, P, "Floodtide Serpent", Zone::Battlefield);
+    let attacker = put(&mut g, P, "Benalish Faithbonder", Zone::Battlefield);
+    select_attackers(&mut g, &[serpent, attacker]);
+    act(&mut g, Action::FinishAttackers);
+    let contributor = g.object_ref(bear);
+    let enlist = Action::ChooseEnlist {
+        contributor: Some(contributor),
+    };
+    assert!(g.legal_actions().contains(&enlist));
+    branch(&mut g, enlist);
+    reject(&mut g, Action::PayEnlist { contributor });
+    let object = g.object_ref(moon);
+    branch(&mut g, Action::ChooseAttackReturn { object });
+    assert!(g.object_view(bear).tapped);
+    assert_eq!(g.object_ref(bear), contributor);
+    settle(&mut g);
+    assert_eq!(stats(&g, attacker), (3, 3));
+}
+
+#[test]
 fn simultaneous_release_supplies_its_own_enlist_haste_provider() {
     for gallia in [false, true] {
         let mut g = scenario(P);

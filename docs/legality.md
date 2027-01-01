@@ -304,8 +304,13 @@ and haste with the public cards released together. The menu previews up to
 64 linked candidates and 64 copy models. Reaching the copy limit or omitting
 a candidate or departure sets `manual_actions` for the deciding player.
 An exact proposal gets its own preview budget. A reservation follows the
-exact card into play. Only then may
-it tap. Recheck haste after each proposed departure, including removing a
+exact card into play. A permanent already in play may also qualify if
+returning an Aura restores its creature type or a released permanent
+grants haste. For these deferred taps the menu checks up to 64 departures
+for a common payment opportunity. A batch shares host and replacement
+checks across equivalent public entrants and bounds expensive forms to 64.
+The tap itself requires present eligibility. Recheck haste after each
+proposed departure, including removing a
 grant or a possible copy model. Finish the declaration after replacement
 choices and linked entries so that the right permanents observe each cost
 and the attack itself.
