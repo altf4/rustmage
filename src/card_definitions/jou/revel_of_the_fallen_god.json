@@ -46,5 +46,8 @@
     "response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
     "oracle_text_sha256": "82198cb9187d7b817ad9a9e396a37cb2c0a31814dc8c3d06abdcd47458941f38"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "jou_green_monsters_cards::revel_creates_four_hasty_satyrs_that_can_immediately_attack"
+  ]
 }

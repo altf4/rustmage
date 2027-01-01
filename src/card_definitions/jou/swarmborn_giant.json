@@ -126,5 +126,8 @@
     "response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
     "oracle_text_sha256": "bd59a125e0da890a365411d8c233b6e03080097f1c95517e70d380f4c1c7db03"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "jou_green_monsters_cards::giant_reach_follows_monstrous_status_and_combat_damage_sacrifices_it_once"
+  ]
 }

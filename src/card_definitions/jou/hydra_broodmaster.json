@@ -91,5 +91,8 @@
     "response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
     "oracle_text_sha256": "4330d84dd4eef3d4a7d62901484fe27dccebc578157ad151a9b2e8d47a98c8f1"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "jou_green_monsters_cards::broodmaster_pays_twice_x_and_the_trigger_keeps_x_after_source_removal"
+  ]
 }

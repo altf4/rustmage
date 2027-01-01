@@ -66,5 +66,8 @@
     "response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
     "oracle_text_sha256": "faf5fbc015ce5a4d6b91581b7c01299e640d5a8bbc3c4c7de277ce069f445e51"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "jou_green_monsters_cards::fixed_monstrosity_applies_once_and_the_cockatrice_can_enter_on_the_other_turn"
+  ]
 }
