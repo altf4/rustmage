@@ -5875,44 +5875,71 @@ impl Game {
         ability_world::CharacteristicWorld::mana_activation_life_increase(self, source.card)
     }
 
-    /// An empty pool cannot cover a positive locked cost if no mana move
-    /// can start. Restrict the shared proof to fresh battlefield activations.
-    /// Material costs, alternate routes and tap contributions use projection.
-    fn unfunded_priority_activation(
+    /// A fresh priority visit shares one conservative producer inventory.
+    /// Never use this proof for a projected payment or a material cost.
+    fn no_activation_mana(
         &self,
-        goal: &FundingGoal,
-        purpose: mana_lots::Purpose,
+        actor: Player,
+        source: ObjectRef,
+        ability: &ActivatedAbility,
     ) -> bool {
-        if !matches!(purpose, mana_lots::Purpose::Activation(_))
-            || self.state.pending != Pending::Priority
-            || self.state.priority != goal.actor
-            || self.state.announcing.is_some()
-            || self.state.mana_announcement_stack.is_some()
-            || goal.reserve.is_some()
-            || !goal.requires_mana()
-            || self.state.players[goal.actor.index()].mana != [0; 6]
-            || !self.mana_lots(goal.actor).is_empty()
-            || auto_tap::limits::active()
-        {
-            return false;
-        }
-        let Some((source, index, _, definition, None, ActivationCostRoute::Printed)) =
-            goal.source.as_ref()
-        else {
-            return false;
-        };
-        let ability = definition.activation(*index);
-        ability.source_zone() == Zone::Battlefield
+        self.state.pending == Pending::Priority
+            && self.state.priority == actor
+            && self.state.announcing.is_none()
+            && self.state.mana_announcement_stack.is_none()
+            && self.state.players[actor.index()].mana == [0; 6]
+            && self.mana_lots(actor).is_empty()
+            && !auto_tap::limits::active()
+            && ability.source_zone() == Zone::Battlefield
             && self.on_battlefield(source.card)
-            && self.object_ref(source.card) == *source
+            && self.object_ref(source.card) == source
             && ability.mana_production().is_none()
             && ability.cost.additional.is_none()
-            && waterbend::TapPayment::for_activation(ability, *source, None).is_none()
+            && waterbend::TapPayment::for_activation(ability, source, None).is_none()
             && ability_evaluation::priority_sources(self).is_some_and(|inventory| {
                 *inventory
                     .no_mana_producers
                     .get_or_init(|| sources::no_mana_producers(self))
             })
+    }
+
+    /// Ordinary generic reductions cannot pay a required mana symbol.
+    /// Check every printed alternative and leave replacements and symbol
+    /// reductions to the target-aware and payment-specific visitors.
+    pub(super) fn unfunded_printed_activation(
+        &self,
+        actor: Player,
+        card: CardId,
+        definition: Card,
+        index: u16,
+        ability: &ActivatedAbility,
+    ) -> bool {
+        ability.cost.colored != [0; 6]
+            && !ability.is_equip()
+            && !ability.cycling
+            && !ability.has_phyrexian_activation_cost()
+            && !definition.power_up_abilities().contains(&index)
+            && ability
+                .cost
+                .mana_options()
+                .all(|cost| cost.colored != [0; 6])
+            && self.no_activation_mana(actor, self.object_ref(card), ability)
+    }
+
+    fn unfunded_priority_activation(
+        &self,
+        goal: &FundingGoal,
+        purpose: mana_lots::Purpose,
+    ) -> bool {
+        let Some((source, index, _, definition, None, ActivationCostRoute::Printed)) =
+            goal.source.as_ref()
+        else {
+            return false;
+        };
+        matches!(purpose, mana_lots::Purpose::Activation(_))
+            && goal.reserve.is_none()
+            && goal.requires_mana()
+            && self.no_activation_mana(goal.actor, *source, definition.activation(*index))
     }
 
     pub(super) fn can_fund_for(&self, goal: FundingGoal, purpose: mana_lots::Purpose) -> bool {

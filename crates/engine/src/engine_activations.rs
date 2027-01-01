@@ -920,7 +920,9 @@ impl Game {
             {
                 continue;
             }
-            if !self.activation_cost_available(card, ability, index, actor, sorcery) {
+            if self.unfunded_printed_activation(actor, card, object.card, index as u16, ability)
+                || !self.activation_cost_available(card, ability, index, actor, sorcery)
+            {
                 continue;
             }
             if ability.crew_minimum().is_some() || ability.saddle_minimum().is_some() {

@@ -8706,6 +8706,12 @@ impl Game {
                             return true;
                         }
                     }
+                    // All permanent actions have been offered. A battlefield
+                    // object cannot be the origin of any remaining play, so
+                    // do not resolve spell permissions for every permanent.
+                    if obj.zone == Zone::Battlefield {
+                        continue;
+                    }
                     if obj.zone == Zone::Hand
                         && *hand_play_prohibited
                             .get_or_insert_with(|| self.hand_play_prohibited(actor))
