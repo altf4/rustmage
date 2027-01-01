@@ -4,7 +4,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility::untargeted(
         TriggerCondition::YOUR_UPKEEP,
         &[Instruction::return_controlled(
-            SacrificeFilter::ENCHANTMENT,
+            SacrificeFilter {
+                kinds: ENCHANTMENT_KIND,
+                ..SacrificeFilter::ANY
+            },
             None,
         )],
     )],
