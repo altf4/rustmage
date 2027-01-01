@@ -422,6 +422,40 @@ fn turning_down_a_merged_permanent_retains_each_components_knowledge() {
         Some(physical)
     );
     assert_eq!(game.object_ref(lower.card), lower);
+    mutate_on_top(&mut game, lower, top);
+    let public = game.observe(player.other());
+    let parts = &public.merged_permanents[0].components;
+    assert_eq!(parts.len(), 3);
+    assert_eq!((parts[0].card, parts[0].face_down), (Some(top), false));
+    assert_eq!((parts[1].card, parts[1].face_down), (Some(top), true));
+    assert_eq!((parts[2].card, parts[2].face_down), (None, true));
+    assert_eq!(
+        game.observe(player).merged_permanents[0].components[2].card,
+        Some(physical)
+    );
+}
+
+#[test]
+fn concealing_a_second_time_shows_the_public_top_and_splits_the_original_manifest() {
+    let physical = Card::HillGiant;
+    let top = Card::GrizzlyBears;
+    let _fixture = fixture_rules::activate(&[(top, &MUTATOR)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let lower = manifest(&mut game, physical, FaceDownCause::Manifest);
+    mutate_on_top(&mut game, lower, top);
+    game.turn_permanent_face_down(lower);
+    for viewer in [player, player.other()] {
+        let observed = game.observe(viewer);
+        assert_eq!(observed.face_down_permanents[0].underlying, Some(top));
+        assert_eq!(
+            observed.merged_permanents[0].components[1].card,
+            (viewer == player).then_some(physical)
+        );
+    }
+    game.move_object(lower.card, Zone::Graveyard);
+    assert_eq!(game.object_view(lower.card).card, physical);
+    assert!(game.observe(player).face_down_permanents.is_empty());
 }
 
 fn token_copy(game: &mut Game, player: Player, recipe: CopyRecipe) -> ObjectRef {

@@ -10,8 +10,14 @@ use rustmage_core::{
     },
 };
 
-fn compare_sacrifice(game: &Game, token: ObjectRef, original: Card, recipe: Option<CopyRecipe>) {
+pub(super) fn compare_sacrifice(
+    game: &Game,
+    token: ObjectRef,
+    original: Card,
+    recipe: Option<CopyRecipe>,
+) {
     let before = game.snapshot();
+    let was_token = game.object_view(token.card).is_token();
     let world = FundingState::from_game(
         game,
         &FundingGoal {
@@ -35,12 +41,14 @@ fn compare_sacrifice(game: &Game, token: ObjectRef, original: Card, recipe: Opti
             assert_eq!(next.object(id).is_copy_token(), recipe.is_some());
             assert!(next.object(id).is_token());
             assert_eq!(next.creatures_died(), 1);
-            assert_eq!(next.nontoken_creatures_died(), 0);
+            assert_eq!(next.nontoken_creatures_died(), u64::from(!was_token));
             let projected = CharacteristicQuery::in_world(next).object_view(id);
             let mut live = game.clone();
             let moved = live.move_object(id, Zone::Graveyard);
             assert_eq!(moved.after, next.reference(id));
-            assert_eq!(moved.before.token.unwrap().name, "");
+            assert_eq!(moved.before.is_token(), was_token);
+            assert_eq!(moved.before.name, "");
+            assert_eq!(live.object_view(id).card, original);
             let committed = live.object_view(id);
             assert_eq!(projected.token, committed.token);
             assert_eq!(projected.name, committed.name);

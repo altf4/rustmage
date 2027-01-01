@@ -222,6 +222,9 @@ fn a_concealed_fixed_token_splits_without_acquiring_a_copy_recipe() {
         game.turn_permanent_face_down(host);
         let donor = put(&mut game, P, "Dreamtail Heron", Zone::Hand);
         mutate(&mut game, host, donor, 3, top);
+        if top {
+            game.turn_permanent_face_down(host);
+        }
         let event = game.move_object(id, Zone::Graveyard);
         assert_eq!(event.before.is_token(), !top);
         let token = game.object_view(id);
@@ -249,4 +252,17 @@ fn a_concealed_copy_token_keeps_only_its_creation_recipe_when_the_components_spl
         assert_eq!(card.zone, Zone::Graveyard);
         assert!(!card.is_token());
     }
+}
+
+#[test]
+fn projected_second_concealment_splits_the_original_token_and_its_creation_recipe() {
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &HOST)]);
+    let (mut game, host, _, base) = merge(true);
+    game.turn_permanent_face_down(host);
+    crate::ktk_masked_payment_engine::compare_sacrifice(
+        &game,
+        host,
+        Card::GrizzlyBears,
+        Some(base),
+    );
 }
