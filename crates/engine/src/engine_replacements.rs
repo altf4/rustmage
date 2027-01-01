@@ -290,6 +290,16 @@ pub struct PermanentCounterIncreaseView {
     pub controller: Player,
     pub amount: u32,
 }
+/// The original spell deals the additional damage. Its target and source facts
+/// are captured while the spell is resolving, independently of later card moves.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+pub struct PreventionDamageShieldView {
+    pub id: u64,
+    pub source: DamageSource,
+    pub recipient: ObjectRef,
+    pub from_white_spell: bool,
+}
 /// A resolved effect preventing damage to its controller or their current creatures this turn.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -426,6 +436,9 @@ pub struct ReplacementChoiceView {
     /// Opponent and amount for each mill scheduled by damage prevention.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub damage_mills: Vec<(Player, u128)>,
+    /// Actual prevention accumulated by shield in the current simultaneous batch.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub prevented_for_damage: Vec<(u64, i128)>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub damage_event_order: Vec<DamageEventOrderView>,
 }
@@ -1205,6 +1218,9 @@ struct DamageBatch {
     damage_mills: legality_work::Rows<(Player, u128)>,
     prevention_triggers: Option<SharedVec<DamagePreventionReceipt>>,
     prevented_for_tokens: Option<SharedVec<(u64, u128)>>,
+    prevented_for_damage: Option<SharedVec<(u64, i128)>>,
+    /// A fresh, single-hit batch awaiting its source controller's decision.
+    optional_damage_recipient: Option<ObjectRef>,
     /// Retire each whole-event shield after all simultaneous recipients.
     whole_event_shields: Option<SharedVec<(u64, DamageEvent)>>,
     used_preventions: legality_work::Rows<(ObjectRef, DamagePreventionKind)>,
@@ -1234,6 +1250,8 @@ impl DamageBatch {
             damage_mills: Default::default(),
             prevention_triggers: None,
             prevented_for_tokens: None,
+            prevented_for_damage: None,
+            optional_damage_recipient: None,
             whole_event_shields: None,
             used_preventions: Default::default(),
             chosen_player_redirection: [None; 2],
@@ -1450,6 +1468,10 @@ impl DamageBatch {
         self.prevented_for_tokens
             .as_ref()
             .map_or(0, |rows| rows.len() * std::mem::size_of::<(u64, u128)>())
+            + self
+                .prevented_for_damage
+                .as_ref()
+                .map_or(0, |rows| rows.len() * std::mem::size_of::<(u64, i128)>())
             + self.whole_event_shields.as_ref().map_or(0, |rows| {
                 rows.len() * std::mem::size_of::<(u64, DamageEvent)>()
             })
@@ -2181,6 +2203,7 @@ fn prevention_key(source: ObjectRef, kind: DamagePreventionKind) -> Option<u128>
         ChosenSource(id) => (0, id.into()),
         RecipientThisTurn { id, .. } => (10, id.into()),
         CombatSourceForTokens(id) => (1, id.into()),
+        OpposingDamageWithFollowUp(id) => (11, id.into()),
         ControlledCreaturesThisTurn(id) => (2, id.into()),
         CreatureSourcesThisTurn(id) => (3, id.into()),
         ShieldCounter => (4, linear::identity(Some(source))),
@@ -2995,6 +3018,45 @@ impl Game {
                 amount,
             });
     }
+    pub(super) fn prevent_opposing_damage_with_follow_up(&mut self, item: &SpellView) {
+        let Some(recipient) = item.targets.first().and_then(|target| target.object) else {
+            return;
+        };
+        let source = self.program_damage_source(item);
+        let from_white_spell = self.white_instant_or_sorcery(item);
+        let roles = self.state.roles.get_or_insert_default();
+        let id = roles.next_acquisition();
+        roles
+            .prevention_damage_shields
+            .get_or_insert_with(Default::default)
+            .push(PreventionDamageShieldView {
+                id,
+                source,
+                recipient,
+                from_white_spell,
+            });
+    }
+
+    fn prevention_damage_offer(&self, id: u64, amount: i128) -> DamageBatch {
+        let shield = self
+            .state
+            .roles
+            .as_ref()
+            .and_then(|roles| roles.prevention_damage_shields.as_ref())
+            .and_then(|shields| shields.iter().find(|shield| shield.id == id))
+            .or_rollback("applied prevention shield");
+        let event = DamageEvent {
+            source: shield.source,
+            target: Target::Card(shield.recipient.card),
+            amount,
+            combat: false,
+            preventable: true,
+        };
+        let mut batch = DamageBatch::ordered(vec![event], None, shield.from_white_spell);
+        batch.optional_damage_recipient = Some(shield.recipient);
+        batch
+    }
+
     pub(super) fn prevent_creature_damage_this_turn(
         &mut self,
         item: &SpellView,
@@ -3646,6 +3708,21 @@ impl Game {
             }
         }
         if let Some(roles) = &self.state.roles {
+            if let Some(shields) = &roles.prevention_damage_shields {
+                let recipient = self.damage_recipient_controller(event);
+                if event.source.controller != recipient {
+                    out.extend(legality_work::rows(shields).iter().filter_map(|shield| {
+                        let kind = DamagePreventionKind::OpposingDamageWithFollowUp(shield.id);
+                        (shield.source.controller == recipient
+                            && !applied(shield.source.reference, kind))
+                        .then_some(DamagePreventionView {
+                            source: shield.source.reference,
+                            source_card: shield.source.facts.card,
+                            kind,
+                        })
+                    }));
+                }
+            }
             if !roles.nonhuman_source_damage_shields.is_empty()
                 && !event.source.facts.has_subtype("Human")
             {
@@ -6925,6 +7002,25 @@ impl Game {
                     }
                 }
                 Event::Damage(batch) => {
+                    if let Some(recipient) = batch.optional_damage_recipient {
+                        // CR 615.5. The prevention has already happened. This
+                        // fresh event uses the same object without targeting again.
+                        let eligible = crate::cards::CREATURE_KIND
+                            | crate::cards::PLANESWALKER_KIND
+                            | crate::cards::BATTLE_KIND;
+                        if !self.on_battlefield(recipient.card)
+                            || self.object_ref(recipient.card) != recipient
+                            || self.current_kinds(recipient.card) & eligible == 0
+                        {
+                            state.active = None;
+                            continue;
+                        }
+                        self.state.pending = Pending::Replacement {
+                            player: batch.events[0].source.controller,
+                        };
+                        self.state.replacements = Some(state);
+                        return true;
+                    }
                     if batch.next == batch.events.len() {
                         damage_providers.take();
                         let Some(Event::Damage(batch)) = state.active.take() else {
@@ -6961,6 +7057,16 @@ impl Game {
                         }
                         for (id, event) in batch.whole_event_shields.into_iter().flatten() {
                             self.consume_prevention_with_receipt(id, &event, event.amount);
+                        }
+                        // Queue one optional damage event per shield. Each offer
+                        // is consumed independently, including opposing shields
+                        // preventing each other's new damage.
+                        if let Some(receipts) = batch.prevented_for_damage {
+                            for (id, amount) in receipts.into_iter().rev() {
+                                state.work.push_front(Work::Damage(
+                                    self.prevention_damage_offer(id, amount),
+                                ));
+                            }
                         }
                         if let Some(receipts) = batch.prevented_for_tokens {
                             for (id, amount) in receipts.into_iter().rev() {
@@ -7993,6 +8099,21 @@ impl Game {
                         }
                         event.amount -= prevented;
                     }
+                    DamagePreventionKind::OpposingDamageWithFollowUp(id) => {
+                        let amount = std::mem::take(&mut event.amount);
+                        let receipts = batch
+                            .prevented_for_damage
+                            .get_or_insert_with(Default::default);
+                        if let Some((_, total)) =
+                            receipts.iter_mut().find(|(shield, _)| *shield == id)
+                        {
+                            *total = total
+                                .checked_add(amount)
+                                .capacity("prevented damage total exhausted");
+                        } else {
+                            receipts.push((id, amount));
+                        }
+                    }
                     DamagePreventionKind::CombatSourceForTokens(id) => {
                         let amount =
                             u128::try_from(event.amount).capacity("positive damage packet");
@@ -8127,6 +8248,10 @@ impl Game {
                 };
         }
         if let Event::Damage(batch) = active {
+            if batch.optional_damage_recipient.is_some() {
+                return emit(Action::ChooseOptional { accept: false })
+                    || emit(Action::ChooseOptional { accept: true });
+            }
             if batch.order == DamageOrder::Choosing
                 && let Some(action) = proposed
             {
@@ -8248,11 +8373,13 @@ impl Game {
                 damage_source_counters: Vec::new(),
                 damage_counter_removals: Vec::new(),
                 damage_mills: Vec::new(),
+                prevented_for_damage: Vec::new(),
                 damage_event_order: Vec::new(),
             }),
             Event::Damage(batch) => {
                 let damage_event_order = batch.damage_event_order();
-                let choosing_replacement = damage_event_order.is_empty();
+                let offering = batch.optional_damage_recipient.is_some();
+                let choosing_replacement = !offering && damage_event_order.is_empty();
                 let mut effects = Vec::new();
                 let mut resolved_damage_effects = Vec::new();
                 let mut controlled_damage_doublers = Vec::new();
@@ -8296,12 +8423,14 @@ impl Game {
                     token_redirections: Vec::new(),
                     resolved_permanent_counter_effects: Vec::new(),
                     self_counter_effects: Vec::new(),
-                    kind: if choosing_replacement {
+                    kind: if offering {
+                        "OptionalPreventionDamage"
+                    } else if choosing_replacement {
                         "Damage"
                     } else {
                         "DamageEvent"
                     },
-                    object: None,
+                    object: batch.optional_damage_recipient,
                     counters: None,
                     player_counters: None,
                     proliferate: None,
@@ -8324,7 +8453,7 @@ impl Game {
                     noncombat_damage_increases,
                     color_damage_increases,
                     player_or_battle_damage_increases,
-                    damage: choosing_replacement.then_some(batch.events[batch.next]),
+                    damage: (offering || choosing_replacement).then_some(batch.events[batch.next]),
                     damage_preventions: if choosing_replacement {
                         self.batch_damage_preventions(batch)
                     } else {
@@ -8358,6 +8487,10 @@ impl Game {
                         })
                         .collect(),
                     damage_mills: batch.damage_mills.to_vec(),
+                    prevented_for_damage: batch
+                        .prevented_for_damage
+                        .as_ref()
+                        .map_or_else(Vec::new, |rows| rows.to_vec()),
                     damage_event_order,
                 })
             }
@@ -8407,6 +8540,7 @@ impl Game {
                     damage_source_counters: Vec::new(),
                     damage_counter_removals: Vec::new(),
                     damage_mills: Vec::new(),
+                    prevented_for_damage: Vec::new(),
                     damage_event_order: Vec::new(),
                 })
             }
@@ -8449,6 +8583,7 @@ impl Game {
                     damage_source_counters: Vec::new(),
                     damage_counter_removals: Vec::new(),
                     damage_mills: Vec::new(),
+                    prevented_for_damage: Vec::new(),
                     damage_event_order: Vec::new(),
                     kind: "Counters",
                     object: Some(p.object),
@@ -8494,6 +8629,7 @@ impl Game {
                     damage_source_counters: Vec::new(),
                     damage_counter_removals: Vec::new(),
                     damage_mills: Vec::new(),
+                    prevented_for_damage: Vec::new(),
                     damage_event_order: Vec::new(),
                     kind: if batch.optional.is_some() {
                         "TokensOptional"
@@ -8725,12 +8861,20 @@ impl Game {
             ));
         }
     }
-    pub(super) fn choose_optional_token_replacement(
-        &mut self,
-        accept: bool,
-        replacement: Option<Card>,
-    ) {
+    pub(super) fn choose_optional_replacement(&mut self, accept: bool, replacement: Option<Card>) {
         let mut state = self.state.replacements.take().or_rollback("replacements");
+        if let Some(Event::Damage(batch)) = state.active.as_mut() {
+            batch
+                .optional_damage_recipient
+                .take()
+                .or_rollback("optional prevention damage");
+            if !accept {
+                state.active = None;
+            }
+            self.state.replacements = Some(state);
+            self.advance_replacements(true);
+            return;
+        }
         let Some(Event::Tokens(batch)) = state.active.as_mut() else {
             unreachable!()
         };

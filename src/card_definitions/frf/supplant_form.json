@@ -1,0 +1,63 @@
+{
+  "name": "Supplant Form",
+  "catalogue_id": 19133,
+  "oracle_id": "7e49f689-996a-477e-a327-32b69fbc0d85",
+  "facts_sha256": "80f518fb3e869fd148a45f25a457cf43c5d9197425bcd3426ce0250e03f279e8",
+  "physical_metadata_sha256": "ed2ff6f6c91c653884f90513a5f55d09ec33e1f94d1ff189b3e46868b0871c75",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/s/SupplantForm.java",
+  "java_sha256": "a60a52fdc10ac84b6385849980de01f0a099860e5fa097173405f71fc84a7ba9",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/Effect.java",
+      "sha256": "92f49363848fa1b18215e3a0d516923e10d917638a38e5bbad73f274f6a1e917"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CreateTokenCopyTargetEffect.java",
+      "sha256": "d04e58fdcda406a60d92c760243fca54440f13ec1fc94517c97eb9b360b9a158"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ReturnToHandTargetEffect.java",
+      "sha256": "188af7aa10129fa989431310176164a8309fdb40a104dc4f29970b99377879fd"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/mechanics-fate-reforged-2014-12-29",
+  "scryfall_reference": {
+    "scryfall_id": "3df927c0-9aa9-450b-ab2a-ae12c5489d57",
+    "set": "frf",
+    "collector_number": "54",
+    "uri": "https://scryfall.com/card/frf/54/supplant-form?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/3df927c0-9aa9-450b-ab2a-ae12c5489d57",
+    "type_line": "Instant",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Afrf+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "68763df287d52a9a2d6f947f2fae674c56b8aa04784991e655219fae2ec9ea24",
+    "oracle_text_sha256": "4e58e10dcf37c698beaf7f206ada658bb83acdc2152cc677f222f0802005ef8e"
+  },
+  "complete": true,
+  "rules_tests": [
+    "frf_white_blue_cards::supplant_form_returns_a_copy_to_hand_and_uses_its_last_copiable_values"
+  ]
+}

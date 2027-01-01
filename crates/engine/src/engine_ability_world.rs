@@ -169,16 +169,16 @@ pub(super) trait CharacteristicWorld {
             .distinct_controlled_creature_powers(controller)
     }
 
-    fn controls_greatest_creature_power(&self, player: Player) -> bool {
+    fn controls_greatest_creature_stat(&self, player: Player, stat: fn(Stats) -> i128) -> bool {
         let query = characteristic_query::CharacteristicQuery::in_world(self);
         let mut greatest: [Option<i128>; 2] = [None; 2];
         for id in 0..self.game().state.objects.len() {
             let id = id as CardId;
             let object = self.object(id);
             if object.zone == Zone::Battlefield && self.kinds(id) & 1 != 0 {
-                let power = query.stats(id).power;
+                let value = stat(query.stats(id));
                 let best = &mut greatest[object.controller.index()];
-                *best = Some(best.map_or(power, |previous| previous.max(power)));
+                *best = Some(best.map_or(value, |previous| previous.max(value)));
             }
         }
         let own = greatest[player.index()];
@@ -1026,10 +1026,22 @@ pub(super) trait CharacteristicWorld {
         if self.object(id).zone == Zone::Battlefield {
             for group in recipe.definition.static_ability_groups() {
                 for fragment in group.fragments {
-                    if let StaticAbilityFragment::QualifiedHexproof(filter) = fragment
-                        && entry_modes::group_enabled(self, self.reference(id), group)
-                    {
-                        keywords = keywords.union(filter.hexproof_keyword());
+                    let granted = match fragment {
+                        StaticAbilityFragment::QualifiedHexproof(filter) => {
+                            filter.hexproof_keyword()
+                        }
+                        // Like a printed keyword, this source-only ability is removed
+                        // normally by layer six. A copied permanent has its own history.
+                        StaticAbilityFragment::DelvedCreatureKeywords(mask) => self
+                            .roles()
+                            .map_or(Keywords::NONE, |roles| {
+                                roles.delved_keywords(self.reference(id))
+                            })
+                            .intersection(*mask),
+                        _ => continue,
+                    };
+                    if entry_modes::group_enabled(self, self.reference(id), group) {
+                        keywords = keywords.union(granted);
                     }
                 }
             }

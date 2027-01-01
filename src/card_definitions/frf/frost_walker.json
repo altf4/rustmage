@@ -1,0 +1,63 @@
+{
+  "name": "Frost Walker",
+  "catalogue_id": 19078,
+  "oracle_id": "54a22814-c0d5-4637-9aa9-a6bc96401914",
+  "facts_sha256": "3e401511adfd35a6a3e1f6d7466dd16ad83aa9f05a988d5ec9570615da10694d",
+  "physical_metadata_sha256": "e1996435ad7c8ef91472e6c834c94d7ca404daeb3e651d3def017d154aa182f1",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/f/FrostWalker.java",
+  "java_sha256": "05f07eb515878c6362b2d9c6c38edfe94b37ed6e8c8e3f2ca184700008d708bf",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/BecomesTargetSourceTriggeredAbility.java",
+      "sha256": "a02a6e1d236c20da057b2ca37087d096bc1c989bdb1ea6ff0c4d16d917e7c7e7"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/SacrificeSourceEffect.java",
+      "sha256": "67db08baf9a6cc6c7fad953388bdd2adb74e4c9af4c5e2f5483c8cc546bbb098"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/mechanics-fate-reforged-2014-12-29",
+  "scryfall_reference": {
+    "scryfall_id": "ebb2c83d-48db-4d0b-8c3a-f4b0353eeb86",
+    "set": "frf",
+    "collector_number": "35",
+    "uri": "https://scryfall.com/card/frf/35/frost-walker?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/ebb2c83d-48db-4d0b-8c3a-f4b0353eeb86",
+    "type_line": "Creature — Elemental",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Afrf+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "68763df287d52a9a2d6f947f2fae674c56b8aa04784991e655219fae2ec9ea24",
+    "oracle_text_sha256": "4f9704fe31e8d7548a970bc89eceb1360c3dece5b3b32a95c4e9adeddb47c375"
+  },
+  "complete": true,
+  "rules_tests": [
+    "frf_white_blue_cards::frost_walker_sacrifices_before_targeting_spells_and_abilities_resolve"
+  ]
+}

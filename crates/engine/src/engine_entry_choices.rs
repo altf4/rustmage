@@ -714,15 +714,14 @@ impl Game {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn modifier_bonus<W: CharacteristicWorld + ?Sized>(
     world: &W,
-    source: CardId,
+    row: &ChoiceRow,
     target: CardId,
     modifier: ChosenModifier,
 ) -> Stats {
+    let source = row.object.card;
     let provider = world.object(source);
     let object = world.object(target);
     if !world.printed_abilities_available(source)
-        || !(provider.zone == Zone::Battlefield
-            || (provider.zone == Zone::Command && provider.card.is_emblem()))
         || object.zone != Zone::Battlefield
         || provider.controller != object.controller
         || world.kinds(target) & 1 == 0
@@ -730,11 +729,11 @@ pub(super) fn modifier_bonus<W: CharacteristicWorld + ?Sized>(
     {
         return Stats::default();
     }
-    let matches = match (modifier.kind, world.entry_value(world.reference(source))) {
-        (EntryChoiceKind::Color, Some(EntryChoiceValue::Color(c))) => {
+    let matches = match (modifier.kind, row.value) {
+        (EntryChoiceKind::Color, EntryChoiceValue::Color(c)) => {
             world.colors(target) & (1 << c.index()) != 0
         }
-        (EntryChoiceKind::CreatureType, Some(EntryChoiceValue::CreatureType(t))) => {
+        (EntryChoiceKind::CreatureType, EntryChoiceValue::CreatureType(t)) => {
             world.subtypes(target).has(object.card, t.name())
         }
         _ => false,
@@ -762,17 +761,8 @@ pub(super) fn modifier_bonus<W: CharacteristicWorld + ?Sized>(
 impl<W: CharacteristicWorld + ?Sized> super::characteristic_query::CharacteristicQuery<'_, W> {
     pub(super) fn chosen_bonus(&self, target: CardId) -> Stats {
         let mut result = Stats::default();
-        for row in legality_work::rows(self.entry_values()) {
+        for row in self.chosen_stat_sources() {
             let source = row.object.card;
-            if self.object_ref(source) != row.object {
-                continue;
-            }
-            if self.object(source).zone != Zone::Battlefield
-                && !(self.object(source).zone == Zone::Command
-                    && self.object(source).card.is_emblem())
-            {
-                continue;
-            }
             for fragment in self.object(source).card.static_fragments() {
                 use crate::cards::StaticAbilityFragment::{
                     ChosenModifier, EntryChosenPermanentBonus,
@@ -784,12 +774,11 @@ impl<W: CharacteristicWorld + ?Sized> super::characteristic_query::Characteristi
                             |candidate| matches!(candidate, ChosenModifier(m) if *m == modifier),
                         ) =>
                     {
-                        result += modifier_bonus(self, source, target, modifier);
+                        result += modifier_bonus(self, row, target, modifier);
                     }
                     EntryChosenPermanentBonus(stats)
                         if self.object(target).zone == Zone::Battlefield
-                            && CharacteristicWorld::entry_value(self, row.object)
-                                == Some(EntryChoiceValue::Object(self.object_ref(target)))
+                            && row.value == EntryChoiceValue::Object(self.object_ref(target))
                             && self.continuous_fragment_available(source, |candidate| {
                                 std::ptr::eq(candidate, fragment)
                             }) =>

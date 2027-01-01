@@ -593,17 +593,18 @@ impl Game {
             .remembered_controller_counts = counts;
     }
 
-    pub(super) fn create_tokens_for_remembered_controllers(&mut self, token: Card) {
-        let counts = self
-            .state
-            .resolving
-            .as_mut()
-            .or_rollback("active resolution")
+    pub(super) fn take_remembered_controller_counts(&mut self) -> [u64; 2] {
+        self.state
+            .active_resolution_mut()
             .facts
             .as_mut()
             .map_or([0; 2], |facts| {
                 std::mem::take(&mut facts.remembered_controller_counts)
-            });
+            })
+    }
+
+    pub(super) fn create_tokens_for_remembered_controllers(&mut self, token: Card) {
+        let counts = self.take_remembered_controller_counts();
         self.stage_simultaneous_token_groups(
             [self.state.active, self.state.active.other()].map(|player| {
                 (

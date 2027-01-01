@@ -82,7 +82,11 @@ fn selected(program: &[Instruction]) -> SelectedQuantities {
                 result.noted_life = true
             }
             Instruction::SearchSharingSourceColor { .. } => result.colors = true,
-            Instruction::IfEnteringPowerGreaterThanSource { .. }
+            Instruction::IfLiveTarget {
+                predicate: crate::cards::LiveTargetPredicate::PowerLessThanSourcePower,
+                ..
+            }
+            | Instruction::IfEnteringPowerGreaterThanSource { .. }
             | Instruction::CreateTokenSizedFromSourcePower { .. }
             | Instruction::CastLibraryTopUpToSourcePower { .. } => result.power = true,
             Instruction::AffectBattlefieldGroup { predicates, .. } => {

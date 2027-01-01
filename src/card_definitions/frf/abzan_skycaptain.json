@@ -1,0 +1,68 @@
+{
+  "name": "Abzan Skycaptain",
+  "catalogue_id": 19045,
+  "oracle_id": "866fc4b9-f661-444b-b7fd-929814dbc69d",
+  "facts_sha256": "35feb9477644236b993a8ee99922a3fb5c53f1b5a011e437eda4028851ddc27b",
+  "physical_metadata_sha256": "f07c246e7adffe561ea4956b1b14b4047eca3887e2c2c7ba0f830658d4ad985b",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/a/AbzanSkycaptain.java",
+  "java_sha256": "5484a9166100547d3b73b38e0d03a7c81a460a261cc533703010a2d99958c24d",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/DiesSourceTriggeredAbility.java",
+      "sha256": "39eaaa8297dfd231ee21184c008414483807b12756f6f2503b1a2a65b37b9e52"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/keyword/BolsterEffect.java",
+      "sha256": "83061e114c517099e83deeb201c1b88abd8b2ec74a5019789cfa8275ee54a8ba"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/FlyingAbility.java",
+      "sha256": "09562a8c8f00bf210252fa0449f9e729404937cfabd5d3664527ddc6e10b8ecb"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/mechanics-fate-reforged-2014-12-29",
+  "scryfall_reference": {
+    "scryfall_id": "c4195373-e902-4fc3-aead-1f6e728dbbae",
+    "set": "frf",
+    "collector_number": "4",
+    "uri": "https://scryfall.com/card/frf/4/abzan-skycaptain?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/c4195373-e902-4fc3-aead-1f6e728dbbae",
+    "type_line": "Creature — Bird Soldier",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Afrf+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "68763df287d52a9a2d6f947f2fae674c56b8aa04784991e655219fae2ec9ea24",
+    "oracle_text_sha256": "94089c6b69b0f577962d93d74e3bc53b570bd0d897cc7123d1707fc95b4ae620"
+  },
+  "complete": true,
+  "rules_tests": [
+    "frf_remaining_cards::skycaptain_and_reward_bolster_two_with_no_target_and_only_reward_gains_life"
+  ]
+}

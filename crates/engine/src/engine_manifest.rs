@@ -1121,6 +1121,9 @@ impl Game {
                     TriggerCondition::SelfOrControlledCreatureTurnedFaceUp => {
                         source.reference == object || (creature && source.controller == controller)
                     }
+                    TriggerCondition::ControlledPermanentTurnedFaceUpIfCreature => {
+                        creature && source.controller == controller
+                    }
                     TriggerCondition::OtherControlledCreatureTurnedFaceUp => {
                         source.reference != object
                             && source.controller == controller

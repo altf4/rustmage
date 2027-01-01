@@ -3,6 +3,24 @@ use super::*;
 use crate::cards::{ChoiceColor, ManaSplit};
 use ability_world::CharacteristicWorld;
 
+/// Allocation of one exact quantity across the allowed mana types. Capacities
+/// are zero for prohibited colors. Guided choices also have to satisfy any
+/// enclosing payment, which can exclude allocations inside these bounds.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+pub struct ManaCombinationChoiceView {
+    pub amount: u64,
+    pub capacity: Mana,
+    pub guided: bool,
+}
+impl ManaCombinationChoiceView {
+    pub fn contains_allocation(self, production: Mana) -> bool {
+        source_counter_cost::CounterMana {
+            capacity: self.capacity,
+        }
+        .contains(self.amount, production)
+    }
+}
+
 /// Exact capacity bounds for one color. The other receives the remaining amount.
 /// A guided payment additionally requires checked membership in the enclosing
 /// payment. The legal subset of a guided range may be noncontiguous.
@@ -265,6 +283,10 @@ impl ManaOutput {
             Some(ManaOutputChoice::Allocation(mana)) => {
                 if let ManaProduction::Split(split) = domain {
                     split.contains(mana) && emit(mana)
+                } else if let ManaProduction::Combination { mask, amount } = domain {
+                    source_counter_cost::CounterMana::new(mask, [u32::MAX; 6])
+                        .contains(amount, mana)
+                        && emit(mana)
                 } else {
                     domain.visit(|m| m == mana && emit(m))
                 }
@@ -422,6 +444,45 @@ impl Game {
             })
     }
 
+    /// Exact domain of an allocation deferred until the source cost is paid.
+    pub fn mana_combination_choice(&self) -> Option<ManaCombinationChoiceView> {
+        self.choice_hint(|| self.read_mana_combination_choice())
+    }
+
+    fn read_mana_combination_choice(&self) -> Option<ManaCombinationChoiceView> {
+        let Pending::EffectMana {
+            player,
+            production: ManaProduction::Combination { mask, amount },
+            ..
+        } = self.state.pending
+        else {
+            return None;
+        };
+        self.state.announcing.as_ref()?.mana_output.as_ref()?;
+        if self.mana_tap_bonus_active() {
+            return None;
+        }
+        let receipt = self.mana_split_tap_receipt();
+        let domain = source_counter_cost::CounterMana::new(
+            mask,
+            receipt.unreplaced_capacity(self.mana_split_capacity(player)),
+        );
+        Some(ManaCombinationChoiceView {
+            amount,
+            capacity: domain.capacity.map(|n| u64::from(n).min(amount) as u32),
+            guided: !self.mana_output_escaping() && self.mana_output_parent_goal().is_some(),
+        })
+    }
+
+    /// Validate a proposed allocation, including its enclosing payment.
+    pub fn mana_combination_production_legal(&self, production: Mana) -> bool {
+        self.choice_hint(|| {
+            self.read_mana_combination_choice().is_some_and(|choice| {
+                choice.contains_allocation(production)
+                    && (!choice.guided || self.mana_output_choice_fundable(production))
+            })
+        })
+    }
     pub fn mana_split_choice(&self) -> Option<ManaSplitChoiceView> {
         transaction::advisory(|| self.check_work(|| self.read_mana_split_choice()).flatten())
             .unwrap_or_default()
@@ -496,8 +557,15 @@ impl Game {
 
     /// One domain for the observation and checked raw/index actions. Only an
     /// owned paid activation has an enclosing payment promise to preserve.
-    pub(super) fn visit_effect_mana_choices(&self, mut emit: impl FnMut(Mana) -> bool) -> bool {
-        let Pending::EffectMana { production, .. } = self.state.pending else {
+    pub(super) fn visit_effect_mana_choices(
+        &self,
+        proposed: Option<&Action>,
+        mut emit: impl FnMut(Mana) -> bool,
+    ) -> bool {
+        let Pending::EffectMana {
+            production, player, ..
+        } = self.state.pending
+        else {
             return false;
         };
         if matches!(production, ManaProduction::Split(_)) {
@@ -513,6 +581,28 @@ impl Game {
         // A foreign choice can already have stranded the parent. CR605 requires
         // finishing this captured child before the existing rollback/replay.
         let escaping = self.mana_output_escaping();
+        if let ManaProduction::Combination { mask, amount } = production
+            && owned
+            && !self.mana_tap_bonus_active()
+        {
+            let receipt = self.mana_split_tap_receipt();
+            let domain = source_counter_cost::CounterMana::new(
+                mask,
+                receipt.unreplaced_capacity(self.mana_split_capacity(player)),
+            );
+            let requested = match proposed {
+                Some(Action::ChooseMana { production }) => Some(*production),
+                _ => None,
+            };
+            let preferred = self.mana_output_parent_goal().map_or([0; 6], |goal| {
+                let announcement = self.state.active_announcement();
+                self.paid_mana_parent_world(announcement)
+                    .preferred_mana_allocation(&goal, &receipt)
+            });
+            return domain.visit(amount, requested, preferred, |mana| {
+                (escaping || self.mana_output_choice_fundable(mana)) && emit(mana)
+            });
+        }
         production.visit(|mana| {
             if self.mana_tap_bonus_active() {
                 return (escaping || self.tap_bonus_choice_fundable(mana)) && emit(mana);
@@ -580,6 +670,20 @@ impl Game {
         let Some(mut output) = self.mana_output(&item, production) else {
             return false;
         };
+        if let ManaProduction::Combination { mask, amount: 0 } = output.recipe
+            && let Some((kind, _)) = output
+                .instance
+                .definition
+                .activation(output.instance.ability)
+                .variable_counter_mana()
+        {
+            let amount = counters.get(kind);
+            output.recipe = if amount == 0 {
+                ManaProduction::Fixed([0; 6])
+            } else {
+                ManaProduction::Combination { mask, amount }
+            };
+        }
         if self.state.announcing.is_none() {
             output.resume = Some(Box::new(self.state.pending.clone()));
         }

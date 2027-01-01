@@ -1785,10 +1785,11 @@ fn ordered_card_row<'a, W: CharacteristicWorld + ?Sized, T>(
     by_card(world, rows.len(), |i| &rows[i], id, table, key)
 }
 
-// A visit never shares positions between tables or across overlays.
+// Each caller supplies the owner of its exact rows. A wrapper may share
+// membership without sharing the underlying world's full layer evaluation.
 // The full reference keeps a replacement object in the same slot distinct.
-fn exact_reference_row<'a, W: CharacteristicWorld + ?Sized, T: 'a>(
-    world: &W,
+fn exact_reference_row<'a, T: 'a>(
+    owner: Option<LayerOwner>,
     scan: impl Fn() -> std::slice::Iter<'a, T>,
     at: impl Fn(usize) -> &'a T,
     object: ObjectRef,
@@ -1796,7 +1797,7 @@ fn exact_reference_row<'a, W: CharacteristicWorld + ?Sized, T: 'a>(
     key: impl Fn(&T) -> ObjectRef,
     count: impl Fn(usize),
 ) -> Option<&'a T> {
-    let position = current(world, |layers| {
+    let lookup = |layers: &mut Layers| {
         let index = field(layers).get_or_insert_with(|| {
             let rows = scan();
             count(rows.len());
@@ -1807,8 +1808,8 @@ fn exact_reference_row<'a, W: CharacteristicWorld + ?Sized, T: 'a>(
             index
         });
         index.get(linear::identity(Some(object)))
-    });
-    match position {
+    };
+    match owner.and_then(|owner| current_owner(owner, lookup)) {
         Some(i) => i.map(at),
         None => {
             let mut rows = scan();
@@ -1827,7 +1828,7 @@ pub(super) fn face_down_row<'a, W: CharacteristicWorld + ?Sized, T>(
         return None;
     }
     exact_reference_row(
-        world,
+        world.layer_owner(),
         || rows.iter(),
         |i| &rows[i],
         object,
@@ -1845,7 +1846,7 @@ pub(super) fn meld_entry<W: CharacteristicWorld + ?Sized>(
         return None;
     }
     exact_reference_row(
-        world,
+        world.layer_owner(),
         || rows.iter(),
         |i| &rows[i],
         object,
@@ -1861,8 +1862,10 @@ pub(super) fn returned_aura<W: CharacteristicWorld + ?Sized>(
     object: ObjectRef,
 ) -> Option<returned_auras::Row> {
     let rows = world.roles()?.returned_auras.as_ref()?;
+    // A characteristic query preserves the exact role rows and their order.
+    // A funding projection or proposed cast still owns a distinct index.
     exact_reference_row(
-        world,
+        world.characteristic_row_owner(),
         || rows.iter(),
         |i| &rows[i],
         object,
@@ -1882,7 +1885,7 @@ pub(super) fn provider_time<W: CharacteristicWorld + ?Sized>(
         return None;
     }
     exact_reference_row(
-        world,
+        world.layer_owner(),
         || rows.iter(),
         |i| &rows[i],
         source,
@@ -1899,7 +1902,7 @@ pub(super) fn temporary_copy_by_reference<W: CharacteristicWorld + ?Sized>(
 ) -> Option<&temporary_copy::Row> {
     let rows = world.temporary_copy_rows_state().as_ref()?;
     exact_reference_row(
-        world,
+        world.layer_owner(),
         || rows.iter(),
         |i| &rows[i],
         object,
@@ -2148,7 +2151,7 @@ pub(super) fn declared_blockers(
 pub(super) fn entry_controller(game: &Game, object: ObjectRef) -> Option<Player> {
     let history = game.state.entered_this_turn.as_ref()?;
     exact_reference_row(
-        game,
+        game.layer_owner(),
         || history.iter(),
         |i| &history[i],
         object,

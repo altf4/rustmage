@@ -67,6 +67,23 @@ impl Game {
         }
     }
 
+    pub(super) fn exchange_toughness_damage(&mut self, item: &SpellView, first: u16, second: u16) {
+        let (Some(a), Some(b)) = (
+            self.damage_permanent_target(item, first, 1),
+            self.damage_permanent_target(item, second, 1),
+        ) else {
+            return;
+        };
+        let hit = |source, target| DamageEvent {
+            preventable: true,
+            source: self.damage_source(source),
+            target: Target::Card(target),
+            amount: self.stats(source).toughness.max(0),
+            combat: false,
+        };
+        self.apply_damage_batch(&[hit(a, b), hit(b, a)]);
+    }
+
     pub(super) fn power_damage_with_trample(
         &mut self,
         item: &SpellView,

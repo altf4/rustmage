@@ -1,0 +1,48 @@
+{
+  "name": "Cached Defenses",
+  "catalogue_id": 19057,
+  "oracle_id": "0e564f52-94fb-4c44-926f-0eebedc7d4c0",
+  "facts_sha256": "a41f5703a68a1bedd1cb7c5f67c73ab956f72370bf1e00ea7dc2f27f60edece2",
+  "physical_metadata_sha256": "8845678d78b1c4dcd3cf6766aa33dbf094157838ff069ff307338979726ca8cc",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/c/CachedDefenses.java",
+  "java_sha256": "b504a65f1b1c93a1fe5bdd98df177f9999144b9fb3c07e73f0d10b36e3978b75",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/keyword/BolsterEffect.java",
+      "sha256": "83061e114c517099e83deeb201c1b88abd8b2ec74a5019789cfa8275ee54a8ba"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/mechanics-fate-reforged-2014-12-29",
+  "scryfall_reference": {
+    "scryfall_id": "41ad36cf-5f29-41c4-b2a3-6b8e8c0c493f",
+    "set": "frf",
+    "collector_number": "126",
+    "uri": "https://scryfall.com/card/frf/126/cached-defenses?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/41ad36cf-5f29-41c4-b2a3-6b8e8c0c493f",
+    "type_line": "Sorcery",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Afrf+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "68763df287d52a9a2d6f947f2fae674c56b8aa04784991e655219fae2ec9ea24",
+    "oracle_text_sha256": "4d255d64ccb473b07fb8f9d00c360cf08cde3dea9bd95b55ee92ae6a11caa9a5"
+  },
+  "complete": true,
+  "rules_tests": [
+    "frf_green_gold_cards::cached_defenses_and_sandsteppe_mastodon_bolster_the_current_minimum_including_self"
+  ]
+}

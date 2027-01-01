@@ -14,6 +14,7 @@ pub const PLANNER: Planner = Planner {
     visit_payments,
     convoke_payable,
     joint_colors_possible,
+    choose_bundle: units::choose_bundle,
     paired_taps,
     tap_deficit,
 };
@@ -113,8 +114,24 @@ fn joint_colors_possible(
     fixed: [u128; 6],
     flexible: &[u128; 64],
 ) -> bool {
-    let mut subset = required_mask;
-    while subset != 0 {
+    color_deficits(required.map(u64::from), required_mask, fixed, flexible)
+        .next()
+        .is_none()
+}
+
+/// The largest shortfall over the nonempty subsets of the six mana types
+/// is the number of colored pips that no assignment of these sources covers.
+fn color_deficits(
+    required: [u64; 6],
+    required_mask: u8,
+    fixed: [u128; 6],
+    flexible: &[u128; 64],
+) -> impl Iterator<Item = (u8, u128)> + '_ {
+    std::iter::successors(Some(required_mask), move |&mask| {
+        mask.checked_sub(1).map(|next| next & required_mask)
+    })
+    .take_while(|&mask| mask != 0)
+    .filter_map(move |subset| {
         let mut demand = 0u128;
         let mut capacity = 0u128;
         for (color, &amount) in fixed.iter().enumerate() {
@@ -128,12 +145,8 @@ fn joint_colors_possible(
                 capacity = capacity.saturating_add(amount);
             }
         }
-        if capacity < demand {
-            return false;
-        }
-        subset = (subset - 1) & required_mask;
-    }
-    true
+        (capacity < demand).then(|| (subset, demand - capacity))
+    })
 }
 
 /// Enumerate all six-component payments in order until the visitor accepts.

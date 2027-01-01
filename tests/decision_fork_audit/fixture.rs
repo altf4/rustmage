@@ -478,6 +478,9 @@ impl Trial<'_> {
         let saved = branch.snapshot();
         assert!(!branch.game().legal_actions().contains(&action));
         let field = match action {
+            Action::ChooseMana { .. } if self.game().mana_combination_choice().is_some() => {
+                "mana_combination"
+            }
             Action::ChooseMana { .. } => "mana_split",
             Action::ChooseX { .. } => "x_choice",
             Action::PayCosts { .. } => "mana_payment",

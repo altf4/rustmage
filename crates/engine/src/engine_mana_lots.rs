@@ -164,6 +164,10 @@ pub(super) struct SpellManaProvenance {
     pub snow_colors: u8,
     #[serde(skip)]
     pub convokers: Option<SharedVec<ObjectRef>>,
+    /// Unlike mana spent, cards referred to by a spell's own abilities
+    /// remain part of that spell's payment history on copies (CR 707.10).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub delved_keywords: Option<Keywords>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl SpellManaProvenance {

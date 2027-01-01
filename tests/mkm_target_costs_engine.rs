@@ -162,6 +162,7 @@ fn target_surcharge_reserves_fee_tables_before_testing_a_closed_group() {
         item: &a.item,
         plan: a.plan,
         optional_targets_help: false,
+        rank_without_controller_fee: false,
         discount_for_creature: 0,
         discount_for_own_creature: 0,
     };

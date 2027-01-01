@@ -475,7 +475,13 @@ fn collect_types<W: CharacteristicWorld + ?Sized>(world: &W, controller: Player)
                         || world.source_activation_template_available(id, index))
                     && let Some(recipe) = ability.mana_production()
                 {
-                    include(recipe);
+                    // CR 106.7 ignores whether the activation costs can
+                    // currently be paid, including removing counters.
+                    if let Some((_, mask)) = ability.variable_counter_mana() {
+                        include(ManaProduction::Combination { mask, amount: 1 });
+                    } else {
+                        include(recipe);
+                    }
                 }
             }
         }
@@ -526,13 +532,10 @@ fn mana_mask(recipe: ManaProduction) -> u8 {
     match recipe {
         ManaProduction::Fixed(mana) => mana.into_iter().enumerate().fold(0, nonzero),
         ManaProduction::ColorAmounts(amounts) => amounts.into_iter().enumerate().fold(0, nonzero),
-        ManaProduction::Choice { mask, amount } | ManaProduction::Combination { mask, amount } => {
-            if amount == 0 {
-                0
-            } else {
-                mask
-            }
-        }
+        ManaProduction::Choice { mask, amount: 1.. }
+        | ManaProduction::Combination { mask, amount: 1.. } => mask,
+        ManaProduction::Choice { amount: 0, .. }
+        | ManaProduction::Combination { amount: 0, .. } => 0,
         ManaProduction::DistinctColorPair { amount }
         | ManaProduction::AnyColorChangingSource(amount) => {
             if amount == 0 {

@@ -98,10 +98,22 @@ impl Game {
             .collect();
         self.take_and_ready_until_end_turn(item, &ids);
     }
-    pub(super) fn take_creatures(&mut self, item: &SpellView) {
+    pub(super) fn take_creatures(
+        &mut self,
+        item: &SpellView,
+        powers: Option<std::ops::RangeInclusive<i128>>,
+    ) {
+        use super::ability_world::CharacteristicWorld;
+        let world = self.characteristic_query();
         let ids: Vec<_> = (0..self.state.objects.len())
             .map(|id| id as CardId)
-            .filter(|&id| self.on_battlefield(id) && self.is_creature(id))
+            .filter(|&id| {
+                self.on_battlefield(id)
+                    && world.kinds(id) & 1 != 0
+                    && powers
+                        .as_ref()
+                        .is_none_or(|bounds| bounds.contains(&world.stats(id).power))
+            })
             .collect();
         self.take_and_ready_until_end_turn(item, &ids);
     }
@@ -110,10 +122,11 @@ impl Game {
             return;
         }
         let timestamp = self.next_role_timestamp();
-        for &id in ids {
-            let object = self.object_ref(id);
+        let objects: Vec<_> = ids.iter().map(|&id| self.object_ref(id)).collect();
+        self.ensure_control_bases(objects.iter().copied());
+        for object in objects {
+            let id = object.card;
             let expires_turn = Some(self.state.turn);
-            self.ensure_control_base(object);
             self.state
                 .temporary_controls
                 .get_or_insert_with(Default::default)
@@ -320,8 +333,26 @@ impl Game {
         maximum_mana_value: Option<u64>,
         legendary_only: bool,
     ) {
-        let moves = self
-            .state
+        let moves = self.owned_graveyard_entries(
+            item,
+            required_kinds,
+            excluded_kinds,
+            tapped,
+            maximum_mana_value,
+            legendary_only,
+        );
+        self.stage_entries(moves, None);
+    }
+    pub(super) fn owned_graveyard_entries(
+        &self,
+        item: &SpellView,
+        required_kinds: u16,
+        excluded_kinds: u16,
+        tapped: bool,
+        maximum_mana_value: Option<u64>,
+        legendary_only: bool,
+    ) -> Vec<entries::EntryMove> {
+        self.state
             .objects
             .iter()
             .enumerate()
@@ -343,8 +374,7 @@ impl Game {
                 movement.controller = item.controller;
                 movement
             })
-            .collect();
-        self.stage_entries(moves, None);
+            .collect()
     }
     pub(super) fn live_remembered_permanents(&self) -> impl Iterator<Item = ObjectRef> + '_ {
         self.state

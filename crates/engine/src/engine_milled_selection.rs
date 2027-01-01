@@ -418,7 +418,8 @@ impl Game {
                 self.stage_entries_with_cleanup(
                     moves,
                     &item,
-                    entries::EntryCleanup::NextEndStep {
+                    entries::EntryCleanup::NextStep {
+                        step: TriggerStep::End,
                         relation: CastRelation::Any,
                         ability,
                     },

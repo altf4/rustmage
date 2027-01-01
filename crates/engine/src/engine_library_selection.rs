@@ -1753,6 +1753,12 @@ impl Game {
             .selection
             .as_mut()
             .or_rollback("selection");
+        if f.destination == LibraryPickDestination::Manifest && !f.ordering {
+            // The manifest must finish, including any entry replacements, before
+            // deciding where to put the other looked-at card.
+            self.commit_library_selection();
+            return false;
+        }
         if matches!(
             f.spec.remainder,
             LibraryRemainder::OptionalGraveyard | LibraryRemainder::OptionalBottom
@@ -2049,9 +2055,25 @@ impl Game {
             self.stage_entries(moves, None);
             return;
         }
-        if f.destination == LibraryPickDestination::Cloak {
+        if f.destination == LibraryPickDestination::Manifest && f.ordering {
+            // If the chosen card was prevented from entering, the other card
+            // can still be placed on top, above the prevented card.
+            if let Some(&top) = f.remaining.first() {
+                self.forget_library_top(owner);
+                let library = &mut self.state.players[owner.index()].library;
+                library.retain(|id| !f.remaining.iter().any(|object| object.card == *id));
+                library.extend(f.remaining.iter().rev().map(|object| object.card));
+                self.remember_private_library_top(owner, chooser, top);
+            }
+            self.commit_library_remainder(owner, *f);
+            return;
+        }
+        if matches!(
+            f.destination,
+            LibraryPickDestination::Cloak | LibraryPickDestination::Manifest
+        ) {
             f.selected.reverse();
-            self.advance_library_cloak(f);
+            self.advance_library_face_down(f);
             return;
         }
         if f.destination == LibraryPickDestination::LandsTappedRestHand {
@@ -2605,24 +2627,47 @@ impl Game {
             }
         })
     }
-    fn advance_library_cloak(&mut self, mut frame: Box<LibrarySelection>) -> bool {
+    fn advance_library_face_down(&mut self, mut frame: Box<LibrarySelection>) -> bool {
         let controller = self.state.active_resolution().item.controller;
-        // CR 701.58e: each card from the same library is cloaked separately.
+        let cause = if frame.destination == LibraryPickDestination::Manifest {
+            FaceDownCause::Manifest
+        } else {
+            FaceDownCause::Cloak
+        };
+        // Each card from the same library is manifested or cloaked separately.
         // Keep the selected order across entry and replacement continuations.
         for _ in 0..frame.selected.len() {
             let object = frame
                 .selected
                 .pop()
-                .or_rollback("remaining cloak selection");
+                .or_rollback("remaining face-down selection");
             let entry = if frame.public {
-                self.face_down_entry(object, controller, FaceDownCause::Cloak, false)
+                self.face_down_entry(object, controller, cause, false)
             } else {
-                self.hidden_cloak_entry(object, controller)
+                self.hidden_face_down_entry(object, controller, cause)
             };
             if let Some(entry) = entry {
                 frame.entering = true;
                 self.state.active_resolution_mut().selection = Some(frame);
                 self.stage_entries(vec![entry], None);
+                return true;
+            }
+        }
+        if cause == FaceDownCause::Manifest
+            && frame.spec.remainder == LibraryRemainder::OptionalBottom
+        {
+            let owner = frame.owner;
+            frame
+                .remaining
+                .retain(|&object| exact_library_card(&self.state.objects, owner, object));
+            if !frame.remaining.is_empty() {
+                frame.entering = false;
+                frame.ordering = true;
+                frame.eligible.clear();
+                frame.minimum = 0;
+                frame.maximum = 0;
+                self.state.active_resolution_mut().selection = Some(frame);
+                self.state.pending = Pending::EffectLibrarySelection { player: controller };
                 return true;
             }
         }
@@ -2653,8 +2698,11 @@ impl Game {
         }
         let resolution = self.state.active_resolution_mut();
         let mut frame = resolution.selection.take().or_rollback("selection");
-        if frame.destination == LibraryPickDestination::Cloak {
-            return self.advance_library_cloak(frame);
+        if matches!(
+            frame.destination,
+            LibraryPickDestination::Cloak | LibraryPickDestination::Manifest
+        ) {
+            return self.advance_library_face_down(frame);
         }
         if frame.destination == LibraryPickDestination::LandsTappedRestHand {
             self.library_selected_to_hand(&frame);
@@ -2845,6 +2893,7 @@ impl Game {
                 | LibraryPickDestination::BattlefieldWithCountersAtMost { .. } => "battlefield",
                 LibraryPickDestination::BattlefieldTapped => "battlefield_tapped",
                 LibraryPickDestination::Cloak => "cloak",
+                LibraryPickDestination::Manifest => "manifest",
                 LibraryPickDestination::BattlefieldTappedAttacking => {
                     "battlefield_tapped_attacking"
                 }

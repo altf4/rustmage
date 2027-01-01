@@ -112,7 +112,7 @@ pub use mana_tap_bonus::{
 pub mod mana_output;
 #[path = "engine_reflected_mana.rs"]
 mod reflected_mana;
-pub use mana_output::ManaSplitChoiceView;
+pub use mana_output::{ManaCombinationChoiceView, ManaSplitChoiceView};
 #[doc(hidden)]
 #[path = "engine_investigate.rs"]
 pub mod investigate;
@@ -440,9 +440,9 @@ pub use replacements::{
     CreatureDamageShieldScope, CreatureDamageShieldView, DamageDoublerView, DamageEventOrderView,
     DamagePreventionKind, DamagePreventionView, DamageSourceCounterView,
     NoncombatDamageIncreaseView, PermanentCounterIncreaseView, PlayerCounterPlacementView,
-    PlayerOrBattleDamageIncreaseView, ProliferateReplacementView, ReplacementChoiceView,
-    ReplacementEffectView, SelfPlayerCounterReplacement, TokenDoublerView, TokenGroupView,
-    TokenRedirectionView,
+    PlayerOrBattleDamageIncreaseView, PreventionDamageShieldView, ProliferateReplacementView,
+    ReplacementChoiceView, ReplacementEffectView, SelfPlayerCounterReplacement, TokenDoublerView,
+    TokenGroupView, TokenRedirectionView,
 };
 
 use crate::shared_vec::SharedVec;
@@ -1477,6 +1477,9 @@ pub struct CastInfo {
     pub permission_enters_tapped: bool,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub bottom_on_graveyard: bool,
+    /// Bound at successful cast, independent of subsequent control changes.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub return_to_hand_on_resolution: bool,
     /// Player who cast this exact spell; stack control changes do not alter history.
     pub caster: Player,
     /// Historical cast fact retained by this packet; copies are never cast.
@@ -4581,6 +4584,8 @@ pub struct LegalActionSpace {
     pub special_mana_payments: Vec<ManaPaymentChoice>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub mana_split: Option<ManaSplitChoiceView>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub mana_combination: Option<ManaCombinationChoiceView>,
     /// Indexed suggestions may be incomplete. Callers can submit a
     /// specific raw action for independent validation.
     #[serde(skip_serializing_if = "is_false")]
@@ -4792,6 +4797,9 @@ pub struct Observation {
     /// All-creature attack requirements by affected controller, through cleanup.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub require_attack_until_cleanup: Option<[usize; 2]>,
+    /// Turn-duration requirements per defending seat. Its opponent chooses the blocks.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub opposing_block_choices: Option<[usize; 2]>,
     /// Per-attacker generic costs by defender seat, expiring on each defender's next turn.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub attack_taxes_until_next_turn: Option<[u32; 2]>,
@@ -5072,6 +5080,8 @@ pub struct Observation {
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub creature_damage_shields: Vec<CreatureDamageShieldView>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub prevention_damage_shields: Vec<PreventionDamageShieldView>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
     pub damage_doublers: Vec<DamageDoublerView>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub controlled_damage_doublers: Vec<ControlledDamageDoublerView>,
@@ -5121,6 +5131,8 @@ pub struct Observation {
     pub announcing_payment: Option<PendingPaymentView>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub mana_split: Option<ManaSplitChoiceView>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub mana_combination: Option<ManaCombinationChoiceView>,
     pub mana_choices: Vec<Mana>,
     /// Exact public provider of the current triggered mana choice.
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -6059,7 +6071,7 @@ impl Game {
                     .last()
                     .map_or(self.state.active, |choice| choice.source.controller),
             ),
-            Pending::Blockers => Some(self.state.active.other()),
+            Pending::Blockers => Some(self.block_declaration_chooser()),
             Pending::Terminal => None,
         }
     }
@@ -6097,6 +6109,7 @@ impl Game {
             mana_payment: self.mana_payment_domain(),
             special_mana_payments: special_mana_payments(&choices),
             mana_split: self.mana_split_choice(),
+            mana_combination: self.mana_combination_choice(),
             manual_actions,
             choices,
             x_choice: self.x_choice(),
@@ -6131,7 +6144,17 @@ impl Game {
                 })
             })
         }) {
-            Ok(visited) => visited.is_none() || self.manual_combat(),
+            Ok(visited) => {
+                visited.is_none()
+                    || self.manual_combat()
+                    || matches!(
+                        self.state.pending,
+                        Pending::EffectMana {
+                            production: ManaProduction::Combination { amount: 6.., .. },
+                            ..
+                        }
+                    )
+            }
             Err(_) => {
                 // Only work exhaustion permits a partial menu. Do not offer
                 // a speculative index or imply that a raw action is available.
@@ -6250,7 +6273,7 @@ impl Game {
                     }
                 });
             }
-            if self.prove_mandatory_exile_loop() {
+            if self.prove_mandatory_exile_loop() || self.prove_mandatory_damage_loop() {
                 self.state.outcome = Some(Outcome::Draw);
                 self.state.pending = Pending::Terminal;
             }
@@ -6391,6 +6414,7 @@ impl Game {
             self.clear_zone_reveals();
             self.prepare_symbol_allocations(actor, &action);
             self.prepare_library_visibility(&action);
+            let finishing_blocks = matches!(action, Action::FinishBlockers);
             self.apply_legal(actor, action)?;
             // Resolution is atomic with respect to SBAs and priority, even when
             // a program is suspended for an optional effect or discard choice.
@@ -6418,6 +6442,14 @@ impl Game {
                 // A cost can return a permanent whose trigger needs targets. Settle
                 // the payment before priority can reuse the announcement slot.
                 self.finish_cast_mana_action();
+                // The chooser cannot learn whether the defender has a private
+                // mana source. Always hand over the proposal, even if the
+                // defender can only decline. Later mana actions settle normally.
+                if finishing_blocks
+                    && matches!(self.state.pending, Pending::BlockPayment { player } if player != actor)
+                {
+                    break;
+                }
                 if self.settle_cast_rollback() {
                     break;
                 }
@@ -7700,6 +7732,7 @@ impl Game {
                         | EffectChoiceKind::KeepNonlandTypesThenSacrifice { .. }
                         | EffectChoiceKind::KeepNonlandThenReturnOthers
                         | EffectChoiceKind::KeepCreaturesWithinTotalPower(_)
+                        | EffectChoiceKind::KeepUpToCreaturesThenSacrificeOthers { .. }
                         | EffectChoiceKind::ExileOpposingPermanentsByEachPlayer(_)
                         | EffectChoiceKind::DestroyNonbasicLandsForEachPlayer
                         | EffectChoiceKind::DamageAmongTargetGroup { .. }
@@ -7948,9 +7981,9 @@ impl Game {
                 }
             }
             Pending::EffectMana { .. } => {
-                if self
-                    .visit_effect_mana_choices(|production| emit(Action::ChooseMana { production }))
-                {
+                if self.visit_effect_mana_choices(proposed, |production| {
+                    emit(Action::ChooseMana { production })
+                }) {
                     return true;
                 }
             }
@@ -8415,6 +8448,17 @@ impl Game {
                                     && self.top_library_card(actor) == Some(card))
                         }
                         Zone::Exile => {
+                            if obj.owner == actor
+                                && obj
+                                    .card
+                                    .activations()
+                                    .iter()
+                                    .any(|a| a.origin == crate::cards::ActivationOrigin::Exile)
+                                && self.is_exact_face_up_exile_card(self.object_ref(card))
+                                && self.visit_activations(card, actor, sorcery, proposed, &mut emit)
+                            {
+                                return true;
+                            }
                             plotted = sorcery && self.has_plotted_permission(actor, card);
                             self.can_play_exiled(actor, card)
                                 || (obj.card.is_land() && self.can_play_exiled_land(actor, card))
@@ -9398,18 +9442,23 @@ impl Game {
                 }
             }
             Pending::Blockers => {
+                // The defending player alone can opt into paying for their blockers.
+                let defender = self.state.active.other();
                 let taxes = self.block_taxes();
                 let selected_cost = self.block_declaration_tax(&taxes);
                 let mut funding = linear::IdMap::default();
                 let mut fundable = |cost: u32| {
-                    if cost == 0 {
+                    // An external chooser proposes blocks. Funding can depend
+                    // on a private hand ability, so only the defender's later
+                    // payment menu may distinguish refusal from inability.
+                    if cost == 0 || actor != defender {
                         return true;
                     }
                     let key = u128::from(cost);
                     if let Some(&result) = funding.get(key) {
                         return result;
                     }
-                    let result = self.combat_tax_fundable(actor, cost);
+                    let result = self.combat_tax_fundable(defender, cost);
                     *funding.entry(key) = result;
                     result
                 };
@@ -12577,11 +12626,12 @@ impl Game {
             Action::Block { blocker, attacker } => self.record_block(blocker, attacker),
             Action::CancelBlockDeclaration => self.clear_block_declaration(),
             Action::FinishBlockers => {
+                let defender = self.state.active.other();
                 let generic = self.block_declaration_tax(&self.block_taxes());
                 if generic == 0 {
-                    self.finish_block_declaration(actor);
+                    self.finish_block_declaration(defender);
                 } else {
-                    self.begin_combat_rollback(actor);
+                    self.begin_combat_rollback(defender);
                     let blocks = self
                         .state
                         .selected_blocks
@@ -12590,7 +12640,7 @@ impl Game {
                             (self.object_ref(blocker), self.object_ref(attacker))
                         })
                         .collect();
-                    self.start_combat_payment(actor, generic, CombatDeclaration::Block(blocks));
+                    self.start_combat_payment(defender, generic, CombatDeclaration::Block(blocks));
                 }
             }
             Action::ChooseDamageAsUnblocked { accept, .. } => {
@@ -12780,7 +12830,7 @@ impl Game {
             Action::ChooseToken { token }
                 if matches!(self.state.pending, Pending::Replacement { .. }) =>
             {
-                self.choose_optional_token_replacement(true, Some(token));
+                self.choose_optional_replacement(true, Some(token));
             }
             Action::ChooseToken { token } => {
                 self.create_tokens(actor, token, 1, false);
@@ -13177,7 +13227,7 @@ impl Game {
             Action::ChooseOptional { accept }
                 if matches!(self.state.pending, Pending::Replacement { .. }) =>
             {
-                self.choose_optional_token_replacement(accept, None);
+                self.choose_optional_replacement(accept, None);
             }
             Action::ChooseOptional { accept: false }
                 if matches!(self.state.pending, Pending::LinkedExile { .. }) =>
@@ -15482,6 +15532,9 @@ impl Game {
             self.record_zone_reveal(physical, before.owner, Zone::Battlefield);
         }
         self.clear_battle_protector(before.reference);
+        if let Some(roles) = &mut self.state.roles {
+            roles.forget_delved_keywords(before.reference);
+        }
         self.forget_room_doors(before.reference);
         self.forget_granted_exhaust_uses(before.reference);
         self.forget_temporary_copy(before.reference);
@@ -16359,6 +16412,7 @@ impl Game {
             rules.player_attack_prohibitions = [0; 2];
             rules.cannot_attack_this_turn = [false; 2];
             rules.require_attack_until_cleanup = [0; 2];
+            rules.opposing_block_choices = [0; 2];
             rules.cannot_block_this_turn = [false; 2];
             rules.blocker_power_ceiling_by_controller_this_turn = [None; 2];
             rules.nonflying_cannot_block_this_turn = false;
@@ -16454,6 +16508,7 @@ impl Game {
                 .creature_damage_shields
                 .retain(|shield| shield.scope.lasts_until_next_turn());
             roles.nonhuman_source_damage_shields.clear();
+            roles.prevention_damage_shields = None;
             if let Some(rows) = &mut roles.creature_damage_redirections {
                 rows.retain(|effect| !effect.player_and_permanents_this_turn);
                 if rows.is_empty() {
@@ -18156,6 +18211,9 @@ impl Game {
                 (rules.require_opposing_attack_until_next_turn != [0; 2])
                     .then_some(rules.require_opposing_attack_until_next_turn)
             }),
+            opposing_block_choices: s.combat_rules.as_ref().and_then(|rules| {
+                (rules.opposing_block_choices != [0; 2]).then_some(rules.opposing_block_choices)
+            }),
             require_attack_until_cleanup: s.combat_rules.as_ref().and_then(|rules| {
                 (rules.require_attack_until_cleanup != [0; 2])
                     .then_some(rules.require_attack_until_cleanup)
@@ -18943,6 +19001,11 @@ impl Game {
                 .roles
                 .as_ref()
                 .map_or_else(Vec::new, |roles| roles.token_doublers.to_vec()),
+            prevention_damage_shields: s
+                .roles
+                .as_ref()
+                .and_then(|roles| roles.prevention_damage_shields.as_ref())
+                .map_or_else(Vec::new, |rows| rows.to_vec()),
             creature_damage_redirections: s
                 .roles
                 .as_ref()
@@ -19181,6 +19244,9 @@ impl Game {
                 Vec::new()
             },
             mana_split: owns_choice.then(|| self.mana_split_choice()).flatten(),
+            mana_combination: owns_choice
+                .then(|| self.mana_combination_choice())
+                .flatten(),
             mana_tap_bonus_source: self.mana_tap_bonus_source(),
             mana_choices: if owns_choice && matches!(s.pending, Pending::EffectMana { .. }) {
                 detail_rows

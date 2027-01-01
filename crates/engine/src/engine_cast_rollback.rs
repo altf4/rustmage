@@ -583,17 +583,18 @@ impl Game {
         self.preserve_irreversible_cast_library_changes(current, spell);
         self.restore_public_hand_knowledge(current, public_hand_cards, obscured_hand_cards);
         self.restore_public_face_down(current, public_face_down, obscured_face_down);
-        // A retained mana activation may have tapped a proposed blocker.
-        // After reversing the declaration it must qualify for a new choice.
+        // A refusal to pay for another player's declaration requires a fresh
+        // proposal. Otherwise keep only a still-legal prepayment declaration.
         if self.state.pending == Pending::Blockers
-            && !self
-                .state
-                .selected_blocks
-                .iter()
-                .all(|&(blocker, attacker)| {
-                    self.state.attackers.iter().any(|a| a.card == attacker)
-                        && self.can_block_pair(blocker, attacker)
-                })
+            && (self.block_declaration_chooser() != self.state.active.other()
+                || !self
+                    .state
+                    .selected_blocks
+                    .iter()
+                    .all(|&(blocker, attacker)| {
+                        self.state.attackers.iter().any(|a| a.card == attacker)
+                            && self.can_block_pair(blocker, attacker)
+                    }))
         {
             self.clear_block_declaration();
         }

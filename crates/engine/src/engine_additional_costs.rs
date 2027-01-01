@@ -2268,6 +2268,7 @@ impl Game {
             | EffectChoiceKind::KeepNonlandTypesThenSacrifice { .. }
             | EffectChoiceKind::KeepNonlandThenReturnOthers
             | EffectChoiceKind::KeepCreaturesWithinTotalPower(_)
+            | EffectChoiceKind::KeepUpToCreaturesThenSacrificeOthers { .. }
             | EffectChoiceKind::ExileOpposingPermanentsByEachPlayer(_)
             | EffectChoiceKind::TransformAnyControlledWithSubtypes(_)
             | EffectChoiceKind::ExileControlledPermanentsRemember
@@ -2275,6 +2276,7 @@ impl Game {
             | EffectChoiceKind::ExileFromHandGraveyardOrControlledPermanent
             | EffectChoiceKind::ReturnDifferentNamedPermanents
             | EffectChoiceKind::ReturnDistinctManaValuesToHand
+            | EffectChoiceKind::ReturnGraveyardTypesToHand(_)
             | EffectChoiceKind::CopyDifferentNamedPermanents
             | EffectChoiceKind::ExileControlledUntilSourceLeaves { .. }
             | EffectChoiceKind::DestroyNonbasicLandsForEachPlayer

@@ -1,5 +1,101 @@
 //! Real nonmana source quantities and untargeted resolution counter costs.
 use super::*;
+
+/// Allocation domain after reserving pool space for mana replacements. Fixed
+/// and flexible storage abilities share the same quantity and membership code.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy)]
+pub(super) struct CounterMana {
+    pub(super) capacity: Mana,
+}
+
+impl CounterMana {
+    pub(super) fn new(mask: u8, available: Mana) -> Self {
+        Self {
+            capacity: std::array::from_fn(|i| {
+                if mask & (1 << i) == 0 {
+                    0
+                } else {
+                    available[i]
+                }
+            }),
+        }
+    }
+
+    pub(super) fn limit(self, counters: u64) -> u64 {
+        counters.min(self.capacity.into_iter().map(u64::from).sum())
+    }
+
+    pub(super) fn contains(self, amount: u64, output: Mana) -> bool {
+        output.iter().map(|&n| u64::from(n)).sum::<u64>() == amount
+            && output
+                .into_iter()
+                .zip(self.capacity)
+                .all(|(n, cap)| n <= cap)
+    }
+
+    /// Enumerate small choices exactly. Larger domains accept any exact raw
+    /// allocation. Supply bounded indexed choices covering each color and
+    /// the enclosing payment's unmet colored requirements before generic mana.
+    pub(super) fn visit(
+        self,
+        amount: u64,
+        requested: Option<Mana>,
+        preferred: Mana,
+        mut emit: impl FnMut(Mana) -> bool,
+    ) -> bool {
+        if let Some(output) = requested {
+            return self.contains(amount, output) && emit(output);
+        }
+        if amount <= 5 {
+            return crate::cards::visit_mana_splits(self.capacity.map(u64::from), amount, |m| {
+                emit(m.map(|n| n as u32))
+            });
+        }
+        // With a partial payment of a colored cost, the other sources
+        // may be able to supply only a particular subset of symbols.
+        // Enumerate only the outstanding colored pips, never a large X.
+        let due: [u64; 6] = std::array::from_fn(|i| u64::from(preferred[i].min(self.capacity[i])));
+        let total = due.iter().sum::<u64>();
+        let partial = amount < total && total <= 12;
+        if partial && crate::cards::visit_mana_splits(due, amount, |m| emit(m.map(|n| n as u32))) {
+            return true;
+        }
+        let mut seen = [[0; 6]; 12];
+        let mut count = 0;
+        for needs in [preferred, [0; 6]] {
+            for start in 0..6 {
+                if self.capacity[start] == 0 {
+                    continue;
+                }
+                let mut left = amount;
+                let mut output = [0; 6];
+                for plan in [needs, self.capacity] {
+                    for offset in 0..6 {
+                        let i = (start + offset) % 6;
+                        let units = left.min(u64::from(plan[i].min(self.capacity[i] - output[i])));
+                        output[i] += units as u32;
+                        left -= units;
+                    }
+                }
+                if partial && output.iter().zip(due).all(|(&n, cap)| u64::from(n) <= cap) {
+                    continue;
+                }
+                if left == 0 && !legality_work::rows(&seen[..count]).contains(&output) {
+                    if emit(output) {
+                        return true;
+                    }
+                    seen[count] = output;
+                    count += 1;
+                }
+            }
+            if preferred == [0; 6] {
+                break;
+            }
+        }
+        false
+    }
+}
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl SpellView {
     pub(super) fn source_counter_mana_x(&self) -> Option<CounterKind> {
@@ -47,7 +143,7 @@ impl Game {
         proposed: Option<&Action>,
         mut visit: impl FnMut(Counters) -> bool,
     ) -> bool {
-        let Some((kind, color)) = ability.variable_counter_mana() else {
+        let Some((kind, mask)) = ability.variable_counter_mana() else {
             return self.visit_activation_counter_payments(
                 actor,
                 ability,
@@ -55,17 +151,19 @@ impl Game {
                 visit,
             );
         };
-        let maximum = self.variable_mana_counter_limit(actor, source, kind, color);
+        let maximum = self
+            .counter_mana_domain(actor, source, mask)
+            .limit(self.counter_count(source, kind));
         if let Some(Action::ActivateMana {
             counter_payment, ..
         }) = proposed
         {
             let amount = counter_payment.get(kind);
-            return amount <= u64::from(maximum)
+            return amount <= maximum
                 && *counter_payment == Counters::of(kind, amount)
                 && visit(counter_payment.clone());
         }
-        let visit_amount = |amount| visit(Counters::of(kind, u64::from(amount)));
+        let visit_amount = |amount| visit(Counters::of(kind, amount));
         if maximum <= 64 {
             (0..=maximum).any(visit_amount)
         } else {
@@ -74,18 +172,17 @@ impl Game {
         }
     }
 
-    pub(super) fn variable_mana_counter_limit(
+    pub(super) fn counter_mana_domain(
         &self,
         actor: Player,
         source: CardId,
-        kind: CounterKind,
-        color: usize,
-    ) -> u32 {
+        mask: u8,
+    ) -> CounterMana {
         let pool = self.state.players[actor.index()].mana;
         let capacity = mana_tap_bonus::capture(self, actor, source, false)
             .with_event_effects(self, actor, Some(self.object_ref(source)))
-            .unreplaced_capacity(pool.map(|amount| u32::MAX - amount))[color];
-        self.counter_count(source, kind).min(u64::from(capacity)) as u32
+            .unreplaced_capacity(pool.map(|amount| u32::MAX - amount));
+        CounterMana::new(mask, capacity)
     }
 
     /// At most one amount per distinct eligible target mana value, even if the
@@ -139,9 +236,9 @@ impl Game {
     }
     /// A compact u64 domain for either an announcement or a resolving transfer.
     pub fn source_counter_choice(&self) -> Option<SourceCounterChoiceView> {
-        self.choice_hint(|| self.read_source_counter_choice())
+        self.choice_hint(|| self.read_source_counter_choice(true))
     }
-    fn read_source_counter_choice(&self) -> Option<SourceCounterChoiceView> {
+    fn read_source_counter_choice(&self, list_fundable: bool) -> Option<SourceCounterChoiceView> {
         if !matches!(self.state.pending, Pending::SourceCounterAmount { .. }) {
             return None;
         }
@@ -170,13 +267,10 @@ impl Game {
             None => self.counter_count(source.id, kind),
         };
         let definition = source.card.activation(ability);
-        if let Some((_, color)) = definition.variable_counter_mana() {
-            maximum = u64::from(self.variable_mana_counter_limit(
-                a.item.controller,
-                source.id,
-                kind,
-                color,
-            ));
+        if let Some((_, mask)) = definition.variable_counter_mana() {
+            maximum = self
+                .counter_mana_domain(a.item.controller, source.id, mask)
+                .limit(maximum);
         }
         let mut minimum = if let Some((_, base)) = definition.counter_target_ceiling() {
             self.counter_target_minimum(&a.item, base)?
@@ -192,7 +286,7 @@ impl Game {
             });
             maximum = maximum.min(targets);
         }
-        if definition.variable_counter_mana().is_some() && maximum <= 64 {
+        if list_fundable && definition.variable_counter_mana().is_some() && maximum <= 64 {
             let mut fundable = 0u128;
             if self
                 .visit_fundable_mana_counter_amounts(None, &mut |amount| {
@@ -230,13 +324,15 @@ impl Game {
     }
 
     pub(super) fn source_counter_amount_legal(&self, amount: u64) -> bool {
-        self.source_counter_choice().is_some_and(|domain| {
-            domain.contains(amount)
-                && (domain.maximum <= 64
-                    || domain.values.is_some()
-                    || self
-                        .visit_fundable_mana_counter_amounts(Some(amount), &mut |_| true)
-                        .unwrap_or(true))
+        // A raw proposal needs one witness, even for a small enumerable domain.
+        self.choice_hint(|| {
+            self.read_source_counter_choice(false)
+                .is_some_and(|domain| {
+                    domain.contains(amount)
+                        && self
+                            .visit_fundable_mana_counter_amounts(Some(amount), &mut |_| true)
+                            .unwrap_or(true)
+                })
         })
     }
     fn counter_transfer_choice(&self) -> Option<(SourceCounterChoiceView, ObjectRef, Player)> {
@@ -304,10 +400,14 @@ impl Game {
             self.run_program();
             return;
         }
+        // Membership is already checked. Do not rebuild the payment menu
+        // to recover the printed counter kind during execution.
         let kind = self
-            .source_counter_choice()
-            .or_rollback("source counter choice")
-            .kind;
+            .state
+            .active_announcement()
+            .item
+            .source_counter_cost()
+            .or_rollback("source counter choice");
         let a = self.state.active_announcement_mut();
         a.counter_payment = Counters::of(kind, amount);
         let loyalty_ability = matches!(a.item.kind, StackKind::ActivatedAbility { ability }
@@ -331,12 +431,19 @@ impl Game {
             _ => unreachable!("activated counter cost"),
         };
         let exact = legality_work::rows(definition.program).contains(&Instruction::TargetsExactlyX);
-        if let Some((_, color)) = definition.variable_counter_mana() {
+        if let Some((_, mask)) = definition.variable_counter_mana() {
             let mut production = [0; 6];
-            production[color] = u32::try_from(amount).capacity("selected mana amount");
+            if mask.is_power_of_two() {
+                production[mask.trailing_zeros() as usize] =
+                    u32::try_from(amount).capacity("selected mana amount");
+            }
             a.production = Some(production);
             if let Some(output) = a.mana_output.as_mut() {
-                output.recipe = ManaProduction::Fixed(production);
+                output.recipe = if amount == 0 || mask.is_power_of_two() {
+                    ManaProduction::Fixed(production)
+                } else {
+                    ManaProduction::Combination { mask, amount }
+                };
             }
         }
         if exact {

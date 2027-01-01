@@ -283,6 +283,9 @@ pub enum DamagePreventionKind {
         amount: u64,
     },
     CombatSourceForTokens(u64),
+    /// Damage to the controller or their permanents, with a separate optional
+    /// damage event from the shield's spell.
+    OpposingDamageWithFollowUp(u64),
     UntilNextTurn,
     ThisTurn,
     ControlledCreaturesThisTurn(u64),
@@ -460,6 +463,8 @@ pub enum ZoneReplacementKind {
     RevealShuffle,
     DreamExile,
     Rebound,
+    /// Replace this spell's move to the graveyard as it resolves with a return to hand.
+    ReturnToHandOnResolution,
     ExileOnResolutionReturn {
         trigger: u64,
     },

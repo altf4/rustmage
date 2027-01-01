@@ -204,6 +204,8 @@ pub enum StaticAbilityFragment {
     GrantChosenLinkedCreatureAbilities,
     /// This permanent has the specified abilities of its face-up linked exile cards.
     LinkedExileKeywords(Keywords),
+    /// The source has these abilities from creature cards exiled for its delve payment.
+    DelvedCreatureKeywords(Keywords),
     /// The equipped creature inherits the specified keywords from cards exiled with this source.
     AttachedLinkedExileKeywords(Keywords),
     /// Cast owned cards linked to this permanent using ordinary mana costs.
@@ -366,6 +368,8 @@ pub enum StaticAbilityFragment {
     CastFromGraveyardOrLibraryProhibited,
     /// Opponents can cast only from their own hands. Playing lands is unaffected.
     OpponentNonhandCastProhibited,
+    /// While this source is attacking, its defending player cannot cast spells.
+    AttackingSourceProhibitsDefenderCasting,
     /// This permanent’s controller cannot cast spells or play lands from hand.
     ControllerHandPlayProhibited,
     /// Noncreature spells may not be cast from either named public zone.
@@ -542,6 +546,8 @@ pub enum StaticAbilityFragment {
         kinds: u16,
         generic: u32,
     },
+    /// Charge once even if the opposing spell targets both the player and their permanents.
+    OpponentSpellTargetingControllerOrPermanentTax(u32),
     /// Tax an opponent's spell once if it targets any controlled permanent of these kinds.
     OpponentSpellTargetBundleTax {
         kinds: u16,

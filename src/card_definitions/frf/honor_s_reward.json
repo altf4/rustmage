@@ -1,0 +1,53 @@
+{
+  "name": "Honor's Reward",
+  "catalogue_id": 19087,
+  "oracle_id": "87e6aabb-41f5-41d2-b662-cd09ad61a1c8",
+  "facts_sha256": "251c2cf942392ed5d6c50d365252ba36d0beb2984d7f60a529bcfdbaeb8588ad",
+  "physical_metadata_sha256": "d4d46e17f8d1187b39f7c4a37b4ea7630d33eff32fd7391bf873f344d30b34da",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/h/HonorsReward.java",
+  "java_sha256": "e7598a184fd08c0b2c4a6bded2f309f32cc154e7b369cc227c1d05a00dfdb2bb",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/GainLifeEffect.java",
+      "sha256": "26f9a577e4c05bdc220b36536a5ec882a66ba7b0cee1acde0539e06590723029"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/keyword/BolsterEffect.java",
+      "sha256": "83061e114c517099e83deeb201c1b88abd8b2ec74a5019789cfa8275ee54a8ba"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/mechanics-fate-reforged-2014-12-29",
+  "scryfall_reference": {
+    "scryfall_id": "084c8b16-7aae-4d1f-87c2-6a150f11bb15",
+    "set": "frf",
+    "collector_number": "14",
+    "uri": "https://scryfall.com/card/frf/14/honors-reward?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/084c8b16-7aae-4d1f-87c2-6a150f11bb15",
+    "type_line": "Instant",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Afrf+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "68763df287d52a9a2d6f947f2fae674c56b8aa04784991e655219fae2ec9ea24",
+    "oracle_text_sha256": "1cb171c246c2bba8c714973f9832f8430ed4f5339b0bd9255623f9cb37948cc1"
+  },
+  "complete": true,
+  "rules_tests": [
+    "frf_remaining_cards::skycaptain_and_reward_bolster_two_with_no_target_and_only_reward_gains_life"
+  ]
+}

@@ -39,6 +39,7 @@ fn stack_only_target_rule(mut rule: TargetRule) -> bool {
             | TargetRule::SpellTargetsPermanent { .. }
             | TargetRule::SpellTypes { .. }
             | TargetRule::ColorlessSpell
+            | TargetRule::MulticoloredSpell
             | TargetRule::SpellManaValueAtMostControlledSubtype(_)
             | TargetRule::SpellCharacteristics { .. } => return true,
             TargetRule::Filtered { base, .. }
@@ -5007,8 +5008,10 @@ impl Game {
                             || (object.zone == Zone::Battlefield && object.tapped)
                     }
 
-                    TargetPredicate::FaceDown => {
-                        object.zone == Zone::Battlefield && self.is_face_down(world.reference(id))
+                    TargetPredicate::FaceDown | TargetPredicate::FaceUp => {
+                        object.zone == Zone::Battlefield
+                            && self.is_face_down(world.reference(id))
+                                == (*predicate == TargetPredicate::FaceDown)
                     }
                     TargetPredicate::Damaged => object.damaged_this_turn,
                     TargetPredicate::DealtDamage => object.dealt_damage_this_turn(),
@@ -5271,6 +5274,7 @@ impl Game {
                             TargetRelation::Any => true,
                             TargetRelation::You => player == controller,
                             TargetRelation::Opponent => player != controller,
+                            TargetRelation::ActivePlayer => player == self.state.active,
                             TargetRelation::DefendingPlayer => {
                                 qualification.and_then(|facts| facts.defending_player)
                                     == Some(player)
@@ -5735,6 +5739,7 @@ impl Game {
                 exile_on_graveyard: self.exile_cast_modifiers(actor, card).exile_on_graveyard,
                 permission_enters_tapped: false,
                 bottom_on_graveyard: false,
+                return_to_hand_on_resolution: false,
                 caster: actor,
                 first_spell_cast_this_game: false,
                 cast_ordinal: 0,

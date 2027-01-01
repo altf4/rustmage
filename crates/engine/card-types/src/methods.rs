@@ -11,6 +11,7 @@ impl ActivatedAbility {
             | ActivationOrigin::BattlefieldAnyPlayer
             | ActivationOrigin::OpponentBattlefieldAsSorcery => Zone::Battlefield,
             ActivationOrigin::Hand => Zone::Hand,
+            ActivationOrigin::Exile => Zone::Exile,
             ActivationOrigin::Emblem => Zone::Command,
             ActivationOrigin::Graveyard | ActivationOrigin::GraveyardBottomLibrary => {
                 Zone::Graveyard

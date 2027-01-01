@@ -581,6 +581,18 @@ impl Game {
                 })
                 .count()
                 as i128,
+            StatValue::ControlledAurasOnCreatures => {
+                legality_work::rows(world.attachment_sources()).iter().filter(|&&id| {
+                    let aura = world.object(id);
+                    aura.zone == Zone::Battlefield
+                        && aura.controller == owner
+                        && world.is_aura(id)
+                        && aura.attached_to.is_some_and(|target| {
+                            world.attachment_link(world.reference(id), target)
+                                && kinds(target.card, world.object(target.card)) & 1 != 0
+                        })
+                }).count() as i128
+            }
             StatValue::ControlledEnchantedCreatures => {
                 // Multiple Auras on one creature count once.
                 let mut seen = linear::IdSet::default();
@@ -1537,6 +1549,7 @@ impl Game {
                     .unwrap_or(i128::MAX)
             }
             StatValue::NoncombatDamageDealtByColorThisTurn(color) => {
+                mandatory_loops::reads_damage_total();
                 i128::try_from(world.damage_turn(owner).dealt_by_color[color.index()])
                     .capacity("noncombat damage history representation exhausted")
             }
@@ -1937,8 +1950,14 @@ impl Game {
             AmountValue::Fixed(n) | AmountValue::MadnessXOr(n) => u128::from(n),
             AmountValue::SourceMutations => u128::from(self.mutation_count(source)),
             AmountValue::CrewContributorCount => self.crew_contributors(source).len() as u128,
-            AmountValue::SourceDamageReceivedThisTurn => self.damage_received_this_turn(source),
-            AmountValue::SourceDamageDealtThisTurn => self.damage_dealt_this_turn(source),
+            AmountValue::SourceDamageReceivedThisTurn => {
+                mandatory_loops::reads_damage_total();
+                self.damage_received_this_turn(source)
+            }
+            AmountValue::SourceDamageDealtThisTurn => {
+                mandatory_loops::reads_damage_total();
+                self.damage_dealt_this_turn(source)
+            }
             AmountValue::CraftMaterialManaValue => self
                 .crafted_exiled_cards(source)
                 .into_iter()

@@ -182,6 +182,7 @@ impl CardRules {
                             self.static_groups[group].fragments[fragment],
                             StaticAbilityFragment::EntryMode(_)
                                 | StaticAbilityFragment::SourceEntryModeActivation { .. }
+                                | StaticAbilityFragment::OpponentSpellTargetingControllerOrPermanentTax(_)
                                 | StaticAbilityFragment::CreatureGroupBonus { .. }
                                 | StaticAbilityFragment::CreatureGroupScaling { .. }
                                 | StaticAbilityFragment::KeywordGrant(..)

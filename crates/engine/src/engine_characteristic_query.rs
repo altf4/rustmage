@@ -34,7 +34,8 @@ pub(super) fn record_legendary_creature_stat_walk() {
 #[derive(Default)]
 struct StatProviderIndex {
     shared: Vec<CardId>,
-    local_positions: linear::IdMap<usize>,
+    // Each local source keeps its position relative to the shared providers.
+    local_positions: linear::IdMap<Vec<(usize, CardId)>>,
     battlefield_counts: [RefCell<Vec<(CountFilter, i128)>>; 2],
 }
 
@@ -198,6 +199,7 @@ pub(super) struct CharacteristicQuery<'a, W: CharacteristicWorld + ?Sized = Game
     source_terms: RefCell<linear::IdMap<Vec<(StatValue, i128)>>>,
     read_stat_sources: std::cell::Cell<bool>,
     stat_providers: OnceCell<Option<StatProviderIndex>>,
+    chosen_stat_sources: OnceCell<Box<[entry_choices::ChoiceRow]>>,
     contributor_providers: Option<std::rc::Rc<ContributorProviders>>,
     live_stat_index: OnceCell<LiveStatIndex>,
     attachment_index: OnceCell<Box<linear::IdMap<Vec<CardId>>>>,
@@ -210,6 +212,7 @@ pub(super) struct CharacteristicQuery<'a, W: CharacteristicWorld + ?Sized = Game
     graveyard_counts: [RefCell<Vec<(CountFilter, i128)>>; 2],
     graveyard_card_type_masks: OnceCell<[u16; 2]>,
     cycling_cards_in_graveyard: [OnceCell<i128>; 2],
+    controlled_auras_on_creatures: [OnceCell<i128>; 2],
     creature_counter_presence: RefCell<Vec<(CounterKind, bool)>>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -240,6 +243,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
             source_terms: Default::default(),
             read_stat_sources: std::cell::Cell::new(false),
             stat_providers: OnceCell::new(),
+            chosen_stat_sources: OnceCell::new(),
             contributor_providers: None,
             live_stat_index: OnceCell::new(),
             attachment_index: OnceCell::new(),
@@ -252,6 +256,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
             graveyard_counts: Default::default(),
             graveyard_card_type_masks: Default::default(),
             cycling_cards_in_graveyard: Default::default(),
+            controlled_auras_on_creatures: Default::default(),
             creature_counter_presence: Default::default(),
         }
     }
@@ -316,9 +321,36 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                     .get_or_init(|| life_loss::nonland_sacrifice_cost_prohibited(self))
     }
 
-    /// For a whole-board stat query, retain only each exact source's own
-    /// source-only modifiers in its recipient traversal. Preserve the
-    /// original provider order for signed stats and capacity checks.
+    /// The same borrowed world owns each entry choice and its copy origin.
+    /// Exclude unrelated modes before walking any creature's bonuses. Keep
+    /// the surviving choices in entry order for signed stat arithmetic.
+    pub(super) fn chosen_stat_sources(&self) -> &[entry_choices::ChoiceRow] {
+        let rows = self.chosen_stat_sources.get_or_init(|| {
+            self.entry_values()
+                .iter()
+                .copied()
+                .filter(|row| {
+                    let source = self.object(row.object.card);
+                    source.generation == row.object.generation
+                        && (source.zone == Zone::Battlefield
+                            || source.zone == Zone::Command && source.card.is_emblem())
+                        && source.card.static_fragments().any(|fragment| {
+                            matches!(
+                                fragment,
+                                StaticAbilityFragment::ChosenModifier(_)
+                                    | StaticAbilityFragment::EntryChosenPermanentBonus(_)
+                            )
+                        })
+                        && self.ability_origin(row.object.card) == row.origin
+                })
+                .collect()
+        });
+        legality_work::rows(rows)
+    }
+
+    /// For a whole-board stat query, visit source and attachment modifiers
+    /// only for their exact recipients. Preserve the original provider order
+    /// for signed stats and capacity checks.
     pub(super) fn with_stat_provider_index(self) -> Self {
         self.index_stat_providers();
         self
@@ -336,30 +368,40 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         }
         let mut index: Option<StatProviderIndex> = None;
         for (slot, &source) in legality_work::rows(sources).iter().enumerate() {
-            let card = self.world.object(source).card;
-            let mut modifiers = card
-                .static_fragments()
-                .filter(|fragment| supplies_additive_stats(fragment));
-            let has_modifiers = modifiers.clone().next().is_some();
-            let source_only = has_modifiers
-                && modifiers.all(|fragment| {
-                    matches!(
-                        fragment,
-                        StaticAbilityFragment::ScalingModifier(modifier)
-                            if modifier.subject == crate::cards::ScalingSubject::Source
-                    )
-                });
-            if source_only || !has_modifiers {
-                let index = index.get_or_insert_with(|| StatProviderIndex {
-                    shared: sources[..slot].to_vec(),
-                    ..StatProviderIndex::default()
-                });
-                if source_only {
-                    let key = linear::identity(Some(self.world.reference(source)));
-                    *index.local_positions.entry(key) = index.shared.len();
+            use crate::cards::ScalingSubject;
+            let object = self.world.object(source);
+            let mut own = None;
+            let mut attached = None;
+            let shared = object.card.static_fragments().any(|fragment| {
+                if let StaticAbilityFragment::ScalingModifier(modifier) = fragment {
+                    match modifier.subject {
+                        ScalingSubject::Source => own = Some(self.world.reference(source)),
+                        ScalingSubject::Attached
+                        | ScalingSubject::AttachedCreature
+                        | ScalingSubject::AttachedFromRecipient => attached = object.attached_to,
+                    }
+                    false
+                } else {
+                    supplies_additive_stats(fragment)
                 }
-            } else if let Some(index) = &mut index {
-                index.shared.push(source);
+            });
+            // A shared modifier already visits both recipients. Never visit
+            // a mixed source twice, even with multiple matching fragments.
+            if shared {
+                if let Some(index) = &mut index {
+                    index.shared.push(source);
+                }
+                continue;
+            }
+            let index = index.get_or_insert_with(|| StatProviderIndex {
+                shared: sources[..slot].to_vec(),
+                ..StatProviderIndex::default()
+            });
+            for recipient in own.into_iter().chain(attached.filter(|r| Some(*r) != own)) {
+                index
+                    .local_positions
+                    .entry(linear::identity(Some(recipient)))
+                    .push((index.shared.len(), source));
             }
         }
         index
@@ -383,26 +425,35 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         if self.stat_providers.get().is_none() && self.read_stat_sources.replace(true) {
             self.index_stat_providers();
         }
-        let (sources, local) = self
+        let (shared, mut local) = self
             .stat_providers
             .get()
             .and_then(Option::as_ref)
             .map_or_else(
-                || (self.world.static_sources(), None),
+                || (self.world.static_sources(), &[][..]),
                 |index| {
                     let key = linear::identity(Some(self.world.reference(id)));
                     (
                         index.shared.as_slice(),
-                        index.local_positions.get(key).copied(),
+                        index
+                            .local_positions
+                            .get(key)
+                            .map_or(&[][..], |rows| legality_work::rows(rows)),
                     )
                 },
             );
-        let (before, after) = sources.split_at(local.unwrap_or(sources.len()));
-        before
-            .iter()
-            .copied()
-            .chain(local.map(|_| id))
-            .chain(after.iter().copied())
+        let mut next = 0;
+        std::iter::from_fn(move || {
+            if let Some((&(position, source), rest)) = local.split_first()
+                && position == next
+            {
+                local = rest;
+                return Some(source);
+            }
+            let source = *shared.get(next)?;
+            next += 1;
+            Some(source)
+        })
     }
 
     /// The same borrowed world owns both the grants and the intrinsic
@@ -555,6 +606,9 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
     fn stat_value(&self, value: StatValue, source: ObjectRef, owner: Player) -> i128 {
         let evaluate = || self.game.stat_value_in_world(self, value, source, owner);
         match value {
+            StatValue::ControlledAurasOnCreatures => {
+                return *self.controlled_auras_on_creatures[owner.index()].get_or_init(evaluate);
+            }
             StatValue::CyclingCardsInGraveyard => {
                 return *self.cycling_cards_in_graveyard[owner.index()].get_or_init(evaluate);
             }
@@ -901,8 +955,11 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
             }
             let reference = self.object_ref(source);
             for (index, group) in object.card.static_ability_groups().iter().enumerate() {
-                if object.zone == Zone::Battlefield
-                    && !self.continuous_group_available(reference, index, group)
+                // The first recipient can still be using the unindexed registry.
+                // Ignore other rules before consulting their entry choices.
+                if !group.fragments.iter().any(supplies_additive_stats)
+                    || object.zone == Zone::Battlefield
+                        && !self.continuous_group_available(reference, index, group)
                 {
                     continue;
                 }
@@ -1890,7 +1947,9 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         group: &crate::cards::StaticAbilityGroup,
     ) -> bool {
         self.object(source.card).zone != Zone::PhasedOut
-            && entry_modes::group_enabled(self, source, group)
+            // The query preserves entry choices and copy origins. Use the
+            // underlying world's entry index when visiting many providers.
+            && entry_modes::group_enabled(self.world, source, group)
             && self
                 .evaluation
                 .as_ref()

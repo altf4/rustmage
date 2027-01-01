@@ -452,6 +452,10 @@ impl Game {
                     && !excluded_subtypes.iter().any(matches)
                     && (!targets_controlled_permanent || targets_permanent(CastRelation::You, 0))
             }
+            TargetRule::MulticoloredSpell => {
+                item.kind == StackKind::Spell
+                    && spell_colors().is_some_and(|colors| colors.count_ones() >= 2)
+            }
             TargetRule::ColorlessSpell => {
                 item.kind == StackKind::Spell && spell_colors() == Some(0)
             }
@@ -1025,6 +1029,7 @@ impl Game {
             cast.exile_on_graveyard = false;
             cast.permission_enters_tapped = false;
             cast.bottom_on_graveyard = false;
+            cast.return_to_hand_on_resolution = false;
             cast.spend_any_mana = false;
             cast.treasure_mana_only = false;
             cast.color_payment_source = None;
@@ -1033,6 +1038,7 @@ impl Game {
         copy.copy_event = None;
         copy.mana_copy_sources = None;
         copy.mana_provenance = None;
+        copy.record_delved_keywords(template.delved_keywords());
         copy.cast_event = None;
         if template
             .source

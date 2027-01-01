@@ -1,0 +1,68 @@
+{
+  "name": "Hewed Stone Retainers",
+  "catalogue_id": 19086,
+  "oracle_id": "a27938d2-9a15-4a87-9e77-dea37347cf62",
+  "facts_sha256": "03536999c705309373991e1a4bf6809e5ab6526d3e70f1e6c6b2884bc361f7c1",
+  "physical_metadata_sha256": "12f407b21383a107d6b2f851f4a51971948524713de98ecf94056414bf40409e",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/h/HewedStoneRetainers.java",
+  "java_sha256": "f3c3fb16ab017313e9aae0dd4528820e4b2a67547c00b51170da10861e523032",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/SimpleStaticAbility.java",
+      "sha256": "1c9a66a2159199adcaae9d4286a63b525791d4974175c39bba959fb1599fb789"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ruleModifying/CastOnlyIfYouHaveCastAnotherSpellEffect.java",
+      "sha256": "b0975498304d476b479cfb9dfe01c82154942108204a4a205b22d5ae8b61d318"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/Zone.java",
+      "sha256": "4d8040e25af69a6e12c441a029b7cb44f1115d1016148738eafa4d2096f5610e"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/mechanics-fate-reforged-2014-12-29",
+  "scryfall_reference": {
+    "scryfall_id": "250bc19c-b882-42ae-b516-fe876d0d047d",
+    "set": "frf",
+    "collector_number": "161",
+    "uri": "https://scryfall.com/card/frf/161/hewed-stone-retainers?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/250bc19c-b882-42ae-b516-fe876d0d047d",
+    "type_line": "Artifact Creature — Golem",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Afrf+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "68763df287d52a9a2d6f947f2fae674c56b8aa04784991e655219fae2ec9ea24",
+    "oracle_text_sha256": "0802852559453ee7e9ed72b7c15ffba707adb9a153ce910bbf0854b522131df1"
+  },
+  "complete": true,
+  "rules_tests": [
+    "frf_remaining_cards::retainers_check_only_prior_spells_cast_by_their_caster"
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "name": "Pilgrim of the Fires",
+  "catalogue_id": 19112,
+  "oracle_id": "53390f91-a159-482f-9f64-f5adc812680b",
+  "facts_sha256": "d01b1c257c4790ad7b187880d39097db3b6ba0a36cd7957b208c2ff51164874c",
+  "physical_metadata_sha256": "aacc203b8fa3bb62af16fa8988b7bf0de7ff69adb82463c483377028c4b36e45",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/p/PilgrimOfTheFires.java",
+  "java_sha256": "318f75f0894d00e646d938f8d9d81aed140c3501efe44cd62089aaa26b898358",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/FirstStrikeAbility.java",
+      "sha256": "997831ae93b8f148ce96ac211e3e2a86e2df46403677fe1106d7c20554678235"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/TrampleAbility.java",
+      "sha256": "a0e3aeaa0f5ede614d3fdaef33117e209fbcace32a90015732d65d6d5ef8133c"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/mechanics-fate-reforged-2014-12-29",
+  "scryfall_reference": {
+    "scryfall_id": "45a60623-d523-4b43-89b0-8e89568546c7",
+    "set": "frf",
+    "collector_number": "162",
+    "uri": "https://scryfall.com/card/frf/162/pilgrim-of-the-fires?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/45a60623-d523-4b43-89b0-8e89568546c7",
+    "type_line": "Artifact Creature — Golem",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Afrf+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "68763df287d52a9a2d6f947f2fae674c56b8aa04784991e655219fae2ec9ea24",
+    "oracle_text_sha256": "c93f29270b3abea65f3b0a71fabee0da907d0f157a10a42f6a0859e80fef3009"
+  },
+  "complete": true,
+  "rules_tests": [
+    "frf_remaining_cards::pilgrim_assigns_lethal_before_trampling_over_in_first_strike"
+  ]
+}

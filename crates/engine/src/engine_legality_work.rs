@@ -552,6 +552,20 @@ impl Game {
             .saturating_add(self.mana_lots(Player::P0).len())
             .saturating_add(self.mana_lots(Player::P1).len());
         let extra = match self.state.pending {
+            // A nested producer must also prove the enclosing payment can
+            // finish while its counter amount or color allocation is open.
+            Pending::SourceCounterAmount { .. } | Pending::EffectMana { .. }
+                if self
+                    .state
+                    .announcing
+                    .as_ref()
+                    .and_then(|a| a.mana_output.as_ref())
+                    .is_some_and(|output| {
+                        self.state.mana_announcement_stack.is_some() || output.resume.is_some()
+                    }) =>
+            {
+                PAYMENT_TABLE
+            }
             Pending::PayCosts { .. }
             | Pending::ResolutionMana { .. }
             | Pending::PlotPayment { .. }

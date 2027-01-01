@@ -273,6 +273,8 @@ check_record!(
 
 // The copy blueprint and in-flight characteristics are reconstructed from
 // the chosen donor and current layer state before committing the entry batch.
+// Delve receipts replay from actual exiles in CastInfo, travel through the
+// corresponding entry, then persist only in that object's IncarnationHistory.
 check_record!(
     entries::EntryMove,
     switch [],
@@ -294,7 +296,7 @@ check_record!(
         cast_payment, phyrexian_life, evoked, spectacle, surged, cast_for_impending, linked_cast_exile,
         cast_event, cast_with_revealed_or_controlled_subtype, convokers,
         cast_added_creature_types, cast_origin, warp_controller,
-        blitz_paid, dash_paid, kicker_count, bargained, x, evidence_collected, counters
+        blitz_paid, dash_paid, delved_keywords, kicker_count, bargained, x, evidence_collected, counters
     ]
 );
 
@@ -341,7 +343,7 @@ check_record!(
     switch [],
     replay [
         choices, manual_actions, target_amount, counter_removal, player_counter_removal, source_counter_choice, player_counter_choice, mana_lot_spend,
-        mana_payment, special_mana_payments, mana_split, x_choice, damage_assignment
+        mana_payment, special_mana_payments, mana_split, mana_combination, x_choice, damage_assignment
     ]
 );
 
@@ -382,7 +384,7 @@ check_record!(
         spell_kinds_prohibited_this_turn,
         noncreature_prohibited_players_until_next_turn,
         own_spell_kinds_prohibited_next_turn, own_spell_kinds_prohibited_this_turn,
-        next_noncreature_artifact_affinity,
+        next_noncreature_artifact_affinity, next_hand_instant_sorcery_return,
         graveyard_spells_and_exile_cards, controlled_planeswalker_loyalty_twice
     ]
 );
@@ -418,6 +420,35 @@ check_record!(
     ]
 );
 
+// Each requirement and each declaration is rebuilt by resolving spells and
+// submitting combat choices. None holds random state or an owned checkpoint.
+check_record!(
+    combat_allocations::CombatRulesState,
+    switch [],
+    replay [
+        after_combat, in_inserted_upkeep, land_creature_attackers_only, after_main,
+        inserted_phases, end_steps, turn_callbacks, attack_without_defender,
+        begin_combat_this_turn, scheduled_combat_triggers, unfilled_blocks, extra_blocks,
+        must_be_blocked, all_blockers_required, creature_requirements, blocker_power_limits,
+        blocker_power_ceilings, blocker_color_prohibitions, blocker_subtype_prohibitions,
+        blocker_keyword_requirements, blocker_restrictions, controlled_creatures_unblockable,
+        sneak_entries, must_attack_this_combat, cannot_block_this_combat, must_attack_next_combat,
+        planeswalker_attack_requirements, require_all_attack_until_next_turn,
+        require_opposing_attack_until_next_turn, require_attack_until_cleanup,
+        opposing_block_choices, attack_taxes_until_next_turn, player_attack_prohibitions,
+        cannot_attack_this_turn, cannot_block_this_turn, blocker_power_ceiling_by_controller_this_turn,
+        nonflying_cannot_block_this_turn, blocker_colors_prohibited_this_turn,
+        monocolored_cannot_block_this_turn, greater_toughness_cannot_block_this_turn,
+        blocker_subtypes_prohibited_this_turn, blocker_keywords_prohibited_this_turn,
+        damaged_players, player_damage_this_turn
+    ]
+);
+check_record!(
+    mana_lots::SpellManaProvenance,
+    switch [],
+    replay [sources, creature_mana_spent, snow_mana_spent, snow_colors, convokers, delved_keywords]
+);
+
 check_record!(
     Object,
     switch [],
@@ -445,14 +476,14 @@ check_record!(
         opposing_noncreature_tax_until_next_turn,
         prohibited_opponent_cast_values, opponent_spell_targeting_colors_this_turn,
         prohibited_opponent_cast_names, owner_cast_prohibitions, attached,
-        attachment_origins, base_stats, until_next_turn_stats, power_toughness_switches,
+        attachment_origins, delved_keywords, base_stats, until_next_turn_stats, power_toughness_switches,
         live_static, stat_subjects, ability_timestamps, creature_types, basic_land_types,
         animations, returned_auras, attachment_copy_recipes, keyword_effects, source_linked_effects, counter_prohibitions, phase_in_holds,
         next_controller_untap_locks, next_players_untap_locks, next_untap_kind_locks, exile_grant_cast_history,
         resolved_ability_modifications, ability_removal_sources, characteristic_sources,
         control_change_sources, spell_counter_sources, fight_sources, melded_permanents, merge_departure_orders, merged,
         merge_activations, meld_departure_orders, harnessed, regeneration_shields, source_prevention, damage_life_floors,
-        player_damage_shields, creature_damage_shields, nonhuman_source_damage_shields, damage_doublers, controlled_damage_doublers,
+        player_damage_shields, creature_damage_shields, prevention_damage_shields, nonhuman_source_damage_shields, damage_doublers, controlled_damage_doublers,
         creature_damage_redirections, token_doublers, token_redirections, noncombat_damage_increases,
         color_damage_increases,
         player_or_battle_damage_increases, creature_counter_increases, permanent_counter_increases,
@@ -823,7 +854,8 @@ check_record!(
     switch [],
     replay [paused, events, remembering, heals, damage_counters, replacement_counter_placements,
         damage_mills, prevention_triggers,
-        prevented_for_tokens, whole_event_shields, used_preventions, chosen_player_redirection, redirect_recipients,
+        prevented_for_tokens, prevented_for_damage, optional_damage_recipient, whole_event_shields,
+        used_preventions, chosen_player_redirection, redirect_recipients,
         order, next, used, from_white_spell]
 );
 

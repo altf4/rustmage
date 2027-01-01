@@ -16,6 +16,16 @@ struct Groups {
 
 impl Groups {
     fn insert(&mut self, state: &State, id: CardId, interchangeable: bool) -> Option<usize> {
+        self.insert_with_reserve(state, id, interchangeable, 0)
+    }
+
+    fn insert_with_reserve(
+        &mut self,
+        state: &State,
+        id: CardId,
+        interchangeable: bool,
+        reserve: usize,
+    ) -> Option<usize> {
         if interchangeable
             && let Some(index) = self.first.iter().enumerate().position(|(i, &other)| {
                 self.shared & (1 << i) != 0
@@ -25,7 +35,7 @@ impl Groups {
             return Some(index);
         }
         let index = self.first.len();
-        if index == CLASSES {
+        if index >= CLASSES - reserve {
             return None;
         }
         if interchangeable {
@@ -86,7 +96,19 @@ impl Game {
     fn plain_armies(&self) -> bool {
         let s = &self.state;
         s.manifest.is_none()
-            && s.combat_rules.is_none()
+            && s.combat_rules.as_deref().is_none_or(|rules| {
+                // A uniform requirement and a different chooser leave identical
+                // unused blockers interchangeable. Unfilled slots identify
+                // started attackers, which the block menu never groups.
+                s.pending == Pending::Blockers
+                    && rules.opposing_block_choices[s.active.other().index()] != 0
+                    && *rules
+                        == combat_allocations::CombatRulesState {
+                            opposing_block_choices: rules.opposing_block_choices,
+                            unfilled_blocks: rules.unfilled_blocks,
+                            ..Default::default()
+                        }
+            })
             && s.attachment_sources.is_empty()
             && s.self_granted_abilities.is_none()
             && s.suspected.is_none()
@@ -103,6 +125,7 @@ impl Game {
                     && r.attached.is_empty()
                     && r.source_linked_effects.is_empty()
                     && r.keyword_effects.is_empty()
+                    && r.delved_keywords.is_none()
                     && r.live_static.is_empty()
                     && r.merged.is_none()
                     && r.melded_permanents.is_empty()
@@ -115,6 +138,164 @@ impl Game {
                 .iter()
                 .filter(|o| matches!(o.zone, Zone::Battlefield | Zone::Command))
                 .all(|o| o.card.static_ability_groups().is_empty())
+    }
+
+    pub(super) fn free_block_witnesses(
+        &self,
+        selected: &blocking::BlockSelections,
+        taxes: &combat_restrictions::BlockTaxes,
+    ) -> Vec<CardId> {
+        // Give possible animation effects the same separate search budget
+        // as the optimizer. Untapped lands cannot crowd out later creatures.
+        let mut extra = 0;
+        let candidates = legality_work::rows(&self.state.objects)
+            .iter()
+            .enumerate()
+            .filter_map(|(index, object)| {
+                let id = index as CardId;
+                (object.zone == Zone::Battlefield
+                    && object.controller != self.state.active
+                    && !object.tapped
+                    && selected.used(id) == 0
+                    && taxes.for_blocker(id) == 0
+                    && self.combat_candidate(id, 1, false, &mut extra))
+                .then_some(id)
+            });
+        self.block_witnesses(candidates, None)
+    }
+
+    pub(super) fn block_target_witnesses(&self, started: &[bool]) -> Vec<CardId> {
+        // An unstarted target may be the last open member of a long row of
+        // identical attackers. Keep started targets in the search as well:
+        // a menace requirement might already be satisfied only on those.
+        let candidates = [false, true].into_iter().flat_map(|occupied| {
+            self.state.attackers.iter().filter_map(move |attack| {
+                (started[attack.card as usize] == occupied).then_some(attack.card)
+            })
+        });
+        self.block_witnesses(candidates, Some(started))
+    }
+
+    /// Probe different evasion profiles and distinct on-card records before
+    /// repeated bodies. External grants only affect the probe order. Every
+    /// prospective pair still passes the complete live restriction check.
+    fn block_witnesses(
+        &self,
+        candidates: impl Iterator<Item = CardId>,
+        started: Option<&[bool]>,
+    ) -> Vec<CardId> {
+        let mut profiles = [0usize; 64];
+        let mut groups = Groups::default();
+        let mut counts = [0; CLASSES];
+        let plain = self.plain_armies();
+        let interchangeable = started.is_none() && plain;
+        let mut priority = [Vec::new(), Vec::new(), Vec::new()];
+        let mut distinct = Vec::new();
+        let mut repeated = Vec::new();
+        let mut grants = linear::IdMap::<u8>::default();
+        let profile = |keywords: Keywords| {
+            u8::from(keywords.contains(Keywords::FLYING))
+                | u8::from(keywords.contains(Keywords::REACH)) << 1
+                | u8::from(
+                    keywords.intersects(Keywords::MENACE.union(Keywords::MIN_THREE_BLOCKERS)),
+                ) << 2
+                | u8::from(
+                    keywords.intersects(Keywords::CANT_BLOCK.union(Keywords::CANT_BE_BLOCKED)),
+                ) << 3
+                | u8::from(keywords.contains(Keywords::MAX_ONE_BLOCKER)) << 4
+        };
+        // A full layer-six evaluation already accounts for counters, removal
+        // and independent grants. Otherwise index sparse receipts once instead
+        // of evaluating every ability provider against every creature.
+        let evaluation = self.evaluated_abilities();
+        if evaluation.is_none() {
+            use crate::cards::StaticAbilityFragment;
+            if let Some(roles) = &self.state.roles {
+                if let Some(rows) = &roles.delved_keywords {
+                    for &(recipient, keywords) in rows {
+                        *grants.entry(linear::identity(Some(recipient))) |= profile(keywords);
+                    }
+                }
+                for grant in &roles.keyword_effects {
+                    *grants.entry(linear::identity(Some(grant.recipient))) |=
+                        profile(grant.keywords.union(grant.rules));
+                }
+            }
+            if let Some(rows) = &self.state.copy_recipes {
+                for copy in rows {
+                    let extra = copy
+                        .recipe
+                        .overrides
+                        .map_or(Keywords::NONE, |row| row.keywords);
+                    *grants.entry(linear::identity(Some(copy.object))) |=
+                        profile(copy.recipe.intrinsic_keywords().union(extra));
+                }
+            }
+            for &id in &self.state.attachment_sources {
+                let source = &self.state.objects[id as usize];
+                if source.zone == Zone::Battlefield
+                    && let Some(recipient) = source.attached_to
+                {
+                    for fragment in source.card.static_fragments() {
+                        let keywords = match fragment {
+                            StaticAbilityFragment::AttachmentKeywords(keywords) => *keywords,
+                            StaticAbilityFragment::AttachmentConditionalBonus { bonus, .. } => {
+                                bonus.keywords
+                            }
+                            _ => continue,
+                        };
+                        *grants.entry(linear::identity(Some(recipient))) |= profile(keywords);
+                    }
+                }
+            }
+        }
+        for id in candidates {
+            let row = &self.state.objects[id as usize];
+            let occupied = started.is_some_and(|slots| slots[id as usize]);
+            let keywords = evaluation.as_ref().map_or_else(
+                || row.card.keywords().union(row.gained_keywords),
+                |layer| layer.result.objects[id as usize].keywords,
+            );
+            // Only plain rows prove the restriction without a live query.
+            // Other rows get a distinct occupied profile; the bounded pair
+            // check still validates their actual maximum and minimum.
+            if occupied && plain && keywords.contains(Keywords::MAX_ONE_BLOCKER) {
+                continue;
+            }
+            let key = u8::from(occupied) << 5
+                | profile(keywords)
+                | grants
+                    .get(linear::identity(Some(self.object_ref(id))))
+                    .copied()
+                    .unwrap_or(0);
+            let was_distinct = groups.first.len();
+            // Three interchangeable unused blockers suffice to witness any
+            // supported minimum. Count actual objects, never a presumed copy.
+            if let Some(group) = groups.insert(&self.state, id, true)
+                && interchangeable
+            {
+                if counts[group] == 3 {
+                    continue;
+                }
+                counts[group] += 1;
+            }
+            let count = &mut profiles[key as usize];
+            if let Some(tier) = priority.get_mut(*count) {
+                tier.push(id);
+                *count += 1;
+            } else if groups.first.len() != was_distinct {
+                distinct.push(id);
+            } else if repeated.len() < CLASSES {
+                repeated.push(id);
+            }
+        }
+        priority
+            .into_iter()
+            .flatten()
+            .chain(distinct)
+            .chain(repeated)
+            .take(CLASSES)
+            .collect()
     }
 
     pub(super) fn visit_block_pairs(
@@ -135,9 +316,29 @@ impl Game {
         }
         let mut attackers = Groups::default();
         let mut members = Vec::new();
+        // Reserve the same target classes used by the forced-block proof
+        // before listing actions in their original declaration order. Raw
+        // lookup still validates the exact named pair, even outside the menu.
+        let mut preferred = linear::IdMap::default();
+        let prioritize = pair.is_none()
+            && s.attackers.len() > CLASSES
+            && self.block_declaration_chooser() != s.active.other();
+        if prioritize {
+            for id in self.block_target_witnesses(&started) {
+                if let Some(index) = attackers.insert(s, id, plain && !started[id as usize]) {
+                    *preferred.entry(u128::from(id)) = index;
+                }
+            }
+        }
         for a in &s.attackers {
-            if pair.is_none_or(|(_, id)| id == a.card)
-                && let Some(index) = attackers.insert(s, a.card, plain && !started[a.card as usize])
+            if pair.is_some_and(|(_, id)| id != a.card) {
+                continue;
+            }
+            let occupied = started[a.card as usize];
+            if prioritize && let Some(&index) = preferred.get(u128::from(a.card)) {
+                members.push((index, a.card));
+            } else if (!prioritize || !occupied)
+                && let Some(index) = attackers.insert(s, a.card, plain && !occupied)
             {
                 members.push((index, a.card));
             }
@@ -148,6 +349,15 @@ impl Game {
         // Share provider and equipment indexes across this visit only when a
         // blocker restriction actually consults live power or toughness.
         let query = std::cell::LazyCell::new(|| self.characteristic_query());
+        // Keep room for the exact witnesses used to reject a premature
+        // finish. They still pass all the ordinary pair and bundle checks.
+        // Reserve slots without reordering the emitted blocker rows.
+        let reserve = pair.is_none()
+            && s.objects.len() > CLASSES
+            && self.block_declaration_chooser() != s.active.other();
+        let witnesses =
+            reserve.then(|| linear::IdSet::cards(&self.free_block_witnesses(&selected, taxes)));
+        let mut remaining = witnesses.as_ref().map_or(0, linear::IdSet::len);
         let mut blockers = Groups::default();
         let mut rows: Vec<Vec<CardId>> = Vec::new();
         let mut extra = 0;
@@ -157,15 +367,21 @@ impl Game {
                 || b.zone != Zone::Battlefield
                 || b.controller != s.active.other()
                 || b.tapped
-                || pair.is_none() && !self.combat_candidate(blocker, 1, plain, &mut extra)
             {
+                continue;
+            }
+            if witnesses.as_ref().is_some_and(|ids| ids.contains(blocker)) {
+                remaining -= 1;
+            } else if pair.is_none() && !self.combat_candidate(blocker, 1, plain, &mut extra) {
                 continue;
             }
             let used = selected.used(blocker);
             if used != 0 && used >= self.blocker_capacity(blocker) {
                 continue;
             }
-            let Some(index) = blockers.insert(s, blocker, plain && used == 0) else {
+            let Some(index) =
+                blockers.insert_with_reserve(s, blocker, plain && used == 0, remaining)
+            else {
                 continue;
             };
             if index == rows.len() {

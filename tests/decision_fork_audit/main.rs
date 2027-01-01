@@ -497,6 +497,57 @@ fn ori_storage_mana_forks() {
     audit.check(&[K::SourceCounterAmount, K::PayCosts]);
 }
 
+mod frf_blocks;
+#[test]
+fn frf_blocks_forks() {
+    let mut audit = Audit::default();
+    frf_blocks::exercise(&mut audit);
+    audit.check(&[K::Blockers, K::BlockPayment]);
+}
+
+mod frf_storage;
+#[test]
+fn frf_storage_forks() {
+    let mut audit = Audit::default();
+    frf_storage::exercise(&mut audit);
+    audit.check(&[K::SourceCounterAmount, K::EffectMana, K::PayCosts]);
+}
+
+mod frf_manifest;
+mod frf_spell_return;
+
+mod frf_channel_harm;
+#[test]
+fn frf_channel_harm_forks() {
+    let mut audit = Audit::default();
+    frf_channel_harm::exercise(&mut audit);
+    audit.check(&[K::Replacement]);
+}
+
+mod frf_delve;
+#[test]
+fn frf_delve_forks() {
+    let mut audit = Audit::default();
+    frf_delve::exercise(&mut audit);
+    audit.check(&[K::CastCosts]);
+}
+
+mod frf_green_gold;
+#[test]
+fn frf_green_gold_forks() {
+    let mut audit = Audit::default();
+    frf_green_gold::exercise(&mut audit);
+    audit.check(&[K::EffectChoice]);
+}
+
+mod frf_sacrifice;
+#[test]
+fn frf_sacrifice_forks() {
+    let mut audit = Audit::default();
+    frf_sacrifice::exercise(&mut audit);
+    audit.check(&[K::EffectChoice]);
+}
+
 mod dtk_bolster;
 mod dtk_dash;
 mod dtk_departed_source_library;

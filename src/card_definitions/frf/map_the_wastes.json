@@ -1,0 +1,63 @@
+{
+  "name": "Map the Wastes",
+  "catalogue_id": 19094,
+  "oracle_id": "b845e69b-5d49-40ff-9cf7-d5cf2ccec7be",
+  "facts_sha256": "0bc92f376132129f8b7ae91123719625b21a519472b1c21f29cc808dd7bb19f5",
+  "physical_metadata_sha256": "d7698f1f45b09ea7a8bda40ddc12173c81d22f19f6a80a0d8a4852f7f7ed9471",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/m/MapTheWastes.java",
+  "java_sha256": "bcecbaa7123d78ceac4aae2a23959d8104195e85f17332f5d727384e3cc2d8d3",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/search/SearchLibraryPutInPlayEffect.java",
+      "sha256": "0bb9a67ad4f01956cd50eb190b2086d6d070c993cccbecece569b37726129394"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/keyword/BolsterEffect.java",
+      "sha256": "83061e114c517099e83deeb201c1b88abd8b2ec74a5019789cfa8275ee54a8ba"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "c37c0bf0ea99fe000c8262cedbb3375bd188ca48267e45eafd0eee2a34d3b105"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetCardInLibrary.java",
+      "sha256": "aa232149829b5411c2a88ce033c7317b0043920accd12409aea42a1e3d5d71c4"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/mechanics-fate-reforged-2014-12-29",
+  "scryfall_reference": {
+    "scryfall_id": "039b61b1-79d5-44b6-8c0f-b8e8e508e5a9",
+    "set": "frf",
+    "collector_number": "134",
+    "uri": "https://scryfall.com/card/frf/134/map-the-wastes?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/039b61b1-79d5-44b6-8c0f-b8e8e508e5a9",
+    "type_line": "Sorcery",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Afrf+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "68763df287d52a9a2d6f947f2fae674c56b8aa04784991e655219fae2ec9ea24",
+    "oracle_text_sha256": "84b8c747664a10c7cab21b104995870b3c190e998139dc8fb4f1ada63f271113"
+  },
+  "complete": true,
+  "rules_tests": [
+    "frf_green_gold_cards::map_the_wastes_searches_for_a_basic_then_bolsters_even_after_finding_nothing"
+  ]
+}

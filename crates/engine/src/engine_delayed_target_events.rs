@@ -424,6 +424,7 @@ impl Game {
                     | DelayedTargetEvent::CombatDamage
                     | DelayedTargetEvent::CombatDamageUntilControllerNextTurn
                     | DelayedTargetEvent::DealsDamage
+                    | DelayedTargetEvent::ReceivesDamage
                     | DelayedTargetEvent::CreatureDamagedBySubjectDies
                     | DelayedTargetEvent::LinkedExileReturnUnderController
                     | DelayedTargetEvent::ControlLostWhileAttached => false,
@@ -579,9 +580,13 @@ impl Game {
         let watch_player = rows
             .iter()
             .any(|row| row.event == DelayedTargetEvent::CombatDamageToPlayer);
-        if !watch_combat && !watch_any && !watch_player {
+        let watch_received = rows
+            .iter()
+            .any(|row| row.event == DelayedTargetEvent::ReceivesDamage);
+        if !watch_combat && !watch_any && !watch_player && !watch_received {
             return;
         }
+        let mut received = linear::IdMap::<u128>::default();
         let mut dealers = linear::IdSet::default();
         let mut player_hits = linear::IdMap::<[u128; 2]>::default();
         let mut amounts = linear::IdMap::<u128>::default();
@@ -590,6 +595,12 @@ impl Game {
             .filter(|event| event.amount > 0)
         {
             let dealer = linear::identity(Some(event.source.reference));
+            if watch_received && let Target::Card(id) = event.target {
+                let amount = received.entry(linear::identity(Some(self.object_ref(id))));
+                *amount = amount
+                    .checked_add(event.amount as u128)
+                    .capacity("damage received amount exhausted");
+            }
             if watch_any {
                 dealers.insert(dealer);
             }
@@ -642,6 +653,26 @@ impl Game {
                             dealer: row.subject,
                             amount,
                         }));
+                        packets.push(packet);
+                    }
+                }
+                DelayedTargetEvent::ReceivesDamage => {
+                    if let Some(&amount) = received.get(dealer) {
+                        // The spell still controls the trigger. Its exact subject becomes
+                        // the damage source, with LKI refreshed on subsequent departure.
+                        let recipient = row.subject;
+                        let mut packet = row.packet.clone();
+                        packet.damage_received =
+                            Some(Box::new(DamageReceivedView { recipient, amount }));
+                        packet.set_event_object(EventObjectView {
+                            object: recipient,
+                            facts: EventObjectFacts::DamageActor(
+                                self.damage_source(recipient.card),
+                            ),
+                            semantic_objects: None,
+                            conniver_creature: None,
+                            subtype_lki: None,
+                        });
                         packets.push(packet);
                     }
                 }

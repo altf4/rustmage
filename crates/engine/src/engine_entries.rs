@@ -145,6 +145,7 @@ pub(super) struct EntryMove {
     pub warp_controller: Option<Player>,
     pub blitz_paid: bool,
     pub dash_paid: bool,
+    pub delved_keywords: Keywords,
     pub kicker_count: u8,
     pub bargained: bool,
     pub x: u32,
@@ -319,7 +320,8 @@ pub(super) enum EntryCleanup {
         cleanup: temporary_tokens::TokenCleanup,
         death_trigger: Option<u16>,
     },
-    NextEndStep {
+    NextStep {
+        step: TriggerStep,
         relation: CastRelation,
         ability: u16,
     },
@@ -869,6 +871,7 @@ impl EntryMove {
             warp_controller: None,
             blitz_paid: false,
             dash_paid: false,
+            delved_keywords: Keywords::NONE,
             kicker_count: 0,
             bargained: false,
             x: 0,
@@ -2445,6 +2448,12 @@ impl Game {
                 let object = &mut self.state.objects[event.after.card as usize];
                 object.cast_marker = cast_marker;
                 object.attached_to_player = movement.player_attachment;
+                if movement.delved_keywords != Keywords::NONE {
+                    self.state
+                        .roles
+                        .get_or_insert_default()
+                        .record_delved_keywords(event.after, movement.delved_keywords);
+                }
                 if movement
                     .copy_preparation
                     .as_ref()
@@ -2989,9 +2998,13 @@ impl Game {
                 EntryCleanup::WatchDeath { ability } => {
                     self.watch_entered_creatures_dying(&packet.item, ability, recipients)
                 }
-                EntryCleanup::NextEndStep { relation, ability } => self.schedule_delayed_step(
+                EntryCleanup::NextStep {
+                    step,
+                    relation,
+                    ability,
+                } => self.schedule_delayed_step(
                     &packet.item,
-                    TriggerStep::End,
+                    step,
                     relation,
                     ability,
                     recipients,

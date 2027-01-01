@@ -154,7 +154,7 @@ struct EffectPicks<'a> {
     sacrificed_creature_groups: u8,
     spent: u64,
     power: i128,
-    ordered_power_query: Option<Box<characteristic_query::CharacteristicQuery<'a>>>,
+    ordered_creature_query: Option<Box<characteristic_query::CharacteristicQuery<'a>>>,
 }
 fn artifact_group(kinds: u16) -> u8 {
     1 << u8::from(kinds & 16 != 0)
@@ -363,8 +363,12 @@ impl Game {
         let mut picks = EffectPicks {
             selected: linear::IdSet::objects(chosen),
             power: choice.negative_power_totals[player.index()],
-            ordered_power_query: matches!(choice.kind, K::KeepCreaturesWithinTotalPower(_))
-                .then(|| Box::new(self.characteristic_query().with_stat_provider_index())),
+            ordered_creature_query: matches!(
+                choice.kind,
+                K::KeepCreaturesWithinTotalPower(_)
+                    | K::KeepUpToCreaturesThenSacrificeOthers { .. }
+            )
+            .then(|| Box::new(self.characteristic_query().with_stat_provider_index())),
             graveyard_exile_allowed: choice.kind == K::ExileFromHandGraveyardOrControlledPermanent
                 && !self.graveyard_exiles_prohibited(),
             library_search_prohibited: match choice.kind.payment_kind() {
@@ -385,7 +389,7 @@ impl Game {
                 }
                 K::KeepCreaturesWithinTotalPower(_) => {
                     let query = picks
-                        .ordered_power_query
+                        .ordered_creature_query
                         .as_deref()
                         .or_rollback("creature power choice query");
                     picks.power = picks
@@ -1252,6 +1256,12 @@ impl Game {
                 && self.graveyard_return_kind_matches(object, 1)
                 && current == Some(self.object_mana_value(object.card));
         }
+        if let EffectChoiceKind::ReturnGraveyardTypesToHand(slots) = choice.kind {
+            return o.owner == player
+                && self.graveyard_return_kind_matches(object, slots)
+                && !picks.contains(object)
+                && self.fits_distinct_types(&choice.selected[player.index()], object, slots);
+        }
         if choice.kind == EffectChoiceKind::ReturnDistinctManaValuesToHand {
             return o.owner == player
                 && o.zone == Zone::Graveyard
@@ -1803,15 +1813,8 @@ impl Game {
             if o.zone != Zone::Battlefield || kinds & slots == 0 {
                 return false;
             }
-            if !choice.selected[player.index()].is_empty() {
-                let masks: Vec<_> = choice.selected[player.index()]
-                    .iter()
-                    .map(|card| self.current_kinds(card.card) & slots)
-                    .chain(std::iter::once(kinds & slots))
-                    .collect();
-                if !card_type_assignment::distinct_type_assignment(&masks) {
-                    return false;
-                }
+            if !self.fits_distinct_types(&choice.selected[player.index()], object, slots) {
+                return false;
             }
         }
         if matches!(choice.kind, EffectChoiceKind::SacrificeMatchingCardTypes(mask) if kinds & mask == 0)
@@ -2678,6 +2681,20 @@ impl Game {
             && !CharacteristicWorld::legendary(self, object.card)
     }
 
+    // Reassign multi-type picks when a later card needs their first matching slot.
+    // Callers have already checked the new object's zone, identity and types.
+    fn fits_distinct_types(&self, selected: &[ObjectRef], object: ObjectRef, slots: u16) -> bool {
+        if selected.is_empty() {
+            return true;
+        }
+        let masks: Vec<_> = selected
+            .iter()
+            .chain(std::iter::once(&object))
+            .map(|card| self.current_kinds(card.card) & slots)
+            .collect();
+        card_type_assignment::distinct_type_assignment(&masks)
+    }
+
     fn graveyard_return_kind_matches(&self, object: ObjectRef, kinds: u16) -> bool {
         let o = &self.state.objects[object.card as usize];
         self.object_ref(object.card) == object
@@ -2963,7 +2980,8 @@ impl Game {
                 self.stage_entries_with_cleanup(
                     movements,
                     &item,
-                    entries::EntryCleanup::NextEndStep {
+                    entries::EntryCleanup::NextStep {
+                        step: TriggerStep::End,
                         relation: CastRelation::You,
                         ability,
                     },
@@ -3636,7 +3654,9 @@ impl Game {
                 choice.required[player.index()] = amount.min(groups.count_ones());
                 continue;
             }
-            if let EffectChoiceKind::SacrificeDistinctCardTypes(slots) = kind {
+            if let EffectChoiceKind::SacrificeDistinctCardTypes(slots)
+            | EffectChoiceKind::ReturnGraveyardTypesToHand(slots) = kind
+            {
                 let masks: Vec<_> = self
                     .effect_candidates(&choice, player)
                     .map(|object| self.current_kinds(object.card) & slots)
@@ -3829,6 +3849,19 @@ impl Game {
 
     fn prepare_ordered_permanent_choices(&self, choice: &mut EffectChoice, controller: Player) {
         match choice.kind {
+            EffectChoiceKind::KeepUpToCreaturesThenSacrificeOthers { affected } => {
+                let query = self.characteristic_query();
+                for (index, object) in self.state.objects.iter().enumerate() {
+                    let seat = object.controller.index();
+                    if affected[seat]
+                        && choice.required[seat] < choice.amount
+                        && object.zone == Zone::Battlefield
+                        && query.kinds(index as CardId) & 1 != 0
+                    {
+                        choice.required[seat] += 1;
+                    }
+                }
+            }
             EffectChoiceKind::KeepCreaturesWithinTotalPower(_) => {
                 let query = self.characteristic_query().with_stat_provider_index();
                 for (index, object) in self.state.objects.iter().enumerate() {
@@ -3874,9 +3907,20 @@ impl Game {
             return false;
         }
         match choice.kind {
+            EffectChoiceKind::KeepUpToCreaturesThenSacrificeOthers { affected } => {
+                affected[player.index()]
+                    && candidate.controller == player
+                    && picks
+                        .ordered_creature_query
+                        .as_deref()
+                        .or_rollback("creature choice query")
+                        .kinds(object.card)
+                        & 1
+                        != 0
+            }
             EffectChoiceKind::KeepCreaturesWithinTotalPower(maximum) => {
                 let query = picks
-                    .ordered_power_query
+                    .ordered_creature_query
                     .as_deref()
                     .or_rollback("creature power choice query");
                 if candidate.controller != player || query.kinds(object.card) & 1 == 0 {
@@ -3919,7 +3963,8 @@ impl Game {
                     .capacity("combined creature power exhausted")
                     <= maximum
             }
-            EffectChoiceKind::ExileOpposingPermanentsByEachPlayer(_) => true,
+            EffectChoiceKind::KeepUpToCreaturesThenSacrificeOthers { .. }
+            | EffectChoiceKind::ExileOpposingPermanentsByEachPlayer(_) => true,
             _ => false,
         }
     }
@@ -3940,8 +3985,17 @@ impl Game {
 
     fn apply_ordered_permanent_choices(&mut self, choice: EffectChoice) {
         match choice.kind {
-            EffectChoiceKind::KeepCreaturesWithinTotalPower(_) => {
-                let query = self.characteristic_query().with_stat_provider_index();
+            EffectChoiceKind::KeepCreaturesWithinTotalPower(_)
+            | EffectChoiceKind::KeepUpToCreaturesThenSacrificeOthers { .. } => {
+                let affected = match choice.kind {
+                    EffectChoiceKind::KeepUpToCreaturesThenSacrificeOthers { affected } => affected,
+                    _ => [true; 2],
+                };
+                let kept = choice
+                    .selected
+                    .each_ref()
+                    .map(|cards| linear::IdSet::objects(cards));
+                let query = self.characteristic_query();
                 let sacrifices = self
                     .state
                     .objects
@@ -3949,10 +4003,11 @@ impl Game {
                     .enumerate()
                     .filter_map(|(index, object)| {
                         let id = index as CardId;
-                        (object.zone == Zone::Battlefield
+                        (affected[object.controller.index()]
+                            && object.zone == Zone::Battlefield
                             && query.kinds(id) & 1 != 0
-                            && !choice.selected[object.controller.index()]
-                                .contains(&self.object_ref(id)))
+                            && !kept[object.controller.index()]
+                                .contains(linear::identity(Some(self.object_ref(id)))))
                         .then_some((object.controller, id))
                     })
                     .collect::<Vec<_>>();

@@ -67,6 +67,7 @@ impl Game {
                 && matches!(
                     ability.condition.event(),
                     TriggerCondition::PermanentYouControlTurnedFaceUp
+                        | TriggerCondition::ControlledPermanentTurnedFaceUpIfCreature
                         | TriggerCondition::OtherControlledCreatureTurnedFaceUp
                         | TriggerCondition::AnyPermanentTurnedFaceUp
                         | TriggerCondition::YouTurnPermanentFaceUp
@@ -520,6 +521,7 @@ impl Game {
                     | TriggerCondition::SourceDealtDamageAtLeast(_)
                     | TriggerCondition::SourceDealtDamageToCreature { .. }
                     | TriggerCondition::SourceDealtDamageToOneOrMoreCreatures
+                    | TriggerCondition::SourceDealtCombatDamageToOneOrMoreBlockers
                     | TriggerCondition::SourceDealtDamageToPlaneswalker
                     | TriggerCondition::SourceDealtCombatDamage
                     | TriggerCondition::SourceDealtCombatDamageToCreature
@@ -739,6 +741,7 @@ impl Game {
                 | F::ExileUncastCreatureEntries
                 | F::CastFromGraveyardOrLibraryProhibited
                 | F::OpponentNonhandCastProhibited
+                | F::AttackingSourceProhibitsDefenderCasting
                 | F::ControllerHandPlayProhibited
                 | F::NoncreatureGraveyardOrExileCastsProhibited
                 | F::ControllerCannotCastPermanentSpells
@@ -750,6 +753,7 @@ impl Game {
                 | F::OpposingSpellTaxPerControlledKeywordCreature { .. }
                 | F::ControlledPermanentTargetTax { .. }
                 | F::OpponentSpellTargetBundleTax { .. }
+                | F::OpponentSpellTargetingControllerOrPermanentTax(_)
                 | F::OpponentTargetSubtypeBundleTax { .. }
                 | F::SpellCostPerTarget { .. }
                 | F::ControlledSpellsTargetingCreatureReduction(_)

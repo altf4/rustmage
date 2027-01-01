@@ -53,9 +53,9 @@ impl Slot {
 }
 
 #[derive(Clone)]
-struct Output {
+pub struct Output {
     source: usize,
-    life: u32,
+    pub life: u32,
     sacrifice: bool,
     // A color that requires the paid source itself to reach the actor's graveyard.
     arrival_color: u8,
@@ -64,6 +64,14 @@ struct Output {
     bonus: mana_tap_bonus::TapBonusOutput,
     quality: Option<mana_lots::Quality>,
 }
+
+impl Output {
+    pub fn production(&self) -> [u64; 6] {
+        std::array::from_fn(|i| u64::from(self.mana[i]) + u64::from(self.bonus.total[i]))
+    }
+}
+
+pub type ChooseBundle = fn(&[Output], [u64; 6], u64, Option<&[u128; 64]>) -> Option<usize>;
 
 pub struct Inventory {
     pub need: [u64; PRICES],
@@ -131,6 +139,7 @@ impl Inventory {
         range: std::ops::Range<usize>,
         purpose: mana_lots::Purpose,
         outstanding: &mut [u64; 6],
+        flexible: Option<&[u128; 64]>,
     ) {
         let start = range.start;
         let modes = &self.outputs[range];
@@ -147,29 +156,10 @@ impl Inventory {
                 > 1
         });
         if bundled {
-            let (mode, output) = modes
-                .iter()
-                .enumerate()
-                .max_by_key(|(_, m)| {
-                    let colored = (0..6)
-                        .map(|i| {
-                            outstanding[i].min(u64::from(m.mana[i]) + u64::from(m.bonus.total[i]))
-                        })
-                        .sum::<u64>();
-                    let amount = m
-                        .mana
-                        .into_iter()
-                        .chain(m.bonus.total)
-                        .map(u64::from)
-                        .sum::<u64>();
-                    (
-                        colored,
-                        amount.min(self.need[GENERIC]),
-                        std::cmp::Reverse(m.life),
-                        amount,
-                    )
-                })
-                .or_rollback("finish source");
+            let mode =
+                (linked_planner().choose_bundle)(modes, *outstanding, self.need[GENERIC], flexible)
+                    .or_rollback("finish source");
+            let output = &modes[mode];
             // Record triggered mana separately so it keeps its own snow
             // status and spending restriction.
             let mut plain = output.bonus.total;
@@ -437,21 +427,32 @@ impl<'g> Search<'_, 'g> {
             .windows(2)
             .map(|p| p[0]..p[1])
             .filter(|r| !r.is_empty());
-        // A land with exactly one ordinary output can only supply that
-        // color. Count these before flexible bundles, even when the
-        // bundle entered first. Keep the original order of payment slots.
+        // Index each ordinary source once, before choosing any indivisible
+        // bundle. A single-color source can always cover its own color.
+        // Keep alternatives together so a dual land can never count twice.
+        let mut flexible = None;
         for range in groups.clone() {
-            if let [fixed] = &inventory.outputs[range]
-                && fixed.bonus.total == [0; 6]
-                && fixed.mana.into_iter().map(u64::from).sum::<u64>() == 1
-            {
-                for (need, amount) in outstanding.iter_mut().zip(fixed.mana) {
-                    *need = need.saturating_sub(u64::from(amount));
+            let mut mask = 0usize;
+            for output in &inventory.outputs[range] {
+                if output.bonus.total != [0; 6]
+                    || output.mana.into_iter().map(u64::from).sum::<u64>() != 1
+                {
+                    mask = 0;
+                    break;
                 }
+                if let Some(color) = output.mana.iter().position(|&n| n == 1) {
+                    mask |= 1 << color;
+                }
+            }
+            if mask.is_power_of_two() {
+                let need = &mut outstanding[mask.trailing_zeros() as usize];
+                *need = need.saturating_sub(1);
+            } else if mask != 0 {
+                flexible.get_or_insert([0u128; 64])[mask] += 1;
             }
         }
         for range in groups {
-            inventory.finish_source(range, payment.purpose, &mut outstanding);
+            inventory.finish_source(range, payment.purpose, &mut outstanding, flexible.as_ref());
         }
         // Preserve an Aura, type grant or other material when an equivalent
         // payment can use a tap that leaves its producer on the battlefield.

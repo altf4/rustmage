@@ -849,7 +849,7 @@ impl Game {
             if mask != 0 && offer.amount != 0 {
                 let production = ManaProduction::Combination {
                     mask,
-                    amount: offer.amount,
+                    amount: u64::from(offer.amount),
                 };
                 let item = &self.state.active_resolution().item;
                 let quality = self.item_mana_quality(item, production.quality());

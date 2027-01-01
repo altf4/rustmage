@@ -21,6 +21,13 @@ impl SourceControlDuration {
 }
 
 #[derive(Clone, Copy)]
+pub(super) enum Recipients {
+    Permanents,
+    Creatures,
+    AttackingCreatures,
+}
+
+#[derive(Clone, Copy)]
 enum GrantDuration {
     Incarnation,
     UntilCleanup(u32),
@@ -151,7 +158,7 @@ impl Game {
         ability: u16,
         subtype: Option<&str>,
         colors: Option<crate::cards::ColorCount>,
-        creatures_only: bool,
+        scope: Recipients,
         until_next_turn: bool,
     ) {
         // CR611.2c: lock in the complete group before changing any abilities.
@@ -165,7 +172,8 @@ impl Game {
                 let id = index as CardId;
                 (object.zone == Zone::Battlefield
                     && object.controller == item.controller
-                    && (!creatures_only || world.kinds(id) & 1 != 0)
+                    && (matches!(scope, Recipients::Permanents) || world.kinds(id) & 1 != 0)
+                    && (!matches!(scope, Recipients::AttackingCreatures) || world.attacking(id))
                     && colors.is_none_or(|count| count.matches(world.colors(id)))
                     && subtype
                         .is_none_or(|kind| world.subtypes(id).has(world.definition(id), kind)))

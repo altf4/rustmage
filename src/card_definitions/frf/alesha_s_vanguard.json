@@ -1,0 +1,58 @@
+{
+  "name": "Alesha's Vanguard",
+  "catalogue_id": 19046,
+  "oracle_id": "be662217-41c2-4caa-89da-ae7f6f817c34",
+  "facts_sha256": "6c62883a82459f8a20dfe02e965f5f66beb291d90e53d6d44b7ed0b75b6094ef",
+  "physical_metadata_sha256": "2d261db577c67e91b37e0f50937f84f6b67cb909acde04363749f26d9297f185",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/a/AleshasVanguard.java",
+  "java_sha256": "ef2b2dc8d9387709acc0e42e991e569858872846f90b36beda16b81ed4964c4a",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/DashAbility.java",
+      "sha256": "eaaf4405c7e3ca02973d12a990dfb06fa82c6d1084c7c0a8cde74b3f9316f8e2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/mechanics-fate-reforged-2014-12-29",
+  "scryfall_reference": {
+    "scryfall_id": "69bb135f-1c58-42ed-bbf2-4a2e842f99d7",
+    "set": "frf",
+    "collector_number": "60",
+    "uri": "https://scryfall.com/card/frf/60/aleshas-vanguard?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/69bb135f-1c58-42ed-bbf2-4a2e842f99d7",
+    "type_line": "Creature — Orc Warrior",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Afrf+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "68763df287d52a9a2d6f947f2fae674c56b8aa04784991e655219fae2ec9ea24",
+    "oracle_text_sha256": "9bee63b10ee273fddbe4e56a887bd39bd941980e9d106b69b9b50f952973adfa"
+  },
+  "complete": true,
+  "rules_tests": [
+    "frf_remaining_cards::vanguard_dashes_for_three_attacks_and_returns_only_when_dashed"
+  ]
+}
