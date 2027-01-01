@@ -4976,6 +4976,9 @@ pub struct Observation {
     pub delayed_attack_this_turn: Vec<SpellView>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub declared_attack_history: Option<Vec<DeclaredAttackHistoryView>>,
+    /// Public exact (blocker, attacker) declarations in turn order. Entering blocking is excluded.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub declared_block_pairs_this_turn: Vec<(ObjectRef, ObjectRef)>,
     /// Live exact creatures that blocked or were blocked by a Zombie this turn.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub zombie_block_opponents_this_turn: Vec<ObjectRef>,
@@ -18143,6 +18146,7 @@ impl Game {
                 .declared_attack_history
                 .as_ref()
                 .and_then(|history| history.combat_view()),
+            declared_block_pairs_this_turn: self.declared_block_pairs_this_turn().to_vec(),
             zombie_block_opponents_this_turn: s
                 .turn_event_history
                 .as_ref()

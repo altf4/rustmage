@@ -6469,12 +6469,18 @@ pub enum Instruction {
     CaptureDelayedReturnTarget,
     /// Return the delayed packet's exact, still-present battlefield group.
     ReturnDelayedBattlefieldObjectsToHand,
-    /// Schedule a delayed ability referring to the physical cards produced by this death.
-    /// Schedule an untargeted next-end-step packet retaining the exact legal targets.
+    /// Schedule an untargeted end-of-combat packet retaining exact legal targets.
     ScheduleEndCombatWithTargets {
         ability: u16,
         include_source: bool,
     },
+    /// Expire if this turn has no further end-of-combat step.
+    ScheduleEndCombatThisTurnWithTargets {
+        ability: u16,
+    },
+    /// Tap distinct surviving creatures blocked by the captured objects this turn.
+    /// Each skips its controller's next untap step.
+    TapCreaturesBlockedByDelayedObjectsThisTurn,
     DestroyDelayedBattlefieldObjects,
     ScheduleNextEndStepWithTargets {
         ability: u16,

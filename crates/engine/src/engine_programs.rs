@@ -7887,6 +7887,7 @@ impl Game {
                     | Instruction::SacrificeTargetsThenRevealTopPermanent
                     | Instruction::SacrificeTarget { .. }
                     | Instruction::ScheduleEndCombatWithTargets { .. }
+                    | Instruction::ScheduleEndCombatThisTurnWithTargets { .. }
                     | Instruction::ScheduleNextEndStepWithTargets { .. }
                     | Instruction::ScheduleStepWithTargetsAndSacrifices { .. }
                     | Instruction::CreateCopyToken { players: PlayerSet::Targeted, .. }
@@ -11253,10 +11254,13 @@ impl Game {
                             .set_event_object((**death).clone());
                     }
                 }
-                Instruction::ScheduleEndCombatWithTargets {
-                    ability,
-                    include_source,
-                } => {
+                Instruction::ScheduleEndCombatWithTargets { ability, .. }
+                | Instruction::ScheduleEndCombatThisTurnWithTargets { ability } => {
+                    let include_source = matches!(instruction,
+                        Instruction::ScheduleEndCombatWithTargets { include_source: true, .. });
+                    let expires_turn = matches!(instruction,
+                        Instruction::ScheduleEndCombatThisTurnWithTargets { .. })
+                        .then_some(self.state.turn);
                     let mut objects: Vec<_> = item
                         .targets
                         .iter()
@@ -11275,9 +11279,12 @@ impl Game {
                             CastRelation::Any,
                             ability,
                             objects,
-                            None,
+                            expires_turn,
                         );
                     }
+                }
+                Instruction::TapCreaturesBlockedByDelayedObjectsThisTurn => {
+                    self.tap_creatures_blocked_by_delayed_objects(&item);
                 }
                 Instruction::DestroyDelayedBattlefieldObjects => {
                     self.destroy_delayed_battlefield_objects(&item)

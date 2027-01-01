@@ -109,7 +109,38 @@ impl Game {
     }
 
     pub(super) fn prevent_next_controller_untaps(&mut self, recipients: Vec<CardId>) {
-        self.prevent_controller_untap_steps(recipients, 1);
+        if recipients.len() <= 1 {
+            self.prevent_controller_untap_steps(recipients, 1);
+            return;
+        }
+        // Inserting an unordered group into the sorted table one at a time
+        // shifts the entire table per recipient. Existing multi-step locks
+        // retain every copy while a new one-step effect adds at most one.
+        let mut covered = self
+            .state
+            .roles
+            .as_ref()
+            .map_or_else(linear::IdSet::default, |roles| {
+                linear::IdSet::objects(&roles.next_controller_untap_locks)
+            });
+        let additions: Vec<_> = recipients
+            .into_iter()
+            .filter(|&id| self.on_battlefield(id))
+            .map(|id| self.object_ref(id))
+            .filter(|&object| covered.insert(linear::identity(Some(object))))
+            .collect();
+        if !additions.is_empty() {
+            let locks = &mut self
+                .state
+                .roles
+                .get_or_insert_default()
+                .next_controller_untap_locks;
+            locks
+                .try_reserve(additions.len())
+                .capacity("untap restriction capacity exhausted");
+            locks.extend(additions);
+            linear::order(locks, |&object| linear::identity(Some(object)));
+        }
     }
 
     pub(super) fn prevent_controller_untap_steps(&mut self, recipients: Vec<CardId>, steps: u8) {

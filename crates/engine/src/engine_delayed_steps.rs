@@ -189,24 +189,34 @@ impl Game {
         }
     }
 
+    fn delayed_object_refs(item: &SpellView) -> impl Iterator<Item = ObjectRef> + '_ {
+        item.event_object.iter().flat_map(|group| {
+            let additional = group
+                .semantic_objects
+                .iter()
+                .flat_map(|rows| rows.iter())
+                .filter_map(|reference| match *reference {
+                    DamageSourceRef::Object(object) => Some(object),
+                    DamageSourceRef::StackObject { .. } => None,
+                });
+            std::iter::once(group.object).chain(additional)
+        })
+    }
+
+    pub(super) fn tap_creatures_blocked_by_delayed_objects(&mut self, item: &SpellView) {
+        // A remembered blocker need not still be a creature or even in play.
+        // The recipients, including already-tapped attackers, are sampled now.
+        let ids = self.creatures_blocked_by_this_turn(Self::delayed_object_refs(item));
+        self.tap_objects_as(item.controller, &ids);
+        self.prevent_next_controller_untaps(ids);
+    }
+
     fn delayed_objects_in_zone<'a>(
         &'a self,
         item: &'a SpellView,
         zone: Zone,
     ) -> impl Iterator<Item = CardId> + 'a {
-        item.event_object
-            .iter()
-            .flat_map(|group| {
-                let additional = group
-                    .semantic_objects
-                    .iter()
-                    .flat_map(|rows| rows.iter())
-                    .filter_map(|reference| match *reference {
-                        DamageSourceRef::Object(object) => Some(object),
-                        DamageSourceRef::StackObject { .. } => None,
-                    });
-                std::iter::once(group.object).chain(additional)
-            })
+        Self::delayed_object_refs(item)
             .filter(move |&object| {
                 self.state
                     .objects

@@ -716,6 +716,16 @@ fn scan(root: &Path) -> BTreeSet<String> {
         ),
         ("engine_untap_rules.rs", "other_untap_step_objects", "rows"),
         (
+            "engine_untap_rules.rs",
+            "prevent_next_controller_untaps",
+            "order",
+        ),
+        (
+            "engine_turn_facts.rs",
+            "creatures_blocked_by_this_turn",
+            "relation_reads",
+        ),
+        (
             "engine_ability_target_events.rs",
             "acquire_stack_target_set",
             "entry",
