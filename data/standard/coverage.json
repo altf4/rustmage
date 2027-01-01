@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "6e1d7e683ef96b05d5b9d8c6426ce5525a9af84c331e95e15371350630a6fce0",
+  "catalogue_version": "8103e99e238b4c3d09fad6d6c0d99e9fb890d706d9ff863d0c13df4eb58e2149",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 18225,
+  "implemented_total": 18244,
   "token_definitions": 484,
   "emblem_definitions": 68,
   "adventure_definitions": 116,
@@ -145274,8 +145274,8 @@
     {
       "name": "Ajani, Mentor of Heroes",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/ajani_mentor_of_heroes.rs",
       "set": "jou"
     },
@@ -145418,8 +145418,8 @@
     {
       "name": "Dakra Mystic",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/dakra_mystic.rs",
       "set": "jou"
     },
@@ -145442,8 +145442,8 @@
     {
       "name": "Deicide",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/deicide.rs",
       "set": "jou"
     },
@@ -145498,8 +145498,8 @@
     {
       "name": "Disciple of Deceit",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/disciple_of_deceit.rs",
       "set": "jou"
     },
@@ -145666,8 +145666,8 @@
     {
       "name": "Interpret the Signs",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/interpret_the_signs.rs",
       "set": "jou"
     },
@@ -145786,8 +145786,8 @@
     {
       "name": "Nessian Game Warden",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/nessian_game_warden.rs",
       "set": "jou"
     },
@@ -145802,8 +145802,8 @@
     {
       "name": "Nyx Weaver",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/nyx_weaver.rs",
       "set": "jou"
     },
@@ -145858,16 +145858,16 @@
     {
       "name": "Pull from the Deep",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/pull_from_the_deep.rs",
       "set": "jou"
     },
     {
       "name": "Quarry Colossus",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/quarry_colossus.rs",
       "set": "jou"
     },
@@ -145890,24 +145890,24 @@
     {
       "name": "Reviving Melody",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/reviving_melody.rs",
       "set": "jou"
     },
     {
       "name": "Riddle of Lightning",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/riddle_of_lightning.rs",
       "set": "jou"
     },
     {
       "name": "Riptide Chimera",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/riptide_chimera.rs",
       "set": "jou"
     },
@@ -145946,8 +145946,8 @@
     {
       "name": "Scourge of Fleets",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/scourge_of_fleets.rs",
       "set": "jou"
     },
@@ -145978,8 +145978,8 @@
     {
       "name": "Skybind",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/skybind.rs",
       "set": "jou"
     },
@@ -145994,8 +145994,8 @@
     {
       "name": "Spawn of Thraxes",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/spawn_of_thraxes.rs",
       "set": "jou"
     },
@@ -146010,8 +146010,8 @@
     {
       "name": "Spite of Mogis",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/spite_of_mogis.rs",
       "set": "jou"
     },
@@ -146034,8 +146034,8 @@
     {
       "name": "Starfall",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/starfall.rs",
       "set": "jou"
     },
@@ -146050,8 +146050,8 @@
     {
       "name": "Stormchaser Chimera",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/stormchaser_chimera.rs",
       "set": "jou"
     },
@@ -146114,8 +146114,8 @@
     {
       "name": "Whitewater Naiads",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/whitewater_naiads.rs",
       "set": "jou"
     },
