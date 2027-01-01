@@ -848,3 +848,43 @@ fn attack_observers_include_a_copy_returned_while_paying_the_final_cost() {
     assert_eq!(game.object_view(prison).zone, Zone::Battlefield);
     assert!(!game.object_view(attacker).tapped);
 }
+
+#[test]
+fn returning_a_control_aura_must_leave_enough_enchantments_for_later_attack_costs() {
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &RETURN_COST)]);
+    let mut game = scenario(P);
+    let attackers = [(); 2].map(|_| spawn(&mut game, P, Card::GrizzlyBears, Zone::Battlefield));
+    let stolen = put(&mut game, Q, "Leyline of Anticipation", Zone::Battlefield);
+    let aura = put(&mut game, P, "In Bolas's Clutches", Zone::Hand);
+    cast(&mut game, aura, Some(Target::Card(stolen)));
+    settle(&mut game);
+    assert_eq!(game.object_view(stolen).controller, P);
+    begin(&mut game);
+    for card in attackers {
+        act(&mut game, Action::Attack { card });
+    }
+    let mut spare = game.clone();
+    let extra = put(&mut spare, P, "Nyxborn Courser", Zone::Battlefield);
+    let give_up = Action::ChooseAttackReturn {
+        object: game.object_ref(aura),
+    };
+    let give_back = Action::ChooseAttackReturn {
+        object: game.object_ref(stolen),
+    };
+    branch(&mut game, Action::FinishAttackers);
+    assert!(!game.legal_actions().contains(&give_up));
+    reject(&mut game, give_up.clone());
+    branch(&mut game, give_back.clone());
+    assert_eq!(game.object_view(stolen).zone, Zone::Hand);
+    assert_eq!(game.object_view(stolen).owner, Q);
+    branch(&mut game, give_up.clone());
+    assert_eq!(game.state.attackers.len(), 2);
+
+    branch(&mut spare, Action::FinishAttackers);
+    branch(&mut spare, give_up);
+    assert_eq!(spare.object_view(stolen).controller, Q);
+    reject(&mut spare, give_back);
+    let object = spare.object_ref(extra);
+    branch(&mut spare, Action::ChooseAttackReturn { object });
+    assert_eq!(spare.state.attackers.len(), 2);
+}
