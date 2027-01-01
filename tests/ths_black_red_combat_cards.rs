@@ -250,6 +250,11 @@ fn team_grants_share_a_single_query_across_minotaurs_and_unrelated_creatures() {
             .collect();
         let bear = put(&mut g, P, "Bear Cub", Battlefield);
         let enemy = put(&mut g, Q, "Deathbellow Raider", Battlefield);
+        let kindred = put(&mut g, P, "Boggart Mischief", Battlefield);
+        let mut recipe = CopyRecipe::new(g.object_view(kindred).card);
+        recipe.replacement_subtype = Some(CreatureType::printed("Minotaur"));
+        g.set_copy_recipe(g.object_ref(kindred), recipe);
+        assert!(g.has_subtype(kindred, "Minotaur") && !g.is_creature(kindred));
         let team = Keywords::TRAMPLE
             .union(Keywords::HASTE)
             .union(Keywords::LIFELINK);
@@ -272,6 +277,11 @@ fn team_grants_share_a_single_query_across_minotaurs_and_unrelated_creatures() {
             for &id in &army {
                 assert!(layers.result.objects[id as usize].keywords.contains(team));
             }
+            assert!(
+                !layers.result.objects[kindred as usize]
+                    .keywords
+                    .intersects(team)
+            );
             Game::take_layered_stat_work();
             Game::limit_next_legality_check(240 * count);
             g.check_work(|| {
@@ -293,6 +303,7 @@ fn team_grants_share_a_single_query_across_minotaurs_and_unrelated_creatures() {
                         .intersects(Keywords::TRAMPLE.union(Keywords::HASTE))
                 );
                 assert!(!query.keywords(enemy).intersects(team));
+                assert!(!query.keywords(kindred).intersects(team));
                 assert_eq!(query.stats(enemy).power, 2);
             })
             .expect("characteristics should share the subtype index");
