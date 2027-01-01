@@ -76,5 +76,8 @@
     "response_sha256": "56b2c0be533223c346a29e12ef53aff4e6d31e37588e69783646ae456b2dabb1",
     "oracle_text_sha256": "3884faca7975d78503d1d38a43985948037d1ca05c20fc7c047992a6b588e006"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "bng_green_aura_cards::endurance_protects_its_own_team_and_suppresses_later_opposing_grants"
+  ]
 }

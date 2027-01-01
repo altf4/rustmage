@@ -71,5 +71,9 @@
     "response_sha256": "56b2c0be533223c346a29e12ef53aff4e6d31e37588e69783646ae456b2dabb1",
     "oracle_text_sha256": "7235f63f061fb091065e1a31c1dd89cae66798b6a4451a85fc0e1010199a3a7a"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "bng_green_aura_cards::three_bestow_costs_preserve_physical_identity_and_fall_back_on_a_stale_bearer",
+    "bng_green_aura_cards::starbreaker_can_spare_a_bestowed_wolf_and_loses_it_when_the_bearer_leaves"
+  ]
 }

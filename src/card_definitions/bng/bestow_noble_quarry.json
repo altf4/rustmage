@@ -91,5 +91,9 @@
     "response_sha256": "56b2c0be533223c346a29e12ef53aff4e6d31e37588e69783646ae456b2dabb1",
     "oracle_text_sha256": "2fd00730a69e6f7b16a97c7c91a8857e4fbe2f3abaa1bdfabe0f3c8521df05c3"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "bng_green_aura_cards::three_bestow_costs_preserve_physical_identity_and_fall_back_on_a_stale_bearer",
+    "bng_green_aura_cards::quarry_requires_every_able_blocker_for_itself_or_its_bearer"
+  ]
 }

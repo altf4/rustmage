@@ -126,5 +126,8 @@
     "response_sha256": "56b2c0be533223c346a29e12ef53aff4e6d31e37588e69783646ae456b2dabb1",
     "oracle_text_sha256": "0bb0f91682b34bca4f0383cc852c8da61de26fcc9d083e5e79f465347ef84b0d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "bng_green_aura_cards::enlightenment_tracks_its_last_bearer_and_only_bounces_for_friendly_entries"
+  ]
 }

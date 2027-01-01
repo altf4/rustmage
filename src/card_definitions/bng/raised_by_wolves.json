@@ -96,5 +96,8 @@
     "response_sha256": "56b2c0be533223c346a29e12ef53aff4e6d31e37588e69783646ae456b2dabb1",
     "oracle_text_sha256": "7316e054102dc46264e98560b007578fe19eb1b2af99360d089163cacdd6895b"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "bng_green_aura_cards::wolves_count_the_aura_controllers_pack_including_changelings"
+  ]
 }

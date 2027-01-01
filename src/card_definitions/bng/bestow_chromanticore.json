@@ -81,5 +81,8 @@
     "response_sha256": "56b2c0be533223c346a29e12ef53aff4e6d31e37588e69783646ae456b2dabb1",
     "oracle_text_sha256": "53361abacf8a8dc708739fe75df966062dffe7757173467a6e59de9e5284870b"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "bng_green_aura_cards::three_bestow_costs_preserve_physical_identity_and_fall_back_on_a_stale_bearer"
+  ]
 }
