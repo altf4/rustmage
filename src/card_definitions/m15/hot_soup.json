@@ -61,5 +61,8 @@
     "response_sha256": "dcf3c6a51419699c4d9d559ee7c85e712dbf7978952b876c5e948b2a7c4e59a4",
     "oracle_text_sha256": "5c353e7cccec24a81c8ccb906d60366e339af7f8e0b40b4960729dba079ce82e"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m15_objects_cards::shield_uses_its_own_controllers_live_creature_count_and_soup_needs_actual_damage"
+  ]
 }

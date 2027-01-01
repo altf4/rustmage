@@ -96,5 +96,8 @@
     "response_sha256": "dcf3c6a51419699c4d9d559ee7c85e712dbf7978952b876c5e948b2a7c4e59a4",
     "oracle_text_sha256": "cf70c7d3fed1afde6a152d585a848986c727fab08f0b1c16207ff5c1f2d6b075"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m15_objects_cards::revoker_stops_both_soul_activations_and_each_grant_fixes_the_current_cohort"
+  ]
 }

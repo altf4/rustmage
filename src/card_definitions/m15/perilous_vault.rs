@@ -1,2 +1,14 @@
-// Gated Magic 2015 catalogue definition.
-pub(in crate::cards) const RULES: CardRules = CardRules::EMPTY;
+pub(in crate::cards) const RULES: CardRules = CardRules {
+    effect: Effect::Permanent,
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
+            exile_self: true,
+            ..ActivationCost::mana_and_tap(generic(5))
+        },
+        &[Instruction::affect_group(
+            BattlefieldGroup::NONLAND_PERMANENTS,
+            BattlefieldGroupEffect::Exile,
+        )],
+    )],
+    ..CardRules::EMPTY
+};

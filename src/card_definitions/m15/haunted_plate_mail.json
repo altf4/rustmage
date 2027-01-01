@@ -86,5 +86,8 @@
     "response_sha256": "dcf3c6a51419699c4d9d559ee7c85e712dbf7978952b876c5e948b2a7c4e59a4",
     "oracle_text_sha256": "296eff956d565fb6f11c2a1a7a1c6b328cacf1a97fdf466a50423b5b3168ce25"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m15_objects_cards::haunted_plate_mail_checks_for_creatures_at_activation_and_returns_to_equipment_at_cleanup"
+  ]
 }

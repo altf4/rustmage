@@ -96,5 +96,8 @@
     "response_sha256": "dcf3c6a51419699c4d9d559ee7c85e712dbf7978952b876c5e948b2a7c4e59a4",
     "oracle_text_sha256": "c8313f54ddf1a5d55c8c51a7ea93bc796944db13ef699a93a18aa59ed07ce925"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m15_objects_cards::avarice_draw_belongs_to_the_bearer_but_transfer_belongs_to_the_equipment"
+  ]
 }

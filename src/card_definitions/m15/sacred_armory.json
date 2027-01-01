@@ -71,5 +71,9 @@
     "response_sha256": "dcf3c6a51419699c4d9d559ee7c85e712dbf7978952b876c5e948b2a7c4e59a4",
     "oracle_text_sha256": "2a9347cc807432cdc120ca33e96cc8e073472347cd856377d620d91fa28f5f01"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m15_objects_cards::armory_raises_a_blockers_power_above_the_doom_engines_cutoff_until_cleanup",
+    "m15_objects_cards::diffusion_taxes_opposing_spells_and_abilities_for_each_sliver_target"
+  ]
 }

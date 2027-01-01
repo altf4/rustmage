@@ -71,5 +71,8 @@
     "response_sha256": "dcf3c6a51419699c4d9d559ee7c85e712dbf7978952b876c5e948b2a7c4e59a4",
     "oracle_text_sha256": "632b9a31e8a9c85acaa13c0e5d6d4770c39b45b53d610d88004538d91a8329a8"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m15_objects_cards::grindclock_mills_by_charge_count_and_memento_checks_each_opposing_arrival"
+  ]
 }

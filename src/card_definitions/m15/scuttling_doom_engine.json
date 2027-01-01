@@ -71,5 +71,9 @@
     "response_sha256": "dcf3c6a51419699c4d9d559ee7c85e712dbf7978952b876c5e948b2a7c4e59a4",
     "oracle_text_sha256": "208299b5df3bb847511adfda301218cda5daddd99c735849dd902b06f5ed59d2"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m15_objects_cards::armory_raises_a_blockers_power_above_the_doom_engines_cutoff_until_cleanup",
+    "m15_objects_cards::doom_engine_death_can_hit_either_planeswalker_or_the_opponent"
+  ]
 }
