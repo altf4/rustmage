@@ -5,7 +5,8 @@ use super::ability_evaluation::AbilityEvaluation;
 use super::ability_world::CharacteristicWorld;
 use super::*;
 use crate::cards::{
-    CreatureType, LiveStatValue, LiveStaticEffect, RoleKind, StaticAbilityFragment,
+    CreatureType, LiveStatRecipients, LiveStatValue, LiveStaticEffect, RoleKind,
+    StaticAbilityFragment,
 };
 use std::cell::{LazyCell, OnceCell, RefCell};
 use std::collections::BTreeMap;
@@ -150,6 +151,8 @@ struct LiveStatIndex {
     enchanted_player_bases: [[Option<LiveBaseCandidate>; 2]; 2],
     bases: Vec<(usize, usize)>,
     bonuses: Vec<(usize, usize)>,
+    // Prefixes are split at ordinary bonuses so signed additions stay ordered.
+    other_colors: Option<Box<[[FixedBonuses; 5]; 2]>>,
     keywords: Vec<(usize, usize)>,
     blockers: Vec<(usize, usize)>,
 }
@@ -1975,6 +1978,20 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
             };
             for (position, row) in roles.live_static.iter().enumerate() {
                 legality_work::charge(row.effects.len());
+                // Keep each provider's exclusions together. A mixed source
+                // could otherwise have a signed bonus between two of its own
+                // grants, requiring more than one prefix position per source.
+                let group_colors = row.effects.iter().all(|effect| {
+                    (effect.bonus_power == 0 && effect.bonus_toughness == 0)
+                        || (matches!(
+                            effect.recipients,
+                            LiveStatRecipients::OtherColoredCreaturesYouControl(_)
+                        ) && effect.condition.is_none()
+                            && can_sum_fixed(Stats {
+                                power: effect.bonus_power,
+                                toughness: effect.bonus_toughness,
+                            }))
+                });
                 for (slot, effect) in row.effects.iter().enumerate() {
                     let id = (position, slot);
                     if effect.power.is_some() || effect.toughness.is_some() {
@@ -2014,7 +2031,29 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                         }
                     }
                     if effect.bonus_power != 0 || effect.bonus_toughness != 0 {
-                        index.bonuses.push(id);
+                        if group_colors
+                            && let LiveStatRecipients::OtherColoredCreaturesYouControl(color) =
+                                effect.recipients
+                        {
+                            let provider = self.object(row.source.card);
+                            if provider.zone == Zone::Battlefield
+                                && self.object_ref(row.source.card) == row.source
+                                && self.live_static_slot_available(row, slot)
+                            {
+                                let colors =
+                                    index.other_colors.get_or_insert_with(Default::default);
+                                colors[provider.controller.index()][color.index()].add(
+                                    index.bonuses.len(),
+                                    Stats {
+                                        power: effect.bonus_power,
+                                        toughness: effect.bonus_toughness,
+                                    },
+                                    Some(row.source),
+                                );
+                            }
+                        } else {
+                            index.bonuses.push(id);
+                        }
                     }
                     if effect.keywords != Keywords::NONE {
                         index.keywords.push(id);
@@ -2095,7 +2134,23 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
     pub(super) fn live_static_bonus(&self, id: CardId) -> Stats {
         let mut stats = Stats::default();
         if let Some(roles) = self.roles() {
-            for &(position, slot) in legality_work::rows(&self.live_stat_index().bonuses) {
+            let index = self.live_stat_index();
+            let target = self.object(id);
+            let groups = index.other_colors.as_ref().and_then(|colors| {
+                (target.zone == Zone::Battlefield && self.kinds(id) & 1 != 0)
+                    .then(|| (&colors[target.controller.index()], self.world.colors(id)))
+            });
+            let add_group = |stats: &mut Stats, position: usize| {
+                if let Some((colors, mask)) = groups {
+                    for (color, bonuses) in colors.iter().enumerate() {
+                        if mask & (1 << color) != 0 {
+                            *stats += bonuses.between(position, position + 1, self.object_ref(id));
+                        }
+                    }
+                }
+            };
+            for (i, &(position, slot)) in legality_work::rows(&index.bonuses).iter().enumerate() {
+                add_group(&mut stats, i);
                 let row = &roles.live_static[position];
                 let effect = &row.effects[slot];
                 if self.live_static_applies(row, effect, slot, id) {
@@ -2105,6 +2160,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                     };
                 }
             }
+            add_group(&mut stats, index.bonuses.len());
         }
         stats
     }
