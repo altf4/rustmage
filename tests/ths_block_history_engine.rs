@@ -303,6 +303,7 @@ fn choosing_zero_targets_still_creates_a_counterable_end_of_combat_trigger() {
     let target = Target::Stack(g.state.stack[0].id);
     let counter = put(&mut g, Q, "Disallow", Zone::Hand);
     act(&mut g, Action::Pass);
+    g.state.players[Q.index()].mana = [0, 2, 0, 0, 0, 1];
     cast(&mut g, counter, Some(target));
     settle(&mut g);
     assert!(g.state.stack.is_empty());

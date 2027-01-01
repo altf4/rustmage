@@ -183,11 +183,55 @@ const TRAMPLE: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 
-fn subtype_army(check: impl Fn(&Game, &[CardId], i128)) {
+const MINOTAUR_CREATURES: CreatureFilter = CreatureFilter {
+    required_kinds: CREATURE_KIND,
+    ..ALL_MINOTAURS
+};
+const OTHER_MINOTAUR_CREATURES: CreatureFilter = CreatureFilter {
+    other: true,
+    ..MINOTAUR_CREATURES
+};
+const CREATURE_HASTE: CardRules = CardRules {
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Ability,
+        fragments: &[StaticAbilityFragment::KeywordGrant(KeywordGrant::matching(
+            MINOTAUR_CREATURES,
+            Keywords::HASTE,
+        ))],
+    }],
+    ..HASTE
+};
+const CREATURE_TRAMPLE: CardRules = CardRules {
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Ability,
+        fragments: &[
+            StaticAbilityFragment::KeywordGrant(KeywordGrant::matching(
+                OTHER_MINOTAUR_CREATURES,
+                Keywords::TRAMPLE,
+            )),
+            StaticAbilityFragment::CreatureGroupBonus {
+                filters: &[OTHER_MINOTAUR_CREATURES],
+                stats: Stats {
+                    power: 1,
+                    toughness: 1,
+                },
+            },
+        ],
+    }],
+    ..TRAMPLE
+};
+
+fn subtype_army(
+    trample: &'static CardRules,
+    haste: &'static CardRules,
+    check: impl Fn(&Game, &[CardId], i128),
+) {
     let p = Player::P0;
     let lord = Card::from_name("Felhide Petrifier").unwrap();
     let caller = Card::from_name("Ragemonger").unwrap();
-    let _rules = fixture_rules::activate(&[(lord, &TRAMPLE), (caller, &HASTE)]);
+    let _rules = fixture_rules::activate(&[(lord, trample), (caller, haste)]);
     for (sources, width) in [
         (1, 40),
         (1, 171),
@@ -212,39 +256,57 @@ fn subtype_army(check: impl Fn(&Game, &[CardId], i128)) {
     }
 }
 
+fn check_subtype_layers(g: &Game, army: &[CardId], _: i128) {
+    let layers = ability_evaluation::evaluate_abilities(g);
+    for &id in army {
+        assert!(
+            layers.result.objects[id as usize]
+                .keywords
+                .contains(Keywords::TRAMPLE.union(Keywords::HASTE))
+        );
+    }
+}
+
+fn check_subtype_characteristics(g: &Game, army: &[CardId], bonus: i128) {
+    let query = g.characteristic_query();
+    for &id in army {
+        assert!(
+            query
+                .keywords(id)
+                .contains(Keywords::TRAMPLE.union(Keywords::HASTE))
+        );
+        assert_eq!(
+            query.stats(id),
+            Stats {
+                power: 4 + bonus,
+                toughness: 3 + bonus
+            }
+        );
+    }
+}
+
 #[test]
 fn subtype_keywords_share_recipients_during_ability_evaluation() {
-    subtype_army(|g, army, _| {
-        let layers = ability_evaluation::evaluate_abilities(g);
-        for &id in army {
-            assert!(
-                layers.result.objects[id as usize]
-                    .keywords
-                    .contains(Keywords::TRAMPLE.union(Keywords::HASTE))
-            );
-        }
-    });
+    subtype_army(&TRAMPLE, &HASTE, check_subtype_layers);
 }
 
 #[test]
 fn subtype_keywords_and_bonuses_share_work_in_a_characteristic_query() {
-    subtype_army(|g, army, bonus| {
-        let query = g.characteristic_query();
-        for &id in army {
-            assert!(
-                query
-                    .keywords(id)
-                    .contains(Keywords::TRAMPLE.union(Keywords::HASTE))
-            );
-            assert_eq!(
-                query.stats(id),
-                Stats {
-                    power: 4 + bonus,
-                    toughness: 3 + bonus
-                }
-            );
-        }
-    });
+    subtype_army(&TRAMPLE, &HASTE, check_subtype_characteristics);
+}
+
+#[test]
+fn creature_only_subtype_grants_share_recipients_in_layer_six() {
+    subtype_army(&CREATURE_TRAMPLE, &CREATURE_HASTE, check_subtype_layers);
+}
+
+#[test]
+fn creature_only_subtype_bonuses_share_the_stat_provider_index() {
+    subtype_army(
+        &CREATURE_TRAMPLE,
+        &CREATURE_HASTE,
+        check_subtype_characteristics,
+    );
 }
 
 #[test]
