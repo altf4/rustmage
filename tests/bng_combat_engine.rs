@@ -692,7 +692,9 @@ fn a_lure_still_requires_the_last_free_blocker_beyond_the_score_table() {
         let assignment = block(blockers[64], other);
         if wrong.legal_actions().contains(&assignment) {
             act(&mut wrong, assignment);
+            Game::take_block_pair_checks();
             reject(&mut wrong, Action::FinishBlockers);
+            assert!(Game::take_block_pair_checks() <= 2 * (192 + 2 * blockers.len()));
             branch(&mut wrong, Action::CancelBlockDeclaration);
         } else {
             reject(&mut wrong, assignment);

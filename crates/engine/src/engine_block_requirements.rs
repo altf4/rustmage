@@ -964,60 +964,81 @@ impl Game {
         score
     }
 
-    /// A lure offers a legal alternative even when the weighted table has
-    /// room for only part of its group. Check one attacker against the full
-    /// defending side, including blockers assigned elsewhere. Do not spend
-    /// a new tax, combine alternatives, or assume a second blocker slot.
-    fn single_lure_score(&self, paid: Option<AllowedPaidBlockers<'_>>) -> usize {
+    /// Check a fixed number of alternative single-attacker declarations
+    /// against the full defense. An equally weighted flying lure may have
+    /// fewer eligible blockers. Prefer started groups among tied candidates.
+    fn best_single_lure_score(&self, paid: Option<AllowedPaidBlockers<'_>>) -> usize {
         let mut temporary = linear::IdMap::<usize>::default();
         if let Some(rules) = &self.state.combat_rules {
             for &object in legality_work::rows(&rules.all_blockers_required) {
                 *temporary.entry(linear::identity(Some(object))) += 1;
             }
         }
-        let mut checks = StaticChecks::new(false);
-        let Some((weight, attacker)) = legality_work::rows(&self.state.attackers)
-            .iter()
-            .filter_map(|a| {
-                let weight = self.intrinsic_block_requirements(a.card, true, &mut checks)
-                    + temporary
-                        .get(linear::identity(Some(self.object_ref(a.card))))
-                        .copied()
-                        .unwrap_or_default();
-                (weight > 0).then_some((weight, a.card))
-            })
-            .max_by_key(|&(weight, _)| weight)
-        else {
-            return 0;
-        };
-        if self.attacker_at_most_one_blocker(attacker) {
-            return 0;
+        let mut assigned = legality_work::table(0usize, self.state.objects.len());
+        for &(_, attacker) in legality_work::rows(&self.state.selected_blocks) {
+            assigned[attacker as usize] += 1;
         }
-        let minimum = self.complete_block_minimum(attacker);
-        let query = self.characteristic_query();
-        let mut count = 0usize;
-        let mut first_needs_company = false;
-        for (index, object) in legality_work::rows(&self.state.objects).iter().enumerate() {
-            let id = index as CardId;
-            if object.zone == Zone::Battlefield
-                && object.controller != self.state.active
-                && !object.tapped
-                && paid.is_none_or(|allowed| allowed.permits(id))
-                && self.can_be_blocker_with(id, || query.stats(id))
-                && self.can_block_eligible_pair(id, attacker)
-            {
-                if count == 0 {
-                    first_needs_company = self.combat_requires_company(id);
+        let mut checks = StaticChecks::new(false);
+        let mut candidates = Vec::with_capacity(MAX_TARGETS);
+        for a in legality_work::rows(&self.state.attackers) {
+            let weight = self.intrinsic_block_requirements(a.card, true, &mut checks)
+                + temporary
+                    .get(linear::identity(Some(self.object_ref(a.card))))
+                    .copied()
+                    .unwrap_or_default();
+            if weight == 0 {
+                continue;
+            }
+            let rank = (weight, assigned[a.card as usize]);
+            let position = candidates.partition_point(|&(key, _)| key >= rank);
+            if position < MAX_TARGETS {
+                if candidates.len() == MAX_TARGETS {
+                    candidates.pop();
                 }
-                count += 1;
+                candidates.insert(position, (rank, a.card));
             }
         }
-        if count < minimum || count == 1 && first_needs_company {
+        candidates.retain(|&(_, id)| !self.attacker_at_most_one_blocker(id));
+        if candidates.is_empty() {
             return 0;
         }
-        // Credit only the proved pairs and requirements on this attacker.
-        // Other bonuses can only improve this particular alternative.
-        count * weight + self.target_requirement_weight(attacker, &mut checks)
+        let query = self.characteristic_query();
+        let mut counts = [0usize; MAX_TARGETS];
+        let mut needs_company = [false; MAX_TARGETS];
+        for (index, object) in legality_work::rows(&self.state.objects).iter().enumerate() {
+            let id = index as CardId;
+            if object.zone != Zone::Battlefield
+                || object.controller == self.state.active
+                || object.tapped
+                || paid.is_some_and(|allowed| !allowed.permits(id))
+                || !self.can_be_blocker_with(id, || query.stats(id))
+            {
+                continue;
+            }
+            legality_work::charge(candidates.len());
+            for (i, &(_, attacker)) in candidates.iter().enumerate() {
+                if self.can_block_eligible_pair(id, attacker) {
+                    if counts[i] == 0 {
+                        needs_company[i] = self.combat_requires_company(id);
+                    }
+                    counts[i] += 1;
+                }
+            }
+        }
+        // Each candidate is an independent witness. No assignment spends
+        // another tax or assumes a creature can block multiple attackers.
+        candidates
+            .into_iter()
+            .enumerate()
+            .filter_map(|(i, ((weight, _), attacker))| {
+                let count = counts[i];
+                if count < self.complete_block_minimum(attacker) || count == 1 && needs_company[i] {
+                    return None;
+                }
+                Some(count * weight + self.target_requirement_weight(attacker, &mut checks))
+            })
+            .max()
+            .unwrap_or_default()
     }
 
     /// When a large combat exceeds the weighted table, an additional free
@@ -1112,7 +1133,7 @@ impl Game {
             return false;
         }
         maximum.complete || {
-            let lure = self.single_lure_score(allowed);
+            let lure = self.best_single_lure_score(allowed);
             (lure == 0 || *submitted >= lure) && !self.free_required_block_available(taxes)
         }
     }
