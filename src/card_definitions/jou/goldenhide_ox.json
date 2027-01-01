@@ -71,5 +71,8 @@
     "response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
     "oracle_text_sha256": "41be717e83fed49132b370da7dddd3eddb9a2cfbb1ca7c8f0a799e272c23ab25"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "jou_green_cards::goldenhide_ox_requires_one_possible_block_each_for_two_constellation_targets"
+  ]
 }

@@ -76,5 +76,8 @@
     "response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
     "oracle_text_sha256": "2536e2e262d6fe0e26f048a19b9b5a44bae37e8fd08892089957e7c51d51d3b1"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "jou_green_cards::strength_counts_own_creature_cards_at_resolution_and_freezes_each_pump"
+  ]
 }
