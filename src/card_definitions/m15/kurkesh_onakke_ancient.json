@@ -96,5 +96,8 @@
     "response_sha256": "1ec52dba7d1a041e01185fb736204ae826b325f1fa88f7107fd31894df380cf5",
     "oracle_text_sha256": "961c677e2b7c50b1730c8ae952af2a52b5535619756a093e07d6018371065f8c"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m15_black_red_cards::kaboomist_makes_one_land_mine_before_either_coin_result_and_kurkesh_copies_its_activation"
+  ]
 }

@@ -101,5 +101,8 @@
     "response_sha256": "1ec52dba7d1a041e01185fb736204ae826b325f1fa88f7107fd31894df380cf5",
     "oracle_text_sha256": "0e9adf731857c335706f473d1b07770dc77368b6f8ca62a0947262a4228d6cbd"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m15_black_red_cards::siege_dragon_destroys_opposing_walls_then_rechecks_walls_before_burning_ground_creatures"
+  ]
 }

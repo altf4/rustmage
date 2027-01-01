@@ -116,5 +116,8 @@
     "response_sha256": "1ec52dba7d1a041e01185fb736204ae826b325f1fa88f7107fd31894df380cf5",
     "oracle_text_sha256": "51af8a60cca89dec8f9b2610a3baa1b165e2a856fd83eb561918fd0300ad2097"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m15_black_red_cards::might_makes_right_requires_exclusive_greatest_power_then_untaps_and_loans_with_haste"
+  ]
 }

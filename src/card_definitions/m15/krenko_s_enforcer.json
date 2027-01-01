@@ -51,5 +51,8 @@
     "response_sha256": "1ec52dba7d1a041e01185fb736204ae826b325f1fa88f7107fd31894df380cf5",
     "oracle_text_sha256": "005a567532085bb2a868a460f23ad57bdb6e5a0190f765c462a8564c69328086"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m15_black_red_cards::goblin_rabblemaster_requires_its_hasty_token_and_counts_other_goblins_on_resolution"
+  ]
 }

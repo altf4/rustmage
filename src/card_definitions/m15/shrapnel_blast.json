@@ -61,5 +61,8 @@
     "response_sha256": "1ec52dba7d1a041e01185fb736204ae826b325f1fa88f7107fd31894df380cf5",
     "oracle_text_sha256": "509d978675d97f6db02ec127736043f7f3598d3f68dff738aba0cbde70b6fb22"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m15_black_red_cards::shrapnel_blast_pays_the_artifact_before_a_target_can_go_stale"
+  ]
 }

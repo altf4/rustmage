@@ -91,5 +91,8 @@
     "response_sha256": "1ec52dba7d1a041e01185fb736204ae826b325f1fa88f7107fd31894df380cf5",
     "oracle_text_sha256": "163637f60b1f55a6e4438a0b230e47bb8e1a801dd2babe7f1a2b89b4c682d98d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m15_black_red_cards::cone_of_flame_keeps_distinct_damage_slots_when_a_middle_target_disappears"
+  ]
 }

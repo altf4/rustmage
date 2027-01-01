@@ -71,5 +71,8 @@
     "response_sha256": "1ec52dba7d1a041e01185fb736204ae826b325f1fa88f7107fd31894df380cf5",
     "oracle_text_sha256": "32333f40198cc790c3afd93ae39e4b71185bfa75a7a5e15fc09c0c7b16052b12"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m15_black_red_cards::circle_of_flame_burns_only_ground_attackers_even_when_they_attack_a_walker"
+  ]
 }
