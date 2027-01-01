@@ -225,7 +225,7 @@ fn eater_may_destroy_itself_or_target_its_own_sacrifice_but_must_pay_two_distinc
 fn eater_sacrifices_borrowed_drifters_to_regenerate_once_and_mills_its_own_short_library() {
     for remaining in [2, 7] {
         let mut g = scenario(P);
-        while g.state.players[0].library.len() > remaining {
+        for _ in remaining..g.state.players[0].library.len() {
             let id = g.top_library_card(P).unwrap();
             g.move_object(id, Zone::Exile);
         }

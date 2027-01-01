@@ -18,13 +18,18 @@ fn aim(id: CardId) -> Action {
 }
 fn prepare(g: &mut Game) {
     g.prepare_triggers();
-    while g
-        .legal_actions()
-        .iter()
-        .any(|a| matches!(a, Action::PutTrigger { .. }))
-    {
-        choose(g, |a| matches!(a, Action::PutTrigger { .. }));
+    // A single Sanguimancy in these scenarios draws at most four cards.
+    for _ in 0..=4 {
+        let Some(action) = g
+            .legal_actions()
+            .into_iter()
+            .find(|a| matches!(a, Action::PutTrigger { .. }))
+        else {
+            return;
+        };
+        act(g, action);
     }
+    panic!("more trigger choices than events");
 }
 fn untap(g: &mut Game, id: CardId) {
     assert!(g.object_view(id).tapped);

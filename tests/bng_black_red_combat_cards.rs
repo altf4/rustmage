@@ -405,7 +405,7 @@ fn stormcaller_attacks_at_once_and_scries_privately_for_blue_mana() {
     g.state.players[0].mana = [0, 0, 0, 1, 0, 1];
     reject(&mut g, activate(storm));
     g.state.players[0].mana = [0, 1, 0, 0, 0, 1];
-    while g.state.players[0].library.len() > 1 {
+    for _ in 1..g.state.players[0].library.len() {
         let id = g.top_library_card(P).unwrap();
         g.move_object(id, Zone::Exile);
     }
@@ -431,5 +431,67 @@ fn stormcaller_attacks_at_once_and_scries_privately_for_blue_mana() {
         branch(&mut child, choice);
         settle(&mut child);
         assert_eq!(child.top_library_card(P), Some(top));
+    }
+}
+
+#[test]
+fn archetype_keyword_queries_share_work_independently_of_attackers_and_provider_count() {
+    let both = Keywords::TRAMPLE.union(Keywords::DEATHTOUCH);
+    for (providers, width) in [
+        (1, 40),
+        (1, 171),
+        (40, 40),
+        (40, 171),
+        (171, 40),
+        (171, 171),
+    ] {
+        let mut g = scenario(P);
+        for _ in 0..providers {
+            put(&mut g, P, "Archetype of Aggression", Zone::Battlefield);
+            put(&mut g, P, "Archetype of Finality", Zone::Battlefield);
+        }
+        let mut recipients = Vec::new();
+        for _ in 0..width {
+            let own = put(&mut g, P, "Bear Cub", Zone::Battlefield);
+            let foe = put(&mut g, Q, "Typhoid Rats", Zone::Battlefield);
+            recipients.push((own, foe));
+        }
+        let budget = 200 * g.state.objects.len();
+        for attacking in [false, true] {
+            if attacking {
+                for &(card, _) in &recipients {
+                    g.state.attackers.push(Attacker {
+                        card,
+                        defender: Some(CombatDefender::Player(Q)),
+                        blocked: false,
+                    });
+                }
+            }
+            Game::limit_next_legality_check(budget);
+            let layers = g
+                .check_work(|| ability_evaluation::evaluate_abilities(&g))
+                .expect("full layer evaluation must stay linear");
+            for &(own, foe) in &recipients {
+                assert!(layers.result.objects[own as usize].keywords.contains(both));
+                assert!(
+                    !layers.result.objects[foe as usize]
+                        .keywords
+                        .intersects(both)
+                );
+            }
+            Game::limit_next_legality_check(budget);
+            g.check_work(|| {
+                let query = g.characteristic_query();
+                for &(own, foe) in &recipients {
+                    assert!(query.keywords(own).contains(both));
+                    assert!(!query.keywords(foe).intersects(both));
+                }
+            })
+            .expect("independent characteristic query must stay linear");
+        }
+        g.state.attackers.clear();
+        let (own, _) = recipients[0];
+        g.change_controller(g.object_ref(own), Q);
+        assert!(!g.keywords(own).intersects(both));
     }
 }

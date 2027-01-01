@@ -78,6 +78,7 @@
   },
   "complete": true,
   "rules_tests": [
-    "bng_black_red_combat_cards::aggression_and_finality_allow_one_lethal_damage_then_trample_through"
+    "bng_black_red_combat_cards::aggression_and_finality_allow_one_lethal_damage_then_trample_through",
+    "bng_black_red_combat_cards::archetype_keyword_queries_share_work_independently_of_attackers_and_provider_count"
   ]
 }
