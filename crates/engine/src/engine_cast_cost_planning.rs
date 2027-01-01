@@ -3012,7 +3012,9 @@ impl FundingState<'_> {
         remaining: &[usize],
     ) -> bool {
         let Some(mut spec) = c.additional else {
-            return true;
+            // A mana alternative can waive a printed cost after its row was
+            // added. Skip just this row so the planner still checks the mana.
+            return accept(self, later, remaining);
         };
         if spec.kind == EffectChoiceKind::ProcessExiled {
             // Pay the opaque exile selection after other costs. Funding needs
