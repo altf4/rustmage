@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "18ffc7aae42460c7d51a053392abc205d81c77effda409df77aad430d2faa87f",
+  "catalogue_version": "aebc7b5b4d3d30735d082f14aa3d6c560355a1e6a5a2bbeb9cbd1e00d2ed6bc7",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 18305,
+  "implemented_total": 18357,
   "token_definitions": 490,
   "emblem_definitions": 69,
   "adventure_definitions": 116,
@@ -146138,8 +146138,8 @@
     {
       "name": "Acolyte's Reward",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/acolyte_s_reward.rs",
       "set": "bng"
     },
@@ -146154,8 +146154,8 @@
     {
       "name": "Akroan Conscriptor",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/akroan_conscriptor.rs",
       "set": "bng"
     },
@@ -146170,16 +146170,16 @@
     {
       "name": "Arbiter of the Ideal",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/arbiter_of_the_ideal.rs",
       "set": "bng"
     },
     {
       "name": "Archetype of Aggression",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/archetype_of_aggression.rs",
       "set": "bng"
     },
@@ -146202,8 +146202,8 @@
     {
       "name": "Archetype of Finality",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/archetype_of_finality.rs",
       "set": "bng"
     },
@@ -146218,16 +146218,16 @@
     {
       "name": "Ashiok's Adept",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/ashiok_s_adept.rs",
       "set": "bng"
     },
     {
       "name": "Astral Cornucopia",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/astral_cornucopia.rs",
       "set": "bng"
     },
@@ -146242,8 +146242,8 @@
     {
       "name": "Black Oak of Odunos",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/black_oak_of_odunos.rs",
       "set": "bng"
     },
@@ -146258,8 +146258,8 @@
     {
       "name": "Champion of Stray Souls",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/champion_of_stray_souls.rs",
       "set": "bng"
     },
@@ -146274,24 +146274,24 @@
     {
       "name": "Courser of Kruphix",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/courser_of_kruphix.rs",
       "set": "bng"
     },
     {
       "name": "Dawn to Dusk",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/dawn_to_dusk.rs",
       "set": "bng"
     },
     {
       "name": "Eater of Hope",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/eater_of_hope.rs",
       "set": "bng"
     },
@@ -146314,8 +146314,8 @@
     {
       "name": "Ephara, God of the Polis",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/ephara_god_of_the_polis.rs",
       "set": "bng"
     },
@@ -146354,8 +146354,8 @@
     {
       "name": "Fated Infatuation",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/fated_infatuation.rs",
       "set": "bng"
     },
@@ -146370,32 +146370,32 @@
     {
       "name": "Fated Retribution",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/fated_retribution.rs",
       "set": "bng"
     },
     {
       "name": "Fated Return",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/fated_return.rs",
       "set": "bng"
     },
     {
       "name": "Fearsome Temper",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/fearsome_temper.rs",
       "set": "bng"
     },
     {
       "name": "Felhide Brawler",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/felhide_brawler.rs",
       "set": "bng"
     },
@@ -146434,8 +146434,8 @@
     {
       "name": "Forgestoker Dragon",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/forgestoker_dragon.rs",
       "set": "bng"
     },
@@ -146458,16 +146458,16 @@
     {
       "name": "Gild",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/gild.rs",
       "set": "bng"
     },
     {
       "name": "Glimpse the Sun God",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/glimpse_the_sun_god.rs",
       "set": "bng"
     },
@@ -146482,24 +146482,24 @@
     {
       "name": "Gorgon's Head",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/gorgon_s_head.rs",
       "set": "bng"
     },
     {
       "name": "Graverobber Spider",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/graverobber_spider.rs",
       "set": "bng"
     },
     {
       "name": "Grisly Transformation",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/grisly_transformation.rs",
       "set": "bng"
     },
@@ -146522,32 +146522,32 @@
     {
       "name": "Hero of Leina Tower",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/hero_of_leina_tower.rs",
       "set": "bng"
     },
     {
       "name": "Heroes' Podium",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/heroes_podium.rs",
       "set": "bng"
     },
     {
       "name": "Hunter's Prowess",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/hunter_s_prowess.rs",
       "set": "bng"
     },
     {
       "name": "Karametra, God of Harvests",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/karametra_god_of_harvests.rs",
       "set": "bng"
     },
@@ -146562,8 +146562,8 @@
     {
       "name": "Kiora, the Crashing Wave",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/kiora_the_crashing_wave.rs",
       "set": "bng"
     },
@@ -146578,40 +146578,40 @@
     {
       "name": "Lightning Volley",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/lightning_volley.rs",
       "set": "bng"
     },
     {
       "name": "Meletis Astronomer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/meletis_astronomer.rs",
       "set": "bng"
     },
     {
       "name": "Mindreaver",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/mindreaver.rs",
       "set": "bng"
     },
     {
       "name": "Mischief and Mayhem",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/mischief_and_mayhem.rs",
       "set": "bng"
     },
     {
       "name": "Mogis, God of Slaughter",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/mogis_god_of_slaughter.rs",
       "set": "bng"
     },
@@ -146682,8 +146682,8 @@
     {
       "name": "Odunos River Trawler",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/odunos_river_trawler.rs",
       "set": "bng"
     },
@@ -146698,8 +146698,8 @@
     {
       "name": "Oracle's Insight",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/oracle_s_insight.rs",
       "set": "bng"
     },
@@ -146722,8 +146722,8 @@
     {
       "name": "Peregrination",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/peregrination.rs",
       "set": "bng"
     },
@@ -146746,8 +146746,8 @@
     {
       "name": "Phenax, God of Deception",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/phenax_god_of_deception.rs",
       "set": "bng"
     },
@@ -146762,8 +146762,8 @@
     {
       "name": "Pillar of War",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/pillar_of_war.rs",
       "set": "bng"
     },
@@ -146778,16 +146778,16 @@
     {
       "name": "Plea for Guidance",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/plea_for_guidance.rs",
       "set": "bng"
     },
     {
       "name": "Ragemonger",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/ragemonger.rs",
       "set": "bng"
     },
@@ -146802,8 +146802,8 @@
     {
       "name": "Reap What Is Sown",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/reap_what_is_sown.rs",
       "set": "bng"
     },
@@ -146834,8 +146834,8 @@
     {
       "name": "Scourge of Skola Vale",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/scourge_of_skola_vale.rs",
       "set": "bng"
     },
@@ -146874,16 +146874,16 @@
     {
       "name": "Silent Sentinel",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/silent_sentinel.rs",
       "set": "bng"
     },
     {
       "name": "Siren Song Lyre",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/siren_song_lyre.rs",
       "set": "bng"
     },
@@ -146906,8 +146906,8 @@
     {
       "name": "Skyreaping",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/skyreaping.rs",
       "set": "bng"
     },
@@ -146922,8 +146922,8 @@
     {
       "name": "Spirit of the Labyrinth",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/spirit_of_the_labyrinth.rs",
       "set": "bng"
     },
@@ -146938,24 +146938,24 @@
     {
       "name": "Stormcaller of Keranos",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/stormcaller_of_keranos.rs",
       "set": "bng"
     },
     {
       "name": "Sunbond",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/sunbond.rs",
       "set": "bng"
     },
     {
       "name": "Thassa's Rebuff",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/thassa_s_rebuff.rs",
       "set": "bng"
     },
@@ -146986,8 +146986,8 @@
     {
       "name": "Unravel the Aether",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/unravel_the_aether.rs",
       "set": "bng"
     },
@@ -147034,8 +147034,8 @@
     {
       "name": "Xenagos, God of Revels",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/xenagos_god_of_revels.rs",
       "set": "bng"
     }
