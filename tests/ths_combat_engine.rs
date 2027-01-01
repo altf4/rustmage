@@ -817,6 +817,35 @@ fn inactive_dash_cast_and_speed_haste_cannot_hide_a_required_attacker() {
 }
 
 #[test]
+fn source_haste_checks_delve_receipts_and_station_counters() {
+    for name in ["Soulflayer", "Galvanizing Sawship"] {
+        let mut g = scenario(P);
+        g.state
+            .combat_rules
+            .get_or_insert_default()
+            .require_attack_until_cleanup = [1, 0];
+        for _ in 0..64 {
+            let id = put(&mut g, P, name, Zone::Battlefield);
+            g.state.objects[id as usize].summoning_sick = true;
+        }
+        let last = put(&mut g, P, name, Zone::Battlefield);
+        g.state.objects[last as usize].summoning_sick = true;
+        if name == "Soulflayer" {
+            let source = g.object_ref(last);
+            g.state
+                .roles
+                .get_or_insert_default()
+                .record_delved_keywords(source, Keywords::HASTE);
+        } else {
+            g.add_counter(last, CounterKind::Charge, 3);
+        }
+        g.state.pending = Pending::Attackers;
+        g.state.step = Step::Attackers;
+        check_only_attacker(g, last);
+    }
+}
+
+#[test]
 fn source_haste_conditions_share_counts_across_copies() {
     for name in [
         "Goblin Tomb Raider",
