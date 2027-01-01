@@ -978,6 +978,86 @@ fn released_enchantments_need_a_legal_entry_before_paying_later_returns() {
 }
 
 #[test]
+fn a_released_copy_can_become_the_next_serpent_payment() {
+    let mut game = scenario(P);
+    let [first, second] =
+        [(); 2].map(|_| put(&mut game, P, "Floodtide Serpent", Zone::Battlefield));
+    let bear = put(&mut game, P, "Grizzly Bears", Zone::Battlefield);
+    let copy = put(&mut game, P, "Clever Impersonator", Zone::Hand);
+    cast(&mut game, copy, None);
+    passes(&mut game);
+    let object = Some(game.object_ref(bear));
+    act(&mut game, Action::ChooseEntryCopy { object });
+    settle(&mut game);
+    assert_eq!(game.object_view(copy).name, "Grizzly Bears");
+    let prison = put(&mut game, P, "Temporary Lockdown", Zone::Hand);
+    cast(&mut game, prison, None);
+    settle(&mut game);
+    for id in [bear, copy] {
+        assert_eq!(game.object_view(id).zone, Zone::Exile);
+    }
+    begin(&mut game);
+    act(&mut game, Action::Attack { card: first });
+    // The returning card cannot copy the departing prison.
+    reject(&mut game, Action::Attack { card: second });
+    let model = put(&mut game, Q, "Revenge of Ravens", Zone::Battlefield);
+    branch(&mut game, Action::Attack { card: second });
+    branch(&mut game, Action::FinishAttackers);
+    let object = game.object_ref(prison);
+    branch(&mut game, Action::ChooseAttackReturn { object });
+    let object = Some(game.object_ref(model));
+    branch(&mut game, Action::ChooseEntryCopy { object });
+    assert_eq!(game.object_view(copy).name, "Revenge of Ravens");
+    assert_eq!(game.object_view(copy).controller, P);
+    let object = game.object_ref(copy);
+    branch(&mut game, Action::ChooseAttackReturn { object });
+    assert_eq!(game.object_view(copy).zone, Zone::Hand);
+    assert_eq!(game.object_view(copy).name, "Clever Impersonator");
+    assert_eq!(game.state.attackers.len(), 2);
+}
+
+#[test]
+fn a_released_god_below_devotion_can_pay_despite_containment_priest() {
+    let mut game = scenario(P);
+    let [first, second] =
+        [(); 2].map(|_| put(&mut game, P, "Floodtide Serpent", Zone::Battlefield));
+    let god = put(&mut game, P, "Mogis, God of Slaughter", Zone::Battlefield);
+    for _ in 0..4 {
+        put(&mut game, P, "Walking Corpse", Zone::Battlefield);
+    }
+    let seventh = put(&mut game, P, "Hill Giant", Zone::Battlefield);
+    assert!(game.object_view(god).is_creature());
+    let prison = put(&mut game, P, "Touch the Spirit Realm", Zone::Hand);
+    cast(&mut game, prison, None);
+    passes(&mut game);
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(god),
+        },
+    );
+    if game.legal_actions().contains(&Action::FinishTargets) {
+        act(&mut game, Action::FinishTargets);
+    }
+    settle(&mut game);
+    assert_eq!(game.object_view(god).zone, Zone::Exile);
+    game.move_object(seventh, Zone::Hand);
+    put(&mut game, Q, "Containment Priest", Zone::Battlefield);
+    begin(&mut game);
+    act(&mut game, Action::Attack { card: first });
+    branch(&mut game, Action::Attack { card: second });
+    branch(&mut game, Action::FinishAttackers);
+    let object = game.object_ref(prison);
+    branch(&mut game, Action::ChooseAttackReturn { object });
+    assert_eq!(game.object_view(god).zone, Zone::Battlefield);
+    assert_eq!(game.object_view(god).kinds, ENCHANTMENT_KIND);
+    let object = game.object_ref(god);
+    branch(&mut game, Action::ChooseAttackReturn { object });
+    assert_eq!(game.object_view(god).zone, Zone::Hand);
+    assert_eq!(game.state.attackers.len(), 2);
+}
+
+#[test]
 fn returning_a_control_aura_must_leave_enough_enchantments_for_later_attack_costs() {
     let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &RETURN_COST)]);
     let mut game = scenario(P);
