@@ -12,7 +12,7 @@ const SET: &str = include_str!("../data/sets/ktk.json");
 const DECKS: &str = include_str!("../data/decks/ktk-set.json");
 const MEMBERS: usize = 254;
 
-const MORPH: &str = "An opponent saw an anonymous morph spell become a colorless 2/2";
+const MORPH: &str = "An anonymous morph spell resolved as a colorless 2/2";
 const PAID: &str = "Paying the printed morph cost turned a creature face up in place";
 const REVEAL: &str = "Revealing a matching hand card turned a morph face up in place";
 const TURN_TRIGGER: &str = "Turning a morph face up triggered a payoff on that exact event";
@@ -168,6 +168,7 @@ impl<'a> Resolution<'a> {
         (plans == 0).then(|| {
             json!({
                 "caster": cast.caster, "opposing_viewer": self.before.viewer,
+                "battlefield_viewer": self.after.viewer,
                 "payment": cast.payment, "creature": body.reference,
             })
         })
