@@ -128,6 +128,7 @@ decision_kinds! {
     RevealedLibraryLifeChoice(player),
     MilledSelection(player),
     HandCardChoice(player),
+    GuessManaValue(player, chosen, greater_than),
     RevealedDiscard(player, victim, excluded_kinds, minimum, maximum),
     RecoverMilled(player, filter),
     EntryTimestamp(player),

@@ -1202,6 +1202,10 @@ pub struct ResolutionPaidCast {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct ResolutionFreeCasts {
+    /// The answer survives announcement rollback. Project the choice separately
+    /// so the guesser cannot see the selected hand card or whether it qualified.
+    #[serde(skip)]
+    pub(super) hand_guess: Option<ManaValueGuessView>,
     #[serde(skip_serializing_if = "is_false")]
     pub discard_instead_of_mana: bool,
     #[serde(skip_serializing_if = "is_false")]
@@ -1261,6 +1265,7 @@ impl ResolutionFreeCasts {
             origin,
             remaining,
             casts_remaining,
+            hand_guess: None,
             additional_origin: None,
             include_owned_viewable_exile: false,
             discard_instead_of_mana: false,

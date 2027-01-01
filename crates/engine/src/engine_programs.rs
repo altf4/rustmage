@@ -12994,6 +12994,11 @@ impl Game {
                         return Ok(());
                     }
                 }
+                Instruction::GuessHandManaValueCastFree { greater_than } => {
+                    if self.start_hand_mana_value_guess(&item, greater_than) {
+                        return Ok(());
+                    }
+                }
                 Instruction::CastFilteredHandFree(_) => {
                     self.offer_hand_free_cast(item.controller, u128::MAX, None, false);
                     return Ok(());

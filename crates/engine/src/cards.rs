@@ -8811,6 +8811,11 @@ pub enum Instruction {
     },
     /// Offer one eligible hand spell without paying its mana cost during resolution.
     CastFilteredHandFree(CastFilter),
+    /// Choose privately. Only an incorrect guess by the damaged player
+    /// permits an immediate free cast of the exact chosen card.
+    GuessHandManaValueCastFree {
+        greater_than: u64,
+    },
     /// Cast any number of spells from the controller's current hand without paying their mana costs.
     CastAnyNumberFromHandFree,
     /// Offer one free spell from hand sharing a type with the triggering cast

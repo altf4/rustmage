@@ -48,7 +48,7 @@ pub mod behold;
 #[path = "engine_hand_choices.rs"]
 pub mod hand_choices;
 pub use behold::BeholdCostView;
-pub use hand_choices::{HandChoiceKind, HandChoiceView};
+pub use hand_choices::{HandChoiceKind, HandChoiceView, ManaValueGuessView};
 #[doc(hidden)]
 #[path = "engine_self_granted.rs"]
 pub mod self_granted;
@@ -3255,6 +3255,11 @@ enum Pending {
     HandCardChoice {
         player: Player,
     },
+    GuessManaValue {
+        player: Player,
+        chosen: ObjectRef,
+        greater_than: u64,
+    },
     RevealedDiscard {
         player: Player,
         victim: Player,
@@ -4709,6 +4714,8 @@ pub struct Observation {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub hand_choice: Option<HandChoiceView>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    pub mana_value_guess: Option<ManaValueGuessView>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub hand_deployment: Option<HandDeploymentView>,
     pub keep_types: Option<KeepTypesView>,
     pub linked_exile: Vec<LinkedExileView>,
@@ -6061,6 +6068,7 @@ impl Game {
             | Pending::Legend { player }
             | Pending::MilledSelection { player }
             | Pending::HandCardChoice { player }
+            | Pending::GuessManaValue { player, .. }
             | Pending::RevealedDiscard { player, .. }
             | Pending::RecoverMilled { player, .. }
             | Pending::EffectSearch { player }
@@ -10145,6 +10153,7 @@ impl Game {
                 }
             }
             Pending::EffectOptional { .. }
+            | Pending::GuessManaValue { .. }
             | Pending::SurveilIncrease { .. }
             | Pending::SpendTurnSkip { .. }
             | Pending::UntapStepChoice(_) => {
@@ -13228,6 +13237,11 @@ impl Game {
                 } else {
                     self.begin_turn();
                 }
+            }
+            Action::ChooseOptional { accept }
+                if matches!(self.state.pending, Pending::GuessManaValue { .. }) =>
+            {
+                self.guess_hand_mana_value(accept);
             }
             Action::ChooseOptional { accept }
                 if matches!(self.state.pending, Pending::SpendTurnSkip { .. }) =>
@@ -17763,6 +17777,7 @@ impl Game {
                 .map_or_else(Vec::new, |v| v.to_vec()),
             keep_types: self.keep_types_view(detail_rows),
             hand_choice: self.hand_choice_view(viewer, detail_rows),
+            mana_value_guess: self.mana_value_guess_view(viewer),
             hand_deployment: self.public_hand_deployment_view(),
             dream_exiles: s
                 .zone_rules
@@ -18550,6 +18565,7 @@ impl Game {
                 Pending::EquipmentAttachment { .. } => "equipment_attachment",
                 Pending::EffectLibrarySelection { .. } => "library_selection",
                 Pending::HandCardChoice { .. } => "hand_card_choice",
+                Pending::GuessManaValue { .. } => "guess_mana_value",
                 Pending::RevealedDiscard { .. } => "revealed_discard",
                 Pending::RecoverMilled { .. } => "recover_milled",
                 Pending::MilledSelection { .. } => "milled_selection",
@@ -18850,6 +18866,7 @@ impl Game {
                 .map(|offer| {
                     let mut view = offer.clone();
                     view.pending_cast = None;
+                    view.hand_guess = None;
                     if let std::borrow::Cow::Owned(cards) = self.resolution_cast_candidates(offer) {
                         view.remaining = cards;
                     }

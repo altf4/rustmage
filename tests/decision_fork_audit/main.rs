@@ -78,6 +78,7 @@ mod library;
 mod links;
 mod m15_chandra;
 mod m15_copy;
+mod m15_predicaments;
 mod m15_tormentor;
 mod m19_black_red;
 mod m19_blue_gold;
@@ -232,6 +233,7 @@ families! {
     bfz_processor: [ProcessExile],
     ktk_turns: [SpendTurnSkip],
     hands: [HandCardChoice],
+    m15_predicaments: [GuessManaValue],
     kld_counter_payment: [PlayerCounterAmount],
     kld_turn: [UntapStepSelection],
     xln_black_red: [RevealedLibraryLifeChoice],

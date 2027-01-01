@@ -741,6 +741,21 @@ const _: fn(manifest::FaceUpMethod) = |method| match method {
     | manifest::FaceUpMethod::Megamorph => (),
 };
 
+// Replaying the private hand pick and public answer recreates the exact
+// immediate casting offer, including the forced finish on a correct guess.
+check_record!(
+    ResolutionFreeCasts,
+    switch [],
+    replay [
+        hand_guess, discard_instead_of_mana, uncast_to_hand, siege_transformed,
+        paid, spell_kinds, casts_remaining, pending_cast, remaining_mana_value,
+        alternative_cost, maximum_mana_value, permanent_type, permanent_spell_only,
+        origin, additional_origin, include_owned_viewable_exile, exile_on_graveyard,
+        allow_lands, player, remaining
+    ]
+);
+check_record!(ManaValueGuessView, switch [], replay [player, greater_than, chosen, guessed_greater]);
+
 check_record!(search::LibrarySearchWindow, switch [], replay [owner, cards]);
 
 check_record!(
