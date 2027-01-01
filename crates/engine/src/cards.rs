@@ -14292,11 +14292,16 @@ pub enum CounterKind {
     Gem,
     Verse,
     Manifestation,
+    Fate,
 }
+// Each named kind has a distinct bit in live, projected and historical
+// counter masks. Extend that representation before exhausting the bits.
+const _: () = assert!(CounterKind::ALL.len() <= u128::BITS as usize);
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl CounterKind {
     /// Stable allocation order for mixed counter costs; existing kinds stay first.
-    pub const ALL: [Self; 123] = [
+    pub const ALL: [Self; 124] = [
         Self::PlusOne,
         Self::MinusOne,
         Self::Stun,
@@ -14420,6 +14425,7 @@ impl CounterKind {
         Self::Gem,
         Self::Verse,
         Self::Manifestation,
+        Self::Fate,
     ];
     #[doc(hidden)]
     pub const fn history_bit(self) -> u128 {
@@ -14548,6 +14554,7 @@ impl CounterKind {
                 | Self::Gem
                 | Self::Verse
                 | Self::Manifestation
+                | Self::Fate
         )
     }
 }
