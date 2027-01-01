@@ -1532,3 +1532,48 @@ fn a_tap_mana_ability_can_add_any_color_and_cause_simultaneous_life_loss() {
     }
     assert_eq!(game.snapshot(), indexed.snapshot());
 }
+
+#[test]
+fn counter_scaled_color_choices_use_each_sources_own_count_before_sacrifice() {
+    use rustmage::CounterKind;
+    for (name, kind, count, slot, leaves) in [
+        ("The Eternity Elevator", CounterKind::Charge, 20, 2, false),
+        ("Glittering Stockpile", CounterKind::Stash, 2, 1, true),
+    ] {
+        let p = Player::P1;
+        let mut game = window(p);
+        if kind == CounterKind::Charge {
+            put(&mut game, p, "Mirror Box", Zone::Battlefield);
+        }
+        let empty = put(&mut game, p, name, Zone::Battlefield);
+        let source = put(&mut game, p, name, Zone::Battlefield);
+        if kind == CounterKind::Charge {
+            game.add_counter(empty, kind, count - 1);
+        }
+        game.add_counter(source, kind, count);
+        announce_spell(&mut game, p, "Merfolk Trickster");
+        let (_, revision, attempt) = request(&game);
+        let before = game.snapshot();
+        let reserved = AutoTapOptions {
+            protected_sources: vec![game.object_ref(source)],
+            ..AutoTapOptions::default()
+        };
+        let blocked = game.auto_pay_mana(p, revision, attempt, &reserved).unwrap();
+        assert!(blocked.actions.is_empty());
+        assert_eq!(game.snapshot(), before);
+        let plan = verified_payment(&mut game, &AutoTapOptions::default());
+        assert!(
+            plan.actions
+                .iter()
+                .any(|a| matches!(a, Action::ActivateMana {
+            card, ability, production, ..
+        } if *card == source && *ability == slot && *production == [0,count as u32,0,0,0,0]))
+        );
+        assert!(!game.object_view(empty).tapped);
+        assert_eq!(game.object_view(source).zone == Zone::Graveyard, leaves);
+        assert_eq!(
+            game.state.players[p.index()].mana,
+            [0, count as u32 - 2, 0, 0, 0, 0]
+        );
+    }
+}

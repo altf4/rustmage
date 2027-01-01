@@ -94,6 +94,12 @@ pub(super) fn deterministic_output(recipe: ManaProduction) -> bool {
             | ManaProduction::ChosenColor(_)
             | ManaProduction::CommanderIdentity
             | ManaProduction::CountSubtype { .. }
+            // Source counters are local to this incarnation. Ordinary mana
+            // costs cannot move them, and sacrifice uses the departing count.
+            | ManaProduction::ChoiceStat {
+                amount: &StatValue::SourceCounters(_),
+                ..
+            }
     )
 }
 
@@ -458,7 +464,6 @@ impl Game {
                 let index = index as u16;
                 let cost = ability.cost;
                 if ability.origin != ActivationOrigin::Battlefield
-                    || ability.guard != crate::cards::ActivationGuard::Always
                     || object.card.activation_is_template(index)
                 {
                     continue;
@@ -486,6 +491,18 @@ impl Game {
                     }
                     continue;
                 };
+                // A threshold on the very same counters is stable too.
+                // activation_cost_available below checks the current amount.
+                if ability.guard != crate::cards::ActivationGuard::Always
+                    && !matches!(
+                        (ability.guard, recipe.base()),
+                        (crate::cards::ActivationGuard::SourceCounterAtLeast { kind, .. },
+                            ManaProduction::ChoiceStat { amount: &StatValue::SourceCounters(counted), .. })
+                            if kind == counted
+                    )
+                {
+                    continue;
+                }
                 if !ordinary_mana::activation(object.card, index, ability)
                     || (cost.life != 0
                         && (!allow_life || life_available <= extra_life + i128::from(cost.life)))
