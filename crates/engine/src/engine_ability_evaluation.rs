@@ -563,7 +563,12 @@ struct CreatureSubtypeSources {
 fn creature_subtype_sources_for_world<W: CharacteristicWorld + ?Sized>(
     world: &W,
 ) -> Rc<CreatureSubtypeSources> {
-    current(world, |layers| layers.creature_subtype_sources.clone())
+    // A characteristic query and a tap overlay preserve the static
+    // inventory, controllers, entry choices and provider timestamps. Only
+    // share this list, never the result of applying it to a recipient.
+    let owner = world.characteristic_row_owner();
+    owner
+        .and_then(|owner| current_owner(owner, |layers| layers.creature_subtype_sources.clone()))
         .flatten()
         .unwrap_or_else(|| {
             let mut facts = CreatureSubtypeSources {
@@ -636,9 +641,11 @@ fn creature_subtype_sources_for_world<W: CharacteristicWorld + ?Sized>(
                 }
             }
             let facts = Rc::new(facts);
-            current(world, |layers| {
-                layers.creature_subtype_sources = Some(Rc::clone(&facts));
-            });
+            if let Some(owner) = owner {
+                current_owner(owner, |layers| {
+                    layers.creature_subtype_sources = Some(Rc::clone(&facts));
+                });
+            }
             facts
         })
 }
