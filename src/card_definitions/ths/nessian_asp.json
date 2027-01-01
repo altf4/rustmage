@@ -1,0 +1,60 @@
+{
+  "name": "Nessian Asp",
+  "catalogue_id": 19788,
+  "oracle_id": "8b46e077-f667-432f-ab5b-8256a7378311",
+  "facts_sha256": "3d7af5d315fabd6fcb71614b2040651e78d867a9937a949720bc7182e8d1e289",
+  "physical_metadata_sha256": "0f077630b0ec7f8c6c381e2119349ca941e7c4a67f9fa70f05391c81037d403a",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/n/NessianAsp.java",
+  "java_sha256": "4ade43b056817b6e716addf95f22be3592db8a55b3e16122e052c1c1df2cda3f",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/MonstrosityAbility.java",
+      "sha256": "9c445293c9d2dde6e3b61ca056c84682d2bf7a017bcdf58b422093613850962f"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/ReachAbility.java",
+      "sha256": "99cf1067899dff68c26a4d403159b7f70653df59b029831c5b4979f4e2afc559"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/release-notes-2013-09-16",
+  "scryfall_reference": {
+    "scryfall_id": "2d922596-4c2d-47fd-8c28-0e62972effbf",
+    "set": "ths",
+    "collector_number": "164",
+    "uri": "https://scryfall.com/card/ths/164/nessian-asp?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/2d922596-4c2d-47fd-8c28-0e62972effbf",
+    "type_line": "Creature — Snake",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Aths+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "de0cabc8d2c49cedd1b9ccc25f75e02f507df2d28ab14815a44f08400dc1db03",
+    "oracle_text_sha256": "aaef0393c8a7e59a381beaf436e5fa206c3b13cb2ddf5a9be0d8bb749a334ebd"
+  },
+  "complete": false
+}
