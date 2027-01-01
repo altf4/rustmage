@@ -130,7 +130,7 @@ struct Layers {
     battlefield_graveyard_entries: Option<linear::IdSet>,
     ignores_defender: Option<linear::IdSet>,
     cannot_block: Option<linear::IdSet>,
-    static_attack_requirements: Option<Rc<combat_restrictions::StaticAttackRequirements>>,
+    static_combat_requirements: Option<Rc<combat_restrictions::StaticCombatRequirements>>,
     static_block_rules: Option<Rc<blocking::StaticBlockRules>>,
     flying_attack_restrictions: Option<FlyingAttackRestrictions>,
     target_cost_index: [Option<Rc<target_costs::TargetCostIndex>>; 4],
@@ -263,7 +263,7 @@ pub(super) fn during_visit<T>(
             battlefield_graveyard_entries: None,
             ignores_defender: None,
             cannot_block: None,
-            static_attack_requirements: None,
+            static_combat_requirements: None,
             static_block_rules: None,
             flying_attack_restrictions: None,
             target_cost_index: Default::default(),
@@ -688,16 +688,16 @@ pub(super) fn creature_subtype_sources<W: CharacteristicWorld + ?Sized>(
     })
 }
 
-pub(super) fn static_attack_requirements(
+pub(super) fn static_combat_requirements(
     game: &Game,
-) -> Rc<combat_restrictions::StaticAttackRequirements> {
-    if let Some(rules) = current(game, |layers| layers.static_attack_requirements.clone()).flatten()
+) -> Rc<combat_restrictions::StaticCombatRequirements> {
+    if let Some(rules) = current(game, |layers| layers.static_combat_requirements.clone()).flatten()
     {
         return rules;
     }
-    let rules = Rc::new(combat_restrictions::StaticAttackRequirements::new(game));
+    let rules = Rc::new(combat_restrictions::StaticCombatRequirements::new(game));
     current(game, |layers| {
-        layers.static_attack_requirements = Some(Rc::clone(&rules));
+        layers.static_combat_requirements = Some(Rc::clone(&rules));
     });
     rules
 }

@@ -194,6 +194,7 @@ impl Game {
                                 | StaticAbilityFragment::AttachedAttackerMustBeBlocked
                                 | StaticAbilityFragment::AttachedAttackerMustBeBlockedByType(_)
                                 | StaticAbilityFragment::BlocksEachCombat
+                                | StaticAbilityFragment::AttachedCreatureBlocksEachCombat
                                 | StaticAbilityFragment::MustBeBlockedByAll
                         )
                     })
@@ -379,6 +380,8 @@ impl Game {
             0
         } else {
             self.opposing_block_choices(object.controller)
+                + ability_evaluation::static_combat_requirements(self)
+                    .attached_block_count(self.object_ref(id))
         };
         global
             + object
