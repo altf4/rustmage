@@ -387,6 +387,15 @@ fn only_current_extra_turns_forbid_declaration_even_for_a_required_attacker() {
 
 #[test]
 fn conditional_extra_block_capacity_counts_distinct_pairs_only_while_active() {
+    const LURE: CardRules = CardRules {
+        effect: Effect::Creature(2, 2),
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[StaticAbilityFragment::MustBeBlockedByAll],
+        }],
+        ..CardRules::EMPTY
+    };
     const ADDITIONAL: CardRules = CardRules {
         effect: Effect::Permanent,
         static_groups: &[StaticAbilityGroup {
@@ -419,7 +428,11 @@ fn conditional_extra_block_capacity_counts_distinct_pairs_only_while_active() {
     };
     let bear = Card::from_name("Bear Cub").unwrap();
     let provider = Card::from_name("Mind Stone").unwrap();
-    let _rules = fixture_rules::activate(&[(bear, &MULTIPLE), (provider, &ADDITIONAL)]);
+    let _rules = fixture_rules::activate(&[
+        (bear, &MULTIPLE),
+        (provider, &ADDITIONAL),
+        (Card::GoblinPiker, &LURE),
+    ]);
     let mut g = scenario(P);
     let blocker = spawn(&mut g, Q, bear, Zone::Battlefield);
     assert_eq!(g.blocker_capacity(blocker), 1);
@@ -441,6 +454,19 @@ fn conditional_extra_block_capacity_counts_distinct_pairs_only_while_active() {
     blank.remove_abilities_exact(&[exact], exact, Q, AnimationDuration::Permanent);
     assert_eq!(blank.blocker_capacity(blocker), 1);
     assert!(!blank.keywords(blocker).contains(Keywords::REACH));
+    let mut forced = g.clone();
+    let lures = [(); 2].map(|_| spawn(&mut forced, P, Card::GoblinPiker, Zone::Battlefield));
+    reach(&mut forced, |g| g.state.pending == Pending::Attackers);
+    for card in lures {
+        act(&mut forced, Action::Attack { card });
+    }
+    act(&mut forced, Action::FinishAttackers);
+    reach(&mut forced, |g| g.state.pending == Pending::Blockers);
+    for attacker in lures {
+        reject(&mut forced, Action::FinishBlockers);
+        branch(&mut forced, Action::Block { blocker, attacker });
+    }
+    branch(&mut forced, Action::FinishBlockers);
     let mut menace = g.clone();
     let partner = put(&mut menace, Q, "Serra Angel", Zone::Battlefield);
     let attacker = put(&mut menace, P, "Hill Giant", Zone::Battlefield);

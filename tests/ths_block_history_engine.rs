@@ -285,6 +285,10 @@ fn a_packet_created_after_the_last_combat_expires_and_does_not_wait_for_another_
     let _fixture = fixture_rules::activate(&[(Card::Shock, &REMEMBER)]);
     let mut g = scenario(P);
     let body = put(&mut g, Q, "Bear Cub", Zone::Battlefield);
+    let mut no_targets = g.clone();
+    remember(&mut no_targets, &[]);
+    settle(&mut no_targets);
+    assert!(no_targets.observe(P).delayed_steps.is_none());
     g.state.step = Step::Main2;
     remember(&mut g, &[body]);
     settle(&mut g);
