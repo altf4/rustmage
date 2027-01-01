@@ -224,3 +224,119 @@ fn attacking_creatures_including_the_provider_are_protected_only_while_controlle
     hit(&mut game, enemy, Target::Card(attacker), true, true);
     assert_eq!(game.object_view(attacker).damage, 2);
 }
+
+const CONDITIONAL_AURA: CardRules = CardRules {
+    effect: Effect::Aura(one(TargetRule::CREATURE)),
+    aura: Some(AuraSpec::CREATURE),
+    static_groups: &[StaticAbilityGroup {
+        line: 1,
+        first_layer: AbilityLayer::Ability,
+        fragments: &[
+            StaticAbilityFragment::AttachmentConditionalBonus {
+                condition: StatValue::AttachedPermanentOfKinds(ENCHANTMENT_KIND),
+                bonus: EquipmentSpec {
+                    stats: Stats {
+                        power: 0,
+                        toughness: 0,
+                    },
+                    keywords: Keywords::DOUBLE_STRIKE,
+                },
+            },
+            StaticAbilityFragment::PreventDamageByAttachedUnlessKinds(ENCHANTMENT_KIND),
+        ],
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn conditional_aura_switches_between_damage_prevention_and_double_strike_as_types_change() {
+    let _rules =
+        fixture_rules::activate(&[(Card::from_name("Pacifism").unwrap(), &CONDITIONAL_AURA)]);
+    let p = Player::P0;
+    let q = p.other();
+    let mut game = scenario(p);
+    let bearer = put(&mut game, q, "Hill Giant", Zone::Battlefield);
+    let aura = put(&mut game, p, "Pacifism", Zone::Hand);
+    cast(&mut game, aura, Some(Target::Card(bearer)));
+    settle(&mut game);
+    assert!(!game.keywords(bearer).contains(Keywords::DOUBLE_STRIKE));
+    hit(&mut game, bearer, Target::Player(p), false, true);
+    hit(&mut game, bearer, Target::Player(p), true, true);
+    assert_eq!(game.state.players[p.index()].life, 20);
+    hit(&mut game, bearer, Target::Player(p), false, false);
+    assert_eq!(game.state.players[p.index()].life, 19);
+    let mut stripped = game.clone();
+    stripped.remove_abilities_exact(
+        &[stripped.object_ref(bearer)],
+        stripped.object_ref(aura),
+        p,
+        AnimationDuration::EndOfTurn,
+    );
+    hit(&mut stripped, bearer, Target::Player(p), true, true);
+    assert_eq!(stripped.state.players[p.index()].life, 19);
+    let change = put(&mut game, p, "Jump Scare", Zone::Hand);
+    cast(&mut game, change, Some(Target::Card(bearer)));
+    settle(&mut game);
+    assert!(game.keywords(bearer).contains(Keywords::DOUBLE_STRIKE));
+    hit(&mut game, bearer, Target::Player(p), true, true);
+    assert_eq!(game.state.players[p.index()].life, 18);
+    expire(&mut game);
+    assert!(!game.keywords(bearer).contains(Keywords::DOUBLE_STRIKE));
+    hit(&mut game, bearer, Target::Player(p), true, true);
+    assert_eq!(game.state.players[p.index()].life, 18);
+    game.move_object(aura, Zone::Graveyard);
+    hit(&mut game, bearer, Target::Player(p), true, true);
+    assert_eq!(game.state.players[p.index()].life, 17);
+}
+
+const FORTIFY: CardRules = CardRules {
+    effect: Effect::Creature(2, 5),
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost::mana(ManaCost::with_symbols(4, &[ChoiceColor::White])),
+        one(TargetRule::CREATURE),
+        &[Instruction::PreventDamageToSourceFromTargetsThisTurn],
+    )],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn prevention_tracks_both_incarnations_for_each_hit_until_cleanup() {
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &FORTIFY)]);
+    let p = Player::P1;
+    let mut game = scenario(p);
+    let recipient = put(&mut game, p, "Grizzly Bears", Zone::Battlefield);
+    let other = put(&mut game, p, "Hill Giant", Zone::Battlefield);
+    let dealer = put(&mut game, p.other(), "Hill Giant", Zone::Battlefield);
+    let unrelated = put(&mut game, p.other(), "Bear Cub", Zone::Battlefield);
+    activate(&mut game, recipient, Some(dealer));
+    for viewer in [p, p.other()] {
+        let view = game.observe(viewer);
+        let shield = &view.creature_damage_shields[0];
+        assert_eq!(shield.source, game.object_ref(recipient));
+        assert_eq!(
+            shield.scope,
+            CreatureDamageShieldScope::FromPermanentToSource(game.object_ref(dealer))
+        );
+    }
+    for changed in [dealer, recipient] {
+        let mut blink = game.clone();
+        blink.move_object(changed, Zone::Exile);
+        blink.move_object(changed, Zone::Battlefield);
+        hit(&mut blink, dealer, Target::Card(recipient), false, true);
+        assert_eq!(blink.object_view(recipient).damage, 1);
+    }
+    let mut expired = game.clone();
+    expire(&mut expired);
+    assert!(expired.observe(p).creature_damage_shields.is_empty());
+    hit(&mut expired, dealer, Target::Card(recipient), true, true);
+    assert_eq!(expired.object_view(recipient).damage, 1);
+    game.change_controller(game.object_ref(dealer), p);
+    hit(&mut game, dealer, Target::Card(recipient), true, true);
+    hit(&mut game, dealer, Target::Card(recipient), false, true);
+    assert_eq!(game.object_view(recipient).damage, 0);
+    hit(&mut game, dealer, Target::Card(other), false, true);
+    assert_eq!(game.object_view(other).damage, 1);
+    hit(&mut game, unrelated, Target::Card(recipient), true, true);
+    hit(&mut game, dealer, Target::Card(recipient), false, false);
+    assert_eq!(game.object_view(recipient).damage, 2);
+}

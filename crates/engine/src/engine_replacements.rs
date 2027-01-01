@@ -385,6 +385,8 @@ pub enum CreatureDamageShieldScope {
         remaining: u64,
     },
     ToPermanent(ObjectRef),
+    /// The shield's source is its exact recipient. This reference identifies the dealer.
+    FromPermanentToSource(ObjectRef),
     ToPermanentFromColorless(ObjectRef),
     ToRecipientFromColor {
         recipient: BoundTarget,
@@ -3871,6 +3873,11 @@ impl Game {
                             matches!(event.target, Target::Card(id) if self.object_ref(id) == object),
                             DamagePreventionKind::ControlledCreaturesThisTurn(shield.id),
                         ),
+                        CreatureDamageShieldScope::FromPermanentToSource(dealer) => (
+                            event.source.reference == dealer
+                                && matches!(event.target, Target::Card(id) if self.object_ref(id) == shield.source),
+                            DamagePreventionKind::ControlledCreaturesThisTurn(shield.id),
+                        ),
                         CreatureDamageShieldScope::ToPermanentFromColorless(object) => (
                             event.source.facts.colors() == 0
                                 && matches!(event.target, Target::Card(id) if self.object_ref(id) == object),
@@ -6838,9 +6845,13 @@ impl Game {
                 }
                 ([choice @ DamageReplacement::Printed(effect)], []) => {
                     match effect.spec() {
-                        ReplacementSpec::DoubleDamageToController
+                        ReplacementSpec::DoubleDamage
+                        | ReplacementSpec::DoubleDamageToController
                         | ReplacementSpec::DoubleDamageToSelf => {
                             Self::double_damage(&mut batch.events[batch.next]);
+                        }
+                        ReplacementSpec::PreventDamageToControlledAttackers => {
+                            batch.events[batch.next].amount = 0;
                         }
                         ReplacementSpec::PreventSelfDamageAndRemoveOneCounter(kind) => {
                             self.prevent_damage_removing_one_counter(*effect, kind, batch);

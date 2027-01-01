@@ -1589,6 +1589,8 @@ pub enum StaticAbilityFragment {
     PreventAttachedCombatDamage,
     /// Prevent all preventable damage dealt by the attached permanent.
     PreventDamageByAttached,
+    /// Prevent damage dealt by the bearer while it lacks every listed card type.
+    PreventDamageByAttachedUnlessKinds(u16),
     /// Prevent all preventable damage dealt to the attached permanent.
     PreventDamageToAttached,
     CannotBeBlockedByCreaturesWithKeyword(Keywords),

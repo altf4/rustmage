@@ -16730,8 +16730,13 @@ impl Game {
             Target::Card(id) => Some(self.object_ref(id)),
             _ => None,
         };
-        self.live_attachments_with(event.source.reference, |fragment| {
-            matches!(fragment, StaticAbilityFragment::PreventDamageByAttached)
+        let dealer_kinds = event.source.facts.kinds;
+        self.live_attachments_with(event.source.reference, move |fragment| match *fragment {
+            StaticAbilityFragment::PreventDamageByAttached => true,
+            StaticAbilityFragment::PreventDamageByAttachedUnlessKinds(mask) => {
+                dealer_kinds & mask == 0
+            }
+            _ => false,
         })
         .chain(recipient.into_iter().flat_map(move |recipient| {
             self.live_attachments_with(recipient, |fragment| {

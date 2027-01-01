@@ -6343,6 +6343,8 @@ pub enum Instruction {
     PreventPlayerDamageThisTurn,
     /// Prevent damage to this exact source until cleanup, independent of control.
     PreventDamageToSourceThisTurn,
+    /// Prevent only damage from the targeted permanents to this exact source until cleanup.
+    PreventDamageToSourceFromTargetsThisTurn,
     /// Prevent damage to creatures the resolving effect's controller controls this turn.
     PreventControlledCreatureDamageThisTurn,
     /// Prevent combat damage this turn to permanents of this subtype under the resolving controller.

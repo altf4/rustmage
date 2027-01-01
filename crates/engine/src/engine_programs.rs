@@ -10720,15 +10720,27 @@ impl Game {
                         &item,
                         CreatureDamageShieldScope::CombatToControlledSubtype(subtype),
                     ),
-                Instruction::PreventDamageToSourceThisTurn => {
+                Instruction::PreventDamageToSourceThisTurn
+                | Instruction::PreventDamageToSourceFromTargetsThisTurn => {
                     if item.source.is_some_and(|source| {
                         self.on_battlefield(source.id)
                             && self.object_ref(source.id) == source.object
                     }) {
-                        self.prevent_creature_damage_this_turn(
-                            &item,
-                            CreatureDamageShieldScope::Source,
-                        );
+                        if matches!(instruction, Instruction::PreventDamageToSourceThisTurn) {
+                            self.prevent_creature_damage_this_turn(
+                                &item,
+                                CreatureDamageShieldScope::Source,
+                            );
+                        } else {
+                            for dealer in self.permanent_subjects(&item, Subject::Targets) {
+                                self.prevent_creature_damage_this_turn(
+                                    &item,
+                                    CreatureDamageShieldScope::FromPermanentToSource(
+                                        self.object_ref(dealer),
+                                    ),
+                                );
+                            }
+                        }
                     }
                 }
                 Instruction::PreventControlledCreatureDamageThisTurn => self
