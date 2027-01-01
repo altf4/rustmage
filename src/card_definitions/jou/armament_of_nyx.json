@@ -111,5 +111,8 @@
     "response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
     "oracle_text_sha256": "c8992c45bd76171b1bd2021a52fdc477cb8708a4da55f78ce4643025f6f916d8"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "jou_white_blue_attachment_cards::armament_switches_with_the_enchanted_creatures_current_types"
+  ]
 }

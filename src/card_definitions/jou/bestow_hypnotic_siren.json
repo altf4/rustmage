@@ -101,5 +101,8 @@
     "response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
     "oracle_text_sha256": "2617f885c6bc2551adef57cc12d0e14fafc51a558d9b9b0a5349fc941513345a"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "jou_white_blue_attachment_cards::bestow_prices_three_auras_and_preserves_the_creature_on_failed_or_ended_attachment"
+  ]
 }

@@ -136,5 +136,8 @@
     "response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
     "oracle_text_sha256": "70410df4e9f3b30998f310e0945568d266e47eafe59c23605f247f5a55b18d8e"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "jou_white_blue_attachment_cards::obstinacy_requires_our_creature_then_sacrifices_only_after_damage_and_target_selection"
+  ]
 }

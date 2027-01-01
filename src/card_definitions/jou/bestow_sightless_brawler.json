@@ -91,5 +91,9 @@
     "response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
     "oracle_text_sha256": "04d122401700eee7182ee140926987e4a239a26395a3dfe281b14f19f9e64be1"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "jou_white_blue_attachment_cards::bestow_prices_three_auras_and_preserves_the_creature_on_failed_or_ended_attachment",
+    "jou_white_blue_attachment_cards::brawler_and_its_bearer_need_company_but_can_attack_together"
+  ]
 }
