@@ -302,6 +302,42 @@ fn artisan_can_decline_copy_its_own_incarnation_or_copy_twice_without_entering()
         self_copy.object_view(artisan).card,
         Card::from_name("Artisan of Forms").unwrap()
     );
+    // Copying itself retains a second instance alongside the printed one.
+    // The triggers choose independent targets and resolve in reverse order.
+    jump(&mut self_copy, artisan);
+    let choices: Vec<_> = self_copy
+        .legal_actions()
+        .into_iter()
+        .filter(|action| matches!(action, Action::PutTrigger { .. }))
+        .collect();
+    assert_eq!(choices.len(), 2);
+    assert_ne!(choices[0], choices[1]);
+    for choice in choices {
+        let mut trial = self_copy.clone();
+        branch(&mut trial, choice);
+        aim(&mut trial, Target::Card(elf));
+        aim(&mut trial, Target::Card(artisan));
+        assert_eq!(trial.state.stack.len(), 3);
+        assert_ne!(trial.state.stack[1].id, trial.state.stack[2].id);
+        for retained in [2, 1] {
+            passes(&mut trial);
+            branch(&mut trial, Action::ChooseOptional { accept: true });
+            assert_eq!(
+                trial
+                    .object_view(artisan)
+                    .copied_triggers
+                    .unwrap()
+                    .templates()
+                    .len(),
+                retained
+            );
+        }
+        settle(&mut trial);
+        assert_eq!(trial.object_ref(artisan), exact);
+        assert_eq!(trial.object_view(artisan).card, trial.object_view(elf).card);
+        assert_eq!(trial.state.players[0].cards_drawn_this_turn, 0);
+        assert_eq!(stats(&trial, artisan), (2, 2));
+    }
 
     aim(&mut g, Target::Card(elf));
     let mut stale = g.clone();
