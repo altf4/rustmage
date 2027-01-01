@@ -24,6 +24,8 @@ pub(super) struct StaticCombatRequirements {
     defender_qualifies: [bool; 2],
     required_land_types: linear::IdMap<u8>,
     defender_land_types: [u8; 2],
+    defender_permission: [bool; 2],
+    modified_permission: [bool; 2],
     cannot_attack_now: linear::IdSet,
     // The keys come from printed subtype predicates. More copies of a
     // provider only update the corresponding counts and exact exceptions.
@@ -42,7 +44,6 @@ impl StaticCombatRequirements {
         use ability_world::CharacteristicWorld;
         let mut rules = Self::default();
         let mut wanted_lands = 0u8;
-        let mut defender_permission = [false; 2];
         let extra_turn = game
             .state
             .turn_schedule
@@ -86,9 +87,11 @@ impl StaticCombatRequirements {
                         continue;
                     }
                     match *fragment {
-                        F::ControlledAttackWithoutDefender
-                        | F::ControlledModifiedAttackWithoutDefender => {
-                            defender_permission[controller] = true;
+                        F::ControlledAttackWithoutDefender => {
+                            rules.defender_permission[controller] = true;
+                        }
+                        F::ControlledModifiedAttackWithoutDefender => {
+                            rules.modified_permission[controller] = true;
                         }
                         F::ControlledCreaturesAttackEachCombat => rules.controlled[controller] += 1,
                         F::ControlledAttacksRequireSubtype(kind) => {
@@ -182,8 +185,10 @@ impl StaticCombatRequirements {
                     let (defender, possible_haste) = keyword_bounds(id);
                     if object.summoning_sick && !possible_haste
                         || defender
-                            && !defender_permission[object.controller.index()]
+                            && !rules.defender_permission[object.controller.index()]
                             && !permission.contains(id)
+                            && !(rules.modified_permission[object.controller.index()]
+                                && query.indexed_attack_modification(id))
                             && !object
                                 .card
                                 .static_fragments()
@@ -981,28 +986,28 @@ impl Game {
             return false;
         }
         let keywords = self.keywords(id);
+        let rules =
+            std::cell::LazyCell::new(|| ability_evaluation::static_combat_requirements(self));
         (!object.summoning_sick || keywords.contains(Keywords::HASTE))
             && (keywords.contains(Keywords::FLYING)
-                || !ability_evaluation::flying_attack_restrictions(self).require_flying_or_islandwalk
-                || self.active_rule_fragment(id, |fragment| matches!(
-                    fragment,
-                    crate::cards::StaticAbilityFragment::Landwalk(crate::cards::BasicLandType::Island)
-                )))
+                || !ability_evaluation::flying_attack_restrictions(self)
+                    .require_flying_or_islandwalk
+                || self.active_rule_fragment(id, |fragment| {
+                    matches!(
+                        fragment,
+                        crate::cards::StaticAbilityFragment::Landwalk(
+                            crate::cards::BasicLandType::Island
+                        )
+                    )
+                }))
             && (!keywords.contains(Keywords::DEFENDER)
-                || ability_evaluation::ignores_defender(self,id)
-                || self.state.static_sources.iter().copied().any(|source| {
-                    self.state.objects[source as usize].controller == actor
-                        && self.active_rule_fragment(source,|fragment| match fragment {
-                            crate::cards::StaticAbilityFragment::ControlledAttackWithoutDefender => true,
-                            crate::cards::StaticAbilityFragment::ControlledModifiedAttackWithoutDefender =>
-                                ability_world::CharacteristicWorld::has_modification(self,id),
-                            _=>false,
-                        })
-                })
+                || ability_evaluation::ignores_defender(self, id)
+                || rules.defender_permission[actor.index()]
+                || rules.modified_permission[actor.index()]
+                    && ability_world::CharacteristicWorld::has_modification(self, id)
                 || self.source_ignores_defender(actor, id))
             && !self.combat_restricted(id, true)
             && {
-                let rules = ability_evaluation::static_combat_requirements(self);
                 let required = &rules.required_types[actor.index()];
                 legality_work::charge(required.len());
                 rules.permits_defender(id, actor.other())

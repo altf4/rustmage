@@ -1710,17 +1710,70 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         }
         (stats, keywords)
     }
-    /// Only resolve printed conditions built entirely from point lookups.
-    /// A board-wide predicate still belongs to the bounded attacker check.
-    fn possible_haste_condition(&self, source: CardId, condition: StatValue) -> bool {
+    /// Resolve indexed leaves and share source-independent totals across copies.
+    /// Leave unsupported conditions to the bounded attacker check.
+    fn possible_haste_condition(
+        &self,
+        source: CardId,
+        condition: StatValue,
+        totals: &RefCell<Vec<(Player, StatValue, i128)>>,
+    ) -> bool {
+        let owner = self.object(source).controller;
+        let reference = self.reference(source);
         let unknown = std::cell::Cell::new(false);
+        let shared = |term| {
+            let cached = totals.borrow();
+            if let Some(n) = legality_work::rows(&cached)
+                .iter()
+                .find_map(|&(player, prior, n)| (player == owner && prior == term).then_some(n))
+            {
+                return n;
+            }
+            if cached.len() == combat_menu::CLASSES {
+                unknown.set(true);
+                return 0;
+            }
+            drop(cached);
+            let n = self.stat_value(term, reference, owner);
+            totals.borrow_mut().push((owner, term, n));
+            n
+        };
         let value = linear::stat(condition, |term| match term {
             StatValue::Fixed(_)
             | StatValue::ControllerTurn
+            | StatValue::ControllerSpeed
+            | StatValue::ControllerHandSize
+            | StatValue::HasEnduringStory
+            | StatValue::OpponentLifeAtMost(_)
+            | StatValue::OpponentNoncombatDamageThisTurn
+            | StatValue::SourceDashed
+            | StatValue::SourceBlitzed
+            | StatValue::SourceWasCast
+            | StatValue::SourceColorCountMatches(_)
             | StatValue::SourceClassLevelAtLeast(_)
-            | StatValue::SourceEnteredThisTurn => {
-                self.stat_value(term, self.reference(source), self.object(source).controller)
+            | StatValue::SourceEnteredThisTurn => self.stat_value(term, reference, owner),
+            StatValue::SourceEquipmentCount | StatValue::OtherControlledColorlessCreatures => {
+                self.world.value(term, source)
             }
+            StatValue::Count(filter) => {
+                let inclusive = CountFilter {
+                    other: false,
+                    ..filter
+                };
+                shared(StatValue::Count(inclusive))
+                    - i128::from(
+                        filter.other
+                            && self
+                                .game
+                                .exact_source_matches_count(self, inclusive, reference, owner),
+                    )
+            }
+            StatValue::HasColor {
+                filter: CountFilter { other: false, .. },
+                ..
+            }
+            | StatValue::OwnExiledAdventurerCard
+            | StatValue::MulticoloredPermanentsYouControl => shared(term),
             _ => {
                 unknown.set(true);
                 0
@@ -1736,6 +1789,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
     fn attack_haste_sources(&self) -> AttackHaste {
         use StaticAbilityFragment as F;
         let mut haste = AttackHaste::default();
+        let totals = RefCell::new(Vec::new());
         if let Some(roles) = self.roles() {
             for &(i, slot) in legality_work::rows(&self.live_stat_index().keywords) {
                 let row = &roles.live_static[i];
@@ -1770,7 +1824,8 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                         continue;
                     }
                     F::ConditionalEquippedCreatureKeywords { condition, .. } => {
-                        haste.equipped |= ours && self.possible_haste_condition(source, condition);
+                        haste.equipped |=
+                            ours && self.possible_haste_condition(source, condition, &totals);
                         continue;
                     }
                     F::ControlledEquippedCreatureKeywords(_)
@@ -1798,9 +1853,9 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                     }
                 };
                 if grant.own_turn && !ours
-                    || grant
-                        .condition
-                        .is_some_and(|condition| !self.possible_haste_condition(source, condition))
+                    || grant.condition.is_some_and(|condition| {
+                        !self.possible_haste_condition(source, condition, &totals)
+                    })
                 {
                     continue;
                 }
@@ -1830,6 +1885,15 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         haste
     }
 
+    /// For a battlefield recipient, inspect only its own attachment edges.
+    pub(super) fn indexed_attack_modification(&self, id: CardId) -> bool {
+        let target = self.reference(id);
+        self.counter_amounts(id).has_any()
+            || self
+                .attachment_status_from(target, self.index_contributors().attachments_for(target))
+                .1
+    }
+
     /// The contributor index gives this recipient's attachments only. Inspect
     /// each edge a bounded number of times even with many copies of a lord.
     fn possible_attached_haste(&self, haste: &AttackHaste, id: CardId) -> bool {
@@ -1840,7 +1904,6 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
             return false;
         }
         haste.equipped && self.equipped(id)
-            || haste.modified && self.attachment_status_from(target, attachments).1
             || attachments.iter().any(|&source| {
                 self.object(source)
                     .card
@@ -1893,7 +1956,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                 || haste.counter.is_some_and(|(source, filter)| {
                     ability_evaluation::counter_keywords(self, source, id, filter).is_some()
                 })
-                || haste.modified && self.counter_amounts(id).has_any()
+                || haste.modified && self.indexed_attack_modification(id)
                 || self.possible_attached_haste(&haste, id)
                 || recipe.definition.static_fragments().any(has_haste_fragment)
                 || object.card.static_fragments().any(has_haste_fragment)

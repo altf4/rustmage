@@ -863,6 +863,16 @@ fn scan(root: &Path) -> BTreeSet<String> {
             "attachments_for",
         ),
         (
+            "engine_characteristic_query.rs",
+            "indexed_attack_modification",
+            "attachments_for",
+        ),
+        (
+            "engine_characteristic_query.rs",
+            "possible_haste_condition",
+            "rows",
+        ),
+        (
             "engine_combat_menu.rs",
             "visit_attack_pairs",
             "permits_defender",
