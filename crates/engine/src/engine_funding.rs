@@ -42,6 +42,7 @@ pub mod funding_linked_copies;
 pub(super) struct PrioritySources {
     spells: OnceCell<Vec<FundingMove>>,
     activations: OnceCell<Vec<FundingMove>>,
+    no_mana_producers: OnceCell<bool>,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -5874,6 +5875,46 @@ impl Game {
         ability_world::CharacteristicWorld::mana_activation_life_increase(self, source.card)
     }
 
+    /// An empty pool cannot cover a positive locked cost if no mana move
+    /// can start. Restrict the shared proof to fresh battlefield activations.
+    /// Material costs, alternate routes and tap contributions use projection.
+    fn unfunded_priority_activation(
+        &self,
+        goal: &FundingGoal,
+        purpose: mana_lots::Purpose,
+    ) -> bool {
+        if !matches!(purpose, mana_lots::Purpose::Activation(_))
+            || self.state.pending != Pending::Priority
+            || self.state.priority != goal.actor
+            || self.state.announcing.is_some()
+            || self.state.mana_announcement_stack.is_some()
+            || goal.reserve.is_some()
+            || !goal.requires_mana()
+            || self.state.players[goal.actor.index()].mana != [0; 6]
+            || !self.mana_lots(goal.actor).is_empty()
+            || auto_tap::limits::active()
+        {
+            return false;
+        }
+        let Some((source, index, _, definition, None, ActivationCostRoute::Printed)) =
+            goal.source.as_ref()
+        else {
+            return false;
+        };
+        let ability = definition.activation(*index);
+        ability.source_zone() == Zone::Battlefield
+            && self.on_battlefield(source.card)
+            && self.object_ref(source.card) == *source
+            && ability.mana_production().is_none()
+            && ability.cost.additional.is_none()
+            && waterbend::TapPayment::for_activation(ability, *source, None).is_none()
+            && ability_evaluation::priority_sources(self).is_some_and(|inventory| {
+                *inventory
+                    .no_mana_producers
+                    .get_or_init(|| sources::no_mana_producers(self))
+            })
+    }
+
     pub(super) fn can_fund_for(&self, goal: FundingGoal, purpose: mana_lots::Purpose) -> bool {
         let purpose = purpose.with_required(goal.required);
         if let mana_lots::Purpose::Spell(spell) = purpose
@@ -6013,6 +6054,9 @@ impl Game {
                 || !goal.source_sacrifice_payable(self)
                 || !goal.reserved_object_payable(self))
         {
+            return false;
+        }
+        if self.unfunded_priority_activation(&goal, purpose) {
             return false;
         }
         let mut state = FundingState::from_game(self, &goal);

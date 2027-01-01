@@ -7,6 +7,75 @@ use super::*;
 const MAX_CLASSES: usize = 64;
 pub(super) const MAX_GRANTS: usize = 16;
 
+/// A structural upper bound for the immutable priority board. Count even
+/// tapped, suppressed and conditional producers, including grant templates
+/// on another permanent. A particular activation may reserve one of these
+/// sources, but that cannot be used to rule it out for another activation.
+pub(super) fn no_mana_producers(game: &Game) -> bool {
+    let state = &game.state;
+    // Leave copied, inherited and externally granted abilities, as well as
+    // type-changing effects and projected departures, to the full planner.
+    if state.copy_recipes.is_some()
+        || state.temporary_copies.is_some()
+        || state.manifest.is_some()
+        || state.borrowed_links.is_some()
+        || state.borrowed_slots.is_some()
+        || state.graveyard_borrowing.is_some()
+        || state.temporary_abilities.is_some()
+        || state.self_granted_abilities.is_some()
+        || state.roles.as_ref().is_some_and(|roles| {
+            !roles.source_linked_effects.is_empty()
+                || !roles.basic_land_types.is_empty()
+                || !roles.characteristic_sources.is_empty()
+                || !roles.animations.is_empty()
+                || roles.merged.is_some()
+                || !roles.melded_permanents.is_empty()
+        })
+        || returned_auras::has_rows(game)
+        || inherited_activations::has_provider(game)
+    {
+        return false;
+    }
+    for (id, object) in legality_work::rows(&state.objects).iter().enumerate() {
+        // Match the payer's off-board resources in from_game_with_convoke.
+        // A hidden card's identity must not change work or truncate a menu.
+        match object.zone {
+            Zone::Battlefield => {}
+            Zone::Hand if object.owner == state.priority => {}
+            Zone::Graveyard if object.owner == state.priority && object.is_card() => {}
+            Zone::Command => return false,
+            _ => continue,
+        }
+        let card = object.card;
+        if object.zone == Zone::Battlefield
+            && (card.mana_color().is_some()
+                || card.printed_intrinsic_mana_colors().next().is_some()
+                || card.borrows_activations()
+                || game.current_kinds(id as CardId) & crate::cards::LAND_KIND != 0
+                || card.static_fragments().any(|f| {
+                    matches!(
+                        f,
+                        StaticAbilityFragment::TapMana { .. }
+                            | StaticAbilityFragment::AttachmentMana { .. }
+                            | StaticAbilityFragment::AttachmentManaActivation(_)
+                    )
+                }))
+        {
+            return false;
+        }
+        if legality_work::rows(card.activations())
+            .iter()
+            .any(|ability| {
+                (object.zone == Zone::Battlefield || ability.source_zone() == object.zone)
+                    && ability.mana_production().is_some()
+            })
+        {
+            return false;
+        }
+    }
+    true
+}
+
 pub(super) struct SourceClasses {
     independent: bool,
     basic: bool,
