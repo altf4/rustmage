@@ -726,22 +726,23 @@ fn copied_strive_dispatches_granted_targets_in_one_metered_attachment_batch() {
     }
 }
 
+const CONFLUENCE: CardRules = CardRules {
+    effect: Effect::Land,
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
+            life: 1,
+            ..ActivationCost::TAP
+        },
+        &[Instruction::AddMana(ManaProduction::Choice {
+            mask: 31,
+            amount: 1,
+        })],
+    )],
+    ..CardRules::EMPTY
+};
+
 #[test]
 fn exact_x_can_reserve_life_for_mana_instead_of_a_cheaper_tempting_target() {
-    const CONFLUENCE: CardRules = CardRules {
-        effect: Effect::Land,
-        activated: &[ActivatedAbility::untargeted(
-            ActivationCost {
-                life: 1,
-                ..ActivationCost::TAP
-            },
-            &[Instruction::AddMana(ManaProduction::Choice {
-                mask: 31,
-                amount: 1,
-            })],
-        )],
-        ..CardRules::EMPTY
-    };
     let land = Card::from_name("Multiversal Passage").unwrap();
     let _scope = fixture_rules::activate(&[(land, &CONFLUENCE)]);
     for x in [1u32, 2] {
@@ -813,6 +814,74 @@ fn exact_x_can_reserve_life_for_mana_instead_of_a_cheaper_tempting_target() {
             4
         );
     }
+}
+
+#[test]
+fn exact_x_can_be_payable_only_after_reserving_life_for_the_colored_symbol() {
+    const TAX: CardRules = CardRules {
+        effect: Effect::Permanent,
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[StaticAbilityFragment::NoncreatureSpellTax(4)],
+        }],
+        ..CardRules::EMPTY
+    };
+    let sword = Card::from_name("Short Sword").unwrap();
+    let land = Card::from_name("Multiversal Passage").unwrap();
+    let _scope = fixture_rules::activate(&[
+        (Card::HillGiant, &DISCOUNT),
+        (sword, &TAX),
+        (land, &CONFLUENCE),
+    ]);
+    let mut game = scenario(P);
+    let giants = [(); 2].map(|_| spawn(&mut game, P, Card::HillGiant, Zone::Battlefield));
+    spawn(&mut game, Q, sword, Zone::Battlefield);
+    let dragons = [(); 3].map(|_| put(&mut game, Q, "Terror of the Peaks", Zone::Battlefield));
+    let source = spawn(&mut game, P, land, Zone::Battlefield);
+    let card = put(&mut game, P, "Icy Blast", Zone::Hand);
+    game.state.players[P.index()].mana = [0; 6];
+    game.state.players[P.index()].life = 9;
+
+    // Three targets leave a generic mana unpaid. Five require ten life,
+    // including the life to produce the blue mana. Only four can work.
+    act(&mut game, Action::AnnounceCast { card });
+    assert_eq!(
+        game.x_choice().unwrap().intervals,
+        vec![XInterval {
+            minimum: 4,
+            maximum: 4
+        }]
+    );
+    reject(&mut game, Action::ChooseX { value: 3 });
+    reject(&mut game, Action::ChooseX { value: 5 });
+    fork(&mut game, Action::ChooseX { value: 4 });
+    act(&mut game, choose(dragons[0]));
+    act(&mut game, choose(dragons[1]));
+    reject(&mut game, choose(dragons[2]));
+    for giant in giants {
+        act(&mut game, choose(giant));
+    }
+    if game.legal_actions().contains(&Action::FinishTargets) {
+        act(&mut game, Action::FinishTargets);
+    }
+    let locked = game.observe(P).attempt.unwrap().locked_cost.unwrap();
+    assert_eq!((locked.generic, locked.colored), (0, U));
+    crate::support::choose(&mut game, |a| {
+        matches!(a, Action::AnnounceMana { card, production, .. }
+            if *card == source && *production == U)
+    });
+    pay(&mut game);
+    assert_eq!(game.state.players[P.index()].life, 8);
+    pay(&mut game);
+    for _ in 0..2 {
+        crate::support::choose(&mut game, |a| matches!(a, Action::ChooseCastCost { .. }));
+    }
+    assert_eq!(game.state.stack[0].x, Some(4));
+    settle(&mut game);
+    assert_eq!(game.state.players[P.index()].life, 2);
+    assert!(game.object_view(dragons[0]).tapped);
+    assert!(!game.object_view(dragons[2]).tapped);
 }
 
 #[test]
