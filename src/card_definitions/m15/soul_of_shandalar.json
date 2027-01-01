@@ -116,5 +116,8 @@
     "response_sha256": "1ec52dba7d1a041e01185fb736204ae826b325f1fa88f7107fd31894df380cf5",
     "oracle_text_sha256": "9463855e545457a9a2677370d7db8bbdc0ad9f6718bf0408e74f234a08c5718c"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m15_black_red_cards::soul_of_shandalar_can_omit_a_creature_and_rechecks_its_controller_for_both_activations"
+  ]
 }

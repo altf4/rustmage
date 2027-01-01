@@ -86,5 +86,8 @@
     "response_sha256": "1ec52dba7d1a041e01185fb736204ae826b325f1fa88f7107fd31894df380cf5",
     "oracle_text_sha256": "f5ea74f9007b222bc4e9a9a6dce09fe0998a728a493691e9caaa8ff97f8f5860"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m15_black_red_cards::caustic_tar_grants_the_lands_controller_a_choice_between_mana_and_life_loss"
+  ]
 }

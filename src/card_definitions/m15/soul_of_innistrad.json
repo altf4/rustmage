@@ -91,5 +91,8 @@
     "response_sha256": "1ec52dba7d1a041e01185fb736204ae826b325f1fa88f7107fd31894df380cf5",
     "oracle_text_sha256": "c70479cad240f99b25b889ae19d06c53839012843ececbca8ae3ee9699354a00"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m15_black_red_cards::soul_of_innistrad_pays_from_either_zone_and_recovers_up_to_three_exact_creature_cards"
+  ]
 }

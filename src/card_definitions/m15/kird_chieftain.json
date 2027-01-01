@@ -121,5 +121,8 @@
     "response_sha256": "1ec52dba7d1a041e01185fb736204ae826b325f1fa88f7107fd31894df380cf5",
     "oracle_text_sha256": "d57d17f5df7ad93aa0a8627e6ba00f27ddea9038881cf268babef1cd9e73dd58"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m15_black_red_cards::giant_and_chieftain_look_for_land_subtypes_but_can_activate_without_them"
+  ]
 }
