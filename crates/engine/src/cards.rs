@@ -19542,6 +19542,7 @@ impl Card {
                         | F::ControlledLandProducedTypeTapManaBonus
                         | F::AttachmentManaBonus(_)
                         | F::BasicLandTapManaBonus(_)
+                        | F::LandTapManaBonus(_)
                 )
             })
     }

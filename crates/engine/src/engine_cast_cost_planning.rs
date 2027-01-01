@@ -914,6 +914,7 @@ impl FundingState<'_> {
                             | AdditionalTriggers { .. }
                             | AttachedChosenColor
                             | BasicLandTapManaBonus(_)
+                            | LandTapManaBonus(_)
                             | ControlledBasicLandManaMultiplier(_)
                             | ControlledTapManaMultiplier(_)
                             | ControlledLandTapManaBonus(_)

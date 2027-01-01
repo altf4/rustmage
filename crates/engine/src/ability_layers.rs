@@ -293,6 +293,8 @@ pub enum StaticAbilityFragment {
     AttachedChosenColor,
     AttachmentManaBonus(ManaProduction),
     BasicLandTapManaBonus(u16),
+    /// The tapping player adds mana of a type their land actually produced.
+    LandTapManaBonus(u16),
     /// Multiply the original output when the controller taps a basic land for mana.
     ControlledBasicLandManaMultiplier(u16),
     /// Replace a land ability's production of at least two mana with one colorless mana.

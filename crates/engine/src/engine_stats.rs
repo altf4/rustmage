@@ -684,6 +684,7 @@ impl Game {
                 | F::ControlledLandProducedTypeTapManaBonus
                 | F::AttachmentManaBonus(_)
                 | F::BasicLandTapManaBonus(_)
+                | F::LandTapManaBonus(_)
                 | F::ControlledBasicLandManaMultiplier(_)
                 | F::ControlledTapManaMultiplier(_)
                 | F::LimitLandManaToOneColorless

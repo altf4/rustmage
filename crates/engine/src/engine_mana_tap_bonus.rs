@@ -17,6 +17,7 @@ pub(super) fn is_tap_mana_trigger(fragment: &StaticAbilityFragment) -> bool {
             | StaticAbilityFragment::ControlledLandProducedTypeTapManaBonus
             | StaticAbilityFragment::AttachmentManaBonus(_)
             | StaticAbilityFragment::BasicLandTapManaBonus(_)
+            | StaticAbilityFragment::LandTapManaBonus(_)
     )
 }
 
@@ -277,6 +278,9 @@ impl ManaTapBonus {
                         if provider.controller == actor && artifact_token =>
                     {
                         (None, 1u32, 0)
+                    }
+                    StaticAbilityFragment::LandTapManaBonus(amount) if land_kind.is_some() => {
+                        (None, u32::from(amount), 0)
                     }
                     StaticAbilityFragment::BasicLandTapManaBonus(amount)
                         if land_kind == Some(LandAtTap::Basic) =>

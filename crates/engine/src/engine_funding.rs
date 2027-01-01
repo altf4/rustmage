@@ -3611,7 +3611,7 @@ impl<'g> FundingState<'g> {
                             false
                         });
                     }
-                    BasicLandTapManaBonus(amount) => {
+                    BasicLandTapManaBonus(amount) | LandTapManaBonus(amount) => {
                         for total in &mut bonus {
                             *total = total.saturating_add(u128::from(amount));
                         }
