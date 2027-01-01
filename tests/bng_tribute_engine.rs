@@ -185,3 +185,16 @@ fn simultaneous_entrants_keep_independent_answers_and_hidden_zone_references() {
     assert_eq!(g.counter_count(second, CounterKind::PlusOne), 1);
     assert_eq!(g.state.stack.len(), 1);
 }
+
+#[test]
+fn the_entrant_controller_orders_each_riot_relative_to_tribute() {
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &BEAR)]);
+    let mut g = scenario(P0);
+    for _ in 0..2 {
+        put(&mut g, P0, "Rhythm of the Wild", Zone::Battlefield);
+    }
+    let id = put(&mut g, P0, "Grizzly Bears", Zone::Hand);
+    cast(&mut g, id, None);
+    resolve(&mut g);
+    assert_eq!(g.actor(), Some(P0), "the controller orders the replacements");
+}
