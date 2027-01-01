@@ -324,6 +324,8 @@ successive departures.
 When a public exiled creature needs a second release to gain haste, the
 preview follows its exact exile object into play. Index waiting objects
 once per batch and check up to 64 distinct entry forms for untapped entry.
+After control effects settle, capture all simultaneous entrants’ types in
+one immutable visit so they share the same subtype provider index.
 Carry their new battlefield identities forward even if neither departure
 alone could enable the tap.
 
