@@ -629,6 +629,43 @@ impl Game {
         self.state.active_resolution_mut().item.copy_event = receipt;
     }
 
+    fn has_static_ward_provider(&self) -> bool {
+        // The active layer-one definition is materialized for copied providers.
+        // Keep blank providers in this conservative gate: restored abilities
+        // must work without reacquiring or rebuilding a derived ward cache.
+        use crate::cards::StaticAbilityFragment::*;
+        self.state.static_sources.iter().any(|&provider| {
+            let provider = &self.state.objects[provider as usize];
+            (provider.zone == Zone::Battlefield
+                || provider.zone == Zone::Command && provider.card.is_emblem())
+                && provider.card.static_fragments().any(|fragment| {
+                    matches!(
+                        fragment,
+                        SourceConditionalWard { .. }
+                            | ConditionalWard { .. }
+                            | CounterBearingPermanentWard { .. }
+                            | ControlledPermanentWard { .. }
+                            | OwnTurnSourceAndKindCreatureWard { .. }
+                            | ControlledTransformedKeywordsAndWard { .. }
+                            | ControlledCreatureTrigger { .. }
+                            | ControlledArtifactCreatureTrigger { .. }
+                            | OtherControlledColoredCreatureTapTrigger { .. }
+                    )
+                })
+        })
+    }
+
+    fn has_granted_ward_provider(&self) -> bool {
+        self.state.temporary_abilities.is_some()
+            || self.has_static_ward_provider()
+            || self.state.attachment_sources.iter().any(|&id| {
+                self.has_trigger(id, |ability| {
+                    ability.condition.is_granted()
+                        && ability.condition.event() == TriggerCondition::Ward
+                })
+            })
+    }
+
     pub(super) fn target_acquisition_event(
         &mut self,
         item: &SpellView,
@@ -659,13 +696,24 @@ impl Game {
             && item
                 .source
                 .is_some_and(|source| source.card.has_subtype("Aura"));
-        self.enchanted_creature_targeted(item, reference, aura_spell, observers);
+        let local = std::cell::OnceCell::new();
+        let target_index = observers.unwrap_or(&local);
+        self.enchanted_creature_targeted(item, reference, aura_spell, target_index);
+        if let Some(index) = local.get() {
+            index.finish(self);
+        }
         let bit = 1 << item.controller.index();
         let history = &mut self.state.objects[id as usize].targeted_this_turn_by;
         let first_for_controller = *history & bit == 0;
         let first_this_turn = *history == 0;
         *history |= bit;
-        let source = self.object_view(id);
+        let direct;
+        let source = if let Some(view) = target_index.get().and_then(|i| i.target_view(reference)) {
+            view
+        } else {
+            direct = self.object_view(id);
+            &direct
+        };
         let ward_suppressed = std::cell::OnceCell::new();
         let ward_triggers = |game: &Game| {
             source.controller != item.controller
@@ -686,13 +734,13 @@ impl Game {
                 }
                 TriggerCondition::SelfTargeted { .. } => {
                     if !ability.condition.is_granted() {
-                        self.queue_self_targeted(&source, index, ability, None, item);
+                        self.queue_self_targeted(source, index, ability, None, item);
                     }
                     continue;
                 }
                 _ => false,
             };
-            if matched && self.queue_trigger(&source, index) {
+            if matched && self.queue_trigger(source, index) {
                 let packet = self.state.pending_trigger_mut();
                 packet.refer_sources(item.semantic_stack_reference());
                 if !matches!(
@@ -706,6 +754,15 @@ impl Game {
                     controller: item.controller,
                 });
             }
+        }
+        if source.controller != item.controller
+            && target_index.get().is_some_and(|index| {
+                !*index
+                    .granted_ward
+                    .get_or_init(|| self.has_granted_ward_provider())
+            })
+        {
+            return;
         }
         if ward_triggers(self) {
             let temporary: Vec<_> = self
@@ -731,32 +788,9 @@ impl Game {
                 })
                 .collect();
             for grant in temporary {
-                self.queue_granted_ward(&source, usize::from(grant.ability), grant.context(), item);
+                self.queue_granted_ward(source, usize::from(grant.ability), grant.context(), item);
             }
-            // The active layer-one definition is materialized for copied providers.
-            // Keep blank providers in this conservative gate: restored abilities
-            // must work without reacquiring or rebuilding a derived ward cache.
-            let has_static_ward = self.state.static_sources.iter().any(|&provider| {
-                let provider = &self.state.objects[provider as usize];
-                (provider.zone == Zone::Battlefield
-                    || provider.zone == Zone::Command && provider.card.is_emblem())
-                    && provider
-                        .card
-                        .static_fragments().any(|fragment| {
-                                matches!(
-                                    fragment,
-                                    crate::cards::StaticAbilityFragment::SourceConditionalWard { .. }
-                                    | crate::cards::StaticAbilityFragment::ConditionalWard { .. }
-                                    | crate::cards::StaticAbilityFragment::CounterBearingPermanentWard { .. }
-                                    | crate::cards::StaticAbilityFragment::ControlledPermanentWard { .. }
-                                        | crate::cards::StaticAbilityFragment::OwnTurnSourceAndKindCreatureWard { .. }
-                                        | crate::cards::StaticAbilityFragment::ControlledTransformedKeywordsAndWard { .. }
-                                        | crate::cards::StaticAbilityFragment::ControlledCreatureTrigger { .. }
-                                        | crate::cards::StaticAbilityFragment::ControlledArtifactCreatureTrigger { .. }
-                                        | crate::cards::StaticAbilityFragment::OtherControlledColoredCreatureTapTrigger { .. }
-                                )
-                            })
-            });
+            let has_static_ward = self.has_static_ward_provider();
             let static_grants = if has_static_ward {
                 self.characteristic_query().static_ward_grants(id)
             } else {
@@ -773,7 +807,7 @@ impl Game {
                     origin: self.copied_grant_origin(grant.grantor),
                 };
                 self.queue_granted_ward(
-                    &source,
+                    source,
                     usize::from(
                         grant
                             .ability
@@ -787,7 +821,14 @@ impl Game {
                 .state
                 .attachment_sources
                 .iter()
-                .filter(|&&id| self.attachment_recipient(id) == Some(reference))
+                .filter(|&&id| {
+                    self.state.objects[id as usize].attached_to == Some(reference)
+                        && self.has_trigger(id, |ability| {
+                            ability.condition.is_granted()
+                                && ability.condition.event() == TriggerCondition::Ward
+                        })
+                        && self.attachment_recipient(id) == Some(reference)
+                })
                 .map(|&id| self.object_view(id))
                 .collect();
             for giver in grants {
@@ -797,7 +838,7 @@ impl Game {
                         && let Some((_, grants)) = self.attachment_trigger_source(&giver, index)
                     {
                         for grant in grants {
-                            self.queue_granted_ward(&source, index, grant, item);
+                            self.queue_granted_ward(source, index, grant, item);
                         }
                     }
                 }
@@ -809,7 +850,11 @@ impl Game {
         source: &ObjectView,
         index: usize,
         ability: &crate::cards::TriggeredAbility,
-        grant: Option<AttachmentTriggerView>,
+        grant: Option<(
+            AttachmentTriggerView,
+            Option<usize>,
+            &copy_grant_origins::BatchProviders,
+        )>,
         item: &SpellView,
     ) {
         if let TriggerCondition::SelfTargeted {
@@ -819,7 +864,13 @@ impl Game {
             && (!spells_only || item.kind == StackKind::Spell)
             && !matches!(item.kind, StackKind::InherentRule { .. })
             && relation.matches(source.controller, item.controller)
-            && self.queue_trigger_from(source, index, grant.map(Box::new))
+            && self.queue_trigger_with_batch_guards(
+                source,
+                index,
+                grant.map(|(event, _, _)| Box::new(event)),
+                grant.and_then(|(_, slot, _)| slot),
+                grant.map(|(_, _, providers)| steps::TriggerGuardBatch::Targets(providers)),
+            )
         {
             let packet = self.state.pending_trigger_mut();
             packet.refer_sources(item.semantic_stack_reference());

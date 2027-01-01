@@ -2482,6 +2482,9 @@ impl Game {
                 self.push_targeted_stack_copy(copy);
             }
         }
+        if let Some(index) = target_observers.get() {
+            index.finish(self);
+        }
     }
 
     pub(super) fn begin_resolution_spell_copies(&mut self, casts: &[u64], copies: u16) -> bool {
