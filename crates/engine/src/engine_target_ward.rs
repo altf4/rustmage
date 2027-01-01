@@ -61,6 +61,7 @@ impl WardRecipients {
 struct StaticWards {
     order: linear::IdIndex,
     source: linear::IdSet,
+    group_by_fragment: linear::IdIndex,
     groups: Vec<(Player, WardRecipients, Vec<CardId>)>,
 }
 
@@ -68,7 +69,7 @@ impl StaticWards {
     fn record(&mut self, game: &Game, id: CardId, position: usize, layered: bool) {
         use crate::cards::StaticAbilityFragment::*;
         let provider = &game.state.objects[id as usize];
-        for fragment in provider.card.static_fragments() {
+        for (slot, fragment) in provider.card.static_fragments().enumerate() {
             let (ability, recipients) = match *fragment {
                 SourceConditionalWard { ability, .. } => (ability, None),
                 ConditionalWard {
@@ -135,15 +136,14 @@ impl StaticWards {
             let Some(recipients) = recipients else {
                 continue;
             };
-            legality_work::charge(self.groups.len());
-            if let Some((_, _, group)) = self
-                .groups
-                .iter_mut()
-                .find(|(player, filter, _)| *player == provider.controller && *filter == recipients)
-            {
-                if group.last() != Some(&id) {
-                    group.push(id);
-                }
+            // A fragment of one definition has a fixed recipient filter.
+            // Repeated copies add providers to that group without rescanning
+            // older filters. A provider's own condition was checked above.
+            let key = ((provider.card.index() as u128) << 65)
+                | ((slot as u128) << 1)
+                | (provider.controller.index() as u128);
+            if let Some(row) = self.group_by_fragment.insert(key, self.groups.len()) {
+                self.groups[row].2.push(id);
             } else {
                 self.groups
                     .push((provider.controller, recipients, vec![id]));
