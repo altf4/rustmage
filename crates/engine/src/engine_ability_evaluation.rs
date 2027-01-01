@@ -4805,7 +4805,7 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                     },
                 ] if enabled
                     && !include_inheritance
-                    && object.card.activation(*ability).mana_production().is_none() =>
+                    && growth_cost::shared_subtype_activation(object.card) == Some(*ability) =>
                 {
                     Some(LayerSixAction::SubtypeActivation {
                         subtype,

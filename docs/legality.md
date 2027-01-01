@@ -221,13 +221,16 @@ by controller and type. Only subtract a provider's own contribution for
 an “other” restriction. Preserve provider order around signed bonuses
 and check the live subtype of each recipient once.
 
-When a controlled subtype receives identical nonmana activations, keep
-the ordered instances once per controller. An ability loss on the
-recipient erases the portion before that removal. Check a raw request by
-the provider's exact incarnation. For a menu, check the surviving
-template's readiness, targets and payment before visiting its providers
-in source order. Keep per-instance checks for abilities with use limits
-and use the full grant rows for inheritance and interleaved grant types.
+Group repeated nonmana grants to controlled subtypes by controller and
+printed template. Keep one layer order across the groups. An ability
+loss on a recipient erases the portion before that removal. Record where
+ordinary grants fall between the groups so the frozen view keeps its
+original order. Check each raw request by exact provider and recipient.
+For a menu, check readiness, targets and payment once per surviving
+template on that recipient. Merge payable grants with unrelated
+providers in static source order. A check for an unrelated grant uses
+its own ordinary rows. Keep per-instance checks for abilities with use
+limits and use the full grant rows for inheritance.
 
 Use `legality_work::Rows<T>` for an ordinary variable-length table in
 state, selections, pending announcements and mana projections. Include

@@ -14,102 +14,139 @@ fn granted_counter_payment(ability: &ActivatedAbility) -> Counters {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) struct ControlledGrantors {
-    providers: Vec<CardId>,
+    providers: Vec<(usize, CardId)>,
     shared: Option<SharedGrantors>,
 }
 
 impl ControlledGrantors {
     pub(super) fn is_empty(&self) -> bool {
-        self.providers.is_empty()
+        self.providers.is_empty() && self.shared.is_none()
     }
 }
 
-/// Repeated instances of one immutable ability can share the recipient's
-/// readiness and funding check. The layer order controls survival, while
-/// the static source order controls action order.
+/// A standalone printed grant can share its recipient checks unless a
+/// particular provider's turn limit, exhaust state or mana route matters.
+pub(super) fn shared_subtype_activation(definition: Card) -> Option<u16> {
+    let [group] = definition.static_ability_groups() else {
+        return None;
+    };
+    let [
+        StaticAbilityFragment::SubtypeActivation {
+            controlled_only: true,
+            creatures_only: true,
+            condition: StatValue::Fixed(1),
+            ability,
+            ..
+        },
+    ] = group.fragments
+    else {
+        return None;
+    };
+    let rules = definition.activation(*ability);
+    (rules.mana_production().is_none()
+        && !rules.has_use_limit()
+        && !boast::tracks_turn_limit(definition, *ability, rules))
+    .then_some(*ability)
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 struct SharedGrantors {
     layers: std::rc::Rc<ability_evaluation::AbilityEvaluation>,
-    definition: Card,
-    ability: u16,
-    ranks: Vec<usize>,
-    requested: Option<usize>,
+    ranks: legality_work::Rows<usize>,
+    raw: bool,
+    requested: Option<(ObjectRef, ObjectRef, usize)>,
 }
 
 impl SharedGrantors {
     fn new(
         game: &Game,
         actor: Player,
-        providers: &[CardId],
+        providers: &mut Vec<(usize, CardId)>,
         proposed: Option<&Action>,
     ) -> Option<Self> {
-        let definition = game.state.objects[*providers.first()? as usize].card;
-        let [group] = definition.static_ability_groups() else {
-            return None;
-        };
-        let [
-            StaticAbilityFragment::SubtypeActivation {
-                controlled_only: true,
-                creatures_only: true,
-                condition: StatValue::Fixed(1),
-                ability,
-                ..
-            },
-        ] = group.fragments
-        else {
-            return None;
-        };
-        let ability = *ability;
-        let rules = definition.activation(ability);
-        if rules.mana_production().is_some()
-            || rules.has_use_limit()
-            || boast::tracks_turn_limit(definition, ability, rules)
+        let share =
+            |id: CardId| shared_subtype_activation(game.state.objects[id as usize].card).is_some();
+        if !legality_work::rows(providers)
+            .iter()
+            .any(|&(_, id)| share(id))
         {
             return None;
         }
-        let mut ranks = legality_work::table(usize::MAX, game.state.objects.len());
-        for (slot, &id) in legality_work::rows(providers).iter().enumerate() {
-            if game.state.objects[id as usize].card != definition {
-                return None;
-            }
-            ranks[id as usize] = slot;
-        }
         let layers = ability_evaluation::evaluate_abilities(game);
         let shared = layers.result.shared_activations.as_ref()?;
-        let mut requested = proposed.map(|_| usize::MAX);
-        for (slot, grant) in shared.rows[actor.index()].iter().enumerate() {
-            if ranks[grant.source.card as usize] == usize::MAX
-                || grant.granting_card != definition
-                || grant.kind != ability_order::GrantedAbilityKind::ActivatedTemplate(ability)
-            {
-                return None;
+        let mut ranks = legality_work::table(usize::MAX, game.state.objects.len());
+        legality_work::charge(providers.len());
+        providers.retain(|&(slot, id)| {
+            if share(id) {
+                ranks[id as usize] = slot;
+                false
+            } else {
+                true
             }
-            if matches!(proposed, Some(Action::AnnounceSubtypeGrant { grantor, ability: index, .. })
-                if *grantor == grant.source && *index == ability)
-            {
-                requested = Some(slot);
+        });
+        let mut requested = None;
+        if let Some(Action::AnnounceSubtypeGrant {
+            source,
+            grantor,
+            ability,
+        }) = proposed
+        {
+            let groups = &shared.groups[actor.index()];
+            legality_work::charge(groups.len());
+            for (&(_, index), group) in groups {
+                if index == *ability
+                    && let Some(&(slot, _)) =
+                        group.rows.iter().find(|(_, row)| row.source == *grantor)
+                {
+                    requested = Some((*source, *grantor, slot));
+                    break;
+                }
             }
         }
         Some(Self {
             layers,
-            definition,
-            ability,
-            ranks,
+            ranks: ranks.into(),
+            raw: proposed.is_some(),
             requested,
         })
     }
 
+    /// Other grant types keep their own layer rows. A point validation of
+    /// one of those never needs to materialize every shared subtype grant.
+    fn ordinary_grant(
+        &self,
+        card: CardId,
+        source: ObjectRef,
+        definition: Card,
+        index: u16,
+    ) -> bool {
+        self.layers.result.objects[card as usize]
+            .grants
+            .iter()
+            .any(|grant| {
+                grant.source == source
+                    && grant.granting_card == definition
+                    && grant.kind == ability_order::GrantedAbilityKind::ActivatedTemplate(index)
+            })
+    }
+
+    /// The layer order determines which providers survive. Only payable
+    /// instances enter the merge with the other static sources.
     fn visit(
         &self,
         game: &Game,
         card: CardId,
         actor: Player,
         sorcery: bool,
-        emit: &mut impl FnMut(Action) -> bool,
-    ) -> bool {
+    ) -> Vec<(usize, ObjectRef, u16)> {
+        let mut ready = Vec::new();
         let recipient = &game.state.objects[card as usize];
-        if recipient.zone != Zone::Battlefield || recipient.controller != actor {
-            return false;
+        let source = game.object_ref(card);
+        if recipient.zone != Zone::Battlefield
+            || recipient.controller != actor
+            || self.raw && self.requested.is_none_or(|(target, ..)| target != source)
+        {
+            return ready;
         }
         let shared = self
             .layers
@@ -117,53 +154,49 @@ impl SharedGrantors {
             .shared_activations
             .as_ref()
             .or_rollback("shared subtype grants");
-        let first = shared.first_for(card);
-        let rows = &shared.rows[actor.index()];
-        let slot = self.requested.unwrap_or(first);
-        if slot < first || slot >= rows.len() {
-            return false;
-        }
-        let source = game.object_ref(card);
-        let ability = self.definition.activation(self.ability);
-        if game.enchanted_activation_prohibited(actor, ability)
-            || CharacteristicWorld::activation_prohibited(game, actor, card)
-            || game.named_activation_prohibited(card)
-            || CharacteristicWorld::attached_nonmana_activation_prohibited(game, card)
-            || !game.controlled_grant_ready(
-                source,
-                actor,
-                sorcery,
-                self.definition,
-                self.ability,
-                &game.activation_readiness(actor, ability),
-            )
-        {
-            return false;
-        }
-        let action = |grantor| Action::AnnounceSubtypeGrant {
-            source,
-            grantor,
-            ability: self.ability,
-        };
-        if self.requested.is_some() {
-            return emit(action(rows[slot].source));
-        }
-        // Only payable, surviving instances contribute to this sort.
-        let mut ordered: Vec<_> = shared
-            .for_recipient(card, actor)
-            .iter()
-            .map(|grant| grant.source)
-            .collect();
-        linear::order(&mut ordered, |source| {
-            self.ranks[source.card as usize] as u128
-        });
-        for grantor in ordered {
-            legality_work::charge(1);
-            if emit(action(grantor)) {
-                return true;
+        let groups = &shared.groups[actor.index()];
+        legality_work::charge(groups.len());
+        for (&(definition, index), group) in groups {
+            let first = group.first_for(card);
+            if group.rows.last().is_none_or(|&(slot, _)| slot < first)
+                || self.requested.is_some_and(|(_, grantor, slot)| {
+                    slot < first || game.state.objects[grantor.card as usize].card != definition
+                })
+            {
+                continue;
+            }
+            let ability = definition.activation(index);
+            if game.enchanted_activation_prohibited(actor, ability)
+                || CharacteristicWorld::activation_prohibited(game, actor, card)
+                || game.named_activation_prohibited(card)
+                || CharacteristicWorld::attached_nonmana_activation_prohibited(game, card)
+                || !game.controlled_grant_ready(
+                    source,
+                    actor,
+                    sorcery,
+                    definition,
+                    index,
+                    &game.activation_readiness(actor, ability),
+                )
+            {
+                continue;
+            }
+            if let Some((_, grantor, _)) = self.requested {
+                let rank = self.ranks[grantor.card as usize];
+                if rank != usize::MAX {
+                    ready.push((rank, grantor, index));
+                }
+            } else {
+                for (_, grant) in group.surviving(first) {
+                    let rank = self.ranks[grant.source.card as usize];
+                    if rank != usize::MAX {
+                        ready.push((rank, grant.source, index));
+                    }
+                }
             }
         }
-        false
+        linear::order(&mut ready, |&(slot, ..)| slot as u128);
+        ready
     }
 }
 
@@ -267,7 +300,7 @@ impl Game {
         actor: Player,
         proposed: Option<&Action>,
     ) -> ControlledGrantors {
-        let providers: Vec<_> = self
+        let mut providers: Vec<_> = self
             .state
             .static_sources
             .iter()
@@ -302,8 +335,9 @@ impl Game {
                             _ => false,
                         })
             })
+            .enumerate()
             .collect();
-        let shared = SharedGrantors::new(self, actor, &providers, proposed);
+        let shared = SharedGrantors::new(self, actor, &mut providers, proposed);
         ControlledGrantors { providers, shared }
     }
 
@@ -315,15 +349,38 @@ impl Game {
         grantors: &ControlledGrantors,
         emit: &mut impl FnMut(Action) -> bool,
     ) -> bool {
-        if let Some(shared) = &grantors.shared {
-            return shared.visit(self, card, actor, sorcery, emit);
+        let source = self.object_ref(card);
+        let mut ready = grantors
+            .shared
+            .as_ref()
+            .map(|shared| shared.visit(self, card, actor, sorcery))
+            .unwrap_or_default()
+            .into_iter()
+            .peekable();
+        let mut emit_before = |rank: usize, emit: &mut dyn FnMut(Action) -> bool| {
+            while let Some((_, grantor, ability)) = ready.next_if(|&(slot, ..)| slot < rank) {
+                legality_work::charge(1);
+                if emit(Action::AnnounceSubtypeGrant {
+                    source,
+                    grantor,
+                    ability,
+                }) {
+                    return true;
+                }
+            }
+            false
+        };
+        if grantors.providers.is_empty() {
+            return emit_before(usize::MAX, emit);
         }
         let kinds = self.current_kinds(card);
         let nontoken_creature = kinds & 1 != 0 && !self.state.objects[card as usize].is_token();
-        let source = self.object_ref(card);
         let zone = self.state.objects[card as usize].zone;
         let mut view = None;
-        for &provider in legality_work::rows(&grantors.providers) {
+        for &(rank, provider) in legality_work::rows(&grantors.providers) {
+            if emit_before(rank, emit) {
+                return true;
+            }
             let giver = &self.state.objects[provider as usize];
             let grantor = self.object_ref(provider);
             let mut offered_boasts = Vec::new();
@@ -496,15 +553,20 @@ impl Game {
                 else {
                     continue;
                 };
-                let recipient = view.get_or_insert_with(|| self.object_view(card));
                 let needs_visible_grant = zone != Zone::Battlefield
                     || matches!(
                         fragment,
                         StaticAbilityFragment::ControlledSubtypeActivation { .. }
                             | StaticAbilityFragment::SubtypeActivation { .. }
                     );
-                if (needs_visible_grant && recipient.abilities.is_none())
-                    || !recipient.grant_available(grantor, giver.card, index, None)
+                let available = if let Some(shared) = &grantors.shared {
+                    shared.ordinary_grant(card, grantor, giver.card, index)
+                } else {
+                    let recipient = view.get_or_insert_with(|| self.object_view(card));
+                    (!needs_visible_grant || recipient.abilities.is_some())
+                        && recipient.grant_available(grantor, giver.card, index, None)
+                };
+                if !available
                     || !self.granted_turn_limit_available(actor, source, grantor, giver.card, index)
                     || !self.controlled_grant_ready(
                         source, actor, sorcery, giver.card, index, &readiness,
@@ -520,7 +582,7 @@ impl Game {
                 }
             }
         }
-        false
+        emit_before(usize::MAX, emit)
     }
 
     fn controlled_grant_ready(

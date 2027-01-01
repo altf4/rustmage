@@ -1195,6 +1195,12 @@ fn scan(root: &Path) -> BTreeSet<String> {
             "apply_layer_six",
             "receives_subtype_activation",
         ),
+        ("engine_ability_order.rs", "ordered_for", "order"),
+        (
+            "engine_growth_cost.rs",
+            "visit_controlled_activation_grants",
+            "ordinary_grant",
+        ),
         ("engine_growth_cost.rs", "visit", "first_for"),
         ("engine_growth_cost.rs", "visit", "order"),
         ("engine_growth_cost.rs", "visit", "controlled_grant_ready"),
