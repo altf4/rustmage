@@ -15,16 +15,6 @@ macro_rules! check_record {
     };
 }
 
-// Resolve the exact public entrants and rotate their summaries only when
-// advancing to an actual turn. None of these facts comes from a hidden zone.
-check_record!(turn_facts::TurnEventHistory, switch [], replay [
-    previous_creature_entries, zone_changes, damage_sources, damage_to_players,
-    pirate_combat_damage, noncombat_damage_received, activated_permanents,
-    repeated_loyalty, cast_names, declared_blockers, combat_blockers,
-    combat_block_pairs, zombie_block_opponents, plus_one_counter_recipients,
-    plus_one_counters_put_on_controlled_creatures
-]);
-
 // Extra turns are inserted from a committed effect. Taking or replacing a
 // turn, including one decision within a run, replays the remaining count.
 check_record!(TurnScheduleView, switch [], replay [pending, current, normal_successor]);
@@ -123,7 +113,7 @@ check_record!(
     turn_facts::TurnEventHistory,
     switch [],
     replay [
-        zone_changes, damage_sources, damage_to_players, pirate_combat_damage,
+        previous_creature_entries, zone_changes, damage_sources, damage_to_players, pirate_combat_damage,
         noncombat_damage_received, activated_permanents, repeated_loyalty, cast_names, declared_blockers,
         combat_blockers, combat_block_pairs,
         zombie_block_opponents,
@@ -276,7 +266,7 @@ check_record!(
     replay [
         frozen, temporary_copy, completion, captures_result, copying, offer, discard_context, moves, choices,
         next, counter_next, entry_bonuses_ready, counter_order, timestamp_order,
-        timestamps_ready, resume, shuffle_after, replacement_resume, tap_events, tap_next, riot
+        timestamps_ready, resume, shuffle_after, replacement_resume, tap_events, tap_next, keyword_choices
     ]
 );
 
@@ -297,7 +287,7 @@ check_record!(
     switch [],
     replay [
         token_creation, embalmed, establishes_day, entry_emblem, exile_preparation, devour_preparation,
-        riot, copy_preparation, delayed_return_exile, exile_on_exit,
+        riot, tribute, copy_preparation, delayed_return_exile, exile_on_exit,
         attach_to_controlled_creature, uses_next_enchantment_creature_counters, choice,
         attachment_copy, gift, before, zone_plan, source_before, meld, craft_materials,
         face_down, controller, opponent_controller_replaced, loses_printed_entry_abilities,

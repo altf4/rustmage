@@ -38,6 +38,8 @@ mod bfz_exile_lands;
 mod bfz_isolation;
 mod bfz_prevention;
 mod bfz_processor;
+mod bng_choice;
+mod bng_combat;
 mod bng_tribute;
 mod combat;
 mod components;
@@ -786,4 +788,18 @@ fn m15_attacker_placement_replay() {
     let mut audit = Audit::default();
     m15_placement::exercise(&mut audit);
     audit.check(&[K::TargetLibrary]);
+}
+
+#[test]
+fn bng_cost_and_pile_choices() {
+    let mut audit = Audit::default();
+    bng_choice::exercise(&mut audit);
+    audit.check(&[K::X, K::Targets, K::AdditionalCost, K::LinkedChoice]);
+}
+
+#[test]
+fn bng_exchanged_spell_targets() {
+    let mut audit = Audit::default();
+    bng_combat::exercise(&mut audit);
+    audit.check(&[K::EffectOptional, K::Retarget]);
 }

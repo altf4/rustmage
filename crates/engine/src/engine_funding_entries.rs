@@ -1212,12 +1212,12 @@ impl FundingState<'_> {
             }
             next.plus_one_counter_recipients[controller.index()] |= m.counters.plus_one > 0;
             let on_creature = kinds & 1 != 0;
-            counter_placement_history::record(
+            counter_placement_history::record_entry(
                 &mut next.counter_placement_history,
                 source,
                 m.controller,
-                m.counters.plus_one > 0,
-                m.counters.lore > 0,
+                &m.counters,
+                m.tribute,
                 on_creature,
             );
         }

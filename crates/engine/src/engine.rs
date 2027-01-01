@@ -3966,6 +3966,7 @@ impl ObjectView {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Default)]
 struct EntryIdentity {
+    tribute: Option<tribute::Outcome>,
     kicked: bool,
     establishes_day: bool,
     entry_emblem: Option<Card>,
@@ -14983,6 +14984,7 @@ impl Game {
         observers: ZoneObservers,
     ) -> ZoneChange {
         let EntryIdentity {
+            tribute,
             kicked,
             controller: entry_controller,
             establishes_day,
@@ -15786,27 +15788,24 @@ impl Game {
         {
             self.finish_meld_entry(self.object_ref(id), meld);
         }
-        let entered_with_counters = counters.has_any();
-        let entered_with_plus_one = counters.plus_one > 0;
-        let entered_with_lore = counters.lore > 0;
+        if destination == Zone::Battlefield && counters.has_any() {
+            // Simultaneous entries establish creature membership as a batch.
+            let reference = self.object_ref(id);
+            let controller = self.state.objects[id as usize].controller;
+            counter_placement_history::record_entry(
+                &mut self.state.counter_placement_history,
+                reference,
+                controller,
+                &counters,
+                tribute,
+                false,
+            );
+        }
         self.set_counters(id, counters);
         if destination == Zone::Battlefield {
             let (owner, _) = entry_identity;
             // Register the entrant before reading its continuous types.
             self.register_battlefield_sources(id);
-            if entered_with_counters {
-                // Simultaneous entry effects establish creature membership as a batch.
-                let reference = self.object_ref(id);
-                let placed_by = self.state.objects[id as usize].controller;
-                counter_placement_history::record(
-                    &mut self.state.counter_placement_history,
-                    reference,
-                    placed_by,
-                    entered_with_plus_one,
-                    entered_with_lore,
-                    false,
-                );
-            }
             self.record_nonland_entry(owner, id, self.current_kinds(id));
         } else if anchor_destination == Zone::Graveyard {
             self.register_graveyard_sources(id);
@@ -15966,7 +15965,7 @@ impl Game {
                     == Some(zone_replacements::ZoneMoveCompletion::RevealDiscardToLibraryTop),
             cast_event: None,
             convokers: None,
-            tribute: None,
+            tribute,
             entry_counter_player: (destination == Zone::Battlefield).then_some(entry_identity.0),
             graveyard_observers,
             returned_hand_observers,

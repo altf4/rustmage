@@ -46,7 +46,10 @@ fn tribute_is_a_single_opponent_decision_without_priority_or_targeting() {
     }
     let pay = Action::ChooseEntryTribute { pay: true };
     let decline = Action::ChooseEntryTribute { pay: false };
-    assert_eq!(g.legal_actions(), vec![pay.clone(), decline.clone()]);
+    assert_eq!(
+        g.legal_actions(),
+        vec![Action::Concede, pay.clone(), decline.clone()]
+    );
     let before = g.snapshot();
     assert!(g.apply(P0, pay.clone()).is_err());
     assert_eq!(before, g.snapshot());

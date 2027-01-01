@@ -2440,6 +2440,7 @@ impl Game {
                 movement.tapped,
                 counters,
                 EntryIdentity {
+                    tribute: movement.tribute,
                     kicked: movement.kicker_count != 0,
                     controller: Some(movement.controller),
                     establishes_day: movement.establishes_day,
@@ -2604,7 +2605,6 @@ impl Game {
             {
                 ghost_results.push((event.after, source));
             }
-            event.tribute = movement.tribute;
             event.cast_event = movement.cast_event;
             event.cast_with_revealed_or_controlled_subtype =
                 movement.cast_with_revealed_or_controlled_subtype;
