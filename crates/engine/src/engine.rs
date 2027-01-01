@@ -4043,7 +4043,7 @@ pub struct ZoneChange {
     pub(super) convokers: Option<SharedVec<ObjectRef>>,
     /// CR122.6a: intrinsic entry counters are put on by the incoming controller.
     pub(super) entry_counter_player: Option<Player>,
-    pub(super) tribute: Option<tribute::Outcome>,
+    tribute: Option<tribute::Outcome>,
     pub(super) graveyard_observers: Option<std::sync::Arc<[ObjectView]>>,
     pub(super) returned_hand_observers: Option<std::sync::Arc<[ObjectView]>>,
     battlefield_departure_observers:
