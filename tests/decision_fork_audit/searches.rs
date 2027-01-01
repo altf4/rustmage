@@ -230,3 +230,38 @@ fn paired_private_top(audit: &mut Audit, blocked: bool) {
     assert!(t.game().observe(P0).known_library_top[P1.index()].is_none());
     assert!(t.game().observe(P1).known_library_top[P0.index()].is_none());
 }
+
+#[test]
+fn paid_private_discard_leads_to_an_exact_mana_value_search() {
+    const SEARCH: CardRules = spell(&[
+        Instruction::may_pay(
+            &[ResolutionCost {
+                objects: Some(ResolutionObjectCost {
+                    cost: AdditionalCost {
+                        filter: SacrificeFilter {
+                            nonland: true,
+                            ..SacrificeFilter::ANY
+                        },
+                        ..AdditionalCost::DISCARD
+                    },
+                    count: 1,
+                }),
+                ..ResolutionCost::FREE
+            }],
+            1,
+        ),
+        SearchExactManaValueToHand(AmountValue::PaidDiscardManaValue),
+    ]);
+    let mut audit = Audit::default();
+    let mut t = Deal::new(&["Opt", "Bear Cub"])
+        .rules("Opt", &SEARCH)
+        .top(&["Grizzly Bears", "Shock"])
+        .start(&mut audit);
+    t.resolve("Opt");
+    let object = t.game().object_ref(t.id("Bear Cub"));
+    t.act(Action::ChooseAdditionalCost { object });
+    t.act(Action::PayResolutionMana { payment: [0; 6] });
+    assert!(t.game().observe(P1).search_choice.is_none());
+    t.pick(|a| matches!(a, Action::ChooseSearch { .. }));
+    t.act(Action::FinishSearch);
+}

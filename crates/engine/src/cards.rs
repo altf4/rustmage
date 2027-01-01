@@ -9602,6 +9602,8 @@ pub enum Instruction {
         kinds: u16,
         destination: SearchDestination,
     },
+    /// Reveal one card with the sampled mana value into hand, then shuffle.
+    SearchExactManaValueToHand(AmountValue),
     /// Reveal one creature with exactly this mana value into hand, deferring shuffle to ShuffleAfterSearches.
     SearchCreatureExactManaValueWithoutShuffle(AmountValue),
     /// Put one creature with exactly this mana value onto the battlefield, then shuffle.
@@ -12013,6 +12015,7 @@ impl Instruction {
             | Self::RevealTargetHandSubsetDiscard(value)
             | Self::ArrangeLibrary { amount: value, .. }
             | Self::SearchColorsAtMostManaValue { maximum: value, .. }
+            | Self::SearchExactManaValueToHand(value)
             | Self::SearchCreatureExactManaValueWithoutShuffle(value)
             | Self::SearchCreatureExactManaValueToBattlefield(value)
             | Self::SearchCreatureManaValue { maximum: value, .. }

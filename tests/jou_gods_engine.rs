@@ -274,3 +274,91 @@ fn death_of_an_owned_token_still_offers_life_but_a_replaced_death_does_not() {
         assert_eq!(trial.hand_count(p), 0);
     }
 }
+
+const DISCARD_SEARCH: CardRules = CardRules {
+    effect: Effect::Creature(2, 2),
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SelfBecomesUntapped,
+        &[
+            Instruction::may_pay(
+                &[ResolutionCost {
+                    objects: Some(ResolutionObjectCost {
+                        cost: AdditionalCost {
+                            filter: SacrificeFilter {
+                                nonland: true,
+                                ..SacrificeFilter::ANY
+                            },
+                            ..AdditionalCost::DISCARD
+                        },
+                        count: 1,
+                    }),
+                    ..ResolutionCost::FREE
+                }],
+                1,
+            ),
+            Instruction::SearchExactManaValueToHand(AmountValue::PaidDiscardManaValue),
+        ],
+    )],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn optional_discard_search_uses_paid_mana_value_in_the_same_resolution() {
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &DISCARD_SEARCH)]);
+    let p = Player::P0;
+    for (discard, candidate, destination) in [
+        ("Fire // Ice", "Day of Judgment", Zone::Graveyard),
+        ("Stonecoil Serpent", "Island", Zone::Graveyard),
+        ("Fiery Temper", "Divination", Zone::Exile),
+    ] {
+        let mut g = scenario(p);
+        let source = spawn(&mut g, p, Card::HillGiant, Zone::Battlefield);
+        let untap = put(&mut g, p, "Vitalize", Zone::Hand);
+        let paid = put(&mut g, p, discard, Zone::Hand);
+        let land = put(&mut g, p, "Swamp", Zone::Hand);
+        let found = put(&mut g, p, candidate, Zone::Library);
+        let wrong = put(&mut g, p, "Bear Cub", Zone::Library);
+        g.state.objects[source as usize].tapped = true;
+        cast(&mut g, untap, None);
+        pass_pair(&mut g);
+        assert!(!g.object_view(source).tapped);
+        assert_eq!(g.state.stack.len(), 1);
+        g.move_object(source, Zone::Graveyard);
+        pass_pair(&mut g);
+        let object = g.object_ref(land);
+        reject(&mut g, Action::ChooseAdditionalCost { object });
+        let mut declined = g.clone();
+        branch(&mut declined, Action::DeclineResolutionMana);
+        assert_eq!(declined.object_view(paid).zone, Zone::Hand);
+        assert!(declined.state.resolving.is_none());
+        let object = g.object_ref(paid);
+        branch(&mut g, Action::ChooseAdditionalCost { object });
+        assert!(
+            g.observe(p.other())
+                .resolution_payment
+                .unwrap()
+                .selected_objects
+                .is_empty()
+        );
+        branch(&mut g, Action::PayResolutionMana { payment: [0; 6] });
+        assert_eq!(g.object_view(paid).zone, destination);
+        assert!(g.state.stack.is_empty());
+        assert!(g.observe(p).search_choice.is_some());
+        assert!(g.observe(p.other()).search_choice.is_none());
+        reject(&mut g, Action::ChooseSearch { card: wrong });
+        let mut missed = g.clone();
+        let seed = missed.state.rng.0;
+        branch(&mut missed, Action::FinishSearch);
+        assert_ne!(missed.state.rng.0, seed);
+        assert_eq!(missed.object_view(found).zone, Zone::Library);
+        branch(&mut g, Action::ChooseSearch { card: found });
+        branch(&mut g, Action::FinishSearch);
+        assert_eq!(g.object_view(found).zone, Zone::Hand);
+        assert!(
+            g.observe(p.other())
+                .known_hand
+                .contains(&g.object_ref(found))
+        );
+        assert_eq!(g.object_view(land).zone, Zone::Hand);
+    }
+}

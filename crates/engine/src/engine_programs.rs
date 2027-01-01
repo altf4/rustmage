@@ -16752,6 +16752,7 @@ impl Game {
                 | Instruction::SearchCreatureBelowDepartureManaValueTapped
                 | Instruction::SearchCreatureBelowCastManaValue
                 | Instruction::SearchSharingSourceColor { .. }
+                | Instruction::SearchExactManaValueToHand(_)
                 | Instruction::SearchCreatureExactManaValueWithoutShuffle(_)
                 | Instruction::SearchCreatureExactManaValueToBattlefield(_)
                 | Instruction::SearchUniquelyNamedAuraForSourceAtMostEventManaValue => {
@@ -16760,6 +16761,18 @@ impl Game {
                         Instruction::SearchCreatureExactManaValueWithoutShuffle(_)
                     );
                     let (filter, destination, reveal) = match instruction {
+                        Instruction::SearchExactManaValueToHand(amount) => {
+                            let value =
+                                u64::try_from(self.item_amount(amount, &item)).unwrap_or(u64::MAX);
+                            (
+                                crate::SearchFilter::ManaValue {
+                                    minimum: value,
+                                    maximum: value,
+                                },
+                                crate::SearchDestination::Hand,
+                                true,
+                            )
+                        }
                         Instruction::SearchCreatureExactManaValueWithoutShuffle(amount)
                         | Instruction::SearchCreatureExactManaValueToBattlefield(amount) => {
                             let value =
