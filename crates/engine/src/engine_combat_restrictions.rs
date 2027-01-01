@@ -130,7 +130,7 @@ impl StaticCombatRequirements {
         if rules.needs_enchantment.len() != 0 {
             // Each Aura can witness a different player's qualification through its
             // bearer. Check each attachment edge once, including noncreature lands.
-            for (index, object) in legality_work::rows(&game.state.objects).iter().enumerate() {
+            for (index, object) in game.state.objects.rows().enumerate() {
                 if object.zone != Zone::Battlefield {
                     continue;
                 }
@@ -147,7 +147,7 @@ impl StaticCombatRequirements {
             }
         }
         if rules.all_defenders.len() != 0 {
-            for (index, object) in legality_work::rows(&game.state.objects).iter().enumerate() {
+            for (index, object) in game.state.objects.rows().enumerate() {
                 let id = index as CardId;
                 if object.zone == Zone::Battlefield
                     && object.controller != game.state.active

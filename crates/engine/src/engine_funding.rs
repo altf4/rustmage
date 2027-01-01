@@ -8748,7 +8748,7 @@ impl Game {
         // The released cards are still in exile, so no simultaneous
         // entrant or departed source can serve as a battlefield model.
         let entering = linear::IdSet::default();
-        for (index, object) in legality_work::rows(&self.state.objects).iter().enumerate() {
+        for (index, object) in self.state.objects.rows().enumerate() {
             let id = index as CardId;
             if !matches!(object.zone, Zone::Battlefield | Zone::Graveyard)
                 || self.recipe(id).kinds() & kinds == 0
