@@ -14032,11 +14032,12 @@ pub enum CounterKind {
     Crystal,
     Isolation,
     Storage,
+    Gem,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl CounterKind {
     /// Stable allocation order for mixed counter costs; existing kinds stay first.
-    pub const ALL: [Self; 120] = [
+    pub const ALL: [Self; 121] = [
         Self::PlusOne,
         Self::MinusOne,
         Self::Stun,
@@ -14157,6 +14158,7 @@ impl CounterKind {
         Self::Crystal,
         Self::Isolation,
         Self::Storage,
+        Self::Gem,
     ];
     #[doc(hidden)]
     pub const fn history_bit(self) -> u128 {
@@ -14282,6 +14284,7 @@ impl CounterKind {
                 | Self::Crystal
                 | Self::Isolation
                 | Self::Storage
+                | Self::Gem
         )
     }
 }
@@ -14984,6 +14987,8 @@ pub enum SelfCastTiming {
     ControlSubtype(&'static str),
     /// Cast as though it had flash while controlling a permanent of any of these colors.
     ControlPermanentColors(u8),
+    /// Cast as though this spell had flash while controlling a creature of sufficient power.
+    ControlCreaturePowerAtLeast(i32),
     /// Cast as though it had flash if the announced X does not exceed this value.
     AsThoughFlashAtMostX(u32),
     /// Cast as though it had flash while enough cards of this subtype are in your graveyard.
