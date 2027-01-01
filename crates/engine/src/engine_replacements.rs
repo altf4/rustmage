@@ -889,6 +889,7 @@ pub(super) enum TokenCompletion {
     Mobilize,
     Attacking,
     AttackingOpponentOrPlaneswalker,
+    Blocking(ObjectRef),
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl TokenCompletion {
@@ -7663,7 +7664,11 @@ impl Game {
                                 continue;
                             }
                             if !batch.recipes.is_empty()
-                                || matches!(batch.completion, TokenCompletion::EntryCounters { .. })
+                                || matches!(
+                                    batch.completion,
+                                    TokenCompletion::EntryCounters { .. }
+                                        | TokenCompletion::Blocking(_)
+                                )
                             {
                                 let created = self.create_replacement_token_entries(&batch);
                                 if let Some(entry) = self.state.entry_batch.as_mut() {
@@ -9300,6 +9305,9 @@ impl Game {
                 let movement = &mut moves[index];
                 index += 1;
                 movement.embalmed = embalmed;
+                if let TokenCompletion::Blocking(attacker) = batch.completion {
+                    movement.blocking = Some(attacker);
+                }
                 if movement.before.card.role().is_some() {
                     movement.attachment = recipient;
                 }

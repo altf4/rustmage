@@ -5334,6 +5334,7 @@ impl Game {
         defender: Player,
         first_new_block: usize,
         newly_blocked: &[CardId],
+        declared: bool,
     ) {
         // An attachment grants the creature the trigger. Its controller, source
         // and multiplicity belong to that creature even if the grantor later leaves.
@@ -5359,13 +5360,15 @@ impl Game {
         let mut equipped = None;
         for pair in first_new_block..self.state.blocks.len() {
             let (blocker, attacker) = self.state.blocks[pair];
-            self.block_subject_triggers(
-                blocker,
-                attacker,
-                TriggerCondition::SelfBlocksCreature,
-                None,
-                &mut equipped,
-            );
+            if declared {
+                self.block_subject_triggers(
+                    blocker,
+                    attacker,
+                    TriggerCondition::SelfBlocksCreature,
+                    None,
+                    &mut equipped,
+                );
+            }
             self.block_subject_triggers(
                 attacker,
                 blocker,
@@ -5374,6 +5377,9 @@ impl Game {
                 &mut equipped,
             );
             for (id, other) in [(blocker, attacker), (attacker, blocker)] {
+                if !declared && id == blocker {
+                    continue;
+                }
                 self.block_subject_triggers(
                     id,
                     other,
@@ -5454,6 +5460,7 @@ impl Game {
                 let event = ability.condition.event();
                 if event == TriggerCondition::EquippedCreatureBlocksOrBecomesBlocked {
                     if let Some(bearer) = source.attached_to
+                        && (declared || newly_blocked.contains(&bearer.card))
                         && self.equipment_attached_to(source.id, bearer)
                         && let Some(others) = opponents
                             .get_or_insert_with(|| self.new_block_opponents(first_new_block))
@@ -6929,7 +6936,9 @@ impl Game {
                 life_gain::exchange_players(item, group)
                     .is_some_and(|(first, second)| self.may_exchange_life_totals(first, second))
             }
-            OptionalCondition::SourceCanExchangeWithCastSpell => self.cast_spell_exchange(item).is_some(),
+            OptionalCondition::SourceCanExchangeWithCastSpell => {
+                self.cast_spell_exchange(item).is_some()
+            }
             OptionalCondition::CanGainLife => self.can_gain_life(item.controller),
             OptionalCondition::TransformableSource => self.transformable_source(item).is_some(),
             OptionalCondition::TransformableEnteringPermanent => {
@@ -14821,6 +14830,15 @@ impl Game {
                         replacements::TokenCompletion::None
                     };
                     self.stage_token_creation(item.controller, token, 1, true, completion);
+                }
+                Instruction::CreateTokensBlockingEventAttacker { token, amount } => {
+                    let completion = item.entering_object.map_or(
+                        replacements::TokenCompletion::None,
+                        replacements::TokenCompletion::Blocking,
+                    );
+                    self.stage_token_creation(
+                        item.controller, token, self.item_amount(amount, &item), false, completion,
+                    );
                 }
                 Instruction::CreateTokensAttacking {
                     token,

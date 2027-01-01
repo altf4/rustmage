@@ -6977,6 +6977,11 @@ pub enum Instruction {
         amount: AmountValue,
         tapped: bool,
     },
+    /// Untapped creatures enter blocking the exact attacker in a block event.
+    CreateTokensBlockingEventAttacker {
+        token: Card,
+        amount: AmountValue,
+    },
     /// Create one tapped token, using the sampled stat as both copiable base values.
     CreateSizedAttackingToken {
         token: Card,
@@ -11907,6 +11912,7 @@ impl Instruction {
             | Self::CreateTemporaryTokensThenCleanup { amount: value, .. }
             | Self::CreateTokens { amount: value, .. }
             | Self::CreateTokensAttacking { amount: value, .. }
+            | Self::CreateTokensBlockingEventAttacker { amount: value, .. }
             | Self::CreateTokensEnteringWithCounters {
                 counters: value, ..
             }

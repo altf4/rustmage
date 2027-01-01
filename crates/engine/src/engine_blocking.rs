@@ -1209,6 +1209,44 @@ impl Game {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
+    pub(super) fn enter_blocking(&mut self, entries: &[(ObjectRef, ObjectRef)]) {
+        // CR 509.7. These creatures are blocking, but were never declared as
+        // blockers. Only the attacking side sees new block relationships.
+        let defender = self.state.active.other();
+        let first = self.state.blocks.len();
+        let mut index = linear::IdIndex::default();
+        for (i, row) in self.state.attackers.iter().enumerate() {
+            if row.defender.is_some() && self.defending_player_for_attack(row.defender) == defender
+            {
+                index.insert(u128::from(row.card), i);
+            }
+        }
+        let mut newly_blocked = Vec::new();
+        for &(blocker, attacker) in entries {
+            let Some(i) = index.get(u128::from(attacker.card)) else {
+                continue;
+            };
+            if self.object_ref(attacker.card) != attacker
+                || !self.on_battlefield(blocker.card)
+                || self.object_ref(blocker.card) != blocker
+                || self.state.objects[blocker.card as usize].controller != defender
+                || !self.is_creature(blocker.card)
+                || self.current_kinds(blocker.card) & crate::cards::BATTLE_KIND != 0
+            {
+                continue;
+            }
+            self.state.blocking.push(blocker.card);
+            self.state.blocks.push((blocker.card, attacker.card));
+            if !self.state.attackers[i].blocked {
+                newly_blocked.push(attacker.card);
+                self.state.attackers[i].blocked = true;
+            }
+        }
+        if self.state.blocks.len() > first {
+            self.block_relationship_triggers(defender, first, &newly_blocked, false);
+        }
+    }
+
     pub(super) fn finish_block_declaration(&mut self, actor: Player) {
         let declared = self.selected_blockers();
         self.record_declared_blockers(&declared);
@@ -1232,7 +1270,7 @@ impl Game {
             }
             attacker.blocked |= blocked;
         }
-        self.block_relationship_triggers(actor, first_new_block, &newly_blocked);
+        self.block_relationship_triggers(actor, first_new_block, &newly_blocked, true);
         self.unblocked_declaration_triggers(actor);
         self.give_priority();
     }

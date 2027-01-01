@@ -112,6 +112,7 @@ pub(super) struct EntryMove {
     pub enchantment_return: bool,
     pub returned_aura: Option<(Card, returned_auras::Spec)>,
     pub attacking: Option<CombatDefender>,
+    pub blocking: Option<ObjectRef>,
     pub sneak_paid: bool,
     pub choose_attacking_defender: bool,
     pub attacking_only_opponent_or_planeswalker: bool,
@@ -844,6 +845,7 @@ impl EntryMove {
             enchantment_return: false,
             returned_aura: None,
             attacking: None,
+            blocking: None,
             sneak_paid: false,
             choose_attacking_defender: false,
             attacking_only_opponent_or_planeswalker: false,
@@ -2383,6 +2385,7 @@ impl Game {
         let mut return_ability_results = Vec::new();
         let mut skeleton_results = Vec::new();
         let mut attack_trigger_results = Vec::new();
+        let mut blocking_entries = Vec::new();
         let mut food_results = Vec::new();
         let mut treasure_results = Vec::new();
         let mut artifact_results = Vec::new();
@@ -2689,6 +2692,11 @@ impl Game {
                     && let Some((token, creator)) = movement.role_after
                 {
                     role_results.push((creator, token, event.after));
+                }
+                if event.destination == Zone::Battlefield
+                    && let Some(attacker) = movement.blocking
+                {
+                    blocking_entries.push((event.after, attacker));
                 }
                 if event.destination == Zone::Battlefield
                     && let Some(defender) = movement.attacking
@@ -3104,6 +3112,9 @@ impl Game {
         };
         for (equipment, recipient) in equipment_on_entry {
             self.attach_equipment_with_event(equipment, recipient, false);
+        }
+        if !blocking_entries.is_empty() {
+            self.enter_blocking(&blocking_entries);
         }
         if let Some(context) = batch.discard_context {
             self.finish_discard_events(&events, context);

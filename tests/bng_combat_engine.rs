@@ -286,3 +286,83 @@ fn exchange_accepts_untargeted_permanents_and_requires_both_exact_objects() {
     assert_eq!(game.object_view(spell).controller, Q);
     assert_eq!(game.object_view(source).controller, P);
 }
+
+const BLOCK_TOKENS: CardRules = CardRules {
+    keywords: Keywords::REACH,
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::BlockAdditionalAttackers(Some(1))],
+    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SelfBlocksCreature,
+        &[Instruction::CreateTokensBlockingEventAttacker {
+            token: Card::from_catalogue_id(5318),
+            amount: AmountValue::Fixed(1),
+        }],
+    )],
+    ..BODY
+};
+
+#[test]
+fn entering_blockers_ignore_flying_and_declaration_and_still_enter_for_missing_attackers() {
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &BLOCK_TOKENS)]);
+    let mut game = scenario(P);
+    let blocker = spawn(&mut game, Q, Card::GrizzlyBears, Zone::Battlefield);
+    let attacker = put(&mut game, P, "Wind Drake", Zone::Battlefield);
+    put(&mut game, Q, "Anointed Procession", Zone::Battlefield);
+    combat(&mut game, &[attacker]);
+    act(&mut game, block(blocker, attacker));
+    act(&mut game, Action::FinishBlockers);
+    let start = game.state.objects.len() as CardId;
+    for departed in [blocker, attacker] {
+        let mut attempt = game.clone();
+        attempt.remove_from_combat(departed, attempt.object_ref(departed));
+        act(&mut attempt, Action::Pass);
+        branch(&mut attempt, Action::Pass);
+        for id in start..start + 2 {
+            let token = attempt.object_view(id);
+            assert!(token.is_token() && !token.tapped);
+            assert!(!attempt.declared_block_this_combat(token.reference));
+            assert_eq!(attempt.state.blocking.contains(&id), departed == blocker);
+            assert_eq!(
+                attempt.state.blocks.contains(&(id, attacker)),
+                departed == blocker
+            );
+        }
+    }
+}
+
+#[test]
+fn each_block_relationship_preserves_its_own_event_attacker() {
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &BLOCK_TOKENS)]);
+    let mut game = scenario(P);
+    let blocker = spawn(&mut game, Q, Card::GrizzlyBears, Zone::Battlefield);
+    let attackers =
+        ["Hill Giant", "Bear Cub"].map(|name| put(&mut game, P, name, Zone::Battlefield));
+    combat(&mut game, &attackers);
+    for attacker in attackers {
+        act(&mut game, block(blocker, attacker));
+    }
+    act(&mut game, Action::FinishBlockers);
+    while matches!(game.state.pending, Pending::OrderTriggers { .. }) {
+        let action = game
+            .legal_actions()
+            .into_iter()
+            .find(|a| matches!(a, Action::PutTrigger { .. }))
+            .unwrap();
+        act(&mut game, action);
+    }
+    settle(&mut game);
+    assert_eq!(game.state.blocks.len(), 4);
+    for attacker in attackers {
+        assert_eq!(
+            game.state
+                .blocks
+                .iter()
+                .filter(|&&(id, other)| id != blocker && other == attacker)
+                .count(),
+            1
+        );
+    }
+}

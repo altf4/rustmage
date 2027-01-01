@@ -306,7 +306,7 @@ check_record!(
         effect_counter_kinds, type_entry_counters, effect_counters, post_entry_counters,
         keywords_after, keywords_after_permanent, attack_trigger_after, equipment_after,
         blank_with_haste_after, attach_equipment_to, return_modification, ghost_vacuum_after,
-        food_return, artifact_return, animation, enchantment_return, returned_aura, attacking,
+        food_return, artifact_return, animation, enchantment_return, returned_aura, attacking, blocking,
         sneak_paid, choose_attacking_defender, attacking_only_opponent_or_planeswalker,
         attacking_entry_creature, skipped, reveal_hand, exile_free_until_end, public_origin,
         played_land, life_paid, early_entry_choice, entry_replacement_selected, offspring_paid,
