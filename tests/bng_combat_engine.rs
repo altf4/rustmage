@@ -1174,3 +1174,70 @@ fn whole_defense_lure_checks_share_one_attachment_pass_across_all_defenders() {
         );
     }
 }
+
+#[test]
+fn a_lure_rechecks_aura_and_equipment_evasion_after_power_and_ability_changes() {
+    let lure = Card::from_name("Pacifism").unwrap();
+    let _rules = fixture_rules::activate(&[(lure, &LURE)]);
+    let mut game = scenario(P);
+    let attacker = put(&mut game, P, "Grizzly Bears", Zone::Battlefield);
+    let bearer = game.object_ref(attacker);
+    let blocker = put(&mut game, Q, "Hill Giant", Zone::Battlefield);
+    let source = game.object_ref(blocker);
+    let aura = put(&mut game, P, "Security Bypass", Zone::Battlefield);
+    let effect = spawn(&mut game, P, lure, Zone::Battlefield);
+    for id in [aura, effect] {
+        game.state.objects[id as usize].attached_to = Some(bearer);
+    }
+    let mask = put(&mut game, P, "Hedgewitch's Mask", Zone::Battlefield);
+    let tools = put(&mut game, P, "Thieves' Tools", Zone::Battlefield);
+    for id in [mask, tools] {
+        assert!(game.attach_equipment(game.object_ref(id), bearer));
+    }
+    combat(&mut game, &[attacker]);
+    let check = |game: &Game, allowed: bool| {
+        let menu = game.legal_actions();
+        assert_eq!(menu.contains(&block(blocker, attacker)), allowed);
+        assert_eq!(menu.contains(&Action::FinishBlockers), !allowed);
+    };
+    // The solo Aura still excludes blocks at power five. Removing its
+    // abilities leaves the Equipment restrictions in place.
+    let mut small = game.clone();
+    game.add_counter(attacker, CounterKind::PlusOne, 2);
+    check(&game, false);
+    for state in [&mut small, &mut game] {
+        state.remove_abilities_exact(
+            &[state.object_ref(aura)],
+            source,
+            Q,
+            AnimationDuration::EndOfTurn,
+        );
+    }
+    check(&small, false);
+    assert_eq!(small.stats(attacker).power, 3);
+    small.add_counter(attacker, CounterKind::PlusOne, 1);
+    check(&small, true);
+    check(&game, true);
+    // The Mask excludes exactly this blocker at power four. Losing its
+    // abilities also drops the bearer to four, still above the Tools.
+    game.add_counter(blocker, CounterKind::PlusOne, 1);
+    check(&game, false);
+    let masked = game.snapshot();
+    game.remove_abilities_exact(
+        &[game.object_ref(mask)],
+        source,
+        Q,
+        AnimationDuration::EndOfTurn,
+    );
+    assert_eq!(game.stats(attacker).power, 4);
+    check(&game, true);
+    branch(&mut game, block(blocker, attacker));
+    branch(&mut game, Action::FinishBlockers);
+    game.restore(&masked).unwrap();
+    Game::take_live_attachment_rule_rows();
+    Game::take_static_block_rule_rows();
+    check(&game, false);
+    // Both Auras and both Equipment belong to the same immutable visit.
+    assert_eq!(Game::take_static_block_rule_rows(), 4);
+    assert_eq!(Game::take_live_attachment_rule_rows(), 0);
+}
