@@ -14708,7 +14708,11 @@ impl Game {
         };
         let update_delayed = |item: &mut SpellView| {
             if let Some(before) = source_view(item.source.map(|source| source.object)) {
-                item.remember_source_types_at_departure(before);
+                // Delayed spell damage uses the spell as it last existed
+                // on the stack, including grants that changed since casting.
+                if item.remember_source_types_at_departure(before) && before.zone == Zone::Stack {
+                    item.source_keywords = before.keywords;
+                }
                 item.remember_source_target_lki_at_departure(before);
             }
             if departures.is_some()
