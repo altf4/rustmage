@@ -1,0 +1,100 @@
+{
+  "name": "Kurkesh, Onakke Ancient",
+  "catalogue_id": 19377,
+  "oracle_id": "ea7302b3-c9a2-4bc4-81b8-3a8d1d7c3b8b",
+  "facts_sha256": "49b7beb1474bbad98e4598c398e4befc54f00cdc0d2588e468a91675d5be76c0",
+  "physical_metadata_sha256": "8b4656dfeed886478744c9ae59ae4d7fdc412b7a452cdeb6af61dfaf4b9b2a9b",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/k/KurkeshOnakkeAncient.java",
+  "java_sha256": "18dd41c542f9f7db3bd7fa2ca9e33382f8a515555ab3f9fd91d4d9d1e478c564",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/ActivateAbilityTriggeredAbility.java",
+      "sha256": "ac026c9e891ddf1ca80ef4b2847e5f12587bd504bbd2f213346d129ea2ae961c"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/costs/mana/ManaCostsImpl.java",
+      "sha256": "688c76a95c8de7351eda3a0f3aafc95d8d01b0b0db70970a286cd60e537b6154"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CopyStackObjectEffect.java",
+      "sha256": "ced1d8312809beaec71b62e4a4fafd1291d6b1b5ce3d4cd6322bd56253e694b0"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DoIfCostPaid.java",
+      "sha256": "c84b08da6727b909e6d8e955c3e36558bb29f8b0985f95e13c2e8d9d382def3a"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SetTargetPointer.java",
+      "sha256": "a8f2e34b69d3cf460248cf90b28dbea3bb31fa6c912d89a6fdb32b0fd46ad4e6"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SuperType.java",
+      "sha256": "4ec4cf97e8c73dee7d1d0e4be9f4b90eb980dcdcd26698fcb610aed30da9e6cc"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/FilterStackObject.java",
+      "sha256": "a47a787b87661adc505b2476795e54a795bf631b998d1eab1c971edfdc685155"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/common/FilterActivatedOrTriggeredAbility.java",
+      "sha256": "c51749f44f9b5f4c9607dbac6293fba1c375901be296340c9b946a21d4d7838b"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/predicate/other/ArtifactSourcePredicate.java",
+      "sha256": "3bbf4fc12f3d450a258519ce2dfa6d149f7294d11972a89a2bbf07b783740a0c"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/predicate/other/NotManaAbilityPredicate.java",
+      "sha256": "235defbfce27dfa6267b15808d855686d7b5a43f15e29688f6c49c1503a1d86b"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/magic-2015-core-set-release-notes-2014-07-07",
+  "scryfall_reference": {
+    "scryfall_id": "2e2a0e9e-0e45-4af1-9f03-6fd3652933f9",
+    "set": "m15",
+    "collector_number": "153",
+    "uri": "https://scryfall.com/card/m15/153/kurkesh-onakke-ancient?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/2e2a0e9e-0e45-4af1-9f03-6fd3652933f9",
+    "type_line": "Legendary Creature — Ogre Spirit",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Am15+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "1ec52dba7d1a041e01185fb736204ae826b325f1fa88f7107fd31894df380cf5",
+    "oracle_text_sha256": "961c677e2b7c50b1730c8ae952af2a52b5535619756a093e07d6018371065f8c"
+  },
+  "complete": false
+}

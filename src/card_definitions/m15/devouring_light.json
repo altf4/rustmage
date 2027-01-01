@@ -1,0 +1,55 @@
+{
+  "name": "Devouring Light",
+  "catalogue_id": 19345,
+  "oracle_id": "5334dc24-040e-4094-80f4-8d1b9de01230",
+  "facts_sha256": "e1b402b3639ee3d3171e29c6b9e3d716019ef868dd9e8bc67bcb8d760591a655",
+  "physical_metadata_sha256": "28ebc5a59b00e07c2bad6016fde9f2ba1eed16a10e73cf9cfbcbe0be27527467",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/d/DevouringLight.java",
+  "java_sha256": "d2fdbcb78de6dce8ee0bf11320ec2d2f2eaaee9ec352ba73db99b28e0e64a406",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ExileTargetEffect.java",
+      "sha256": "de16f6773a323217ce61b5af02b0d191ff4f68a53102c88b9297d6096ccfa756"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/ConvokeAbility.java",
+      "sha256": "207ace9818509f0db681504b423fb592693ab197c0e52decbefac3550c73abdf"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetAttackingOrBlockingCreature.java",
+      "sha256": "9189ffcb3f50a8a262aa70b884d39333a1b1681897b0957724c77eb0bb163f09"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/magic-2015-core-set-release-notes-2014-07-07",
+  "scryfall_reference": {
+    "scryfall_id": "217c8b3d-4675-49ad-8d86-8a5d6ca9cae5",
+    "set": "m15",
+    "collector_number": "9",
+    "uri": "https://scryfall.com/card/m15/9/devouring-light?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/217c8b3d-4675-49ad-8d86-8a5d6ca9cae5",
+    "type_line": "Instant",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Am15+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "1ec52dba7d1a041e01185fb736204ae826b325f1fa88f7107fd31894df380cf5",
+    "oracle_text_sha256": "ae38efee6d95ca7b460e28cdc85a22f46be536544d3d174bdde3a7e3cda1bde8"
+  },
+  "complete": false
+}

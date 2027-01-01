@@ -1,0 +1,55 @@
+{
+  "name": "Krenko's Enforcer",
+  "catalogue_id": 19376,
+  "oracle_id": "0d9787e3-f482-4a98-95af-0438ed09c96c",
+  "facts_sha256": "756a907bb4b8a4092f76b3c384982d1700c79ed063faa6ac078c5a0aff43792c",
+  "physical_metadata_sha256": "f6b7cb8e310229c3a54fbcea5557fdf040dcfb5295eb18a8cfed98631496db83",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/k/KrenkosEnforcer.java",
+  "java_sha256": "51e3db2be2964915ded0645b1e25b6e07b4aa5610a77f956ccd2ee444fbfc48f",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/IntimidateAbility.java",
+      "sha256": "479e4dd44716f3dab1063ab8b498a6fd00947fe70051295f7e83df716b980f1b"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/magic-2015-core-set-release-notes-2014-07-07",
+  "scryfall_reference": {
+    "scryfall_id": "ce2ceeb0-03b6-48bc-a084-069176ebccb2",
+    "set": "m15",
+    "collector_number": "152",
+    "uri": "https://scryfall.com/card/m15/152/krenkos-enforcer?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/ce2ceeb0-03b6-48bc-a084-069176ebccb2",
+    "type_line": "Creature — Goblin Warrior",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Am15+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "1ec52dba7d1a041e01185fb736204ae826b325f1fa88f7107fd31894df380cf5",
+    "oracle_text_sha256": "005a567532085bb2a868a460f23ad57bdb6e5a0190f765c462a8564c69328086"
+  },
+  "complete": false
+}

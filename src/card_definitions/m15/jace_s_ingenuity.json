@@ -1,0 +1,45 @@
+{
+  "name": "Jace's Ingenuity",
+  "catalogue_id": 19369,
+  "oracle_id": "ce588fd3-642e-4df9-8061-6fcfc6e81270",
+  "facts_sha256": "6bd5927432c5f3c113049bbc6bc88cddd5627441465976650c8b973cc0716c6d",
+  "physical_metadata_sha256": "14b0ae8e71f85479672d5bb924c083b1afad1adb9526a0079fab9ffb2d98aa5e",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/j/JacesIngenuity.java",
+  "java_sha256": "fe16758eac13cd1fc338d0b02561c2cb8f79072c7b1ba139b97f593e98e132dc",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/magic-2015-core-set-release-notes-2014-07-07",
+  "scryfall_reference": {
+    "scryfall_id": "ad4932ba-e272-4f22-89f5-a6153ca570b5",
+    "set": "m15",
+    "collector_number": "63",
+    "uri": "https://scryfall.com/card/m15/63/jaces-ingenuity?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/ad4932ba-e272-4f22-89f5-a6153ca570b5",
+    "type_line": "Instant",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Am15+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "1ec52dba7d1a041e01185fb736204ae826b325f1fa88f7107fd31894df380cf5",
+    "oracle_text_sha256": "6ea8f033e803a4e83921c0924330565fabee293907e460719cb3ceb48c217552"
+  },
+  "complete": false
+}
