@@ -124,7 +124,40 @@ impl Game {
         }
         let batch: &EntryBatch = self.state.entry_batch.as_deref()?;
         let movement = &batch.moves[batch.current_entry_keyword()?];
-        let visible = self.entry_keyword_reference_visible(movement, viewer);
+        Self::tribute_choice(
+            movement,
+            self.entry_keyword_reference_visible(movement, viewer),
+        )
+    }
+
+    pub(super) fn entry_tribute_answers(&self, viewer: Player) -> Vec<EntryTributeChoiceView> {
+        let Some(batch) = self.state.entry_batch.as_deref() else {
+            return Vec::new();
+        };
+        let Some(order) = &batch.keyword_choices else {
+            return Vec::new();
+        };
+        // A later entrant or counter replacement can pause this event after
+        // another player has already answered. Keep the public answers, but
+        // never project the slot of a private card to identify the entrant.
+        let visible =
+            entries::batch_visibility(self.information_mask(viewer), &self.state.known_hand);
+        order
+            .order
+            .iter()
+            .take(order.next + 1)
+            .filter_map(|&index| {
+                let movement = &batch.moves[index];
+                movement.tribute?;
+                let show = visible(movement)
+                    && (movement.before.zone != Zone::Library
+                        || self.may_see_library_top_reference(viewer, movement.before.owner));
+                Self::tribute_choice(movement, show)
+            })
+            .collect()
+    }
+
+    fn tribute_choice(movement: &EntryMove, visible: bool) -> Option<EntryTributeChoiceView> {
         Some(EntryTributeChoiceView {
             entrant: visible.then_some(movement.before.reference),
             card: movement.before.card,

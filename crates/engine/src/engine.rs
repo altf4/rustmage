@@ -5262,6 +5262,9 @@ pub struct Observation {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub entry_riot: Option<EntryRiotChoiceView>,
     pub entry_tribute: Option<EntryTributeChoiceView>,
+    /// Public Tribute choices in the current entry event, in decision order.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub entry_tribute_answers: Vec<EntryTributeChoiceView>,
     pub additional_cost: Option<AdditionalCostView>,
     pub forage: Option<ForageView>,
     pub evidence: Option<EvidenceView>,
@@ -18911,6 +18914,7 @@ impl Game {
             entry_devour: self.entry_devour_view(viewer),
             entry_riot: self.entry_riot_view(viewer),
             entry_tribute: self.entry_tribute_view(viewer),
+            entry_tribute_answers: self.entry_tribute_answers(viewer),
             additional_cost: self.additional_cost_view(viewer, detail_rows),
             forage: self.forage_view(viewer, detail_rows),
             evidence: self.evidence_view(viewer, detail_rows),
