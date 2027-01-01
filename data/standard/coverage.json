@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "ea35026eb2d2a4208cb9d77139b4eeedcd8aa15923f081612c53dcb08cc37aeb",
+  "catalogue_version": "cfa94f4ba597e20ee2757b7c0b10bcec89567f4714e6dd484eb3e765cb26bc29",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 18357,
+  "implemented_total": 18486,
   "token_definitions": 495,
   "emblem_definitions": 70,
   "adventure_definitions": 116,
@@ -147042,1032 +147042,1032 @@
     {
       "name": "Abhorrent Overlord",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/abhorrent_overlord.rs",
       "set": "ths"
     },
     {
       "name": "Agent of the Fates",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/agent_of_the_fates.rs",
       "set": "ths"
     },
     {
       "name": "Akroan Hoplite",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/akroan_hoplite.rs",
       "set": "ths"
     },
     {
       "name": "Akroan Horse",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/akroan_horse.rs",
       "set": "ths"
     },
     {
       "name": "Anax and Cymede",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/anax_and_cymede.rs",
       "set": "ths"
     },
     {
       "name": "Anger of the Gods",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/anger_of_the_gods.rs",
       "set": "ths"
     },
     {
       "name": "Anthousa, Setessan Hero",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/anthousa_setessan_hero.rs",
       "set": "ths"
     },
     {
       "name": "Arbor Colossus",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/arbor_colossus.rs",
       "set": "ths"
     },
     {
       "name": "Artisan of Forms",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/artisan_of_forms.rs",
       "set": "ths"
     },
     {
       "name": "Artisan's Sorrow",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/artisan_s_sorrow.rs",
       "set": "ths"
     },
     {
       "name": "Ashen Rider",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/ashen_rider.rs",
       "set": "ths"
     },
     {
       "name": "Ashiok, Nightmare Weaver",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/ashiok_nightmare_weaver.rs",
       "set": "ths"
     },
     {
       "name": "Asphodel Wanderer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/asphodel_wanderer.rs",
       "set": "ths"
     },
     {
       "name": "Baleful Eidolon",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/baleful_eidolon.rs",
       "set": "ths"
     },
     {
       "name": "Battlewise Hoplite",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/battlewise_hoplite.rs",
       "set": "ths"
     },
     {
       "name": "Bident of Thassa",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/bident_of_thassa.rs",
       "set": "ths"
     },
     {
       "name": "Boon Satyr",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/boon_satyr.rs",
       "set": "ths"
     },
     {
       "name": "Boon of Erebos",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/boon_of_erebos.rs",
       "set": "ths"
     },
     {
       "name": "Bow of Nylea",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/bow_of_nylea.rs",
       "set": "ths"
     },
     {
       "name": "Cavern Lampad",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/cavern_lampad.rs",
       "set": "ths"
     },
     {
       "name": "Celestial Archon",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/celestial_archon.rs",
       "set": "ths"
     },
     {
       "name": "Centaur Battlemaster",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/centaur_battlemaster.rs",
       "set": "ths"
     },
     {
       "name": "Chained to the Rocks",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/chained_to_the_rocks.rs",
       "set": "ths"
     },
     {
       "name": "Colossus of Akros",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/colossus_of_akros.rs",
       "set": "ths"
     },
     {
       "name": "Coordinated Assault",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/coordinated_assault.rs",
       "set": "ths"
     },
     {
       "name": "Curse of the Swine",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/curse_of_the_swine.rs",
       "set": "ths"
     },
     {
       "name": "Cutthroat Maneuver",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/cutthroat_maneuver.rs",
       "set": "ths"
     },
     {
       "name": "Dark Betrayal",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/dark_betrayal.rs",
       "set": "ths"
     },
     {
       "name": "Dauntless Onslaught",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/dauntless_onslaught.rs",
       "set": "ths"
     },
     {
       "name": "Daxos of Meletis",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/daxos_of_meletis.rs",
       "set": "ths"
     },
     {
       "name": "Deathbellow Raider",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/deathbellow_raider.rs",
       "set": "ths"
     },
     {
       "name": "Decorated Griffin",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/decorated_griffin.rs",
       "set": "ths"
     },
     {
       "name": "Defend the Hearth",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/defend_the_hearth.rs",
       "set": "ths"
     },
     {
       "name": "Destructive Revelry",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/destructive_revelry.rs",
       "set": "ths"
     },
     {
       "name": "Elspeth, Sun's Champion",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/elspeth_sun_s_champion.rs",
       "set": "ths"
     },
     {
       "name": "Ember Swallower",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/ember_swallower.rs",
       "set": "ths"
     },
     {
       "name": "Erebos's Emissary",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/erebos_s_emissary.rs",
       "set": "ths"
     },
     {
       "name": "Erebos, God of the Dead",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/erebos_god_of_the_dead.rs",
       "set": "ths"
     },
     {
       "name": "Evangel of Heliod",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/evangel_of_heliod.rs",
       "set": "ths"
     },
     {
       "name": "Fabled Hero",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/fabled_hero.rs",
       "set": "ths"
     },
     {
       "name": "Fanatic of Mogis",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/fanatic_of_mogis.rs",
       "set": "ths"
     },
     {
       "name": "Favored Hoplite",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/favored_hoplite.rs",
       "set": "ths"
     },
     {
       "name": "Firedrinker Satyr",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/firedrinker_satyr.rs",
       "set": "ths"
     },
     {
       "name": "Flamecast Wheel",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/flamecast_wheel.rs",
       "set": "ths"
     },
     {
       "name": "Flamespeaker Adept",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/flamespeaker_adept.rs",
       "set": "ths"
     },
     {
       "name": "Fleecemane Lion",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/fleecemane_lion.rs",
       "set": "ths"
     },
     {
       "name": "Gainsay",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/gainsay.rs",
       "set": "ths"
     },
     {
       "name": "Gift of Immortality",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/gift_of_immortality.rs",
       "set": "ths"
     },
     {
       "name": "Glare of Heresy",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/glare_of_heresy.rs",
       "set": "ths"
     },
     {
       "name": "Hammer of Purphoros",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/hammer_of_purphoros.rs",
       "set": "ths"
     },
     {
       "name": "Heliod's Emissary",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/heliod_s_emissary.rs",
       "set": "ths"
     },
     {
       "name": "Heliod, God of the Sun",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/heliod_god_of_the_sun.rs",
       "set": "ths"
     },
     {
       "name": "Hopeful Eidolon",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/hopeful_eidolon.rs",
       "set": "ths"
     },
     {
       "name": "Horizon Chimera",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/horizon_chimera.rs",
       "set": "ths"
     },
     {
       "name": "Hundred-Handed One",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/hundred_handed_one.rs",
       "set": "ths"
     },
     {
       "name": "Hunt the Hunter",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/hunt_the_hunter.rs",
       "set": "ths"
     },
     {
       "name": "Hythonia the Cruel",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/hythonia_the_cruel.rs",
       "set": "ths"
     },
     {
       "name": "Ill-Tempered Cyclops",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/ill_tempered_cyclops.rs",
       "set": "ths"
     },
     {
       "name": "Insatiable Harpy",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/insatiable_harpy.rs",
       "set": "ths"
     },
     {
       "name": "Karametra's Acolyte",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/karametra_s_acolyte.rs",
       "set": "ths"
     },
     {
       "name": "Keepsake Gorgon",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/keepsake_gorgon.rs",
       "set": "ths"
     },
     {
       "name": "Kragma Warcaller",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/kragma_warcaller.rs",
       "set": "ths"
     },
     {
       "name": "Labyrinth Champion",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/labyrinth_champion.rs",
       "set": "ths"
     },
     {
       "name": "Leafcrown Dryad",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/leafcrown_dryad.rs",
       "set": "ths"
     },
     {
       "name": "Master of Waves",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/master_of_waves.rs",
       "set": "ths"
     },
     {
       "name": "Medomai the Ageless",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/medomai_the_ageless.rs",
       "set": "ths"
     },
     {
       "name": "Meletis Charlatan",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/meletis_charlatan.rs",
       "set": "ths"
     },
     {
       "name": "Mistcutter Hydra",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/mistcutter_hydra.rs",
       "set": "ths"
     },
     {
       "name": "Mogis's Marauder",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/mogis_s_marauder.rs",
       "set": "ths"
     },
     {
       "name": "Nemesis of Mortals",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/nemesis_of_mortals.rs",
       "set": "ths"
     },
     {
       "name": "Nessian Asp",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/nessian_asp.rs",
       "set": "ths"
     },
     {
       "name": "Nighthowler",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/nighthowler.rs",
       "set": "ths"
     },
     {
       "name": "Nimbus Naiad",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/nimbus_naiad.rs",
       "set": "ths"
     },
     {
       "name": "Nykthos, Shrine to Nyx",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/nykthos_shrine_to_nyx.rs",
       "set": "ths"
     },
     {
       "name": "Nylea's Emissary",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/nylea_s_emissary.rs",
       "set": "ths"
     },
     {
       "name": "Nylea's Presence",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/nylea_s_presence.rs",
       "set": "ths"
     },
     {
       "name": "Nylea, God of the Hunt",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/nylea_god_of_the_hunt.rs",
       "set": "ths"
     },
     {
       "name": "Observant Alseid",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/observant_alseid.rs",
       "set": "ths"
     },
     {
       "name": "Ordeal of Erebos",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/ordeal_of_erebos.rs",
       "set": "ths"
     },
     {
       "name": "Ordeal of Heliod",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/ordeal_of_heliod.rs",
       "set": "ths"
     },
     {
       "name": "Ordeal of Purphoros",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/ordeal_of_purphoros.rs",
       "set": "ths"
     },
     {
       "name": "Ordeal of Thassa",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/ordeal_of_thassa.rs",
       "set": "ths"
     },
     {
       "name": "Peak Eruption",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/peak_eruption.rs",
       "set": "ths"
     },
     {
       "name": "Phalanx Leader",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/phalanx_leader.rs",
       "set": "ths"
     },
     {
       "name": "Pharika's Mender",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/pharika_s_mender.rs",
       "set": "ths"
     },
     {
       "name": "Polis Crusher",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/polis_crusher.rs",
       "set": "ths"
     },
     {
       "name": "Polukranos, World Eater",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/polukranos_world_eater.rs",
       "set": "ths"
     },
     {
       "name": "Prognostic Sphinx",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/prognostic_sphinx.rs",
       "set": "ths"
     },
     {
       "name": "Prophet of Kruphix",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/prophet_of_kruphix.rs",
       "set": "ths"
     },
     {
       "name": "Prowler's Helm",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/prowler_s_helm.rs",
       "set": "ths"
     },
     {
       "name": "Psychic Intrusion",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/psychic_intrusion.rs",
       "set": "ths"
     },
     {
       "name": "Purphoros's Emissary",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/purphoros_s_emissary.rs",
       "set": "ths"
     },
     {
       "name": "Purphoros, God of the Forge",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/purphoros_god_of_the_forge.rs",
       "set": "ths"
     },
     {
       "name": "Pyxis of Pandemonium",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/pyxis_of_pandemonium.rs",
       "set": "ths"
     },
     {
       "name": "Rage of Purphoros",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/rage_of_purphoros.rs",
       "set": "ths"
     },
     {
       "name": "Rageblood Shaman",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/rageblood_shaman.rs",
       "set": "ths"
     },
     {
       "name": "Reaper of the Wilds",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/reaper_of_the_wilds.rs",
       "set": "ths"
     },
     {
       "name": "Rescue from the Underworld",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/rescue_from_the_underworld.rs",
       "set": "ths"
     },
     {
       "name": "Reverent Hunter",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/reverent_hunter.rs",
       "set": "ths"
     },
     {
       "name": "Satyr Piper",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/satyr_piper.rs",
       "set": "ths"
     },
     {
       "name": "Sea God's Revenge",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/sea_god_s_revenge.rs",
       "set": "ths"
     },
     {
       "name": "Sealock Monster",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/sealock_monster.rs",
       "set": "ths"
     },
     {
       "name": "Sentry of the Underworld",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/sentry_of_the_underworld.rs",
       "set": "ths"
     },
     {
       "name": "Shipbreaker Kraken",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/shipbreaker_kraken.rs",
       "set": "ths"
     },
     {
       "name": "Shipwreck Singer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/shipwreck_singer.rs",
       "set": "ths"
     },
     {
       "name": "Soldier of the Pantheon",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/soldier_of_the_pantheon.rs",
       "set": "ths"
     },
     {
       "name": "Spear of Heliod",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/spear_of_heliod.rs",
       "set": "ths"
     },
     {
       "name": "Spearpoint Oread",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/spearpoint_oread.rs",
       "set": "ths"
     },
     {
       "name": "Spellheart Chimera",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/spellheart_chimera.rs",
       "set": "ths"
     },
     {
       "name": "Steam Augury",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/steam_augury.rs",
       "set": "ths"
     },
     {
       "name": "Stoneshock Giant",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/stoneshock_giant.rs",
       "set": "ths"
     },
     {
       "name": "Stormbreath Dragon",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/stormbreath_dragon.rs",
       "set": "ths"
     },
     {
       "name": "Swan Song",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/swan_song.rs",
       "set": "ths"
     },
     {
       "name": "Sylvan Caryatid",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/sylvan_caryatid.rs",
       "set": "ths"
     },
     {
       "name": "Thassa's Emissary",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/thassa_s_emissary.rs",
       "set": "ths"
     },
     {
       "name": "Thassa, God of the Sea",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/thassa_god_of_the_sea.rs",
       "set": "ths"
     },
     {
       "name": "Thoughtseize",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/thoughtseize.rs",
       "set": "ths"
     },
     {
       "name": "Titan of Eternal Fire",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/titan_of_eternal_fire.rs",
       "set": "ths"
     },
     {
       "name": "Tormented Hero",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/tormented_hero.rs",
       "set": "ths"
     },
     {
       "name": "Triad of Fates",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/triad_of_fates.rs",
       "set": "ths"
     },
     {
       "name": "Triton Fortune Hunter",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/triton_fortune_hunter.rs",
       "set": "ths"
     },
     {
       "name": "Triton Tactics",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/triton_tactics.rs",
       "set": "ths"
     },
     {
       "name": "Tymaret, the Murder King",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/tymaret_the_murder_king.rs",
       "set": "ths"
     },
     {
       "name": "Underworld Cerberus",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/underworld_cerberus.rs",
       "set": "ths"
     },
     {
       "name": "Vanquish the Foul",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/vanquish_the_foul.rs",
       "set": "ths"
     },
     {
       "name": "Warriors' Lesson",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/warriors_lesson.rs",
       "set": "ths"
     },
     {
       "name": "Whip of Erebos",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/whip_of_erebos.rs",
       "set": "ths"
     },
     {
       "name": "Witches' Eye",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/witches_eye.rs",
       "set": "ths"
     },
     {
       "name": "Xenagos, the Reveler",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/ths/xenagos_the_reveler.rs",
       "set": "ths"
     }
