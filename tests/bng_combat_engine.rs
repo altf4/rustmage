@@ -594,20 +594,55 @@ fn attack_mana_may_tap_the_returned_enchantment_but_may_not_consume_the_only_one
         object: game.object_ref(card),
     };
     reject(&mut game, bounce.clone());
-    let mana = |ability| Action::ActivateMana {
+    let mana = |card, ability| Action::ActivateMana {
         card,
         ability,
         payment: [0; 6],
         counter_payment: Counters::default(),
         production: GREEN,
     };
-    reject(&mut game, mana(0));
-    branch(&mut game, mana(1));
+    reject(&mut game, mana(card, 0));
+    branch(&mut game, mana(card, 1));
     act(&mut game, Action::PayAttackCost { payment: GREEN });
     branch(&mut game, bounce);
     assert_eq!(game.object_view(card).zone, Zone::Hand);
     assert_eq!(game.state.players[P.index()].mana, [0; 6]);
     assert_eq!(game.state.attackers[0].card, attacker);
+
+    let mut pair = scenario(P);
+    let attacker = spawn(&mut pair, P, Card::GrizzlyBears, Zone::Battlefield);
+    let [first, second] = [(); 2].map(|_| spawn(&mut pair, P, fuel, Zone::Battlefield));
+    put(&mut pair, Q, "Archangel of Tithes", Zone::Battlefield);
+    pair.state.players[P.index()].mana = [0; 6];
+    begin(&mut pair);
+    branch(&mut pair, Action::Attack { card: attacker });
+    branch(&mut pair, Action::FinishAttackers);
+    assert_eq!(pair.observe(P).attack_payment.unwrap().generic, 2);
+    for sacrifice in [false, true] {
+        let mut funded = pair.clone();
+        branch(&mut funded, mana(first, u16::from(!sacrifice)));
+        if sacrifice {
+            reject(&mut funded, mana(second, 0));
+        }
+        branch(&mut funded, mana(second, 1));
+        branch(
+            &mut funded,
+            Action::PayAttackCost {
+                payment: [0, 0, 0, 0, 2, 0],
+            },
+        );
+        let object = funded.object_ref(second);
+        branch(&mut funded, Action::ChooseAttackReturn { object });
+        assert_eq!(funded.object_view(second).zone, Zone::Hand);
+        assert_eq!(
+            funded.object_view(first).zone,
+            if sacrifice {
+                Zone::Graveyard
+            } else {
+                Zone::Battlefield
+            }
+        );
+    }
 }
 
 #[test]
@@ -622,7 +657,12 @@ fn a_lure_still_requires_the_last_free_blocker_beyond_the_score_table() {
     };
     let aura = Card::from_name("Pacifism").unwrap();
     let _rules = fixture_rules::activate(&[(aura, &LURE), (Card::GrizzlyBears, &INTRINSIC)]);
-    for attached in [false, true] {
+    for (attached, flying) in [
+        (false, None),
+        (true, None),
+        (false, Some(0)),
+        (true, Some(1)),
+    ] {
         let mut game = scenario(P);
         let attacker = if attached {
             let id = put(&mut game, P, "Hill Giant", Zone::Battlefield);
@@ -636,7 +676,14 @@ fn a_lure_still_requires_the_last_free_blocker_beyond_the_score_table() {
             .map(|_| put(&mut game, Q, "Bear Cub", Zone::Battlefield))
             .collect();
         let other = put(&mut game, P, "Goblin Piker", Zone::Battlefield);
-        combat(&mut game, &[attacker, other]);
+        let mut attackers = vec![attacker, other];
+        if let Some(index) = flying {
+            let drake = put(&mut game, P, "Wind Drake", Zone::Battlefield);
+            let source = spawn(&mut game, P, aura, Zone::Battlefield);
+            game.state.objects[source as usize].attached_to = Some(game.object_ref(drake));
+            attackers.insert(index, drake);
+        }
+        combat(&mut game, &attackers);
         for &id in &blockers[..64] {
             act(&mut game, block(id, attacker));
         }
