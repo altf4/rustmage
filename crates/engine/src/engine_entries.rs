@@ -1843,6 +1843,7 @@ impl Game {
             linear::order(&mut keyword_order, controller_order);
             batch.keyword_choices = Some(Box::new(riot::ChoiceOrder {
                 order: keyword_order.into(),
+                tribute_first: None,
                 next: 0,
             }));
         }

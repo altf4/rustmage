@@ -234,7 +234,7 @@ macro_rules! families {
 }
 families! {
     bfz_processor: [ProcessExile],
-    bng_tribute: [EntryTribute],
+    bng_tribute: [EntryTributeOrder, EntryTribute],
     ktk_turns: [SpendTurnSkip],
     hands: [HandCardChoice],
     m15_predicaments: [GuessManaValue],

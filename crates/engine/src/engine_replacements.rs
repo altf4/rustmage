@@ -6380,6 +6380,7 @@ impl Game {
                 passes -= 1;
                 match self.state.pending {
                     Pending::EntryRiot { .. } => self.choose_entry_riot(false),
+                    Pending::EntryTributeOrder { .. } => self.choose_entry_tribute_order(true),
                     Pending::EntryTribute { .. } => self.choose_entry_tribute(false),
                     Pending::EntryAttackingDefender { player } => {
                         self.choose_entry_attacking_defender(CombatDefender::Player(

@@ -17,6 +17,9 @@ pub(super) struct Preparation {
 pub(super) struct ChoiceOrder {
     pub order: legality_work::Rows<usize>,
     pub next: usize,
+    /// Only the next replacement is locked. Multiple instances of Riot
+    /// can straddle Tribute, so the chooser orders them one at a time.
+    pub tribute_first: Option<bool>,
 }
 
 /// Conservative entry scheduling. Exact recipients and live ability removal
@@ -167,20 +170,36 @@ impl Game {
             .as_deref()
             .and_then(EntryBatch::current_entry_keyword)
         {
-            if self.offer_entry_tribute(index) {
-                return true;
-            }
-            let movement = &self
-                .state
-                .entry_batch
-                .as_ref()
-                .or_rollback("entry batch")
-                .moves[index];
+            let batch = self.state.entry_batch.as_ref().or_rollback("entry batch");
+            let movement = &batch.moves[index];
             let offer = if movement.skipped || movement.destination != Zone::Battlefield {
                 None
             } else {
                 movement.riot.or_else(|| self.preview_entry_riot(movement))
             };
+            let tribute_first = batch
+                .keyword_choices
+                .as_ref()
+                .or_rollback("entry keywords")
+                .tribute_first;
+            if tribute_first.is_none()
+                && movement.tribute.is_none()
+                && offer.is_some_and(|riot| riot.remaining > 0 && riot.can_add_counter)
+                && movement.tribute_amount().is_some()
+            {
+                let player = movement.controller;
+                self.state
+                    .entry_batch
+                    .as_mut()
+                    .or_rollback("entry batch")
+                    .moves[index]
+                    .riot = offer;
+                self.state.pending = Pending::EntryTributeOrder { player };
+                return true;
+            }
+            if tribute_first != Some(false) && self.offer_entry_tribute(index) {
+                return true;
+            }
             let batch = self.state.entry_batch.as_mut().or_rollback("entry batch");
             let movement = &mut batch.moves[index];
             if let Some(offer) = offer.filter(|offer| offer.remaining != 0) {
@@ -206,11 +225,19 @@ impl Game {
     pub(super) fn choose_entry_riot(&mut self, counter: bool) {
         let batch = self.state.entry_batch.as_mut().or_rollback("entry batch");
         let index = batch.current_entry_keyword().or_rollback("current riot");
+        batch
+            .keyword_choices
+            .as_mut()
+            .or_rollback("entry keywords")
+            .tribute_first = None;
         batch.moves[index].apply_riot(usize::from(counter), usize::from(!counter));
     }
 
     pub(super) fn entry_riot_view(&self, viewer: Player) -> Option<EntryRiotChoiceView> {
-        if !matches!(self.state.pending, Pending::EntryRiot { .. }) {
+        if !matches!(
+            self.state.pending,
+            Pending::EntryRiot { .. } | Pending::EntryTributeOrder { .. }
+        ) {
             return None;
         }
         let batch = self.state.entry_batch.as_ref()?;

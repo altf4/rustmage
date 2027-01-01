@@ -347,6 +347,7 @@ impl Game {
                             | Action::ProcessExiledPile { .. }
                             | Action::DeclineProcessing
                             | Action::ChooseEntryRiot { .. }
+                            | Action::ChooseEntryTributeOrder { .. }
                             | Action::ChooseEntryTribute { .. }
                             | Action::ChooseEntryBehold { .. }
                             | Action::ChooseEntryValue { .. }

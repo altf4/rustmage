@@ -160,6 +160,10 @@ fn copying_a_tribute_card_offers_payment_after_copy_unless_prohibited() {
         let object = Some(g.object_ref(source));
         act(&mut g, Action::ChooseEntryCopy { object });
         if !prohibited {
+            assert_eq!(
+                g.observe(P1).entry_tribute.unwrap().card,
+                Card::GrizzlyBears
+            );
             assert_eq!(g.actor(), Some(P1));
             forks::branch(&mut g, Action::ChooseEntryTribute { pay: true });
         }
@@ -187,6 +191,10 @@ fn simultaneous_entrants_keep_independent_answers_and_hidden_zone_references() {
     assert_eq!(g.actor(), Some(P1));
     assert_eq!(g.observe(P1).entry_tribute.unwrap().entrant, None);
     assert_eq!(
+        g.observe(P1).entry_tribute.unwrap().card,
+        Card::GrizzlyBears
+    );
+    assert_eq!(
         g.observe(P0).entry_tribute.unwrap().entrant,
         Some(g.object_ref(first))
     );
@@ -213,5 +221,44 @@ fn the_entrant_controller_orders_each_riot_relative_to_tribute() {
     let id = put(&mut g, P0, "Grizzly Bears", Zone::Hand);
     cast(&mut g, id, None);
     resolve(&mut g);
-    assert_eq!(g.actor(), Some(P0), "the controller orders the replacements");
+    assert_eq!(
+        g.actor(),
+        Some(P0),
+        "the controller orders the replacements"
+    );
+
+    assert_eq!(g.observe(P0).entry_riot.unwrap().remaining, 2);
+    reject(&mut g, Action::ChooseEntryTribute { pay: false });
+    for before in 0..=2 {
+        let mut trial = g.clone();
+        for i in 0..before {
+            assert_eq!(trial.observe(P0).entry_riot.unwrap().remaining, 2 - i);
+            forks::branch(
+                &mut trial,
+                Action::ChooseEntryTributeOrder {
+                    tribute_first: false,
+                },
+            );
+            forks::branch(&mut trial, Action::ChooseEntryRiot { counter: true });
+        }
+        if before < 2 {
+            forks::branch(
+                &mut trial,
+                Action::ChooseEntryTributeOrder {
+                    tribute_first: true,
+                },
+            );
+        }
+        assert_eq!(trial.actor(), Some(P1));
+        forks::branch(&mut trial, Action::ChooseEntryTribute { pay: true });
+        for _ in before..2 {
+            forks::branch(&mut trial, Action::ChooseEntryRiot { counter: false });
+        }
+        assert_eq!(
+            trial.counter_count(id, CounterKind::PlusOne),
+            before as u64 + 1
+        );
+        assert_eq!(trial.keywords(id).contains(Keywords::HASTE), before < 2);
+        assert!(trial.state.stack.is_empty());
+    }
 }

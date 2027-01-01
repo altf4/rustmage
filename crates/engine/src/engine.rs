@@ -3314,6 +3314,9 @@ enum Pending {
     EntryRiot {
         player: Player,
     },
+    EntryTributeOrder {
+        player: Player,
+    },
     EntryTribute {
         player: Player,
     },
@@ -6067,6 +6070,7 @@ impl Game {
             | Pending::EntryDevour { player }
             | Pending::ProcessExile { player, .. }
             | Pending::EntryRiot { player }
+            | Pending::EntryTributeOrder { player }
             | Pending::EntryTribute { player }
             | Pending::LandCardName { player }
             | Pending::CardName { player, .. }
@@ -7285,6 +7289,13 @@ impl Game {
             Pending::LinkedChoice { .. } => {
                 if self.visit_linked_choices(proposed, &mut emit) {
                     return true;
+                }
+            }
+            Pending::EntryTributeOrder { .. } => {
+                for tribute_first in [true, false] {
+                    if emit(Action::ChooseEntryTributeOrder { tribute_first }) {
+                        return true;
+                    }
                 }
             }
             Pending::EntryTribute { .. } => {
@@ -10608,6 +10619,9 @@ impl Game {
                 self.choose_processor_payment(Some(processor::Pick::Pile(pile)));
             }
             Action::DeclineProcessing => self.choose_processor_payment(None),
+            Action::ChooseEntryTributeOrder { tribute_first } => {
+                self.choose_entry_tribute_order(tribute_first)
+            }
             Action::ChooseEntryTribute { pay } => self.choose_entry_tribute(pay),
             Action::ChooseEntryRiot { counter } => self.choose_entry_riot(counter),
             Action::ChooseEntryLife { pay } => self.choose_entry_life(pay),
@@ -18685,6 +18699,7 @@ impl Game {
                     "entry_choice"
                 }
                 Pending::EntryRiot { .. } => "entry_riot",
+                Pending::EntryTributeOrder { .. } => "entry_tribute_order",
                 Pending::EntryTribute { .. } => "entry_tribute",
                 Pending::LandCardName { .. } => "land_card_name",
                 Pending::CardName { .. } => "card_name",

@@ -15,6 +15,8 @@ pub(super) enum Outcome {
 pub struct EntryTributeChoiceView {
     /// Hidden-zone references remain private during the replacement.
     pub entrant: Option<ObjectRef>,
+    /// The face-up entrant is visible before choosing a replacement (CR 400.6).
+    pub card: Card,
     pub counters: u8,
 }
 
@@ -105,14 +107,31 @@ impl Game {
         true
     }
 
+    pub(super) fn choose_entry_tribute_order(&mut self, tribute_first: bool) {
+        let batch = self.state.entry_batch.as_mut().or_rollback("entry batch");
+        batch
+            .keyword_choices
+            .as_mut()
+            .or_rollback("entry keywords")
+            .tribute_first = Some(tribute_first);
+    }
+
     pub(super) fn choose_entry_tribute(&mut self, pay: bool) {
         let batch = self.state.entry_batch.as_mut().or_rollback("entry batch");
         let index = batch.current_entry_keyword().or_rollback("current tribute");
+        batch
+            .keyword_choices
+            .as_mut()
+            .or_rollback("entry keywords")
+            .tribute_first = None;
         batch.moves[index].answer_tribute(pay);
     }
 
     pub(super) fn entry_tribute_view(&self, viewer: Player) -> Option<EntryTributeChoiceView> {
-        if !matches!(self.state.pending, Pending::EntryTribute { .. }) {
+        if !matches!(
+            self.state.pending,
+            Pending::EntryTribute { .. } | Pending::EntryTributeOrder { .. }
+        ) {
             return None;
         }
         let batch: &EntryBatch = self.state.entry_batch.as_deref()?;
@@ -124,6 +143,7 @@ impl Game {
         );
         Some(EntryTributeChoiceView {
             entrant: visible.then_some(movement.before.reference),
+            card: movement.before.card,
             counters: movement.tribute_amount()?,
         })
     }
