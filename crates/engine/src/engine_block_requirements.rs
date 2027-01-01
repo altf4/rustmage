@@ -964,6 +964,62 @@ impl Game {
         score
     }
 
+    /// A lure offers a legal alternative even when the weighted table has
+    /// room for only part of its group. Check one attacker against the full
+    /// defending side, including blockers assigned elsewhere. Do not spend
+    /// a new tax, combine alternatives, or assume a second blocker slot.
+    fn single_lure_score(&self, paid: Option<AllowedPaidBlockers<'_>>) -> usize {
+        let mut temporary = linear::IdMap::<usize>::default();
+        if let Some(rules) = &self.state.combat_rules {
+            for &object in legality_work::rows(&rules.all_blockers_required) {
+                *temporary.entry(linear::identity(Some(object))) += 1;
+            }
+        }
+        let mut checks = StaticChecks::new(false);
+        let Some((weight, attacker)) = legality_work::rows(&self.state.attackers)
+            .iter()
+            .filter_map(|a| {
+                let weight = self.intrinsic_block_requirements(a.card, true, &mut checks)
+                    + temporary
+                        .get(linear::identity(Some(self.object_ref(a.card))))
+                        .copied()
+                        .unwrap_or_default();
+                (weight > 0).then_some((weight, a.card))
+            })
+            .max_by_key(|&(weight, _)| weight)
+        else {
+            return 0;
+        };
+        if self.attacker_at_most_one_blocker(attacker) {
+            return 0;
+        }
+        let minimum = self.complete_block_minimum(attacker);
+        let query = self.characteristic_query();
+        let mut count = 0usize;
+        let mut first_needs_company = false;
+        for (index, object) in legality_work::rows(&self.state.objects).iter().enumerate() {
+            let id = index as CardId;
+            if object.zone == Zone::Battlefield
+                && object.controller != self.state.active
+                && !object.tapped
+                && paid.is_none_or(|allowed| allowed.permits(id))
+                && self.can_be_blocker_with(id, || query.stats(id))
+                && self.can_block_eligible_pair(id, attacker)
+            {
+                if count == 0 {
+                    first_needs_company = self.combat_requires_company(id);
+                }
+                count += 1;
+            }
+        }
+        if count < minimum || count == 1 && first_needs_company {
+            return 0;
+        }
+        // Credit only the proved pairs and requirements on this attacker.
+        // Other bonuses can only improve this particular alternative.
+        count * weight + self.target_requirement_weight(attacker, &mut checks)
+    }
+
     /// When a large combat exceeds the weighted table, an additional free
     /// block still witnesses a strictly better declaration. Check only unused
     /// blockers, so a complete prefix cannot hide the next required creature.
@@ -1050,9 +1106,14 @@ impl Game {
         });
         let maximum = self.block_score(&[], allowed);
         let known = maximum.possible.unwrap_or(0);
-        if known != 0 && self.submitted_block_score(&self.state.selected_blocks) < known {
+        let submitted =
+            std::cell::LazyCell::new(|| self.submitted_block_score(&self.state.selected_blocks));
+        if known != 0 && *submitted < known {
             return false;
         }
-        maximum.complete || !self.free_required_block_available(taxes)
+        maximum.complete || {
+            let lure = self.single_lure_score(allowed);
+            (lure == 0 || *submitted >= lure) && !self.free_required_block_available(taxes)
+        }
     }
 }
