@@ -41,5 +41,8 @@
     "response_sha256": "dcf3c6a51419699c4d9d559ee7c85e712dbf7978952b876c5e948b2a7c4e59a4",
     "oracle_text_sha256": "0841c98ca64399e622d389db3dfe739fe3d5a680cb43a302098ac8d17f1825fe"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m15_objects_cards::urborg_and_stormtide_add_both_types_before_entry_without_retriggering_old_lands"
+  ]
 }

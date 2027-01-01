@@ -81,5 +81,9 @@
     "response_sha256": "dcf3c6a51419699c4d9d559ee7c85e712dbf7978952b876c5e948b2a7c4e59a4",
     "oracle_text_sha256": "fe3e5b2bce981ec072b7c046fa1f380707a0447f336a9e32ab80160e605ff522"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m15_objects_cards::revoker_denies_both_players_mana_and_the_servant_can_split_haste_once_unlocked",
+    "m15_objects_cards::revoker_stops_both_soul_activations_and_each_grant_fixes_the_current_cohort"
+  ]
 }

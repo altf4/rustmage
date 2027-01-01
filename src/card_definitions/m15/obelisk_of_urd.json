@@ -76,5 +76,8 @@
     "response_sha256": "dcf3c6a51419699c4d9d559ee7c85e712dbf7978952b876c5e948b2a7c4e59a4",
     "oracle_text_sha256": "cb8c2a984c3a64cddb5c812d447a8bfd11acbaa978623f64dd3c5f0359cba708"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m15_objects_cards::obelisk_convokes_then_applies_the_entry_choice_to_the_current_controllers_creatures"
+  ]
 }

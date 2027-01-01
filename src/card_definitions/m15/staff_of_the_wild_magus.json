@@ -86,5 +86,8 @@
     "response_sha256": "dcf3c6a51419699c4d9d559ee7c85e712dbf7978952b876c5e948b2a7c4e59a4",
     "oracle_text_sha256": "5775fd7928b1e934a5fd3ad2985d41fcf1131931f47b7497bda13ce59f12a0a0"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m15_objects_cards::each_staff_watches_its_own_color_and_basic_type_for_its_controller_alone"
+  ]
 }

@@ -101,5 +101,8 @@
     "response_sha256": "1ec52dba7d1a041e01185fb736204ae826b325f1fa88f7107fd31894df380cf5",
     "oracle_text_sha256": "e830c478860295c2e5f83b624aec2c00a0c1869f2e4cad7a5832e165b3d96841"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m15_objects_cards::accursed_spirit_requires_an_artifact_or_shared_color_and_slyblade_trades_hexproof"
+  ]
 }

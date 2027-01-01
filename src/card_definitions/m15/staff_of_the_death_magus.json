@@ -86,5 +86,9 @@
     "response_sha256": "dcf3c6a51419699c4d9d559ee7c85e712dbf7978952b876c5e948b2a7c4e59a4",
     "oracle_text_sha256": "ce82dd6f34ee16cb47d803a3368edfd568790077f5690d5049e80f8f84b6c99a"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m15_objects_cards::each_staff_watches_its_own_color_and_basic_type_for_its_controller_alone",
+    "m15_objects_cards::urborg_and_stormtide_add_both_types_before_entry_without_retriggering_old_lands"
+  ]
 }

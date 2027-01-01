@@ -91,5 +91,9 @@
     "response_sha256": "1ec52dba7d1a041e01185fb736204ae826b325f1fa88f7107fd31894df380cf5",
     "oracle_text_sha256": "7230e24ebec68f3b0c057205ace16ca325aef8db84eb95c388a72995f9222ca5"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m15_objects_cards::stormtide_restricts_both_sides_and_walks_past_an_ordinary_land",
+    "m15_objects_cards::urborg_and_stormtide_add_both_types_before_entry_without_retriggering_old_lands"
+  ]
 }
