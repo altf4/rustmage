@@ -81,5 +81,8 @@
     "response_sha256": "56b2c0be533223c346a29e12ef53aff4e6d31e37588e69783646ae456b2dabb1",
     "oracle_text_sha256": "b7072780755fd47c367806f14c03a5fe6ff84c4b1c31e3ec316fcc02087061bb"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "bng_green_inspired_cards::siren_discards_privately_before_milling_even_when_the_hand_runs_out"
+  ]
 }

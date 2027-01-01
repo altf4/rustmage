@@ -71,5 +71,8 @@
     "response_sha256": "56b2c0be533223c346a29e12ef53aff4e6d31e37588e69783646ae456b2dabb1",
     "oracle_text_sha256": "253fb5c9a6dd6036c2a44f203189c2851f6be4e66650fadca6069e401e03cb2c"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "bng_green_inspired_cards::follower_untaps_other_permanents_and_raiders_pay_after_leaving"
+  ]
 }

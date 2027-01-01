@@ -66,5 +66,8 @@
     "response_sha256": "56b2c0be533223c346a29e12ef53aff4e6d31e37588e69783646ae456b2dabb1",
     "oracle_text_sha256": "17e658ded5e50bb1487eb6abd0890721f46124bcd8bb60522e90d93e37d3224c"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "bng_green_inspired_cards::intervention_makes_both_centaurs_before_the_turn_dependent_private_scry"
+  ]
 }
