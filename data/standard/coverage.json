@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "d258cda771a0c6410aebf2d0448471d24db4acd52d4b370c25da9ed1185b55d7",
+  "catalogue_version": "9b22285b59b66f340ba8b63d04a40b3c0070c8898881aa95e06e543938c97c0e",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 18178,
+  "implemented_total": 18192,
   "token_definitions": 484,
   "emblem_definitions": 68,
   "adventure_definitions": 116,
@@ -145298,8 +145298,8 @@
     {
       "name": "Athreos, God of Passage",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/athreos_god_of_passage.rs",
       "set": "jou"
     },
@@ -145378,8 +145378,8 @@
     {
       "name": "Consign to Dust",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/consign_to_dust.rs",
       "set": "jou"
     },
@@ -145586,8 +145586,8 @@
     {
       "name": "Gnarled Scarhide",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/gnarled_scarhide.rs",
       "set": "jou"
     },
@@ -145626,8 +145626,8 @@
     {
       "name": "Harness by Force",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/harness_by_force.rs",
       "set": "jou"
     },
@@ -145642,8 +145642,8 @@
     {
       "name": "Hubris",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/hubris.rs",
       "set": "jou"
     },
@@ -145674,16 +145674,16 @@
     {
       "name": "Iroas, God of Victory",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/iroas_god_of_victory.rs",
       "set": "jou"
     },
     {
       "name": "Keranos, God of Storms",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/keranos_god_of_storms.rs",
       "set": "jou"
     },
@@ -145698,8 +145698,8 @@
     {
       "name": "Kiora's Dismissal",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/kiora_s_dismissal.rs",
       "set": "jou"
     },
@@ -145714,8 +145714,8 @@
     {
       "name": "Kruphix, God of Horizons",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/kruphix_god_of_horizons.rs",
       "set": "jou"
     },
@@ -145762,8 +145762,8 @@
     {
       "name": "Mogis's Warhound",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/mogis_s_warhound.rs",
       "set": "jou"
     },
@@ -145778,8 +145778,8 @@
     {
       "name": "Nature's Panoply",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/nature_s_panoply.rs",
       "set": "jou"
     },
@@ -145826,8 +145826,8 @@
     {
       "name": "Pharika, God of Affliction",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/pharika_god_of_affliction.rs",
       "set": "jou"
     },
@@ -145970,8 +145970,8 @@
     {
       "name": "Silence the Believers",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/silence_the_believers.rs",
       "set": "jou"
     },
@@ -145986,8 +145986,8 @@
     {
       "name": "Solidarity of Heroes",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/solidarity_of_heroes.rs",
       "set": "jou"
     },
