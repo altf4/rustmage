@@ -407,7 +407,15 @@ fn declared_pairs_score_duplicate_and_stale_requirements_once_per_row() {
         for (i, &id) in blockers.iter().enumerate() {
             game.record_block(id, if i < 63 || i + 1 == n { first } else { second });
         }
-        // Attaining the known score suffices when no higher score is proved.
+        // One full-width lure supplies a stronger witness than the table.
+        // The stale incarnation cannot score for blocking the second attacker.
+        Game::take_block_pair_checks();
+        assert!(!game.block_requirements_complete(&game.block_taxes()));
+        assert!(Game::take_block_pair_checks() <= 2 * n + 192);
+        game.clear_block_declaration();
+        for &id in &blockers {
+            game.record_block(id, first);
+        }
         assert!(game.block_requirements_complete(&game.block_taxes()));
     }
 }
