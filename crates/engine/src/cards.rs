@@ -4819,6 +4819,8 @@ pub enum DamageRecord {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum CreaturePowerDamageRecipients {
+    /// The ability's original source, only if the same permanent can still be dealt damage.
+    AbilitySource,
     OtherCreatures,
     OtherCreaturesAndOpponents,
     TargetGroup(u16),
