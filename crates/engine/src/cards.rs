@@ -15811,6 +15811,8 @@ pub enum TriggerCondition {
     OpponentTargetsControlledPermanent,
     /// An opposing spell or ability newly targets a permanent you control with this subtype.
     OpponentTargetsControlledPermanentOfSubtype(&'static str),
+    /// One opposing spell or ability newly acquired this controlled creature.
+    OpponentTargetsControlledCreatureOfSubtype(&'static str),
     /// Opposing stack object targets this controller or a different permanent they control.
     OpponentTargetsController,
     OpponentTargetsControllerOrPermanents,

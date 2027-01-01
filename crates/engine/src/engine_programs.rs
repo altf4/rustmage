@@ -1836,6 +1836,7 @@ impl Game {
                     | TriggerCondition::OpponentSpellTargetsControlledCreatureWithCounter(_)
                     | TriggerCondition::OpponentTargetsControlledPermanent
                     | TriggerCondition::OpponentTargetsControlledPermanentOfSubtype(_)
+                    | TriggerCondition::OpponentTargetsControlledCreatureOfSubtype(_)
                     | TriggerCondition::OpponentTargetsController
                     | TriggerCondition::OpponentTargetsControllerOrPermanents
                     | TriggerCondition::OpponentTargetsControllerOrOtherPermanent

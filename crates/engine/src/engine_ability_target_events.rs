@@ -50,6 +50,7 @@ struct ControllerObservers {
     instant_sorcery_types: BTreeMap<usize, Vec<Observer>>,
     other_subtypes: BTreeMap<&'static str, Vec<Observer>>,
     opposing_item_subtypes: BTreeMap<&'static str, Vec<Observer>>,
+    opposing_creature_subtypes: BTreeMap<&'static str, Vec<Observer>>,
     controlled_abilities: Vec<Observer>,
     named_land_abilities: BTreeMap<&'static str, Vec<Observer>>,
 }
@@ -92,6 +93,13 @@ impl ControllerObservers {
             }
             TriggerCondition::OpponentTargetsControlledPermanentOfSubtype(subtype) => {
                 self.opposing_item_subtypes
+                    .entry(subtype)
+                    .or_default()
+                    .push(observer);
+                return;
+            }
+            TriggerCondition::OpponentTargetsControlledCreatureOfSubtype(subtype) => {
+                self.opposing_creature_subtypes
                     .entry(subtype)
                     .or_default()
                     .push(observer);
@@ -175,7 +183,14 @@ impl ControllerObservers {
             let match_creature_types = match_creature && !self.creature_types.is_empty();
             let match_other = match_creature && !self.other_subtypes.is_empty();
             let match_opposing = opponent && !inherent && !self.opposing_item_subtypes.is_empty();
-            if match_creature_types || match_spell_types || match_other || match_opposing {
+            let match_opposing_creature =
+                opponent && match_creature && !self.opposing_creature_subtypes.is_empty();
+            if match_creature_types
+                || match_spell_types
+                || match_other
+                || match_opposing
+                || match_opposing_creature
+            {
                 let subtypes = game.granted_subtypes(id);
                 let card = game.state.objects[id as usize].card;
                 if match_creature_types || match_spell_types {
@@ -195,17 +210,16 @@ impl ControllerObservers {
                 }
                 // Preserve typed observers using the live noncreature subtype
                 // of a creature land, creature artifact, or similar object.
-                if match_other {
-                    legality_work::charge(self.other_subtypes.len());
-                    for (&name, rows) in &self.other_subtypes {
-                        if subtypes.has(card, name) {
-                            append_observers(&mut found, rows);
-                        }
+                for (applies, bucket) in [
+                    (match_other, &self.other_subtypes),
+                    (match_opposing, &self.opposing_item_subtypes),
+                    (match_opposing_creature, &self.opposing_creature_subtypes),
+                ] {
+                    if !applies {
+                        continue;
                     }
-                }
-                if match_opposing {
-                    legality_work::charge(self.opposing_item_subtypes.len());
-                    for (&subtype, rows) in &self.opposing_item_subtypes {
+                    legality_work::charge(bucket.len());
+                    for (&subtype, rows) in bucket {
                         if subtypes.has(card, subtype) {
                             append_observers(&mut found, rows);
                         }
@@ -410,6 +424,7 @@ impl Game {
                             | TriggerCondition::OpponentTargetsControllerOrPermanents
                             | TriggerCondition::OpponentTargetsControlledPermanent
                             | TriggerCondition::OpponentTargetsControlledPermanentOfSubtype(_)
+                            | TriggerCondition::OpponentTargetsControlledCreatureOfSubtype(_)
                             | TriggerCondition::OpponentTargetsControllerOrOtherPermanent
                     )
                 }
@@ -840,6 +855,13 @@ impl Game {
                     TriggerCondition::ControlledCreatureTargetedBySpell => {
                         creature && permanent && item.kind == StackKind::Spell
                     }
+                    TriggerCondition::OpponentTargetsControlledCreatureOfSubtype(subtype) => {
+                        opposing_creature
+                            && matches!(bound.target, Target::Card(id) if {
+                                let live = recipient_types.get_or_init(|| self.granted_subtypes(id));
+                                live.has(self.state.objects[id as usize].card, subtype)
+                            })
+                    }
                     TriggerCondition::OpponentTargetsControlledCreature => {
                         opponent && creature && permanent
                     }
@@ -914,6 +936,7 @@ impl Game {
         if matches!(
             event,
             TriggerCondition::OpponentTargetsController
+                | TriggerCondition::OpponentTargetsControlledCreatureOfSubtype(_)
                 | TriggerCondition::OpponentTargetsControllerOrOtherPermanent
                 | TriggerCondition::OpponentTargetsControllerOrPermanents
         ) {
@@ -925,6 +948,7 @@ impl Game {
         if matches!(
             event,
             TriggerCondition::OpponentTargetsControlledCreatureOrSpell
+                | TriggerCondition::OpponentTargetsControlledCreatureOfSubtype(_)
                 | TriggerCondition::OpponentTargetsControllerOrOtherPermanent
         ) {
             // These abilities refer to the stack object that acquired the target.
