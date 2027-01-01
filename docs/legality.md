@@ -221,6 +221,14 @@ by controller and type. Only subtract a provider's own contribution for
 an “other” restriction. Preserve provider order around signed bonuses
 and check the live subtype of each recipient once.
 
+When a controlled subtype receives identical nonmana activations, keep
+the ordered instances once per controller. An ability loss on the
+recipient erases the portion before that removal. Check a raw request by
+the provider's exact incarnation. For a menu, check the surviving
+template's readiness, targets and payment before visiting its providers
+in source order. Keep per-instance checks for abilities with use limits
+and use the full grant rows for inheritance and interleaved grant types.
+
 Use `legality_work::Rows<T>` for an ordinary variable-length table in
 state, selections, pending announcements and mana projections. Include
 nested records such as exile permissions and crew histories. The wrapper

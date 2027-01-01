@@ -263,6 +263,10 @@ pub(super) enum LayerSixAction {
         prohibit: bool,
         exclude: Option<CardId>,
     },
+    SubtypeActivation {
+        subtype: &'static str,
+        grant: GrantedAbilityKey,
+    },
     GrantEach(Vec<LayerSixGrant>),
     Grant {
         keywords: Keywords,
@@ -284,8 +288,45 @@ pub(super) struct LayerSixEffect {
 #[derive(Clone, Debug)]
 pub(super) struct LayerSixResult {
     pub objects: legality_work::Rows<LayerSixObject>,
+    pub shared_activations: Option<Box<SharedSubtypeActivations>>,
     /// A static effect that starts in layer6 keeps its later-layer fragments.
     pub started: legality_work::Rows<bool>,
+}
+
+/// Standalone nonmana grants to one controlled subtype on each side.
+/// Each recipient sees a suffix of its controller's ordered grants, beginning
+/// after its last ability loss. A removal on a provider still participates in
+/// the usual dependency pass and can prevent its grant from starting.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Debug)]
+pub(super) struct SharedSubtypeActivations {
+    pub rows: [legality_work::Rows<GrantedAbilityKey>; 2],
+    starts: legality_work::Rows<usize>,
+}
+
+impl SharedSubtypeActivations {
+    pub(super) fn first_for(&self, id: CardId) -> usize {
+        self.starts[id as usize]
+    }
+
+    pub(super) fn for_recipient(&self, id: CardId, actor: Player) -> &[GrantedAbilityKey] {
+        let start = self.first_for(id);
+        &self.rows[actor.index()][start..]
+    }
+
+    fn remove(&mut self, id: CardId, actor: Player) {
+        self.starts[id as usize] = self.rows[actor.index()].len();
+    }
+}
+
+fn receives_subtype_activation<W: ability_world::CharacteristicWorld + ?Sized>(
+    world: &W,
+    id: CardId,
+    subtype: &'static str,
+) -> bool {
+    world.object(id).zone == Zone::Battlefield
+        && world.kinds(id) & 1 != 0
+        && world.subtypes(id).has(world.definition(id), subtype)
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl LayerSixEffect {
@@ -640,6 +681,7 @@ fn independent_grants(
         match &effect.action {
             LayerSixAction::Grant { .. }
             | LayerSixAction::GrantSelf(_)
+            | LayerSixAction::SubtypeActivation { .. }
             | LayerSixAction::PlusOneKeywords(_)
             | LayerSixAction::CreatureKeywords { .. } => {}
             LayerSixAction::Remove
@@ -797,6 +839,8 @@ pub(super) fn apply_layer_six<W: ability_world::CharacteristicWorld + ?Sized>(
         independent_grants(effects, &objects).or_else(|| earlier_unconditional_effects(effects));
     let mut preceding_removals = [None; 3];
     let mut shared_keywords = false;
+    let mut subtypes = [None; 2];
+    let mut share_activations = true;
     let mut keyword_readers = false;
     let mut keyword_order = Vec::new();
     for (effect, work) in effects.iter().zip(&mut dependency_work) {
@@ -813,8 +857,21 @@ pub(super) fn apply_layer_six<W: ability_world::CharacteristicWorld + ?Sized>(
         // Source and acquired-ability checks traverse disjoint recipient and
         // grant lists. Each conditional recipient and donor can inspect both.
         let mut probes = 1usize;
+        match effect.action {
+            LayerSixAction::SubtypeActivation { subtype, grant } => {
+                let ty = &mut subtypes[grant.grantor_controller.index()];
+                share_activations &= *ty.get_or_insert(subtype) == subtype;
+            }
+            // Keep interleaved grants in their ordinary view order.
+            LayerSixAction::SelfGrantedMana {
+                activation: Some(_),
+                ..
+            } => share_activations = false,
+            _ => {}
+        }
         legality_work::charge(grants.len());
         for row in grants {
+            share_activations &= row.abilities.is_empty();
             width = width
                 .saturating_add(row.abilities.len())
                 .saturating_add(row.mana.len());
@@ -822,6 +879,7 @@ pub(super) fn apply_layer_six<W: ability_world::CharacteristicWorld + ?Sized>(
             probes = probes.saturating_add(usize::from(row.condition != GrantCondition::Always));
         }
         if let LayerSixAction::Grant { abilities, .. } = &effect.action {
+            share_activations &= abilities.is_empty();
             width = width.saturating_add(abilities.len());
             legality_work::product(abilities.len(), effect.recipients().len());
         }
@@ -831,6 +889,13 @@ pub(super) fn apply_layer_six<W: ability_world::CharacteristicWorld + ?Sized>(
         legality_work::charge(width);
         *work = (width, probes);
     }
+    let mut shared_activations =
+        (share_activations && subtypes.iter().any(Option::is_some)).then(|| {
+            Box::new(SharedSubtypeActivations {
+                rows: Default::default(),
+                starts: legality_work::table(0, objects.len()).into(),
+            })
+        });
     let defer_shared_keywords = shared_keywords && !keyword_readers;
     loop {
         let next =
@@ -993,6 +1058,35 @@ pub(super) fn apply_layer_six<W: ability_world::CharacteristicWorld + ?Sized>(
             continue;
         }
         started[next] = true;
+        if let LayerSixAction::SubtypeActivation { subtype, grant } = effect.action {
+            if let Some(shared) = &mut shared_activations {
+                shared.rows[grant.grantor_controller.index()].push(grant);
+            } else {
+                legality_work::charge(objects.len());
+                for (i, object) in objects.iter_mut().enumerate() {
+                    let id = i as CardId;
+                    if world.object(id).controller == grant.grantor_controller
+                        && receives_subtype_activation(world, id, subtype)
+                    {
+                        object.grants.push(grant);
+                    }
+                }
+            }
+            continue;
+        }
+        if let Some(shared) = &mut shared_activations
+            && matches!(
+                effect.action,
+                LayerSixAction::Remove
+                    | LayerSixAction::RemoveAndGrant(_)
+                    | LayerSixAction::RemovePlayerCreatures(..)
+                    | LayerSixAction::RemoveLandNonmana(_)
+            )
+        {
+            for &id in legality_work::rows(effect.recipients()) {
+                shared.remove(id, world.object(id).controller);
+            }
+        }
         if let LayerSixAction::CreatureKeywords {
             player,
             keywords,
@@ -1158,6 +1252,7 @@ pub(super) fn apply_layer_six<W: ability_world::CharacteristicWorld + ?Sized>(
             let object = &mut objects[recipient as usize];
             match &effect.action {
                 LayerSixAction::GrantEach(_)
+                | LayerSixAction::SubtypeActivation { .. }
                 | LayerSixAction::PlusOneKeywords(_)
                 | LayerSixAction::CreatureKeywords { .. }
                 | LayerSixAction::RemoveAndGrant(_)
@@ -1220,8 +1315,21 @@ pub(super) fn apply_layer_six<W: ability_world::CharacteristicWorld + ?Sized>(
     if !keyword_order.is_empty() {
         apply_shared_keywords(world, &mut objects, effects, keyword_order);
     }
+    if let Some(shared) = &mut shared_activations {
+        legality_work::charge(objects.len());
+        for i in 0..objects.len() {
+            let id = i as CardId;
+            let actor = world.object(id).controller;
+            if let Some(subtype) = subtypes[actor.index()]
+                && !receives_subtype_activation(world, id, subtype)
+            {
+                shared.remove(id, actor);
+            }
+        }
+    }
     LayerSixResult {
         objects: objects.into(),
+        shared_activations,
         started: started.into(),
     }
 }

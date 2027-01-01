@@ -2755,8 +2755,15 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         &self,
         id: CardId,
     ) -> Option<impl Iterator<Item = &ability_order::GrantedAbilityKey>> {
-        let grants = &self.evaluation.as_ref()?.result.objects[id as usize].grants;
-        Some(grants.iter().filter(|grant| {
+        let result = &self.evaluation.as_ref()?.result;
+        let grants = &result.objects[id as usize].grants;
+        let shared = result
+            .shared_activations
+            .as_ref()
+            .map_or(&[][..], |shared| {
+                shared.for_recipient(id, self.object(id).controller)
+            });
+        Some(grants.iter().chain(shared).filter(|grant| {
             !matches!(
                 grant.kind,
                 ability_order::GrantedAbilityKind::LinkedExileActivations

@@ -8308,7 +8308,8 @@ impl Game {
                 let foretell_permissions = Self::foretell_permissions_in(self, actor);
                 let free_hand_cast = self.free_hand_cast_available(actor);
                 let limited_hand_casts = self.limited_free_hand_permissions(actor);
-                let controlled_activation_grantors = self.controlled_activation_grantors(actor);
+                let controlled_activation_grantors =
+                    self.controlled_activation_grantors(actor, proposed);
                 let warp_grants = if casting_prohibited {
                     Vec::new()
                 } else {

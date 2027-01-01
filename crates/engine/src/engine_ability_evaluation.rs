@@ -4776,7 +4776,33 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
             };
             // Redundant grants and prohibitions share the same
             // layer-four creature cohort. Keep their timestamps independent.
-            let creature_keywords = match origin.fragments {
+            let shared_action = match origin.fragments {
+                // Inheritance can read an individual donor between effects.
+                // In that pass retain the ordinary per-recipient grants.
+                [
+                    StaticAbilityFragment::SubtypeActivation {
+                        subtype,
+                        controlled_only: true,
+                        creatures_only: true,
+                        condition: StatValue::Fixed(1),
+                        ability,
+                    },
+                ] if enabled
+                    && !include_inheritance
+                    && object.card.activation(*ability).mana_production().is_none() =>
+                {
+                    Some(LayerSixAction::SubtypeActivation {
+                        subtype,
+                        grant: GrantedAbilityKey {
+                            source,
+                            kind: GrantedAbilityKind::ActivatedTemplate(*ability),
+                            granting_card: object.card,
+                            grantor_controller: object.controller,
+                            timestamp: provider_time(source),
+                            fragment: Some((origin.line, 0)),
+                        },
+                    })
+                }
                 [StaticAbilityFragment::OpposingCreatureKeywordProhibition(keywords)] => {
                     Some(LayerSixAction::CreatureKeywords {
                         player: object.controller.other(),
@@ -4794,7 +4820,7 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                     }
                 }),
             };
-            let effect = if let Some(action) = creature_keywords.filter(|_| enabled) {
+            let effect = if let Some(action) = shared_action.filter(|_| enabled) {
                 let index = effects.len();
                 effects.push(LayerSixEffect {
                     provider: Some(id),
