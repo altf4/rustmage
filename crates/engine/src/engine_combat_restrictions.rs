@@ -167,28 +167,32 @@ impl StaticCombatRequirements {
                     }
                 }
             }
-            let keyword_bounds = query.attack_keyword_bounds();
-            for (i, object) in legality_work::rows(&game.state.objects).iter().enumerate() {
-                if object.zone != Zone::Battlefield
-                    || object.controller != game.state.active
-                    || object.tapped
-                {
-                    continue;
+            // Standalone probes must share the same color providers, animation
+            // rows and attachment indexes that the action menu already holds.
+            ability_evaluation::during_visit(game, || {
+                let keyword_bounds = query.attack_keyword_bounds();
+                for (i, object) in legality_work::rows(&game.state.objects).iter().enumerate() {
+                    if object.zone != Zone::Battlefield
+                        || object.controller != game.state.active
+                        || object.tapped
+                    {
+                        continue;
+                    }
+                    let id = i as CardId;
+                    let (defender, possible_haste) = keyword_bounds(id);
+                    if object.summoning_sick && !possible_haste
+                        || defender
+                            && !defender_permission[object.controller.index()]
+                            && !permission.contains(id)
+                            && !object
+                                .card
+                                .static_fragments()
+                                .any(|fragment| matches!(fragment, F::AttackWithoutDefenderWhen(_)))
+                    {
+                        rules.cannot_attack_now.insert(id);
+                    }
                 }
-                let id = i as CardId;
-                let (defender, possible_haste) = keyword_bounds(id);
-                if object.summoning_sick && !possible_haste
-                    || defender
-                        && !defender_permission[object.controller.index()]
-                        && !permission.contains(id)
-                        && !object
-                            .card
-                            .static_fragments()
-                            .any(|fragment| matches!(fragment, F::AttackWithoutDefenderWhen(_)))
-                {
-                    rules.cannot_attack_now.insert(id);
-                }
-            }
+            });
         }
         if wanted_lands != 0 {
             // At most five live subtype checks per land, independent of the

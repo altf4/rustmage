@@ -370,6 +370,8 @@ Before spending the 64 full attacker checks, both the menu and completion
 checks skip known exclusions. Index exact permissions to ignore defender,
 honor the ordered ability layer and account for haste. Group identical
 haste filters by controller, retaining each sole provider's exclusion.
+Read live colors through the visit's type-provider and animation indexes.
+Look up Equipment, modifications and counters on the exact recipient.
 Check at most 64 distinct filters against a recipient. If a conditional
 grant might apply, keep the creature for a full check. More than 64 such
 unresolved candidates can still hide a later alternative.

@@ -856,6 +856,12 @@ fn scan(root: &Path) -> BTreeSet<String> {
             "attack_keyword_bounds",
             "rows",
         ),
+        ("engine_combat_restrictions.rs", "new", "during_visit"),
+        (
+            "engine_characteristic_query.rs",
+            "possible_attached_haste",
+            "attachments_for",
+        ),
         (
             "engine_combat_menu.rs",
             "visit_attack_pairs",

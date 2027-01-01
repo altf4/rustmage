@@ -776,6 +776,55 @@ fn check_only_attacker(mut g: Game, last: CardId) {
 }
 
 #[test]
+fn inactive_haste_conditions_do_not_make_sick_creatures_candidates() {
+    for provider in ["Barbarian Class", "Keldon Strike Team"] {
+        let (g, last) = army_with_haste_source(provider, "Raging Goblin");
+        check_only_attacker(g, last);
+    }
+}
+
+#[test]
+fn multicolored_haste_reuses_color_providers_and_per_creature_effects() {
+    for (sources, bodies) in [(40, 171), (171, 40), (171, 171)] {
+        let mut g = scenario(P);
+        g.state
+            .combat_rules
+            .get_or_insert_default()
+            .require_attack_until_cleanup = [1, 0];
+        let rusher = put(&mut g, P, "Maze Rusher", Zone::Battlefield);
+        g.state.objects[rusher as usize].tapped = true;
+        for _ in 0..sources {
+            put(&mut g, P, "Leyline of the Guildpact", Zone::Battlefield);
+        }
+        let mono: Vec<_> = (0..bodies)
+            .map(|_| {
+                let id = put(&mut g, P, "Bear Cub", Zone::Battlefield);
+                g.state.objects[id as usize].summoning_sick = true;
+                id
+            })
+            .collect();
+        g.set_color_effects(&mono, 2, AnimationDuration::EndOfTurn);
+        let last = put(&mut g, P, "Bear Cub", Zone::Battlefield);
+        g.state.objects[last as usize].summoning_sick = true;
+        g.state.pending = Pending::Attackers;
+        g.state.step = Step::Attackers;
+        Game::take_characteristic_provider_rows();
+        Game::take_animation_reads();
+        Game::limit_next_legality_check(320 * g.state.objects.len());
+        let menu = g.legal_actions();
+        assert!(!menu.contains(&Action::FinishAttackers));
+        assert!(menu.contains(&Action::Attack { card: last }));
+        assert!(!menu.contains(&Action::Attack { card: mono[0] }));
+        assert_eq!(Game::take_characteristic_provider_rows(), sources);
+        let reads = Game::take_animation_reads();
+        assert!(
+            reads <= 32 * bodies,
+            "{sources} providers, {bodies} bodies, {reads} reads"
+        );
+    }
+}
+
+#[test]
 fn many_subtype_haste_sources_share_an_attack_inventory() {
     const GRANT: CardRules = CardRules {
         effect: Effect::Creature(2, 2),
