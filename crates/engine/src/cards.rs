@@ -1067,6 +1067,8 @@ pub enum TargetPredicate {
     Suspected,
     Damaged,
     DealtDamage,
+    /// This exact permanent dealt positive damage to the spell or ability controller this turn.
+    DealtDamageToControllerThisTurn,
     HasCounter(CounterKind),
     WithoutCounter(CounterKind),
     HasAnyCounter,

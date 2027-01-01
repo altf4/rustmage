@@ -136,6 +136,7 @@ struct Layers {
     target_cost_index: [Option<Rc<target_costs::TargetCostIndex>>; 4],
     contributors: Option<Rc<characteristic_query::ContributorProviders>>,
     damage_prohibitions: Option<DamageProhibitions>,
+    player_damage_recipients: Option<Rc<linear::IdMap<u8>>>,
     creature_subtype_sources: Option<Rc<CreatureSubtypeSources>>,
     attacked: Option<linear::IdSet>,
     activated: Option<linear::IdSet>,
@@ -269,6 +270,7 @@ pub(super) fn during_visit<T>(
             target_cost_index: Default::default(),
             contributors: None,
             damage_prohibitions: None,
+            player_damage_recipients: None,
             creature_subtype_sources: None,
             attacked: None,
             activated: None,
@@ -2631,6 +2633,35 @@ pub(super) fn attacked(game: &Game, object: ObjectRef) -> bool {
         |l| &mut l.attacked,
         |rows| rows.contains(&object),
     )
+}
+
+/// Actual damage follows the dealer's incarnation across changes of control.
+/// Mana damage belongs to the projected world and must not escape its visit.
+pub(super) fn player_damage_recipients<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+) -> Rc<linear::IdMap<u8>> {
+    let owner = world.characteristic_row_owner();
+    if let Some(index) = owner
+        .and_then(|owner| current_owner(owner, |layers| layers.player_damage_recipients.clone()))
+        .flatten()
+    {
+        return index;
+    }
+    let rows = world.player_damage_history();
+    legality_work::relation_reads(rows.len());
+    let mut index = linear::IdMap::<u8>::default();
+    for row in legality_work::rows(rows) {
+        if row.amount > 0 {
+            *index.entry(linear::identity(Some(row.source))) |= 1 << row.recipient.index();
+        }
+    }
+    let index = Rc::new(index);
+    if let Some(owner) = owner {
+        current_owner(owner, |layers| {
+            layers.player_damage_recipients = Some(index.clone())
+        });
+    }
+    index
 }
 pub(super) fn activated(
     game: &Game,

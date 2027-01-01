@@ -6,7 +6,7 @@ use super::*;
 #[derive(Clone, Hash, PartialEq, Eq)]
 pub(super) struct DamageHistory {
     sources: [legality_work::Rows<ObjectRef>; 2],
-    damage_to_players: legality_work::Rows<PlayerDamageHistoryView>,
+    pub(super) damage_to_players: legality_work::Rows<PlayerDamageHistoryView>,
     received_noncombat: [u128; 2],
     received_total: [u128; 2],
     by_color: [[u128; 5]; 2],

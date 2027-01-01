@@ -1368,6 +1368,21 @@ fn scan(root: &Path) -> BTreeSet<String> {
             "blocked",
         ),
         ("engine_ability_evaluation.rs", "activated", "exact_member"),
+        (
+            "engine_ability_evaluation.rs",
+            "player_damage_recipients",
+            "current_owner",
+        ),
+        (
+            "engine_ability_evaluation.rs",
+            "player_damage_recipients",
+            "entry",
+        ),
+        (
+            "engine_targeting.rs",
+            "target_clause",
+            "player_damage_recipients",
+        ),
         ("engine_ability_evaluation.rs", "blocked", "exact_member"),
         ("engine_funding.rs", "reachable_with_completion", "charge"),
         ("engine_funding.rs", "static_sources", "as_slice"),

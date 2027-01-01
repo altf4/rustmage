@@ -3238,6 +3238,9 @@ impl<W: CharacteristicWorld + ?Sized> CharacteristicWorld for CharacteristicQuer
     fn damage_turn(&self, player: Player) -> turn_facts::PlayerDamageTurn<'_> {
         self.world.damage_turn(player)
     }
+    fn player_damage_history(&self) -> &[PlayerDamageHistoryView] {
+        self.world.player_damage_history()
+    }
     fn life_lost_amount(&self, player: Player) -> u128 {
         self.world.life_lost_amount(player)
     }

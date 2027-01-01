@@ -626,6 +626,12 @@ impl ability_world::CharacteristicWorld for FundingState<'_> {
             |history| history.player(player),
         )
     }
+    fn player_damage_history(&self) -> &[PlayerDamageHistoryView] {
+        self.damage_history.as_ref().map_or_else(
+            || self.game.damage_to_players_this_turn(),
+            |history| history.damage_to_players.as_slice(),
+        )
+    }
     fn life_gained_amount(&self, player: Player) -> u128 {
         self.life_gained[player.index()]
     }

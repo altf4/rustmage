@@ -353,3 +353,185 @@ fn a_new_incarnation_or_cleanup_restores_regeneration() {
         assert!(g.observe(P).regeneration_shields.is_empty());
     }
 }
+
+const HIT_CONTROLLER: TargetRule = TargetRule::Filtered {
+    base: &TargetRule::CREATURE,
+    predicate: &TargetPredicate::DealtDamageToControllerThisTurn,
+};
+const RETALIATE: CardRules = CardRules {
+    effect: Effect::Creature(2, 3),
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost::mana_and_tap(ManaCost::WHITE),
+        TargetPlan::Single(TargetSpec::one(HIT_CONTROLLER)),
+        &[Instruction::DESTROY],
+    )],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn dealt_damage_target_uses_exact_source_and_the_activations_controller_at_resolution() {
+    const FIRST: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::NONE,
+            &[Instruction::PreventNextDamageToController(
+                AmountValue::Fixed(1),
+            )],
+        ),
+        ..CardRules::EMPTY
+    };
+    let _fixture =
+        fixture_rules::activate(&[(Card::GrizzlyBears, &RETALIATE), (Card::Shock, &FIRST)]);
+    for p in [P, Q] {
+        let q = p.other();
+        let mut g = scenario(p);
+        let watcher = put(&mut g, p, "Grizzly Bears", Zone::Battlefield);
+        let [opponent, prevented, wrong, walker_hit, stale] =
+            [(); 5].map(|_| put(&mut g, q, "Bear Cub", Zone::Battlefield));
+        let walker = put(&mut g, p, "Liliana, Dreadhorde General", Zone::Battlefield);
+        g.add_counter(walker, CounterKind::Loyalty, 8);
+        let friendly = put(&mut g, p, "Bear Cub", Zone::Battlefield);
+        let announce = Action::AnnounceActivate {
+            card: watcher,
+            ability: 0,
+            counter_payment: Counters::default(),
+        };
+        let shield = put(&mut g, p, "Shock", Zone::Hand);
+        cast(&mut g, shield, None);
+        settle(&mut g);
+        let you = Target::Player(p);
+        let unrelated = [
+            event(&g, prevented, you, 1, false),
+            event(&g, wrong, Target::Player(q), 2, false),
+            event(&g, walker_hit, Target::Card(walker), 2, true),
+        ];
+        hits(&mut g, &unrelated);
+        g.lose_life(p, 1);
+        g.give_priority();
+        reject(&mut g, announce.clone());
+        let dealt = [
+            event(&g, opponent, you, 1, true),
+            event(&g, friendly, you, 1, false),
+            event(&g, stale, you, 1, false),
+        ];
+        hits(&mut g, &dealt);
+        g.move_object(stale, Zone::Exile);
+        g.move_object(stale, Zone::Battlefield);
+        g.give_priority();
+        let mut expired = g.clone();
+        expired.begin_step(Step::Cleanup);
+        expired.finish_cleanup();
+        assert!(!expired.activation_target_matches(
+            HIT_CONTROLLER,
+            p,
+            expired.object_ref(watcher),
+            Target::Card(opponent)
+        ));
+        branch(&mut g, announce);
+        let select = |id| Action::ChooseTarget {
+            target: Target::Card(id),
+        };
+        for id in [watcher, prevented, wrong, walker_hit, stale] {
+            reject(&mut g, select(id));
+        }
+        for id in [friendly, opponent] {
+            let mut live = g.clone();
+            branch(&mut live, select(id));
+            pay(&mut live);
+            let mut gone = live.clone();
+            gone.move_object(id, Zone::Exile);
+            gone.move_object(id, Zone::Battlefield);
+            settle(&mut gone);
+            assert!(gone.on_battlefield(id));
+            live.change_controller(live.object_ref(watcher), q);
+            let controller = live.object_view(id).controller;
+            live.change_controller(live.object_ref(id), controller.other());
+            settle(&mut live);
+            assert_eq!(live.object_view(id).zone, Zone::Graveyard);
+        }
+    }
+}
+
+#[test]
+fn player_damage_index_is_local_to_the_payment_projection() {
+    use rustmage_core::engine::funding::{FundingGoal, FundingState};
+    let g = &mut scenario(P);
+    let source = put(g, P, "Grizzly Bears", Zone::Battlefield);
+    let dealer = put(g, P, "Hill Giant", Zone::Battlefield);
+    let exact = g.object_ref(dealer);
+    let target = Target::Card(dealer);
+    let source = g.object_ref(source);
+    let goal = FundingGoal {
+        actor: P,
+        required: [0, 0, 0, 1, 0, 0],
+        generic: 0,
+        reserve: None,
+        source: None,
+    };
+    let world = FundingState::from_game(g, &goal);
+    ability_evaluation::during_visit(g, || {
+        assert!(!g.activation_target_matches(HIT_CONTROLLER, P, source, target));
+        assert!(world.visit_mana_damage(exact, None, 1, &mut |projected| {
+            ability_evaluation::during_visit(projected, || {
+                assert!(g.target_matches_in_world(
+                    projected,
+                    HIT_CONTROLLER,
+                    P,
+                    source,
+                    target,
+                    None
+                ));
+                assert!(!g.target_matches_in_world(
+                    projected,
+                    HIT_CONTROLLER,
+                    Q,
+                    source,
+                    target,
+                    None
+                ));
+            });
+            true
+        }));
+        assert!(!g.activation_target_matches(HIT_CONTROLLER, P, source, target));
+    });
+    assert!(g.observe(P).player_damage_history.is_empty());
+}
+
+#[test]
+fn source_and_recipient_history_is_indexed_once_per_visit_including_negative_lookups() {
+    for n in [40, 171] {
+        let mut g = scenario(P);
+        g.state.players[Q.index()].life = 1000;
+        let source = put(&mut g, P, "Hill Giant", Zone::Battlefield);
+        let dealers: Vec<_> = (0..n)
+            .map(|_| put(&mut g, Q, "Bear Cub", Zone::Battlefield))
+            .collect();
+        let damage: Vec<_> = dealers
+            .iter()
+            .map(|&id| event(&g, id, Target::Player(Q), 1, false))
+            .collect();
+        hits(&mut g, &damage);
+        let source = g.object_ref(source);
+        let mut targets = Vec::new();
+        Game::take_relation_reads();
+        Game::limit_next_legality_check(200 * g.state.objects.len());
+        g.check_work(|| {
+            ability_evaluation::during_visit(&g, || {
+                assert!(!g.visit_targets(HIT_CONTROLLER, P, source, |_| panic!("wrong player")));
+                assert!(!g.visit_targets(HIT_CONTROLLER, Q, source, |target| {
+                    targets.push(target);
+                    false
+                }));
+            })
+        })
+        .expect("one visit must cover every source and both recipient lookups");
+        assert_eq!(
+            targets,
+            dealers
+                .iter()
+                .copied()
+                .map(Target::Card)
+                .collect::<Vec<_>>()
+        );
+        assert_eq!(Game::take_relation_reads(), n);
+    }
+}
