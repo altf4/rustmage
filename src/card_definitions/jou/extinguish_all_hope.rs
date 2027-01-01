@@ -1,2 +1,7 @@
-// Gated Journey into Nyx catalogue definition.
-pub(in crate::cards) const RULES: CardRules = CardRules::EMPTY;
+pub(in crate::cards) const RULES: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[Instruction::DestroyCreaturesWithoutKinds(ENCHANTMENT_KIND)],
+    ),
+    ..CardRules::EMPTY
+};

@@ -56,5 +56,8 @@
     "response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
     "oracle_text_sha256": "ef405643bc9490eae1f2178715b2570354175f8d328b081caa62afd6b03f7556"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "jou_black_red_spells_cards::spiteful_blow_needs_both_slots_but_can_destroy_one_legal_target_or_one_animated_land"
+  ]
 }

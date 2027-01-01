@@ -71,5 +71,8 @@
     "response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
     "oracle_text_sha256": "9fc23f78f2c01c66183e668f9fc0b3ff8fea722b054dda2caff837d41b52cc15"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "jou_black_red_spells_cards::nightmarish_end_samples_hand_size_at_resolution_including_zero_then_expires"
+  ]
 }
