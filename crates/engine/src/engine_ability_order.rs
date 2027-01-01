@@ -554,9 +554,14 @@ fn independent_grants(
         if !effect.started_earlier
             && let Some(provider) = effect.provider.filter(|&id| shared_membership(id))
         {
-            // An independent player-creature remover must run before a
-            // suppressed printed grant. Only omit self-only keyword grants,
-            // and fall back if any other live effect could observe one.
+            // A pure counter grant cannot start before the remover that
+            // disables its provider. If a remover is itself suppressed,
+            // its own check in this pass rejects the independent order.
+            if matches!(effect.action, LayerSixAction::PlusOneKeywords(_)) {
+                continue;
+            }
+            // Other printed grants may be omitted only for self-only
+            // keywords when no other live effect could observe them.
             let LayerSixAction::GrantEach(rows) = &effect.action else {
                 return None;
             };
@@ -781,6 +786,7 @@ pub(super) fn apply_layer_six<W: ability_world::CharacteristicWorld + ?Sized>(
         legality_work::charge(width);
         *work = (width, probes);
     }
+    let defer_counter_grants = counter_grants && !keyword_readers;
     loop {
         let next =
             if let Some(order) = &mut independent {
@@ -906,6 +912,12 @@ pub(super) fn apply_layer_six<W: ability_world::CharacteristicWorld + ?Sized>(
             };
         let effect = &effects[next];
         pending[next] = false;
+        // Deferred grants do not restore any ability in this forward pass.
+        // Still record each intervening removal at its actual position so
+        // it can erase earlier counter grants in the reverse pass.
+        if defer_counter_grants {
+            counter_order.push(next);
+        }
         if let Some((domain, recipients)) = effect.shared_removal() {
             // Once selected by dependency order, pure removals cannot restore
             // anything cleared by the same cohort since the last grant.
@@ -918,7 +930,9 @@ pub(super) fn apply_layer_six<W: ability_world::CharacteristicWorld + ?Sized>(
             if domain != 0 {
                 legality_work::enchanted_player_layer_rows(recipients.rows.len());
             }
-        } else {
+        } else if !defer_counter_grants
+            || !matches!(effect.action, LayerSixAction::PlusOneKeywords(_))
+        {
             preceding_removals = [None; 3];
         }
         if let LayerSixAction::AcquiredStaticKeywords {
@@ -936,9 +950,6 @@ pub(super) fn apply_layer_six<W: ability_world::CharacteristicWorld + ?Sized>(
             continue;
         }
         started[next] = true;
-        if counter_grants && !keyword_readers {
-            counter_order.push(next);
-        }
         if let LayerSixAction::PlusOneKeywords(grant) = effect.action {
             if keyword_readers {
                 // A dependent grant must see each change as it happens.
@@ -1147,8 +1158,8 @@ fn removed_keywords(keywords: Keywords) -> Keywords {
     }
 }
 
-/// If no effect reads the granted keywords, walk the effects that actually
-/// started in reverse order. At each removal only the later grants survive.
+/// If no effect reads the granted keywords, walk the selected effects in
+/// reverse order. At each removal only the later grants survive.
 /// The final pass visits each potential recipient once. No provider/recipient
 /// product is needed, and the original per-provider start flags are preserved.
 fn apply_counter_keywords<W: ability_world::CharacteristicWorld + ?Sized>(
@@ -1183,8 +1194,22 @@ fn apply_counter_keywords<W: ability_world::CharacteristicWorld + ?Sized>(
         }
     };
     legality_work::charge(order.len());
+    let mut closed = [None; 3];
     for index in order.into_iter().rev() {
         let effect = &effects[index];
+        // The latest full removal already closed every recipient in this
+        // immutable cohort, including across intervening grants.
+        if let Some((domain, recipients)) = effect.shared_removal() {
+            let rows = std::rc::Rc::as_ptr(recipients);
+            if closed[domain].replace(rows) == Some(rows) {
+                continue;
+            }
+            if domain == 0 {
+                legality_work::land_nonmana_rows(recipients.rows.len());
+            } else {
+                legality_work::enchanted_player_layer_rows(recipients.rows.len());
+            }
+        }
         let removal = match effect.action {
             LayerSixAction::PlusOneKeywords(grant) => {
                 let source = effect.provider.or_rollback("counter keyword source");
