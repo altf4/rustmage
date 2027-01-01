@@ -1879,7 +1879,9 @@ impl FundingState<'_> {
                 _ => return None,
             }
         }
-        if life == 0 || self.has_contributions() || !ordinary_mana::life_costs_simple(self, c.actor)
+        if life == 0
+            || self.has_contributions()
+            || !ordinary_mana::independent_life_payments(self, c.actor, self.life > life)
         {
             return None;
         }
