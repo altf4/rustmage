@@ -39,7 +39,8 @@ pub(super) struct MergedPermanent {
     /// A runtime token's creation exceptions belong to its component, even
     /// when a later copy or a different top component covers them.
     pub anchor_recipe: Option<Box<CopyRecipe>>,
-    /// Layer 1b masks the copiable abilities while the top is face down.
+    /// Face-up mutators added below a face-down top. They still contribute
+    /// abilities if another mutator covers the mask without turning it up.
     pub masked_recipe: Option<Box<CopyRecipe>>,
     /// Top first. The original component keeps the battlefield object slot.
     pub components: legality_work::Rows<Component>,
@@ -418,11 +419,20 @@ impl Game {
             .and_then(|row| row.masked_recipe.as_deref())
             .copied()
             .or_else(|| self.copy_recipe(target))
-            // A lower mutator joins the recipe revealed when the host turns
-            // up. A face-down component under a new top grants no abilities.
-            .or(concealed_copy.filter(|_| !on_top))
             .unwrap_or_else(|| self.copiable_recipe(target));
         let recipe = self.mutation_recipe(previous, donor, on_top, cohort);
+        // Turning up restores the copy and all lower mutators. Placing a
+        // new top instead leaves the copy component face down (CR 731.2).
+        if !on_top && let Some(copy) = concealed_copy {
+            let revealed = self.mutation_recipe(copy, donor, false, cohort);
+            let (_, stored) = self
+                .state
+                .manifest
+                .as_mut()
+                .and_then(|state| state.masked_copy_recipes.iter_mut().find(|r| r.0 == target))
+                .or_rollback("concealed copy");
+            *stored = revealed;
+        }
         self.mutate_earlier_copy_layers(target, donor, on_top, cohort);
         // Continue effects on the spell onto the *same* permanent. No entry,
         // controller change, new control timestamp or target departure occurs.

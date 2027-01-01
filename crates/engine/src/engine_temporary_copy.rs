@@ -937,10 +937,12 @@ impl Game {
             let physical = &self.state.objects[object.card as usize];
             // A copy applied after concealment must restore the creation
             // recipe or native token even when it expires after turn-up.
-            let original_recipe = self
-                .merged_permanent(object)
-                .and_then(|row| row.masked_recipe.as_deref().copied())
-                .or_else(|| ability_evaluation::masked_copy_recipe(self, object).copied())
+            let original_recipe = ability_evaluation::masked_copy_recipe(self, object)
+                .copied()
+                .or_else(|| {
+                    self.merged_permanent(object)
+                        .and_then(|row| row.masked_recipe.as_deref().copied())
+                })
                 .or_else(|| self.copy_recipe(object));
             let (physical_card, physical_kind) = if physical.is_copy_token()
                 && let Some(underlying) = self.face_down_physical(object)

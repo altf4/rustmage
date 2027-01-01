@@ -1068,11 +1068,10 @@ impl Game {
         self.remove_face_providers(object.card);
         let definition = copied.map_or(physical, |recipe| recipe.definition);
         self.state.objects[object.card as usize].card = definition;
-        // A merge under the mask already includes the original copy's exceptions.
-        if let Some(recipe) = self
-            .uncover_merged_components(object, definition)
-            .or(copied)
-        {
+        // The concealed copy includes both its own exceptions and any
+        // mutations added under the mask. The proxy has only the latter.
+        let merged = self.uncover_merged_components(object, definition);
+        if let Some(recipe) = copied.or(merged) {
             self.set_copy_recipe(object, recipe);
         }
         if !self.reveal_temporary_copy(object, physical) {
