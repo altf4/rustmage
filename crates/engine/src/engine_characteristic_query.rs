@@ -279,7 +279,7 @@ fn supplies_battlefield_keywords(fragment: &StaticAbilityFragment) -> bool {
 #[derive(Default)]
 struct SharedTypeCounts {
     by_object: Vec<subtypes::CreatureTypeSet>,
-    grants: Vec<GrantedSubtypes>,
+    grants: Vec<Option<GrantedSubtypes>>,
     population: std::collections::HashMap<subtypes::CreatureTypeSet, [usize; 2]>,
     totals: RefCell<std::collections::HashMap<subtypes::CreatureTypeSet, [usize; 2]>>,
 }
@@ -689,20 +689,6 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
     fn granted_subtypes(&self, id: CardId) -> GrantedSubtypes {
         self.subtypes(id)
     }
-    // Only for battlefield creatures. Mixed predicates (including artifact
-    // subtypes) must share the same layer-four evaluation as subtype totals.
-    fn creature_recipient_subtypes(&self, id: CardId) -> GrantedSubtypes {
-        if self
-            .stat_providers
-            .get()
-            .and_then(Option::as_ref)
-            .is_some_and(|index| index.other_subtypes.is_some())
-        {
-            self.shared_creature_types().grants[id as usize]
-        } else {
-            self.granted_subtypes(id)
-        }
-    }
     fn stat_count(&self, filter: CountFilter, source: ObjectRef, owner: Player) -> i128 {
         let counts = match filter.zone {
             CountZone::Battlefield => self
@@ -891,7 +877,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         }
         let token = CharacteristicWorld::is_token(self, id);
         let same = self.object_ref(id) == source;
-        let subtypes = LazyCell::new(|| self.creature_recipient_subtypes(id));
+        let subtypes = LazyCell::new(|| self.granted_subtypes(id));
         let attacking = LazyCell::new(|| CharacteristicWorld::attacking(self, id));
         filters.iter().any(|filter| {
             filter.matches_characteristics_with(
@@ -1100,7 +1086,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         // maintain it, and snapshots own it; no derived stat cache needs invalidation.
         let mut recipient_colors = None;
         let face_down = LazyCell::new(|| self.world.face_down(id));
-        let recipient_subtypes = LazyCell::new(|| self.creature_recipient_subtypes(id));
+        let recipient_subtypes = LazyCell::new(|| self.granted_subtypes(id));
         let providers = self.stat_providers_for(id);
         let indexed = self.stat_providers.get().and_then(Option::as_ref);
         let mut start = 0;
@@ -1321,7 +1307,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                     } = *fragment
                         && object.controller == self.object(id).controller
                     {
-                        let subtypes = self.creature_recipient_subtypes(id);
+                        let subtypes = self.granted_subtypes(id);
                         let card = self.definition(id);
                         if !subtypes.has(card, exclude) {
                             let amount = subtypes
@@ -1446,7 +1432,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                     let object = self.world.object(id);
                     if object.zone == Zone::Battlefield && self.world.kinds(id) & 1 != 0 {
                         let grants = self.world.subtypes(id);
-                        groups.grants[id as usize] = grants;
+                        groups.grants[id as usize] = Some(grants);
                         *types = grants.creature_type_set(self.world.definition(id));
                         if !types.is_empty() {
                             groups.population.entry(*types).or_default()
@@ -2709,6 +2695,23 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl<W: CharacteristicWorld + ?Sized> CharacteristicWorld for CharacteristicQuery<'_, W> {
+    fn subtypes(&self, id: CardId) -> GrantedSubtypes {
+        // All predicates on this world must use the same layer-four facts,
+        // including mixed and exclusionary grants like non-Human attackers.
+        // The index is built against the borrowed world, never this wrapper.
+        if self
+            .stat_providers
+            .get()
+            .and_then(Option::as_ref)
+            .is_some_and(|index| index.other_subtypes.is_some())
+            && let Some(grants) = self.shared_creature_types().grants[id as usize]
+        {
+            return grants;
+        }
+        // The census has no entry for a noncreature or a card in another zone.
+        subtypes::in_world(self, id)
+    }
+
     fn sacrifice_prohibited(&self, id: CardId) -> bool {
         self.sacrifice_is_prohibited(id)
     }
