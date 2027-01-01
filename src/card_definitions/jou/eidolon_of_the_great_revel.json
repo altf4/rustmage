@@ -86,5 +86,8 @@
     "response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
     "oracle_text_sha256": "0a463f978537b05b826f962c99d983892fca40c28cf7507dfaec042aaec16abf"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "jou_black_red_enchantment_cards::eidolon_checks_both_casters_and_includes_x_in_the_three_mana_threshold"
+  ]
 }

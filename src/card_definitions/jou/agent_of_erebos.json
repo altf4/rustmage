@@ -66,5 +66,8 @@
     "response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
     "oracle_text_sha256": "047997bd1410025870558a57a6fff3fb874ebed1228c580208538558d8e067ec"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "jou_black_red_enchantment_cards::agent_must_target_a_player_and_exiles_even_late_arrivals_in_that_graveyard"
+  ]
 }

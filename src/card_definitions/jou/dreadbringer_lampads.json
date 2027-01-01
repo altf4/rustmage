@@ -81,5 +81,8 @@
     "response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
     "oracle_text_sha256": "b14d70d766a8410fc443a72ea9841976a8b96a9460178cdf290b9b998436e362"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "jou_black_red_enchantment_cards::lampads_can_target_either_side_and_grants_survive_the_source_but_expire"
+  ]
 }

@@ -66,5 +66,8 @@
     "response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
     "oracle_text_sha256": "cb096d5896758e6bd912b1d34105e46a867d72efd780d12fb09729bd5863e16c"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "jou_black_red_enchantment_cards::oreads_deals_one_on_entry_and_each_later_enchantment_can_hit_a_different_target"
+  ]
 }
