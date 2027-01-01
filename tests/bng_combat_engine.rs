@@ -799,3 +799,52 @@ fn an_enchantment_attacker_can_return_as_payment_before_attack_triggers() {
     assert_eq!(game.state.attackers[0].card, paid);
     assert!(!game.state.attacked_this_turn.contains(&object));
 }
+
+#[test]
+fn attack_observers_include_a_copy_returned_while_paying_the_final_cost() {
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &RETURN_COST)]);
+    let mut game = scenario(P);
+    let attacker = spawn(&mut game, P, Card::GrizzlyBears, Zone::Battlefield);
+    let ravens = put(&mut game, Q, "Revenge of Ravens", Zone::Battlefield);
+    let copy = put(&mut game, Q, "Clever Impersonator", Zone::Battlefield);
+    game.add_counter(copy, CounterKind::PlusOne, 1);
+    let prison = put(&mut game, P, "Banishing Light", Zone::Hand);
+    cast(&mut game, prison, None);
+    passes(&mut game);
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(copy),
+        },
+    );
+    settle(&mut game);
+    assert_eq!(game.object_view(copy).zone, Zone::Exile);
+    begin(&mut game);
+    act(&mut game, Action::Attack { card: attacker });
+    let before = game.snapshot();
+    act(&mut game, Action::FinishAttackers);
+    let object = game.object_ref(prison);
+    branch(&mut game, Action::ChooseAttackReturn { object });
+    assert_eq!(game.actor(), Some(Q));
+    reject(&mut game, Action::FinishAttackers);
+    let entry = game.snapshot();
+    let model = game.object_ref(ravens);
+    for object in [Some(model), None] {
+        game.restore(&entry).unwrap();
+        branch(&mut game, Action::ChooseEntryCopy { object });
+        assert_eq!(game.state.attackers.len(), 1);
+        assert!(game.observe(P).attack_payment.is_none());
+        while matches!(game.state.pending, Pending::OrderTriggers { .. }) {
+            choose(&mut game, |a| matches!(a, Action::PutTrigger { .. }));
+        }
+        let expected = if object.is_some() { 2 } else { 1 };
+        assert_eq!(game.state.stack.len(), expected);
+        settle(&mut game);
+        assert_eq!(game.state.players[P.index()].life, 20 - expected as i128);
+        assert_eq!(game.state.players[Q.index()].life, 20 + expected as i128);
+    }
+    game.restore(&before).unwrap();
+    assert_eq!(game.object_view(copy).zone, Zone::Exile);
+    assert_eq!(game.object_view(prison).zone, Zone::Battlefield);
+    assert!(!game.object_view(attacker).tapped);
+}
