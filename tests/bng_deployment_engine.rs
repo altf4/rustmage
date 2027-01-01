@@ -110,16 +110,41 @@ fn enchantment_addition_precedes_constellation_and_outlives_the_manifestation_co
     }
 }
 
+const OFFER: CardRules = CardRules {
+    effect: Effect::Creature(2, 2),
+    extras: &rustmage_core::cards::authored::CardExtras {
+        tribute: Some(1),
+        ..rustmage_core::cards::authored::CardExtras::EMPTY
+    },
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn entry_counter_replacement_does_not_identify_the_revealed_library_slot() {
+    let _rules = fixture_rules::activate(&[
+        (Card::from_name("Opt").unwrap(), &DEPLOY),
+        (Card::GrizzlyBears, &OFFER),
+    ]);
+    let mut g = scenario(P0);
+    put(&mut g, P0, "Vorinclex, Monstrous Raider", Zone::Battlefield);
+    let id = put(&mut g, P0, "Grizzly Bears", Zone::Library);
+    reveal(&mut g);
+    forks::branch(&mut g, Action::ChooseOptional { accept: true });
+    forks::branch(&mut g, Action::ChooseEntryTribute { pay: true });
+    assert!(g.observe(P0).replacement_choice.is_some());
+    assert!(g.observe(P1).replacement_choice.is_none());
+    let answer = g
+        .legal_actions()
+        .into_iter()
+        .find(|a| matches!(a, Action::ChooseReplacement { .. }))
+        .unwrap();
+    forks::branch(&mut g, answer);
+    assert_eq!(g.counter_count(id, CounterKind::Manifestation), 2);
+    assert_eq!(g.counter_count(id, CounterKind::PlusOne), 0);
+}
+
 #[test]
 fn a_revealed_tribute_face_does_not_disclose_a_private_library_slot() {
-    const OFFER: CardRules = CardRules {
-        effect: Effect::Creature(2, 2),
-        extras: &rustmage_core::cards::authored::CardExtras {
-            tribute: Some(1),
-            ..rustmage_core::cards::authored::CardExtras::EMPTY
-        },
-        ..CardRules::EMPTY
-    };
     let _rules = fixture_rules::activate(&[
         (Card::from_name("Opt").unwrap(), &DEPLOY),
         (Card::GrizzlyBears, &OFFER),

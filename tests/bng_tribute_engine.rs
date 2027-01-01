@@ -228,6 +228,36 @@ fn simultaneous_entrants_keep_independent_answers_and_hidden_zone_references() {
 }
 
 #[test]
+fn each_entry_chooser_observes_the_other_players_prior_answer() {
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &BEAR)]);
+    let mut g = scenario(P0);
+    put(&mut g, P0, "Rhythm of the Wild", Zone::Battlefield);
+    let id = put(&mut g, P0, "Grizzly Bears", Zone::Hand);
+    cast(&mut g, id, None);
+    resolve(&mut g);
+    for tribute_first in [false, true] {
+        let mut ordered = g.clone();
+        act(
+            &mut ordered,
+            Action::ChooseEntryTributeOrder { tribute_first },
+        );
+        let answers = [false, true].map(|yes| {
+            let mut trial = ordered.clone();
+            let answer = if tribute_first {
+                Action::ChooseEntryTribute { pay: yes }
+            } else {
+                Action::ChooseEntryRiot { counter: yes }
+            };
+            forks::branch(&mut trial, answer);
+            let actor = if tribute_first { P0 } else { P1 };
+            assert_eq!(trial.actor(), Some(actor));
+            trial.observe(actor).entry_tribute
+        });
+        assert_ne!(answers[0], answers[1], "tribute first: {tribute_first}");
+    }
+}
+
+#[test]
 fn the_entrant_controller_orders_each_riot_relative_to_tribute() {
     let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &BEAR)]);
     let mut g = scenario(P0);
