@@ -311,6 +311,7 @@ impl Game {
                 if let Some(d) = defenders
                     && self.current_kinds(id) & crate::cards::BATTLE_KIND == 0
                 {
+                    self.state.attack_declared = true;
                     self.state.attackers.push(Attacker {
                         card: id,
                         defender: Some(d[index]),

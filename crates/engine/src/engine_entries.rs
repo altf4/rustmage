@@ -2694,6 +2694,7 @@ impl Game {
                         }
                     }
                 {
+                    self.state.attack_declared = true;
                     self.state.attackers.push(Attacker {
                         card: event.after.card,
                         defender: Some(defender),

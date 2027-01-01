@@ -3718,6 +3718,8 @@ struct State {
     passes: u8,
     land_played: bool,
     continuous_land_plays_used: u64,
+    // A declaration or an attacking entry keeps the blockers step.
+    // Raid and attack triggers use the declaration history separately.
     attack_declared: bool,
     attackers: legality_work::Rows<Attacker>,
     blocking: legality_work::Rows<CardId>, // Remains blocking even after its attacker leaves combat.
@@ -15971,6 +15973,9 @@ impl Game {
                 first_attacks.contains(&attack.card),
             );
         });
+        // Beginning-of-step triggers go on the stack only after the
+        // declaration, even if no attackers were declared (CR 508.2).
+        self.queue_delayed_steps(Step::Attackers);
         self.give_priority();
     }
     fn commit_attackers_with(
@@ -16130,6 +16135,12 @@ impl Game {
             data.exile_zero_uses = None;
             data.delayed_steps
                 .retain(|row| row.expires_turn.is_none_or(|turn| turn == self.state.turn));
+            for row in &mut data.delayed_steps {
+                if row.wait_for_next_turn && row.active_player == Some(self.state.active) {
+                    row.wait_for_next_turn = false;
+                    row.expires_turn = Some(self.state.turn);
+                }
+            }
         }
         self.prune_modal_history();
         self.state.entered_this_turn = None;

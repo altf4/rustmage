@@ -6406,6 +6406,13 @@ pub enum Instruction {
     ReturnDelayedGraveyardObjectsUnderControl,
     /// Remove one counter from the exact exiled source. Return it under its owner if that was the last.
     RemoveExileSourceCounterThenReturn(CounterKind),
+    /// Exile this source. Link its actual arrivals to the declare attackers
+    /// step of the ability controller's next turn.
+    ExileSourceUntilNextTurnAttackers {
+        ability: u16,
+    },
+    /// Return the linked exiles under your control tapped and attacking.
+    ReturnDelayedExilesAttacking,
     ReturnDelayedExiledObjectsToHand,
     /// Return the still-exiled cards from this delayed cohort to their owners’ graveyards.
     ReturnDelayedExiledCardsToGraveyards,

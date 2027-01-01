@@ -11012,6 +11012,12 @@ impl Game {
                         None,
                     );
                 }
+                Instruction::ExileSourceUntilNextTurnAttackers { ability } => {
+                    self.exile_source_until_next_turn_attackers(&item, ability);
+                }
+                Instruction::ReturnDelayedExilesAttacking => {
+                    self.return_delayed_exiles_attacking(&item);
+                }
                 Instruction::ReturnDelayedExiledObjectsToHand => {
                     self.move_delayed_objects(&item, Zone::Exile, Zone::Hand);
                 }

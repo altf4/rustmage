@@ -1,6 +1,7 @@
 use super::*;
 
 pub(super) fn exercise(audit: &mut Audit) {
+    delayed_attacker(audit);
     const REPLACE: CardRules = CardRules {
         extras: &CardExtras {
             opening_hand_battlefield: true,
@@ -79,4 +80,48 @@ pub(super) fn exercise(audit: &mut Audit) {
             u64::from(!accept)
         );
     }
+}
+
+fn delayed_attacker(audit: &mut Audit) {
+    const WALKER: CardRules = CardRules {
+        effect: Effect::Permanent,
+        extras: &CardExtras {
+            opening_hand_battlefield: true,
+            starting_loyalty: 5,
+            ..CardExtras::EMPTY
+        },
+        ..CardRules::EMPTY
+    };
+    const ATTACKER: CardRules = CardRules {
+        triggers: &[
+            TriggeredAbility::untargeted(
+                TriggerCondition::SelfAttacks,
+                &[Instruction::ExileSourceUntilNextTurnAttackers { ability: 1 }],
+            ),
+            TriggeredAbility::untargeted(
+                TriggerCondition::Reflexive,
+                &[Instruction::ReturnDelayedExilesAttacking],
+            ),
+        ],
+        ..opener(2, 4)
+    };
+    let mut t = Deal::new(&["Grizzly Bears"])
+        .other(&["The Eternal Wanderer"])
+        .rules("Grizzly Bears", &ATTACKER)
+        .rules("The Eternal Wanderer", &WALKER)
+        .start(audit);
+    let card = t.id("Grizzly Bears");
+    t.until(K::Attackers);
+    t.act(Action::Attack { card });
+    t.act(Action::FinishAttackers);
+    t.main_phase(3);
+    assert_eq!(t.game().object_view(card).zone, Zone::Exile);
+    t.until(K::Attackers);
+    t.act(Action::FinishAttackers);
+    t.until(K::EntryAttackingDefender);
+    let defender = CombatDefender::Planeswalker(t.game().object_ref(t.id("The Eternal Wanderer")));
+    t.act(Action::ChooseEntryAttackingDefender { defender });
+    t.until(K::Blockers);
+    assert_eq!(t.game().state.attackers[0].defender, Some(defender));
+    assert!(!t.game().state.players[P0.index()].attacked_this_turn);
 }

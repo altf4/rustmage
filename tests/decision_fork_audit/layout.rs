@@ -795,6 +795,12 @@ check_record!(
 );
 
 check_record!(
+    delayed_steps::DelayedStep,
+    switch [],
+    replay [steps, active_player, wait_for_next_turn, expires_turn, item]
+);
+
+check_record!(
     linked_choices::ChoiceState,
     switch [],
     replay [
