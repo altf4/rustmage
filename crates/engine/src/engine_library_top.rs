@@ -1323,7 +1323,8 @@ impl Game {
         let Some(source) = item.source else { return };
         let mut movement = self.entry_move(top.card, Zone::Battlefield, false);
         movement.controller = item.controller;
-        movement.public_origin = true;
+        // The reveal makes the face public, never the underlying library
+        // reference used by copy, life and counter replacement prompts.
         movement.effect_counter = Some((counter, 1));
         // The type change begins with this incarnation and is independent
         // of the fate of the marker (including replacement or removal).

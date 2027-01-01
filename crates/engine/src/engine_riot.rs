@@ -233,6 +233,21 @@ impl Game {
         batch.moves[index].apply_riot(usize::from(counter), usize::from(!counter));
     }
 
+    /// Revealing a face does not disclose a hidden library slot.
+    pub(super) fn entry_keyword_reference_visible(
+        &self,
+        movement: &EntryMove,
+        viewer: Player,
+    ) -> bool {
+        (movement.before.zone != Zone::Library
+            || self.may_see_library_top_reference(viewer, movement.before.owner))
+            && entries::visible_mask(
+                movement,
+                self.information_mask(viewer),
+                &self.state.known_hand,
+            )
+    }
+
     pub(super) fn entry_riot_view(&self, viewer: Player) -> Option<EntryRiotChoiceView> {
         if !matches!(
             self.state.pending,
@@ -242,14 +257,10 @@ impl Game {
         }
         let batch = self.state.entry_batch.as_ref()?;
         let movement = &batch.moves[batch.current_entry_keyword()?];
-        entries::visible_mask(
-            movement,
-            self.information_mask(viewer),
-            &self.state.known_hand,
-        )
-        .then(|| EntryRiotChoiceView {
-            entrant: movement.before.reference,
-            remaining: movement.riot.or_rollback("riot").remaining,
-        })
+        self.entry_keyword_reference_visible(movement, viewer)
+            .then(|| EntryRiotChoiceView {
+                entrant: movement.before.reference,
+                remaining: movement.riot.or_rollback("riot").remaining,
+            })
     }
 }

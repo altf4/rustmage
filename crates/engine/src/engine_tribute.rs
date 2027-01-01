@@ -16,7 +16,12 @@ pub struct EntryTributeChoiceView {
     pub entrant: Option<ObjectRef>,
     /// The face-up entrant is visible before choosing a replacement (CR 400.6).
     pub card: Card,
+    /// Printed tribute amount, before replacements.
     pub counters: u8,
+    /// Earlier choices are public to the next player applying a replacement.
+    pub paid: Option<bool>,
+    pub pending_plus_one: u64,
+    pub riot_haste: bool,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -111,23 +116,24 @@ impl Game {
     pub(super) fn entry_tribute_view(&self, viewer: Player) -> Option<EntryTributeChoiceView> {
         if !matches!(
             self.state.pending,
-            Pending::EntryTribute { .. } | Pending::EntryTributeOrder { .. }
+            Pending::EntryTribute { .. }
+                | Pending::EntryTributeOrder { .. }
+                | Pending::EntryRiot { .. }
         ) {
             return None;
         }
         let batch: &EntryBatch = self.state.entry_batch.as_deref()?;
         let movement = &batch.moves[batch.current_entry_keyword()?];
-        let visible = (movement.before.zone != Zone::Library
-            || self.may_see_library_top_reference(viewer, movement.before.owner))
-            && entries::visible_mask(
-                movement,
-                self.information_mask(viewer),
-                &self.state.known_hand,
-            );
+        let visible = self.entry_keyword_reference_visible(movement, viewer);
         Some(EntryTributeChoiceView {
             entrant: visible.then_some(movement.before.reference),
             card: movement.before.card,
             counters: movement.tribute_amount()?,
+            paid: movement
+                .tribute
+                .map(|answer| matches!(answer, Outcome::Paid(_))),
+            pending_plus_one: movement.counters.plus_one,
+            riot_haste: movement.has_riot_haste(),
         })
     }
 }
