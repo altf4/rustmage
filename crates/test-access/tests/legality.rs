@@ -753,6 +753,16 @@ fn scan(root: &Path) -> BTreeSet<String> {
         (
             "engine_ability_evaluation.rs",
             "activation_grants",
+            "recipient_grants",
+        ),
+        (
+            "engine_ability_evaluation.rs",
+            "combat_grants",
+            "recipient_grants",
+        ),
+        (
+            "engine_ability_evaluation.rs",
+            "recipient_grants",
             "current_owner",
         ),
         (
