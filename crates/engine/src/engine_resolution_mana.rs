@@ -672,6 +672,7 @@ impl Game {
         bound: BoundTarget,
         previous: ability_target_events::PreviousTargetAcquisitions,
         observers: Option<&std::cell::OnceCell<ability_target_events::TargetObserverIndex>>,
+        history_updates: Option<&mut Vec<CardId>>,
     ) {
         if !previous.binding {
             self.controlled_ability_target_acquired(item, bound, observers);
@@ -703,10 +704,16 @@ impl Game {
             index.finish(self);
         }
         let bit = 1 << item.controller.index();
-        let history = &mut self.state.objects[id as usize].targeted_this_turn_by;
-        let first_for_controller = *history & bit == 0;
-        let first_this_turn = *history == 0;
-        *history |= bit;
+        let history = self.state.objects[id as usize].targeted_this_turn_by;
+        let first_for_controller = history & bit == 0;
+        let first_this_turn = history == 0;
+        if first_for_controller {
+            if let Some(updates) = history_updates {
+                updates.push(id);
+            } else {
+                self.state.objects[id as usize].targeted_this_turn_by |= bit;
+            }
+        }
         let direct;
         let source = if let Some(view) = target_index.get().and_then(|i| i.target_view(reference)) {
             view

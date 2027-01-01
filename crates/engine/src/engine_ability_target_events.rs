@@ -1149,7 +1149,7 @@ impl Game {
         let shared = (self.state.attachment_sources.len() > 1
             && self.state.ability_target_sources.is_some())
         .then_some(&observers);
-        self.target_acquisition_event(item, bound, previous, shared);
+        self.target_acquisition_event(item, bound, previous, shared, None);
         if let Some(index) = observers.get() {
             index.finish(self);
         }
@@ -1186,6 +1186,7 @@ impl Game {
         // Trigger dispatch can enqueue packets but does not change attachments,
         // live controllers, or registered sources within this acquisition batch.
         let mut acquired_controllers = [false; 2];
+        let mut history_updates = Vec::new();
         for &bound in legality_work::rows(&item.targets) {
             let object = linear::identity(bound.object);
             if !bindings.entry(linear::target(bound.target)).insert(object) {
@@ -1199,9 +1200,25 @@ impl Game {
                 object: bound.object.is_some() && !objects.insert(object),
                 controller: controller.is_some_and(|player| acquired_controllers[player.index()]),
             };
-            self.target_acquisition_event(item, bound, history, observers);
+            self.target_acquisition_event(
+                item,
+                bound,
+                history,
+                observers,
+                Some(&mut history_updates),
+            );
             if let Some(controller) = controller {
                 acquired_controllers[controller.index()] = true;
+            }
+        }
+        // Each exact object can acquire this spell only once, even across
+        // groups. Every first-target test therefore reads the prior history.
+        // Commit the new bits in a single mutable borrow of the shared arena.
+        if !history_updates.is_empty() {
+            let bit = 1 << item.controller.index();
+            let objects = self.state.objects.as_mut_slice();
+            for &id in legality_work::rows(&history_updates) {
+                objects[id as usize].targeted_this_turn_by |= bit;
             }
         }
         if let Some(index) = local_observers.get() {
