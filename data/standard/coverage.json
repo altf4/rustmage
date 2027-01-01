@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "1b60185ee138dad629f92e84cf5255f517d013b635a602b5d158f750b7898d02",
+  "catalogue_version": "d9e4a2d57de70774096b04f6d5fb4a1047f38aabbaec0b83f56916fec4dcb4aa",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 18244,
+  "implemented_total": 18266,
   "token_definitions": 490,
   "emblem_definitions": 69,
   "adventure_definitions": 116,
@@ -146234,8 +146234,8 @@
     {
       "name": "Bile Blight",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/bile_blight.rs",
       "set": "bng"
     },
@@ -146330,8 +146330,8 @@
     {
       "name": "Fanatic of Xenagos",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/fanatic_of_xenagos.rs",
       "set": "bng"
     },
@@ -146346,8 +146346,8 @@
     {
       "name": "Fated Conflagration",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/fated_conflagration.rs",
       "set": "bng"
     },
@@ -146362,8 +146362,8 @@
     {
       "name": "Fated Intervention",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/fated_intervention.rs",
       "set": "bng"
     },
@@ -146410,8 +146410,8 @@
     {
       "name": "Flame-Wreathed Phoenix",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/flame_wreathed_phoenix.rs",
       "set": "bng"
     },
@@ -146554,8 +146554,8 @@
     {
       "name": "Kiora's Follower",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/kiora_s_follower.rs",
       "set": "bng"
     },
@@ -146618,16 +146618,16 @@
     {
       "name": "Nessian Demolok",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/nessian_demolok.rs",
       "set": "bng"
     },
     {
       "name": "Nessian Wilds Ravager",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/nessian_wilds_ravager.rs",
       "set": "bng"
     },
@@ -146690,8 +146690,8 @@
     {
       "name": "Oracle of Bones",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/oracle_of_bones.rs",
       "set": "bng"
     },
@@ -146706,8 +146706,8 @@
     {
       "name": "Ornitharch",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/ornitharch.rs",
       "set": "bng"
     },
@@ -146738,8 +146738,8 @@
     {
       "name": "Pharagax Giant",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/pharagax_giant.rs",
       "set": "bng"
     },
@@ -146754,8 +146754,8 @@
     {
       "name": "Pheres-Band Raiders",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/pheres_band_raiders.rs",
       "set": "bng"
     },
@@ -146770,8 +146770,8 @@
     {
       "name": "Pinnacle of Rage",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/pinnacle_of_rage.rs",
       "set": "bng"
     },
@@ -146818,8 +146818,8 @@
     {
       "name": "Satyr Firedancer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/satyr_firedancer.rs",
       "set": "bng"
     },
@@ -146842,16 +146842,16 @@
     {
       "name": "Scouring Sands",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/scouring_sands.rs",
       "set": "bng"
     },
     {
       "name": "Searing Blood",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/searing_blood.rs",
       "set": "bng"
     },
@@ -146866,8 +146866,8 @@
     {
       "name": "Shrike Harpy",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/shrike_harpy.rs",
       "set": "bng"
     },
@@ -146890,16 +146890,16 @@
     {
       "name": "Siren of the Fanged Coast",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/siren_of_the_fanged_coast.rs",
       "set": "bng"
     },
     {
       "name": "Siren of the Silent Song",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/siren_of_the_silent_song.rs",
       "set": "bng"
     },
@@ -146914,8 +146914,8 @@
     {
       "name": "Snake of the Golden Grove",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/snake_of_the_golden_grove.rs",
       "set": "bng"
     },
@@ -146962,8 +146962,8 @@
     {
       "name": "Thunder Brute",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/thunder_brute.rs",
       "set": "bng"
     },
@@ -147026,8 +147026,8 @@
     {
       "name": "Whims of the Fates",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/whims_of_the_fates.rs",
       "set": "bng"
     },

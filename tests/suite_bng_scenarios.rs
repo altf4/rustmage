@@ -4,9 +4,12 @@ use rustmage as _;
 mod forks;
 mod support;
 
+mod bng_black_red_spells_cards;
 mod bng_choice_engine;
 mod bng_combat_engine;
 mod bng_deployment_engine;
+mod bng_green_inspired_cards;
 mod bng_layers_engine;
 mod bng_linked_spells_engine;
+mod bng_tribute_cards;
 mod bng_tribute_engine;
