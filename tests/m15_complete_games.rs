@@ -15,7 +15,7 @@ const MEMBERS: usize = 269;
 const CONVOKE: &str = "Creatures tapped to pay part of a printed convoke cost";
 const ENGINEER: &str = "Chief Engineer let creatures pay for a nonconvoke artifact";
 const PARAGON: &str = "A Paragon entering increased another creature of its color by +1/+1";
-const SQUID: &str = "Coral Barrier created a blue Squid with islandwalk";
+const SQUID: &str = "Coral Barrier created a blue Squid token";
 const SKULKER: &str = "A card draw trigger placed a counter on Chasm Skulker";
 const SCUDDER: &str = "Necrogen Scudder cost its controller three life on entry";
 const RABBLE: &str = "Goblin Rabblemaster created a hasty Goblin before attackers";
@@ -256,7 +256,9 @@ fn evidence(
             let expected = if name == "Hornet Queen" {
                 4
             } else {
-                usize::try_from(item.damage_event?.amount).unwrap()
+                let damage = item.damage_received.as_ref().expect("Hornet Nest damage");
+                assert_eq!(damage.recipient, source);
+                usize::try_from(damage.amount).unwrap()
             };
             assert!(expected > 0);
             assert_eq!(created.len(), expected);

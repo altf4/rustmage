@@ -89,17 +89,15 @@ fn fork(g: &mut Game, action: Action) {
 fn aetherspouts_owners_choose_destinations_even_for_a_stolen_attacker() {
     let mut g = scenario(P);
     let [a, b, c] = ["Bear Cub", "Runeclaw Bear", "Hill Giant"].map(|n| field(&mut g, n));
-    let stolen = put(&mut g, Q, "Serra Angel", Battlefield);
+    let stolen = put(&mut g, Q, "Thundering Giant", Battlefield);
     g.change_controller(g.object_ref(stolen), P);
     let idle = field(&mut g, "Air Elemental");
     g.state.step = Step::Attackers;
+    g.state.pending = Pending::Attackers;
     for card in [stolen, a, b, c] {
-        g.state.attackers.push(Attacker {
-            card,
-            defender: Some(CombatDefender::Player(Q)),
-            blocked: false,
-        });
+        act(&mut g, Action::Attack { card });
     }
+    act(&mut g, Action::FinishAttackers);
     spell(&mut g, "Aetherspouts", None);
     passes(&mut g);
     use LibraryDestination::{Bottom, Top};
