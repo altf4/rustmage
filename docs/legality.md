@@ -198,10 +198,13 @@ the work of a dependency pass.
 
 When all effects add unconditional abilities, use stable timestamp
 order. An acquired keyword can follow its matching grant after checking
-the full grant identity. A removal, conditional grant or other dependency
-requires the metered ordering pass. Index surviving self-grants by
-recipient and timestamp within the same immutable world. Sum Equipment
-bonuses once per wearer, including only effects that actually started.
+the full grant identity. For exact removals, collect their recipients
+once. Unconditional grants and removals can stay in timestamp order when
+no removal can disable a provider that has yet to start. Use the metered
+dependency pass if a grant can read the result of a removal or the order
+is otherwise uncertain. Index surviving self-grants by recipient and
+timestamp within the same immutable world. Sum Equipment bonuses once
+per wearer, including only effects that actually started.
 
 Use `legality_work::Rows<T>` for an ordinary variable-length table in
 state, selections, pending announcements and mana projections. Include
@@ -240,8 +243,23 @@ Check the cost of each rejection. A player with no eligible plays can still
 have many hidden exiles, linked permissions and static sources. A per-card
 scan of all sources or a per-source scan of all links forms a product before
 the first action. The exile index distributes sources to their linked objects
-once in provider order. A tap that produces several bonus lots likewise
-indexes the existing pool once, preserving producer identity and spending
+once in provider order. Index the ranges of explicit permissions by
+card as well. Check the generation on each grant and share any subtype
+count only for the same player, kind restriction and borrowed world.
+
+A morph cost that reveals a card uses one hand index per priority menu.
+Add each card to its matching colors in object order. Iterating a color
+list then costs one step per emitted choice. A raw proposal tests only the
+specified hand object and its generation. Check the prospective face using
+the active copy, masked copy or underlying definition in that order. Share
+attachment lookups and ability removal groups across ordinary creatures.
+For example, Ray of Frost checks the prospective colors after applying
+color changes. Use a metered projection when turning the permanent face up
+can change the providers or their recipients in a way the index cannot
+resolve.
+
+A tap that produces several bonus lots likewise indexes the existing
+pool once, preserving producer identity and spending
 restrictions. The final spend groups producer receipts by object and the
 Cave status recorded when the mana was produced. Each first payment keeps
 its original position, even when a later lot adds mana to that row.
