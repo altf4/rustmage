@@ -7039,6 +7039,8 @@ pub enum Instruction {
     PreventNonhumanSourceDamageThisTurn,
     /// Use each damage source's colors when damage would be dealt.
     PreventChosenColorSourceDamageThisTurn,
+    /// Prevent each hit by a source of the chosen color on an exact target through cleanup.
+    PreventChosenColorDamageToTargetsThisTurn,
     PreventDamageFromCreaturesThisTurn,
     PreventCombatFromCreaturesWithoutKeywordThisTurn(Keywords),
     PreventAttackerCombatDamageThisTurn,
@@ -16135,6 +16137,8 @@ pub enum TriggerCondition {
     /// One occurrence per damaged creature in a simultaneous actual damage batch.
     /// Once for actual positive damage to this exact source in a completed batch.
     SelfDamaged,
+    /// Only positive combat damage actually received by this exact permanent, once per batch.
+    SelfCombatDamaged,
     /// Sum actual damage dealt to this exact permanent in one damage event.
     SelfDamagedAtLeast(u16),
     /// Once per exact source that actually dealt positive damage to this permanent in the batch.

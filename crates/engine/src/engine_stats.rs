@@ -507,6 +507,7 @@ impl Game {
                     | TriggerCondition::ExcessNoncombatDamageToCreatures { .. }
                     | TriggerCondition::ExcessDamageToCreatureOrPlaneswalker { .. }
                     | TriggerCondition::SelfDamaged
+                    | TriggerCondition::SelfCombatDamaged
                     | TriggerCondition::SelfDamagedAtLeast(_)
                     | TriggerCondition::SelfDamagedBySource
                     | TriggerCondition::SelfDamagedBySourceTrackController

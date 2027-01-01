@@ -1991,6 +1991,7 @@ impl Game {
                     | TriggerCondition::ExcessNoncombatDamageToCreatures { .. }
                     | TriggerCondition::ExcessDamageToCreatureOrPlaneswalker { .. }
                     | TriggerCondition::SelfDamaged
+                    | TriggerCondition::SelfCombatDamaged
                     | TriggerCondition::SelfDamagedAtLeast(_)
                     | TriggerCondition::SelfDamagedBySource
                     | TriggerCondition::SelfDamagedBySourceTrackController
@@ -10791,6 +10792,17 @@ impl Game {
                                     object,
                                     combat_only: true,
                                 },
+                            );
+                        }
+                    }
+                }
+                Instruction::PreventChosenColorDamageToTargetsThisTurn => {
+                    let color = self.resolution_chosen_color().ok_or("damage shield color")?;
+                    for &recipient in &item.targets {
+                        if self.same_target_object(recipient) {
+                            self.prevent_creature_damage_this_turn(
+                                &item,
+                                CreatureDamageShieldScope::ToRecipientFromColor { recipient, color },
                             );
                         }
                     }

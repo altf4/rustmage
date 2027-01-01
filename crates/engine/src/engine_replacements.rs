@@ -321,6 +321,10 @@ pub enum CreatureDamageShieldScope {
     },
     ToPermanent(ObjectRef),
     ToPermanentFromColorless(ObjectRef),
+    ToRecipientFromColor {
+        recipient: BoundTarget,
+        color: crate::cards::ChoiceColor,
+    },
     FromPermanent {
         object: ObjectRef,
         combat_only: bool,
@@ -3760,6 +3764,12 @@ impl Game {
                         CreatureDamageShieldScope::NextDamage { recipient, remaining } => (
                             event.target == recipient.target && self.same_target_object(recipient),
                             DamagePreventionKind::RecipientThisTurn { id:shield.id, amount:remaining.min(u64::try_from(event.amount).unwrap_or(u64::MAX)) },
+                        ),
+                        CreatureDamageShieldScope::ToRecipientFromColor { recipient, color } => (
+                            event.target == recipient.target
+                                && self.same_target_object(recipient)
+                                && event.source.facts.colors() & (1 << color.index()) != 0,
+                            DamagePreventionKind::ControlledCreaturesThisTurn(shield.id),
                         ),
                         CreatureDamageShieldScope::ToPermanent(object) => (
                             matches!(event.target, Target::Card(id) if self.object_ref(id) == object),
