@@ -1423,6 +1423,8 @@ pub enum StaticAbilityFragment {
     /// Grant the provider's activation template to its controller's face-down creatures.
     ControlledFaceDownCreatureActivation(u16),
     KeywordGrant(KeywordGrant),
+    /// Opposing creatures lose these abilities and cannot have or gain them.
+    OpposingCreatureKeywordProhibition(Keywords),
     StaticRuleGrant(KeywordGrant),
     /// A removable ability such as trample.
     CounterKeywords(CounterGrant),

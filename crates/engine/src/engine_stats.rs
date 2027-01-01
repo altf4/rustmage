@@ -1024,6 +1024,7 @@ impl Game {
                 | F::ControlledUntappedSubtypeKeywords { .. }
                 | F::PlusOnePlacedKeywords { .. }
                 | F::CounterKeywords(..)
+                | F::OpposingCreatureKeywordProhibition(_)
                 | F::ScalingModifier(_)
                 | F::KeywordGrant(_)
                 | F::StaticRuleGrant(_)

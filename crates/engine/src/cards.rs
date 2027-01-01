@@ -15377,6 +15377,8 @@ pub enum StepGuard {
     /// The controller lost positive life during the immediately preceding turn.
     LostLifeLastTurn,
     OpponentLostLifeLastTurn,
+    /// Another exact creature entered under this player’s control in the last actual turn.
+    AnotherCreatureEnteredLastTurn,
     /// No player cast a spell in the preceding actual turn.
     NoSpellsCastLastTurn,
     /// At least one player cast two or more spells in the preceding actual turn.
