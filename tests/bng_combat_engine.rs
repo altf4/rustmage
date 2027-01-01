@@ -1638,3 +1638,49 @@ fn intimidate_attachments_are_indexed_once_even_on_a_single_bearer() {
         }
     }
 }
+
+#[test]
+fn enlist_shares_the_host_check_for_auras_released_together() {
+    fn work(count: usize) -> usize {
+        let mut game = scenario(P);
+        let goblin = put(&mut game, P, "Raging Goblin", Zone::Battlefield);
+        for _ in 0..count {
+            let aura = put(&mut game, P, "Pacifism", Zone::Battlefield);
+            game.state.objects[aura as usize].attached_to = Some(game.object_ref(goblin));
+        }
+        let prison = put(&mut game, P, "Temporary Lockdown", Zone::Hand);
+        cast(&mut game, prison, None);
+        settle(&mut game);
+        assert_eq!(game.object_view(goblin).zone, Zone::Exile);
+        assert_eq!(game.state.exile_links.len(), count + 1);
+        // The first possible host is beyond every exiled Aura. One raw
+        // proposal must not walk that prefix separately for each copy.
+        let serpent = put(&mut game, P, "Floodtide Serpent", Zone::Battlefield);
+        let attacker = put(&mut game, P, "Benalish Faithbonder", Zone::Battlefield);
+        begin(&mut game);
+        for card in [serpent, attacker] {
+            act(&mut game, Action::Attack { card });
+        }
+        act(&mut game, Action::FinishAttackers);
+        let proposal = Action::ChooseEnlist {
+            contributor: Some(game.object_ref(goblin)),
+        };
+        let accepts =
+            || game.check_work(|| game.visit_requested_actions(Some(&proposal), |a| a == proposal));
+        assert_eq!(accepts(), Some(true));
+        let (mut low, mut high) = (0, 1 << 22);
+        while low < high {
+            let mid = (low + high) / 2;
+            Game::limit_next_legality_check(mid);
+            if accepts() == Some(true) {
+                high = mid;
+            } else {
+                low = mid + 1;
+            }
+        }
+        low
+    }
+    let small = work(40);
+    let large = work(171);
+    assert!(large <= 5 * small, "enlist work grew {small} → {large}");
+}
