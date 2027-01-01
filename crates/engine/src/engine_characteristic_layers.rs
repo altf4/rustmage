@@ -1567,17 +1567,9 @@ pub(super) fn colors<W: CharacteristicWorld + ?Sized>(world: &W, id: CardId) -> 
     if object.zone == Zone::Stack {
         return stack_colors(world, id, world.game().effective_spell_card(id));
     }
-    if object.zone != Zone::Battlefield
-        || world.roles().is_none_or(|r| {
-            r.characteristic_sources.is_empty()
-                && !animations(world, id)
-                    .any(|row| row.colors.is_some() || row.additional_colors != 0)
-        })
-    {
-        return rooms::battlefield_colors(world, id)
-            .unwrap_or_else(|| world.recipe(id).copiable_colors());
-    }
-    changed_colors(world, id)
+    colors_with_base(world, id, || {
+        rooms::battlefield_colors(world, id).unwrap_or_else(|| world.recipe(id).copiable_colors())
+    })
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn stack_colors<W: CharacteristicWorld + ?Sized>(
@@ -1591,7 +1583,20 @@ pub(super) fn stack_colors<W: CharacteristicWorld + ?Sized>(
         })
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-fn changed_colors<W: CharacteristicWorld + ?Sized>(world: &W, id: CardId) -> u8 {
+pub(super) fn colors_with_base<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    id: CardId,
+    base: impl FnOnce() -> u8,
+) -> u8 {
+    if world.object(id).zone != Zone::Battlefield
+        || world.roles().is_none_or(|r| {
+            r.characteristic_sources.is_empty()
+                && !animations(world, id)
+                    .any(|row| row.colors.is_some() || row.additional_colors != 0)
+        })
+    {
+        return base();
+    }
     let attachments = aura_effects(world, id);
     let color_mask = |spec: &AttachedCharacteristics| {
         spec.colors
@@ -1632,13 +1637,7 @@ fn changed_colors<W: CharacteristicWorld + ?Sized>(world: &W, id: CardId) -> u8 
                 .filter_map(|row| row.colors.map(|colors| (row.timestamp, colors))),
         )
         .max_by_key(|row| row.0);
-    let colors = setter.map_or_else(
-        || {
-            rooms::battlefield_colors(world, id)
-                .unwrap_or_else(|| world.recipe(id).copiable_colors())
-        },
-        |(_, colors)| colors,
-    );
+    let colors = setter.map_or_else(base, |(_, colors)| colors);
     attachments
         .into_iter()
         .filter(|(_, spec)| matches!(spec.form, PermanentForm::AddCreatureSubtypesAndColors))
@@ -3038,24 +3037,16 @@ impl Game {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 fn chosen_aura_colors<W: CharacteristicWorld + ?Sized>(world: &W, id: CardId) -> Vec<(u64, u8)> {
-    let Some(roles) = world.roles() else {
-        return Vec::new();
-    };
     if world.object(id).zone != Zone::Battlefield {
         return Vec::new();
     }
-    roles
-        .characteristic_sources
-        .iter()
-        .filter_map(|&reference| {
+    ability_evaluation::characteristic_attachments(world, world.reference(id))
+        .filter_map(|reference| {
             let provider = world.object(reference.card);
-            if provider.zone != Zone::Battlefield
-                || world.reference(reference.card) != reference
-                || provider.attached_to != Some(world.reference(id))
-                || !provider
-                    .card
-                    .static_fragments()
-                    .any(|f| matches!(f, StaticAbilityFragment::AttachedChosenColor))
+            if !provider
+                .card
+                .static_fragments()
+                .any(|f| matches!(f, StaticAbilityFragment::AttachedChosenColor))
             {
                 return None;
             }

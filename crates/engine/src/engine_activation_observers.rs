@@ -12,6 +12,7 @@ impl Game {
                     | TriggerCondition::ManaAbilityResolved
                     | TriggerCondition::AbilityActivatedTargetingCreatureOrPlayer
                     | TriggerCondition::NinjutsuActivated
+                    | TriggerCondition::SelfOutlastActivated
                     | TriggerCondition::ActivatedEmbalmOrEternalize
                     | TriggerCondition::BoastActivatedBy(_)
                     | TriggerCondition::NonmanaAbilityActivated
@@ -362,6 +363,13 @@ impl Game {
                         TriggerCondition::NinjutsuActivated => {
                             own && identity.card.activation(ability_index).is_ninjutsu()
                         }
+                        TriggerCondition::SelfOutlastActivated => {
+                            own && source.reference == identity.object
+                                && matches!(
+                                    identity.card.activation(ability_index).program.first(),
+                                    Some(Instruction::ActivationOutlast)
+                                )
+                        }
                         TriggerCondition::BoastActivatedBy(relation) => {
                             relation.matches(source.controller, item.controller)
                                 && identity.card.activation(ability_index).guard
@@ -410,7 +418,11 @@ impl Game {
                         _ => false,
                     };
                     if qualifies && self.queue_trigger(&source, index) {
-                        if event == TriggerCondition::ActivatedEmbalmOrEternalize {
+                        if matches!(
+                            event,
+                            TriggerCondition::ActivatedEmbalmOrEternalize
+                                | TriggerCondition::SelfOutlastActivated
+                        ) {
                             continue;
                         }
                         let trigger = self.state.pending_trigger_mut();

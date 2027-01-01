@@ -1,0 +1,63 @@
+{
+  "name": "Dragon-Style Twins",
+  "catalogue_id": 19193,
+  "oracle_id": "d150f456-c33a-4b19-ac73-b1d818d5db8f",
+  "facts_sha256": "0243118c3064c7744e64283297ed6db179b3f7e27f9dd98366c476e21b50642e",
+  "physical_metadata_sha256": "0137a13e505c927f4c81b2c51e9396f3a62fe0e761b45d87fa0181b59ca4ed12",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/d/DragonStyleTwins.java",
+  "java_sha256": "555605206de84a9bcd8ec964d6df144333d93a725b3e65417154b38fa87663e9",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/DoubleStrikeAbility.java",
+      "sha256": "dabf9a6900a6fb32bb83f222d00b3dfb0b11705fe9029838c50f8500a23afd27"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/ProwessAbility.java",
+      "sha256": "4841a6c5a32b09d6a63e326d29c8ce04f2fdad3575e1897f202cae110718c8a4"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/mechanics-khans-tarkir",
+  "scryfall_reference": {
+    "scryfall_id": "646edf58-4bc5-4d87-af68-b8b006ccb806",
+    "set": "ktk",
+    "collector_number": "108",
+    "uri": "https://scryfall.com/card/ktk/108/dragon-style-twins?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/646edf58-4bc5-4d87-af68-b8b006ccb806",
+    "type_line": "Creature — Human Monk",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Aktk+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "813b8bf22f3ace34ff5513adef9f74f232fd5685287d1bc2d742c11519c11cd7",
+    "oracle_text_sha256": "eddee745c76825e564a3dbad8c9cf825a30c04a351d71a4c7be8d6c078a98e05"
+  },
+  "complete": true,
+  "rules_tests": [
+    "ktk_black_red_cards::twins_gain_prowess_from_a_noncreature_before_both_damage_steps"
+  ]
+}

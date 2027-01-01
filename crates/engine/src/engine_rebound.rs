@@ -123,6 +123,7 @@ impl Game {
             .push(delayed_steps::DelayedStep {
                 steps: &[Step::Upkeep],
                 active_player: Some(player),
+                wait_for_next_turn: false,
                 expires_turn: None,
                 item,
             });

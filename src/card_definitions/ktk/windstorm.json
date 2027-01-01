@@ -1,0 +1,58 @@
+{
+  "name": "Windstorm",
+  "catalogue_id": 19304,
+  "oracle_id": "9969b822-2ead-4956-bac2-875ffd90e872",
+  "facts_sha256": "7883acb748c7cc2129a2daca067f60e1605f05860ac4433953b47d0514794dff",
+  "physical_metadata_sha256": "af65cdb6a9359943f2809fd74f0e2f26eedaab8853e2ea59879d34f8395cd221",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/w/Windstorm.java",
+  "java_sha256": "a27f6709471e3506e343492a9b6d7ae08a70e606ca29d2db2a6d89338b212141",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/dynamicvalue/common/GetXValue.java",
+      "sha256": "f89e88f92691f18be851d355a42fecc0dfa47cc55d5f67c1a7aee84426f98cc0"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageAllEffect.java",
+      "sha256": "0b4150468bb32f733a8cbc6485ae511b5141e87a1efc8b744911d62a7648c313"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "c37c0bf0ea99fe000c8262cedbb3375bd188ca48267e45eafd0eee2a34d3b105"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/mechanics-khans-tarkir",
+  "scryfall_reference": {
+    "scryfall_id": "154dc31c-ac9d-4b78-b92b-e7bacc532915",
+    "set": "ktk",
+    "collector_number": "157",
+    "uri": "https://scryfall.com/card/ktk/157/windstorm?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/154dc31c-ac9d-4b78-b92b-e7bacc532915",
+    "type_line": "Instant",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Aktk+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "813b8bf22f3ace34ff5513adef9f74f232fd5685287d1bc2d742c11519c11cd7",
+    "oracle_text_sha256": "0453749f541f0291487d3737c8dedf5f92c2f45dff22755a21c5dad17fbe24c8"
+  },
+  "complete": true,
+  "rules_tests": [
+    "ktk_green_colorless_cards::windstorm_deals_x_to_flyers_on_both_sides_but_reach_is_safe"
+  ]
+}

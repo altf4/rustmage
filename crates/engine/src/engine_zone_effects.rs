@@ -70,8 +70,8 @@ impl Game {
             return;
         }
         let previous = self.state.objects[object.card as usize].controller;
-        self.remember_face_down_controller(object, previous);
-        self.remember_face_down_controller(object, controller);
+        self.remember_face_down_identity(object, previous);
+        self.remember_face_down_identity(object, controller);
         self.end_source_bound_exile_permissions(object);
         self.end_control_linked_effects(object);
         self.expire_source_control_grants(&[object]);

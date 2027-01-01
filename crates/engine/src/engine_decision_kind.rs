@@ -62,6 +62,7 @@ decision_kinds! {
     GameLossReplacement(player),
     LifeLossReplacement(player),
     LifeGainReplacement(player),
+    SpendTurnSkip(player),
     ManaExpiryReplacement(player),
     ManaProductionReplacement(player),
     MeldOrdering(player),

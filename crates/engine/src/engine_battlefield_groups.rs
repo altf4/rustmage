@@ -287,6 +287,23 @@ impl Game {
                     .filter(|&id| query.creature_matches_any(filters, item.controller, source, id))
                     .collect()
             }
+            BattlefieldGroup::CreaturesAndTheirAttachments => {
+                // Resolve each object's live types and exact host in the same
+                // pre-event world. An attachment that is also a creature is
+                // included once, even when that host survives destruction.
+                let query = self.characteristic_query();
+                legality_work::rows(&self.state.objects)
+                    .iter()
+                    .enumerate()
+                    .filter_map(|(index, object)| {
+                        let id = index as CardId;
+                        (object.zone == Zone::Battlefield
+                            && (query.kinds(id) & crate::cards::CREATURE_KIND != 0
+                                || equipment::attached_to_creature(&query, id)))
+                        .then_some(id)
+                    })
+                    .collect()
+            }
             BattlefieldGroup::YourCreaturesExceptTargets => {
                 let mut excluded = legality_work::table(false, self.state.objects.len());
                 for target in &item.targets {

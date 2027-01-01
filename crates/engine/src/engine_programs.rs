@@ -1855,6 +1855,7 @@ impl Game {
                     | TriggerCondition::AbilityActivatedTargetingCreatureOrPlayer
                     | TriggerCondition::NinjutsuActivated
                     | TriggerCondition::ActivatedEmbalmOrEternalize
+                    | TriggerCondition::SelfOutlastActivated
                     | TriggerCondition::BoastActivatedBy(_)
                     | TriggerCondition::NonmanaAbilityActivated
                     | TriggerCondition::NonmanaAbilityActivatedBy(_)
@@ -1884,6 +1885,7 @@ impl Game {
                     | TriggerCondition::LoyaltyAbilityActivatedRemoving(_)
                     | TriggerCondition::OpponentLoyaltyAbilityActivated
                     | TriggerCondition::CardsLeaveGraveyard(_)
+                    | TriggerCondition::CardsExiledFromYourGraveyard
                     | TriggerCondition::CardsExiledFromBattlefieldOrGraveyard
                     | TriggerCondition::CardsPutIntoExile
                     | TriggerCondition::CreatureCardLeavesYourGraveyard
@@ -1902,6 +1904,7 @@ impl Game {
                     | TriggerCondition::CardsEnterYourGraveyardFromLibrary
                     | TriggerCondition::SelfEntersGraveyardFromLibrary
                     | TriggerCondition::LandCardsEnterYourGraveyardFromLibrary
+                    | TriggerCondition::CreatureCardsEnterYourGraveyardFromLibrary
                     | TriggerCondition::ControlledCreaturesOrGraveyardCardsExiled
                     | TriggerCondition::SelfExiledWhileCrafting
                     | TriggerCondition::CreatureExploresYou
@@ -2118,6 +2121,7 @@ impl Game {
                     | TriggerCondition::CreatureAttacksWithKeyword { .. }
                     | TriggerCondition::ControlledCreatureAttacksWithEqualPowerToughness
                     | TriggerCondition::ControlledCreatureAttacksMatching { .. }
+                    | TriggerCondition::ControlledNontokenCreatureAttacks
                     | TriggerCondition::ControlledCreatureAttacksWithPowerAtMost(_)
                     | TriggerCondition::ControlledCreatureAttacksWithCounter(_)
                     | TriggerCondition::ControlledCreatureAttacksPlayerAlone
@@ -4610,6 +4614,7 @@ impl Game {
                 }
                 enum AttackRequirement {
                     Any,
+                    Nontoken,
                     Other {
                         toxic: bool,
                     },
@@ -4635,6 +4640,9 @@ impl Game {
                     | TriggerCondition::ControlledCreatureAttacksOrEntersAttacking
                     | TriggerCondition::ControlledCreatureAttacksOrBlocks => {
                         Some(AttackRequirement::Any)
+                    }
+                    TriggerCondition::ControlledNontokenCreatureAttacks => {
+                        Some(AttackRequirement::Nontoken)
                     }
                     TriggerCondition::OtherControlledCreatureAttacks
                     | TriggerCondition::OtherControlledToxicCreatureAttacks => {
@@ -4682,6 +4690,9 @@ impl Game {
                     for (declaration, attacker) in declared.iter().enumerate() {
                         let qualifies = match requirement {
                             AttackRequirement::Any => true,
+                            AttackRequirement::Nontoken => {
+                                !self.state.objects[attacker.card as usize].is_token()
+                            }
                             AttackRequirement::Other { toxic } => {
                                 self.object_ref(attacker.card) != source.reference
                                     && self.state.objects[attacker.card as usize].controller
@@ -4761,6 +4772,7 @@ impl Game {
                                     | TriggerCondition::ControlledCreatureAttacksWithCounter(_)
                                     | TriggerCondition::ControlledCreatureAttacksWithEqualPowerToughness
                                     | TriggerCondition::ControlledCreatureAttacksMatching { .. }
+                                    | TriggerCondition::ControlledNontokenCreatureAttacks
                                     | TriggerCondition::ControlledCreatureAttacksWithPowerAtMost(_)
                                     | TriggerCondition::OtherControlledToxicCreatureAttacks
                                     | TriggerCondition::OtherControlledCreatureAttacks
@@ -9090,8 +9102,14 @@ impl Game {
                     }
                 }
                 Instruction::PreventNextChosenSourceDamage { ability } => {
-                    self.choose_source_prevention(ability);
-                    return Ok(());
+                    if self.choose_source_prevention(SourcePreventionFollowUp::Reflexive(ability)) {
+                        return Ok(());
+                    }
+                }
+                Instruction::PreventNextChosenSourceDamageAndDealToController => {
+                    if self.choose_source_prevention(SourcePreventionFollowUp::DamageToSourceController) {
+                        return Ok(());
+                    }
                 }
                 Instruction::PreventChosenSourceDamageToTarget { group, amount } => {
                     if self.choose_capped_source_prevention(&item, group, amount) {
@@ -9686,7 +9704,10 @@ impl Game {
                     }
                 }
                 Instruction::ReturnDepartedPermanentFaceDown => {
-                    self.return_departed_permanent_face_down(&item);
+                    self.return_departed_permanent_face_down(&item, None);
+                }
+                Instruction::ReturnDepartedPermanentFaceDownUnderYourControl => {
+                    self.return_departed_permanent_face_down(&item, Some(item.controller));
                 }
                 Instruction::MayReturnGraveyardSourceFaceUpOrDown => {
                     if self.start_graveyard_source_return(&item) {
@@ -9754,6 +9775,11 @@ impl Game {
                         .manifest
                         .get_or_insert_with(Default::default)
                         .temporary_opposing_look[item.controller.index()] = true;
+                }
+                Instruction::LookAtFaceDownTarget => {
+                    if let Some(object) = self.first_bound_face_down_permanent(&item) {
+                        self.remember_face_down_identity(object, item.controller);
+                    }
                 }
                 Instruction::LookAtFaceDownCombatCreatures => {
                     self.remember_face_down_combatants(item.controller);
@@ -10986,6 +11012,12 @@ impl Game {
                         None,
                     );
                 }
+                Instruction::ExileSourceUntilNextTurnAttackers { ability } => {
+                    self.exile_source_until_next_turn_attackers(&item, ability);
+                }
+                Instruction::ReturnDelayedExilesAttacking => {
+                    self.return_delayed_exiles_attacking(&item);
+                }
                 Instruction::ReturnDelayedExiledObjectsToHand => {
                     self.move_delayed_objects(&item, Zone::Exile, Zone::Hand);
                 }
@@ -11600,6 +11632,9 @@ impl Game {
                     if self.start_graveyard_return_selection(&item, 1, u64::MAX, false) {
                         return Ok(());
                     }
+                }
+                Instruction::ReturnRandomGraveyardCreature { exile_on_exit } => {
+                    self.return_random_graveyard_creature(item.controller, exile_on_exit);
                 }
                 Instruction::ReturnRandomGraveyardCardToHand => {
                     self.return_random_graveyard_card_to_hand(item.controller, CastFilter::Any)
@@ -13260,6 +13295,14 @@ impl Game {
                 }
                 Instruction::ExileDamageEventLibraryCastFree => {
                     if self.exile_damage_event_library_cast_free(&item) {
+                        return Ok(());
+                    }
+                }
+                Instruction::ExileTargetTopCastFreeUpTo(amount) => {
+                    let amount = self.item_amount(amount, &item);
+                    if let Some(player) = self.program_players(PlayerSet::Targeted, &item).next()
+                        && self.exile_top_cast_free_up_to(item.controller, player, amount)
+                    {
                         return Ok(());
                     }
                 }
@@ -15798,6 +15841,7 @@ impl Game {
                 | Instruction::ActivationXWithSourceCounters { .. }
                 | Instruction::ActivationXWithMinimum { .. }
                 | Instruction::ActivationCannotBeCopied
+                | Instruction::ActivationOutlast
                 | Instruction::ActivationNonmanaX
                 | Instruction::ActivationLifeX
                 | Instruction::TargetsExactlyX
@@ -21866,7 +21910,9 @@ impl Game {
                     }
                     self.untap_objects(&ids, untap_rules::UntapCause::Effect);
                 }
-                Instruction::CounterPermanentExileCast => self.counter_permanent_exile_cast(&item),
+                Instruction::CounterPermanentExileCast | Instruction::CounterExileCast => {
+                    self.counter_exile_cast(&item, instruction == Instruction::CounterPermanentExileCast);
+                }
                 Instruction::CounterAbilityAndRemoveSourceAbilities => {
                     self.counter_ability_and_remove_source_abilities(&item);
                 }

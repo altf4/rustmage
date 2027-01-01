@@ -51,8 +51,18 @@ impl ActivatedAbility {
         self.x_symbols() != 0 || self.life_x_cost() || self.nonmana_x()
     }
     pub fn nonmana_x(&self) -> bool {
+        self.quantity_x_cost() || self.program.first() == Some(&Instruction::ActivationNonmanaX)
+    }
+    /// Quantities can use the scalar funding search. Several counters can
+    /// come from one object, so only distinct-object costs have a board cap.
+    pub fn quantity_x_cost(&self) -> bool {
         self.counted_object_x_cost()
-            || self.program.first() == Some(&Instruction::ActivationNonmanaX)
+            || self.cost.additional.is_some_and(|spec| {
+                matches!(
+                    spec.kind,
+                    EffectChoiceKind::RemoveChosenXPermanentCounters { amount: None, .. }
+                )
+            })
     }
     pub fn counted_object_x_cost(&self) -> bool {
         self.cost.additional.is_some_and(|spec| {
@@ -61,6 +71,7 @@ impl ActivatedAbility {
                 EffectChoiceKind::TapXPermanents
                     | EffectChoiceKind::DiscardXCards(None)
                     | EffectChoiceKind::ExileGraveyardLinkedPositiveX(None)
+                    | EffectChoiceKind::ExileXGraveyardCards
             )
         })
     }

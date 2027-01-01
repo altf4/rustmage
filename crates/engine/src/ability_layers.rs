@@ -592,6 +592,8 @@ pub enum StaticAbilityFragment {
     },
     /// An unlimited permission has no numerical bonus.
     BlockAdditionalAttackers(Option<u16>),
+    /// Each creature its controller controls can block this many extra attackers.
+    ControlledAdditionalBlocks(u16),
     /// The permanent bearing this attachment can block additional attackers.
     AttachedAdditionalBlocks(u16),
     AdditionalTriggers {
@@ -1041,6 +1043,8 @@ pub enum StaticAbilityFragment {
     OpponentMillAdditional(u16),
     /// The controller's first positive batch of coin flips comes up heads and is won.
     FirstCoinFlipsHeads,
+    /// Each player skips extra turns when they would begin.
+    SkipExtraTurns,
     CantGainLife,
     CantPayLifeForSpellsOrNonmanaAbilities,
     /// No player may pay life or sacrifice nonland permanents to cast spells or activate abilities.
@@ -1131,6 +1135,8 @@ pub enum StaticAbilityFragment {
     UntapDuringOtherUntapSteps,
     /// Include creatures this source's controller controls in other players' untap steps.
     UntapControlledCreaturesDuringOtherUntapSteps,
+    /// Sample controlled creatures with a +1/+1 counter at each other player's untap.
+    UntapControlledCreaturesWithPlusOneCountersDuringOtherUntapSteps,
     UntapControlledPermanentsDuringOtherUntapSteps,
     DrawDuringOtherDrawSteps,
     /// Uses exact-object +1/+1 placement history for the source's current controller.
@@ -1409,6 +1415,8 @@ pub enum StaticAbilityFragment {
         kind: CounterKind,
         stats: Stats,
     },
+    /// A layer-7c bonus determined by face-down status, regardless of the hidden face.
+    ControlledFaceDownCreatureBonus(Stats),
     /// Evaluate the same quantity separately for each matching creature.
     CreatureGroupRecipientScaling {
         filters: &'static [CreatureFilter],

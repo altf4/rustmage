@@ -46,6 +46,7 @@ rustmage-cards-inr = { path = "../cards/inr", version = "=0.1.0" }
 rustmage-cards-jmp = { path = "../cards/jmp", version = "=0.1.0" }
 rustmage-cards-khm = { path = "../cards/khm", version = "=0.1.0" }
 rustmage-cards-kld = { path = "../cards/kld", version = "=0.1.0" }
+rustmage-cards-ktk = { path = "../cards/ktk", version = "=0.1.0" }
 rustmage-cards-lcc = { path = "../cards/lcc", version = "=0.1.0" }
 rustmage-cards-lci = { path = "../cards/lci", version = "=0.1.0" }
 rustmage-cards-legacy = { path = "../cards/legacy", version = "=0.1.0" }

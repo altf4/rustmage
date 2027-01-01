@@ -4,8 +4,11 @@
 use super::ability_evaluation::AbilityEvaluation;
 use super::ability_world::CharacteristicWorld;
 use super::*;
-use crate::cards::{LiveStatValue, LiveStaticEffect, RoleKind, StaticAbilityFragment};
+use crate::cards::{
+    CreatureType, LiveStatValue, LiveStaticEffect, RoleKind, StaticAbilityFragment,
+};
 use std::cell::{LazyCell, OnceCell, RefCell};
+use std::collections::BTreeMap;
 use std::ops::RangeBounds;
 
 #[cfg(feature = "test-support")]
@@ -26,17 +29,106 @@ impl Game {
 }
 
 #[cfg(feature = "test-support")]
-pub(super) fn record_legendary_creature_stat_walk() {
+pub(super) fn record_creature_stat_walk() {
     let (sources, counts) = LAYERED_STAT_WORK.get();
     LAYERED_STAT_WORK.set((sources, counts + 1));
 }
 
 #[derive(Default)]
 struct StatProviderIndex {
-    shared: Vec<CardId>,
+    shared: Vec<(usize, CardId)>,
+    // Fixed modifiers shared by the face-down creatures of each controller.
+    face_down: Option<Box<[FixedBonuses; 2]>>,
+    other_subtypes: Option<Box<[SubtypeBonuses; 2]>>,
     // Each local source keeps its position relative to the shared providers.
     local_positions: linear::IdMap<Vec<(usize, CardId)>>,
     battlefield_counts: [RefCell<Vec<(CountFilter, i128)>>; 2],
+}
+
+type SubtypeBonuses = BTreeMap<CreatureType, FixedBonuses>;
+
+// Nonnegative additions can be combined only between two ordinary providers.
+// Prefixes use registry slots so a local modifier splits just its recipient's
+// interval, even when many unrelated local and shared grants alternate.
+#[derive(Default)]
+struct FixedBonuses {
+    prefixes: Vec<(usize, Stats)>,
+    by_source: linear::IdMap<(usize, Stats)>,
+}
+
+impl FixedBonuses {
+    fn add(&mut self, slot: usize, bonus: Stats, exclude: Option<ObjectRef>) {
+        let mut total = self.prefixes.last().map_or(Stats::default(), |row| row.1);
+        total += bonus;
+        self.prefixes.push((slot, total));
+        if exclude.is_some() {
+            let own = self.by_source.entry(linear::identity(exclude));
+            own.0 = slot;
+            own.1 += bonus;
+        }
+    }
+
+    fn before(&self, end: usize) -> Stats {
+        let n = if self.prefixes.last().is_none_or(|row| row.0 < end) {
+            self.prefixes.len()
+        } else {
+            self.prefixes.partition_point(|&(slot, _)| {
+                legality_work::charge(1);
+                slot < end
+            })
+        };
+        self.prefixes[..n]
+            .last()
+            .map_or(Stats::default(), |row| row.1)
+    }
+
+    fn between(&self, start: usize, end: usize, recipient: ObjectRef) -> Stats {
+        if self.prefixes.first().is_none_or(|row| row.0 >= end)
+            || self.prefixes.last().is_some_and(|row| row.0 < start)
+        {
+            return Stats::default();
+        }
+        let total = self.before(end);
+        let mut excluded = if start == 0 {
+            Stats::default()
+        } else {
+            self.before(start)
+        };
+        if let Some(&(slot, own)) = self.by_source.get(linear::identity(Some(recipient)))
+            && (start..end).contains(&slot)
+        {
+            excluded += own;
+        }
+        Stats {
+            power: total
+                .power
+                .checked_sub(excluded.power)
+                .capacity("power representation exhausted"),
+            toughness: total
+                .toughness
+                .checked_sub(excluded.toughness)
+                .capacity("toughness representation exhausted"),
+        }
+    }
+}
+
+// Keep signed and unusually large modifiers in their original checked loop.
+fn can_sum_fixed(stats: Stats) -> bool {
+    u32::try_from(stats.power).is_ok() && u32::try_from(stats.toughness).is_ok()
+}
+
+// Only a single exact subtype predicate can be grouped this way. Unions
+// apply once even when multiple types match, so keep them in the normal loop.
+fn other_subtype_bonus(fragment: &StaticAbilityFragment) -> Option<(CreatureType, Stats)> {
+    let StaticAbilityFragment::CreatureGroupBonus { filters, stats } = *fragment else {
+        return None;
+    };
+    let [filter] = filters else { return None };
+    let name = filter.subtype?;
+    if *filter != CreatureFilter::OTHER_YOURS.with_subtype(name) || !can_sum_fixed(stats) {
+        return None;
+    }
+    Some((CreatureType::from_name(name)?, stats))
 }
 
 #[derive(Clone, Copy)]
@@ -136,6 +228,7 @@ fn supplies_additive_stats(fragment: &StaticAbilityFragment) -> bool {
             | StaticAbilityFragment::ScalingModifier(_)
             | StaticAbilityFragment::ControlledAttackersWithoutSubtype { .. }
             | StaticAbilityFragment::ControlledCreaturesWithCounterBonus { .. }
+            | StaticAbilityFragment::ControlledFaceDownCreatureBonus(_)
             | StaticAbilityFragment::ControlledCreaturesWithManaValueAtMostBonus { .. }
             | StaticAbilityFragment::ControlledMulticoloredCreatureBonus { .. }
             | StaticAbilityFragment::OtherControlledColorlessCreatureBonus(_)
@@ -186,6 +279,7 @@ fn supplies_battlefield_keywords(fragment: &StaticAbilityFragment) -> bool {
 #[derive(Default)]
 struct SharedTypeCounts {
     by_object: Vec<subtypes::CreatureTypeSet>,
+    grants: Vec<Option<GrantedSubtypes>>,
     population: std::collections::HashMap<subtypes::CreatureTypeSet, [usize; 2]>,
     totals: RefCell<std::collections::HashMap<subtypes::CreatureTypeSet, [usize; 2]>>,
 }
@@ -214,6 +308,7 @@ pub(super) struct CharacteristicQuery<'a, W: CharacteristicWorld + ?Sized = Game
     cycling_cards_in_graveyard: [OnceCell<i128>; 2],
     controlled_auras_on_creatures: [OnceCell<i128>; 2],
     creature_counter_presence: RefCell<Vec<(CounterKind, bool)>>,
+    controlled_counter_counts: RefCell<Vec<(Player, CounterKind, i128)>>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl<W: CharacteristicWorld + ?Sized> std::ops::Deref for CharacteristicQuery<'_, W> {
@@ -258,6 +353,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
             cycling_cards_in_graveyard: Default::default(),
             controlled_auras_on_creatures: Default::default(),
             creature_counter_presence: Default::default(),
+            controlled_counter_counts: Default::default(),
         }
     }
 
@@ -372,8 +468,16 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
             let object = self.world.object(source);
             let mut own = None;
             let mut attached = None;
+            let mut fixed_bonus = false;
             let shared = object.card.static_fragments().any(|fragment| {
-                if let StaticAbilityFragment::ScalingModifier(modifier) = fragment {
+                if matches!(
+                    fragment,
+                    StaticAbilityFragment::ControlledFaceDownCreatureBonus(bonus) if can_sum_fixed(*bonus)
+                ) || other_subtype_bonus(fragment).is_some()
+                {
+                    fixed_bonus = true;
+                    false
+                } else if let StaticAbilityFragment::ScalingModifier(modifier) = fragment {
                     match modifier.subject {
                         ScalingSubject::Source => own = Some(self.world.reference(source)),
                         ScalingSubject::Attached
@@ -387,21 +491,52 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
             });
             // A shared modifier already visits both recipients. Never visit
             // a mixed source twice, even with multiple matching fragments.
-            if shared {
+            if shared || fixed_bonus && (own.is_some() || attached.is_some()) {
                 if let Some(index) = &mut index {
-                    index.shared.push(source);
+                    index.shared.push((slot, source));
                 }
                 continue;
             }
             let index = index.get_or_insert_with(|| StatProviderIndex {
-                shared: sources[..slot].to_vec(),
+                shared: legality_work::rows(&sources[..slot])
+                    .iter()
+                    .copied()
+                    .enumerate()
+                    .collect(),
                 ..StatProviderIndex::default()
             });
+            // Evaluate this fixed anthem once per live printed group. A source
+            // with another shared modifier still takes the ordinary loop above.
+            if fixed_bonus
+                && (object.zone == Zone::Battlefield
+                    || object.zone == Zone::Command && object.card.is_emblem())
+            {
+                let reference = self.world.reference(source);
+                for (i, group) in object.card.static_ability_groups().iter().enumerate() {
+                    for fragment in group.fragments {
+                        if let StaticAbilityFragment::ControlledFaceDownCreatureBonus(bonus) =
+                            fragment
+                            && (object.zone == Zone::Command
+                                || self.continuous_group_available(reference, i, group))
+                        {
+                            let totals = index.face_down.get_or_insert_with(Default::default);
+                            totals[object.controller.index()].add(slot, *bonus, None);
+                        } else if let Some((kind, bonus)) = other_subtype_bonus(fragment)
+                            && (object.zone == Zone::Command
+                                || self.continuous_group_available(reference, i, group))
+                        {
+                            let totals = index.other_subtypes.get_or_insert_with(Default::default);
+                            let group = totals[object.controller.index()].entry(kind).or_default();
+                            group.add(slot, bonus, Some(reference));
+                        }
+                    }
+                }
+            }
             for recipient in own.into_iter().chain(attached.filter(|r| Some(*r) != own)) {
                 index
                     .local_positions
                     .entry(linear::identity(Some(recipient)))
-                    .push((index.shared.len(), source));
+                    .push((slot, source));
             }
         }
         index
@@ -419,40 +554,37 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         query
     }
 
-    fn stat_providers_for(&self, id: CardId) -> impl Iterator<Item = CardId> + '_ {
+    fn stat_providers_for(&self, id: CardId) -> impl Iterator<Item = (usize, CardId)> + '_ {
         // Keep a single read cheap. Once a query visits a second recipient,
         // index even if the first equipped creature has yet to be visited.
         if self.stat_providers.get().is_none() && self.read_stat_sources.replace(true) {
             self.index_stat_providers();
         }
-        let (shared, mut local) = self
-            .stat_providers
-            .get()
-            .and_then(Option::as_ref)
-            .map_or_else(
-                || (self.world.static_sources(), &[][..]),
-                |index| {
-                    let key = linear::identity(Some(self.world.reference(id)));
-                    (
-                        index.shared.as_slice(),
-                        index
-                            .local_positions
-                            .get(key)
-                            .map_or(&[][..], |rows| legality_work::rows(rows)),
-                    )
-                },
-            );
-        let mut next = 0;
+        let indexed = self.stat_providers.get().and_then(Option::as_ref);
+        let mut direct = indexed
+            .is_none()
+            .then(|| self.world.static_sources().iter().copied().enumerate());
+        let mut shared = indexed.map_or(&[][..], |index| index.shared.as_slice());
+        let mut local = indexed
+            .and_then(|index| {
+                index
+                    .local_positions
+                    .get(linear::identity(Some(self.world.reference(id))))
+            })
+            .map_or(&[][..], |rows| legality_work::rows(rows));
         std::iter::from_fn(move || {
-            if let Some((&(position, source), rest)) = local.split_first()
-                && position == next
+            if let Some(direct) = &mut direct {
+                return direct.next();
+            }
+            if let Some((&row, rest)) = local.split_first()
+                && shared.first().is_none_or(|next| row.0 < next.0)
             {
                 local = rest;
-                return Some(source);
+                return Some(row);
             }
-            let source = *shared.get(next)?;
-            next += 1;
-            Some(source)
+            let (&row, rest) = shared.split_first()?;
+            shared = rest;
+            Some(row)
         })
     }
 
@@ -611,6 +743,39 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
             }
             StatValue::CyclingCardsInGraveyard => {
                 return *self.cycling_cards_in_graveyard[owner.index()].get_or_init(evaluate);
+            }
+            StatValue::ControlledCreaturesWithCounter(kind)
+            | StatValue::OtherControlledCreaturesWithCounter(kind) => {
+                // Each seat and counter kind shares a single inclusive scan.
+                // The borrowed world fixes both the effective types and the counters.
+                let cached = {
+                    let rows = self.controlled_counter_counts.borrow();
+                    legality_work::rows(&rows)
+                        .iter()
+                        .find_map(|&(player, k, n)| (owner == player && k == kind).then_some(n))
+                };
+                let count = cached.unwrap_or_else(|| {
+                    let n = self.game.stat_value_in_world(
+                        self,
+                        StatValue::ControlledCreaturesWithCounter(kind),
+                        source,
+                        owner,
+                    );
+                    self.controlled_counter_counts
+                        .borrow_mut()
+                        .push((owner, kind, n));
+                    n
+                });
+                let id = source.card;
+                return count
+                    - i128::from(
+                        matches!(value, StatValue::OtherControlledCreaturesWithCounter(_))
+                            && self.world.reference(id) == source
+                            && self.object(id).zone == Zone::Battlefield
+                            && self.object(id).controller == owner
+                            && self.is_creature(id)
+                            && self.world.counter_count(id, kind) > 0,
+                    );
             }
             StatValue::Count(filter) => return self.stat_count(filter, source, owner),
             StatValue::CountUnion([first, second]) if first.zone != second.zone => {
@@ -924,7 +1089,38 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         // Only the small live-source index is traversed. Central zone transitions
         // maintain it, and snapshots own it; no derived stat cache needs invalidation.
         let mut recipient_colors = None;
-        for source in self.stat_providers_for(id) {
+        let face_down = LazyCell::new(|| self.world.face_down(id));
+        let recipient_subtypes = LazyCell::new(|| self.granted_subtypes(id));
+        let providers = self.stat_providers_for(id);
+        let indexed = self.stat_providers.get().and_then(Option::as_ref);
+        let mut start = 0;
+        let mut apply_fixed = |end: usize, stats: &mut Stats| {
+            if let Some(index) = indexed
+                && start < end
+            {
+                let seat = object.controller.index();
+                if let Some(bonuses) = &index.face_down
+                    && *face_down
+                {
+                    *stats += bonuses[seat].between(start, end, self.reference(id));
+                }
+                if let Some(bonuses) = &index.other_subtypes
+                    && !bonuses[seat].is_empty()
+                {
+                    let types = self.shared_creature_types().by_object[id as usize];
+                    let recipient = self.reference(id);
+                    legality_work::charge(bonuses[seat].len());
+                    for (&kind, group) in &bonuses[seat] {
+                        if types.contains_type(kind) {
+                            *stats += group.between(start, end, recipient);
+                        }
+                    }
+                }
+            }
+            start = end.saturating_add(1);
+        };
+        for (slot, source) in providers {
+            apply_fixed(slot, &mut stats);
             #[cfg(feature = "test-support")]
             {
                 let (sources, counts) = LAYERED_STAT_WORK.get();
@@ -1014,6 +1210,11 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                             kind,
                             stats,
                         } if self.counter_amounts(id).get(kind) != 0 => Some(stats),
+                        StaticAbilityFragment::ControlledFaceDownCreatureBonus(bonus)
+                            if *face_down =>
+                        {
+                            Some(bonus)
+                        }
                         StaticAbilityFragment::ControlledCreaturesWithManaValueAtMostBonus {
                             maximum,
                             stats,
@@ -1045,6 +1246,17 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                         && object.controller == self.object(id).controller
                     {
                         stats += bonus;
+                    }
+                    // The first unindexed read still needs only one layer-four lookup.
+                    if let Some((kind, bonus)) = other_subtype_bonus(fragment) {
+                        let recipient = self.object(id);
+                        if source != id
+                            && object.controller == recipient.controller
+                            && recipient_subtypes.has(recipient.card, kind.name())
+                        {
+                            stats += bonus;
+                        }
+                        continue;
                     }
                     let group_bonus = match *fragment {
                         StaticAbilityFragment::CreatureGroupTapStateBonus {
@@ -1099,7 +1311,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                     } = *fragment
                         && object.controller == self.object(id).controller
                     {
-                        let subtypes = self.subtypes(id);
+                        let subtypes = self.granted_subtypes(id);
                         let card = self.definition(id);
                         if !subtypes.has(card, exclude) {
                             let amount = subtypes
@@ -1174,6 +1386,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                 }
             }
         }
+        apply_fixed(usize::MAX, &mut stats);
         // CR 613.4e: switches apply after all stat setters, boosts and counters.
         if self
             .roles()
@@ -1205,8 +1418,8 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
             .map_or(&[], |sources| legality_work::rows(sources))
     }
 
-    fn shared_creature_type_bonus(&self, recipient: CardId, controller: Player) -> i128 {
-        let index = self.shared_types.get_or_init(|| {
+    fn shared_creature_types(&self) -> &SharedTypeCounts {
+        self.shared_types.get_or_init(|| {
             // The immutable underlying world owns the same layer-four facts.
             // Share its attachment and subtype indexes for the whole census.
             ability_evaluation::during_visit(self.world, || {
@@ -1215,16 +1428,16 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                         Default::default(),
                         self.game.state.objects.len(),
                     ),
+                    grants: legality_work::table(Default::default(), self.game.state.objects.len()),
                     ..Default::default()
                 });
                 for (id, types) in groups.by_object.iter_mut().enumerate() {
                     let id = id as CardId;
                     let object = self.world.object(id);
                     if object.zone == Zone::Battlefield && self.world.kinds(id) & 1 != 0 {
-                        *types = self
-                            .world
-                            .subtypes(id)
-                            .creature_type_set(self.world.definition(id));
+                        let grants = self.world.subtypes(id);
+                        groups.grants[id as usize] = Some(grants);
+                        *types = grants.creature_type_set(self.world.definition(id));
                         if !types.is_empty() {
                             groups.population.entry(*types).or_default()
                                 [object.controller.index()] += 1;
@@ -1233,7 +1446,11 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                 }
                 groups
             })
-        });
+        })
+    }
+
+    fn shared_creature_type_bonus(&self, recipient: CardId, controller: Player) -> i128 {
+        let index = self.shared_creature_types();
         let types = index.by_object[recipient as usize];
         if types.is_empty() {
             return 0;
@@ -2462,9 +2679,13 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
             token: if !obj.is_token() {
                 None
             } else if obj.is_copy_token() {
+                // Layer 1b masks the creation recipe without changing token
+                // status. Describe the public face in views and departure LKI.
                 transaction::metadata(
-                    self.stored_recipe(id)
-                        .or_else(|| (obj.zone == Zone::Outside).then(|| CopyRecipe::new(obj.card))),
+                    self.stored_recipe(id).or_else(|| {
+                        (obj.zone == Zone::Outside || self.face_down(id))
+                            .then(|| CopyRecipe::new(obj.card))
+                    }),
                     "missing live token recipe",
                 )
                 .map(|recipe| recipe.token_info())
@@ -2478,6 +2699,23 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl<W: CharacteristicWorld + ?Sized> CharacteristicWorld for CharacteristicQuery<'_, W> {
+    fn subtypes(&self, id: CardId) -> GrantedSubtypes {
+        // All predicates on this world must use the same layer-four facts,
+        // including mixed and exclusionary grants like non-Human attackers.
+        // The index is built against the borrowed world, never this wrapper.
+        if self
+            .stat_providers
+            .get()
+            .and_then(Option::as_ref)
+            .is_some_and(|index| index.other_subtypes.is_some())
+            && let Some(grants) = self.shared_creature_types().grants[id as usize]
+        {
+            return grants;
+        }
+        // The census has no entry for a noncreature or a card in another zone.
+        subtypes::in_world(self, id)
+    }
+
     fn sacrifice_prohibited(&self, id: CardId) -> bool {
         self.sacrifice_is_prohibited(id)
     }

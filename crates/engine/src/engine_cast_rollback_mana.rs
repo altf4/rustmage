@@ -638,7 +638,8 @@ impl Game {
                 if self.source_prevention_amount(*id, event) != Some(*prevented) {
                     return false;
                 }
-                self.consume_source_prevention(*id, event, *prevented);
+                // Any immediate damage has its own subsequent Deal receipt.
+                let _ = self.consume_source_prevention(*id, event, *prevented);
             }
             ManaDamageStep::Heal { recipient, removed } => {
                 if !self.retained_damage_recipient_exists(*recipient)

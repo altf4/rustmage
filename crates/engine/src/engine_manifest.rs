@@ -1,7 +1,21 @@
 //! Owned face-down identity, public causes, and private choices.
 use super::ability_world::CharacteristicWorld;
 use super::*;
-use crate::cards::{DisguiseCostModifier, MorphSpec, StaticAbilityFragment, TurnUpCounterAmount};
+use crate::cards::{
+    DisguiseCostModifier, MorphCost, MorphSpec, StaticAbilityFragment, TurnUpCounterAmount,
+};
+
+#[cfg(feature = "test-support")]
+thread_local! {
+    static MORPH_REVEAL_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
+#[cfg(feature = "test-support")]
+impl Game {
+    pub fn take_morph_reveal_rows() -> usize {
+        MORPH_REVEAL_ROWS.replace(0)
+    }
+}
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn face_up_prohibited<W: CharacteristicWorld + ?Sized>(
@@ -12,15 +26,16 @@ pub(super) fn face_up_prohibited<W: CharacteristicWorld + ?Sized>(
     let prohibits = |fragment: &StaticAbilityFragment| {
         matches!(fragment, StaticAbilityFragment::AttachedFaceUpProhibited)
     };
-    if world.attachment_sources().iter().copied().any(|id| {
-        let source = world.object(id);
-        source.zone == Zone::Battlefield
-            && source.attached_to == Some(object)
-            && world.definition(id).static_fragments().any(prohibits)
-            && query
-                .get_or_insert_with(|| characteristic_query::CharacteristicQuery::in_world(world))
-                .continuous_fragment_available(id, prohibits)
-    }) {
+    if world.has_attachment_sources()
+        && ability_evaluation::attached_objects(world, object).any(|id| {
+            world.definition(id).static_fragments().any(prohibits)
+                && query
+                    .get_or_insert_with(|| {
+                        characteristic_query::CharacteristicQuery::in_world(world)
+                    })
+                    .continuous_fragment_available(id, prohibits)
+        })
+    {
         return true;
     }
 
@@ -32,19 +47,21 @@ pub(super) fn face_up_prohibited<W: CharacteristicWorld + ?Sized>(
         )
     };
     world.object(object.card).controller != active
-        && world.static_sources().iter().copied().any(|id| {
-            let source = world.object(id);
-            source.zone == Zone::Battlefield
-                && source.controller == active
-                && world
-                    .definition(id)
-                    .static_fragments()
-                    .any(prevents_opponent)
-                && query
-                    .get_or_insert_with(|| {
-                        characteristic_query::CharacteristicQuery::in_world(world)
-                    })
-                    .continuous_fragment_available(id, prevents_opponent)
+        && ability_evaluation::opponent_face_up_prohibited(world, || {
+            world.static_sources().iter().copied().any(|id| {
+                let source = world.object(id);
+                source.zone == Zone::Battlefield
+                    && source.controller == active
+                    && world
+                        .definition(id)
+                        .static_fragments()
+                        .any(prevents_opponent)
+                    && query
+                        .get_or_insert_with(|| {
+                            characteristic_query::CharacteristicQuery::in_world(world)
+                        })
+                        .continuous_fragment_available(id, prevents_opponent)
+            })
         })
 }
 
@@ -97,7 +114,7 @@ impl FaceDownCause {
     pub(super) fn can_cast(self, card: Card) -> bool {
         match self {
             Self::Disguise => card.disguise_spec().is_some(),
-            Self::Morph => card.morph_spec().is_some(),
+            Self::Morph => card.morph_cost().is_some(),
             _ => false,
         }
     }
@@ -291,8 +308,8 @@ impl Game {
             .filter(|&viewer| self.shares_information(viewer, controller))
             .fold(0, |mask, viewer| mask | (1 << viewer.index()))
     }
-    pub(super) fn remember_face_down_controller(&mut self, object: ObjectRef, controller: Player) {
-        let mask = self.face_down_knowledge_mask(controller);
+    pub(super) fn remember_face_down_identity(&mut self, object: ObjectRef, viewer: Player) {
+        let mask = self.face_down_knowledge_mask(viewer);
         self.remember_hidden_components(mask, |reference, _| reference == object);
         if let Some(state) = &mut self.state.manifest {
             for row in state.permanents.iter_mut().chain(state.spells.iter_mut()) {
@@ -744,6 +761,24 @@ impl Game {
         self.state.passes = 0;
     }
 
+    // A reveal alone pays the full cost. It cannot open a mana window or leave
+    // either player with priority between showing the card and turning up.
+    pub(super) fn turn_face_up_revealing(
+        &mut self,
+        player: Player,
+        object: ObjectRef,
+        reveal: ObjectRef,
+    ) {
+        self.remember_public_hand(reveal);
+        self.record_zone_reveal(
+            self.state.objects[reveal.card as usize].card,
+            player,
+            Zone::Hand,
+        );
+        self.state.passes = 0;
+        self.turn_manifest_face_up(object, player);
+    }
+
     pub(super) fn face_up_x_choice(&self) -> Option<XChoiceView> {
         let request = self.face_up_payment()?;
         let symbols = u32::from(request.x_symbols?.get());
@@ -977,7 +1012,12 @@ impl Game {
         if double_faced || self.melded_permanent(object).is_some() {
             return;
         }
-        let physical = self.physical_definition(object.card);
+        // The public top is the face we are turning down. A merged
+        // permanent's battlefield slot can still hold a hidden lower face.
+        let physical = self.merged_permanent(object).map_or_else(
+            || self.physical_definition(object.card),
+            |row| row.components[0].card,
+        );
         let control_watch = self.freeze_control_watch();
         // Temporary layers already have their own expiry and restore state.
         let copied = self
@@ -987,8 +1027,16 @@ impl Game {
         self.forget_hand_size_source(object);
         self.remove_face_providers(object.card);
         self.clear_copy_recipe(object);
-        self.cover_merged_components(object);
-        self.state.objects[object.card as usize].card = definition;
+        // Both the turn-up cost preview and the actual turn-up must see the
+        // abilities of every component, including a previously hidden one.
+        let copied = self.cover_merged_components(object).or(copied);
+        let body = &mut self.state.objects[object.card as usize];
+        // CR 708.2 masks characteristics, not token status. Fixed tokens
+        // normally get that status from the definition we are covering.
+        if body.copy_kind == CopyKind::None && body.card.is_token() {
+            body.copy_kind = CopyKind::Token;
+        }
+        body.card = definition;
         let state = self.state.manifest.get_or_insert_with(Default::default);
         state.permanents.push(FaceDownPermanent {
             object,
@@ -1020,19 +1068,20 @@ impl Game {
     /// the finalized counters, so observers see a single completed transition.
     pub(super) fn materialize_face_up(&mut self, object: ObjectRef) {
         let control_watch = self.freeze_control_watch();
-        let copied = self.take_face_down_copy_recipe(object);
-        let physical = self
-            .take_face_down_physical(object)
+        let (physical, copied) = self
+            .take_face_down_permanent(object)
             .or_rollback("face-down incarnation");
         self.forget_hand_size_source(object);
         self.remove_face_providers(object.card);
-        self.state.objects[object.card as usize].card = physical;
-        self.uncover_merged_components(object, physical);
-        if let Some(recipe) = copied {
-            self.state.objects[object.card as usize].card = recipe.definition;
+        let definition = copied.map_or(physical, |recipe| recipe.definition);
+        self.state.objects[object.card as usize].card = definition;
+        // The concealed copy includes both its own exceptions and any
+        // mutations added under the mask. The proxy has only the latter.
+        let merged = self.uncover_merged_components(object, definition);
+        if let Some(recipe) = copied.or(merged) {
             self.set_copy_recipe(object, recipe);
         }
-        if !self.reveal_temporary_copy(object, physical) {
+        if !self.reveal_temporary_copy(object, definition) {
             self.register_battlefield_providers(object.card);
         }
         self.retimestamp_self_granted_statics(object);
@@ -1373,7 +1422,36 @@ impl Game {
         }
     }
     pub(super) fn take_face_down_physical(&mut self, reference: ObjectRef) -> Option<Card> {
-        self.take_face_down_copy_recipe(reference);
+        let (physical, copied) = self.take_face_down_permanent(reference)?;
+        // A departing token keeps its creation recipe in the new zone until
+        // state-based actions remove it. The old view already captured its mask.
+        if let Some(recipe) = copied
+            && self.state.objects[reference.card as usize].is_copy_token()
+        {
+            self.set_copy_recipe(reference, recipe);
+        }
+        Some(physical)
+    }
+
+    /// A copy of a fixed token has a token definition too, but retains a
+    /// creation recipe. Merged objects track their original kind separately.
+    pub(super) fn is_masked_fixed_token(
+        &self,
+        object: ObjectRef,
+        underlying: Card,
+        original_recipe: Option<&CopyRecipe>,
+    ) -> bool {
+        underlying.is_token()
+            && original_recipe.is_none()
+            && self.state.objects[object.card as usize].is_copy_token()
+            && self.merged_permanent(object).is_none()
+    }
+
+    fn take_face_down_permanent(
+        &mut self,
+        reference: ObjectRef,
+    ) -> Option<(Card, Option<CopyRecipe>)> {
+        let copied = self.take_face_down_copy_recipe(reference);
         if let Some(rollback) = &mut self.state.cast_rollback
             && rollback
                 .before
@@ -1390,7 +1468,15 @@ impl Game {
             .permanents
             .iter()
             .position(|row| row.object == reference)?;
-        Some(state.permanents.remove(index).underlying)
+        let underlying = state.permanents.remove(index).underlying;
+        // Restore both fields together so a departing token never transiently
+        // becomes a card while destination replacements are committed.
+        if self.is_masked_fixed_token(reference, underlying, copied.as_ref()) {
+            let body = &mut self.state.objects[reference.card as usize];
+            body.card = underlying;
+            body.copy_kind = CopyKind::None;
+        }
+        Some((underlying, copied))
     }
     /// Build a staged, private battlefield entry using CR 708.2 copiable
     /// characteristics without exposing or mutating the library card.
@@ -1460,7 +1546,11 @@ impl Game {
         Some(movement)
     }
 
-    pub(super) fn return_departed_permanent_face_down(&mut self, item: &SpellView) {
+    pub(super) fn return_departed_permanent_face_down(
+        &mut self,
+        item: &SpellView,
+        controller: Option<Player>,
+    ) {
         let Some(event) = item.event_object.as_deref() else {
             return;
         };
@@ -1480,7 +1570,12 @@ impl Game {
                 {
                     return None;
                 }
-                self.face_down_entry(object, current.owner, FaceDownCause::OtherEffect, true)
+                self.face_down_entry(
+                    object,
+                    controller.unwrap_or(current.owner),
+                    FaceDownCause::OtherEffect,
+                    true,
+                )
             })
             .collect();
         if moves.is_empty() {
@@ -1539,32 +1634,86 @@ impl Game {
         row: FaceDownPermanent,
         spec: impl Fn(Card) -> Option<T>,
     ) -> Option<T> {
-        let has_copy = self.temporary_copy_row(row.object).is_some()
-            || self.state.manifest.as_ref().is_some_and(|state| {
-                state
-                    .masked_copy_recipes
-                    .iter()
-                    .any(|&(object, _)| object == row.object)
-            });
-        if !has_copy {
-            let cost = spec(row.underlying)?;
+        // Mirror materialize_face_up: a live temporary copy supersedes the
+        // masked recipe, which in turn supersedes the physical definition.
+        let copy = self
+            .temporary_copy_row(row.object)
+            .map(|copy| {
+                let layer = copy.active();
+                layer.covered.as_deref().unwrap_or(&layer.value.recipe)
+            })
+            .or_else(|| ability_evaluation::masked_copy_recipe(self, row.object));
+        let definition = copy.map_or(row.underlying, |recipe| recipe.definition);
+        let cost = spec(definition)?;
+        if !definition.has_layer6_provider() {
             if !self.has_ability_removal() {
                 return Some(cost);
+            }
+            let recipe = copy.copied().unwrap_or_else(|| CopyRecipe::new(definition));
+            if let Some(available) =
+                ability_evaluation::face_up_abilities_available(self, row.object, recipe)
+            {
+                return available.then_some(cost);
             }
         }
         let mut prospective = self.clone();
         prospective.materialize_face_up(row.object);
-        if !prospective.printed_abilities_available(row.object.card) {
-            return None;
+        ability_evaluation::during_visit(&prospective, || {
+            prospective.printed_abilities_available(row.object.card)
+        })
+        .then_some(cost)
+    }
+
+    // Build each color's menu in hand order once per priority visit. A raw
+    // proposal tests only its named hand incarnation, including its generation.
+    fn visit_morph_reveals(
+        &self,
+        player: Player,
+        object: ObjectRef,
+        color: ChoiceColor,
+        proposed: Option<&Action>,
+        reveals: &mut Option<[legality_work::Rows<ObjectRef>; 5]>,
+        emit: &mut dyn FnMut(Action) -> bool,
+    ) -> bool {
+        let colors = |card: &Object| {
+            #[cfg(feature = "test-support")]
+            MORPH_REVEAL_ROWS.set(MORPH_REVEAL_ROWS.get().saturating_add(1));
+            if card.zone == Zone::Hand && card.owner == player && card.is_card() {
+                card.card.colors()
+            } else {
+                0
+            }
+        };
+        if let Some(proposal) = proposed {
+            return matches!(*proposal, Action::TurnFaceUpRevealing { object: target, reveal }
+                if target == object && self.state.objects.get(reveal.card as usize).is_some_and(|card|
+                    card.generation == reveal.generation && colors(card) & (1 << color.index()) != 0))
+                && emit(proposal.clone());
         }
-        spec(prospective.state.objects[row.object.card as usize].card)
+        let by_color = reveals.get_or_insert_with(|| {
+            let mut rows: [legality_work::Rows<ObjectRef>; 5] = Default::default();
+            for (id, card) in self.state.objects.iter().enumerate() {
+                let mut mask = colors(card);
+                while mask != 0 {
+                    rows[mask.trailing_zeros() as usize].push(self.object_ref(id as CardId));
+                    mask &= mask - 1;
+                }
+            }
+            rows
+        });
+        by_color[color.index()]
+            .iter()
+            .copied()
+            .any(|reveal| emit(Action::TurnFaceUpRevealing { object, reveal }))
     }
 
     pub(super) fn visit_face_up_actions(
         &self,
         player: Player,
         object: ObjectRef,
-        emit: &mut impl FnMut(Action) -> bool,
+        proposed: Option<&Action>,
+        reveals: &mut Option<[legality_work::Rows<ObjectRef>; 5]>,
+        emit: &mut dyn FnMut(Action) -> bool,
     ) -> bool {
         if self.state.pending != Pending::Priority || self.semantic_actor() != Some(player) {
             return false;
@@ -1619,14 +1768,22 @@ impl Game {
         }) {
             return true;
         }
-        if let Some(spec) = self.face_up_printed_spec(*row, Card::morph_spec)
-            && fundable(spec.mana, FaceUpMethod::morph(spec))
-            && emit(Action::BeginMorphFaceUp {
-                object,
-                cost: spec.mana,
-            })
-        {
-            return true;
+        if let Some(cost) = self.face_up_printed_spec(*row, Card::morph_cost) {
+            let stop = match cost {
+                MorphCost::Mana(spec) => {
+                    fundable(spec.mana, FaceUpMethod::morph(spec))
+                        && emit(Action::BeginMorphFaceUp {
+                            object,
+                            cost: spec.mana,
+                        })
+                }
+                MorphCost::Reveal(color) => {
+                    self.visit_morph_reveals(player, object, color, proposed, reveals, emit)
+                }
+            };
+            if stop {
+                return true;
+            }
         }
         let Some(spec) = self.face_up_printed_spec(*row, Card::disguise_spec) else {
             return false;

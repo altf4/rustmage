@@ -439,6 +439,9 @@ pub struct ReplacementChoiceView {
     /// Actual prevention accumulated by shield in the current simultaneous batch.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub prevented_for_damage: Vec<(u64, i128)>,
+    /// Guaranteed follow-up events from prevention in the current batch.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub reflected_damage: Vec<DamageEvent>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub damage_event_order: Vec<DamageEventOrderView>,
 }
@@ -1219,6 +1222,7 @@ struct DamageBatch {
     prevention_triggers: Option<SharedVec<DamagePreventionReceipt>>,
     prevented_for_tokens: Option<SharedVec<(u64, u128)>>,
     prevented_for_damage: Option<SharedVec<(u64, i128)>>,
+    reflected_damage: Option<SharedVec<(DamageEvent, bool)>>,
     /// A fresh, single-hit batch awaiting its source controller's decision.
     optional_damage_recipient: Option<ObjectRef>,
     /// Retire each whole-event shield after all simultaneous recipients.
@@ -1251,6 +1255,7 @@ impl DamageBatch {
             prevention_triggers: None,
             prevented_for_tokens: None,
             prevented_for_damage: None,
+            reflected_damage: None,
             optional_damage_recipient: None,
             whole_event_shields: None,
             used_preventions: Default::default(),
@@ -1472,6 +1477,9 @@ impl DamageBatch {
                 .prevented_for_damage
                 .as_ref()
                 .map_or(0, |rows| rows.len() * std::mem::size_of::<(u64, i128)>())
+            + self.reflected_damage.as_ref().map_or(0, |rows| {
+                rows.len() * std::mem::size_of::<(DamageEvent, bool)>()
+            })
             + self.whole_event_shields.as_ref().map_or(0, |rows| {
                 rows.len() * std::mem::size_of::<(u64, DamageEvent)>()
             })
@@ -7056,7 +7064,12 @@ impl Game {
                                 .push_front(Work::DamageCounters(batch.damage_counters));
                         }
                         for (id, event) in batch.whole_event_shields.into_iter().flatten() {
-                            self.consume_prevention_with_receipt(id, &event, event.amount);
+                            let follow_up =
+                                self.consume_prevention_with_receipt(id, &event, event.amount);
+                            debug_assert!(
+                                follow_up.is_none(),
+                                "whole-event shields have no follow-up"
+                            );
                         }
                         // Queue one optional damage event per shield. Each offer
                         // is consumed independently, including opposing shields
@@ -7077,6 +7090,18 @@ impl Game {
                                     amount,
                                     false,
                                     TokenCompletion::None,
+                                )));
+                            }
+                        }
+                        // Apply CR 615.5 immediately after the original damage,
+                        // before priority. The new hit has its own prevention
+                        // and replacement choices and uses the original spell.
+                        if let Some(hits) = batch.reflected_damage {
+                            for (hit, from_white_spell) in hits.into_iter().rev() {
+                                state.work.push_front(Work::Damage(DamageBatch::ordered(
+                                    vec![hit],
+                                    None,
+                                    from_white_spell,
                                 )));
                             }
                         }
@@ -7988,13 +8013,18 @@ impl Game {
         self.state.replacements = Some(state);
         self.advance_replacements(true);
     }
-    fn consume_prevention_with_receipt(&mut self, id: u64, event: &DamageEvent, prevented: i128) {
+    fn consume_prevention_with_receipt(
+        &mut self,
+        id: u64,
+        event: &DamageEvent,
+        prevented: i128,
+    ) -> Option<(DamageEvent, bool)> {
         self.record_mana_damage_step(cast_rollback_mana::ManaDamageStep::ConsumePrevention {
             id,
             event: *event,
             prevented,
         });
-        self.consume_source_prevention(id, event, prevented);
+        self.consume_source_prevention(id, event, prevented)
     }
     fn prevent_recipient_damage(
         &self,
@@ -8094,8 +8124,13 @@ impl Game {
                             if !used.iter().any(|(shield, _)| *shield == id) {
                                 used.push((id, *event));
                             }
-                        } else {
-                            self.consume_prevention_with_receipt(id, event, prevented);
+                        } else if let Some(hit) =
+                            self.consume_prevention_with_receipt(id, event, prevented)
+                        {
+                            batch
+                                .reflected_damage
+                                .get_or_insert_with(Default::default)
+                                .push(hit);
                         }
                         event.amount -= prevented;
                     }
@@ -8374,6 +8409,7 @@ impl Game {
                 damage_counter_removals: Vec::new(),
                 damage_mills: Vec::new(),
                 prevented_for_damage: Vec::new(),
+                reflected_damage: Vec::new(),
                 damage_event_order: Vec::new(),
             }),
             Event::Damage(batch) => {
@@ -8487,6 +8523,11 @@ impl Game {
                         })
                         .collect(),
                     damage_mills: batch.damage_mills.to_vec(),
+                    reflected_damage: batch
+                        .reflected_damage
+                        .iter()
+                        .flat_map(|rows| rows.iter().map(|(hit, _)| *hit))
+                        .collect(),
                     prevented_for_damage: batch
                         .prevented_for_damage
                         .as_ref()
@@ -8541,6 +8582,7 @@ impl Game {
                     damage_counter_removals: Vec::new(),
                     damage_mills: Vec::new(),
                     prevented_for_damage: Vec::new(),
+                    reflected_damage: Vec::new(),
                     damage_event_order: Vec::new(),
                 })
             }
@@ -8584,6 +8626,7 @@ impl Game {
                     damage_counter_removals: Vec::new(),
                     damage_mills: Vec::new(),
                     prevented_for_damage: Vec::new(),
+                    reflected_damage: Vec::new(),
                     damage_event_order: Vec::new(),
                     kind: "Counters",
                     object: Some(p.object),
@@ -8630,6 +8673,7 @@ impl Game {
                     damage_counter_removals: Vec::new(),
                     damage_mills: Vec::new(),
                     prevented_for_damage: Vec::new(),
+                    reflected_damage: Vec::new(),
                     damage_event_order: Vec::new(),
                     kind: if batch.optional.is_some() {
                         "TokensOptional"

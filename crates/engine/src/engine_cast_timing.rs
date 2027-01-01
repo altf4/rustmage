@@ -32,6 +32,9 @@ pub(super) fn self_cast_timing_applies<W: ability_world::CharacteristicWorld + ?
     match condition {
         SelfCastTiming::AsThoughFlashAtMostX(_)
         | SelfCastTiming::AsThoughFlashWithGraveyardKinds { .. } => false,
+        SelfCastTiming::ControlCreaturePowerAtLeast(minimum) => {
+            world.controlled_creature_power_at_least(actor, None, minimum) > 0
+        }
         SelfCastTiming::ControlPermanentColors(mask) => {
             (0..world.game().state.objects.len()).any(|index| {
                 let id = index as CardId;

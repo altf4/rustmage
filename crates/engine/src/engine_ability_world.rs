@@ -2431,19 +2431,27 @@ pub(super) trait CharacteristicWorld {
                             })
                 })
         });
-        if !potential
-            && !self.attachment_sources().iter().any(|&provider| {
-                let source = self.reference(provider);
-                self.attachment_link(source, self.reference(id))
+        if !potential {
+            if !self.has_attachment_sources() {
+                return Vec::new();
+            }
+            let target = self.reference(id);
+            let providers = self.contributor_providers();
+            let attachments = providers.as_ref().map_or_else(
+                || self.attachment_sources(),
+                |index| index.attachments_for(target),
+            );
+            if !attachments.iter().any(|&provider| {
+                self.attachment_link(self.reference(provider), target)
                     && self
                         .definition(provider)
                         .static_fragments()
                         .any(|fragment| {
                             matches!(fragment, StaticAbilityFragment::AttachmentManaActivation(_))
                         })
-            })
-        {
-            return Vec::new();
+            }) {
+                return Vec::new();
+            }
         }
         ability_evaluation::evaluate_abilities(self).result.objects[id as usize]
             .grants
@@ -2609,7 +2617,17 @@ pub(super) trait CharacteristicWorld {
                 .flatten()
                 .filter_map(|row| row.tap_mana_grant(self, id)),
         );
-        let attachments = self.attachment_sources();
+        // Preserve provider order, but only inspect attachments on this
+        // incarnation. The same visit index serves all mana recipients.
+        let target = self.reference(id);
+        let providers = self
+            .has_attachment_sources()
+            .then(|| self.contributor_providers())
+            .flatten();
+        let attachments = providers.as_ref().map_or_else(
+            || self.attachment_sources(),
+            |index| index.attachments_for(target),
+        );
         #[cfg(feature = "test-support")]
         MANA_GRANT_PROVIDER_ROWS.set(
             MANA_GRANT_PROVIDER_ROWS
@@ -2618,7 +2636,7 @@ pub(super) trait CharacteristicWorld {
         );
         for &source in attachments {
             let reference = self.reference(source);
-            if self.kinds(source) & 1 != 0 || !self.attachment_link(reference, self.reference(id)) {
+            if self.kinds(source) & 1 != 0 || !self.attachment_link(reference, target) {
                 continue;
             }
             for fragment in self.object(source).card.static_fragments() {

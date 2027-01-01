@@ -779,6 +779,7 @@ pub use web_slinging::{PaidCastOrigin, WebSlingingOrigin};
 pub mod source_prevention;
 pub use source_prevention::{
     ChosenSourceShieldView, DamageSourceChoiceView, DamageSourceRef, SourceDamageLimitView,
+    SourcePreventionFollowUp,
 };
 #[doc(hidden)]
 #[path = "engine_counter_removal.rs"]
@@ -3038,6 +3039,11 @@ enum Pending {
     LifeGainReplacement {
         player: Player,
     },
+    /// Choose which replacement skips this extra turn. Accept spends
+    /// a one-shot skip, decline uses the ongoing extra-turn prohibition.
+    SpendTurnSkip {
+        player: Player,
+    },
     ManaExpiryReplacement {
         player: Player,
     },
@@ -3712,6 +3718,8 @@ struct State {
     passes: u8,
     land_played: bool,
     continuous_land_plays_used: u64,
+    // A declaration or an attacking entry keeps the blockers step.
+    // Raid and attack triggers use the declaration history separately.
     attack_declared: bool,
     attackers: legality_work::Rows<Attacker>,
     blocking: legality_work::Rows<CardId>, // Remains blocking even after its attacker leaves combat.
@@ -5920,6 +5928,7 @@ impl Game {
             | Pending::GameLossReplacement { player }
             | Pending::LifeLossReplacement { player }
             | Pending::LifeGainReplacement { player }
+            | Pending::SpendTurnSkip { player }
             | Pending::ManaExpiryReplacement { player }
             | Pending::ManaProductionReplacement { player }
             | Pending::MeldOrdering { player }
@@ -6757,7 +6766,8 @@ impl Game {
             | Action::AnnounceLibraryTopPlot { object, .. }
             | Action::BeginFaceUp { object, .. }
             | Action::BeginFaceUpX { object, .. }
-            | Action::BeginMorphFaceUp { object, .. } => object.card,
+            | Action::BeginMorphFaceUp { object, .. }
+            | Action::TurnFaceUpRevealing { object, .. } => object.card,
             Action::AnnounceSourceGrant { source, .. }
             | Action::AnnounceExiledCopyGrant { source }
             | Action::AnnouncePlaneswalkerGrant { source, .. }
@@ -6851,6 +6861,12 @@ impl Game {
         };
         if emit(Action::Concede) {
             return true;
+        }
+        // A proposed X may be inside a payable interval without appearing in
+        // its abbreviated menu. Check only that value, as in raw application.
+        if let Some(&Action::ChooseX { value }) = proposed {
+            return self.x_choice().is_some_and(|domain| domain.contains(value))
+                && emit(Action::ChooseX { value });
         }
         match s.pending {
             Pending::OutsideEntryReplacement { .. } => {
@@ -8174,6 +8190,7 @@ impl Game {
                     });
                 let mut exile_zero = None;
                 let mut jump_start = None;
+                let mut morph_reveals = None;
                 let mut graveyard_finality = None;
                 let mut escape_grants = None;
                 let cast_alternatives = if casting_prohibited {
@@ -8566,7 +8583,13 @@ impl Game {
                         if sorcery && self.visit_room_unlocks(actor, object, &mut emit) {
                             return true;
                         }
-                        if self.visit_face_up_actions(actor, object, &mut emit) {
+                        if self.visit_face_up_actions(
+                            actor,
+                            object,
+                            proposed,
+                            &mut morph_reveals,
+                            &mut emit,
+                        ) {
                             return true;
                         }
                     }
@@ -8646,7 +8669,7 @@ impl Game {
                         return true;
                     }
                     if !casting_prohibited
-                        && obj.card.morph_spec().is_some()
+                        && obj.card.morph_cost().is_some()
                         && (sorcery
                             || self.cast_timing_granted(
                                 actor,
@@ -10116,6 +10139,7 @@ impl Game {
             }
             Pending::EffectOptional { .. }
             | Pending::SurveilIncrease { .. }
+            | Pending::SpendTurnSkip { .. }
             | Pending::UntapStepChoice(_) => {
                 if emit(Action::ChooseOptional { accept: true })
                     || emit(Action::ChooseOptional { accept: false })
@@ -11906,6 +11930,9 @@ impl Game {
             Action::BeginMorphFaceUp { object, cost } => {
                 self.begin_face_up(actor, object, cost, None, true)
             }
+            Action::TurnFaceUpRevealing { object, reveal } => {
+                self.turn_face_up_revealing(actor, object, reveal);
+            }
             Action::BeginFaceUpX {
                 object,
                 cost,
@@ -13213,6 +13240,11 @@ impl Game {
                 } else {
                     self.begin_turn();
                 }
+            }
+            Action::ChooseOptional { accept }
+                if matches!(self.state.pending, Pending::SpendTurnSkip { .. }) =>
+            {
+                self.choose_turn_skip(accept);
             }
             Action::ChooseOptional { accept }
                 if matches!(self.state.pending, Pending::UntapStepChoice(_)) =>
@@ -15517,11 +15549,12 @@ impl Game {
         let was_face_down = before.zone == Zone::Battlefield && self.is_face_down(before.reference);
         let departing_merge = self.take_merged_permanent(before.reference);
         let manifested_physical = if before.zone == Zone::Battlefield {
-            self.take_face_down_physical(before.reference).or_else(|| {
-                departing_merge.as_ref().and_then(|row| {
-                    let anchor = row.anchor();
-                    anchor.face_down.then_some(anchor.card)
-                })
+            // Consume the top's mask even when a different component
+            // retains the battlefield slot as the merge splits.
+            let top = self.take_face_down_physical(before.reference);
+            departing_merge.as_ref().map_or(top, |row| {
+                let anchor = row.anchor();
+                anchor.face_down.then_some(anchor.card)
             })
         } else {
             None
@@ -15816,6 +15849,11 @@ impl Game {
                 None,
             );
         }
+        // This effect applies once to the departing permanent, including a
+        // token or a single permanent that separates into several cards.
+        if plan.completion == Some(zone_replacements::ZoneMoveCompletion::ExileForExtraTurn) {
+            self.add_extra_turn(before.controller, false);
+        }
         let linked_exile_life = plan.completion.and_then(|completion| {
             if let Some(cards) = &merged_after {
                 let mut life = None;
@@ -15942,6 +15980,9 @@ impl Game {
                 first_attacks.contains(&attack.card),
             );
         });
+        // Beginning-of-step triggers go on the stack only after the
+        // declaration, even if no attackers were declared (CR 508.2).
+        self.queue_delayed_steps(Step::Attackers);
         self.give_priority();
     }
     fn commit_attackers_with(
@@ -16101,6 +16142,12 @@ impl Game {
             data.exile_zero_uses = None;
             data.delayed_steps
                 .retain(|row| row.expires_turn.is_none_or(|turn| turn == self.state.turn));
+            for row in &mut data.delayed_steps {
+                if row.wait_for_next_turn && row.active_player == Some(self.state.active) {
+                    row.wait_for_next_turn = false;
+                    row.expires_turn = Some(self.state.turn);
+                }
+            }
         }
         self.prune_modal_history();
         self.state.entered_this_turn = None;
@@ -16569,6 +16616,12 @@ impl Game {
         // A turn skipped by the scheduler has no cleanup boundary. Combat
         // damage through a repeated cleanup still belongs to the ending turn.
         self.state.players[self.state.active.index()].combat_damage_since_last_own_turn = false;
+        if !self.extra_turns_replaced() || self.skip_pending_extra_turns() {
+            self.finish_turn_transition();
+        }
+    }
+
+    fn finish_turn_transition(&mut self) {
         let completed_turn_casts = self
             .state
             .players
@@ -18398,6 +18451,7 @@ impl Game {
                 Pending::GameLossReplacement { .. } => "game_loss_replacement",
                 Pending::LifeLossReplacement { .. } => "life_loss_replacement",
                 Pending::LifeGainReplacement { .. } => "life_gain_replacement",
+                Pending::SpendTurnSkip { .. } => "spend_turn_skip",
                 Pending::ManaExpiryReplacement { .. } => "mana_expiry_replacement",
                 Pending::ManaProductionReplacement { .. } => "mana_production_replacement",
                 Pending::MeldOrdering { .. } => "meld_ordering",

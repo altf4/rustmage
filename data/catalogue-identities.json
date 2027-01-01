@@ -2,7 +2,7 @@
   "schema": 1,
   "baseline_revision": "e287b66bab60272ac7c043510fc0051a87a6b68a",
   "source_catalogue_sha256": "fc523880211a2f576ec8f37f6eab5a392cb02bfc8ca2bb488ebb352922e26914",
-  "physical_count": 17834,
+  "physical_count": 17995,
   "token_base": 5236,
   "emblem_base": 5333,
   "colors": [
@@ -19156,7 +19156,175 @@
     16,
     2,
     16,
-    4
+    4,
+    22,
+    21,
+    1,
+    21,
+    1,
+    21,
+    1,
+    8,
+    0,
+    21,
+    13,
+    21,
+    8,
+    26,
+    26,
+    16,
+    4,
+    2,
+    4,
+    0,
+    1,
+    0,
+    8,
+    8,
+    13,
+    8,
+    5,
+    5,
+    2,
+    13,
+    0,
+    8,
+    1,
+    4,
+    20,
+    9,
+    4,
+    2,
+    4,
+    8,
+    0,
+    2,
+    8,
+    21,
+    11,
+    4,
+    1,
+    0,
+    11,
+    0,
+    2,
+    8,
+    4,
+    4,
+    16,
+    16,
+    1,
+    1,
+    9,
+    16,
+    8,
+    8,
+    18,
+    2,
+    16,
+    21,
+    8,
+    11,
+    11,
+    4,
+    22,
+    2,
+    20,
+    16,
+    4,
+    16,
+    11,
+    13,
+    8,
+    13,
+    8,
+    13,
+    1,
+    10,
+    16,
+    4,
+    10,
+    2,
+    4,
+    2,
+    4,
+    2,
+    11,
+    4,
+    2,
+    16,
+    0,
+    13,
+    2,
+    4,
+    20,
+    22,
+    16,
+    4,
+    4,
+    16,
+    4,
+    11,
+    1,
+    16,
+    18,
+    1,
+    8,
+    26,
+    2,
+    18,
+    16,
+    16,
+    2,
+    4,
+    22,
+    21,
+    16,
+    26,
+    5,
+    2,
+    22,
+    22,
+    16,
+    22,
+    26,
+    1,
+    4,
+    1,
+    26,
+    16,
+    26,
+    2,
+    1,
+    0,
+    16,
+    26,
+    2,
+    16,
+    0,
+    5,
+    1,
+    22,
+    1,
+    8,
+    11,
+    1,
+    2,
+    16,
+    0,
+    1,
+    10,
+    0,
+    0,
+    16,
+    13,
+    1,
+    4,
+    8,
+    16,
+    20,
+    0,
+    0
   ],
   "aliases": [
     [
@@ -19502,6 +19670,14 @@
     [
       "@emblem/kld-nissa-vital-force",
       17852
+    ],
+    [
+      "@emblem/ktk-sarkhan-the-dragonspeaker",
+      19317
+    ],
+    [
+      "@emblem/ktk-sorin-solemn-visitor",
+      19318
     ],
     [
       "@emblem/m19-ajani-adversary-of-tyrants",
@@ -20832,6 +21008,26 @@
       5335
     ],
     [
+      "@token/ktk-bird",
+      19312
+    ],
+    [
+      "@token/ktk-goblin-haste",
+      19314
+    ],
+    [
+      "@token/ktk-snake",
+      19315
+    ],
+    [
+      "@token/ktk-spirit-warrior",
+      19316
+    ],
+    [
+      "@token/ktk-vampire",
+      19313
+    ],
+    [
       "@token/lci-dinosaur-3-1",
       5570
     ],
@@ -21992,6 +22188,10 @@
       18130
     ],
     [
+      "Abomination of Gudul",
+      19151
+    ],
+    [
       "Abomination, Terrifying Titan",
       33
     ],
@@ -22076,16 +22276,36 @@
       19042
     ],
     [
+      "Abzan Ascendancy",
+      19152
+    ],
+    [
       "Abzan Banner",
       13532
+    ],
+    [
+      "Abzan Battle Priest",
+      19153
     ],
     [
       "Abzan Beastmaster",
       19043
     ],
     [
+      "Abzan Charm",
+      19154
+    ],
+    [
       "Abzan Devotee",
       44
+    ],
+    [
+      "Abzan Falconer",
+      19155
+    ],
+    [
+      "Abzan Guide",
+      19156
     ],
     [
       "Abzan Kin-Guard",
@@ -22880,12 +23100,20 @@
       14555
     ],
     [
+      "Ainok Bond-Kin",
+      19157
+    ],
+    [
       "Ainok Guide",
       16119
     ],
     [
       "Ainok Survivalist",
       18875
+    ],
+    [
+      "Ainok Tracker",
+      19158
     ],
     [
       "Ainok Wayfarer",
@@ -23456,6 +23684,10 @@
       141
     ],
     [
+      "Altar of the Brood",
+      19159
+    ],
+    [
       "Altar of the Pantheon",
       10314
     ],
@@ -23662,6 +23894,10 @@
     [
       "Anafenza, Unyielding Lineage",
       152
+    ],
+    [
+      "Anafenza, the Foremost",
+      19160
     ],
     [
       "Analyze the Pollen",
@@ -24026,6 +24262,10 @@
     [
       "Ankle Biter",
       168
+    ],
+    [
+      "Ankle Shanker",
+      19161
     ],
     [
       "Annex Sentry",
@@ -24800,6 +25040,10 @@
       222
     ],
     [
+      "Armament Corps",
+      19162
+    ],
+    [
       "Armament Dragon",
       223
     ],
@@ -25102,6 +25346,10 @@
     [
       "Ashaya, Soul of the Wild",
       9500
+    ],
+    [
+      "Ashcloud Phoenix",
+      19163
     ],
     [
       "Ashcoat Bear",
@@ -25718,6 +25966,10 @@
     [
       "Avalanche Caller",
       9034
+    ],
+    [
+      "Avalanche Tusker",
+      19164
     ],
     [
       "Avarax",
@@ -27144,6 +27396,10 @@
       358
     ],
     [
+      "Bear's Companion",
+      19165
+    ],
+    [
       "Bearded Axe",
       9288
     ],
@@ -27226,6 +27482,10 @@
     [
       "Become Brutes",
       368
+    ],
+    [
+      "Become Immense",
+      19166
     ],
     [
       "Bedazzle",
@@ -27386,6 +27646,10 @@
     [
       "Bellowing Crier",
       381
+    ],
+    [
+      "Bellowing Saddlebrute",
+      19167
     ],
     [
       "Bellows Lizard",
@@ -28344,6 +28608,10 @@
       15391
     ],
     [
+      "Blinding Spray",
+      19168
+    ],
+    [
       "Blink Dog",
       8425
     ],
@@ -28672,8 +28940,16 @@
       10675
     ],
     [
+      "Bloodsoaked Champion",
+      19169
+    ],
+    [
       "Bloodsoaked Reveler",
       7958
+    ],
+    [
+      "Bloodstained Mire",
+      19170
     ],
     [
       "Bloodstone Goblin",
@@ -29756,6 +30032,10 @@
       529
     ],
     [
+      "Brave the Sands",
+      19171
+    ],
+    [
       "Brave the Wilds",
       530
     ],
@@ -29940,6 +30220,10 @@
       8320
     ],
     [
+      "Briber's Purse",
+      19172
+    ],
+    [
       "Bride's Gown",
       7812
     ],
@@ -30078,6 +30362,10 @@
     [
       "Bring Back",
       10579
+    ],
+    [
+      "Bring Low",
+      19173
     ],
     [
       "Bring the Ending",
@@ -30460,6 +30748,10 @@
       8322
     ],
     [
+      "Burn Away",
+      19174
+    ],
+    [
       "Burn Bright",
       9723
     ],
@@ -30630,6 +30922,10 @@
     [
       "Bustle",
       5694
+    ],
+    [
+      "Butcher of the Horde",
+      19175
     ],
     [
       "Butcher's Glee",
@@ -31094,6 +31390,10 @@
     [
       "Canyon Jerboa",
       9314
+    ],
+    [
+      "Canyon Lurkers",
+      19176
     ],
     [
       "Canyon Minotaur",
@@ -32608,8 +32908,16 @@
       735
     ],
     [
+      "Chief of the Edge",
+      19177
+    ],
+    [
       "Chief of the Foundry",
       17862
+    ],
+    [
+      "Chief of the Scale",
+      19178
     ],
     [
       "Child of Night",
@@ -33286,6 +33594,10 @@
     [
       "Clever Distraction",
       7818
+    ],
+    [
+      "Clever Impersonator",
+      19179
     ],
     [
       "Clever Lumimancer",
@@ -34948,6 +35260,10 @@
       876
     ],
     [
+      "Crackling Doom",
+      19180
+    ],
+    [
       "Crackling Drake",
       11511
     ],
@@ -35012,6 +35328,10 @@
       8879
     ],
     [
+      "Cranial Archive",
+      19181
+    ],
+    [
       "Crash",
       16908
     ],
@@ -35050,6 +35370,10 @@
     [
       "Crater Elemental",
       18901
+    ],
+    [
+      "Crater's Claws",
+      19182
     ],
     [
       "Craterclaw Colossus",
@@ -36580,6 +36904,10 @@
       11513
     ],
     [
+      "Dazzling Ramparts",
+      19183
+    ],
+    [
       "Dazzling Reflection",
       18405
     ],
@@ -36602,6 +36930,10 @@
     [
       "Dead // Gone",
       16530
+    ],
+    [
+      "Dead Drop",
+      19184
     ],
     [
       "Dead Man's Chest",
@@ -36754,6 +37086,10 @@
     [
       "Death Denied",
       15784
+    ],
+    [
+      "Death Frenzy",
+      19185
     ],
     [
       "Death Is Irrelevant",
@@ -37260,6 +37596,10 @@
       7130
     ],
     [
+      "Deflecting Palm",
+      19186
+    ],
+    [
       "Defossilize",
       1031
     ],
@@ -37752,6 +38092,10 @@
       16129
     ],
     [
+      "Despise",
+      19187
+    ],
+    [
       "Despoil",
       14236
     ],
@@ -37998,6 +38342,10 @@
     [
       "Dig Site Inventory",
       1074
+    ],
+    [
+      "Dig Through Time",
+      19188
     ],
     [
       "Dig Up",
@@ -38370,6 +38718,10 @@
     [
       "Disorient",
       13750
+    ],
+    [
+      "Disowned Ancestor",
+      19189
     ],
     [
       "Dispatch",
@@ -39124,6 +39476,10 @@
       1152
     ],
     [
+      "Dragon Grip",
+      19190
+    ],
+    [
       "Dragon Hatchling",
       12817
     ],
@@ -39152,6 +39508,10 @@
       18914
     ],
     [
+      "Dragon Throne of Tarkir",
+      19191
+    ],
+    [
       "Dragon Trainer",
       1155
     ],
@@ -39174,6 +39534,10 @@
     [
       "Dragon's Disciple",
       8435
+    ],
+    [
+      "Dragon's Eye Savants",
+      19192
     ],
     [
       "Dragon's Eye Sentry",
@@ -39202,6 +39566,10 @@
     [
       "Dragon-Scarred Bear",
       18916
+    ],
+    [
+      "Dragon-Style Twins",
+      19193
     ],
     [
       "Dragonback Assault",
@@ -40056,6 +40424,10 @@
       6479
     ],
     [
+      "Duneblast",
+      19194
+    ],
+    [
       "Dunes of the Dead",
       17369
     ],
@@ -40750,6 +41122,10 @@
     [
       "Efreet Flamepainter",
       8792
+    ],
+    [
+      "Efreet Weaponmaster",
+      19195
     ],
     [
       "Ego Drain",
@@ -41576,6 +41952,10 @@
       1322
     ],
     [
+      "Empty the Pits",
+      19196
+    ],
+    [
       "Empyreal Voyager",
       17994
     ],
@@ -41658,6 +42038,10 @@
     [
       "Encumbered Reejerey",
       1328
+    ],
+    [
+      "End Hostilities",
+      19197
     ],
     [
       "End of the Hunt",
@@ -45220,6 +45604,10 @@
       15096
     ],
     [
+      "Flooded Strand",
+      19198
+    ],
+    [
       "Floodfarm Verge",
       1563
     ],
@@ -45374,6 +45762,10 @@
     [
       "Flying Carpet",
       15303
+    ],
+    [
+      "Flying Crane Technique",
+      19199
     ],
     [
       "Flying Dolphin-Fish",
@@ -47508,6 +47900,10 @@
       13829
     ],
     [
+      "Ghostfire Blade",
+      19200
+    ],
+    [
       "Ghostform",
       11752
     ],
@@ -48030,6 +48426,10 @@
     [
       "Glacial Grasp",
       9371
+    ],
+    [
+      "Glacial Stalker",
+      19201
     ],
     [
       "Glacial Wall",
@@ -48938,6 +49338,10 @@
     [
       "Goblin-town Flunkies",
       1813
+    ],
+    [
+      "Goblinslide",
+      19202
     ],
     [
       "God-Eternal Bontu",
@@ -49952,6 +50356,10 @@
       14628
     ],
     [
+      "Grim Haruspex",
+      19203
+    ],
+    [
       "Grim Initiate",
       11013
     ],
@@ -50568,6 +50976,10 @@
       1911
     ],
     [
+      "Gurmag Swiftwing",
+      19204
+    ],
+    [
       "Guru Pathik",
       1912
     ],
@@ -51070,6 +51482,10 @@
     [
       "Hardened Escort",
       1944
+    ],
+    [
+      "Hardened Scales",
+      19205
     ],
     [
       "Hardened Tactician",
@@ -51736,6 +52152,10 @@
       7713
     ],
     [
+      "Heir of the Wilds",
+      19206
+    ],
+    [
       "Heir to the Night",
       18289
     ],
@@ -51902,6 +52322,10 @@
     [
       "Henrika, Infernal Seer",
       7947
+    ],
+    [
+      "Herald of Anafenza",
+      19207
     ],
     [
       "Herald of Anguish",
@@ -52256,6 +52680,10 @@
       2038
     ],
     [
+      "High Sentinels of Arashin",
+      19208
+    ],
+    [
       "High Stride",
       2039
     ],
@@ -52310,6 +52738,10 @@
     [
       "Highspire Infusion",
       17829
+    ],
+    [
+      "Highspire Mantis",
+      19209
     ],
     [
       "Hightide Hermit",
@@ -52716,6 +53148,10 @@
       17679
     ],
     [
+      "Hooded Hydra",
+      19210
+    ],
+    [
       "Hoodwink",
       14262
     ],
@@ -52778,6 +53214,10 @@
     [
       "Hopeless Nightmare",
       2072
+    ],
+    [
+      "Horde Ambusher",
+      19211
     ],
     [
       "Hordeling Outburst",
@@ -53006,6 +53446,10 @@
     [
       "Howl from Beyond",
       15786
+    ],
+    [
+      "Howl of the Horde",
+      19212
     ],
     [
       "Howl of the Hunt",
@@ -53548,6 +53992,10 @@
       18949
     ],
     [
+      "Icefeather Aven",
+      19213
+    ],
+    [
       "Icehide Troll",
       9167
     ],
@@ -53614,6 +54062,10 @@
     [
       "Icon of Ancestry",
       10766
+    ],
+    [
+      "Icy Blast",
+      19214
     ],
     [
       "Icy Manipulator",
@@ -54098,6 +54550,10 @@
     [
       "Incorrigible Youths",
       18291
+    ],
+    [
+      "Incremental Growth",
+      19215
     ],
     [
       "Incriminate",
@@ -55616,6 +56072,10 @@
       16846
     ],
     [
+      "Ivorytusk Fortress",
+      19216
+    ],
+    [
       "Ivy Elemental",
       9996
     ],
@@ -55992,6 +56452,10 @@
       14158
     ],
     [
+      "Jeering Instigator",
+      19217
+    ],
+    [
       "Jegantha, the Wellspring",
       10056
     ],
@@ -56040,6 +56504,10 @@
       8248
     ],
     [
+      "Jeskai Ascendancy",
+      19218
+    ],
+    [
       "Jeskai Banner",
       13630
     ],
@@ -56050,6 +56518,10 @@
     [
       "Jeskai Brushmaster",
       2269
+    ],
+    [
+      "Jeskai Charm",
+      19219
     ],
     [
       "Jeskai Devotee",
@@ -57408,12 +57880,24 @@
       6228
     ],
     [
+      "Kheru Bloodsucker",
+      19220
+    ],
+    [
       "Kheru Dreadmaw",
       15894
     ],
     [
       "Kheru Goldkeeper",
       2347
+    ],
+    [
+      "Kheru Lich Lord",
+      19221
+    ],
+    [
+      "Kheru Spellsnatcher",
+      19222
     ],
     [
       "Kianne, Dean of Substance",
@@ -57468,12 +57952,20 @@
       15216
     ],
     [
+      "Kin-Tree Invocation",
+      19223
+    ],
+    [
       "Kin-Tree Nurturer",
       2353
     ],
     [
       "Kin-Tree Severance",
       2354
+    ],
+    [
+      "Kin-Tree Warden",
+      19224
     ],
     [
       "Kinbinding",
@@ -58378,6 +58870,10 @@
     [
       "Kruin Striker",
       15218
+    ],
+    [
+      "Krumar Bond-Kin",
+      19225
     ],
     [
       "Krumar Initiate",
@@ -60300,6 +60796,10 @@
       2547
     ],
     [
+      "Longshot Squad",
+      19226
+    ],
+    [
       "Longstalk Brawl",
       2548
     ],
@@ -61628,6 +62128,10 @@
       16170
     ],
     [
+      "Mantis Rider",
+      19227
+    ],
+    [
       "Mantle of Tides",
       10410
     ],
@@ -61784,8 +62288,20 @@
       15848
     ],
     [
+      "Mardu Ascendancy",
+      19228
+    ],
+    [
       "Mardu Banner",
       13645
+    ],
+    [
+      "Mardu Blazebringer",
+      19229
+    ],
+    [
+      "Mardu Charm",
+      19230
     ],
     [
       "Mardu Devotee",
@@ -61796,12 +62312,20 @@
       12926
     ],
     [
+      "Mardu Heart-Piercer",
+      19231
+    ],
+    [
       "Mardu Hordechief",
       16136
     ],
     [
       "Mardu Monument",
       2662
+    ],
+    [
+      "Mardu Roughrider",
+      19232
     ],
     [
       "Mardu Runemark",
@@ -62112,8 +62636,16 @@
       12928
     ],
     [
+      "Master of Pearls",
+      19233
+    ],
+    [
       "Master of Winds",
       9381
+    ],
+    [
+      "Master the Way",
+      19234
     ],
     [
       "Master's Call",
@@ -62318,6 +62850,10 @@
     [
       "Meandering River",
       11867
+    ],
+    [
+      "Meandering Towershell",
+      19235
     ],
     [
       "Meanders Guide",
@@ -62594,6 +63130,10 @@
     [
       "Mephitic Vapors",
       11661
+    ],
+    [
+      "Mer-Ek Nightblade",
+      19236
     ],
     [
       "Merchant Scroll",
@@ -63284,6 +63824,10 @@
       14362
     ],
     [
+      "Mindswipe",
+      19237
+    ],
+    [
       "Mindwhisker",
       2771
     ],
@@ -63704,6 +64248,10 @@
       19103
     ],
     [
+      "Mistfire Weaver",
+      19238
+    ],
+    [
       "Mistford River Turtle",
       10415
     ],
@@ -64028,6 +64576,10 @@
       2819
     ],
     [
+      "Molting Snakeskin",
+      19239
+    ],
+    [
       "Moment of Craving",
       2820
     ],
@@ -64086,6 +64638,10 @@
     [
       "Mona Lisa, Science Geek",
       2828
+    ],
+    [
+      "Monastery Flock",
+      19240
     ],
     [
       "Monastery Loremaster",
@@ -64820,6 +65376,10 @@
       15163
     ],
     [
+      "Murderous Cut",
+      19241
+    ],
+    [
       "Murderous Rider",
       10454
     ],
@@ -65112,6 +65672,10 @@
       14680
     ],
     [
+      "Mystic of the Hidden Way",
+      19242
+    ],
+    [
       "Mystical Dispute",
       10417
     ],
@@ -65340,6 +65904,10 @@
       6055
     ],
     [
+      "Narset, Enlightened Master",
+      19243
+    ],
+    [
       "Narset, Jeskai Waymaster",
       2908
     ],
@@ -65542,6 +66110,10 @@
     [
       "Necropanther",
       10030
+    ],
+    [
+      "Necropolis Fiend",
+      19244
     ],
     [
       "Necrosquito",
@@ -68804,6 +69376,10 @@
       15575
     ],
     [
+      "Pearl Lake Ancient",
+      19245
+    ],
+    [
       "Pearl of Wisdom",
       3117
     ],
@@ -69648,6 +70224,10 @@
       14698
     ],
     [
+      "Pine Walker",
+      19246
+    ],
+    [
       "Pinecone Strike",
       3165
     ],
@@ -70120,6 +70700,10 @@
       14858
     ],
     [
+      "Polluted Delta",
+      19247
+    ],
+    [
       "Polluted Mire",
       13486
     ],
@@ -70174,6 +70758,10 @@
     [
       "Pondering Mage",
       15478
+    ],
+    [
+      "Ponyback Brigade",
+      19248
     ],
     [
       "Pop Quiz",
@@ -71760,6 +72348,10 @@
       17768
     ],
     [
+      "Quiet Contemplation",
+      19249
+    ],
+    [
       "Quiet Disrepair",
       17186
     ],
@@ -72140,6 +72732,10 @@
       9232
     ],
     [
+      "Raiders' Spoils",
+      19250
+    ],
+    [
       "Raiders' Wake",
       17250
     ],
@@ -72264,8 +72860,16 @@
       3355
     ],
     [
+      "Rakshasa Deathdealer",
+      19251
+    ],
+    [
       "Rakshasa Gravecaller",
       18985
+    ],
+    [
+      "Rakshasa Vizier",
+      19252
     ],
     [
       "Rakshasa's Bargain",
@@ -72674,6 +73278,10 @@
     [
       "Rattlechains",
       18234
+    ],
+    [
+      "Rattleclaw Mystic",
+      19253
     ],
     [
       "Raubahn, Bull of Ala Mhigo",
@@ -74268,6 +74876,10 @@
       18636
     ],
     [
+      "Retribution of the Ancients",
+      19254
+    ],
+    [
       "Retributive Wand",
       10832
     ],
@@ -75012,6 +75624,10 @@
       3547
     ],
     [
+      "Rite of the Serpent",
+      19255
+    ],
+    [
       "Rith, Liberated Primeval",
       7181
     ],
@@ -75186,6 +75802,10 @@
     [
       "Roaming Throne",
       3561
+    ],
+    [
+      "Roar of Challenge",
+      19256
     ],
     [
       "Roar of Endless Song",
@@ -76192,6 +76812,10 @@
       6599
     ],
     [
+      "Ruthless Ripper",
+      19257
+    ],
+    [
       "Ruthless Sniper",
       17648
     ],
@@ -76376,6 +77000,10 @@
       3647
     ],
     [
+      "Sage of the Inward Eye",
+      19258
+    ],
+    [
       "Sage of the Skies",
       3648
     ],
@@ -76404,8 +77032,20 @@
       19120
     ],
     [
+      "Sage-Eye Harrier",
+      19259
+    ],
+    [
       "Sagittars' Volley",
       11383
+    ],
+    [
+      "Sagu Archer",
+      19260
+    ],
+    [
+      "Sagu Mauler",
+      19261
     ],
     [
       "Sagu Pummeler",
@@ -76506,6 +77146,10 @@
     [
       "Salt Road Packbeast",
       3658
+    ],
+    [
+      "Salt Road Patrol",
+      19262
     ],
     [
       "Salt Road Quartermasters",
@@ -76992,6 +77636,10 @@
       6063
     ],
     [
+      "Sarkhan, the Dragonspeaker",
+      19263
+    ],
+    [
       "Sarpadian Simulacrum",
       14076
     ],
@@ -77086,6 +77734,10 @@
     [
       "Savage Hunger",
       16238
+    ],
+    [
+      "Savage Knuckleblade",
+      19264
     ],
     [
       "Savage Land Dinosaur",
@@ -77498,6 +78150,10 @@
     [
       "Scion Summoner",
       18505
+    ],
+    [
+      "Scion of Glaciers",
+      19265
     ],
     [
       "Scion of Stygia",
@@ -78172,6 +78828,10 @@
       3760
     ],
     [
+      "Secret Plans",
+      19266
+    ],
+    [
       "Secret Rendezvous",
       8722
     ],
@@ -78236,6 +78896,10 @@
       9666
     ],
     [
+      "See the Unwritten",
+      19267
+    ],
+    [
       "Seed Guardian",
       18506
     ],
@@ -78282,6 +78946,10 @@
     [
       "Seek the Heart",
       5411
+    ],
+    [
+      "Seek the Horizon",
+      19268
     ],
     [
       "Seek the Wilds",
@@ -78850,6 +79518,10 @@
     [
       "Seshiro's Living Legacy",
       7734
+    ],
+    [
+      "Set Adrift",
+      19269
     ],
     [
       "Set Phasers to . . .",
@@ -79996,6 +80668,14 @@
       15500
     ],
     [
+      "Sidisi's Pet",
+      19270
+    ],
+    [
+      "Sidisi, Brood Tyrant",
+      19271
+    ],
+    [
       "Sidisi, Regent of the Mire",
       3864
     ],
@@ -80010,6 +80690,10 @@
     [
       "Siege Modification",
       17810
+    ],
+    [
+      "Siege Rhino",
+      19272
     ],
     [
       "Siege Smash",
@@ -81612,6 +82296,10 @@
       10465
     ],
     [
+      "Smoke Teller",
+      19273
+    ],
+    [
       "Smokespew Invoker",
       14089
     ],
@@ -81806,6 +82494,10 @@
     [
       "Snowfield Sinkhole",
       9263
+    ],
+    [
+      "Snowhorn Rider",
+      19274
     ],
     [
       "Snowmelt Stag",
@@ -82166,6 +82858,10 @@
     [
       "Sorin, Imperious Bloodlord",
       10865
+    ],
+    [
+      "Sorin, Solemn Visitor",
+      19275
     ],
     [
       "Sorin, Vampire Lord",
@@ -85016,6 +85712,10 @@
       4194
     ],
     [
+      "Stubborn Denial",
+      19276
+    ],
+    [
       "Stuck in Summoner's Sanctum",
       4195
     ],
@@ -85188,8 +85888,16 @@
       7222
     ],
     [
+      "Sultai Ascendancy",
+      19277
+    ],
+    [
       "Sultai Banner",
       13701
+    ],
+    [
+      "Sultai Charm",
+      19278
     ],
     [
       "Sultai Devotee",
@@ -85198,6 +85906,10 @@
     [
       "Sultai Emissary",
       17042
+    ],
+    [
+      "Sultai Flayer",
+      19279
     ],
     [
       "Sultai Monument",
@@ -85214,6 +85926,10 @@
     [
       "Sultai Skullkeeper",
       14200
+    ],
+    [
+      "Sultai Soothsayer",
+      19280
     ],
     [
       "Sulu, Space Swashbuckler",
@@ -85764,6 +86480,10 @@
       4270
     ],
     [
+      "Surrak Dragonclaw",
+      19281
+    ],
+    [
       "Surrak and Goreclaw",
       6357
     ],
@@ -85838,6 +86558,10 @@
     [
       "Suspend Aggression",
       4277
+    ],
+    [
+      "Suspension Field",
+      19282
     ],
     [
       "Suspicious Bookcase",
@@ -85926,6 +86650,10 @@
     [
       "Swarm Surge",
       18664
+    ],
+    [
+      "Swarm of Bloodflies",
+      19283
     ],
     [
       "Swarm of Rats",
@@ -86486,6 +87214,10 @@
     [
       "Take Out the Trash",
       4320
+    ],
+    [
+      "Take Up Arms",
+      19284
     ],
     [
       "Take Up the Shield",
@@ -87336,6 +88068,10 @@
       10469
     ],
     [
+      "Temur Ascendancy",
+      19285
+    ],
+    [
       "Temur Banner",
       13704
     ],
@@ -87346,6 +88082,14 @@
     [
       "Temur Battlecrier",
       4374
+    ],
+    [
+      "Temur Charger",
+      19286
+    ],
+    [
+      "Temur Charm",
+      19287
     ],
     [
       "Temur Devotee",
@@ -89160,6 +89904,10 @@
       4555
     ],
     [
+      "Thousand Winds",
+      19288
+    ],
+    [
       "Thousand-Faced Shadow",
       7600
     ],
@@ -89852,6 +90600,10 @@
       4602
     ],
     [
+      "Timely Hordemate",
+      19289
+    ],
+    [
       "Timely Interference",
       7046
     ],
@@ -90142,6 +90894,10 @@
     [
       "Tomb of the Dusk Rose",
       12190
+    ],
+    [
+      "Tomb of the Spirit Dragon",
+      19290
     ],
     [
       "Tombstone, Career Criminal",
@@ -90624,6 +91380,10 @@
       18250
     ],
     [
+      "Trail of Mystery",
+      19291
+    ],
+    [
       "Trailblazing Historian",
       6245
     ],
@@ -90792,6 +91552,10 @@
       5977
     ],
     [
+      "Trap Essence",
+      19292
+    ],
+    [
       "Trapjaw Kelpie",
       13401
     ],
@@ -90902,6 +91666,10 @@
     [
       "Treasure Cove",
       5607
+    ],
+    [
+      "Treasure Cruise",
+      19293
     ],
     [
       "Treasure Dredger",
@@ -91488,6 +92256,10 @@
       9149
     ],
     [
+      "Tuskguard Captain",
+      19294
+    ],
+    [
       "Tweeze",
       4714
     ],
@@ -91810,6 +92582,10 @@
     [
       "Ugin's Insight",
       18674
+    ],
+    [
+      "Ugin's Nexus",
+      19295
     ],
     [
       "Ugin, Eye of the Storms",
@@ -92908,6 +93684,10 @@
       4820
     ],
     [
+      "Utter End",
+      19296
+    ],
+    [
       "Utter Insignificance",
       13714
     ],
@@ -93528,6 +94308,10 @@
       10391
     ],
     [
+      "Venerable Lammasu",
+      19297
+    ],
+    [
       "Venerable Monk",
       13065
     ],
@@ -94114,6 +94898,10 @@
     [
       "Villainous Hideout",
       4894
+    ],
+    [
+      "Villainous Wealth",
+      19298
     ],
     [
       "Villainous Wrath",
@@ -95372,6 +96160,10 @@
       4970
     ],
     [
+      "War Behemoth",
+      19299
+    ],
+    [
       "War Effort",
       4971
     ],
@@ -95406,6 +96198,10 @@
     [
       "War Squeak",
       4973
+    ],
+    [
+      "War-Name Aspirant",
+      19300
     ],
     [
       "War-Spike Changeling",
@@ -95466,6 +96262,10 @@
     [
       "Warden of the Chained",
       10313
+    ],
+    [
+      "Warden of the Eye",
+      19301
     ],
     [
       "Warden of the First Tree",
@@ -95712,6 +96512,10 @@
       17155
     ],
     [
+      "Watcher of the Roost",
+      19302
+    ],
+    [
       "Watcher of the Spheres",
       9800
     ],
@@ -95814,6 +96618,10 @@
     [
       "Watertrap Weaver",
       12416
+    ],
+    [
+      "Waterwhirl",
+      19303
     ],
     [
       "Waterwind Scout",
@@ -96864,8 +97672,16 @@
       14341
     ],
     [
+      "Windstorm",
+      19304
+    ],
+    [
       "Windstorm Drake",
       11239
+    ],
+    [
+      "Windswept Heath",
+      19305
     ],
     [
       "Windurst, Federation Center",
@@ -96918,6 +97734,10 @@
     [
       "Wingmantle Chaplain",
       7019
+    ],
+    [
+      "Wingmate Roc",
+      19306
     ],
     [
       "Wingnut, Bat on the Belfry",
@@ -97002,6 +97822,10 @@
     [
       "Winter, Tormented Loner",
       5087
+    ],
+    [
+      "Winterflame",
+      19307
     ],
     [
       "Wintermoor Commander",
@@ -97192,6 +98016,10 @@
       10171
     ],
     [
+      "Witness of the Ages",
+      19308
+    ],
+    [
       "Witness the End",
       18481
     ],
@@ -97308,6 +98136,10 @@
       13814
     ],
     [
+      "Wooded Foothills",
+      19309
+    ],
+    [
       "Wooded Ridgeline",
       7226
     ],
@@ -97386,6 +98218,10 @@
     [
       "Woodwork Prodigy // Soul Tether",
       5111
+    ],
+    [
+      "Woolly Loxodon",
+      19310
     ],
     [
       "Woolly Mammoths",
@@ -98370,6 +99206,10 @@
     [
       "Zurgo Bellstriker",
       19039
+    ],
+    [
+      "Zurgo Helmsmasher",
+      19311
     ],
     [
       "Zurgo and Ojutai",
@@ -101214,6 +102054,36 @@
       "name": "Warrior Token",
       "subtypes": "Warrior",
       "colors": 4
+    },
+    {
+      "factory_identity": "@token/ktk-bird",
+      "name": "Bird Token",
+      "subtypes": "Bird",
+      "colors": 1
+    },
+    {
+      "factory_identity": "@token/ktk-vampire",
+      "name": "Vampire Token",
+      "subtypes": "Vampire",
+      "colors": 4
+    },
+    {
+      "factory_identity": "@token/ktk-goblin-haste",
+      "name": "Goblin Token",
+      "subtypes": "Goblin",
+      "colors": 8
+    },
+    {
+      "factory_identity": "@token/ktk-snake",
+      "name": "Snake Token",
+      "subtypes": "Snake",
+      "colors": 16
+    },
+    {
+      "factory_identity": "@token/ktk-spirit-warrior",
+      "name": "Spirit Warrior Token",
+      "subtypes": "Spirit Warrior",
+      "colors": 20
     }
   ],
   "emblems": [
@@ -101408,6 +102278,12 @@
     },
     {
       "oracle_text": "Your opponents can't cast noncreature spells."
+    },
+    {
+      "oracle_text": "At the beginning of your draw step, draw two additional cards.\nAt the beginning of your end step, discard your hand."
+    },
+    {
+      "oracle_text": "At the beginning of each opponent's upkeep, that player sacrifices a creature."
     }
   ],
   "creature_types": [
@@ -651594,6 +652470,4761 @@
       "generic": 0,
       "oracle_keywords": [],
       "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19151,
+      "module": "card_19151",
+      "path": "ktk/abomination_of_gudul.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "3d98af5f-7a0b-4a5a-b3e4-f3c9d150c993",
+      "facts_sha256": "056581682e636a511c915348cb06f1ba575d6d2d31a87deb73c3d80b966d634b",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Abomination of Gudul",
+      "mana_cost": "{3}{B}{G}{U}",
+      "type_line": "Creature — Horror",
+      "colored": [
+        0,
+        1,
+        1,
+        0,
+        1,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [
+        "Flying",
+        "Morph"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19152,
+      "module": "card_19152",
+      "path": "ktk/abzan_ascendancy.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "3b7d4206-0d88-407b-ace5-d5d28881bf95",
+      "facts_sha256": "78a47e75382200b536ed6eca61266804e03f16dd359b4f305b0e93b4598012f9",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Abzan Ascendancy",
+      "mana_cost": "{W}{B}{G}",
+      "type_line": "Enchantment",
+      "colored": [
+        1,
+        0,
+        1,
+        0,
+        1,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 32,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19153,
+      "module": "card_19153",
+      "path": "ktk/abzan_battle_priest.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "1b44fe0a-4a99-4166-b0b3-102b36b54ffa",
+      "facts_sha256": "b673d9ed7f9346a0107d96e5d3233a08e003266d5085966128c0dddb6904d0c3",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Abzan Battle Priest",
+      "mana_cost": "{3}{W}",
+      "type_line": "Creature — Human Cleric",
+      "colored": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [
+        "Outlast"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19154,
+      "module": "card_19154",
+      "path": "ktk/abzan_charm.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "4137a22c-f793-4e27-a9b2-72740a6e2121",
+      "facts_sha256": "b704ac2c106e14fe27885ef0dc8b5b1fa93eb3d68fc6a4142498c7247fea3907",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Abzan Charm",
+      "mana_cost": "{W}{B}{G}",
+      "type_line": "Instant",
+      "colored": [
+        1,
+        0,
+        1,
+        0,
+        1,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 8,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19155,
+      "module": "card_19155",
+      "path": "ktk/abzan_falconer.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "8b972819-507a-40a9-ab1f-1a674ea56083",
+      "facts_sha256": "07afb52289197382e05b5c954237efcc00982ea34382e1689e4529a972f2fc1d",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Abzan Falconer",
+      "mana_cost": "{2}{W}",
+      "type_line": "Creature — Human Soldier",
+      "colored": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [
+        "Outlast"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19156,
+      "module": "card_19156",
+      "path": "ktk/abzan_guide.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "85b2fb89-5ebe-4c13-bc12-38d1417e5880",
+      "facts_sha256": "a4cdbff00366a85d676ecad12957352ec2fd05ad76e46d4ea80de797af7a01a5",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Abzan Guide",
+      "mana_cost": "{3}{W}{B}{G}",
+      "type_line": "Creature — Human Warrior",
+      "colored": [
+        1,
+        0,
+        1,
+        0,
+        1,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [
+        "Lifelink",
+        "Morph"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19157,
+      "module": "card_19157",
+      "path": "ktk/ainok_bond_kin.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "8a4028cd-6004-4fb0-a044-0bee662a78e1",
+      "facts_sha256": "f6b766351f56361c0dce7467aa90819e04bf28909e58e0a597b4ce8db05d1bab",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Ainok Bond-Kin",
+      "mana_cost": "{1}{W}",
+      "type_line": "Creature — Dog Soldier",
+      "colored": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [
+        "Outlast"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19158,
+      "module": "card_19158",
+      "path": "ktk/ainok_tracker.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "bf84a598-12d3-406d-8eeb-40592e782b87",
+      "facts_sha256": "818dcccbb2fff527e7b72d9fd8227720a80ad003a0cafc963c17bf400fc53f66",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Ainok Tracker",
+      "mana_cost": "{5}{R}",
+      "type_line": "Creature — Dog Scout",
+      "colored": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "generic": 5,
+      "oracle_keywords": [
+        "Morph",
+        "First strike"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19159,
+      "module": "card_19159",
+      "path": "ktk/altar_of_the_brood.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "c3aafcdd-c890-4971-b8a9-5bfcad794c0b",
+      "facts_sha256": "525a542bc4392dcf9ef88b758606837f8cbeac627bc95484b91bd21acafb55d0",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Altar of the Brood",
+      "mana_cost": "{1}",
+      "type_line": "Artifact",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [
+        "Mill"
+      ],
+      "kind": 16,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19160,
+      "module": "card_19160",
+      "path": "ktk/anafenza_the_foremost.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "ebfafabc-5255-4024-be59-7403bdb16ee4",
+      "facts_sha256": "e6e0395adaf39adfaf942554ac9e5658b8df22a34e57b9574157552328bb2174",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Anafenza, the Foremost",
+      "mana_cost": "{W}{B}{G}",
+      "type_line": "Legendary Creature — Human Soldier",
+      "colored": [
+        1,
+        0,
+        1,
+        0,
+        1,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": true,
+      "basic": false
+    },
+    {
+      "index": 19161,
+      "module": "card_19161",
+      "path": "ktk/ankle_shanker.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "22052572-0b7d-4dd8-84a8-e2658f77b85e",
+      "facts_sha256": "8075f579a383ca8ed3b26bd075e4c2fe84a77ed0e94480195acef4a887b6cf3c",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Ankle Shanker",
+      "mana_cost": "{2}{R}{W}{B}",
+      "type_line": "Creature — Goblin Berserker",
+      "colored": [
+        1,
+        0,
+        1,
+        1,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [
+        "Haste"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19162,
+      "module": "card_19162",
+      "path": "ktk/armament_corps.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "3b93427c-5b40-4119-96ae-7dce3ca2bbb9",
+      "facts_sha256": "7dddf8eb595cc2bd7a979b214cc2ac54e3230094f1a95fca3119ea81eefaf3fd",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Armament Corps",
+      "mana_cost": "{2}{W}{B}{G}",
+      "type_line": "Creature — Human Soldier",
+      "colored": [
+        1,
+        0,
+        1,
+        0,
+        1,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19163,
+      "module": "card_19163",
+      "path": "ktk/ashcloud_phoenix.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "fb2d7c3d-b68f-410e-9a73-cfcbfe702ade",
+      "facts_sha256": "63ab4153fb66bd1bfd281621bc4f95b82dc6ac1c35cfda95a6d819069edcc49a",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Ashcloud Phoenix",
+      "mana_cost": "{2}{R}{R}",
+      "type_line": "Creature — Phoenix",
+      "colored": [
+        0,
+        0,
+        0,
+        2,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [
+        "Flying",
+        "Morph"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19164,
+      "module": "card_19164",
+      "path": "ktk/avalanche_tusker.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "ccad8b03-5ff1-4895-94e0-0c96883cb875",
+      "facts_sha256": "b09209f6b4e418c1ff4e841ee74f64696cf620b7465cde4d64e2048357c98f13",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Avalanche Tusker",
+      "mana_cost": "{2}{G}{U}{R}",
+      "type_line": "Creature — Elephant Warrior",
+      "colored": [
+        0,
+        1,
+        0,
+        1,
+        1,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19165,
+      "module": "card_19165",
+      "path": "ktk/bear_s_companion.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "930248b3-44e6-4c0b-bd7d-4b48323a7272",
+      "facts_sha256": "3951ed17c2d6bd72e4f6631a7f983728d8053b26830b326e440db6b17aa953ae",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Bear's Companion",
+      "mana_cost": "{2}{G}{U}{R}",
+      "type_line": "Creature — Human Warrior",
+      "colored": [
+        0,
+        1,
+        0,
+        1,
+        1,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19166,
+      "module": "card_19166",
+      "path": "ktk/become_immense.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "40e5b83e-5f53-4b15-8bfd-c0c0b8355a6f",
+      "facts_sha256": "ce8771034e36816bda04a73f04d5de8973f3ccbb8c5cd5c267573e415eb345a1",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Become Immense",
+      "mana_cost": "{5}{G}",
+      "type_line": "Instant",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "generic": 5,
+      "oracle_keywords": [
+        "Delve"
+      ],
+      "kind": 8,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19167,
+      "module": "card_19167",
+      "path": "ktk/bellowing_saddlebrute.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "e1e5ad8c-d425-44ad-a8f6-e9290667f6f5",
+      "facts_sha256": "eec5a68beadc20c1b5055c9fa299e8bdd3c570b995f16466389faf2d38e1ee25",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Bellowing Saddlebrute",
+      "mana_cost": "{3}{B}",
+      "type_line": "Creature — Orc Warrior",
+      "colored": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [
+        "Raid"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19168,
+      "module": "card_19168",
+      "path": "ktk/blinding_spray.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "88ce2017-83a6-4b55-afba-371875bf2172",
+      "facts_sha256": "b5087e9cfbaaa668cf06bd64efebaec5cba4cc879c2ad6de73c7411072410947",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Blinding Spray",
+      "mana_cost": "{4}{U}",
+      "type_line": "Instant",
+      "colored": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 4,
+      "oracle_keywords": [],
+      "kind": 8,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19169,
+      "module": "card_19169",
+      "path": "ktk/bloodsoaked_champion.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "cad09970-14c8-4d80-82fe-6c855efb0191",
+      "facts_sha256": "2c404a78a0112c45afda7142b1b1a9c658a74c9df19072b967487828e77b8f35",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Bloodsoaked Champion",
+      "mana_cost": "{B}",
+      "type_line": "Creature — Human Warrior",
+      "colored": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [
+        "Raid"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19170,
+      "module": "card_19170",
+      "path": "ktk/bloodstained_mire.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "fc0707c7-d504-4ccf-a0d2-3eb6e26e7a57",
+      "facts_sha256": "465e2d93f81ae4c41ec41f7ac96460a4a023e74c6df689403cae5d727c29c694",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Bloodstained Mire",
+      "mana_cost": "",
+      "type_line": "Land",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 2,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19171,
+      "module": "card_19171",
+      "path": "ktk/brave_the_sands.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "4e89bd75-f59d-4f08-be51-5660fbbba3c2",
+      "facts_sha256": "78fac86add6e2001762e7e0a497b8cafd957c01d330bed6037929d9fcd631971",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Brave the Sands",
+      "mana_cost": "{1}{W}",
+      "type_line": "Enchantment",
+      "colored": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [],
+      "kind": 32,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19172,
+      "module": "card_19172",
+      "path": "ktk/briber_s_purse.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "bb2cc0f4-6abd-48d6-b442-76eafbfd2309",
+      "facts_sha256": "1d70bb4a1bf51e1942ffcded10b636b11cd25c409875d382d0597885f37810b3",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Briber's Purse",
+      "mana_cost": "{X}",
+      "type_line": "Artifact",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 16,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19173,
+      "module": "card_19173",
+      "path": "ktk/bring_low.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "cfe4d707-41b3-4897-b13a-dcae8f1f3350",
+      "facts_sha256": "e20bf96eca7fad54fc4e4c8c89032f7118d10097aa5532d77929792af100699c",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Bring Low",
+      "mana_cost": "{3}{R}",
+      "type_line": "Instant",
+      "colored": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [],
+      "kind": 8,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19174,
+      "module": "card_19174",
+      "path": "ktk/burn_away.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "65dcad6b-9a87-4313-bc71-682e1de262d0",
+      "facts_sha256": "a6b77e7d3db30f091eb97cfc3c765413742ea7d104ce6a534c73c2f03d1623cf",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Burn Away",
+      "mana_cost": "{4}{R}",
+      "type_line": "Instant",
+      "colored": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "generic": 4,
+      "oracle_keywords": [],
+      "kind": 8,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19175,
+      "module": "card_19175",
+      "path": "ktk/butcher_of_the_horde.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "1ff93e62-6ae0-4438-a88e-ae6fd7d91e41",
+      "facts_sha256": "62572e26a746e03bc3fdf60f14794b6f1131235dfb9a09593d0010d3735da1f9",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Butcher of the Horde",
+      "mana_cost": "{1}{R}{W}{B}",
+      "type_line": "Creature — Demon",
+      "colored": [
+        1,
+        0,
+        1,
+        1,
+        0,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [
+        "Flying"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19176,
+      "module": "card_19176",
+      "path": "ktk/canyon_lurkers.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "a744c5d7-c903-446a-bb30-30788058d9db",
+      "facts_sha256": "616b302271e4a733c784388a72743773fd1be681b4b9383a846765fb4bf1da18",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Canyon Lurkers",
+      "mana_cost": "{4}{R}",
+      "type_line": "Creature — Human Rogue",
+      "colored": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "generic": 4,
+      "oracle_keywords": [
+        "Morph"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19177,
+      "module": "card_19177",
+      "path": "ktk/chief_of_the_edge.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "636a9364-54a6-4f67-ad96-731646e8bde7",
+      "facts_sha256": "2eecd74eb707eccc978c463385df20de843dfbc4055f920069db644d7b011d6b",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Chief of the Edge",
+      "mana_cost": "{W}{B}",
+      "type_line": "Creature — Human Warrior",
+      "colored": [
+        1,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19178,
+      "module": "card_19178",
+      "path": "ktk/chief_of_the_scale.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "32e4de02-8437-4ffc-acc9-a3736652d282",
+      "facts_sha256": "bbc3a8ca60742f832eb043926b0b37ddf1544f07d1cdfcfc4d5c685df0aa0394",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Chief of the Scale",
+      "mana_cost": "{W}{B}",
+      "type_line": "Creature — Human Warrior",
+      "colored": [
+        1,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19179,
+      "module": "card_19179",
+      "path": "ktk/clever_impersonator.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "d4ec0df9-a4a3-48cf-a0aa-b1aea5c49142",
+      "facts_sha256": "da77924e4de149084bd88af0f666e3e713bd345a69e6b37ad91a64a72288a4ca",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Clever Impersonator",
+      "mana_cost": "{2}{U}{U}",
+      "type_line": "Creature — Shapeshifter",
+      "colored": [
+        0,
+        2,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19180,
+      "module": "card_19180",
+      "path": "ktk/crackling_doom.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "ee81f37b-2a81-46d7-8d2f-9091123846c4",
+      "facts_sha256": "81494506a4929ae27c8a340bf0cdb00f69552ebf7b1d348be44e274b34bf256f",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Crackling Doom",
+      "mana_cost": "{R}{W}{B}",
+      "type_line": "Instant",
+      "colored": [
+        1,
+        0,
+        1,
+        1,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 8,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19181,
+      "module": "card_19181",
+      "path": "ktk/cranial_archive.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "260f95c5-4058-4627-981f-98b9eafc2265",
+      "facts_sha256": "62b08566d6f3fa8e1ebbd8e77ba30dce0a20502ba921cad1da023f246e6e1776",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Cranial Archive",
+      "mana_cost": "{2}",
+      "type_line": "Artifact",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [],
+      "kind": 16,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19182,
+      "module": "card_19182",
+      "path": "ktk/crater_s_claws.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "b8cf8614-14f4-4c20-9697-2e5ea34e0039",
+      "facts_sha256": "67946466345380218b7ec3303bea36f2f74df00a8696180cec2ff580b90df4c8",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Crater's Claws",
+      "mana_cost": "{X}{R}",
+      "type_line": "Sorcery",
+      "colored": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [
+        "Ferocious"
+      ],
+      "kind": 4,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19183,
+      "module": "card_19183",
+      "path": "ktk/dazzling_ramparts.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "0527fc47-2bfc-4d02-90fa-5a1284f89a0a",
+      "facts_sha256": "5f8cd5db1cc0f2ca9d03b94e9ecc5c0364d2939cba645467e0ce4d4fc486ec4b",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Dazzling Ramparts",
+      "mana_cost": "{4}{W}",
+      "type_line": "Creature — Wall",
+      "colored": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 4,
+      "oracle_keywords": [
+        "Defender"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19184,
+      "module": "card_19184",
+      "path": "ktk/dead_drop.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "09f3d60c-34ee-41ec-a047-fe2140b11950",
+      "facts_sha256": "c2372c50604550053eb141a0fb8607d9de9cdb83ea254602fc77beb9d3f3845c",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Dead Drop",
+      "mana_cost": "{9}{B}",
+      "type_line": "Sorcery",
+      "colored": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "generic": 9,
+      "oracle_keywords": [
+        "Delve"
+      ],
+      "kind": 4,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19185,
+      "module": "card_19185",
+      "path": "ktk/death_frenzy.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "0842cc1d-de1e-4fb7-a54b-78a4c8f40d3e",
+      "facts_sha256": "af5b0dd69554ab5b45897888df4ef272fa2c27febb3013e455ab5fa279b2f539",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Death Frenzy",
+      "mana_cost": "{3}{B}{G}",
+      "type_line": "Sorcery",
+      "colored": [
+        0,
+        0,
+        1,
+        0,
+        1,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [],
+      "kind": 4,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19186,
+      "module": "card_19186",
+      "path": "ktk/deflecting_palm.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "dc5dffc8-fac5-4956-bac4-1ad2cc16f6be",
+      "facts_sha256": "e1247b805816d506d1281a7d343b7ce6c1258754a8085fa0dd092f8cb343c34a",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Deflecting Palm",
+      "mana_cost": "{R}{W}",
+      "type_line": "Instant",
+      "colored": [
+        1,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 8,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19187,
+      "module": "card_19187",
+      "path": "ktk/despise.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "b13b40f1-1b1f-40e8-989b-ef24dc05007a",
+      "facts_sha256": "4696854f0f96afc1cfab9b78679041d6bf1fc34f3e21fc9a7f20759f2992d220",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Despise",
+      "mana_cost": "{B}",
+      "type_line": "Sorcery",
+      "colored": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 4,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19188,
+      "module": "card_19188",
+      "path": "ktk/dig_through_time.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "f8b17b89-26ce-4208-874a-9e1d66514640",
+      "facts_sha256": "c659441888c6687f3270251f7548f97c53a0370dc629466150bda0b337b8ecf2",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Dig Through Time",
+      "mana_cost": "{6}{U}{U}",
+      "type_line": "Instant",
+      "colored": [
+        0,
+        2,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 6,
+      "oracle_keywords": [
+        "Delve"
+      ],
+      "kind": 8,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19189,
+      "module": "card_19189",
+      "path": "ktk/disowned_ancestor.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "192603a4-720e-4c53-bee5-4f2826c1ed7f",
+      "facts_sha256": "7ce65b1d7706f7223bfa700aa1d3796d800fd590245c1ca10226610b34001a5a",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Disowned Ancestor",
+      "mana_cost": "{B}",
+      "type_line": "Creature — Spirit Warrior",
+      "colored": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [
+        "Outlast"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19190,
+      "module": "card_19190",
+      "path": "ktk/dragon_grip.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "1e83a750-bf86-468e-8342-2c4eb7700dfd",
+      "facts_sha256": "933ccc8f9bb6f48357b6a2a0236b5b83e18643d0441961b0fdbb9304ba3cc0d2",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Dragon Grip",
+      "mana_cost": "{2}{R}",
+      "type_line": "Enchantment — Aura",
+      "colored": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [
+        "Ferocious",
+        "Enchant"
+      ],
+      "kind": 32,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19191,
+      "module": "card_19191",
+      "path": "ktk/dragon_throne_of_tarkir.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "93e40d56-18fd-42e1-a598-636aab79b836",
+      "facts_sha256": "8a68365b5c379aaa6d8e7e5eb4e06eae0dba27f3f9f6ba7c9897c6f6eb4fd2dc",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Dragon Throne of Tarkir",
+      "mana_cost": "{4}",
+      "type_line": "Legendary Artifact — Equipment",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 4,
+      "oracle_keywords": [
+        "Equip"
+      ],
+      "kind": 16,
+      "legendary": true,
+      "basic": false
+    },
+    {
+      "index": 19192,
+      "module": "card_19192",
+      "path": "ktk/dragon_s_eye_savants.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "ca588f4e-4d2f-4aae-84de-be9862e13f1c",
+      "facts_sha256": "192468be7b7ecc7e1cdb3de76e3653e658cb98174292e1f6c2b2e1e9e960bd2d",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Dragon's Eye Savants",
+      "mana_cost": "{1}{U}",
+      "type_line": "Creature — Human Wizard",
+      "colored": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [
+        "Morph"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19193,
+      "module": "card_19193",
+      "path": "ktk/dragon_style_twins.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "d150f456-c33a-4b19-ac73-b1d818d5db8f",
+      "facts_sha256": "0243118c3064c7744e64283297ed6db179b3f7e27f9dd98366c476e21b50642e",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Dragon-Style Twins",
+      "mana_cost": "{3}{R}{R}",
+      "type_line": "Creature — Human Monk",
+      "colored": [
+        0,
+        0,
+        0,
+        2,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [
+        "Prowess",
+        "Double strike"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19194,
+      "module": "card_19194",
+      "path": "ktk/duneblast.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "14104a52-c4e8-4755-8196-7fa5c5a35f36",
+      "facts_sha256": "6baee7c062e7e942e65f10f17e0fb9d56cd497215f3e9ea78ab9317c2e6db15c",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Duneblast",
+      "mana_cost": "{4}{W}{B}{G}",
+      "type_line": "Sorcery",
+      "colored": [
+        1,
+        0,
+        1,
+        0,
+        1,
+        0
+      ],
+      "generic": 4,
+      "oracle_keywords": [],
+      "kind": 4,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19195,
+      "module": "card_19195",
+      "path": "ktk/efreet_weaponmaster.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "882a9dc9-b1bb-4be8-850f-e28bad8f5840",
+      "facts_sha256": "34d4f9f821ba3278e5cf72f064ffc71b2b2efd1774e3be991a8d38ca19c98731",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Efreet Weaponmaster",
+      "mana_cost": "{3}{U}{R}{W}",
+      "type_line": "Creature — Efreet Monk",
+      "colored": [
+        1,
+        1,
+        0,
+        1,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [
+        "Morph",
+        "First strike"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19196,
+      "module": "card_19196",
+      "path": "ktk/empty_the_pits.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "089d91cf-ed7a-4859-8967-cad975a5127e",
+      "facts_sha256": "13c4ddfb1c6d0fe313fe37e432a88b6c490676639fe29a09de2b35de611f90c0",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Empty the Pits",
+      "mana_cost": "{X}{X}{B}{B}{B}{B}",
+      "type_line": "Instant",
+      "colored": [
+        0,
+        0,
+        4,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [
+        "Delve"
+      ],
+      "kind": 8,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19197,
+      "module": "card_19197",
+      "path": "ktk/end_hostilities.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "7b2e2c4b-b8fd-440c-8a79-de6532022745",
+      "facts_sha256": "d6cc46b6d1979331b4bef4d9658f04e59db8c4c50f7748e823b7c73e0e4b32e3",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "End Hostilities",
+      "mana_cost": "{3}{W}{W}",
+      "type_line": "Sorcery",
+      "colored": [
+        2,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [],
+      "kind": 4,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19198,
+      "module": "card_19198",
+      "path": "ktk/flooded_strand.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "f3c7af78-a77d-4134-82a2-a5ce84285a84",
+      "facts_sha256": "688df3bfed6a33d6917e6b3ea9de0b1a8e9f98ceff6ca88a03992e80ee336f47",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Flooded Strand",
+      "mana_cost": "",
+      "type_line": "Land",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 2,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19199,
+      "module": "card_19199",
+      "path": "ktk/flying_crane_technique.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "44cf99b0-8a5e-4df9-abc5-552f8b838c56",
+      "facts_sha256": "c9ca1128b5dd52a080a2aed79abb37438b4bdb297882e67e8c4c3afbb547e017",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Flying Crane Technique",
+      "mana_cost": "{3}{U}{R}{W}",
+      "type_line": "Instant",
+      "colored": [
+        1,
+        1,
+        0,
+        1,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [],
+      "kind": 8,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19200,
+      "module": "card_19200",
+      "path": "ktk/ghostfire_blade.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "093b1d8d-c836-4e9b-855b-4020361aa6ac",
+      "facts_sha256": "df52cecec8975f0e6fef75c4bea0871e8e33014ab990c62923f94491967ab607",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Ghostfire Blade",
+      "mana_cost": "{1}",
+      "type_line": "Artifact — Equipment",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [
+        "Equip"
+      ],
+      "kind": 16,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19201,
+      "module": "card_19201",
+      "path": "ktk/glacial_stalker.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "49d06291-c8cb-4e22-b178-d0598582b2ee",
+      "facts_sha256": "37992b179b01dd671d1db9039cdee0e8bea9b5e0bc0b7f8432558650d7234c28",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Glacial Stalker",
+      "mana_cost": "{5}{U}",
+      "type_line": "Creature — Elemental",
+      "colored": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 5,
+      "oracle_keywords": [
+        "Morph"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19202,
+      "module": "card_19202",
+      "path": "ktk/goblinslide.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "4885354f-0b77-47b6-b8f7-00753804436f",
+      "facts_sha256": "21c0311db07dc9d4ff9ab61a4554cd52ceb03b8d1c71a2fa58c0d7e1a971496b",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Goblinslide",
+      "mana_cost": "{2}{R}",
+      "type_line": "Enchantment",
+      "colored": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [],
+      "kind": 32,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19203,
+      "module": "card_19203",
+      "path": "ktk/grim_haruspex.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "72aef1d8-11df-4bc2-af83-907b05df73a8",
+      "facts_sha256": "a244c66df6d793b2d63625a70942be1032c20a3d22ba6fa54db243d69ffda311",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Grim Haruspex",
+      "mana_cost": "{2}{B}",
+      "type_line": "Creature — Human Wizard",
+      "colored": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [
+        "Morph"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19204,
+      "module": "card_19204",
+      "path": "ktk/gurmag_swiftwing.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "fc1256e9-eb92-43b6-abfc-ce19d910a929",
+      "facts_sha256": "6704fda9d16781d3377ddbe5ef934012acb4131c74659b56d1677569827a1e04",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Gurmag Swiftwing",
+      "mana_cost": "{1}{B}",
+      "type_line": "Creature — Bat",
+      "colored": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [
+        "Flying",
+        "First strike",
+        "Haste"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19205,
+      "module": "card_19205",
+      "path": "ktk/hardened_scales.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "a1f3da21-af6d-450e-bf0b-985d158418e6",
+      "facts_sha256": "31a4878c675c4cc9651d2fa578e862a694f67a5f1318761a35b1b6204882c986",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Hardened Scales",
+      "mana_cost": "{G}",
+      "type_line": "Enchantment",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 32,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19206,
+      "module": "card_19206",
+      "path": "ktk/heir_of_the_wilds.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "35cb88aa-6ed9-4a2d-9bbc-5937e1df4f4a",
+      "facts_sha256": "5d8a055d56d19e4877c907002e3bc1f1bbe8090fd335dae25246f66f7a95e932",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Heir of the Wilds",
+      "mana_cost": "{1}{G}",
+      "type_line": "Creature — Human Warrior",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [
+        "Ferocious",
+        "Deathtouch"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19207,
+      "module": "card_19207",
+      "path": "ktk/herald_of_anafenza.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "889d1056-4d3d-42f0-96f2-16529a4a94e3",
+      "facts_sha256": "bd4766740445c69c4ceafde4e4eab88edf9c87058495f0e6fc6af5f19b65364b",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Herald of Anafenza",
+      "mana_cost": "{W}",
+      "type_line": "Creature — Human Soldier",
+      "colored": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [
+        "Outlast"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19208,
+      "module": "card_19208",
+      "path": "ktk/high_sentinels_of_arashin.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "f0e7d147-379e-45b7-bfc4-d926637e060d",
+      "facts_sha256": "47e200b2f1056e5793c46e82233f393c251d794a00a663e1fd949ad377b1b092",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "High Sentinels of Arashin",
+      "mana_cost": "{3}{W}",
+      "type_line": "Creature — Bird Soldier",
+      "colored": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [
+        "Flying"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19209,
+      "module": "card_19209",
+      "path": "ktk/highspire_mantis.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "6adff11d-5126-4a4b-b182-e2700d406995",
+      "facts_sha256": "ec61bae6b0b019ada635bc637d6a488a6248c01821009b78eda6a50bb579016c",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Highspire Mantis",
+      "mana_cost": "{2}{R}{W}",
+      "type_line": "Creature — Insect",
+      "colored": [
+        1,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [
+        "Flying",
+        "Trample"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19210,
+      "module": "card_19210",
+      "path": "ktk/hooded_hydra.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "637ddd65-112d-40f7-9bab-a61724d9165c",
+      "facts_sha256": "5b44d4966967f90448310a9d8c35ea9f1fbd222ce9d9990aedf65bd1f962de4a",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Hooded Hydra",
+      "mana_cost": "{X}{G}{G}",
+      "type_line": "Creature — Snake Hydra",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        2,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [
+        "Morph"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19211,
+      "module": "card_19211",
+      "path": "ktk/horde_ambusher.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "fb7f45eb-c134-4493-af05-e3b14d80e48c",
+      "facts_sha256": "a353fd886d8e12b36f1a3ca1bd84cd140c1af2337005fb0ed9392e1b5152ab77",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Horde Ambusher",
+      "mana_cost": "{1}{R}",
+      "type_line": "Creature — Human Berserker",
+      "colored": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [
+        "Morph"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19212,
+      "module": "card_19212",
+      "path": "ktk/howl_of_the_horde.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "76d9c310-9d06-43e8-87a9-fb03318a6cb8",
+      "facts_sha256": "69509cd7c2d4bdbd1630c8ce50a3f8d8e0b7bc14c7f6b5371c208acd1e133d07",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Howl of the Horde",
+      "mana_cost": "{2}{R}",
+      "type_line": "Sorcery",
+      "colored": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [
+        "Raid"
+      ],
+      "kind": 4,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19213,
+      "module": "card_19213",
+      "path": "ktk/icefeather_aven.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "9fb901db-1ff7-4a8d-8233-fe7e3dee7fd1",
+      "facts_sha256": "f2519e1af609d668a1a03fd99433f5bb8c14562879f7ffd1b30ee153fedde20c",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Icefeather Aven",
+      "mana_cost": "{G}{U}",
+      "type_line": "Creature — Bird Shaman",
+      "colored": [
+        0,
+        1,
+        0,
+        0,
+        1,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [
+        "Flying",
+        "Morph"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19214,
+      "module": "card_19214",
+      "path": "ktk/icy_blast.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "f49302c5-8510-4360-841c-a59f53f87e0b",
+      "facts_sha256": "edd01eec3dc7f7501a9767ed2bc0f02d3442cc1daef6674b384c304bfc5a9ac9",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Icy Blast",
+      "mana_cost": "{X}{U}",
+      "type_line": "Instant",
+      "colored": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [
+        "Ferocious"
+      ],
+      "kind": 8,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19215,
+      "module": "card_19215",
+      "path": "ktk/incremental_growth.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "802ff367-e52e-4f79-aa0f-96c45fe477a0",
+      "facts_sha256": "3ac9ff28db6ebebd9a67ccb701c4e52bc2e6e370210f4fb19a21a0fdc878a452",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Incremental Growth",
+      "mana_cost": "{3}{G}{G}",
+      "type_line": "Sorcery",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        2,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [],
+      "kind": 4,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19216,
+      "module": "card_19216",
+      "path": "ktk/ivorytusk_fortress.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "10ae7744-5f98-4d6f-993a-ffb2a34b23e7",
+      "facts_sha256": "638ae37c7f498fb7b44ff9187d805e66be6540ea36f4ebfafe4c9d6c91dd9baf",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Ivorytusk Fortress",
+      "mana_cost": "{2}{W}{B}{G}",
+      "type_line": "Creature — Elephant",
+      "colored": [
+        1,
+        0,
+        1,
+        0,
+        1,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19217,
+      "module": "card_19217",
+      "path": "ktk/jeering_instigator.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "170adfe9-ffbe-40b1-b665-e756e7eb0302",
+      "facts_sha256": "e0b29793302da58cc782dabd1520ea3be1c9eb124a683ca35e39392b9d09881b",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Jeering Instigator",
+      "mana_cost": "{1}{R}",
+      "type_line": "Creature — Goblin Rogue",
+      "colored": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [
+        "Morph"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19218,
+      "module": "card_19218",
+      "path": "ktk/jeskai_ascendancy.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "c3c802ba-dfbb-4f63-ae9a-e29c2e30013d",
+      "facts_sha256": "565ad13a389755e703b5baa8932fbba42b3bfac9b274ecde1033857bed1295b6",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Jeskai Ascendancy",
+      "mana_cost": "{U}{R}{W}",
+      "type_line": "Enchantment",
+      "colored": [
+        1,
+        1,
+        0,
+        1,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 32,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19219,
+      "module": "card_19219",
+      "path": "ktk/jeskai_charm.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "2a9a05b4-1910-4f97-a0fe-0f57017f6df0",
+      "facts_sha256": "da001cc745cb77e5c7fe05cbd89210ae98e99214bbe1f85621a12729b32e08e0",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Jeskai Charm",
+      "mana_cost": "{U}{R}{W}",
+      "type_line": "Instant",
+      "colored": [
+        1,
+        1,
+        0,
+        1,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 8,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19220,
+      "module": "card_19220",
+      "path": "ktk/kheru_bloodsucker.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "511e35cd-2e19-4803-a404-b790af0cea60",
+      "facts_sha256": "8955d6980842eab7f875734e9cf053b6656b58b140fa5524ca758fca508b9f71",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Kheru Bloodsucker",
+      "mana_cost": "{2}{B}",
+      "type_line": "Creature — Vampire",
+      "colored": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19221,
+      "module": "card_19221",
+      "path": "ktk/kheru_lich_lord.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "7e4cbfd1-2393-4643-bc05-022d06b30210",
+      "facts_sha256": "d1dad7b296da0443305a3da829076e9d751f4d9bb0f84c12eb57c6643de324c8",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Kheru Lich Lord",
+      "mana_cost": "{3}{B}{G}{U}",
+      "type_line": "Creature — Zombie Wizard",
+      "colored": [
+        0,
+        1,
+        1,
+        0,
+        1,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19222,
+      "module": "card_19222",
+      "path": "ktk/kheru_spellsnatcher.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "c01411e0-77b2-4e65-a369-5dbe13745769",
+      "facts_sha256": "3bec4cc971ee6468b3c17b3500f861ca89bfb40b57462bcf940de7f5e3f64a10",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Kheru Spellsnatcher",
+      "mana_cost": "{3}{U}",
+      "type_line": "Creature — Snake Wizard",
+      "colored": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [
+        "Morph"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19223,
+      "module": "card_19223",
+      "path": "ktk/kin_tree_invocation.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "fbb74ff8-7381-4de9-bf62-e5d181a187bc",
+      "facts_sha256": "3c704238ed1711b56b6f91fefe8596b5989cf4c61014fee1b5ff684f77ccd215",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Kin-Tree Invocation",
+      "mana_cost": "{B}{G}",
+      "type_line": "Sorcery",
+      "colored": [
+        0,
+        0,
+        1,
+        0,
+        1,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 4,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19224,
+      "module": "card_19224",
+      "path": "ktk/kin_tree_warden.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "1ea9517a-c2ed-4aec-8fd3-e603b0e7dec9",
+      "facts_sha256": "e836eb1fd1abee03bdb585b00c4232e3bd134c61ea67b1f696b4300b1a1ca445",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Kin-Tree Warden",
+      "mana_cost": "{G}",
+      "type_line": "Creature — Human Warrior",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [
+        "Morph",
+        "Regenerate"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19225,
+      "module": "card_19225",
+      "path": "ktk/krumar_bond_kin.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "8e34f487-aa75-4afb-af75-3349de456c79",
+      "facts_sha256": "79669cae272789ccee34038a5b02922731d4033afab117f51ef50991ee9f1317",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Krumar Bond-Kin",
+      "mana_cost": "{3}{B}{B}",
+      "type_line": "Creature — Orc Warrior",
+      "colored": [
+        0,
+        0,
+        2,
+        0,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [
+        "Morph"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19226,
+      "module": "card_19226",
+      "path": "ktk/longshot_squad.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "c153e202-1d93-4044-b457-b8ebd5b36ec3",
+      "facts_sha256": "f36b5fce399dd403625dbe318f70ad65c759ce243d2dce6a9a67d849950acc43",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Longshot Squad",
+      "mana_cost": "{3}{G}",
+      "type_line": "Creature — Dog Archer",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [
+        "Outlast"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19227,
+      "module": "card_19227",
+      "path": "ktk/mantis_rider.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "5c1a0a7a-dea4-4b8e-b9c0-8c19942a01ef",
+      "facts_sha256": "d5a84fdd6dbb97b0d7ce095dbdbddc626b6562a583986826eaac943b4cf0faaf",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Mantis Rider",
+      "mana_cost": "{U}{R}{W}",
+      "type_line": "Creature — Human Monk",
+      "colored": [
+        1,
+        1,
+        0,
+        1,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [
+        "Flying",
+        "Vigilance",
+        "Haste"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19228,
+      "module": "card_19228",
+      "path": "ktk/mardu_ascendancy.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "aa1de5ce-ddd4-4c1f-8c52-0311f4419e7b",
+      "facts_sha256": "24396bdb1e4b8ca604a451392dc86c4916c2db9b6ab34825e203d45ac17b3a3f",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Mardu Ascendancy",
+      "mana_cost": "{R}{W}{B}",
+      "type_line": "Enchantment",
+      "colored": [
+        1,
+        0,
+        1,
+        1,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 32,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19229,
+      "module": "card_19229",
+      "path": "ktk/mardu_blazebringer.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "352844c5-2160-4787-97f1-9cd0fed060eb",
+      "facts_sha256": "8b7c3d61a1efbdb37bd2cedcb18103093b6ff91fa71db31e5bf0ccea6049205f",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Mardu Blazebringer",
+      "mana_cost": "{2}{R}",
+      "type_line": "Creature — Ogre Warrior",
+      "colored": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19230,
+      "module": "card_19230",
+      "path": "ktk/mardu_charm.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "147eabab-9d93-4cf4-811b-0efa3b84c5b5",
+      "facts_sha256": "03a69816d6482dd20cf01632745f9af2ff4395ed12c2e41bc095091009d5d1d1",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Mardu Charm",
+      "mana_cost": "{R}{W}{B}",
+      "type_line": "Instant",
+      "colored": [
+        1,
+        0,
+        1,
+        1,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 8,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19231,
+      "module": "card_19231",
+      "path": "ktk/mardu_heart_piercer.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "e4b15cba-9cd7-422d-9ca6-39243bf67dca",
+      "facts_sha256": "5e2775bb1430480be5248d5d8a8de21fa66badc9c80f3de9c42ca759bf48ec79",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Mardu Heart-Piercer",
+      "mana_cost": "{3}{R}",
+      "type_line": "Creature — Human Archer",
+      "colored": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [
+        "Raid"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19232,
+      "module": "card_19232",
+      "path": "ktk/mardu_roughrider.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "10177654-c342-4537-a141-887a3fef13e8",
+      "facts_sha256": "cb9fe0a50344d7bf822ce16528145ab3d682d066a4f3208b4a52ace8cc1879ff",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Mardu Roughrider",
+      "mana_cost": "{2}{R}{W}{B}",
+      "type_line": "Creature — Orc Warrior",
+      "colored": [
+        1,
+        0,
+        1,
+        1,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19233,
+      "module": "card_19233",
+      "path": "ktk/master_of_pearls.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "aca9df28-2df6-477c-b5b8-8e1863c84356",
+      "facts_sha256": "67b31d20722bf214274acc61965a020e210b3be91e811f14b69d2bc2f92880f0",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Master of Pearls",
+      "mana_cost": "{1}{W}",
+      "type_line": "Creature — Human Monk",
+      "colored": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [
+        "Morph"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19234,
+      "module": "card_19234",
+      "path": "ktk/master_the_way.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "909a10f5-a607-474f-8b8b-0176fd840650",
+      "facts_sha256": "2a8e5fc79f50e16457c50465823fec7fe26227695f87668f3418aac4f0da5829",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Master the Way",
+      "mana_cost": "{3}{U}{R}",
+      "type_line": "Sorcery",
+      "colored": [
+        0,
+        1,
+        0,
+        1,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [],
+      "kind": 4,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19235,
+      "module": "card_19235",
+      "path": "ktk/meandering_towershell.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "45154dc6-ff0a-4e99-8528-689757d1778e",
+      "facts_sha256": "930bc956bc1869020845b588668748fdff8aaaf63ebe8f16293aad9038d66000",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Meandering Towershell",
+      "mana_cost": "{3}{G}{G}",
+      "type_line": "Creature — Turtle",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        2,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [
+        "Landwalk",
+        "Islandwalk"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19236,
+      "module": "card_19236",
+      "path": "ktk/mer_ek_nightblade.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "56a8554c-d427-44ca-a01d-9e12c89acd1e",
+      "facts_sha256": "700e90a3f3deb3ee603cbc48b45690d3650202b2e3fdf190f49c279038b41d0d",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Mer-Ek Nightblade",
+      "mana_cost": "{3}{B}",
+      "type_line": "Creature — Orc Assassin",
+      "colored": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [
+        "Outlast"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19237,
+      "module": "card_19237",
+      "path": "ktk/mindswipe.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "4682c39e-c21a-4c8b-bc63-9cbac59dc563",
+      "facts_sha256": "a85638e89dfafb7c6fbff70d909003f6fd5cbcd6dd45fe81f56e4da70282f4b1",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Mindswipe",
+      "mana_cost": "{X}{U}{R}",
+      "type_line": "Instant",
+      "colored": [
+        0,
+        1,
+        0,
+        1,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 8,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19238,
+      "module": "card_19238",
+      "path": "ktk/mistfire_weaver.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "9af9c353-6b71-46e7-8815-a920e012dbb8",
+      "facts_sha256": "90e0eaa337e8b1f2358eec4a0e9bc4092e84159b2555447de1d63a05394e2342",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Mistfire Weaver",
+      "mana_cost": "{3}{U}",
+      "type_line": "Creature — Djinn Wizard",
+      "colored": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [
+        "Flying",
+        "Morph"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19239,
+      "module": "card_19239",
+      "path": "ktk/molting_snakeskin.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "1a668556-da98-4f1e-b1f7-26b7d63357a1",
+      "facts_sha256": "2895910d449a845768d5af6c2db0e2dc641694ee380913934892161abbe237a9",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Molting Snakeskin",
+      "mana_cost": "{B}",
+      "type_line": "Enchantment — Aura",
+      "colored": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [
+        "Regenerate",
+        "Enchant"
+      ],
+      "kind": 32,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19240,
+      "module": "card_19240",
+      "path": "ktk/monastery_flock.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "fd05f23e-8974-445d-9059-d706a3740d89",
+      "facts_sha256": "d75f6592c2ca2587806680db60d96ca9a35cccde4dbaabcda2591d59ec3198aa",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Monastery Flock",
+      "mana_cost": "{2}{U}",
+      "type_line": "Creature — Bird",
+      "colored": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [
+        "Flying",
+        "Morph",
+        "Defender"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19241,
+      "module": "card_19241",
+      "path": "ktk/murderous_cut.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "c0ce7d5a-68fd-41f3-b5ba-a1a178cee9ec",
+      "facts_sha256": "ccebde5d56308d83862e92d1e5cc52c9be67eeaed731deaf758d2dcd53ac28f9",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Murderous Cut",
+      "mana_cost": "{4}{B}",
+      "type_line": "Instant",
+      "colored": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "generic": 4,
+      "oracle_keywords": [
+        "Delve"
+      ],
+      "kind": 8,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19242,
+      "module": "card_19242",
+      "path": "ktk/mystic_of_the_hidden_way.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "530853b4-68a0-4814-b0aa-ffeb5585cd43",
+      "facts_sha256": "f3367f06661a2a2781dfa9c78c83c3ff3fd470a4ed8169a18f625cfb90a5c68d",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Mystic of the Hidden Way",
+      "mana_cost": "{4}{U}",
+      "type_line": "Creature — Human Monk",
+      "colored": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 4,
+      "oracle_keywords": [
+        "Morph"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19243,
+      "module": "card_19243",
+      "path": "ktk/narset_enlightened_master.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "aeaf7768-ed67-487d-8506-e667babb88ba",
+      "facts_sha256": "1f53e6633e803e78b5c47d286aedbc713fbe2299fc61bbe8fed4615806c5b751",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Narset, Enlightened Master",
+      "mana_cost": "{3}{U}{R}{W}",
+      "type_line": "Legendary Creature — Human Monk",
+      "colored": [
+        1,
+        1,
+        0,
+        1,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [
+        "Hexproof",
+        "First strike"
+      ],
+      "kind": 1,
+      "legendary": true,
+      "basic": false
+    },
+    {
+      "index": 19244,
+      "module": "card_19244",
+      "path": "ktk/necropolis_fiend.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "bb714bc6-9f32-42f6-9064-f28a383675b5",
+      "facts_sha256": "c751efdaf6cdb5af02b9bb3486d75e9a83d2db60165b8fd4b57023593ab9a5f5",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Necropolis Fiend",
+      "mana_cost": "{7}{B}{B}",
+      "type_line": "Creature — Demon",
+      "colored": [
+        0,
+        0,
+        2,
+        0,
+        0,
+        0
+      ],
+      "generic": 7,
+      "oracle_keywords": [
+        "Flying",
+        "Delve"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19245,
+      "module": "card_19245",
+      "path": "ktk/pearl_lake_ancient.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "b7ae125c-955b-4cfd-9aeb-e6572c0d4d3d",
+      "facts_sha256": "992dba119b594ebaa4b841d300c80291aaafe969ec79ebdb276e886ac7782339",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Pearl Lake Ancient",
+      "mana_cost": "{5}{U}{U}",
+      "type_line": "Creature — Leviathan",
+      "colored": [
+        0,
+        2,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 5,
+      "oracle_keywords": [
+        "Prowess",
+        "Flash"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19246,
+      "module": "card_19246",
+      "path": "ktk/pine_walker.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "4c92b862-34c7-4195-bee3-bcc0cafad140",
+      "facts_sha256": "8d9404c1b89401a8d67ef3a6a9d9cd222255eddc46f0f0c23a69c91fecd9fcff",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Pine Walker",
+      "mana_cost": "{3}{G}{G}",
+      "type_line": "Creature — Elemental",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        2,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [
+        "Morph"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19247,
+      "module": "card_19247",
+      "path": "ktk/polluted_delta.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "ef86989d-ce80-4e55-aece-7d11710eeffa",
+      "facts_sha256": "9ee95d38cd772f63331f51baba9f37899c097d7cd9dc2792ba1bc05f7aa2b97a",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Polluted Delta",
+      "mana_cost": "",
+      "type_line": "Land",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 2,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19248,
+      "module": "card_19248",
+      "path": "ktk/ponyback_brigade.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "8cfb5181-8ab7-484b-8821-a62c561f762f",
+      "facts_sha256": "46835683dffbb560aa1c8df762db815d505b42dd2f379a648ca84f63a4de2162",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Ponyback Brigade",
+      "mana_cost": "{3}{R}{W}{B}",
+      "type_line": "Creature — Goblin Warrior",
+      "colored": [
+        1,
+        0,
+        1,
+        1,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [
+        "Morph"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19249,
+      "module": "card_19249",
+      "path": "ktk/quiet_contemplation.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "f87dfde4-8c57-4543-826c-6b3cf9c11b90",
+      "facts_sha256": "a1eb784d45b5f0335c5f75c07a5f00f890db60e14ec6d6ac037852203cd43405",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Quiet Contemplation",
+      "mana_cost": "{2}{U}",
+      "type_line": "Enchantment",
+      "colored": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [],
+      "kind": 32,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19250,
+      "module": "card_19250",
+      "path": "ktk/raiders_spoils.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "45fd14b9-d66a-452d-add4-36f512fff9c2",
+      "facts_sha256": "6577ed677e0baf2902f573228945899e2635ebd985fb3fc6f202cad5f1beeb94",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Raiders' Spoils",
+      "mana_cost": "{3}{B}",
+      "type_line": "Enchantment",
+      "colored": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [],
+      "kind": 32,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19251,
+      "module": "card_19251",
+      "path": "ktk/rakshasa_deathdealer.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "acdc17cf-8f8c-42ee-bede-481ce00cf4bf",
+      "facts_sha256": "88c43b4d036c6649f27ce876b9d0604955a913d0e81ef8f705f577022370ca9a",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Rakshasa Deathdealer",
+      "mana_cost": "{B}{G}",
+      "type_line": "Creature — Demon",
+      "colored": [
+        0,
+        0,
+        1,
+        0,
+        1,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [
+        "Regenerate"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19252,
+      "module": "card_19252",
+      "path": "ktk/rakshasa_vizier.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "9bdef081-1408-4125-82c3-04296dee05d5",
+      "facts_sha256": "d260ae0d040651702a42126f3ace87a9fde9c3bcc0c8ef4a93f78de729549793",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Rakshasa Vizier",
+      "mana_cost": "{2}{B}{G}{U}",
+      "type_line": "Creature — Demon",
+      "colored": [
+        0,
+        1,
+        1,
+        0,
+        1,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19253,
+      "module": "card_19253",
+      "path": "ktk/rattleclaw_mystic.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "84c9d8b8-8dd9-41fc-a2b6-af1ffb9090f9",
+      "facts_sha256": "57c75216fd38a7f4c67a4d70427de79239345e1c5ee0fae9989b90218d594892",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Rattleclaw Mystic",
+      "mana_cost": "{1}{G}",
+      "type_line": "Creature — Human Shaman",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [
+        "Morph"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19254,
+      "module": "card_19254",
+      "path": "ktk/retribution_of_the_ancients.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "550b8bee-1773-427b-b300-aaceff243e11",
+      "facts_sha256": "a58f9a21add5e61b4c3e9b1f19fbb8310094ad5b9ac9255dc82e094d251db328",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Retribution of the Ancients",
+      "mana_cost": "{B}",
+      "type_line": "Enchantment",
+      "colored": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 32,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19255,
+      "module": "card_19255",
+      "path": "ktk/rite_of_the_serpent.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "f009ef70-d718-45cf-bb22-e560484bbfe5",
+      "facts_sha256": "072b01a377e3fb71ceb297b6999d458dd7ddbc2b5cdf851802b94226b3ab2074",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Rite of the Serpent",
+      "mana_cost": "{4}{B}{B}",
+      "type_line": "Sorcery",
+      "colored": [
+        0,
+        0,
+        2,
+        0,
+        0,
+        0
+      ],
+      "generic": 4,
+      "oracle_keywords": [],
+      "kind": 4,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19256,
+      "module": "card_19256",
+      "path": "ktk/roar_of_challenge.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "9d83a1d3-ef0f-4134-a38b-c992d396592b",
+      "facts_sha256": "838e22961e9f320f735ecd5e7670ea3c423b23867e7c4d040ed4d0e174605913",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Roar of Challenge",
+      "mana_cost": "{2}{G}",
+      "type_line": "Sorcery",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [
+        "Ferocious"
+      ],
+      "kind": 4,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19257,
+      "module": "card_19257",
+      "path": "ktk/ruthless_ripper.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "cfbcd70b-d3a9-47e9-a8b3-b8134d00dff8",
+      "facts_sha256": "038cfb5d7a1d9b7d3399b0a089b77b4f1aaee748d95102f2928e6e7908425d32",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Ruthless Ripper",
+      "mana_cost": "{B}",
+      "type_line": "Creature — Human Assassin",
+      "colored": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [
+        "Morph",
+        "Deathtouch"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19258,
+      "module": "card_19258",
+      "path": "ktk/sage_of_the_inward_eye.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "02c741d0-99d3-48e5-9846-0fea5a0a29fe",
+      "facts_sha256": "6f212e72e1b3339f77b876532efbc93284c970bdd90a8ab0523ec90a58c79baa",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Sage of the Inward Eye",
+      "mana_cost": "{2}{U}{R}{W}",
+      "type_line": "Creature — Djinn Wizard",
+      "colored": [
+        1,
+        1,
+        0,
+        1,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [
+        "Flying"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19259,
+      "module": "card_19259",
+      "path": "ktk/sage_eye_harrier.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "589d1c6e-5808-424c-a6e4-dadef90d119e",
+      "facts_sha256": "ac1f71da9c875bf155ac14255e2f25a33b28713ccd113465a31ba15d857cd580",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Sage-Eye Harrier",
+      "mana_cost": "{4}{W}",
+      "type_line": "Creature — Bird Warrior",
+      "colored": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 4,
+      "oracle_keywords": [
+        "Flying",
+        "Morph"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19260,
+      "module": "card_19260",
+      "path": "ktk/sagu_archer.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "cf8a8482-e243-4155-bc21-a1e474c6f1e7",
+      "facts_sha256": "9e8e145dffb23e29472c64ce9232abfa49d69c1726479387f97806dc7fea550d",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Sagu Archer",
+      "mana_cost": "{4}{G}",
+      "type_line": "Creature — Snake Archer",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "generic": 4,
+      "oracle_keywords": [
+        "Reach",
+        "Morph"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19261,
+      "module": "card_19261",
+      "path": "ktk/sagu_mauler.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "8d877ee9-1751-48a1-9f2f-02897dae153b",
+      "facts_sha256": "497ba8bc8a2e6e4c1bc873a033708eb0338e7b2f75bf943b4b4e80b756a86bbb",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Sagu Mauler",
+      "mana_cost": "{4}{G}{U}",
+      "type_line": "Creature — Beast",
+      "colored": [
+        0,
+        1,
+        0,
+        0,
+        1,
+        0
+      ],
+      "generic": 4,
+      "oracle_keywords": [
+        "Morph",
+        "Hexproof",
+        "Trample"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19262,
+      "module": "card_19262",
+      "path": "ktk/salt_road_patrol.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "b101943b-23f1-450f-a722-13761dc33419",
+      "facts_sha256": "7e998d79478ef1ed622564a335b8f840b078380dffbc5d5a455127ef14df26cd",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Salt Road Patrol",
+      "mana_cost": "{3}{W}",
+      "type_line": "Creature — Human Scout",
+      "colored": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [
+        "Outlast"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19263,
+      "module": "card_19263",
+      "path": "ktk/sarkhan_the_dragonspeaker.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "80c26f58-04b0-4db0-b84e-9b136609abe0",
+      "facts_sha256": "1af146f173c2b6eb224b544b47aa97711d0ca880ba04ba3b5483cc0048963c78",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Sarkhan, the Dragonspeaker",
+      "mana_cost": "{3}{R}{R}",
+      "type_line": "Legendary Planeswalker — Sarkhan",
+      "colored": [
+        0,
+        0,
+        0,
+        2,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [],
+      "kind": 64,
+      "legendary": true,
+      "basic": false
+    },
+    {
+      "index": 19264,
+      "module": "card_19264",
+      "path": "ktk/savage_knuckleblade.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "5a4fabfe-a641-49b7-8134-9d9edeb8bf1b",
+      "facts_sha256": "114a10abc1c0deea1c493afb0c72901d8cf7f9bc252184001d281b3706617dd2",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Savage Knuckleblade",
+      "mana_cost": "{G}{U}{R}",
+      "type_line": "Creature — Ogre Warrior",
+      "colored": [
+        0,
+        1,
+        0,
+        1,
+        1,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19265,
+      "module": "card_19265",
+      "path": "ktk/scion_of_glaciers.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "9d49cef5-8f9c-46cd-aa5e-7861fc1dcaa4",
+      "facts_sha256": "58aeec85137a8e31358defacc723370cb997783eb5aa25927b90adc724887217",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Scion of Glaciers",
+      "mana_cost": "{2}{U}{U}",
+      "type_line": "Creature — Elemental",
+      "colored": [
+        0,
+        2,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19266,
+      "module": "card_19266",
+      "path": "ktk/secret_plans.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "7d0d7480-fddf-4841-bc2a-239e03f97f60",
+      "facts_sha256": "3a7c4d795a60ecf099b08f61ea64492e5cd99d0da3e6fd475353a592738a5825",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Secret Plans",
+      "mana_cost": "{G}{U}",
+      "type_line": "Enchantment",
+      "colored": [
+        0,
+        1,
+        0,
+        0,
+        1,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 32,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19267,
+      "module": "card_19267",
+      "path": "ktk/see_the_unwritten.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "b0060b32-b856-4ff7-a113-cec2dc8f8dc6",
+      "facts_sha256": "1c2ff50b81a5215c90d13140dc18ff510798bd690fdd7de0346d9ce4efdc2a5e",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "See the Unwritten",
+      "mana_cost": "{4}{G}{G}",
+      "type_line": "Sorcery",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        2,
+        0
+      ],
+      "generic": 4,
+      "oracle_keywords": [
+        "Ferocious"
+      ],
+      "kind": 4,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19268,
+      "module": "card_19268",
+      "path": "ktk/seek_the_horizon.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "7537b482-7626-4b65-8b67-53b99baf1872",
+      "facts_sha256": "e64b4de67746a42581dd625d199b7bf681a573e4cd03c27a131d05b2899ece16",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Seek the Horizon",
+      "mana_cost": "{3}{G}",
+      "type_line": "Sorcery",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [],
+      "kind": 4,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19269,
+      "module": "card_19269",
+      "path": "ktk/set_adrift.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "f27f51e1-b881-4639-9d36-47cdf2a61117",
+      "facts_sha256": "6a2e094fad2cdac0bd7fae03dbff594e83b1119b60f10ac46e3e8e93d587d0bb",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Set Adrift",
+      "mana_cost": "{5}{U}",
+      "type_line": "Sorcery",
+      "colored": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 5,
+      "oracle_keywords": [
+        "Delve"
+      ],
+      "kind": 4,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19270,
+      "module": "card_19270",
+      "path": "ktk/sidisi_s_pet.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "9b183d76-1dee-4ecf-9226-e1aa600b1247",
+      "facts_sha256": "14f2290ee8be82f0bf3f3f2d7b1fbb6e7dff0953a933b4be99aea3d04faa3d2f",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Sidisi's Pet",
+      "mana_cost": "{3}{B}",
+      "type_line": "Creature — Zombie Ape",
+      "colored": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [
+        "Lifelink",
+        "Morph"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19271,
+      "module": "card_19271",
+      "path": "ktk/sidisi_brood_tyrant.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "3fad7072-21e3-446e-a28f-615038c8bfea",
+      "facts_sha256": "f49e1b364e62fa382169f50cd5fabcf3fac7561d8a84fcbb6f456fed350a8376",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Sidisi, Brood Tyrant",
+      "mana_cost": "{1}{B}{G}{U}",
+      "type_line": "Legendary Creature — Snake Shaman",
+      "colored": [
+        0,
+        1,
+        1,
+        0,
+        1,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [
+        "Mill"
+      ],
+      "kind": 1,
+      "legendary": true,
+      "basic": false
+    },
+    {
+      "index": 19272,
+      "module": "card_19272",
+      "path": "ktk/siege_rhino.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "e1087ce2-e3c2-4ab1-bd08-1dc9ab70f12f",
+      "facts_sha256": "0d2e929eeec2a09b4b5dd29714d534d9d7752108d7fbc76556a3edf1a68cfe4e",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Siege Rhino",
+      "mana_cost": "{1}{W}{B}{G}",
+      "type_line": "Creature — Rhino",
+      "colored": [
+        1,
+        0,
+        1,
+        0,
+        1,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [
+        "Trample"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19273,
+      "module": "card_19273",
+      "path": "ktk/smoke_teller.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "387a5937-cdbd-4e8e-8efb-4d444aa9cbc9",
+      "facts_sha256": "3223d286bfaaa5e84f8f1ef540665cd93c9673bbfc8046dbf716fc676a5cd364",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Smoke Teller",
+      "mana_cost": "{1}{G}",
+      "type_line": "Creature — Human Shaman",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19274,
+      "module": "card_19274",
+      "path": "ktk/snowhorn_rider.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "3d5a753b-ed2d-4646-ade3-5daeba2a7270",
+      "facts_sha256": "1a94131011c6e5a7d6a9af6d0a46cf14e7a3ff144af5cfca2e512f7b785dfe34",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Snowhorn Rider",
+      "mana_cost": "{3}{G}{U}{R}",
+      "type_line": "Creature — Human Warrior",
+      "colored": [
+        0,
+        1,
+        0,
+        1,
+        1,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [
+        "Morph",
+        "Trample"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19275,
+      "module": "card_19275",
+      "path": "ktk/sorin_solemn_visitor.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "1f1f1ae7-dd00-4825-832e-3a049cf8ce73",
+      "facts_sha256": "12da90e0700a2d008cb9bc9530d7fa857c352a357d177064618d9ef781f2da4e",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Sorin, Solemn Visitor",
+      "mana_cost": "{2}{W}{B}",
+      "type_line": "Legendary Planeswalker — Sorin",
+      "colored": [
+        1,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [],
+      "kind": 64,
+      "legendary": true,
+      "basic": false
+    },
+    {
+      "index": 19276,
+      "module": "card_19276",
+      "path": "ktk/stubborn_denial.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "3adc3af3-5086-4d61-b38c-c1dddeaeebe6",
+      "facts_sha256": "a4bd68d99c736e9ca8066d5eeae796a1fdde2746086d098c863fec48b314c43f",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Stubborn Denial",
+      "mana_cost": "{U}",
+      "type_line": "Instant",
+      "colored": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [
+        "Ferocious"
+      ],
+      "kind": 8,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19277,
+      "module": "card_19277",
+      "path": "ktk/sultai_ascendancy.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "06e92ab3-c781-4f32-9ada-09a388047067",
+      "facts_sha256": "c34a27db9a492c662ac45b562e5d621656e54bf70beeb718952fc5a80d9e1d91",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Sultai Ascendancy",
+      "mana_cost": "{B}{G}{U}",
+      "type_line": "Enchantment",
+      "colored": [
+        0,
+        1,
+        1,
+        0,
+        1,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [
+        "Surveil"
+      ],
+      "kind": 32,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19278,
+      "module": "card_19278",
+      "path": "ktk/sultai_charm.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "46ed38d1-e642-4cea-99ed-a9c17fd982b1",
+      "facts_sha256": "52f4781854160f7342b0a450b587cd8448d2767f94e577d8687cfb286dddec85",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Sultai Charm",
+      "mana_cost": "{B}{G}{U}",
+      "type_line": "Instant",
+      "colored": [
+        0,
+        1,
+        1,
+        0,
+        1,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 8,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19279,
+      "module": "card_19279",
+      "path": "ktk/sultai_flayer.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "df621822-c811-40fa-99c1-ea9920bcd2e2",
+      "facts_sha256": "4f0996fe3d1327cac9e97ef3351f69159b017cfd646bc3f4bc06674a35bd0239",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Sultai Flayer",
+      "mana_cost": "{3}{G}",
+      "type_line": "Creature — Snake Shaman",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19280,
+      "module": "card_19280",
+      "path": "ktk/sultai_soothsayer.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "5fe127e0-ee38-4f80-969b-13e84712a26f",
+      "facts_sha256": "fc130c47e98ce62ad6e816172c3034728a0bc2df346f5db23da8ce71cfd37f76",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Sultai Soothsayer",
+      "mana_cost": "{2}{B}{G}{U}",
+      "type_line": "Creature — Snake Shaman",
+      "colored": [
+        0,
+        1,
+        1,
+        0,
+        1,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19281,
+      "module": "card_19281",
+      "path": "ktk/surrak_dragonclaw.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "7c766365-82c2-46d6-8521-42e73129f4ef",
+      "facts_sha256": "28d096be9385dafafd1868d36a44e56ff10c14a76e696a6ac01280e8ad5d7edb",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Surrak Dragonclaw",
+      "mana_cost": "{2}{G}{U}{R}",
+      "type_line": "Legendary Creature — Human Warrior",
+      "colored": [
+        0,
+        1,
+        0,
+        1,
+        1,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [
+        "Flash"
+      ],
+      "kind": 1,
+      "legendary": true,
+      "basic": false
+    },
+    {
+      "index": 19282,
+      "module": "card_19282",
+      "path": "ktk/suspension_field.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "baf8310f-5baf-459e-95ae-6b43a1d47e24",
+      "facts_sha256": "9553c96926169c84c324eabcb3a809b544ed8176c53e02420e075ee8dd909f25",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Suspension Field",
+      "mana_cost": "{1}{W}",
+      "type_line": "Enchantment",
+      "colored": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [],
+      "kind": 32,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19283,
+      "module": "card_19283",
+      "path": "ktk/swarm_of_bloodflies.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "767e4aa9-527f-425f-bffb-6d842e1fbb74",
+      "facts_sha256": "8c9b18eddeadc18f8957d039895cb5eca40dd5cf7b75461861ffe363484940ec",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Swarm of Bloodflies",
+      "mana_cost": "{4}{B}",
+      "type_line": "Creature — Insect",
+      "colored": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "generic": 4,
+      "oracle_keywords": [
+        "Flying"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19284,
+      "module": "card_19284",
+      "path": "ktk/take_up_arms.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "61e2d557-f08d-489b-94c8-aff87e5189f9",
+      "facts_sha256": "f58515ece23beb35bd93c5f494b080e2899f683dc0e2f5d27798528483b987c4",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Take Up Arms",
+      "mana_cost": "{4}{W}",
+      "type_line": "Instant",
+      "colored": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 4,
+      "oracle_keywords": [],
+      "kind": 8,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19285,
+      "module": "card_19285",
+      "path": "ktk/temur_ascendancy.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "e68dc47c-692f-4420-9799-eee104017273",
+      "facts_sha256": "7c60f4cc81cbcf5c8e0fe7fa4648a1b736272ef4ca736dff936082778f9fe8bc",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Temur Ascendancy",
+      "mana_cost": "{G}{U}{R}",
+      "type_line": "Enchantment",
+      "colored": [
+        0,
+        1,
+        0,
+        1,
+        1,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 32,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19286,
+      "module": "card_19286",
+      "path": "ktk/temur_charger.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "a0665c10-e652-4608-920b-66206c0e5905",
+      "facts_sha256": "9f7e749d3916122cc7c17982ed6fd9822839eb1cfd9cc6610808db2af492152b",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Temur Charger",
+      "mana_cost": "{1}{G}",
+      "type_line": "Creature — Horse",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [
+        "Morph"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19287,
+      "module": "card_19287",
+      "path": "ktk/temur_charm.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "418bc6c8-972b-4f07-aac0-8d003b9c1b17",
+      "facts_sha256": "9ebb9f9ccbda12c1c44598067664f4c5e449b3d0f9a46d1d92e0609faafa169b",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Temur Charm",
+      "mana_cost": "{G}{U}{R}",
+      "type_line": "Instant",
+      "colored": [
+        0,
+        1,
+        0,
+        1,
+        1,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [
+        "Fight"
+      ],
+      "kind": 8,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19288,
+      "module": "card_19288",
+      "path": "ktk/thousand_winds.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "81b50d34-d778-4606-80de-0e0780610d1f",
+      "facts_sha256": "c5740c86d5f46f81d39308e32f53efd11db8a1697f84208d90ca1581a71e8053",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Thousand Winds",
+      "mana_cost": "{4}{U}{U}",
+      "type_line": "Creature — Elemental",
+      "colored": [
+        0,
+        2,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 4,
+      "oracle_keywords": [
+        "Flying",
+        "Morph"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19289,
+      "module": "card_19289",
+      "path": "ktk/timely_hordemate.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "9ace6510-7876-48e4-9cae-1c24f2229e03",
+      "facts_sha256": "48478e5aebd87d4f3e950aa4d6d943e46d8c290614f6d702f8b4b0d6ff8bd45f",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Timely Hordemate",
+      "mana_cost": "{3}{W}",
+      "type_line": "Creature — Human Warrior",
+      "colored": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [
+        "Raid"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19290,
+      "module": "card_19290",
+      "path": "ktk/tomb_of_the_spirit_dragon.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "22f6391e-2634-440f-af1b-9581d1bff818",
+      "facts_sha256": "cfde106963b4782ecfc42135879b43b47782fb3e83c9f1a212a1cbe73b697b55",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Tomb of the Spirit Dragon",
+      "mana_cost": "",
+      "type_line": "Land",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 2,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19291,
+      "module": "card_19291",
+      "path": "ktk/trail_of_mystery.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "0e09aaba-5c32-4a45-8a07-b69e873510ef",
+      "facts_sha256": "07ec6460f2ec22de5cbac9d261fa061f2f98a48557a7218515aede8f0e7b0c32",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Trail of Mystery",
+      "mana_cost": "{1}{G}",
+      "type_line": "Enchantment",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [],
+      "kind": 32,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19292,
+      "module": "card_19292",
+      "path": "ktk/trap_essence.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "d64adb26-62c4-44aa-bc2e-d05bd1cf657b",
+      "facts_sha256": "dcc6ed37a2a99112672f08cff209595cd69ecb11ec9e6a2e8777b081bac0a5bc",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Trap Essence",
+      "mana_cost": "{G}{U}{R}",
+      "type_line": "Instant",
+      "colored": [
+        0,
+        1,
+        0,
+        1,
+        1,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 8,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19293,
+      "module": "card_19293",
+      "path": "ktk/treasure_cruise.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "5b6bdf5a-2742-4851-92cd-a857a3852836",
+      "facts_sha256": "9818c8d32ba5e88bdcdf207c8d7f0c82a3a08fe4afe84572e973fd43db30596c",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Treasure Cruise",
+      "mana_cost": "{7}{U}",
+      "type_line": "Sorcery",
+      "colored": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 7,
+      "oracle_keywords": [
+        "Delve"
+      ],
+      "kind": 4,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19294,
+      "module": "card_19294",
+      "path": "ktk/tuskguard_captain.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "aa149597-087a-4e1f-953c-2cd04e90a93b",
+      "facts_sha256": "dbb434133206d6cdd028b9510471b507ee2b45e07cf1e0e0bab8a1433ca0b429",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Tuskguard Captain",
+      "mana_cost": "{2}{G}",
+      "type_line": "Creature — Human Warrior",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [
+        "Outlast"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19295,
+      "module": "card_19295",
+      "path": "ktk/ugin_s_nexus.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "fe2afa18-54d0-4595-af27-256398793a42",
+      "facts_sha256": "50d0e687f22fd85eb8b733f2f501a9f49fcf0940999c1df0992e7bc992762131",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Ugin's Nexus",
+      "mana_cost": "{5}",
+      "type_line": "Legendary Artifact",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 5,
+      "oracle_keywords": [],
+      "kind": 16,
+      "legendary": true,
+      "basic": false
+    },
+    {
+      "index": 19296,
+      "module": "card_19296",
+      "path": "ktk/utter_end.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "cba94732-1f1f-4ffd-9aba-45db990043fa",
+      "facts_sha256": "f5c38fe70bfe21dfa4009e9356bc4fae35c8f275edcea0931b845e75a13ec802",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Utter End",
+      "mana_cost": "{2}{W}{B}",
+      "type_line": "Instant",
+      "colored": [
+        1,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [],
+      "kind": 8,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19297,
+      "module": "card_19297",
+      "path": "ktk/venerable_lammasu.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "359c6272-fcb5-4d3f-a4b5-4209e354a044",
+      "facts_sha256": "fa0b2b7ad4b64e7112e9b43b9dd88b802727e229e7bfa40ff34398aa02f1fe9e",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Venerable Lammasu",
+      "mana_cost": "{6}{W}",
+      "type_line": "Creature — Lammasu",
+      "colored": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 6,
+      "oracle_keywords": [
+        "Flying"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19298,
+      "module": "card_19298",
+      "path": "ktk/villainous_wealth.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "f2fae95d-074b-4c0c-99cd-f9385a424c05",
+      "facts_sha256": "99a1260c74a36c42e659035ddf9f24d05206b8781d19a13cf67e7c9155d676a9",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Villainous Wealth",
+      "mana_cost": "{X}{B}{G}{U}",
+      "type_line": "Sorcery",
+      "colored": [
+        0,
+        1,
+        1,
+        0,
+        1,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 4,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19299,
+      "module": "card_19299",
+      "path": "ktk/war_behemoth.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "4792a05e-b557-4132-8303-235feefe0d99",
+      "facts_sha256": "1da30009c376dfcf069348ed1839a0c9104e5eef78c51821e3f52ceabd0289e5",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "War Behemoth",
+      "mana_cost": "{5}{W}",
+      "type_line": "Creature — Beast",
+      "colored": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 5,
+      "oracle_keywords": [
+        "Morph"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19300,
+      "module": "card_19300",
+      "path": "ktk/war_name_aspirant.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "448c84f9-712b-4970-8719-2ab9c2a59d20",
+      "facts_sha256": "dda0de748bbe67420a47e01ce7f0e267c2709e9e94b7c4c4fb35a0f8550d151f",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "War-Name Aspirant",
+      "mana_cost": "{1}{R}",
+      "type_line": "Creature — Human Warrior",
+      "colored": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [
+        "Raid"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19301,
+      "module": "card_19301",
+      "path": "ktk/warden_of_the_eye.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "5342ce88-4afc-431c-814a-054e5fca4b9e",
+      "facts_sha256": "10fa66cbc6ab321d21ddccdb0cae789773e3fed101ec769d1b316b532b40bf56",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Warden of the Eye",
+      "mana_cost": "{2}{U}{R}{W}",
+      "type_line": "Creature — Djinn Wizard",
+      "colored": [
+        1,
+        1,
+        0,
+        1,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19302,
+      "module": "card_19302",
+      "path": "ktk/watcher_of_the_roost.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "92cf18ab-dd7b-4bc8-8b85-a81b8cb5192c",
+      "facts_sha256": "f18440fa01554adae8df33e6d83f484b650d401f85b7b4eee0839a4df7c556d0",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Watcher of the Roost",
+      "mana_cost": "{2}{W}",
+      "type_line": "Creature — Bird Soldier",
+      "colored": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [
+        "Flying",
+        "Morph"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19303,
+      "module": "card_19303",
+      "path": "ktk/waterwhirl.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "77636154-962f-4ca8-85e7-c0c9c0c3cd2d",
+      "facts_sha256": "f3a92d3016d3dcc1d65337d6ee088a72c3807ebecf8022c37f781adf67c9c552",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Waterwhirl",
+      "mana_cost": "{4}{U}{U}",
+      "type_line": "Instant",
+      "colored": [
+        0,
+        2,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 4,
+      "oracle_keywords": [],
+      "kind": 8,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19304,
+      "module": "card_19304",
+      "path": "ktk/windstorm.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "9969b822-2ead-4956-bac2-875ffd90e872",
+      "facts_sha256": "7883acb748c7cc2129a2daca067f60e1605f05860ac4433953b47d0514794dff",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Windstorm",
+      "mana_cost": "{X}{G}",
+      "type_line": "Instant",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 8,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19305,
+      "module": "card_19305",
+      "path": "ktk/windswept_heath.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "29737a60-3ebd-40d9-b935-c4f54b90d45d",
+      "facts_sha256": "d8bca938f9b48eff0e53c6b9efe5ac13b129833ae8c6b21f9cef977ad2d053e5",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Windswept Heath",
+      "mana_cost": "",
+      "type_line": "Land",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 2,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19306,
+      "module": "card_19306",
+      "path": "ktk/wingmate_roc.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "5badc2e8-a7d6-48c7-b594-65db953d9d57",
+      "facts_sha256": "24b9a04a81e552eb022fd4be2a08306f6d7afe503e384c6c238ed249716c1ff6",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Wingmate Roc",
+      "mana_cost": "{3}{W}{W}",
+      "type_line": "Creature — Bird",
+      "colored": [
+        2,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [
+        "Flying",
+        "Raid"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19307,
+      "module": "card_19307",
+      "path": "ktk/winterflame.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "8d3a0b81-1895-47a8-87a3-3e4093cbd951",
+      "facts_sha256": "369dac681d5a166577b482f83c4bb5b3d2d184e488b2de841bbbb1c986d1e18b",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Winterflame",
+      "mana_cost": "{1}{U}{R}",
+      "type_line": "Instant",
+      "colored": [
+        0,
+        1,
+        0,
+        1,
+        0,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [],
+      "kind": 8,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19308,
+      "module": "card_19308",
+      "path": "ktk/witness_of_the_ages.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "afeb9de8-7030-4797-a9c8-5a99de3c410f",
+      "facts_sha256": "3d4906772ce49063835d0165f45f3d18548bd8e1ef01e42c8a729097d65a109f",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Witness of the Ages",
+      "mana_cost": "{6}",
+      "type_line": "Artifact Creature — Golem",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 6,
+      "oracle_keywords": [
+        "Morph"
+      ],
+      "kind": 17,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19309,
+      "module": "card_19309",
+      "path": "ktk/wooded_foothills.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "6587a463-a108-4854-b6d1-944e89b8c8a4",
+      "facts_sha256": "8f0c73d647829015f127317dcc8fab1a06b6ec2bff5fbb0746ec963a1f82f43d",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Wooded Foothills",
+      "mana_cost": "",
+      "type_line": "Land",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 2,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19310,
+      "module": "card_19310",
+      "path": "ktk/woolly_loxodon.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "b588df7a-64d8-449e-b573-13badc8cdf56",
+      "facts_sha256": "99db7ba50fdb72f0e5de96477bfd13caf634b9dd03c35aae6eed0f3486dec34f",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Woolly Loxodon",
+      "mana_cost": "{5}{G}{G}",
+      "type_line": "Creature — Elephant Warrior",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        2,
+        0
+      ],
+      "generic": 5,
+      "oracle_keywords": [
+        "Morph"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19311,
+      "module": "card_19311",
+      "path": "ktk/zurgo_helmsmasher.rs",
+      "set": "ktk",
+      "category": "physical",
+      "oracle_id": "6c48d888-9f5d-43f4-adbd-61dbdba09260",
+      "facts_sha256": "b6e5e54b31d3be94b62355d9e70fb5396e1935e2d2f64afc77381bd929065940",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Zurgo Helmsmasher",
+      "mana_cost": "{2}{R}{W}{B}",
+      "type_line": "Legendary Creature — Orc Warrior",
+      "colored": [
+        1,
+        0,
+        1,
+        1,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [
+        "Haste"
+      ],
+      "kind": 1,
+      "legendary": true,
+      "basic": false
+    },
+    {
+      "index": 19312,
+      "module": "card_19312",
+      "path": "ktk/token_bird.rs",
+      "set": "ktk",
+      "category": "token",
+      "oracle_id": null,
+      "facts_sha256": null,
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "@token/ktk-bird",
+      "mana_cost": "",
+      "type_line": "Creature — Bird",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [
+        "Flying"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19313,
+      "module": "card_19313",
+      "path": "ktk/token_vampire.rs",
+      "set": "ktk",
+      "category": "token",
+      "oracle_id": null,
+      "facts_sha256": null,
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "@token/ktk-vampire",
+      "mana_cost": "",
+      "type_line": "Creature — Vampire",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [
+        "Flying"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19314,
+      "module": "card_19314",
+      "path": "ktk/token_goblin_haste.rs",
+      "set": "ktk",
+      "category": "token",
+      "oracle_id": null,
+      "facts_sha256": null,
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "@token/ktk-goblin-haste",
+      "mana_cost": "",
+      "type_line": "Creature — Goblin",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19315,
+      "module": "card_19315",
+      "path": "ktk/token_snake.rs",
+      "set": "ktk",
+      "category": "token",
+      "oracle_id": null,
+      "facts_sha256": null,
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "@token/ktk-snake",
+      "mana_cost": "",
+      "type_line": "Creature — Snake",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19316,
+      "module": "card_19316",
+      "path": "ktk/token_spirit_warrior.rs",
+      "set": "ktk",
+      "category": "token",
+      "oracle_id": null,
+      "facts_sha256": null,
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "@token/ktk-spirit-warrior",
+      "mana_cost": "",
+      "type_line": "Creature — Spirit Warrior",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19317,
+      "module": "card_19317",
+      "path": "ktk/emblem_sarkhan_the_dragonspeaker.rs",
+      "set": "ktk",
+      "category": "emblem",
+      "oracle_id": null,
+      "facts_sha256": null,
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "@emblem/ktk-sarkhan-the-dragonspeaker",
+      "mana_cost": "",
+      "type_line": "Emblem — Sarkhan",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 0,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19318,
+      "module": "card_19318",
+      "path": "ktk/emblem_sorin_solemn_visitor.rs",
+      "set": "ktk",
+      "category": "emblem",
+      "oracle_id": null,
+      "facts_sha256": null,
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "@emblem/ktk-sorin-solemn-visitor",
+      "mana_cost": "",
+      "type_line": "Emblem — Sorin",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 0,
       "legendary": false,
       "basic": false
     }

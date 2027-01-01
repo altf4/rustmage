@@ -779,6 +779,16 @@ impl Announcement {
                 .additional
                 .and_then(|mut cost| {
                     match cost.kind {
+                        EffectChoiceKind::ExileXGraveyardCards => {
+                            cost.kind = EffectChoiceKind::ExileGraveyardCards(
+                                std::num::NonZeroU32::new(self.item.x?)?.get(),
+                            );
+                        }
+                        EffectChoiceKind::RemoveChosenXPermanentCounters {
+                            ref mut amount, ..
+                        } if amount.is_none() => {
+                            *amount = Some(std::num::NonZeroU32::new(self.item.x?)?);
+                        }
                         EffectChoiceKind::ExileGraveyardLinkedPositiveX(None) => {
                             let count = std::num::NonZeroU32::new(self.item.x?)?;
                             cost.kind =

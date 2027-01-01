@@ -1,0 +1,63 @@
+{
+  "name": "Disowned Ancestor",
+  "catalogue_id": 19189,
+  "oracle_id": "192603a4-720e-4c53-bee5-4f2826c1ed7f",
+  "facts_sha256": "7ce65b1d7706f7223bfa700aa1d3796d800fd590245c1ca10226610b34001a5a",
+  "physical_metadata_sha256": "202a9a8bfd364406f79fa38787ce05337960d8c8d62addaa2a6301d1f9e32c48",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/d/DisownedAncestor.java",
+  "java_sha256": "4671a5a94029adc1d0c400288aefaf367503925b34c5467099cec826fbc18838",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/costs/mana/ManaCostsImpl.java",
+      "sha256": "688c76a95c8de7351eda3a0f3aafc95d8d01b0b0db70970a286cd60e537b6154"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/OutlastAbility.java",
+      "sha256": "48d72bb8f7c6aa3a8d759c558ac8ba37abe60a37053223a7ad6dc84e64fc49aa"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/mechanics-khans-tarkir",
+  "scryfall_reference": {
+    "scryfall_id": "2d8bd496-632d-4d6d-a529-f35cf3222de7",
+    "set": "ktk",
+    "collector_number": "70",
+    "uri": "https://scryfall.com/card/ktk/70/disowned-ancestor?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/2d8bd496-632d-4d6d-a529-f35cf3222de7",
+    "type_line": "Creature — Spirit Warrior",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Aktk+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "813b8bf22f3ace34ff5513adef9f74f232fd5685287d1bc2d742c11519c11cd7",
+    "oracle_text_sha256": "dd0450b36cce6e52f13d384f015178aae5350c60fc845bc12847742ef4c2e97e"
+  },
+  "complete": true,
+  "rules_tests": [
+    "ktk_black_red_cards::outlast_requires_sorcery_timing_and_retribution_spends_the_deathtouch_counters"
+  ]
+}

@@ -185,6 +185,7 @@ impl Game {
 pub(super) struct StaticBlockRules {
     counter_evasion: [bool; 2],
     odd_blockers_only: [bool; 2],
+    additional_blocks: [usize; 2],
     attached_flying_only: linear::IdSet,
     pair_sources: Vec<CardId>,
 }
@@ -195,15 +196,29 @@ impl StaticBlockRules {
         let mut rules = Self {
             counter_evasion: [false; 2],
             odd_blockers_only: [false; 2],
+            additional_blocks: [0; 2],
             attached_flying_only: linear::IdSet::default(),
             pair_sources: Vec::new(),
         };
+        let query = std::cell::LazyCell::new(|| game.characteristic_query());
         for &source in legality_work::rows(&game.state.static_sources) {
             #[cfg(feature = "test-support")]
             STATIC_BLOCK_RULE_ROWS.set(STATIC_BLOCK_RULE_ROWS.get().saturating_add(1));
             let object = &game.state.objects[source as usize];
             if object.zone != Zone::Battlefield {
                 continue;
+            }
+            // One controller total per immutable visit, shared by the menu,
+            // requirement witnesses and the exact raw declaration check.
+            for (index, group) in object.card.static_ability_groups().iter().enumerate() {
+                for fragment in group.fragments {
+                    if let ControlledAdditionalBlocks(extra) = *fragment
+                        && query.continuous_group_available(game.object_ref(source), index, group)
+                    {
+                        let total = &mut rules.additional_blocks[object.controller.index()];
+                        *total = total.saturating_add(usize::from(extra));
+                    }
+                }
             }
             let counter_evasion = |fragment: &StaticAbilityFragment| {
                 matches!(
@@ -424,6 +439,13 @@ impl Game {
         let object = self.object_ref(blocker);
         let limit = usize::MAX;
         let mut slots = 1usize;
+        // Eligibility (including the live creature type) is checked separately.
+        if !self.state.static_sources.is_empty() {
+            let controller = self.state.objects[blocker as usize].controller;
+            slots = slots.saturating_add(
+                ability_evaluation::static_block_rules(self).additional_blocks[controller.index()],
+            );
+        }
         if let Some(rules) = &self.state.combat_rules
             && let Ok(i) = rules
                 .extra_blocks

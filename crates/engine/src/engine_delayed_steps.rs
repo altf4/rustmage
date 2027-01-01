@@ -6,6 +6,10 @@ use super::*;
 pub struct DelayedStep {
     pub steps: &'static [Step],
     pub active_player: Option<Player>,
+    /// Dormant through this turn and opponents' turns. Arm and assign
+    /// the expiration only at the start of the next actual matching turn.
+    #[serde(skip_serializing_if = "is_false")]
+    pub wait_for_next_turn: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub expires_turn: Option<u32>,
     pub item: SpellView,
@@ -117,6 +121,7 @@ impl Game {
             .push(DelayedStep {
                 steps,
                 active_player,
+                wait_for_next_turn: false,
                 expires_turn,
                 item: packet,
             });
@@ -152,7 +157,9 @@ impl Game {
         }
         let rows = std::mem::take(&mut state.delayed_steps);
         let (ready, retained): (Vec<_>, Vec<_>) = rows.into_iter().partition(|row| {
-            row.steps.contains(&step) && row.active_player.is_none_or(|p| p == self.state.active)
+            !row.wait_for_next_turn
+                && row.steps.contains(&step)
+                && row.active_player.is_none_or(|p| p == self.state.active)
         });
         state.delayed_steps = retained.into();
         for row in ready {
@@ -298,6 +305,49 @@ impl Game {
             self.stage_entries(moves, None);
         }
     }
+    pub(super) fn exile_source_until_next_turn_attackers(
+        &mut self,
+        item: &SpellView,
+        ability: u16,
+    ) {
+        let Some(source) = item.source else { return };
+        let Some(event) = self.exile_moving_source(source.object, Zone::Battlefield) else {
+            return;
+        };
+        let packet = self.delayed_step_packet(item, ability, event.objects_after());
+        self.state
+            .linked_choices
+            .get_or_insert_default()
+            .delayed_steps
+            .push(DelayedStep {
+                steps: &[Step::Attackers],
+                active_player: Some(item.controller),
+                wait_for_next_turn: true,
+                expires_turn: None,
+                item: packet,
+            });
+    }
+
+    pub(super) fn return_delayed_exiles_attacking(&mut self, item: &SpellView) {
+        let moves: Vec<_> = self
+            .delayed_objects_in_zone(item, Zone::Exile)
+            .filter_map(|id| {
+                let mut entry = self.source_return_entry(
+                    self.object_ref(id),
+                    Zone::Exile,
+                    false,
+                    Some(item.controller),
+                )?;
+                entry.tapped = true;
+                entry.choose_attacking_defender = true;
+                Some(entry)
+            })
+            .collect();
+        if !moves.is_empty() {
+            self.stage_entries(moves, None);
+        }
+    }
+
     pub(super) fn return_delayed_exiled_permanents_to_owners(
         &mut self,
         item: &SpellView,

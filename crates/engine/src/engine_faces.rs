@@ -416,7 +416,11 @@ impl Game {
         self.source_return_entry(event.after, Zone::Exile, transformed, controller)
     }
 
-    fn exile_moving_source(&mut self, object: ObjectRef, origin: Zone) -> Option<ZoneChange> {
+    pub(super) fn exile_moving_source(
+        &mut self,
+        object: ObjectRef,
+        origin: Zone,
+    ) -> Option<ZoneChange> {
         if self.object_ref(object.card) != object
             || self.state.objects[object.card as usize].zone != origin
         {

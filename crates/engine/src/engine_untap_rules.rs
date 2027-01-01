@@ -684,11 +684,8 @@ impl Game {
         }
     }
 
-    fn commit_active_player_untaps(
-        &mut self,
-        selected: Option<&[ObjectRef]>,
-        declined: &[ObjectRef],
-    ) {
+    // Collect all extra recipients against the same pre-untap world.
+    fn other_untap_step_objects(&self) -> Vec<CardId> {
         let active = self.state.active;
         let also_untap = |fragment: &StaticAbilityFragment| {
             matches!(fragment, StaticAbilityFragment::UntapDuringOtherUntapSteps)
@@ -699,6 +696,12 @@ impl Game {
                 StaticAbilityFragment::UntapControlledCreaturesDuringOtherUntapSteps
             )
         };
+        let also_untap_with_counters = |fragment: &StaticAbilityFragment| {
+            matches!(
+                fragment,
+                StaticAbilityFragment::UntapControlledCreaturesWithPlusOneCountersDuringOtherUntapSteps
+            )
+        };
         let mut other = Vec::new();
         let also_untap_permanents = |fragment: &StaticAbilityFragment| {
             matches!(
@@ -707,7 +710,9 @@ impl Game {
             )
         };
         let mut other_creatures = false;
+        let mut other_with_counters = false;
         let mut other_permanents = false;
+        let query = std::cell::LazyCell::new(|| self.characteristic_query());
         for &id in &self.state.static_sources {
             let object = &self.state.objects[id as usize];
             if object.controller == active
@@ -721,7 +726,7 @@ impl Game {
                 && groups
                     .iter()
                     .any(|group| group.fragments.iter().any(also_untap))
-                && self.continuous_fragment_available(id, also_untap)
+                && query.continuous_fragment_available(id, also_untap)
             {
                 other.push(id);
             }
@@ -729,7 +734,7 @@ impl Game {
                 && groups
                     .iter()
                     .any(|group| group.fragments.iter().any(also_untap_permanents))
-                && self.continuous_fragment_available(id, also_untap_permanents)
+                && query.continuous_fragment_available(id, also_untap_permanents)
             {
                 other_permanents = true;
             }
@@ -737,12 +742,22 @@ impl Game {
                 && groups
                     .iter()
                     .any(|group| group.fragments.iter().any(also_untap_creatures))
-                && self.continuous_fragment_available(id, also_untap_creatures)
+                && query.continuous_fragment_available(id, also_untap_creatures)
             {
                 other_creatures = true;
             }
+            if !other_permanents
+                && !other_creatures
+                && !other_with_counters
+                && groups
+                    .iter()
+                    .any(|group| group.fragments.iter().any(also_untap_with_counters))
+                && query.continuous_fragment_available(id, also_untap_with_counters)
+            {
+                other_with_counters = true;
+            }
         }
-        if other_permanents || other_creatures {
+        if other_permanents || other_creatures || other_with_counters {
             // Visit the union in object order. An individual off-turn
             // ability and a controller-wide one share one untap attempt.
             let individual = linear::card_ids(&other);
@@ -759,11 +774,26 @@ impl Game {
                             && object.tapped
                             && (other_permanents
                                 || individual.contains(id)
-                                || self.is_creature(id)))
+                                || (other_creatures || object.counters.plus_one != 0)
+                                    && self.is_creature(id)))
                         .then_some(id)
                     }),
             );
         }
+        other
+    }
+
+    fn commit_active_player_untaps(
+        &mut self,
+        selected: Option<&[ObjectRef]>,
+        declined: &[ObjectRef],
+    ) {
+        let active = self.state.active;
+        let other = if self.state.static_sources.is_empty() {
+            Vec::new()
+        } else {
+            ability_evaluation::during_visit(self, || self.other_untap_step_objects())
+        };
         let count = if selected.is_none()
             && declined.is_empty()
             && other.is_empty()
