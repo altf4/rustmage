@@ -7906,6 +7906,7 @@ impl Game {
                         | EffectChoiceKind::CopyRememberedExileCastFreeRepeated { .. }
                         | EffectChoiceKind::ReturnRememberedExileToLibrary
                         | EffectChoiceKind::DeployRememberedExileUnderChooser
+                        | EffectChoiceKind::DeployAnyRememberedExiles { .. }
                         | EffectChoiceKind::ExcludeExiledCardFromCast { .. }
                         | EffectChoiceKind::TapAnyUntappedPermanents
                         | EffectChoiceKind::PhaseOutControlledPermanents { .. }
@@ -13058,6 +13059,9 @@ impl Game {
                         self.finish_sacrifice_selection()
                     }
                     EffectChoiceKind::TapAnyUntappedPermanents => self.finish_tap_selection(),
+                    EffectChoiceKind::DeployAnyRememberedExiles { .. } => {
+                        self.finish_exile_deployment()
+                    }
                     EffectChoiceKind::ReturnDistinctManaValuesToHand
                     | EffectChoiceKind::ReturnUpToPermanentsToHand { .. } => {
                         self.finish_permanent_return_selection();

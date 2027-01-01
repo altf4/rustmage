@@ -2404,6 +2404,7 @@ impl Game {
             | EffectChoiceKind::CopyRememberedExileCastFreeRepeated { .. }
             | EffectChoiceKind::ReturnRememberedExileToLibrary
             | EffectChoiceKind::DeployRememberedExileUnderChooser
+            | EffectChoiceKind::DeployAnyRememberedExiles { .. }
             | EffectChoiceKind::ExcludeExiledCardFromCast { .. }
             | EffectChoiceKind::TransferSuspectToEventCreature
             | EffectChoiceKind::ExileFaceUpDisguiseCreatures

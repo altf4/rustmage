@@ -8203,6 +8203,9 @@ impl Game {
                 Instruction::ExileTargetLibraryLinked(amount) => {
                     self.exile_target_library_linked(&item, amount)
                 }
+                Instruction::ExileOpposingHandAndGraveyardLinked => {
+                    self.exile_opposing_hand_and_graveyard_linked(&item);
+                }
                 Instruction::ExileTargetHandFaceDownLinked => {
                     self.exile_target_hand_face_down_linked(&item);
                 }
@@ -8242,16 +8245,23 @@ impl Game {
                 Instruction::ExileTopFaceDownCreateToken { token, departure } => {
                     self.exile_top_face_down_create_token(&item, token, departure);
                 }
-                Instruction::ExileLibraryTopLinkedFaceDownLook { player, amount } => {
+                Instruction::ExileLibraryTopLinkedFaceDown { player, amount }
+                | Instruction::ExileLibraryTopLinkedFaceDownLook { player, amount } => {
                     let ids = self
                         .program_players(player, &item)
                         .flat_map(|owner| exile::top_library_cards(self, owner, u128::from(amount)))
                         .collect::<Vec<_>>();
-                    self.exile_objects_linked_with_visibility(
-                        &item,
-                        &ids,
-                        Some(1 << item.controller.index()),
-                    );
+                    let viewers = if matches!(instruction, Instruction::ExileLibraryTopLinkedFaceDownLook { .. }) {
+                        1 << item.controller.index()
+                    } else {
+                        0
+                    };
+                    self.exile_objects_linked_with_visibility(&item, &ids, Some(viewers));
+                }
+                Instruction::RevealLinkedExile => {
+                    for object in self.linked_exile_for_item(&item) {
+                        self.reveal_hideaway_object(object);
+                    }
                 }
                 Instruction::GrantLinkedExilePlay => self.grant_linked_exile_play(&item),
                 Instruction::GrantExiledTargetFreeCastWithBottomReplacement => {
@@ -8263,6 +8273,7 @@ impl Game {
                 Instruction::ChooseLinkedCreatureReturn
                 | Instruction::ChooseAbilityLinkedCreatureReturn(_)
                 | Instruction::ChooseLinkedCreatureReturnWithCounters(_)
+                | Instruction::ReturnLinkedCreatureAtLoyaltyX(_)
                 | Instruction::ChooseLinkedCreatureAbilities
                 | Instruction::CopyUntilDetachedFromLinkedExile
                 | Instruction::CopyLinkedExiledAsMutant => {
@@ -8284,6 +8295,12 @@ impl Game {
                             LinkedExileMode::ReturnCreature {
                                 plus_one,
                                 link: None,
+                            }
+                        }
+                        Instruction::ReturnLinkedCreatureAtLoyaltyX(types) => {
+                            LinkedExileMode::ReturnCreatureAtManaValue {
+                                value: item.loyalty_x.or_rollback("paid loyalty X"),
+                                types,
                             }
                         }
                         Instruction::ChooseLinkedCreatureAbilities => {
@@ -22438,7 +22455,7 @@ impl Game {
                             self.state.objects[object.card as usize].zone == Zone::Graveyard
                         })
                         .map(|object| {
-                            self.graveyard_return_adding_creature_types(
+                            self.return_adding_creature_types(
                                 &item,
                                 object.card,
                                 types,

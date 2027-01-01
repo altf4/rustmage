@@ -3347,6 +3347,11 @@ pub enum EffectChoiceKind {
     ReturnRememberedExileToLibrary,
     /// Optionally deploy one exact remembered face-up exiled card under the chooser.
     DeployRememberedExileUnderChooser,
+    /// Choose any subset of face-up permanent cards matching at least one
+    /// specified kind in this resolution's exile batch. They enter together.
+    DeployAnyRememberedExiles {
+        kinds: u16,
+    },
     /// Exclude a nonland card from this resolution's exact free-cast offer.
     ExcludeExiledCardFromCast {
         maximum_casts: u16,
@@ -3825,6 +3830,7 @@ impl EffectChoiceKind {
                 | Self::SacrificeSelection
                 | Self::SacrificeSelectionForPower
                 | Self::TapAnyUntappedPermanents
+                | Self::DeployAnyRememberedExiles { .. }
                 | Self::ReturnUpToPermanentsToHand { .. }
                 | Self::BottomHandRememberCount
                 | Self::ExileGraveyardCreaturesReflexive { .. }
@@ -6163,6 +6169,8 @@ pub enum Instruction {
     /// value among the actual exiles as MovedCount (zero on no exile).
     ExileTargetsLinkedRememberGreatestManaValue,
     ExileTargetLibraryLinked(u16),
+    /// Link the opposing player's hand and graveyard in a single public exile event.
+    ExileOpposingHandAndGraveyardLinked,
     /// Exile the targeted player's hand with this source; nobody may look.
     /// Remember the number of physical cards that actually arrived in exile.
     ExileTargetHandFaceDownLinked,
@@ -6171,6 +6179,13 @@ pub enum Instruction {
     /// The same exact linked cohort, with no player granted look or play access.
     ExileControllerLibraryTopLinkedFaceDown(u16),
     ExileControllerLibraryTopLinkedFaceDownLook(u16),
+    /// Keep the identities hidden even from the ability controller.
+    ExileLibraryTopLinkedFaceDown {
+        player: PlayerSet,
+        amount: u16,
+    },
+    /// Turn every surviving linked card face up before any entry attempt.
+    RevealLinkedExile,
     /// Exile and look at one top card, then create a token cohort whose first
     /// departure triggers the exact card's return to hand.
     ExileTopFaceDownCreateToken {
@@ -6189,6 +6204,9 @@ pub enum Instruction {
     ChooseLinkedCreatureReturn,
     ChooseAbilityLinkedCreatureReturn(u16),
     ChooseLinkedCreatureReturnWithCounters(u64),
+    /// Choose a face-up creature with mana value equal to the loyalty paid.
+    /// Its new battlefield incarnation gains the additional types indefinitely.
+    ReturnLinkedCreatureAtLoyaltyX(&'static [&'static str]),
     /// Choose one face-up creature card linked to this exact source ability.
     ChooseLinkedCreatureAbilities,
     ReturnOtherLinkedExileToHand,
