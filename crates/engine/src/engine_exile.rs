@@ -13,6 +13,14 @@ pub(super) struct ExileCastModifiers {
     pub exile_on_graveyard: bool,
 }
 
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum FreeExileAccess {
+    Play,
+    Cast,
+    CastNoncreature,
+}
+
 /// Independent paid play permission for one exact face-up exile incarnation.
 /// The deadline is inclusive through priority in that turn, and expires during
 /// cleanup alongside other until-end-of-turn effects (CR514.2).
@@ -43,6 +51,9 @@ pub struct ExilePlayPermission {
     /// This origin permission requires the free alternative, not a paid cast.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub without_paying_mana_cost: bool,
+    /// Check the proposed spell face, not the physical card's front.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub free_cast_noncreature_only: bool,
     /// An ordinary play permission also offers this subtype's spells for free.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub free_cast_subtype: Option<&'static str>,
@@ -744,13 +755,18 @@ impl Game {
             .filter(|event| event.moved && event.destination == Zone::Exile);
         match result {
             LibraryExile::Only => {}
-            LibraryExile::PlayFreeThisTurn => {
+            LibraryExile::PlayFreeThisTurn | LibraryExile::CastNoncreatureFreeThisTurn => {
+                let access = if result == LibraryExile::CastNoncreatureFreeThisTurn {
+                    FreeExileAccess::CastNoncreature
+                } else {
+                    FreeExileAccess::Play
+                };
                 for object in actual.flat_map(|event| event.objects_after()) {
                     self.grant_exile_free_permission_with_expiry(
                         item.controller,
                         object,
                         ExilePlayExpiry::Turn(self.state.turn),
-                        false,
+                        access,
                         false,
                     );
                 }
@@ -888,7 +904,7 @@ impl Game {
                         player,
                         event.after,
                         ExilePlayExpiry::Turn(self.state.turn),
-                        false,
+                        FreeExileAccess::Play,
                         false,
                     );
                 }
@@ -942,6 +958,7 @@ impl Game {
                 bottom_on_graveyard: false,
                 life_instead_of_mana: false,
                 without_paying_mana_cost: false,
+                free_cast_noncreature_only: false,
                 free_cast_subtype: None,
                 airbend: false,
                 waterbend: false,
@@ -1948,7 +1965,7 @@ impl Game {
             player,
             object,
             ExilePlayExpiry::WhileExiled,
-            true,
+            FreeExileAccess::Cast,
             false,
         );
     }
@@ -1961,7 +1978,7 @@ impl Game {
             player,
             object,
             ExilePlayExpiry::Turn(self.state.turn),
-            true,
+            FreeExileAccess::Cast,
             false,
         );
     }
@@ -1977,7 +1994,7 @@ impl Game {
                     item.controller,
                     object,
                     ExilePlayExpiry::Turn(self.state.turn),
-                    true,
+                    FreeExileAccess::Cast,
                     true,
                 );
             }
@@ -1989,7 +2006,7 @@ impl Game {
         player: Player,
         object: ObjectRef,
         expiry: ExilePlayExpiry,
-        cast_only: bool,
+        access: FreeExileAccess,
         bottom_on_graveyard: bool,
     ) {
         if self.object_ref(object.card) != object
@@ -2005,7 +2022,8 @@ impl Game {
                 && p.expiry == expiry
                 && p.bottom_on_graveyard == bottom_on_graveyard
         }) {
-            existing.cast_only &= cast_only;
+            existing.cast_only &= access != FreeExileAccess::Play;
+            existing.free_cast_noncreature_only &= access == FreeExileAccess::CastNoncreature;
             return;
         }
         if let Some(permission) =
@@ -2013,7 +2031,8 @@ impl Game {
         {
             permission.without_paying_mana_cost = true;
             permission.bottom_on_graveyard = bottom_on_graveyard;
-            permission.cast_only = cast_only;
+            permission.cast_only = access != FreeExileAccess::Play;
+            permission.free_cast_noncreature_only = access == FreeExileAccess::CastNoncreature;
         }
     }
     pub(super) fn visit_exile_free_casts(
@@ -2038,6 +2057,16 @@ impl Game {
             }
             let mut routes = [false; 2];
             for permission in self.exile_free_permissions(player, card) {
+                if permission.free_cast_noncreature_only
+                    && !self.proposed_spell_matches(
+                        player,
+                        permission.object,
+                        definition,
+                        crate::cards::CastFilter::Noncreature,
+                    )
+                {
+                    continue;
+                }
                 if permission.without_paying_mana_cost
                     || permission.free_cast_subtype.is_some_and(|subtype| {
                         subtypes::spell_subtypes(

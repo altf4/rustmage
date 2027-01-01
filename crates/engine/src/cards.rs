@@ -5386,6 +5386,8 @@ pub enum LibraryExile {
     Grant(ExileGrant),
     /// The controller may play each card this turn without paying its mana cost.
     PlayFreeThisTurn,
+    /// Cast only noncreature spells this turn without paying their mana costs.
+    CastNoncreatureFreeThisTurn,
 }
 
 /// Optional bookkeeping for a single exile-until-leaves transaction.
@@ -8968,6 +8970,9 @@ pub enum Instruction {
     /// Exile the specified number from the targeted player's library and allow
     /// lands and free spells from this exact cohort during this resolution.
     ExileTargetTopPlayFree(AmountValue),
+    /// Immediately cast any number of spells from the target's top cards for free.
+    /// The amount is both the exile count and the inclusive limit for each spell.
+    ExileTargetTopCastFreeUpTo(AmountValue),
     /// Exile the controller's top cards. Immediately offer any number of spells
     /// whose chosen faces match the mask from among this exact batch for free.
     ExileTopCastFree {
@@ -10278,6 +10283,8 @@ pub enum Instruction {
     CounterToLibraryTop,
     /// Counter; a successfully exiled permanent card gains a lasting free cast.
     CounterPermanentExileCast,
+    /// Counter a spell into exile and grant a free cast of that exact card while exiled.
+    CounterExileCast,
     CounterAbilityAndRemoveSourceAbilities,
     RemoveAbilitiesThenDestroyCreaturesManaAtMost(AmountValue),
     /// Use the current target group unless all independent groups resolve together.
@@ -11842,6 +11849,7 @@ impl Instruction {
             | Self::ExileOwnCardsOrControlledPermanentsRepeated(value)
             | Self::ExileSourceAndMatchingBattlefieldAndGraveyards { maximum: value, .. }
             | Self::ExileTargetTopPlayFree(value)
+            | Self::ExileTargetTopCastFreeUpTo(value)
             | Self::ExileTopCastFree { amount: value, .. }
             | Self::ExileTopChoosePlay { amount: value, .. }
             | Self::CopyTargetAbility { amount: value, .. }

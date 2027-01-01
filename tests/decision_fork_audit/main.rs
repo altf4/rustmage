@@ -71,6 +71,7 @@ mod kld_scry;
 mod kld_spells;
 mod kld_turn;
 mod ktk_activation;
+mod ktk_exile;
 mod ktk_turns;
 mod layout;
 mod library;
@@ -701,6 +702,19 @@ fn kld_public_top_spell_forks() {
     let mut audit = Audit::default();
     kld_rashmi::exercise(&mut audit);
     audit.check(&[K::ResolutionCasts]);
+}
+
+#[test]
+fn ktk_exile_cast_forks() {
+    let mut audit = Audit::default();
+    ktk_exile::exercise(&mut audit);
+    audit.check(&[
+        K::Priority,
+        K::X,
+        K::Targets,
+        K::PayCosts,
+        K::ResolutionCasts,
+    ]);
 }
 
 #[test]

@@ -13298,6 +13298,14 @@ impl Game {
                         return Ok(());
                     }
                 }
+                Instruction::ExileTargetTopCastFreeUpTo(amount) => {
+                    let amount = self.item_amount(amount, &item);
+                    if let Some(player) = self.program_players(PlayerSet::Targeted, &item).next()
+                        && self.exile_top_cast_free_up_to(item.controller, player, amount)
+                    {
+                        return Ok(());
+                    }
+                }
                 Instruction::ExileTargetTopPlayFree(amount) => {
                     let amount = self.item_amount(amount, &item);
                     if let Some(player) = self.program_players(PlayerSet::Targeted, &item).next()
@@ -21902,7 +21910,9 @@ impl Game {
                     }
                     self.untap_objects(&ids, untap_rules::UntapCause::Effect);
                 }
-                Instruction::CounterPermanentExileCast => self.counter_permanent_exile_cast(&item),
+                Instruction::CounterPermanentExileCast | Instruction::CounterExileCast => {
+                    self.counter_exile_cast(&item, instruction == Instruction::CounterPermanentExileCast);
+                }
                 Instruction::CounterAbilityAndRemoveSourceAbilities => {
                     self.counter_ability_and_remove_source_abilities(&item);
                 }

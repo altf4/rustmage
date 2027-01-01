@@ -589,7 +589,7 @@ impl Game {
         true
     }
 
-    pub(super) fn counter_permanent_exile_cast(&mut self, item: &SpellView) {
+    pub(super) fn counter_exile_cast(&mut self, item: &SpellView, permanents_only: bool) {
         for bound in &item.targets {
             let Some(victim) = self.bound_stack_item(bound).cloned() else {
                 continue;
@@ -597,15 +597,14 @@ impl Game {
             let Some(source) = victim.source else {
                 continue;
             };
-            let permanent = victim.kind == StackKind::Spell
-                && PermanentType::ALL
-                    .into_iter()
-                    .any(|kind| source.card.kind_mask() & kind.mask() != 0);
-            if self.counter_stack_item(victim.id, permanent) && permanent && !victim.is_copy {
+            let exile = victim.kind == StackKind::Spell
+                && (!permanents_only
+                    || PermanentType::ALL
+                        .into_iter()
+                        .any(|kind| source.card.kind_mask() & kind.mask() != 0));
+            if self.counter_stack_item(victim.id, exile) && exile && !victim.is_copy {
                 let after = self.object_ref(source.id);
-                if after != source.object
-                    && self.state.objects[source.id as usize].zone == Zone::Exile
-                {
+                if after != source.object && self.is_exact_face_up_exile_card(after) {
                     self.grant_exile_free_permission(item.controller, after);
                 }
             }
