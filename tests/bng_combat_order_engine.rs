@@ -223,6 +223,11 @@ fn enlist_can_tap_a_hasty_creature_released_by_the_attack_return() {
         reject(&mut g, enlist(invalid));
     }
     let contributor = g.object_ref(own);
+    for name in ["Authority of the Consuls", "Containment Priest"] {
+        let mut blocked = g.clone();
+        put(&mut blocked, P.other(), name, Zone::Battlefield);
+        reject(&mut blocked, enlist(contributor));
+    }
     assert!(
         g.legal_actions().contains(&enlist(contributor)),
         "returning Lockdown can supply the untapped hasty contributor before enlist is paid"
@@ -248,4 +253,65 @@ fn enlist_can_tap_a_hasty_creature_released_by_the_attack_return() {
     );
     settle(&mut g);
     assert_eq!(stats(&g, attacker), (2, 3));
+}
+
+#[test]
+fn linked_enlist_needs_the_right_release_and_can_pay_between_returns() {
+    let mut base = scenario(P);
+    let [(first, own), (second, other)] = [(); 2].map(|()| {
+        let creature = put(&mut base, P, "Monastery Swiftspear", Zone::Battlefield);
+        let prison = put(&mut base, P, "Temporary Lockdown", Zone::Hand);
+        cast(&mut base, prison, None);
+        settle(&mut base);
+        assert_eq!(base.object_view(creature).zone, Zone::Exile);
+        (base.object_ref(prison), base.object_ref(creature))
+    });
+    let serpent = put(&mut base, P, "Floodtide Serpent", Zone::Battlefield);
+    let [a, b] = [(); 2].map(|()| put(&mut base, P, "Benalish Faithbonder", Zone::Battlefield));
+    let enlist = |contributor| Action::ChooseEnlist {
+        contributor: Some(contributor),
+    };
+    let mut one = base.clone();
+    select_attackers(&mut one, &[serpent, a, b]);
+    act(&mut one, Action::FinishAttackers);
+    assert!(one.legal_actions().contains(&enlist(other)));
+    branch(&mut one, enlist(own));
+    reject(&mut one, enlist(own));
+    reject(&mut one, enlist(other));
+    act(&mut one, Action::ChooseEnlist { contributor: None });
+    reject(&mut one, Action::ChooseAttackReturn { object: second });
+    branch(&mut one, Action::ChooseAttackReturn { object: first });
+    settle(&mut one);
+    assert_eq!(stats(&one, a), (2, 3));
+    assert_eq!(stats(&one, b), (1, 3));
+
+    let mut two = base;
+    let extra = put(&mut two, P, "Floodtide Serpent", Zone::Battlefield);
+    select_attackers(&mut two, &[serpent, extra, a, b]);
+    let before = two.snapshot();
+    act(&mut two, Action::FinishAttackers);
+    branch(&mut two, enlist(own));
+    branch(&mut two, enlist(other));
+    branch(&mut two, Action::ChooseAttackReturn { object: first });
+    for contributor in [own, other] {
+        reject(&mut two, Action::PayEnlist { contributor });
+    }
+    let contributor = two.object_ref(own.card);
+    assert_ne!(contributor, own);
+    branch(&mut two, Action::PayEnlist { contributor });
+    assert!(two.object_view(own.card).tapped);
+    assert_eq!(two.object_view(other.card).zone, Zone::Exile);
+    let mut cancel = two.clone();
+    branch(&mut cancel, Action::AbortAttackPayment);
+    assert_eq!(cancel.snapshot(), before);
+    branch(&mut two, Action::ChooseAttackReturn { object: second });
+    assert!(two.object_view(other.card).tapped);
+    choose(&mut two, |action| {
+        matches!(action, Action::PutTrigger { .. })
+    });
+    assert_eq!(two.state.stack.len(), 2);
+    settle(&mut two);
+    for attacker in [a, b] {
+        assert_eq!(stats(&two, attacker), (2, 3));
+    }
 }
