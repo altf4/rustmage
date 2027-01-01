@@ -225,7 +225,7 @@ impl Game {
                 }
             }
         }
-        sources.sort_unstable();
+        linear::order(&mut sources, |&id| u128::from(id));
         sources.dedup();
         let mut ids = sources.into_iter();
         let Some(first) = ids.next() else {
