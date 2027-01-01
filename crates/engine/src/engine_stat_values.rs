@@ -825,6 +825,9 @@ impl Game {
             StatValue::SourceHasNotDealtDamage => i128::from(
                 source_object().is_some_and(|object| !object.incarnation_history.dealt_damage()),
             ),
+            StatValue::SourceMonstrous => i128::from(source_object().is_some_and(|object| {
+                object.zone == Zone::Battlefield && object.incarnation_history.monstrous()
+            })),
             StatValue::SourceRenowned => i128::from(source_object().is_some_and(|object| {
                 object.zone == Zone::Battlefield && object.incarnation_history.renowned()
             })),

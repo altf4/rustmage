@@ -2730,6 +2730,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
             dealt_damage_this_turn: obj.dealt_damage_this_turn(),
             dealt_combat_damage_this_incarnation: obj.incarnation_history.dealt_combat_damage(),
             renowned: obj.incarnation_history.renowned(),
+            monstrous: obj.incarnation_history.monstrous(),
             counters: counters.to_owned(),
             used_abilities: obj.used_abilities,
             loyalty_activated_this_turn: loyalty_usage.used(),

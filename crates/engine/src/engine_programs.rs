@@ -2199,6 +2199,7 @@ impl Game {
                     | TriggerCondition::DayNightChanged
                     | TriggerCondition::AtStep { .. }
                     | TriggerCondition::FirstInvestigateThisTurn
+                    | TriggerCondition::SelfBecomesMonstrous
                     | TriggerCondition::BecomesRenowned { .. }
                     | TriggerCondition::AtStepWithLinkedExile { .. } => false,
                     TriggerCondition::Enters {
@@ -9489,6 +9490,11 @@ impl Game {
                     }
                 }
                 Instruction::Train => self.train(&item),
+                Instruction::Monstrosity(value) => {
+                    let amount = u32::try_from(self.item_amount(value, &item))
+                        .capacity("monstrosity amount exhausted");
+                    self.monstrosity(&item, amount);
+                }
                 Instruction::BecomeRenowned => {
                     if let Some(id) = self.single_permanent_subject(&item, Subject::Source) {
                         self.become_renowned(id);
@@ -18374,6 +18380,14 @@ impl Game {
                         .ok_or("mana payment")?
                         .alternatives = alternatives;
                     return Ok(());
+                }
+                Instruction::CreateSizedTokenBatch { token, size_and_count } => {
+                    let amount = self.item_amount(size_and_count, &item);
+                    if amount != 0 {
+                        let recipe = CopyRecipe::new(token)
+                            .with_sampled_size(copies::SampledTokenSize::new(amount));
+                        self.stage_copy_creation(item.controller, recipe, amount);
+                    }
                 }
                 Instruction::CreateSizedToken { token, size } => {
                     let size = self.item_amount(size, &item);

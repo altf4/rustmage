@@ -1115,6 +1115,7 @@ impl IncarnationHistory {
     const DEALT_DAMAGE: u8 = 1;
     const DEALT_COMBAT_DAMAGE: u8 = 1 << 1;
     const RENOWNED: u8 = 1 << 2;
+    const MONSTROUS: u8 = 1 << 3;
 
     fn dealt_damage(self) -> bool {
         self.0 & Self::DEALT_DAMAGE != 0
@@ -1133,6 +1134,14 @@ impl IncarnationHistory {
         if combat {
             self.0 |= Self::DEALT_COMBAT_DAMAGE;
         }
+    }
+
+    fn monstrous(self) -> bool {
+        self.0 & Self::MONSTROUS != 0
+    }
+
+    fn mark_monstrous(&mut self) {
+        self.0 |= Self::MONSTROUS;
     }
 
     fn mark_renowned(&mut self) {
@@ -3852,6 +3861,8 @@ pub struct ObjectView {
     pub dealt_combat_damage_this_incarnation: bool,
     #[serde(skip_serializing_if = "is_false")]
     pub renowned: bool,
+    #[serde(skip_serializing_if = "is_false")]
+    pub monstrous: bool,
     pub counters: Counters,
     pub used_abilities: u64,
     /// Loyalty use is shared by all of this exact permanent's abilities.

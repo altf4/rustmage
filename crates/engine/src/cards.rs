@@ -7474,6 +7474,11 @@ pub enum Instruction {
         token: Card,
         size: AmountValue,
     },
+    /// Create N tokens together, each with copiable base power and toughness N.
+    CreateSizedTokenBatch {
+        token: Card,
+        size_and_count: AmountValue,
+    },
     /// One tapped token with the sampled copiable base power and toughness.
     CreateTappedSizedToken {
         token: Card,
@@ -7564,6 +7569,9 @@ pub enum Instruction {
     },
     Train,
     BecomeRenowned,
+    /// If the exact source is not monstrous, put the counters on it, then
+    /// mark it monstrous regardless of changes to the number placed.
+    Monstrosity(AmountValue),
     PutSourceCounterReflexive {
         kind: CounterKind,
         amount: u64,
@@ -11846,6 +11854,11 @@ impl Instruction {
             | Self::CreateCopyToken { amount: value, .. }
             | Self::CreateHastyCopiesWithDelayedSacrifice(value)
             | Self::CreateHastyTokensDestroyedAtEnd { amount: value, .. }
+            | Self::Monstrosity(value)
+            | Self::CreateSizedTokenBatch {
+                size_and_count: value,
+                ..
+            }
             | Self::CreateSizedToken { size: value, .. }
             | Self::CreateTappedSizedToken { size: value, .. }
             | Self::CreateSizedTokenForTargetPlayer { size: value, .. }
@@ -12702,6 +12715,8 @@ pub enum StatValue {
     SourceHasNotDealtDamage,
     /// The exact permanent has the renowned designation.
     SourceRenowned,
+    /// The exact permanent is monstrous, independently of its counters.
+    SourceMonstrous,
     /// The source's current battlefield incarnation is suspected.
     SourceSuspected,
     /// Suspected permanents controlled by this player with the effective subtype.
@@ -15806,6 +15821,8 @@ pub enum TriggerCondition {
     Surveilled,
     /// The controller completed their first positive surveil of this turn.
     FirstSurveilThisTurn,
+    /// This source becomes monstrous. The event freezes the monstrosity value as X.
+    SelfBecomesMonstrous,
     /// The source itself, or any creature its controller controls, becomes renowned.
     BecomesRenowned {
         source_only: bool,
