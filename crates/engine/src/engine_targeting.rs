@@ -28,6 +28,7 @@ fn stack_only_target_rule(mut rule: TargetRule) -> bool {
             TargetRule::Spell { .. }
             | TargetRule::YourUncastSpell
             | TargetRule::SpellNotCastFromHand
+            | TargetRule::SpellNamedByLinkedExile
             | TargetRule::SingleTargetStackObject
             | TargetRule::Ability { .. }
             | TargetRule::YourAbilityFromSourceKinds { .. }
@@ -1759,6 +1760,7 @@ struct TargetPool {
     greatest_power: OnceCell<IdSet>,
     source_arrivals: OnceCell<IdSet>,
     spell_targeting_colors: OnceCell<u8>,
+    linked_names: OnceCell<std::collections::HashSet<&'static str>>,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -4617,6 +4619,45 @@ impl Game {
                     self.target_candidate_mana_value(world, target, stack_item)
                         .is_some_and(|value| value <= maximum)
                 });
+            }
+            TargetRule::SpellNamedByLinkedExile => {
+                if !matches!(target, Target::Stack(_) | Target::Spell(_)) {
+                    return false;
+                }
+                // Build this set once for the whole stack traversal. An activation
+                // retains its original source and link even after a sacrifice.
+                let names = pool.linked_names.get_or_init(|| {
+                    let origin = qualification
+                        .map_or_else(|| self.copy_ability_origin(source), |q| q.ability_origin);
+                    let cohort = qualification.and_then(|q| q.acquired_link_cohort);
+                    let mut names = std::collections::HashSet::new();
+                    for object in self.face_up_linked_cards(world, source, origin, cohort) {
+                        let card = world.definition(object.card);
+                        let name = world.name(object.card);
+                        if name == card.name()
+                            && let Some(halves) = outside_names::names(card)
+                        {
+                            names.extend(halves.iter().flat_map(|name| linear::name_keys(name)));
+                        } else {
+                            names.extend(linear::name_keys(name));
+                        }
+                    }
+                    names
+                });
+                return !names.is_empty()
+                    && self.stack_candidate(stack_item, |item| {
+                        let Some(spell) = item.source else {
+                            return false;
+                        };
+                        item.kind == StackKind::Spell
+                            && spell.object != source
+                            && match target {
+                                Target::Stack(serial) => item.id == serial,
+                                Target::Spell(id) => spell.id == id,
+                                _ => false,
+                            }
+                            && linear::name_keys(spell.card.name()).any(|key| names.contains(key))
+                    });
             }
             TargetRule::LinkedExileCreature { ability_origin }
             | TargetRule::LinkedExileCard { ability_origin } => {

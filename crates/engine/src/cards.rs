@@ -662,6 +662,8 @@ pub enum TargetRule {
     YourUncastSpell,
     /// A spell cast outside hand, or a spell copy placed directly on the stack.
     SpellNotCastFromHand,
+    /// Shares a name with a face-up card exiled by this linked ability pair.
+    SpellNamedByLinkedExile,
     SingleTargetStackObject,
     /// Inherent game rules are triggered abilities even when they have no source.
     Ability {
