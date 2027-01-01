@@ -210,6 +210,7 @@ pub(super) struct ContributorProviders {
 /// Candidates in static registry order. A provider appears once per applicable
 /// list even when several of its fragments contribute to the same query.
 /// Eligibility, costs and layer-six availability remain recipient-specific.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Default)]
 pub(super) struct ActivationProviders {
     pub(super) reductions: Vec<CardId>,
@@ -219,6 +220,7 @@ pub(super) struct ActivationProviders {
     pub(super) mana_templates: Vec<CardId>,
     pub(super) tap_mana: Vec<CardId>,
     pub(super) loyalty: Vec<CardId>,
+    pub(super) spending: Vec<CardId>,
 }
 
 impl ActivationProviders {
@@ -239,6 +241,7 @@ impl ActivationProviders {
             StaticCastRestriction(mask) if mask & 2 != 0 => &mut self.turn_restrictions,
             TapMana { .. } => &mut self.tap_mana,
             GrantOtherPlaneswalkersSourceLoyaltyAbilities => &mut self.loyalty,
+            SpendManaAsAnyColor | SpendAnyColorForCreatureActivations => &mut self.spending,
             // Include other-only grants. Eligibility is checked on the actual pair.
             _ if fragment
                 .controlled_subtype_mana_template(definition, true)

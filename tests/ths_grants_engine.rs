@@ -183,6 +183,32 @@ fn subtype_grants_count_each_cost_fragment_once_and_recheck_live_prohibitions() 
 }
 
 #[test]
+fn a_granted_ability_uses_live_color_permissions_of_the_recipient() {
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &HUMAN_PING)]);
+    let p = Player::P0;
+    for name in ["Agatha's Soul Cauldron", "Chromatic Orrery"] {
+        let mut g = scenario(p);
+        let source = put(&mut g, p, "Hill Giant", Zone::Battlefield);
+        let human = put(&mut g, p, "Youthful Knight", Zone::Battlefield);
+        let ping = grant(&g, human, source);
+        g.state.players[p.index()].mana = [0, 1, 0, 0, 0, 0];
+        reject(&mut g, ping.clone());
+        let permission = put(&mut g, p, name, Zone::Battlefield);
+        // The Orrery must not be able to fund the ability on its own.
+        g.state.objects[permission as usize].tapped = true;
+        let mut paid = g.clone();
+        branch(&mut paid, ping.clone());
+        aim(&mut paid, Target::Player(p.other()));
+        pay(&mut paid);
+        assert_eq!(paid.state.players[p.index()].mana, [0; 6]);
+        assert!(paid.object_view(human).tapped);
+        g.change_controller(g.object_ref(permission), p.other());
+        assert!(!g.legal_actions().contains(&ping));
+        reject(&mut g, ping);
+    }
+}
+
+#[test]
 fn static_subtype_grants_only_expand_payable_actions() {
     let _rules = fixture_rules::activate(&[(Card::HillGiant, &HUMAN_PING)]);
     let p = Player::P0;
