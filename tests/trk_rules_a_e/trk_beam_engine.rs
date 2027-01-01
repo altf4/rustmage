@@ -395,7 +395,7 @@ fn scotty_requires_a_payable_countersculpt_route_before_announcing() {
             act(&mut game, Action::ChooseAdditionalCost { object });
         }
         assert_eq!(game.object_view(giant).zone, Zone::Hand);
-        assert_eq!(game.object_view(spell).zone, Zone::Stack);
+        assert_eq!(game.state.stack.last().unwrap().source.unwrap().id, spell);
         assert_eq!(game.state.players[actor.index()].mana, [0; 6]);
     }
 }
