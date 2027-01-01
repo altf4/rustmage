@@ -1,0 +1,73 @@
+{
+  "name": "Mardu Roughrider",
+  "catalogue_id": 19232,
+  "oracle_id": "10177654-c342-4537-a141-887a3fef13e8",
+  "facts_sha256": "cb9fe0a50344d7bf822ce16528145ab3d682d066a4f3208b4a52ace8cc1879ff",
+  "physical_metadata_sha256": "b91f13594a870ebfd502b3c9d8d8beec417e120aee7b5e0e950e1b528fc76734",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/m/MarduRoughrider.java",
+  "java_sha256": "ac096cd29fa540e6fd7dc6a8d81495890b32dbd8e6baedb196a3a9914b00aec4",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/AttacksTriggeredAbility.java",
+      "sha256": "b1c0703d44571516618d87d74855690f965709f078391ae7cdb7709ce9871cc3"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/combat/CantBlockTargetEffect.java",
+      "sha256": "a8b1a9a047746f0ea70d42f8847828d3334cfe9c33dfb6af870717e1aec0ae5f"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/mechanics-khans-tarkir",
+  "scryfall_reference": {
+    "scryfall_id": "d6341345-55a6-43f3-915a-c03afea92ec3",
+    "set": "ktk",
+    "collector_number": "187",
+    "uri": "https://scryfall.com/card/ktk/187/mardu-roughrider?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/d6341345-55a6-43f3-915a-c03afea92ec3",
+    "type_line": "Creature — Orc Warrior",
+    "source_page": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=true&order=set&page=2&q=set%3Aktk+lang%3Aen+game%3Apaper&unique=prints",
+    "response_sha256": "6dab2fcbe8013573c235bd0792b785d1202a49183b70898a0b291626d0b7c793",
+    "oracle_text_sha256": "6f10fb5b9d37f535312bd4fc506680907194ba101f1906fe5ffda4a07722ffbf"
+  },
+  "complete": true,
+  "rules_tests": [
+    "ktk_gold_cards::avalanche_tusker_and_mardu_roughrider_impose_opposite_blocking_restrictions"
+  ]
+}

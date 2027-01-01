@@ -1048,7 +1048,7 @@ impl FundingState<'_> {
         if a.cast_costs.is_none() && a.additional_cost().is_some() {
             let mut shadow = a.clone();
             shadow.cast_costs = Some(Box::default());
-            shadow.initialize_cast_costs(matches!(self.purpose, mana_lots::Purpose::Spell(spell) if convoke::cost_potential(self, spell.card, spell.cast_from_exile)));
+            shadow.initialize_cast_costs(matches!(self.purpose, mana_lots::Purpose::Spell(spell) if convoke::cost_potential(self, &spell)));
             self.set_cost_context(Some(&shadow));
         } else {
             self.set_cost_context(Some(a));
@@ -1283,6 +1283,7 @@ impl FundingState<'_> {
                     own,
                     Some(
                         ZoneReplacementRule::ExileSelfCreatureDeath
+                            | ZoneReplacementRule::ExileSelfForExtraTurn
                             | ZoneReplacementRule::ExileSelfDeathWithCounters { .. }
                     )
                 );
@@ -1332,6 +1333,10 @@ impl FundingState<'_> {
                         o.zone == Zone::Battlefield
                             && kinds & 1 != 0
                             && p.controller != o.controller
+                    }
+                    Some(ZoneReplacementRule::ExileOpponentCreatureCards) => {
+                        !hidden && o.is_card() && p.controller != o.owner
+                            && kinds & crate::cards::CREATURE_KIND != 0
                     }
                     Some(ZoneReplacementRule::ExileInstantSorceryCards) => {
                         !hidden && kinds & 12 != 0 && o.is_card()
@@ -1706,7 +1711,13 @@ impl FundingState<'_> {
         meld_front: Option<Card>,
         merge: Option<&mutate::MergedPermanent>,
     ) -> ObjectRef {
-        let face_down_physical = self.projected_face_down_physical(before);
+        // The mask describes the top, while the anchor resumes its
+        // own identity below. The projection consumes the mask either way.
+        let face_down_physical = if merge.is_none() {
+            self.projected_face_down_physical(before)
+        } else {
+            None
+        };
         // This already selects either the payment's current layers or the
         // live game. A missing projected row can mean the copy has expired.
         let physical_copy = self
@@ -2115,8 +2126,7 @@ impl FundingState<'_> {
             if !potential(source) {
                 continue;
             }
-            convoke |=
-                convoke::provides_convoke(self.definition(id), spell.card, spell.cast_from_exile);
+            convoke |= convoke::provides_convoke(self.definition(id), &spell);
             for fragment in source.card.static_fragments() {
                 match fragment {
                     StaticAbilityFragment::SpellDelve(_) => delve = true,
@@ -3088,6 +3098,14 @@ impl FundingState<'_> {
                         == Some(ZoneReplacementRule::ExileInstantSorceryCards)
                     && self.printed_abilities_available(id)
             });
+            let exile_creatures = self.static_sources().iter().any(|&id| {
+                let source = self.object(id);
+                source.zone == Zone::Battlefield
+                    && source.controller != c.actor
+                    && source.card.zone_replacement()
+                        == Some(ZoneReplacementRule::ExileOpponentCreatureCards)
+                    && self.printed_abilities_available(id)
+            });
             let exile_cycling = self.static_sources().iter().any(|&id| {
                 let source = self.object(id);
                 source.zone == Zone::Battlefield
@@ -3106,6 +3124,7 @@ impl FundingState<'_> {
                                 | ZoneReplacementRule::ExileSelfInsteadOfGraveyard
                         )
                     ) || (exile_spells && card.kind_mask() & 12 != 0)
+                        || (exile_creatures && card.kind_mask() & crate::cards::CREATURE_KIND != 0)
                         || (exile_cycling && zone_replacements::has_available_cycling(self, r.id))
                         || zone_replacements::discard_with_madness(card)
                         || zone_replacements::discard_with_granted_madness(self, r.id);
@@ -3384,7 +3403,7 @@ impl FundingState<'_> {
                     if remaining
                         .iter()
                         .any(|&i| c.clauses[i].clause == CastCostClause::Mana)
-                        && convoke::potential(self, spell.card, spell.cast_from_exile) =>
+                        && convoke::spell_potential(self, &spell) =>
                 {
                     let required = cost
                         .colored
@@ -3412,7 +3431,7 @@ impl FundingState<'_> {
                         let roles = convoke.map(|(spell, required)| {
                             let card = self.definition(r.card);
                             (
-                                convoke::provides_convoke(card, spell.card, spell.cast_from_exile),
+                                convoke::provides_convoke(card, &spell),
                                 card.colors() & required != 0,
                             )
                         });
@@ -3754,7 +3773,7 @@ impl FundingState<'_> {
                 && self.activation_tap_payment.is_none()
                 && !self.convoke
                 && !matches!(self.purpose, mana_lots::Purpose::Spell(spell)
-                    if convoke::cost_potential(self, spell.card, spell.cast_from_exile) || delve::potential(self, spell.card))
+                    if convoke::cost_potential(self, &spell) || delve::potential(self, spell.card))
             {
                 return false;
             }
@@ -4606,7 +4625,7 @@ impl Game {
                     || matches!(a.kind.payment_kind(), EffectChoiceKind::BlightCost(_))
             })
             || additional.is_some()
-                && (convoke::potential(self, spell.card, spell.cast_from_exile)
+                && (convoke::spell_potential(self, &spell)
                     || improvise::potential(self, spell.card)
                     || delve::potential(self, spell.card));
         if !ordered_additional
@@ -4705,7 +4724,7 @@ impl Game {
                     });
                 }
                 if ordered_material_mana
-                    || convoke::potential(self, spell.card, spell.cast_from_exile)
+                    || convoke::spell_potential(self, &spell)
                     || improvise::potential(self, spell.card)
                     || delve::potential(self, spell.card)
                 {
@@ -4744,7 +4763,7 @@ impl Game {
                                 .as_deref()
                                 .is_some_and(|rows| rows.iter().any(|r| r.pay))
                         })
-                        || convoke::potential(self, spell.card, spell.cast_from_exile)
+                        || convoke::spell_potential(self, &spell)
                         || improvise::potential(self, spell.card)
                         || delve::potential(self, spell.card))
                     .then_some(ManaCost {
@@ -4774,7 +4793,7 @@ impl Game {
                 let mut world = FundingState::from_game_with_convoke(
                     self,
                     &attempt,
-                    convoke::potential(self, spell.card, spell.cast_from_exile),
+                    convoke::spell_potential(self, &spell),
                 );
                 world.set_purpose(purpose);
                 world.install_cost_context(Some(Box::new(context)));

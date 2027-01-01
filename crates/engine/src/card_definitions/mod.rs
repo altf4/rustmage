@@ -730,6 +730,8 @@ pub struct CardExtras {
     pub disguise_cost: Option<ManaCost>,
     pub disguise: Option<DisguiseSpec>,
     pub morph: Option<MorphSpec>,
+    /// An alternative to a mana morph cost. Reveal a matching card in hand.
+    pub reveal_morph: Option<ChoiceColor>,
     pub sneak_cost: Option<ManaCost>,
     pub sneak_costs: &'static [ManaCost],
     pub web_slinging_cost: Option<ManaCost>,
@@ -979,6 +981,7 @@ impl CardExtras {
         disguise_cost: None,
         disguise: None,
         morph: None,
+        reveal_morph: None,
         sneak_cost: None,
         sneak_costs: &[],
         web_slinging_cost: None,

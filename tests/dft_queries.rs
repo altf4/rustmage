@@ -489,9 +489,8 @@ fn target_third_from_top_uses_owner_and_short_library_bottom() {
         assert_eq!(library[library_len.saturating_sub(2)], victim);
         assert!(original.iter().all(|id| library.contains(id)));
         assert_eq!(
-            g.state
+            g.observe(Player::P1)
                 .last_target_library_move
-                .as_ref()
                 .unwrap()
                 .destination,
             LibraryDestination::NthFromTop(3)

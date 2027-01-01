@@ -253,12 +253,14 @@ impl Game {
                             | TriggerCondition::CardEntersGraveyard(_)
                             | TriggerCondition::LandCardEntersYourGraveyard
                             | TriggerCondition::CreatureCardEntersYourGraveyard
+                            | TriggerCondition::CreatureCardEntersOpponentGraveyard
                             | TriggerCondition::LandCardsEnterYourGraveyard
                             | TriggerCondition::FirstLandCardsEnterYourGraveyard
                             | TriggerCondition::CreatureDiesOrCreatureCardEntersGraveyardFromLibrary
                             | TriggerCondition::PermanentCardEntersYourGraveyardFromLibrary
                             | TriggerCondition::CardsEnterYourGraveyardFromLibrary
                             | TriggerCondition::LandCardsEnterYourGraveyardFromLibrary
+                            | TriggerCondition::CreatureCardsEnterYourGraveyardFromLibrary
                             | TriggerCondition::CardsPutIntoExile
                             | TriggerCondition::SpellCast { .. }
                             | TriggerCondition::ControlledStackItemCounteredSpell
@@ -295,6 +297,7 @@ impl Game {
                             | TriggerCondition::ExcessNoncombatDamageToCreatures { .. }
                             | TriggerCondition::ExcessDamageToCreatureOrPlaneswalker { .. }
                             | TriggerCondition::SelfDamaged
+                            | TriggerCondition::SelfCombatDamaged
                             | TriggerCondition::SelfDamagedAtLeast(_)
                             | TriggerCondition::SelfDamagedBySource
                             | TriggerCondition::SelfDamagedBySourceTrackController
@@ -505,35 +508,41 @@ impl Game {
         sources
     }
 
-    /// Keep the granted ability on the commander. In particular a departure
-    /// must use the pre-event grant even if its provider left at the same time.
-    fn commander_creature_grants(
+    /// Use only grants surviving layer six on the recipient. In particular,
+    /// simultaneous entries see new providers and departures use the old grants.
+    fn creature_event_grants(
         &self,
         source: &ObjectView,
         event: TriggerCondition,
-    ) -> impl Iterator<Item = (usize, Box<AttachmentTriggerView>)> {
+        entry_rules: Option<&entry_batch_triggers::EntryTriggerRules>,
+    ) -> impl Iterator<Item = (usize, usize, Box<AttachmentTriggerView>)> {
         source
             .abilities
             .iter()
-            .flat_map(|view| &view.grants)
-            .filter_map(move |instance| {
+            .flat_map(|view| legality_work::rows(&view.grants))
+            .enumerate()
+            .filter_map(move |(slot, instance)| {
                 let ability = instance.ability?;
                 let index = usize::from(ability);
                 let card = instance.granting_card;
                 let condition = card.triggers().get(index)?.condition;
                 if !condition.is_granted()
                     || condition.event() != event
-                    || !card.static_fragments().any(|fragment| {
-                        matches!(
-                            *fragment,
-                            StaticAbilityFragment::OwnedCommanderCreatureTrigger { ability: slot }
-                                if slot == ability
-                        )
+                    || !card.static_fragments().any(|fragment| match *fragment {
+                        StaticAbilityFragment::OwnedCommanderCreatureTrigger { ability: slot } => {
+                            source.commander && slot == ability
+                        }
+                        StaticAbilityFragment::ControlledCreatureSubtypeEntryTrigger {
+                            ability: slot,
+                            ..
+                        } => event == TriggerCondition::SelfEnters && slot == ability,
+                        _ => false,
                     })
                 {
                     return None;
                 }
                 Some((
+                    slot,
                     index,
                     Box::new(AttachmentTriggerView {
                         grantor: instance.grantor,
@@ -542,19 +551,22 @@ impl Game {
                         defender: None,
                         static_origin: None,
                         granted: true,
-                        origin: self.copied_grant_origin(instance.grantor),
+                        origin: match entry_rules {
+                            Some(rules) => rules.grant_origins.get(self, instance.grantor),
+                            None => self.copied_grant_origin(instance.grantor),
+                        },
                     }),
                 ))
             })
     }
 
-    pub(super) fn commander_creature_zone_triggers(
+    pub(super) fn granted_creature_zone_triggers(
         &mut self,
         source: &ObjectView,
         event: &ZoneChange,
         entry_rules: Option<&entry_batch_triggers::EntryTriggerRules>,
     ) {
-        if !source.commander || !source.is_creature() {
+        if !source.is_creature() || entry_rules.is_none() && !source.commander {
             return;
         }
         let condition = if entry_rules.is_some() {
@@ -562,10 +574,20 @@ impl Game {
         } else {
             TriggerCondition::SelfLeaves
         };
-        let grants: Vec<_> = self.commander_creature_grants(source, condition).collect();
-        for (index, grant) in grants {
-            if self.queue_zone_trigger_from(source, index, event, Some(grant))
-                && let Some(entry_rules) = entry_rules
+        let grants: Vec<_> = self
+            .creature_event_grants(source, condition, entry_rules)
+            .collect();
+        // The source is immutable across dispatch. Preserve its original
+        // slot through filtering so each grant can be checked in constant time.
+        for (slot, index, grant) in grants {
+            if self.queue_zone_trigger_with_entry_counts(
+                source,
+                index,
+                event,
+                Some(grant),
+                Some(slot),
+                None,
+            ) && let Some(entry_rules) = entry_rules
             {
                 self.add_entry_trigger_multiplicity(
                     source,
@@ -587,9 +609,9 @@ impl Game {
             }
             let source = self.object_view(attack.card);
             let grants: Vec<_> = self
-                .commander_creature_grants(&source, TriggerCondition::SelfAttacks)
+                .creature_event_grants(&source, TriggerCondition::SelfAttacks, None)
                 .collect();
-            for (index, mut grant) in grants {
+            for (_, index, mut grant) in grants {
                 grant.defender = Some(self.defending_player_for_attack(attack.defender));
                 self.queue_attack_trigger_from(&source, index, Some(grant));
             }

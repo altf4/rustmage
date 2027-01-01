@@ -8,5 +8,46 @@
     "revision": "e287b66bab60272ac7c043510fc0051a87a6b68a",
     "definition_sha256": "87264a5fc030a06c97ca26ac5a0460b0ed415204670072798d9cdcfcdeea8ef0"
   },
-  "physical_metadata_sha256": "aa69aec7f6cd512d8920d5f96652cc91d04aafae520727e6d51c8e5479389f8a"
+  "physical_metadata_sha256": "aa69aec7f6cd512d8920d5f96652cc91d04aafae520727e6d51c8e5479389f8a",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage/src/main/java/mage/game/permanent/token/GoblinToken.java",
+  "java_sha256": "16e001f88ad007f0445ce679eea218189f6c226eced65a5144fe17dfe7a72131",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/HasteAbility.java",
+      "sha256": "259dc3ba82dbcd795628254f1b6460092901fb27bf66d4de1158b9e979994fc1"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/magic-2015-core-set-release-notes-2014-07-07",
+  "scryfall_reference": {
+    "scryfall_id": "98993a45-4aff-4f9b-a030-7d72fbb4ec6c",
+    "set": "tm15",
+    "collector_number": "8",
+    "uri": "https://scryfall.com/card/tm15/8/goblin?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/98993a45-4aff-4f9b-a030-7d72fbb4ec6c",
+    "type_line": "Token Creature — Goblin",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Atm15+lang%3Aen+game%3Apaper&unique=prints&order=set&include_extras=true",
+    "response_sha256": "efe5c2bd4c8a6e5cceea25846f16b70ba9d4abea1a499166703bd4ccc0e0c0d5",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "rules_tests": [
+    "m15_reprints::ordinary_tokens_have_no_abilities_even_when_the_set_also_uses_a_hasty_goblin"
+  ],
+  "has_rules_abilities": false
 }

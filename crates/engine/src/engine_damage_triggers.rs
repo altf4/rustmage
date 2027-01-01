@@ -80,6 +80,25 @@ impl SourceDamageGrants {
 }
 
 #[derive(Default)]
+struct ReceivedDamage {
+    total: u128,
+    combat: u128,
+}
+
+impl ReceivedDamage {
+    fn to_self(&self, condition: TriggerCondition) -> Option<u128> {
+        match condition {
+            TriggerCondition::SelfDamaged => Some(self.total),
+            TriggerCondition::SelfCombatDamaged => (self.combat > 0).then_some(self.combat),
+            TriggerCondition::SelfDamagedAtLeast(minimum) => {
+                (self.total >= u128::from(minimum)).then_some(self.total)
+            }
+            _ => None,
+        }
+    }
+}
+
+#[derive(Default)]
 struct ControlledCreatureDamageHit {
     combat_amount: u128,
     deathtouch: Option<(DamageSource, u128, bool)>,
@@ -939,6 +958,7 @@ impl Game {
                     TriggerCondition::CreatureDamaged { .. }
                         | TriggerCondition::PermanentDamaged { .. }
                         | TriggerCondition::SelfDamaged
+                        | TriggerCondition::SelfCombatDamaged
                         | TriggerCondition::SelfDamagedAtLeast(_)
                         | TriggerCondition::AttachedCreatureDamaged
                 )
@@ -954,7 +974,9 @@ impl Game {
                             grant.granting_card.triggers()[usize::from(grant.ability)]
                                 .condition
                                 .event(),
-                            TriggerCondition::SelfDamaged | TriggerCondition::SelfDamagedAtLeast(_)
+                            TriggerCondition::SelfDamaged
+                                | TriggerCondition::SelfCombatDamaged
+                                | TriggerCondition::SelfDamagedAtLeast(_)
                         )
                     })
                 });
@@ -974,10 +996,18 @@ impl Game {
             if event.amount <= 0 || !self.on_battlefield(id) {
                 continue;
             }
-            let amount = hits.entry(self.object_ref(id)).or_insert(0u128);
-            *amount = amount
-                .checked_add(u128::try_from(event.amount).capacity("positive damage"))
+            let hit = hits
+                .entry(self.object_ref(id))
+                .or_insert_with(ReceivedDamage::default);
+            let amount = u128::try_from(event.amount).capacity("positive damage");
+            hit.total = hit
+                .total
+                .checked_add(amount)
                 .capacity("damage-received amount exhausted");
+            if event.combat {
+                // This subtotal cannot overflow before the checked total.
+                hit.combat += amount;
+            }
         }
         if hits.is_empty() {
             return;
@@ -998,18 +1028,31 @@ impl Game {
                     TriggerCondition::CreatureDamaged { .. }
                         | TriggerCondition::PermanentDamaged { .. }
                         | TriggerCondition::SelfDamaged
+                        | TriggerCondition::SelfCombatDamaged
                         | TriggerCondition::SelfDamagedAtLeast(_)
                         | TriggerCondition::AttachedCreatureDamaged
                 ) {
                     continue;
                 }
-                for (&recipient, &amount) in &hits {
+                if matches!(
+                    condition,
+                    TriggerCondition::SelfDamaged
+                        | TriggerCondition::SelfCombatDamaged
+                        | TriggerCondition::SelfDamagedAtLeast(_)
+                ) {
+                    let recipient = source.reference;
+                    if let Some(amount) =
+                        hits.get(&recipient).and_then(|hit| hit.to_self(condition))
+                        && self.queue_trigger_from(&source, index, grant.map(Box::new))
+                    {
+                        self.capture_damage_received_trigger(ability.program, recipient, amount);
+                    }
+                    continue;
+                }
+                for (&recipient, hit) in &hits {
+                    let amount = hit.total;
                     let controller = self.state.objects[recipient.card as usize].controller;
                     if !match condition {
-                        TriggerCondition::SelfDamaged => recipient == source.reference,
-                        TriggerCondition::SelfDamagedAtLeast(minimum) => {
-                            recipient == source.reference && amount >= u128::from(minimum)
-                        }
                         TriggerCondition::AttachedCreatureDamaged => {
                             source.attached_to == Some(recipient)
                                 && self.is_creature(recipient.card)
@@ -1040,16 +1083,14 @@ impl Game {
                 .or_rollback("temporary abilities")
                 .to_vec();
             for grant in grants {
-                let Some(&amount) = hits.get(&grant.recipient) else {
+                let ability = &grant.granting_card.triggers()[usize::from(grant.ability)];
+                let Some(amount) = hits
+                    .get(&grant.recipient)
+                    .and_then(|hit| hit.to_self(ability.condition.event()))
+                else {
                     continue;
                 };
-                let ability = &grant.granting_card.triggers()[usize::from(grant.ability)];
-                let matches = match ability.condition.event() {
-                    TriggerCondition::SelfDamaged => true,
-                    TriggerCondition::SelfDamagedAtLeast(minimum) => amount >= u128::from(minimum),
-                    _ => false,
-                };
-                if !matches || !(grant.permanent || grant.expires_turn == self.state.turn) {
+                if !(grant.permanent || grant.expires_turn == self.state.turn) {
                     continue;
                 }
                 let source = self.object_view(grant.recipient.card);

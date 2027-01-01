@@ -779,6 +779,16 @@ impl Announcement {
                 .additional
                 .and_then(|mut cost| {
                     match cost.kind {
+                        EffectChoiceKind::ExileXGraveyardCards => {
+                            cost.kind = EffectChoiceKind::ExileGraveyardCards(
+                                std::num::NonZeroU32::new(self.item.x?)?.get(),
+                            );
+                        }
+                        EffectChoiceKind::RemoveChosenXPermanentCounters {
+                            ref mut amount, ..
+                        } if amount.is_none() => {
+                            *amount = Some(std::num::NonZeroU32::new(self.item.x?)?);
+                        }
                         EffectChoiceKind::ExileGraveyardLinkedPositiveX(None) => {
                             let count = std::num::NonZeroU32::new(self.item.x?)?;
                             cost.kind =
@@ -2875,6 +2885,31 @@ impl Game {
         })
     }
 
+    /// A separate target may depend on this player's identity even after
+    /// the first target becomes illegal. A new incarnation must not supply it.
+    fn target_group_controller(
+        &self,
+        chosen: &[BoundTarget],
+        group: u16,
+        item: Option<&SpellView>,
+    ) -> Option<Player> {
+        let first = chosen.iter().find(|bound| bound.group == group)?;
+        match first.target {
+            Target::Player(player) => Some(player),
+            Target::Card(id)
+                if self.same_target_object(*first)
+                    && matches!(
+                        self.state.objects[id as usize].zone,
+                        Zone::Battlefield | Zone::PhasedOut
+                    ) =>
+            {
+                Some(self.state.objects[id as usize].controller)
+            }
+            Target::Card(_) => item?.departed_controller(first.object?),
+            Target::Stack(_) | Target::Spell(_) => None,
+        }
+    }
+
     /// Graveyard identity is its owner's player, never the battlefield controller.
     /// Bindings already own exact incarnations; this relationship adds no state.
     pub(super) fn target_group_compatible(
@@ -2990,7 +3025,7 @@ impl Game {
                 | TargetGroupConstraint::DistinctColorSlots => unreachable!(),
             TargetGroupConstraint::TotalManaValueAtMostX => false,
             TargetGroupConstraint::ControllerOfPlayerGroup(first_group) => object.zone == Zone::Battlefield
-                && chosen.iter().find(|b| b.group == first_group).is_some_and(|b| matches!(b.target, Target::Player(player) if object.controller == player)),
+                && self.target_group_controller(chosen, first_group, None) == Some(object.controller),
             TargetGroupConstraint::GraveyardOwnerOfPlayerGroup(first_group) => object.zone == Zone::Graveyard
                 && chosen.iter().find(|b| b.group == first_group).is_some_and(|b| matches!(b.target, Target::Player(player) if object.owner == player)),
             TargetGroupConstraint::AttachedToGroup(first_group) => object.zone == Zone::Battlefield
@@ -3409,10 +3444,21 @@ impl Game {
                     second.is_some_and(|types| first.intersects(types))
                 });
         }
+        if let TargetGroupConstraint::ControllerOfPlayerGroup(first_group) = constraint {
+            let Target::Card(id) = bound.target else {
+                return false;
+            };
+            return self.same_target_object(bound)
+                && self.on_battlefield(id)
+                && self.target_group_controller(
+                    legality_work::rows(&item.targets),
+                    first_group,
+                    Some(item),
+                ) == Some(self.state.objects[id as usize].controller);
+        }
         if matches!(
             constraint,
-            TargetGroupConstraint::ControllerOfPlayerGroup(_)
-                | TargetGroupConstraint::GraveyardOwnerOfPlayerGroup(_)
+            TargetGroupConstraint::GraveyardOwnerOfPlayerGroup(_)
         ) {
             return self.target_group_compatible(
                 group.rule,
@@ -5639,13 +5685,14 @@ impl Game {
             .or_rollback("cast record")
             .exile_on_graveyard = modifiers.exile_on_graveyard;
         if let Some(purpose) = purpose {
-            self.pay_direct_cast(&mut item, payment, purpose);
+            self.pay_spell_mana(&mut item, payment, purpose);
         }
         item
     }
 
-    /// A direct cast pays after its targets have been acquired (CR 601.2c, 601.2h).
-    pub(super) fn pay_direct_cast(
+    /// Apply the same paid effects to the stack object and spell packet for
+    /// both direct casts and staged cost payments (CR 601.2h).
+    pub(super) fn pay_spell_mana(
         &mut self,
         item: &mut SpellView,
         payment: Mana,
@@ -6502,36 +6549,8 @@ impl Game {
                     return;
                 }
             } else {
-                let purpose = self
-                    .purpose_for_item(&announcement.item)
-                    .with_spell_source(announcement.item.source.map(|source| source.object));
-                let outcome = self.spend_mana_for(announcement.item.controller, payment, purpose);
-                if outcome.uncounterable {
-                    self.mark_spell_uncounterable(announcement.item.id);
-                }
-                if outcome.haste {
-                    self.grant_stack_keywords(
-                        announcement
-                            .item
-                            .source
-                            .or_rollback("announcement has object source")
-                            .object,
-                        Keywords::HASTE,
-                    );
-                }
-                self.grant_cast_mana_riot(&mut announcement.item, outcome.riot_instances);
-                self.record_paid_entry_counters(
-                    &announcement.item,
-                    outcome.plus_one_entry_counters,
-                );
-                announcement
-                    .item
-                    .cast
-                    .as_mut()
-                    .or_rollback("cast record")
-                    .record_payment(payment, outcome.treasure_units);
-                announcement.item.mana_copy_sources = outcome.copies;
-                announcement.item.record_mana_provenance(outcome.provenance);
+                let purpose = self.purpose_for_item(&announcement.item);
+                self.pay_spell_mana(&mut announcement.item, payment, purpose);
                 if announcement.cast_costs.is_none() {
                     self.record_spell_waterbend_costs(&announcement);
                 }

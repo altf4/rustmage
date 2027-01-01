@@ -1,0 +1,48 @@
+{
+  "name": "Urborg, Tomb of Yawgmoth",
+  "catalogue_id": 19439,
+  "oracle_id": "db6174d7-211d-4817-b8e4-8384594c83f9",
+  "facts_sha256": "6a243124b868865a2a6ef97382ba3ce982698f0951ee5c2426d211fc19eeb038",
+  "physical_metadata_sha256": "c1ccded0b7b4409b1f4a55ad1f2a67690993887cc2983fe21b4eb2ffec6a0fd2",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/u/UrborgTombOfYawgmoth.java",
+  "java_sha256": "e6de89937739302ef66cd6b14b99ea465e6f7a6bcce849094684d405fb6f7d68",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/SimpleStaticAbility.java",
+      "sha256": "1c9a66a2159199adcaae9d4286a63b525791d4974175c39bba959fb1599fb789"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/AddBasicLandTypeAllLandsEffect.java",
+      "sha256": "7588e2c0e4bb5498ccf5bc46ec436c7edef973b6f8c2ad3c503c632d5b2a4bb1"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/magic-2015-core-set-release-notes-2014-07-07",
+  "scryfall_reference": {
+    "scryfall_id": "fa48b15c-7312-4f3f-b7aa-b2ad98234bf1",
+    "set": "m15",
+    "collector_number": "248",
+    "uri": "https://scryfall.com/card/m15/248/urborg-tomb-of-yawgmoth?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/fa48b15c-7312-4f3f-b7aa-b2ad98234bf1",
+    "type_line": "Legendary Land",
+    "source_page": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=true&order=set&page=2&q=set%3Am15+lang%3Aen+game%3Apaper&unique=prints",
+    "response_sha256": "dcf3c6a51419699c4d9d559ee7c85e712dbf7978952b876c5e948b2a7c4e59a4",
+    "oracle_text_sha256": "0841c98ca64399e622d389db3dfe739fe3d5a680cb43a302098ac8d17f1825fe"
+  },
+  "complete": true,
+  "rules_tests": [
+    "m15_objects_cards::urborg_and_stormtide_add_both_types_before_entry_without_retriggering_old_lands"
+  ]
+}

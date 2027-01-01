@@ -55,7 +55,7 @@ check_record!(
         graveyard_type_uses, source_play_uses, outside_play, exiled_copy_grants,
         resolution_free_casts, suspend, miracle, preparations, adventures, plot, warp,
         known_hand, explore_data, last_dice_roll, copied_trigger_groups, manifest,
-        evidence_data, last_target_library_move, players, active, priority, starting, turn,
+        evidence_data, library_movements, players, active, priority, starting, turn,
         step, pending, sba_batch, mulligan_round, stack, resolving, announcing,
         mana_announcement_stack, payment_sequence, last_attempt_outcome, pending_triggers, trigger_multiplicity, ordering_triggers,
         next_stack_id, passes, land_played, continuous_land_plays_used, attack_declared,
@@ -107,7 +107,7 @@ check_record!(
     switch [],
     replay [
         zone_changes, damage_sources, damage_to_players, pirate_combat_damage,
-        noncombat_damage_received, activated_permanents, cast_names, declared_blockers,
+        noncombat_damage_received, activated_permanents, repeated_loyalty, cast_names, declared_blockers,
         combat_blockers, combat_block_pairs,
         zombie_block_opponents,
         plus_one_counter_recipients, plus_one_counters_put_on_controlled_creatures
@@ -361,7 +361,7 @@ check_record!(
     replay [
         object, player, source, expiry, spend_any_mana, spend_any_color, cast_only, land_only,
         exile_on_graveyard, bottom_on_graveyard, life_instead_of_mana, without_paying_mana_cost,
-        free_cast_subtype, airbend, waterbend, requires_subtype, provider_kinds, spell_color_count,
+        free_cast_noncreature_only, free_cast_subtype, airbend, waterbend, requires_subtype, provider_kinds, spell_color_count,
         spell_color, spell_kinds, play_surcharge
     ]
 );
@@ -385,7 +385,8 @@ check_record!(
         noncreature_prohibited_players_until_next_turn,
         own_spell_kinds_prohibited_next_turn, own_spell_kinds_prohibited_this_turn,
         next_noncreature_artifact_affinity, next_hand_instant_sorcery_return,
-        graveyard_spells_and_exile_cards, controlled_planeswalker_loyalty_twice
+        graveyard_spells_and_exile_cards, controlled_planeswalker_loyalty_twice,
+        additional_planeswalker_loyalty_uses
     ]
 );
 
@@ -405,7 +406,8 @@ check_record!(
         has_cast_spell_this_game, approach_casts, spell_mana_spent_this_turn, instant_sorcery_cast_this_turn,
         multicolored_cast_count, creature_spells_cast_this_turn, equip_activated_this_turn,
         cards_drawn_this_turn, scried_or_surveilled_this_turn, surveilled_this_turn, committed_crime_this_turn,
-        loyalty_ability_activated_this_turn, legend_rule_ignored_this_turn,
+        loyalty_ability_activated_this_turn, planeswalker_loyalty_activated_this_turn,
+        legend_rule_ignored_this_turn,
         damage_received_this_turn, noncombat_damage_last_turn,
         combat_damage_since_last_own_turn, noncombat_damage_dealt_by_color_this_turn,
         drew_in_own_draw_step, cards_discarded_this_turn, permanents_sacrificed_this_turn,
@@ -490,6 +492,15 @@ check_record!(
         chosen_creature_links
     ]
 );
+
+// Replaying mutation placement and concealment restores both the active
+// components and the private recipe for a later turn-up of the whole merge.
+check_record!(
+    mutate::MergedPermanent,
+    switch [],
+    replay [object, original_kind, anchor_recipe, masked_recipe, covered, components]
+);
+check_record!(temporary_copy::Layer, switch [], replay [value, covered, used_abilities]);
 
 // The exact damage index is reconstructed when shields are granted, followed
 // through permanent spell entry, and removed on consumption or expiry.
@@ -730,8 +741,28 @@ const _: fn(manifest::FaceUpMethod) = |method| match method {
     | manifest::FaceUpMethod::Megamorph => (),
 };
 
+// Replaying the private hand pick and public answer recreates the exact
+// immediate casting offer, including the forced finish on a correct guess.
+check_record!(
+    ResolutionFreeCasts,
+    switch [],
+    replay [
+        hand_guess, discard_instead_of_mana, uncast_to_hand, siege_transformed,
+        paid, spell_kinds, casts_remaining, pending_cast, remaining_mana_value,
+        alternative_cost, maximum_mana_value, permanent_type, permanent_spell_only,
+        origin, additional_origin, include_owned_viewable_exile, exile_on_graveyard,
+        allow_lands, player, remaining
+    ]
+);
+check_record!(ManaValueGuessView, switch [], replay [player, greater_than, chosen, guessed_greater]);
+
 check_record!(search::LibrarySearchWindow, switch [], replay [owner, cards]);
 
+check_record!(
+    target_library::LibraryMovementHistory,
+    switch [],
+    replay [target, attackers]
+);
 check_record!(
     target_library::TargetLibraryChoice,
     switch [],
@@ -740,8 +771,14 @@ check_record!(
 
 const _: fn(target_library::LibraryChoiceSubject) = |subject| match subject {
     target_library::LibraryChoiceSubject::Targets(_)
+    | target_library::LibraryChoiceSubject::Attackers(_)
     | target_library::LibraryChoiceSubject::DepartedSource(_) => (),
 };
+check_record!(
+    target_library::AttackerPlacement,
+    switch [],
+    replay [attackers, placed, remaining, ordered, pile]
+);
 
 check_record!(
     search::SearchChoice,
@@ -792,6 +829,12 @@ check_record!(
     replay [
         id, owner, first, pair, kind, self_origin, self_effects
     ]
+);
+
+check_record!(
+    delayed_steps::DelayedStep,
+    switch [],
+    replay [steps, active_player, wait_for_next_turn, expires_turn, item]
 );
 
 check_record!(
@@ -854,7 +897,7 @@ check_record!(
     switch [],
     replay [paused, events, remembering, heals, damage_counters, replacement_counter_placements,
         damage_mills, prevention_triggers,
-        prevented_for_tokens, prevented_for_damage, optional_damage_recipient, whole_event_shields,
+        prevented_for_tokens, prevented_for_damage, reflected_damage, optional_damage_recipient, whole_event_shields,
         used_preventions, chosen_player_redirection, redirect_recipients,
         order, next, used, from_white_spell]
 );
@@ -901,13 +944,13 @@ check_record!(
 check_record!(
     DamageSourceChoiceView,
     switch [],
-    replay [player, candidates, stack_objects, limit, required_color, all_recipients, through_end_of_turn]
+    replay [player, candidates, stack_objects, limit, required_color, all_recipients, through_end_of_turn, follow_up]
 );
 
 check_record!(
     ChosenSourceShieldView,
     switch [],
-    replay [id, source, controller, chosen, permanent, turn, combat_token, limit, required_color, all_recipients, through_end_of_turn]
+    replay [id, source, controller, chosen, permanent, turn, combat_token, limit, required_color, all_recipients, through_end_of_turn, follow_up]
 );
 
 check_record!(

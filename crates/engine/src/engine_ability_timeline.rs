@@ -134,6 +134,7 @@ impl CardLayers for Card {
                             | ChosenBasicLandType
                             | ChosenBasicLandTypeInAddition
                             | ControlledLandsAllBasicTypes
+                            | AllLandsGainBasicType(_)
                             | ControlledNontokenArtifactsAreLands
                             | ControlledNontokenCreaturesGainLandType(_)
                             | ControlledNonlandPermanentsAreArtifacts
@@ -194,6 +195,7 @@ impl Game {
                         | StaticAbilityFragment::ControlledArtifactFood(_)
                         | StaticAbilityFragment::OtherCreaturesFood(_)
                         | StaticAbilityFragment::ControlledLandsAllBasicTypes
+                        | StaticAbilityFragment::AllLandsGainBasicType(_)
                         | StaticAbilityFragment::OtherNonAuraEnchantmentsBecomeCreatures { .. }
                         | StaticAbilityFragment::ControlledNontokenArtifactsAreLands
                         | StaticAbilityFragment::ControlledNontokenCreaturesGainLandType(_)

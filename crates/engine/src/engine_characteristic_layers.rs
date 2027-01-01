@@ -5,8 +5,8 @@ use super::*;
 pub use crate::cards::AnimationTypeMode;
 use crate::cards::{
     AnimationCreatureTypes, AnimationDuration, AnimationSpec, AttachedCharacteristics,
-    CREATURE_KIND, CharacteristicAddition, ENCHANTMENT_KIND, PermanentForm, SourceCreatureForm,
-    StaticAbilityFragment, nonland_permanent,
+    BasicLandType, CREATURE_KIND, CharacteristicAddition, ENCHANTMENT_KIND, PermanentForm,
+    SourceCreatureForm, StaticAbilityFragment, nonland_permanent,
 };
 use std::rc::Rc;
 
@@ -622,16 +622,29 @@ pub(super) fn original_kinds<W: CharacteristicWorld + ?Sized>(
 #[derive(Default)]
 pub(super) struct TypeProviders {
     loyalty: Vec<u64>,
-    pub(super) land_setters: Vec<(ObjectRef, u64, crate::cards::BasicLandType)>,
+    pub(super) land_setters: Vec<(ObjectRef, u64, BasicLandType)>,
+    land_grants: Vec<(ObjectRef, u64, LandGrant)>,
+    land_grant_times: std::cell::OnceCell<Box<LandGrantTimes>>,
     food: Vec<(u64, CardId)>,
     controlled: [ControlledTypes; 2],
     enchantment_animation: std::cell::OnceCell<[EnchantmentAnimation; 2]>,
 }
 
+#[derive(Clone, Copy)]
+enum LandGrant {
+    ControlledAll(Player),
+    Global(BasicLandType),
+}
+
+#[derive(Default)]
+struct LandGrantTimes {
+    controlled: [Vec<u64>; 2],
+    global: [Vec<u64>; 5],
+}
+
 #[derive(Default)]
 struct ControlledTypes {
     artifact_food: bool,
-    all_basic: Vec<(ObjectRef, u64)>,
     all_colors: Vec<(ObjectRef, u64)>,
     latest_color_time: std::cell::OnceCell<Option<u64>>,
     creature_lands: Vec<(u64, CardTypeChange)>,
@@ -740,8 +753,60 @@ impl TypeProviders {
     pub(super) fn artifact_food(&self, controller: Player) -> bool {
         self.controlled[controller.index()].artifact_food
     }
-    pub(super) fn all_basic(&self, controller: Player) -> &[(ObjectRef, u64)] {
-        legality_work::rows(&self.controlled[controller.index()].all_basic)
+    /// A land type setter removes the provider's printed ability in layer four.
+    /// Ability loss in a later layer does not undo this grant. Index the surviving
+    /// providers once per immutable world, including during mana projections.
+    pub(super) fn land_type_grants<W: CharacteristicWorld + ?Sized>(
+        &self,
+        world: &W,
+        controller: Player,
+        after: Option<u64>,
+        mut apply: impl FnMut(u64, Option<BasicLandType>),
+    ) {
+        if self.land_grants.is_empty() {
+            return;
+        }
+        let times = self.land_grant_times.get_or_init(|| {
+            let mut result = Box::<LandGrantTimes>::default();
+            let mut replaced = linear::IdSet::default();
+            if let Some(roles) = world.roles() {
+                for row in &roles.basic_land_types {
+                    if row.replaces_printed(world) {
+                        replaced.insert(row.recipient.card);
+                    }
+                }
+            }
+            for &(source, time, grant) in legality_work::rows(&self.land_grants) {
+                if replaced.contains(source.card)
+                    || (!self.land_setters.is_empty()
+                        && subtypes::is_nonbasic_land(world, source.card))
+                {
+                    continue;
+                }
+                match grant {
+                    LandGrant::ControlledAll(seat) => result.controlled[seat.index()].push(time),
+                    LandGrant::Global(kind) => result.global[kind.index()].push(time),
+                }
+            }
+            result
+        });
+        // Identical additions have no further effect until a land setter or
+        // subtype removal clears them. Only the first surviving timestamp matters.
+        let mut first = |grants: &[u64], kind| {
+            let start = after.map_or(0, |cutoff| {
+                grants.partition_point(|&time| {
+                    legality_work::charge(1);
+                    time <= cutoff
+                })
+            });
+            if let Some(&time) = grants.get(start) {
+                apply(time, kind);
+            }
+        };
+        first(&times.controlled[controller.index()], None);
+        for kind in BasicLandType::ALL {
+            first(&times.global[kind.index()], Some(kind));
+        }
     }
     fn nonland_color_time<W: CharacteristicWorld + ?Sized>(
         &self,
@@ -836,7 +901,19 @@ pub(super) fn type_providers<W: CharacteristicWorld + ?Sized>(
                         }
                         F::ControlledLandsAllBasicTypes if *enabled => {
                             if let Some(time) = *time {
-                                controller.all_basic.push((source, time));
+                                providers.land_grants.push((
+                                    source,
+                                    time,
+                                    LandGrant::ControlledAll(object.controller),
+                                ));
+                            }
+                            continue;
+                        }
+                        F::AllLandsGainBasicType(kind) if *enabled => {
+                            if let Some(time) = *time {
+                                providers
+                                    .land_grants
+                                    .push((source, time, LandGrant::Global(kind)));
                             }
                             continue;
                         }
@@ -882,6 +959,7 @@ pub(super) fn type_providers<W: CharacteristicWorld + ?Sized>(
                 }
             }
         }
+        linear::order(&mut providers.land_grants, |&(_, time, _)| u128::from(time));
         linear::order(&mut providers.loyalty, |&time| u128::from(time));
         providers.loyalty.dedup();
         linear::order(&mut providers.food, |&(time, id)| {
@@ -1567,17 +1645,9 @@ pub(super) fn colors<W: CharacteristicWorld + ?Sized>(world: &W, id: CardId) -> 
     if object.zone == Zone::Stack {
         return stack_colors(world, id, world.game().effective_spell_card(id));
     }
-    if object.zone != Zone::Battlefield
-        || world.roles().is_none_or(|r| {
-            r.characteristic_sources.is_empty()
-                && !animations(world, id)
-                    .any(|row| row.colors.is_some() || row.additional_colors != 0)
-        })
-    {
-        return rooms::battlefield_colors(world, id)
-            .unwrap_or_else(|| world.recipe(id).copiable_colors());
-    }
-    changed_colors(world, id)
+    colors_with_base(world, id, || {
+        rooms::battlefield_colors(world, id).unwrap_or_else(|| world.recipe(id).copiable_colors())
+    })
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn stack_colors<W: CharacteristicWorld + ?Sized>(
@@ -1591,7 +1661,20 @@ pub(super) fn stack_colors<W: CharacteristicWorld + ?Sized>(
         })
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-fn changed_colors<W: CharacteristicWorld + ?Sized>(world: &W, id: CardId) -> u8 {
+pub(super) fn colors_with_base<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    id: CardId,
+    base: impl FnOnce() -> u8,
+) -> u8 {
+    if world.object(id).zone != Zone::Battlefield
+        || world.roles().is_none_or(|r| {
+            r.characteristic_sources.is_empty()
+                && !animations(world, id)
+                    .any(|row| row.colors.is_some() || row.additional_colors != 0)
+        })
+    {
+        return base();
+    }
     let attachments = aura_effects(world, id);
     let color_mask = |spec: &AttachedCharacteristics| {
         spec.colors
@@ -1632,13 +1715,7 @@ fn changed_colors<W: CharacteristicWorld + ?Sized>(world: &W, id: CardId) -> u8 
                 .filter_map(|row| row.colors.map(|colors| (row.timestamp, colors))),
         )
         .max_by_key(|row| row.0);
-    let colors = setter.map_or_else(
-        || {
-            rooms::battlefield_colors(world, id)
-                .unwrap_or_else(|| world.recipe(id).copiable_colors())
-        },
-        |(_, colors)| colors,
-    );
+    let colors = setter.map_or_else(base, |(_, colors)| colors);
     attachments
         .into_iter()
         .filter(|(_, spec)| matches!(spec.form, PermanentForm::AddCreatureSubtypesAndColors))
@@ -2615,6 +2692,35 @@ impl Game {
             }));
     }
 
+    pub(super) fn change_player_creature_form(
+        &mut self,
+        item: &SpellView,
+        players: PlayerSet,
+        spec: AnimationSpec,
+        colors: Option<u8>,
+        remove: bool,
+    ) {
+        let Some(source) = item.source else { return };
+        // Freeze a single cohort before removing any ability that might animate a recipient.
+        let recipients: Vec<_> = self
+            .player_creature_recipients(players, item)
+            .into_iter()
+            .map(|id| self.object_ref(id))
+            .collect();
+        if remove {
+            self.remove_abilities_exact(&recipients, source.object, item.controller, spec.duration);
+        }
+        for recipient in recipients {
+            self.change_object_form_colored(
+                recipient,
+                spec,
+                AnimationTypeMode::PreserveCardTypes,
+                colors,
+                AnimationLimit::AsSpecified,
+            );
+        }
+    }
+
     pub(super) fn change_object_form(
         &mut self,
         object: ObjectRef,
@@ -3038,24 +3144,16 @@ impl Game {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 fn chosen_aura_colors<W: CharacteristicWorld + ?Sized>(world: &W, id: CardId) -> Vec<(u64, u8)> {
-    let Some(roles) = world.roles() else {
-        return Vec::new();
-    };
     if world.object(id).zone != Zone::Battlefield {
         return Vec::new();
     }
-    roles
-        .characteristic_sources
-        .iter()
-        .filter_map(|&reference| {
+    ability_evaluation::characteristic_attachments(world, world.reference(id))
+        .filter_map(|reference| {
             let provider = world.object(reference.card);
-            if provider.zone != Zone::Battlefield
-                || world.reference(reference.card) != reference
-                || provider.attached_to != Some(world.reference(id))
-                || !provider
-                    .card
-                    .static_fragments()
-                    .any(|f| matches!(f, StaticAbilityFragment::AttachedChosenColor))
+            if !provider
+                .card
+                .static_fragments()
+                .any(|f| matches!(f, StaticAbilityFragment::AttachedChosenColor))
             {
                 return None;
             }

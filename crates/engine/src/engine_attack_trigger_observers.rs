@@ -99,6 +99,7 @@ impl Game {
             | TriggerCondition::SelfEntersOrAttacks
             | TriggerCondition::SelfFirstAttack
             | TriggerCondition::SelfAttacksUnlessDefenderControlsCreatureSubtype(_)
+            | TriggerCondition::SelfAttacksUnlessDefenderControlsSubtypes(_)
             | TriggerCondition::SelfAttacksPlayerWithMostLife
             | TriggerCondition::SelfAttacksAlone
             | TriggerCondition::SelfAttacksWithOneCompanion
@@ -121,11 +122,14 @@ impl Game {
             TriggerCondition::ControlledCreatureAttacks
             | TriggerCondition::CreatureAttacksYou { .. }
             | TriggerCondition::CreatureAttacksYouOrPlaneswalker
+            | TriggerCondition::NonflyingCreatureAttacksYouOrPlaneswalker
+            | TriggerCondition::EachCreatureAttacksYou
             | TriggerCondition::ControlledCreatureAttacksOrBlocks
             | TriggerCondition::ControlledCreatureAttacksWithKeyword(_)
             | TriggerCondition::CreatureAttacksWithKeyword { .. }
             | TriggerCondition::ControlledCreatureAttacksWithEqualPowerToughness
             | TriggerCondition::ControlledCreatureAttacksMatching { .. }
+            | TriggerCondition::ControlledNontokenCreatureAttacks
             | TriggerCondition::ControlledCreatureAttacksWithPowerAtMost(_)
             | TriggerCondition::ControlledCreatureAttacksWithCounter(_)
             | TriggerCondition::ControlledSubtypeAttacks { .. }

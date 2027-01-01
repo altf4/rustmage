@@ -193,6 +193,8 @@ pub(super) struct TurnEventHistory {
     pirate_combat_damage: Option<Box<[PirateCombatDamage; 2]>>,
     pub(super) noncombat_damage_received: [u128; 2],
     activated_permanents: legality_work::Rows<ObjectRef>,
+    /// Only permanents with at least three committed loyalty activations.
+    repeated_loyalty: legality_work::Rows<(ObjectRef, u64)>,
     /// Public names of completed casts, including spells that already left the stack.
     pub(super) cast_names: legality_work::Rows<(Player, &'static str)>,
     declared_blockers: legality_work::Rows<ObjectRef>,
@@ -246,6 +248,7 @@ impl TurnEventHistory {
                 .as_deref()
                 .map_or(0, std::mem::size_of_val)
             + std::mem::size_of_val(self.activated_permanents.as_slice())
+            + std::mem::size_of_val(self.repeated_loyalty.as_slice())
             + std::mem::size_of_val(self.cast_names.as_slice())
             + std::mem::size_of_val(self.declared_blockers.as_slice())
             + std::mem::size_of_val(self.combat_blockers.as_slice())
@@ -385,6 +388,32 @@ impl Game {
         *total = total
             .checked_add(u128::from(amount))
             .capacity("controlled creature counter placement total exhausted");
+    }
+
+    pub(super) fn record_repeated_loyalty_use(&mut self, source: ObjectRef) {
+        let rows = &mut self.turn_event_history_mut().repeated_loyalty;
+        match rows.search_ordered_key(&source, |row| row.0) {
+            Ok(index) => {
+                rows[index].1 = rows[index]
+                    .1
+                    .checked_add(1)
+                    .capacity("loyalty use count exhausted");
+            }
+            Err(index) => rows.insert(index, (source, 3)),
+        }
+    }
+
+    pub(super) fn repeated_loyalty_uses(&self, source: ObjectRef) -> u64 {
+        self.state
+            .turn_event_history
+            .as_ref()
+            .and_then(|history| {
+                let rows = &history.repeated_loyalty;
+                rows.search_ordered_key(&source, |row| row.0)
+                    .ok()
+                    .map(|index| rows[index].1)
+            })
+            .or_rollback("repeated loyalty count missing for incarnation")
     }
 
     pub(super) fn record_permanent_activation(&mut self, object: ObjectRef) {

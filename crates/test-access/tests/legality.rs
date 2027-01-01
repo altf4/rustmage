@@ -572,6 +572,7 @@ impl<'ast> Visit<'ast> for Code {
                     "effect_changes_abilities"
                         | "has_activation"
                         | "has_printed_activation"
+                        | "has_copiable_activation"
                         | "grant_has_activation"
                         | "borrowed_activation"
                         | "self_activation"
@@ -725,7 +726,23 @@ fn scan(root: &Path) -> BTreeSet<String> {
         ),
         (
             "engine_ability_evaluation.rs",
-            "continuous_land_plays",
+            "land_play_available",
+            "current",
+        ),
+        (
+            "engine_ability_evaluation.rs",
+            "activation_locks",
+            "current",
+        ),
+        (
+            "engine_ability_evaluation.rs",
+            "attachment_costs",
+            "current",
+        ),
+        ("engine_ability_evaluation.rs", "convoke_grants", "current"),
+        (
+            "engine_ability_evaluation.rs",
+            "static_attack_requirements",
             "current",
         ),
         (
@@ -1120,13 +1137,53 @@ fn scan(root: &Path) -> BTreeSet<String> {
             "independent_grants",
         ),
         ("engine_ability_order.rs", "independent_grants", "order"),
+        ("engine_ability_order.rs", "apply_counter_keywords", "rows"),
+        ("engine_ability_order.rs", "apply_counter_keywords", "table"),
         (
             "engine_characteristic_query.rs",
             "self_grant_available",
             "has_self_grant",
         ),
         ("engine_ability_evaluation.rs", "has_self_grant", "contains"),
+        (
+            "engine_ability_evaluation.rs",
+            "exile_permissions_for",
+            "table",
+        ),
+        (
+            "engine_exile.rs",
+            "exile_free_permissions",
+            "exile_permissions_for",
+        ),
+        (
+            "engine_characteristic_query.rs",
+            "build_stat_providers",
+            "rows",
+        ),
+        (
+            "engine_ability_evaluation.rs",
+            "face_down_row",
+            "exact_reference_row",
+        ),
         ("engine_legality_work.rs", "append_rows", "charge"),
+        ("engine_legality_work.rs", "last_mut", "charge"),
+        (
+            "engine_granted_abilities.rs",
+            "creature_event_grants",
+            "rows",
+        ),
+        (
+            "engine_programs.rs",
+            "queue_trigger_with_batch_guards",
+            "grant_available_at",
+        ),
+        (
+            "engine_ability_evaluation.rs",
+            "grant_available_at",
+            "charge",
+        ),
+        ("engine_ability_evaluation.rs", "grant_available_at", "rows"),
+        ("engine_copy_grant_origins.rs", "get", "get_or_init"),
         ("engine_linear.rs", "get", "charge"),
         ("engine_linear.rs", "insert", "charge"),
         (
@@ -1153,6 +1210,11 @@ fn scan(root: &Path) -> BTreeSet<String> {
             "engine_inherited_activations.rs",
             "has_printed_activation",
             "borrowed_activation",
+        ),
+        (
+            "engine_inherited_activations.rs",
+            "has_copiable_activation",
+            "has_printed_activation",
         ),
         (
             "engine_inherited_activations.rs",
@@ -1442,7 +1504,11 @@ fn scan(root: &Path) -> BTreeSet<String> {
             "exact_reference_row",
             "insert",
         ),
-        ("engine_characteristic_layers.rs", "all_basic", "rows"),
+        (
+            "engine_characteristic_layers.rs",
+            "land_type_grants",
+            "rows",
+        ),
         (
             "engine_characteristic_layers.rs",
             "nonland_color_time",

@@ -1,0 +1,74 @@
+{
+  "name": "Abzan Battle Priest",
+  "catalogue_id": 19153,
+  "oracle_id": "1b44fe0a-4a99-4166-b0b3-102b36b54ffa",
+  "facts_sha256": "b673d9ed7f9346a0107d96e5d3233a08e003266d5085966128c0dddb6904d0c3",
+  "physical_metadata_sha256": "e013666b543e7aeca3fe6a636c5c6891b0f583802d10f6c769d6627ba1885f48",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/a/AbzanBattlePriest.java",
+  "java_sha256": "9fb912375cd8d19343caafa934e537f3476286fc75bc03e8d12630560b42c2bc",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/SimpleStaticAbility.java",
+      "sha256": "1c9a66a2159199adcaae9d4286a63b525791d4974175c39bba959fb1599fb789"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/costs/mana/ManaCostsImpl.java",
+      "sha256": "688c76a95c8de7351eda3a0f3aafc95d8d01b0b0db70970a286cd60e537b6154"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/GainAbilityAllEffect.java",
+      "sha256": "fccf43cbeaa763aae8a75efc3f28c5e33dcd045398d9b1cf6a97270e4a9000e4"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/LifelinkAbility.java",
+      "sha256": "69092b45fa1ae21ecaadabdb5bc28e6ae306ed510a894839155a5ec9dc9ada81"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/OutlastAbility.java",
+      "sha256": "48d72bb8f7c6aa3a8d759c558ac8ba37abe60a37053223a7ad6dc84e64fc49aa"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "c37c0bf0ea99fe000c8262cedbb3375bd188ca48267e45eafd0eee2a34d3b105"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/mechanics-khans-tarkir",
+  "scryfall_reference": {
+    "scryfall_id": "8f5427b1-f1c2-4bb3-8736-701667ac2256",
+    "set": "ktk",
+    "collector_number": "1",
+    "uri": "https://scryfall.com/card/ktk/1/abzan-battle-priest?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/8f5427b1-f1c2-4bb3-8736-701667ac2256",
+    "type_line": "Creature — Human Cleric",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Aktk+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "813b8bf22f3ace34ff5513adef9f74f232fd5685287d1bc2d742c11519c11cd7",
+    "oracle_text_sha256": "0eb55878bca7498a18964541feffbb81f1ef8f54d026cb7b30c78e12179d2aba"
+  },
+  "complete": true,
+  "rules_tests": [
+    "ktk_white_blue_cards::white_outlast_requires_a_ready_source_sorcery_timing_and_each_printed_mana_cost",
+    "ktk_white_blue_cards::brave_the_sands_and_counter_grants_change_real_block_and_damage_choices"
+  ]
+}

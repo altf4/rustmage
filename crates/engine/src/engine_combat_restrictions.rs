@@ -6,6 +6,90 @@ use crate::cards::{BATTLE_KIND, CREATURE_KIND, PLANESWALKER_KIND};
 mod defender_requirements;
 use defender_requirements::{SpecificAttackRoutes, maximum_specific_attack_matching};
 
+/// An immutable attacker visit can query every creature repeatedly. Pool
+/// active requirement groups by controller, subtype and exact attachment
+/// once, retaining an exclusion for each "other" provider.
+#[derive(Default)]
+pub(super) struct StaticAttackRequirements {
+    controlled: [usize; 2],
+    attached: linear::IdMap<usize>,
+    // The keys come from printed subtype predicates. More copies of a
+    // provider only update the corresponding counts and exact exceptions.
+    subtypes: std::collections::BTreeMap<&'static str, SubtypeRequirements>,
+}
+
+#[derive(Default)]
+struct SubtypeRequirements {
+    counts: [usize; 2],
+    exceptions: linear::IdMap<usize>,
+}
+
+impl StaticAttackRequirements {
+    pub(super) fn new(game: &Game) -> Self {
+        use crate::cards::StaticAbilityFragment as F;
+        let mut rules = Self::default();
+        let query = std::cell::LazyCell::new(|| game.characteristic_query());
+        for &provider in legality_work::rows(&game.state.static_sources) {
+            if !game.on_battlefield(provider) {
+                continue;
+            }
+            let object = &game.state.objects[provider as usize];
+            let controller = object.controller.index();
+            let source = game.object_ref(provider);
+            for (index, group) in object.card.static_ability_groups().iter().enumerate() {
+                let Some(fragment) = group.fragments.iter().find(|f| {
+                    matches!(
+                        f,
+                        F::ControlledCreaturesAttackEachCombat
+                            | F::ControlledSubtypeAttacksEachCombat(_)
+                            | F::OtherControlledSubtypeAttacksEachCombat(_)
+                            | F::AttachedCreatureAttacksEachCombat
+                    )
+                }) else {
+                    continue;
+                };
+                if !query.continuous_group_available(source, index, group) {
+                    continue;
+                }
+                match *fragment {
+                    F::ControlledCreaturesAttackEachCombat => rules.controlled[controller] += 1,
+                    F::AttachedCreatureAttacksEachCombat => {
+                        if let Some(bearer) = object.attached_to {
+                            *rules.attached.entry(linear::identity(Some(bearer))) += 1;
+                        }
+                    }
+                    F::ControlledSubtypeAttacksEachCombat(subtype)
+                    | F::OtherControlledSubtypeAttacksEachCombat(subtype) => {
+                        let row = rules.subtypes.entry(subtype).or_default();
+                        row.counts[controller] += 1;
+                        if matches!(fragment, F::OtherControlledSubtypeAttacksEachCombat(_)) {
+                            *row.exceptions.entry(linear::identity(Some(source))) += 1;
+                        }
+                    }
+                    _ => unreachable!(),
+                }
+            }
+        }
+        rules
+    }
+
+    fn count(&self, game: &Game, recipient: ObjectRef) -> usize {
+        let seat = game.state.objects[recipient.card as usize]
+            .controller
+            .index();
+        let key = linear::identity(Some(recipient));
+        let mut count = self.controlled[seat] + self.attached.get(key).copied().unwrap_or(0);
+        legality_work::charge(self.subtypes.len());
+        for (&subtype, row) in &self.subtypes {
+            let matching = row.counts[seat] - row.exceptions.get(key).copied().unwrap_or(0);
+            if matching != 0 && game.has_subtype(recipient.card, subtype) {
+                count += matching;
+            }
+        }
+        count
+    }
+}
+
 fn requires_attack_against_player(row: &SourceLinkedEffectView, actor: Player) -> bool {
     // Only a goad by this creature's current controller prefers the sole
     // opposing player to a planeswalker or battle.
@@ -55,6 +139,79 @@ impl CombatPayment {
             CombatDeclaration::Attack(_) => Action::PayAttackCost { payment },
             CombatDeclaration::Block(_) => Action::PayBlockCost { payment },
         }
+    }
+}
+
+/// Each immutable board or projected funding world owns its own index. Keep
+/// dormant attack taxes as candidates because tapping may restore an ability.
+#[derive(Default)]
+pub(super) struct AttachmentCosts {
+    by_bearer: linear::IdMap<BearerCosts>,
+    potential_attackers: u8,
+}
+
+#[derive(Default)]
+struct BearerCosts {
+    card: CardId,
+    declaration: u32,
+    activation: u32,
+}
+
+impl AttachmentCosts {
+    pub(super) fn collect<W: ability_world::CharacteristicWorld + ?Sized>(world: &W) -> Self {
+        use crate::cards::StaticAbilityFragment::*;
+        let mut costs = Self::default();
+        for &source in world.attachment_sources() {
+            let provider = world.object(source);
+            let Some(bearer) = provider.attached_to else {
+                continue;
+            };
+            if provider.zone != Zone::Battlefield
+                || world.object(bearer.card).zone != Zone::Battlefield
+                || world.reference(bearer.card) != bearer
+            {
+                continue;
+            }
+            let attached =
+                std::cell::LazyCell::new(|| world.attached(world.reference(source), bearer.card));
+            for fragment in provider.card.static_fragments() {
+                let (amount, declaration) = match *fragment {
+                    AttachedCombatDeclarationTax(amount) => {
+                        costs.potential_attackers |=
+                            1 << world.object(bearer.card).controller.index();
+                        (amount, true)
+                    }
+                    AttachedActivationGenericIncrease(amount) => (amount, false),
+                    _ => continue,
+                };
+                if !*attached || !world.fragment_available(source, |f| std::ptr::eq(f, fragment)) {
+                    continue;
+                }
+                let row = costs.by_bearer.entry(u128::from(bearer.card));
+                row.card = bearer.card;
+                let total = if declaration {
+                    &mut row.declaration
+                } else {
+                    &mut row.activation
+                };
+                *total = total
+                    .checked_add(amount)
+                    .capacity("attachment cost exhausted");
+            }
+        }
+        costs
+    }
+
+    pub(super) fn activation(&self, id: CardId) -> u32 {
+        self.by_bearer
+            .get(u128::from(id))
+            .map_or(0, |row| row.activation)
+    }
+
+    fn declaration(&self, id: CardId) -> u32 {
+        self.by_bearer
+            .get(u128::from(id))
+            .map_or(0, |row| row.declaration)
     }
 }
 
@@ -285,6 +442,8 @@ impl Game {
 
     pub(super) fn source_declaration_tax(&self, card: CardId) -> u32 {
         use crate::cards::StaticAbilityFragment::SourceCombatDeclarationTax;
+        let attached =
+            ability_evaluation::attachment_costs(self).map_or(0, |costs| costs.declaration(card));
         self.state.objects[card as usize]
             .card
             .static_fragments()
@@ -297,27 +456,33 @@ impl Game {
                 })
                 .then_some(amount)
             })
-            .try_fold(0u32, u32::checked_add)
+            .try_fold(attached, u32::checked_add)
             .capacity("combat declaration tax exhausted")
     }
 
     pub(super) fn has_source_declaration_tax(&self, actor: Player) -> bool {
-        legality_work::rows(&self.state.static_sources)
-            .iter()
-            .any(|&id| {
-                let object = &self.state.objects[id as usize];
-                object.zone == Zone::Battlefield
-                    && object.controller == actor
-                    && object.card.static_fragments().any(|fragment| {
-                        matches!(
-                            fragment,
-                            crate::cards::StaticAbilityFragment::SourceCombatDeclarationTax(_)
-                        )
-                    })
-            })
+        ability_evaluation::attachment_costs(self)
+            .is_some_and(|costs| costs.potential_attackers & (1 << actor.index()) != 0)
+            || legality_work::rows(&self.state.static_sources)
+                .iter()
+                .any(|&id| {
+                    let object = &self.state.objects[id as usize];
+                    object.zone == Zone::Battlefield
+                        && object.controller == actor
+                        && object.card.static_fragments().any(|fragment| {
+                            matches!(
+                                fragment,
+                                crate::cards::StaticAbilityFragment::SourceCombatDeclarationTax(_)
+                            )
+                        })
+                })
     }
 
     pub(super) fn selected_attack_tax(&self) -> u32 {
+        ability_evaluation::during_visit(self, || self.selected_attack_tax_in_world())
+    }
+
+    fn selected_attack_tax_in_world(&self) -> u32 {
         let (player_cost, walker_cost) = self.attack_controller_taxes(self.state.active.other());
         self.state
             .selected_attackers
@@ -363,6 +528,10 @@ impl Game {
     }
 
     pub(super) fn block_taxes(&self) -> BlockTaxes {
+        ability_evaluation::during_visit(self, || self.block_taxes_in_world())
+    }
+
+    fn block_taxes_in_world(&self) -> BlockTaxes {
         let mut by_blocker = linear::IdMap::default();
         for &id in legality_work::rows(&self.state.static_sources) {
             let object = &self.state.objects[id as usize];
@@ -372,6 +541,20 @@ impl Game {
                 && let amount @ 1.. = self.source_declaration_tax(id)
             {
                 *by_blocker.entry(u128::from(id)) = (id, amount);
+            }
+        }
+        // A taxed bearer need not provide a static ability of its own.
+        // If it does, its entry above already includes both taxes.
+        if let Some(costs) = ability_evaluation::attachment_costs(self) {
+            for row in legality_work::rows(costs.by_bearer.values()) {
+                let object = &self.state.objects[row.card as usize];
+                if row.declaration != 0
+                    && object.controller != self.state.active
+                    && !object.tapped
+                    && by_blocker.get(u128::from(row.card)).is_none()
+                {
+                    *by_blocker.entry(u128::from(row.card)) = (row.card, row.declaration);
+                }
             }
         }
         BlockTaxes {
@@ -523,6 +706,12 @@ impl Game {
         }
         let keywords = self.keywords(id);
         (!object.summoning_sick || keywords.contains(Keywords::HASTE))
+            && (keywords.contains(Keywords::FLYING)
+                || !ability_evaluation::flying_attack_restrictions(self).require_flying_or_islandwalk
+                || self.active_rule_fragment(id, |fragment| matches!(
+                    fragment,
+                    crate::cards::StaticAbilityFragment::Landwalk(crate::cards::BasicLandType::Island)
+                )))
             && (!keywords.contains(Keywords::DEFENDER)
                 || ability_evaluation::ignores_defender(self,id)
                 || self.state.static_sources.iter().copied().any(|source| {
@@ -702,8 +891,8 @@ impl Game {
             .enumerate()
             .filter(|(index, group)| {
                 group.fragments.iter().any(|fragment| match *fragment {
-                    StaticAbilityFragment::AttacksEachCombat => true,
-                    StaticAbilityFragment::AttacksEachCombatUnless(value) => {
+                    crate::cards::StaticAbilityFragment::AttacksEachCombat => true,
+                    crate::cards::StaticAbilityFragment::AttacksEachCombatUnless(value) => {
                         self.stat_value(
                             value,
                             recipient,
@@ -721,43 +910,11 @@ impl Game {
         if found == LIMIT {
             return found;
         }
-        use crate::cards::StaticAbilityFragment;
-        let controller = self.state.objects[id as usize].controller;
-        let mut count = found;
-        for &provider in &self.state.static_sources {
-            let object = &self.state.objects[provider as usize];
-            let controls_recipient = object.controller == controller;
-            let attached_to_recipient = object.attached_to == Some(recipient);
-            if !self.on_battlefield(provider) || !(controls_recipient || attached_to_recipient) {
-                continue;
-            }
-            let source = self.object_ref(provider);
-            for (index, group) in object.card.static_ability_groups().iter().enumerate() {
-                let applies = group.fragments.iter().any(|fragment| match fragment {
-                    StaticAbilityFragment::ControlledCreaturesAttackEachCombat => {
-                        controls_recipient
-                    }
-                    StaticAbilityFragment::ControlledSubtypeAttacksEachCombat(subtype) => {
-                        controls_recipient && self.has_subtype(id, subtype)
-                    }
-                    StaticAbilityFragment::AttachedCreatureAttacksEachCombat => {
-                        attached_to_recipient
-                    }
-                    _ => false,
-                });
-                if applies
-                    && query
-                        .get_or_init(|| self.characteristic_query())
-                        .continuous_group_available(source, index, group)
-                {
-                    count += 1;
-                    if count == LIMIT {
-                        return count;
-                    }
-                }
-            }
+        if self.state.static_sources.is_empty() {
+            return found;
         }
-        count
+        let rules = ability_evaluation::static_attack_requirements(self);
+        found + rules.count(self, recipient).min(LIMIT - found)
     }
 
     /// A partial declaration may need to be revised after consuming a limited slot.
@@ -831,7 +988,8 @@ impl Game {
                         named[id as usize] = true
                     }
                     F::ControlledCreaturesAttackEachCombat
-                    | F::ControlledSubtypeAttacksEachCombat(_) => {
+                    | F::ControlledSubtypeAttacksEachCombat(_)
+                    | F::OtherControlledSubtypeAttacksEachCombat(_) => {
                         all |= object.controller == self.state.active;
                     }
                     F::AttachedCreatureAttacksEachCombat => {

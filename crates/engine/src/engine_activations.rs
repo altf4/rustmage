@@ -675,9 +675,22 @@ impl Game {
                 || (kinds & 64 != 0
                     && (world.game().state.players[actor.index()].planeswalker_loyalty_prohibited
                         || ability_evaluation::planeswalker_loyalty_blocked(world)))
-                || !world
-                    .source_loyalty_usage(card, world.kinds(card))
-                    .can_activate(actor)
+                || !world.source_loyalty_usage(card, kinds).can_activate(
+                    world.game(),
+                    world.reference(card),
+                    actor,
+                    if object.zone == Zone::Battlefield
+                        && object.controller == actor
+                        && kinds & crate::cards::PLANESWALKER_KIND != 0
+                    {
+                        world
+                            .game()
+                            .player_cast_grants_view(actor.index())
+                            .map_or(0, |grants| grants.additional_planeswalker_loyalty_uses)
+                    } else {
+                        0
+                    },
+                )
                 || (change < 0 && object.counters.loyalty < u64::from(change.unsigned_abs())))
         {
             return false;

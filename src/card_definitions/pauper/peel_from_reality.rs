@@ -4,11 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             TargetSpec::one(TargetRule::YOUR_CREATURE),
             TargetSpec::one(TargetRule::OPPOSING_CREATURE),
         ]),
-        &[
-            Instruction::RETURN_TO_HAND,
-            Instruction::SelectGroup(1),
-            Instruction::RETURN_TO_HAND,
-        ],
+        &[Instruction::all_targets(TargetMove::Hand)],
     ),
     ..CardRules::EMPTY
 };

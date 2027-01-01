@@ -1,0 +1,74 @@
+{
+  "name": "Illusory Angel",
+  "catalogue_id": 19366,
+  "oracle_id": "6ee32b5e-3b29-47ff-87f8-913ec05f6b2f",
+  "facts_sha256": "c383ff7863d968b9d1bb6024b96d0a3b20a52eec2d201addf41aa37f7db2fd96",
+  "physical_metadata_sha256": "abf90a61828e4fb47dd3ecbb8dd60dac8b6c162017c0908e8447b19c8076720f",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/i/IllusoryAngel.java",
+  "java_sha256": "80eb3ba0b92a945ddd47d0e3c9e6fd52cab63b72c00eb8874fb0e925765e5b1e",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/SimpleStaticAbility.java",
+      "sha256": "1c9a66a2159199adcaae9d4286a63b525791d4974175c39bba959fb1599fb789"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ruleModifying/CastOnlyIfYouHaveCastAnotherSpellEffect.java",
+      "sha256": "b0975498304d476b479cfb9dfe01c82154942108204a4a205b22d5ae8b61d318"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/FlyingAbility.java",
+      "sha256": "09562a8c8f00bf210252fa0449f9e729404937cfabd5d3664527ddc6e10b8ecb"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/Zone.java",
+      "sha256": "4d8040e25af69a6e12c441a029b7cb44f1115d1016148738eafa4d2096f5610e"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/magic-2015-core-set-release-notes-2014-07-07",
+  "scryfall_reference": {
+    "scryfall_id": "58545789-0f48-46d9-9cbc-ec9a0065d2f8",
+    "set": "m15",
+    "collector_number": "59",
+    "uri": "https://scryfall.com/card/m15/59/illusory-angel?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/58545789-0f48-46d9-9cbc-ec9a0065d2f8",
+    "type_line": "Creature — Angel Illusion",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Am15+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "1ec52dba7d1a041e01185fb736204ae826b325f1fa88f7107fd31894df380cf5",
+    "oracle_text_sha256": "52820f8e226417c05f7f39fec3240af11fb1f4677a1c5e0c000633b3f2a5931f"
+  },
+  "complete": true,
+  "rules_tests": [
+    "m15_white_blue_cards::illusory_angel_requires_its_controller_to_have_cast_even_a_countered_spell",
+    "m15_white_blue_cards::master_keeps_the_choice_secret_and_only_offers_an_eligible_wrongly_guessed_card"
+  ]
+}

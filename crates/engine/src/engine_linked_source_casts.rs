@@ -364,13 +364,7 @@ impl Game {
             && self.can_play_land_now(player)
     }
     pub(super) fn can_play_land_now(&self, player: Player) -> bool {
-        self.linked_play_sorcery_timing(player)
-            && (!self.state.land_played
-                || self
-                    .continuous_land_plays(player)
-                    .checked_add(self.state.players[player.index()].extra_land_plays_granted)
-                    .capacity("land allowance exhausted")
-                    > self.state.continuous_land_plays_used)
+        self.linked_play_sorcery_timing(player) && self.land_play_available(player)
     }
 
     fn visit_linked_paid_lands(

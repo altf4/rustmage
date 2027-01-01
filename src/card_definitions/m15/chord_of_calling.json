@@ -1,0 +1,58 @@
+{
+  "name": "Chord of Calling",
+  "catalogue_id": 19338,
+  "oracle_id": "6789a170-f2c5-4fc0-8a45-2b2361e67410",
+  "facts_sha256": "1e978d0fd66f0eb5b5df926201975b3ce76da6c018338994682d7da4c50c9e90",
+  "physical_metadata_sha256": "d9cbb5ee8097878bdcabe53db6a5654e68653a46ab586cd31e85df2f9ded7ab6",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/c/ChordOfCalling.java",
+  "java_sha256": "2e30086930ed830aeb8e459d1aa329c931f68ee151e9bbaf5c01965219f76f04",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/search/SearchLibraryWithLessCMCPutInPlayEffect.java",
+      "sha256": "65f6553f6dddfc044f57556961cc0874cafc5f6c7db9587fd870aec82fa383c9"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/ConvokeAbility.java",
+      "sha256": "207ace9818509f0db681504b423fb592693ab197c0e52decbefac3550c73abdf"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "c37c0bf0ea99fe000c8262cedbb3375bd188ca48267e45eafd0eee2a34d3b105"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/magic-2015-core-set-release-notes-2014-07-07",
+  "scryfall_reference": {
+    "scryfall_id": "0a7695cc-7b6b-499d-9f5a-729082fc72e9",
+    "set": "m15",
+    "collector_number": "172",
+    "uri": "https://scryfall.com/card/m15/172/chord-of-calling?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/0a7695cc-7b6b-499d-9f5a-729082fc72e9",
+    "type_line": "Instant",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Am15+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "1ec52dba7d1a041e01185fb736204ae826b325f1fa88f7107fd31894df380cf5",
+    "oracle_text_sha256": "d4249d1e121206b7bba399a910d433aff8916a82bea5069df79b1bb0701152d3"
+  },
+  "complete": true,
+  "rules_tests": [
+    "m15_green_cards::chord_pays_all_green_symbols_with_creatures_then_searches_up_to_x"
+  ]
+}

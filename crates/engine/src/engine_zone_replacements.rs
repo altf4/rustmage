@@ -96,6 +96,7 @@ pub(super) fn hand_graveyard_providers<W: CharacteristicWorld + ?Sized>(world: &
                             | ZoneReplacementRule::ExileControllerGraveyard
                             | ZoneReplacementRule::ExileControllerGraveyardCyclingCards
                             | ZoneReplacementRule::ExileOpponentGraveyardCards
+                            | ZoneReplacementRule::ExileOpponentCreatureCards
                             | ZoneReplacementRule::ExileUncontrolledOpponentGraveyardCardsLinked
                             | ZoneReplacementRule::ExileInstantSorceryCards
                     )
@@ -377,6 +378,7 @@ pub(super) struct FrozenRules {
     pub shuffle_self: bool,
     pub shuffle_spell: bool,
     pub exile_spell: bool,
+    pub exile_for_extra_turn: bool,
     pub exile_on_battlefield_exit: bool,
     pub bottom_spell: bool,
     pub discard_to_battlefield: bool,
@@ -415,6 +417,7 @@ pub(super) enum ZoneMoveCompletion {
     LinkedGraveyardExile(LinkedGraveyardExile),
     ExileCreateToken(Player, Card),
     ExileWithCounter(CounterKind, u16),
+    ExileForExtraTurn,
     Madness,
     GrantedMadness,
 }
@@ -1253,6 +1256,12 @@ impl Game {
                         ZoneReplacementRule::ExileInstantSorceryCards => spell,
                         ZoneReplacementRule::ExileOpposingCreatureDeathPlain => opposing_creature,
                         ZoneReplacementRule::ExileOpponentGraveyardCards => matches_opponent_card(),
+                        ZoneReplacementRule::ExileOpponentCreatureCards => {
+                            !hidden
+                                && is_card
+                                && before.owner != source.controller
+                                && before.is_creature()
+                        }
                         _ => false,
                     };
                     continue;
@@ -1285,6 +1294,8 @@ impl Game {
             bottom_spell: before.zone == Zone::Stack
                 && self.stack_graveyard_bottom(before.reference),
             shuffle_self: own == Some(ZoneReplacementRule::RevealShuffleSelf),
+            exile_for_extra_turn: before.zone == Zone::Battlefield
+                && own == Some(ZoneReplacementRule::ExileSelfForExtraTurn),
             exile_spell: own == Some(ZoneReplacementRule::ExileSelfInsteadOfGraveyard)
                 || self.turn_exiles_graveyard_card(object)
                 || (before.zone == Zone::Stack && self.stack_graveyard_exile(before.reference))
@@ -1352,6 +1363,7 @@ impl Game {
                     || !rules.reflexive_exiles.is_empty()
                     || !rules.linked_graveyard_exiles.is_empty()
                     || !rules.token_exiles.is_empty()
+                    || rules.exile_for_extra_turn
                     || !rules.countered_graveyard_exiles.is_empty()
             })
             && {
@@ -1451,7 +1463,10 @@ impl Game {
             };
             if let Some(row) = self.merged_permanent(before.reference) {
                 let components = row.physical_components(meld);
-                if components.len() > 1 {
+                if components.len() > 1
+                    && !(plan.card_destination() == Zone::Library
+                        && self.has_attacker_library_order(before.reference))
+                {
                     plan.merge_order = Some(Box::new(
                         self.order_merged_components(MergeOrderingChoice {
                             permanent: before.reference,
@@ -1462,7 +1477,10 @@ impl Game {
                         .into(),
                     ));
                 }
-            } else if let Some(meld) = meld {
+            } else if let Some(meld) = meld
+                && !(plan.card_destination() == Zone::Library
+                    && self.has_attacker_library_order(before.reference))
+            {
                 plan.meld_companion_first =
                     self.order_meld_departure(before, meld, plan.destination, player);
             }
@@ -1722,6 +1740,9 @@ impl Game {
         for &(source, _, _) in &rules.token_exiles {
             choices.push(ZoneReplacementKind::ExileCreateToken { source });
         }
+        if rules.exile_for_extra_turn {
+            choices.push(ZoneReplacementKind::ExileForExtraTurn);
+        }
         for &(source, counter, _) in &rules.countered_graveyard_exiles {
             choices.push(ZoneReplacementKind::ExileWithCounter { source, counter });
         }
@@ -1835,6 +1856,9 @@ impl Game {
         };
         Plan {
             completion: match effect {
+                ZoneReplacementKind::ExileForExtraTurn => {
+                    Some(ZoneMoveCompletion::ExileForExtraTurn)
+                }
                 ZoneReplacementKind::DreamExile => Some(ZoneMoveCompletion::Dream),
                 ZoneReplacementKind::Rebound => Some(ZoneMoveCompletion::Rebound(
                     rules.rebound.or_rollback("marked rebound"),
@@ -1918,6 +1942,7 @@ impl Game {
                 | ZoneReplacementKind::ExileReflexive { .. }
                 | ZoneReplacementKind::ExileCreateToken { .. }
                 | ZoneReplacementKind::ExileLinked { .. }
+                | ZoneReplacementKind::ExileForExtraTurn
                 | ZoneReplacementKind::ExileWithCounter { .. } => Zone::Exile,
                 ZoneReplacementKind::Battlefield => Zone::Battlefield,
                 ZoneReplacementKind::DestructionShield

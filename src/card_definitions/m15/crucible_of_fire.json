@@ -1,0 +1,53 @@
+{
+  "name": "Crucible of Fire",
+  "catalogue_id": 19342,
+  "oracle_id": "0c572396-4e53-4c86-9b04-f41341dcea05",
+  "facts_sha256": "c8a6dd713bc132893b811a426a73d4cb234e9e50e91640068afa59335680d7f5",
+  "physical_metadata_sha256": "3d16c07aa68616784389a519e0fcc444c6492238a4ac3aa4e9e641077132db01",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/c/CrucibleOfFire.java",
+  "java_sha256": "a73a65e6df69642432dd2ce5edc5e91781890c5c139729b50e4fe74880a8584f",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/SimpleStaticAbility.java",
+      "sha256": "1c9a66a2159199adcaae9d4286a63b525791d4974175c39bba959fb1599fb789"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostControlledEffect.java",
+      "sha256": "1bd579640c3b4a9c35e2160c6ec2ebf4624a096ff2cbd9566785c5da14577fbc"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/common/FilterCreaturePermanent.java",
+      "sha256": "ebef79caab4f0b7d08462e2b0d78b942871d82dfe547d22ba9851b4a744c6952"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/magic-2015-core-set-release-notes-2014-07-07",
+  "scryfall_reference": {
+    "scryfall_id": "cdd0f742-5cdc-4fa9-b995-df6380c1755e",
+    "set": "m15",
+    "collector_number": "139",
+    "uri": "https://scryfall.com/card/m15/139/crucible-of-fire?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/cdd0f742-5cdc-4fa9-b995-df6380c1755e",
+    "type_line": "Enchantment",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Am15+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "1ec52dba7d1a041e01185fb736204ae826b325f1fa88f7107fd31894df380cf5",
+    "oracle_text_sha256": "f6658de0fa628b34a666b0399f14ee79c8b251093340559cf03984018678d51e"
+  },
+  "complete": true,
+  "rules_tests": [
+    "m15_black_red_cards::an_aura_activates_brood_keeper_and_crucible_boosts_only_its_controllers_dragons"
+  ]
+}

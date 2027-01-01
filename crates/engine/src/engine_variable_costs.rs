@@ -47,6 +47,9 @@ pub struct PaidAdditionalCostView {
     /// Union of effective card types of actual discards with defined characteristics.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub discarded_kinds: Option<u16>,
+    /// Predeparture creature types, retained only when the resolving effect needs them.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(super) discarded_creature_types: Option<subtypes::CreatureTypeSet>,
     /// Sum of predeparture mana values of actual discard-X materials with known characteristics.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub discarded_mana_value: Option<u64>,
@@ -320,6 +323,7 @@ impl Game {
                 sacrificed_characteristics: None,
                 sacrificed_creature_types: None,
                 discarded_kinds: None,
+                discarded_creature_types: None,
                 discarded_mana_value: None,
             };
             self.stage_atomic_zone_cost(plans, checkpoint);
@@ -344,6 +348,7 @@ impl Game {
                 sacrificed_characteristics: None,
                 sacrificed_creature_types: None,
                 discarded_kinds: None,
+                discarded_creature_types: None,
                 discarded_mana_value: None,
             };
             self.finish_zone_events(&events, &[]);

@@ -8,7 +8,9 @@ use super::ability_order::{
 };
 use super::ability_world::CharacteristicWorld;
 use super::*;
-use crate::cards::{AbilityLayer, CastFilter, CountFilter, StaticAbilityFragment};
+use crate::cards::{
+    AbilityLayer, CastFilter, CountFilter, LiveStatRecipients, StaticAbilityFragment,
+};
 
 // Share a layer result only for the duration of the immutable borrow
 // that produced it. The board, a proposed cast and a funding projection
@@ -53,6 +55,8 @@ struct Layers {
     owner: LayerOwner,
     needed: Option<bool>,
     removal: Option<bool>,
+    face_up_removals: Option<Rc<FaceUpRemovals>>,
+    opponent_face_up_prohibited: Option<bool>,
     priority_sources: Option<Rc<funding::PrioritySources>>,
     ordinary: Option<Rc<AbilityEvaluation>>,
     inherited: Option<Rc<AbilityEvaluation>>,
@@ -64,12 +68,15 @@ struct Layers {
     graveyard_card_colors: Option<[u8; 2]>,
     colorless_creatures: Option<[usize; 2]>,
     named_land_effects: Option<Rc<subtypes::NamedLandEffects>>,
+    activation_locks: Option<Rc<entry_choices::ActivationLocks>>,
+    attachment_costs: Option<Rc<combat_restrictions::AttachmentCosts>>,
+    convoke_grants: Option<convoke::GrantIndex>,
     filtered_counts: Vec<FilteredCount>,
     devotion: Vec<(Player, u8, u64)>,
     noncreature_artifact_mana_values: Option<[i128; 2]>,
     hand_card_counts: Option<[usize; 2]>,
     hand_kinds: Option<[u16; 2]>,
-    continuous_land_plays: [Option<u64>; 2],
+    land_play_available: [Option<bool>; 2],
     controlled_creature_powers: [Option<Rc<ControlledCreaturePowers>>; 2],
     zero_cycling_mana: [Option<bool>; 2],
     controlled_land_mana_types: [Option<[u8; 3]>; 2],
@@ -104,6 +111,7 @@ struct Layers {
     creature_type_rows: Option<ExactRecipientRows>,
     type_providers: Option<Rc<characteristic_layers::TypeProviders>>,
     face_down: Option<linear::IdIndex>,
+    masked_copy_recipes: Option<linear::IdIndex>,
     provider_times: Option<linear::IdIndex>,
     melded_permanents: Option<linear::IdIndex>,
     returned_auras: Option<linear::IdIndex>,
@@ -116,11 +124,13 @@ struct Layers {
     crewed: Option<linear::IdSet>,
     plain_crew: [Option<Option<Rc<crew::PlainCrewPreflight>>>; 2],
     resolution_offers: Option<linear::IdSet>,
+    exile_permission_ranges: Option<Vec<std::ops::Range<usize>>>,
     graveyard_entries: Option<linear::IdSet>,
     ordinary_graveyard_plays: Option<Vec<usize>>,
     battlefield_graveyard_entries: Option<linear::IdSet>,
     ignores_defender: Option<linear::IdSet>,
     cannot_block: Option<linear::IdSet>,
+    static_attack_requirements: Option<Rc<combat_restrictions::StaticAttackRequirements>>,
     static_block_rules: Option<Rc<blocking::StaticBlockRules>>,
     flying_attack_restrictions: Option<FlyingAttackRestrictions>,
     target_cost_index: [Option<Rc<target_costs::TargetCostIndex>>; 2],
@@ -178,6 +188,8 @@ pub(super) fn during_visit<T>(
             owner,
             needed: None,
             removal: None,
+            face_up_removals: None,
+            opponent_face_up_prohibited: None,
             priority_sources: None,
             ordinary: None,
             inherited: None,
@@ -189,12 +201,15 @@ pub(super) fn during_visit<T>(
             graveyard_card_colors: None,
             colorless_creatures: None,
             named_land_effects: None,
+            activation_locks: None,
+            attachment_costs: None,
+            convoke_grants: None,
             filtered_counts: Vec::new(),
             devotion: Vec::new(),
             noncreature_artifact_mana_values: None,
             hand_card_counts: None,
             hand_kinds: None,
-            continuous_land_plays: [None; 2],
+            land_play_available: [None; 2],
             controlled_creature_powers: [None, None],
             zero_cycling_mana: [None; 2],
             controlled_land_mana_types: [None; 2],
@@ -229,6 +244,7 @@ pub(super) fn during_visit<T>(
             creature_type_rows: None,
             type_providers: None,
             face_down: None,
+            masked_copy_recipes: None,
             provider_times: None,
             melded_permanents: None,
             returned_auras: None,
@@ -241,11 +257,13 @@ pub(super) fn during_visit<T>(
             crewed: None,
             plain_crew: [None, None],
             resolution_offers: None,
+            exile_permission_ranges: None,
             graveyard_entries: None,
             ordinary_graveyard_plays: None,
             battlefield_graveyard_entries: None,
             ignores_defender: None,
             cannot_block: None,
+            static_attack_requirements: None,
             static_block_rules: None,
             flying_attack_restrictions: None,
             target_cost_index: [None, None],
@@ -348,6 +366,8 @@ fn current_owner<T>(owner: LayerOwner, use_layers: impl FnOnce(&mut Layers) -> T
 pub(super) struct FlyingAttackRestrictions {
     pub players: u8,
     pub planeswalkers: u8,
+    pub forbid_flying_blockers: u8,
+    pub require_flying_or_islandwalk: bool,
 }
 
 pub(super) fn flying_attack_restrictions(game: &Game) -> FlyingAttackRestrictions {
@@ -380,11 +400,20 @@ pub(super) fn flying_attack_restrictions(game: &Game) -> FlyingAttackRestriction
         if rules.planeswalkers & seat == 0 && has_printed_fragment(player_or_planeswalker) {
             rules.players |= seat;
             rules.planeswalkers |= seat;
-            if rules.planeswalkers == 0b11 {
-                break;
-            }
-        } else if rules.players & seat == 0 && has_printed_fragment(player_only) {
+        }
+        if rules.forbid_flying_blockers & seat == 0 && has_printed_fragment(player_only) {
             rules.players |= seat;
+            rules.forbid_flying_blockers |= seat;
+        }
+        if !rules.require_flying_or_islandwalk
+            && has_printed_fragment(|fragment| {
+                matches!(
+                    fragment,
+                    StaticAbilityFragment::AttackersRequireFlyingOrIslandwalk
+                )
+            })
+        {
+            rules.require_flying_or_islandwalk = true;
         }
     }
     current(game, |layers| {
@@ -642,6 +671,20 @@ pub(super) fn creature_subtype_sources<W: CharacteristicWorld + ?Sized>(
         legality_work::charge(1);
         Some(entry)
     })
+}
+
+pub(super) fn static_attack_requirements(
+    game: &Game,
+) -> Rc<combat_restrictions::StaticAttackRequirements> {
+    if let Some(rules) = current(game, |layers| layers.static_attack_requirements.clone()).flatten()
+    {
+        return rules;
+    }
+    let rules = Rc::new(combat_restrictions::StaticAttackRequirements::new(game));
+    current(game, |layers| {
+        layers.static_attack_requirements = Some(Rc::clone(&rules));
+    });
+    rules
 }
 
 pub(super) fn static_block_rules(game: &Game) -> Rc<blocking::StaticBlockRules> {
@@ -945,6 +988,48 @@ pub(super) fn creature_type_rows<W: CharacteristicWorld + ?Sized>(
     )
 }
 
+pub(super) fn convoke_grants<W: CharacteristicWorld + ?Sized>(world: &W) -> convoke::GrantIndex {
+    if let Some(found) = current(world, |layers| layers.convoke_grants).flatten() {
+        return found;
+    }
+    let found = during_visit(world, || convoke::GrantIndex::collect(world));
+    current(world, |layers| layers.convoke_grants = Some(found));
+    found
+}
+
+pub(super) fn attachment_costs<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+) -> Option<Rc<combat_restrictions::AttachmentCosts>> {
+    if !world.has_attachment_sources() {
+        return None;
+    }
+    if let Some(found) = current(world, |layers| layers.attachment_costs.clone()).flatten() {
+        return Some(found);
+    }
+    let found = during_visit(world, || {
+        Rc::new(combat_restrictions::AttachmentCosts::collect(world))
+    });
+    current(world, |layers| {
+        layers.attachment_costs = Some(Rc::clone(&found))
+    });
+    Some(found)
+}
+
+pub(super) fn activation_locks<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+) -> Rc<entry_choices::ActivationLocks> {
+    if let Some(found) = current(world, |layers| layers.activation_locks.clone()).flatten() {
+        return found;
+    }
+    let found = during_visit(world, || {
+        Rc::new(entry_choices::ActivationLocks::collect(world))
+    });
+    current(world, |layers| {
+        layers.activation_locks = Some(Rc::clone(&found))
+    });
+    found
+}
+
 pub(super) fn named_land_effects<W: CharacteristicWorld + ?Sized>(
     world: &W,
 ) -> Rc<subtypes::NamedLandEffects> {
@@ -982,20 +1067,20 @@ impl Game {
     }
 }
 
-pub(super) fn continuous_land_plays(
+pub(super) fn land_play_available(
     game: &Game,
     player: Player,
-    count: impl FnOnce() -> u64,
-) -> u64 {
+    check: impl FnOnce() -> bool,
+) -> bool {
     let seat = player.index();
-    if let Some(allowance) = current(game, |layers| layers.continuous_land_plays[seat]).flatten() {
-        return allowance;
+    if let Some(available) = current(game, |layers| layers.land_play_available[seat]).flatten() {
+        return available;
     }
-    let allowance = count();
+    let available = check();
     current(game, |layers| {
-        layers.continuous_land_plays[seat] = Some(allowance)
+        layers.land_play_available[seat] = Some(available)
     });
-    allowance
+    available
 }
 
 /// Hand quantities are keyed to the exact Board, Funding or Cast view.
@@ -1837,6 +1922,22 @@ pub(super) fn face_down_row<'a, W: CharacteristicWorld + ?Sized, T>(
         legality_work::relation_reads,
     )
 }
+pub(super) fn masked_copy_recipe(game: &Game, object: ObjectRef) -> Option<&CopyRecipe> {
+    let rows = &game.state.manifest.as_ref()?.masked_copy_recipes;
+    if rows.is_empty() {
+        return None;
+    }
+    exact_reference_row(
+        game.layer_owner(),
+        || rows.iter(),
+        |i| &rows[i],
+        object,
+        |layers| &mut layers.masked_copy_recipes,
+        |row| row.0,
+        legality_work::relation_reads,
+    )
+    .map(|row| &row.1)
+}
 pub(super) fn meld_entry<W: CharacteristicWorld + ?Sized>(
     world: &W,
     object: ObjectRef,
@@ -2198,6 +2299,37 @@ fn exact_member<'a>(
             .contains(linear::identity(Some(object)))
     })
     .unwrap_or_else(|| fallback(legality_work::rows(read())))
+}
+
+/// Permissions stay sorted by card ID at insertion. Keep each card's complete
+/// range in order for one immutable visit. Each route still checks the exact
+/// incarnation, player, duration and the selected spell face independently.
+pub(super) fn exile_permissions_for(game: &Game, card: CardId) -> &[ExilePlayPermission] {
+    let rows = &game.state.exile_permissions;
+    if rows.is_empty() {
+        return &[];
+    }
+    let range = current(game, |layers| {
+        let ranges = layers.exile_permission_ranges.get_or_insert_with(|| {
+            let mut ranges = legality_work::table(0..0, game.state.objects.len());
+            for (slot, grant) in rows.iter().enumerate() {
+                let range = &mut ranges[grant.object.card as usize];
+                if range.end == 0 {
+                    range.start = slot;
+                }
+                range.end = slot + 1;
+            }
+            ranges
+        });
+        ranges[card as usize].clone()
+    })
+    .unwrap_or_else(|| {
+        // One-off reads outside the shared query need no board-sized table.
+        let first = rows.partition_point(|row| row.object.card < card);
+        let end = rows.partition_point(|row| row.object.card <= card);
+        first..end
+    });
+    &rows[range]
 }
 
 pub(super) fn exile_index(game: &Game) -> Option<Rc<linked_choices::ExileIndex>> {
@@ -2670,8 +2802,10 @@ fn acquired_static_effect<W: CharacteristicWorld + ?Sized>(
 
 /// The same classification drives timestamp registration and the actual
 /// layer-six pass. An attachment can only grant to its current bearer.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(super) enum LayerSixRecipients {
+    ControlledCreatureSubtype(&'static str),
     Source,
     Attached,
     General,
@@ -2680,6 +2814,9 @@ pub(super) enum LayerSixRecipients {
 pub(super) fn grant_recipients(fragment: &StaticAbilityFragment) -> Option<LayerSixRecipients> {
     use StaticAbilityFragment::*;
     Some(match fragment {
+        ControlledCreatureSubtypeEntryTrigger { subtype, .. } => {
+            LayerSixRecipients::ControlledCreatureSubtype(subtype)
+        }
         KeywordGrant(grant) if grant.source_only() => LayerSixRecipients::Source,
         SourcePlusOnePlacedKeywords(..)
         | SourceCounterSubtype { .. }
@@ -2717,7 +2854,8 @@ pub(super) fn grant_recipients(fragment: &StaticAbilityFragment) -> Option<Layer
         | AttachmentManaActivation(_)
         | AttachmentMana { .. }
         | AttachmentToxic(_)
-        | AttachmentProtectionFromSubtype(_) => LayerSixRecipients::Attached,
+        | AttachmentProtectionFromSubtype(_)
+        | AttachmentColorProtectionPreservingAuras => LayerSixRecipients::Attached,
         PlusOnePlacedKeywords { .. }
         | ConditionalWard { .. }
         | CounterBearingPermanentWard { .. }
@@ -2835,7 +2973,7 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
     world: &W,
     source: ObjectRef,
     fragment: &StaticAbilityFragment,
-    id: CardId,
+    (id, recipients): (CardId, LayerSixRecipients),
     subtypes: impl FnOnce() -> GrantedSubtypes,
     time: u64,
     mana_origin: ManaGrantOrigin,
@@ -2967,26 +3105,29 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
         StaticAbilityFragment::AttachmentProtectionFromSubtype(subtype)
             if world.attached(source, id) =>
         {
-            Some(subtype)
+            Some(ability_order::SourceProtection::Any(subtype))
+        }
+        StaticAbilityFragment::AttachmentColorProtectionPreservingAuras
+            if world.attached(source, id) =>
+        {
+            Some(ability_order::SourceProtection::EachColorPreservingAuras)
         }
         StaticAbilityFragment::OtherControlledSubtypeProtection { subtype, from }
             if own
                 && world.reference(id) != source
                 && world.subtypes(id).has(world.definition(id), subtype) =>
         {
-            Some(from)
+            Some(ability_order::SourceProtection::Any(from))
         }
         _ => None,
     };
-    if let Some(subtype) = protected_from {
+    if let Some(rule) = protected_from {
         return Some(LayerSixGrant {
             recipient: id,
             toxic: 0,
             condition: GrantCondition::Always,
             keywords: Keywords::NONE,
-            abilities: vec![key(GrantedAbilityKind::ProtectionFrom(
-                ability_order::SourceProtection::Any(subtype),
-            ))],
+            abilities: vec![key(GrantedAbilityKind::ProtectionFrom(rule))],
             mana: Vec::new(),
         });
     }
@@ -3075,11 +3216,23 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
         }
         StaticAbilityFragment::ControlledCreatureTrigger { .. }
         | StaticAbilityFragment::OwnedCommanderCreatureTrigger { .. }
+        | StaticAbilityFragment::ControlledCreatureSubtypeEntryTrigger { .. }
         | StaticAbilityFragment::ControlledArtifactCreatureTrigger { .. }
         | StaticAbilityFragment::OtherEnchantmentStepTrigger(_)
         | StaticAbilityFragment::OtherControlledColoredCreatureTapTrigger { .. }
         | StaticAbilityFragment::ControlledSubtypeCastTrigger { .. } => {
-            let ability = world.controlled_trigger_ability(source, id, *fragment)?;
+            // Homogeneous subtype grants already share fully qualified
+            // layer-four recipients. Mixed groups still test each fragment.
+            let ability = match (recipients, *fragment) {
+                (
+                    LayerSixRecipients::ControlledCreatureSubtype(qualified),
+                    StaticAbilityFragment::ControlledCreatureSubtypeEntryTrigger {
+                        subtype,
+                        ability,
+                    },
+                ) if qualified == subtype => ability,
+                _ => world.controlled_trigger_ability(source, id, *fragment)?,
+            };
             return Some(LayerSixGrant {
                 recipient: id,
                 toxic: 0,
@@ -3671,7 +3824,9 @@ pub(super) fn evaluate_if_needed<W: CharacteristicWorld + ?Sized>(
     let needed = current(world, |view| view.needed)
         .flatten()
         .unwrap_or_else(|| {
-            let needed = needs_ability_evaluation(world);
+            // Repeated +1/+1 grants share the recipient walk in layer six.
+            // This lookup optimization does not change auto-tap admission.
+            let needed = world.has_ability_removal() || other_ability_effects(world, true);
             current(world, |view| view.needed = Some(needed));
             needed
         });
@@ -3692,6 +3847,229 @@ pub(super) fn has_ability_removal<W: CharacteristicWorld + ?Sized>(
     removal
 }
 
+/// The active player's prohibition is independent of the prospective face.
+pub(super) fn opponent_face_up_prohibited<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    compute: impl FnOnce() -> bool,
+) -> bool {
+    if let Some(blocked) = current(world, |view| view.opponent_face_up_prohibited).flatten() {
+        return blocked;
+    }
+    let blocked = compute();
+    current(world, |view| {
+        view.opponent_face_up_prohibited = Some(blocked)
+    });
+    blocked
+}
+
+/// Exact attachment links survive the status change. A color test uses
+/// the prospective face, even when the current colorless body is unaffected.
+#[derive(Default, Clone, Copy)]
+struct FaceUpTarget {
+    removed: bool,
+    creature: bool,
+    colors: u8,
+    complex: bool,
+}
+
+#[derive(Default)]
+struct FaceUpRemovals {
+    targets: linear::IdMap<FaceUpTarget>,
+    lands: bool,
+    tokens: bool,
+    enchanted_players: u8,
+    counters: Vec<CounterKind>,
+    complex: bool,
+}
+
+impl FaceUpRemovals {
+    fn target(&mut self, recipient: ObjectRef) -> &mut FaceUpTarget {
+        self.targets.entry(linear::identity(Some(recipient)))
+    }
+
+    fn check_counter(&mut self, counter: CounterKind) {
+        // At most CounterKind::ALL.len() distinct predicates, independent
+        // of how many providers ask about the same counter.
+        if !self.counters.contains(&counter) {
+            self.counters.push(counter);
+        }
+    }
+
+    fn collect(game: &Game) -> Self {
+        use StaticAbilityFragment as Fragment;
+        let mut found = Self {
+            lands: subtypes::nonbasic_land_type_setters(game).next().is_some(),
+            ..Self::default()
+        };
+        let Some(roles) = game.roles() else {
+            return found;
+        };
+        for row in &roles.resolved_ability_modifications {
+            if return_ability_modification::active(game, row) {
+                found.target(row.recipient).removed = true;
+            }
+        }
+        for row in &roles.source_linked_effects {
+            if row.kind.removes_abilities() && source_linked_effects::active(game, row) {
+                found.target(row.recipient).removed = true;
+            }
+        }
+        for row in &roles.basic_land_types {
+            if row.replace {
+                found.target(row.recipient).complex = true;
+            }
+        }
+        if let Some(merged) = &roles.merged {
+            for row in merged.iter() {
+                found.target(row.object).complex = true;
+            }
+        }
+
+        // A plain prospective creature contributes no layer-six provider.
+        // Whether another effect has suppressed the Aura itself can therefore
+        // be checked once on the unchanged board, even for empty recipient sets.
+        let layers = std::cell::LazyCell::new(|| evaluate_abilities(game));
+        for &source in &roles.ability_removal_sources {
+            let provider = game.object(source.card);
+            if provider.zone != Zone::Battlefield || game.reference(source.card) != source {
+                continue;
+            }
+            for (index, group) in provider.card.static_ability_groups().iter().enumerate() {
+                for fragment in group.fragments {
+                    match fragment {
+                        Fragment::BlankOpposingNamedLands | Fragment::LandsLoseNonmanaAbilities => {
+                            found.lands = true;
+                        }
+                        Fragment::LoyaltyPlaneswalkerCreature => {
+                            found.check_counter(CounterKind::Loyalty);
+                        }
+                        Fragment::RemoveAttachedAbilities => {
+                            if let Some(target) = provider.attached_to
+                                && layers.group_available(source, index)
+                            {
+                                found.target(target).removed = true;
+                            }
+                        }
+                        Fragment::RemoveLiveAbilities(effect) => match effect.recipients {
+                            LiveStatRecipients::Attached
+                            | LiveStatRecipients::AttachedOfColor(_) => {
+                                let Some(target) = provider.attached_to else {
+                                    continue;
+                                };
+                                if !layers.group_available(source, index) {
+                                    continue;
+                                }
+                                let row = found.target(target);
+                                if effect.condition.is_some() {
+                                    row.complex = true;
+                                } else if let LiveStatRecipients::AttachedOfColor(color) =
+                                    effect.recipients
+                                {
+                                    row.colors |= 1 << color.index();
+                                } else {
+                                    row.creature = true;
+                                }
+                            }
+                            LiveStatRecipients::EnchantedPlayerCreatures
+                                if effect.condition.is_none() =>
+                            {
+                                if let Some(player) = provider.attached_to_player
+                                    && layers.group_available(source, index)
+                                {
+                                    found.enchanted_players |= 1 << player.index();
+                                }
+                            }
+                            LiveStatRecipients::ControlledCreatureTokens
+                            | LiveStatRecipients::CreatureTokens => found.tokens = true,
+                            LiveStatRecipients::CreaturesWithoutSubtypeWithCounter {
+                                counter,
+                                ..
+                            }
+                            | LiveStatRecipients::ControlledCreaturesWithCounter(counter) => {
+                                found.check_counter(counter)
+                            }
+                            _ => found.complex = true,
+                        },
+                        _ => {}
+                    }
+                }
+            }
+        }
+        found
+    }
+
+    /// None requests full projection for a change that could affect the
+    /// provider set, a membership predicate, or the type timeline itself.
+    fn available(&self, game: &Game, object: ObjectRef, recipe: CopyRecipe) -> Option<bool> {
+        let row = self
+            .targets
+            .get(linear::identity(Some(object)))
+            .copied()
+            .unwrap_or_default();
+        if self.complex
+            || row.complex
+            || self.tokens && (game.object(object.card).is_token() || recipe.definition.is_token())
+            || legality_work::rows(&self.counters)
+                .iter()
+                .any(|&kind| game.counter_count(object.card, kind) != 0)
+        {
+            return None;
+        }
+        let creature = row.creature
+            || self.enchanted_players & (1 << game.object(object.card).controller.index()) != 0;
+        if !self.lands && !creature && row.colors == 0 && !row.removed {
+            return Some(true);
+        }
+        // An ordinary creature retains its original type mask through the
+        // status change. Its existing layer-four effects still apply.
+        if recipe.kinds() != crate::cards::CREATURE_KIND
+            || game.definition(object.card).kind_mask() != crate::cards::CREATURE_KIND
+            || recipe.definition.has_subtype("Vehicle")
+            || recipe
+                .definition
+                .static_ability_groups()
+                .iter()
+                .any(|group| group.first_layer < AbilityLayer::Ability)
+        {
+            return None;
+        }
+        if row.removed {
+            return Some(false);
+        }
+        let kinds = game.kinds(object.card);
+        if self.lands && kinds & crate::cards::LAND_KIND != 0 {
+            return None;
+        }
+        if kinds & crate::cards::CREATURE_KIND != 0 {
+            if creature {
+                return Some(false);
+            }
+            if row.colors != 0 {
+                let colors = characteristic_layers::colors_with_base(game, object.card, || {
+                    recipe.copiable_colors()
+                });
+                return Some(colors & row.colors == 0);
+            }
+        }
+        Some(true)
+    }
+}
+
+pub(super) fn face_up_abilities_available(
+    game: &Game,
+    object: ObjectRef,
+    recipe: CopyRecipe,
+) -> Option<bool> {
+    let removals = current(game, |view| view.face_up_removals.clone())
+        .flatten()
+        .unwrap_or_else(|| {
+            let rows = Rc::new(FaceUpRemovals::collect(game));
+            current(game, |view| view.face_up_removals = Some(Rc::clone(&rows)));
+            rows
+        });
+    removals.available(game, object, recipe)
+}
+
 pub(super) fn needs_ability_evaluation<W: CharacteristicWorld + ?Sized>(world: &W) -> bool {
     world.has_ability_removal() || has_other_ability_effects(world)
 }
@@ -3699,6 +4077,14 @@ pub(super) fn needs_ability_evaluation<W: CharacteristicWorld + ?Sized>(world: &
 // A chosen basic land type replaces abilities only on that land. Pricing
 // can admit that case on a bounded board, but no other layer exception.
 pub(super) fn has_other_ability_effects<W: CharacteristicWorld + ?Sized>(world: &W) -> bool {
+    other_ability_effects(world, false)
+}
+
+fn other_ability_effects<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    share_counter_grants: bool,
+) -> bool {
+    let mut seen_counter_grant = false;
     returned_auras::has_rows(world)
         || world.game().state.linked_choices.as_ref().is_some_and(|state| {
             state.links.iter().any(|link| {
@@ -3730,7 +4116,7 @@ pub(super) fn has_other_ability_effects<W: CharacteristicWorld + ?Sized>(world: 
                 || source.zone == Zone::Command && source.card.is_emblem())
                 && source.card.static_fragments().any(|fragment| {
                         (matches!(fragment, StaticAbilityFragment::ChosenTypeKeywordsWithCitysBlessing(_))
-                            && world.has_citys_blessing(source.controller)) || matches!(fragment, StaticAbilityFragment::ChosenTypeKeywords(_) | StaticAbilityFragment::EntryChosenPermanentKeywords(_) | StaticAbilityFragment::ProtectionFromChosenManaValueParity | StaticAbilityFragment::OtherControlledSubtypeToxic { .. } | StaticAbilityFragment::AttachmentToxic(_) | StaticAbilityFragment::AttachmentProtectionFromSubtype(_) | StaticAbilityFragment::OtherControlledSubtypeProtection { .. } | StaticAbilityFragment::ControlledToxicCreatureKeywords { .. })
+                            && world.has_citys_blessing(source.controller)) || matches!(fragment, StaticAbilityFragment::ChosenTypeKeywords(_) | StaticAbilityFragment::EntryChosenPermanentKeywords(_) | StaticAbilityFragment::ProtectionFromChosenManaValueParity | StaticAbilityFragment::OtherControlledSubtypeToxic { .. } | StaticAbilityFragment::AttachmentToxic(_) | StaticAbilityFragment::AttachmentProtectionFromSubtype(_) | StaticAbilityFragment::AttachmentColorProtectionPreservingAuras | StaticAbilityFragment::OtherControlledSubtypeProtection { .. } | StaticAbilityFragment::ControlledToxicCreatureKeywords { .. })
                     })
         })
         || world.static_sources().iter().any(|&id| {
@@ -3748,6 +4134,7 @@ pub(super) fn has_other_ability_effects<W: CharacteristicWorld + ?Sized>(world: 
                             | StaticAbilityFragment::SourceConditionalAttackTrigger { .. }
                             | StaticAbilityFragment::SourceConditionalDeathTrigger { .. }
                             | StaticAbilityFragment::OwnedCommanderCreatureTrigger { .. }
+                            | StaticAbilityFragment::ControlledCreatureSubtypeEntryTrigger { .. }
                             | StaticAbilityFragment::ChosenPlaneswalkerHexproof
                             | StaticAbilityFragment::ControlledPlaneswalkerActivation(_)
                             | StaticAbilityFragment::ControlledArtifactFood(_)
@@ -3774,7 +4161,11 @@ pub(super) fn has_other_ability_effects<W: CharacteristicWorld + ?Sized>(world: 
                             | StaticAbilityFragment::ControlledPermanentTargetTax { .. }
                         | StaticAbilityFragment::ControlledPlaneswalkerAttackLimit
                             | StaticAbilityFragment::OpponentPlayerAttackerKeywords(_) | StaticAbilityFragment::EnchantedPlayerAttackerKeywords(_)
-                    ) || (matches!(fragment, StaticAbilityFragment::EntryMode(_)) && source.card.has_layer6_provider())
+                    ) || (share_counter_grants && matches!(
+                        fragment, StaticAbilityFragment::CounterKeywords(grant)
+                        if grant.kind == Some(CounterKind::PlusOne)
+                    ) && std::mem::replace(&mut seen_counter_grant, true))
+                        || (matches!(fragment, StaticAbilityFragment::EntryMode(_)) && source.card.has_layer6_provider())
                         || (matches!(fragment, StaticAbilityFragment::GrantLinkedExileCreatureActivationsWithCounter(_))
                             && borrowed_activations::has_shared_links(world))
                         || (matches!(fragment, StaticAbilityFragment::SourceCelebrationCreatureForm { .. })
@@ -3894,6 +4285,9 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
         times[source.card as usize]
             .or_rollback("layer6 static provider has a shared entry/attachment timestamp")
     };
+    // The same subtype may be granted several independent triggers. Scan
+    // each seat and subtype once, then emit only the actual grant instances.
+    let mut subtype_recipients = std::collections::BTreeMap::new();
     let mut equipped_bonuses = Vec::new();
     let named_land_recipients =
         std::cell::LazyCell::new(|| subtypes::NamedLandRecipients::collect(world));
@@ -4167,6 +4561,17 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                         .get(u128::from(time))
                         .cloned()
                         .unwrap_or_default()
+                } else if let Some(effect) = live_removal.filter(|effect| {
+                    matches!(
+                        effect.recipients,
+                        LiveStatRecipients::Attached | LiveStatRecipients::AttachedOfColor(_)
+                    )
+                }) {
+                    object
+                        .attached_to
+                        .filter(|recipient| world.live_applies(source, effect, recipient.card))
+                        .map(|recipient| vec![recipient.card])
+                        .unwrap_or_default()
                 } else if let Some(effect) = live_removal {
                     (0..game.state.objects.len())
                         .map(|id| id as CardId)
@@ -4195,8 +4600,21 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                                 }
                         )
                     });
+                // Only a standalone, redundant keyword grant has no other
+                // effects to order. Counted instances keep their original rows.
+                let counter_grant = match origin.fragments {
+                    [StaticAbilityFragment::CounterKeywords(grant)]
+                        if grant.kind == Some(CounterKind::PlusOne)
+                            && !grant
+                                .keywords
+                                .intersects(Keywords::DECAYED.union(Keywords::RIOT)) =>
+                    {
+                        Some(*grant)
+                    }
+                    _ => None,
+                };
                 let mut rows = Vec::new();
-                if let Some(grants) = grants {
+                if let Some(grants) = grants.filter(|_| counter_grant.is_none()) {
                     // Keep the original fragment numbers and recipient order.
                     // Most groups have no disabled grants and need no table.
                     let mut disabled = None;
@@ -4211,11 +4629,32 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                     // fragment still checks the exact attachment generation.
                     let range = match grants {
                         _ if named_only => 0..0,
+                        LayerSixRecipients::ControlledCreatureSubtype(_) => 0..0,
                         LayerSixRecipients::Source => i..i + 1,
                         LayerSixRecipients::Attached => attachment_recipient(object.attached_to),
                         LayerSixRecipients::General => 0..game.state.objects.len(),
                     };
-                    let named: &[CardId] = if named_only { &recipients } else { &[] };
+                    let named: &[CardId] = match grants {
+                        _ if named_only => &recipients,
+                        LayerSixRecipients::ControlledCreatureSubtype(subtype) => {
+                            subtype_recipients
+                                .entry((object.controller.index(), subtype))
+                                .or_insert_with(|| {
+                                    legality_work::charge(game.state.objects.len());
+                                    (0..game.state.objects.len())
+                                        .map(|target| target as CardId)
+                                        .filter(|&target| {
+                                            world.controlled_creature_trigger_applies(
+                                                source, target, false, false,
+                                            ) && world
+                                                .subtypes(target)
+                                                .has(world.definition(target), subtype)
+                                        })
+                                        .collect::<Vec<_>>()
+                                })
+                        }
+                        _ => &[],
+                    };
                     let targets = named
                         .iter()
                         .copied()
@@ -4234,7 +4673,7 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                                 world,
                                 source,
                                 fragment,
-                                id,
+                                (id, grants),
                                 || *subtypes,
                                 time,
                                 ManaGrantOrigin::Static {
@@ -4271,7 +4710,9 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                 {
                     None
                 } else {
-                    let action = if let Some(Some(player)) = enchanted_player {
+                    let action = if let Some(grant) = counter_grant {
+                        LayerSixAction::PlusOneKeywords(grant)
+                    } else if let Some(Some(player)) = enchanted_player {
                         LayerSixAction::RemovePlayerCreatures(
                             player,
                             Rc::clone(&controlled_creatures[player.index()]),
@@ -4688,7 +5129,7 @@ pub(super) fn apply_rule_effects<W: CharacteristicWorld + ?Sized>(
                         world,
                         reference,
                         fragment,
-                        recipient as CardId,
+                        (recipient as CardId, LayerSixRecipients::General),
                         || world.subtypes(recipient as CardId),
                         0,
                         ManaGrantOrigin::Static {
@@ -4734,6 +5175,7 @@ pub enum GrantedStaticRule {
     ProtectionFromSubtype(&'static str),
     ProtectionFromCreatureSubtype(&'static str),
     ProtectionFrom(crate::cards::ProtectionQuality),
+    ProtectionFromEachColorPreservingAuras,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -4802,14 +5244,34 @@ impl ObjectView {
         ability: u16,
         timestamp: Option<u64>,
     ) -> bool {
-        self.abilities.as_ref().is_none_or(|value| {
-            legality_work::rows(&value.grants).iter().any(|grant| {
-                grant.grantor == grantor
-                    && grant.granting_card == granting_card
-                    && grant.ability == Some(ability)
-                    && grant.static_rule.is_none()
-                    && timestamp.is_none_or(|time| grant.timestamp == time)
-            })
-        })
+        self.grant_available_at(grantor, granting_card, ability, timestamp, None)
+    }
+
+    /// A slot is valid only within this frozen view. Check the full grant
+    /// identity there and never fall back to a different surviving instance.
+    pub(super) fn grant_available_at(
+        &self,
+        grantor: ObjectRef,
+        granting_card: Card,
+        ability: u16,
+        timestamp: Option<u64>,
+        slot: Option<usize>,
+    ) -> bool {
+        let matches = |grant: &GrantedAbilityView| {
+            grant.grantor == grantor
+                && grant.granting_card == granting_card
+                && grant.ability == Some(ability)
+                && grant.static_rule.is_none()
+                && timestamp.is_none_or(|time| grant.timestamp == time)
+        };
+        let Some(value) = self.abilities.as_ref() else {
+            return slot.is_none();
+        };
+        if let Some(slot) = slot {
+            legality_work::charge(1);
+            value.grants.get(slot).is_some_and(matches)
+        } else {
+            legality_work::rows(&value.grants).iter().any(matches)
+        }
     }
 }

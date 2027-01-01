@@ -11,6 +11,7 @@ use crate::cards::StaticAbilityFragment;
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 enum DonorAbility {
     Merged(usize),
+    CopyException(u16),
     Printed(Option<u64>),
     Retained(Option<u64>),
     Granted {
@@ -45,6 +46,15 @@ pub(super) struct Acquisition {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Acquisition {
+    // These instances are part of the permanent's copiable text before layer six.
+    // A different permanent inheriting one of them gains an independent ability.
+    pub(super) fn is_copiable(self) -> bool {
+        matches!(
+            self.ability,
+            DonorAbility::Merged(_) | DonorAbility::CopyException(_)
+        )
+    }
+
     pub(super) fn slot_identity(self) -> Self {
         let ability = match self.ability {
             DonorAbility::Borrowed { slot, .. } => DonorAbility::Borrowed {
@@ -230,12 +240,14 @@ pub(super) fn has_provider<W: CharacteristicWorld + ?Sized>(world: &W) -> bool {
 
 pub(super) fn has_merged_activations<W: CharacteristicWorld + ?Sized>(world: &W) -> bool {
     world.copy_rows_state().as_ref().is_some_and(|rows| {
-        rows.iter()
-            .any(|row| row.recipe.merge_activations.is_some())
+        rows.iter().any(|row| {
+            row.recipe.merge_activations.is_some()
+                || row.recipe.exceptions.added_activation.is_some()
+        })
     })
 }
 
-/// Copiable activated abilities of the other components are already present
+/// Copiable activated abilities of other components and copy exceptions are present
 /// before layer six starts. They can be inherited or removed like printed
 /// abilities. Each instance uses the merged permanent itself as its source.
 pub(super) fn seed_merged_activations<W: CharacteristicWorld + ?Sized>(
@@ -243,58 +255,72 @@ pub(super) fn seed_merged_activations<W: CharacteristicWorld + ?Sized>(
     objects: &mut [LayerSixObject],
     slots: &mut Vec<borrowed_activations::SlotRow>,
 ) {
-    let Some(groups) = world
+    let groups = world
         .roles()
-        .and_then(|state| state.merge_activations.as_ref())
-    else {
-        return;
-    };
+        .and_then(|state| state.merge_activations.as_ref());
     for row in world.copy_rows_state().iter().flat_map(|rows| rows.iter()) {
         let source = row.object;
         let id = source.card;
-        let Some(group) = row.recipe.merge_activations else {
+        let group = row.recipe.merge_activations;
+        let added = row.recipe.exceptions.added_activation;
+        if group.is_none() && added.is_none() {
             continue;
-        };
+        }
         if world.reference(id) != source || world.object(id).zone != Zone::Battlefield {
             continue;
         }
         let inherited = &mut objects[id as usize].inherited;
-        for (component, &definition) in groups[(group.get() - 1) as usize].iter().enumerate() {
-            for (index, activation) in definition.activations().iter().enumerate() {
-                let ability = index as u16;
-                if !matches!(
-                    activation.origin,
-                    ActivationOrigin::Battlefield
-                        | ActivationOrigin::BattlefieldBottomLibrary
-                        | ActivationOrigin::BattlefieldAnyPlayer
-                ) || definition.activation_is_template(ability)
-                {
-                    continue;
-                }
-                let mut descriptor = BorrowedDescriptor {
-                    source,
-                    grantor: None,
+        let mut add = |definition, ability, origin| {
+            let mut descriptor = BorrowedDescriptor {
+                source,
+                grantor: None,
+                donor: source,
+                zone: Zone::Battlefield,
+                definition,
+                ability,
+                slot: 0,
+                link: None,
+                used: false,
+                once_per_turn: false,
+                acquisition: 0,
+                inherited: Some(Acquisition {
+                    borrower_origin: world.ability_origin(id),
+                    line: 0,
+                    spend_any_color: false,
                     donor: source,
-                    zone: Zone::Battlefield,
-                    definition,
-                    ability,
-                    slot: 0,
-                    link: None,
-                    used: false,
-                    once_per_turn: false,
-                    acquisition: 0,
-                    inherited: Some(Acquisition {
-                        borrower_origin: world.ability_origin(id),
-                        line: 0,
-                        spend_any_color: false,
-                        donor: source,
-                        ability: DonorAbility::Merged(component),
-                    }),
-                    mana: None,
-                    attachment: None,
-                };
-                borrowed_activations::assign_slot(world, slots, &mut descriptor);
-                inherited.push(descriptor);
+                    ability: origin,
+                }),
+                mana: None,
+                attachment: None,
+            };
+            borrowed_activations::assign_slot(world, slots, &mut descriptor);
+            inherited.push(descriptor);
+        };
+        if let Some((template, count)) = added {
+            for instance in 0..count {
+                add(
+                    template.definition,
+                    template.ability,
+                    DonorAbility::CopyException(instance),
+                );
+            }
+        }
+        if let Some(group) = group {
+            let components =
+                &groups.or_rollback("merged activation donors")[(group.get() - 1) as usize];
+            for (component, &definition) in components.iter().enumerate() {
+                for (index, activation) in definition.activations().iter().enumerate() {
+                    let ability = index as u16;
+                    if matches!(
+                        activation.origin,
+                        ActivationOrigin::Battlefield
+                            | ActivationOrigin::BattlefieldBottomLibrary
+                            | ActivationOrigin::BattlefieldAnyPlayer
+                    ) && !definition.activation_is_template(ability)
+                    {
+                        add(definition, ability, DonorAbility::Merged(component));
+                    }
+                }
             }
         }
         borrowed_activations::assign_inherited_links(slots, inherited);
@@ -306,9 +332,9 @@ pub(super) fn has_local_inheritance<W: CharacteristicWorld + ?Sized>(
     id: CardId,
 ) -> bool {
     world.definition(id).inherits_activations()
-        || world
-            .stored_recipe(id)
-            .is_some_and(|recipe| recipe.merge_activations.is_some())
+        || world.stored_recipe(id).is_some_and(|recipe| {
+            recipe.merge_activations.is_some() || recipe.exceptions.added_activation.is_some()
+        })
 }
 
 pub(super) fn may_receive<W: CharacteristicWorld + ?Sized>(world: &W, id: CardId) -> bool {
@@ -651,6 +677,14 @@ impl DonorInventory {
     // The set of enabled grants changes as effects start. Consult the
     // current layer for membership, never a cached answer from an earlier
     // layer. A removal can turn off every local link at once.
+    fn has_copiable_activation(&self, state: &LayerSixObject, filter: AbilityFilter) -> bool {
+        self.has_printed_activation(state, filter)
+            || state.inherited.iter().any(|ability| {
+                ability.inherited.is_some_and(Acquisition::is_copiable)
+                    && filter.includes(ability.rules().cost.loyalty.is_some())
+            })
+    }
+
     fn has_activation(&self, state: &LayerSixObject, filter: AbilityFilter) -> bool {
         self.has_printed_activation(state, filter)
             || state
@@ -894,7 +928,7 @@ impl DonorInventories {
             }
             LayerSixAction::RemovePrintedAndGrant(rows) => {
                 recipient
-                    && (inventory.has_printed_activation(state, filter)
+                    && (inventory.has_copiable_activation(state, filter)
                         || filter.includes(false)
                             && state.mana.iter().any(|mana| mana.subtype_derived))
                     || grants_abilities(rows)
@@ -914,7 +948,8 @@ impl DonorInventories {
                             .as_ref()
                             .is_some_and(|grant| inventory.grant_has_activation(grant, filter)))
             }
-            LayerSixAction::SelfGrantedKeywords { .. }
+            LayerSixAction::PlusOneKeywords(_)
+            | LayerSixAction::SelfGrantedKeywords { .. }
             | LayerSixAction::AcquiredStaticKeywords { .. } => false,
             LayerSixAction::GrantEach(rows)
             | LayerSixAction::RemoveKeywordsAndGrant { grants: rows, .. } => grants_abilities(rows),

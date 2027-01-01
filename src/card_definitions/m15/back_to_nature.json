@@ -1,0 +1,53 @@
+{
+  "name": "Back to Nature",
+  "catalogue_id": 19328,
+  "oracle_id": "b8d8ece6-397e-4bc9-b86c-7caa1d675d0f",
+  "facts_sha256": "99acd3c500974a2def249b3d0d544d853f68879265f6143303a1574ce590e761",
+  "physical_metadata_sha256": "2f6c40c7c3a1771d4fe90bf6634e1c1f2619e3226beeebf55ae947afe2431d1f",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/b/BackToNature.java",
+  "java_sha256": "acae3341f7b1b5bc1862bdf320044f96625dd0c391ae5da1d5404be38c2cfe58",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DestroyAllEffect.java",
+      "sha256": "ff52578966339bd976dc24cb1505f5862e3ee9b7b1abf41d2d8fac78cb43b48d"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/common/FilterEnchantmentPermanent.java",
+      "sha256": "ce5cc589b786134d7741060b5f31a5c19f8455b19f76fa8e81e88ae8908d32c4"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/magic-2015-core-set-release-notes-2014-07-07",
+  "scryfall_reference": {
+    "scryfall_id": "b49270b2-ba15-4268-adb3-16d09c09adee",
+    "set": "m15",
+    "collector_number": "169",
+    "uri": "https://scryfall.com/card/m15/169/back-to-nature?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/b49270b2-ba15-4268-adb3-16d09c09adee",
+    "type_line": "Instant",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Am15+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "1ec52dba7d1a041e01185fb736204ae826b325f1fa88f7107fd31894df380cf5",
+    "oracle_text_sha256": "5a435bceca180db029117ea8bfc53e8acdfd411ff5905e0668b2ab1942bf1f29"
+  },
+  "complete": true,
+  "rules_tests": [
+    "m15_green_cards::back_to_nature_destroys_enchantments_on_both_sides_without_hitting_ordinary_artifacts"
+  ]
+}

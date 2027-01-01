@@ -935,14 +935,7 @@ impl Game {
                         sorcery
                             && !*land_plays_prohibited
                                 .get_or_init(|| graveyard_land_plays_prohibited(self, actor))
-                            && (!self.state.land_played
-                                || self
-                                    .continuous_land_plays(actor)
-                                    .checked_add(
-                                        self.state.players[actor.index()].extra_land_plays_granted,
-                                    )
-                                    .capacity("land allowance exhausted")
-                                    > self.state.continuous_land_plays_used)
+                            && self.land_play_available(actor)
                     } else {
                         !object.card.is_land()
                             && !casting_prohibited
@@ -1209,6 +1202,10 @@ pub struct ResolutionPaidCast {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct ResolutionFreeCasts {
+    /// The answer survives announcement rollback. Project the choice separately
+    /// so the guesser cannot see the selected hand card or whether it qualified.
+    #[serde(skip)]
+    pub(super) hand_guess: Option<ManaValueGuessView>,
     #[serde(skip_serializing_if = "is_false")]
     pub discard_instead_of_mana: bool,
     #[serde(skip_serializing_if = "is_false")]
@@ -1268,6 +1265,7 @@ impl ResolutionFreeCasts {
             origin,
             remaining,
             casts_remaining,
+            hand_guess: None,
             additional_origin: None,
             include_owned_viewable_exile: false,
             discard_instead_of_mana: false,
@@ -1600,27 +1598,39 @@ impl Game {
         true
     }
 
+    fn matches_exile_copy_filter(&self, object: ObjectRef, kind: EffectChoiceKind) -> bool {
+        if !self.is_exact_face_up_exile_card(object) {
+            return false;
+        }
+        let types = self.current_kinds(object.card);
+        match kind {
+            EffectChoiceKind::CopyRememberedExileCastFree { excluded_kinds } => {
+                types & excluded_kinds == 0
+            }
+            EffectChoiceKind::CopyRememberedExileCastFreeRepeated { kinds, .. } => {
+                types & kinds != 0
+            }
+            _ => false,
+        }
+    }
+
     pub(super) fn remembered_exile_copy_candidate(
         &self,
         object: ObjectRef,
-        excluded_kinds: u16,
+        kind: EffectChoiceKind,
     ) -> bool {
-        self.is_exact_face_up_exile_card(object)
-            && self.current_kinds(object.card) & excluded_kinds == 0
-            && legality_work::rows(
-                &match self.state.resolving.as_ref() {
-                    Some(value) => value,
-                    None => return false,
-                }
-                .milled,
-            )
-            .contains(&object)
+        self.matches_exile_copy_filter(object, kind)
+            && self
+                .state
+                .resolving
+                .as_ref()
+                .is_some_and(|resolution| legality_work::rows(&resolution.milled).contains(&object))
     }
 
     pub(super) fn choose_remembered_exile_to_copy(
         &mut self,
         item: &SpellView,
-        excluded_kinds: u16,
+        kind: EffectChoiceKind,
     ) -> bool {
         let mut candidates = self
             .state
@@ -1630,17 +1640,17 @@ impl Game {
             .milled
             .iter()
             .copied()
-            .filter(|&object| self.remembered_exile_copy_candidate(object, excluded_kinds));
+            .filter(|&object| self.matches_exile_copy_filter(object, kind));
         let Some(first) = candidates.next() else {
             self.state.active_resolution_mut().milled.clear();
             return false;
         };
         if candidates.next().is_none() {
-            return self.offer_remembered_exile_copy(item.controller, first, excluded_kinds);
+            return self.offer_remembered_exile_copy(item.controller, first, kind);
         }
         self.start_effect_choice(
             item,
-            EffectChoiceKind::CopyRememberedExileCastFree { excluded_kinds },
+            kind,
             PlayerSet::Controller,
             SacrificeFilter::ANY,
             1,
@@ -1678,21 +1688,44 @@ impl Game {
         true
     }
 
+    pub(super) fn offer_card_copies_free(
+        &mut self,
+        controller: Player,
+        original: ObjectRef,
+        origin: Zone,
+        count: u16,
+    ) -> bool {
+        if count == 0 {
+            return false;
+        }
+        let recipe = self.copiable_recipe(original);
+        let remaining = (0..count)
+            .map(|_| {
+                let copy = self.allocate_card_copy_in_zone(recipe.definition, controller, origin);
+                self.set_copy_recipe(copy, recipe);
+                copy
+            })
+            .collect();
+        self.offer_repeated_exact_free_casts(controller, remaining, origin);
+        true
+    }
+
     pub(super) fn offer_remembered_exile_copy(
         &mut self,
         controller: Player,
         object: ObjectRef,
-        excluded_kinds: u16,
+        kind: EffectChoiceKind,
     ) -> bool {
-        let valid = self.remembered_exile_copy_candidate(object, excluded_kinds);
+        let valid = self.remembered_exile_copy_candidate(object, kind);
         self.state.active_resolution_mut().milled.clear();
-        if !valid {
+        let count = match kind {
+            EffectChoiceKind::CopyRememberedExileCastFree { .. } => 1,
+            EffectChoiceKind::CopyRememberedExileCastFreeRepeated { copies, .. } => copies,
+            _ => return false,
+        };
+        if !valid || !self.offer_card_copies_free(controller, object, Zone::Exile, count) {
             return false;
         }
-        let recipe = self.copiable_recipe(object);
-        let copy = self.allocate_card_copy(recipe.definition, controller);
-        self.set_copy_recipe(copy, recipe);
-        self.offer_exact_free_cast(controller, copy, Zone::Exile, None);
         if self.visit_resolution_casts(controller, &mut |action| {
             matches!(action, Action::CastExiledDuringResolution { .. })
         }) {
@@ -1712,6 +1745,7 @@ impl Game {
                 self.resolution_cast_instruction(),
                 Some(
                     Instruction::CopyRememberedExileCastFree { .. }
+                        | Instruction::CopyRememberedExileCastFreeRepeated { .. }
                         | Instruction::CopyRevealedDrawMayCast { .. }
                 )
             )
@@ -2447,12 +2481,7 @@ impl Game {
                 && (origin != Zone::Graveyard || !graveyard_land_plays_prohibited(self, player))
                 && !ability_world::CharacteristicWorld::direct_entry_prohibited(self, object.card)
                 && self.state.active == player
-                && (!self.state.land_played
-                    || self
-                        .continuous_land_plays(player)
-                        .checked_add(self.state.players[player.index()].extra_land_plays_granted)
-                        .capacity("land allowance exhausted")
-                        > self.state.continuous_land_plays_used)
+                && self.land_play_available(player)
             {
                 if physical.is_land() && emit(Action::PlayLand { card: object.card }) {
                     return true;
@@ -2922,18 +2951,21 @@ impl Game {
         let Some(damage) = item.damage_event else {
             return false;
         };
+        self.exile_top_cast_free_up_to(item.controller, damage.player, damage.amount)
+    }
+
+    pub(super) fn exile_top_cast_free_up_to(
+        &mut self,
+        player: Player,
+        library: Player,
+        amount: u128,
+    ) -> bool {
         // The maximum is exclusive. At or above u64::MAX every represented
         // mana value qualifies, so leave the offer uncapped.
-        let maximum_mana_value = u64::try_from(damage.amount)
+        let maximum_mana_value = u64::try_from(amount)
             .ok()
             .and_then(|value| value.checked_add(1));
-        self.exile_top_offer_free_cast(
-            item.controller,
-            damage.player,
-            damage.amount,
-            maximum_mana_value,
-            0,
-        )
+        self.exile_top_offer_free_cast(player, library, amount, maximum_mana_value, 0)
     }
 
     pub(super) fn exile_top_offer_free_cast(

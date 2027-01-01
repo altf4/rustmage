@@ -1,0 +1,64 @@
+{
+  "name": "Hardened Scales",
+  "catalogue_id": 19205,
+  "oracle_id": "a1f3da21-af6d-450e-bf0b-985d158418e6",
+  "facts_sha256": "31a4878c675c4cc9651d2fa578e862a694f67a5f1318761a35b1b6204882c986",
+  "physical_metadata_sha256": "559e5760db5d90a5b2dfb7669d517efbdf03c31249e128176fac56271d9de01c",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/h/HardenedScales.java",
+  "java_sha256": "36371ea6f37717691e9e8e47f8655f680087609f226d09d90a5f248eba6237b8",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/SimpleStaticAbility.java",
+      "sha256": "1c9a66a2159199adcaae9d4286a63b525791d4974175c39bba959fb1599fb789"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/replacement/ModifyCountersAddedEffect.java",
+      "sha256": "4270c73a12ca9f6cefe9fba581df74efee744c1b9bac0e83fe2e1337789dabf7"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/counters/CounterType.java",
+      "sha256": "4fbb9e86cbb05606d932a4e961c1bd25ef4b1e92fb7ba9271d2ce53c3311bcd4"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "c37c0bf0ea99fe000c8262cedbb3375bd188ca48267e45eafd0eee2a34d3b105"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/mechanics-khans-tarkir",
+  "scryfall_reference": {
+    "scryfall_id": "7dcdf1db-bfaf-4160-8003-1fa2e56b00dc",
+    "set": "ktk",
+    "collector_number": "133",
+    "uri": "https://scryfall.com/card/ktk/133/hardened-scales?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/7dcdf1db-bfaf-4160-8003-1fa2e56b00dc",
+    "type_line": "Enchantment",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Aktk+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "813b8bf22f3ace34ff5513adef9f74f232fd5685287d1bc2d742c11519c11cd7",
+    "oracle_text_sha256": "e71c8d987cb2378aed5e55b0fed33ad7aaeb3e45d58f598ff7120bdccc8b9c40"
+  },
+  "complete": true,
+  "rules_tests": [
+    "ktk_green_colorless_cards::scales_changes_hydras_entry_and_turn_up_then_death_counts_its_last_counters",
+    "ktk_green_colorless_cards::incremental_growth_needs_three_distinct_targets_and_scales_only_own_creatures"
+  ]
+}

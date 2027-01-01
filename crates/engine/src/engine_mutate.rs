@@ -39,8 +39,12 @@ pub(super) struct MergedPermanent {
     /// A runtime token's creation exceptions belong to its component, even
     /// when a later copy or a different top component covers them.
     pub anchor_recipe: Option<Box<CopyRecipe>>,
-    /// Layer 1b masks the copiable abilities while the top is face down.
+    /// Face-up mutators added below a face-down top. They still contribute
+    /// abilities if another mutator covers the mask without turning it up.
     pub masked_recipe: Option<Box<CopyRecipe>>,
+    /// Whole-merge copiable values for a later turn-up. Temporary layers
+    /// retain their own versions, each expiring with its original effect.
+    pub covered: Option<Box<CopyRecipe>>,
     /// Top first. The original component keeps the battlefield object slot.
     pub components: legality_work::Rows<Component>,
 }
@@ -72,6 +76,7 @@ pub(super) fn owned_bytes(rows: &Option<SharedVec<MergedPermanent>>) -> usize {
                     std::mem::size_of_val(m.components.as_slice())
                         + m.anchor_recipe.as_deref().map_or(0, std::mem::size_of_val)
                         + m.masked_recipe.as_deref().map_or(0, std::mem::size_of_val)
+                        + m.covered.as_deref().map_or(0, std::mem::size_of_val)
                 })
                 .sum::<usize>()
     })
@@ -259,6 +264,7 @@ impl Game {
             sacrifice_only_abilities: old.sacrifice_only_abilities,
             conditional_sacrifice_abilities: old.conditional_sacrifice_abilities,
             retained_activation: old.retained_activation,
+            added_activation: old.added_activation,
             equip_generic_reduction: old.equip_generic_reduction,
             construct_bonuses: old.construct_bonuses,
             ..CopyExceptions::NONE
@@ -311,16 +317,39 @@ impl Game {
         donor: CopyRecipe,
         on_top: bool,
         cohort: u64,
+        covered: Option<&CopyRecipe>,
     ) {
         let Some(mut row) = self.temporary_copy_row(object).cloned() else {
             return;
         };
-        let initial = row
-            .original_recipe
-            .unwrap_or_else(|| CopyRecipe::new(row.physical_card));
-        row.original_recipe = Some(self.mutation_recipe(initial, donor, on_top, cohort));
-        for layer in &mut row.layers {
-            layer.value.recipe = self.mutation_recipe(layer.value.recipe, donor, on_top, cohort);
+        if let Some(&recipe) = covered {
+            // The former top remains face down through every copy expiry.
+            // Its physical identity for splitting lives in the merged anchor.
+            row.physical_card = recipe.definition;
+            row.original_recipe = Some(recipe);
+            for layer in &mut row.layers {
+                let previous = layer
+                    .covered
+                    .as_deref()
+                    .copied()
+                    .unwrap_or(layer.value.recipe);
+                layer.covered = Some(Box::new(
+                    self.mutation_recipe(previous, donor, on_top, cohort),
+                ));
+                layer.value.recipe = recipe;
+            }
+        } else {
+            let initial = row
+                .original_recipe
+                .unwrap_or_else(|| CopyRecipe::new(row.physical_card));
+            row.original_recipe = Some(self.mutation_recipe(initial, donor, on_top, cohort));
+            for layer in &mut row.layers {
+                layer.value.recipe =
+                    self.mutation_recipe(layer.value.recipe, donor, on_top, cohort);
+                if let Some(hidden) = layer.covered.as_deref_mut() {
+                    *hidden = self.mutation_recipe(*hidden, donor, on_top, cohort);
+                }
+            }
         }
         let stored = self
             .state
@@ -333,41 +362,50 @@ impl Game {
         *stored = row;
     }
 
-    pub(super) fn cover_merged_components(&mut self, object: ObjectRef) {
-        let Some(row) = self
+    pub(super) fn cover_merged_components(&mut self, object: ObjectRef) -> Option<CopyRecipe> {
+        let row = self
             .state
             .roles
             .as_mut()
             .and_then(|state| state.merged.as_mut())
-            .and_then(|rows| rows.iter_mut().find(|row| row.object == object))
-        else {
-            return;
-        };
+            .and_then(|rows| rows.iter_mut().find(|row| row.object == object))?;
         for part in &mut row.components {
             if !part.face_down {
                 part.face_down = true;
                 part.known_to = 0b11;
             }
         }
+        // The next turn-up turns every component face up. Update the
+        // private base now, but keep every public layer masked until then.
+        let covered = *row.covered.take()?;
+        if let Some(copy) = self
+            .state
+            .temporary_copies
+            .as_mut()
+            .and_then(|rows| rows.iter_mut().find(|r| r.object == object))
+        {
+            copy.original_recipe = Some(covered);
+        }
+        Some(covered)
     }
 
-    pub(super) fn uncover_merged_components(&mut self, object: ObjectRef, physical: Card) {
-        let Some(row) = self
+    pub(super) fn uncover_merged_components(
+        &mut self,
+        object: ObjectRef,
+        definition: Card,
+    ) -> Option<CopyRecipe> {
+        let row = self
             .state
             .roles
             .as_mut()
             .and_then(|state| state.merged.as_mut())
-            .and_then(|rows| rows.iter_mut().find(|row| row.object == object))
-        else {
-            return;
-        };
+            .and_then(|rows| rows.iter_mut().find(|row| row.object == object))?;
         for part in &mut row.components {
             part.face_down = false;
         }
-        if let Some(mut recipe) = row.masked_recipe.take() {
-            recipe.definition = physical;
-            self.set_copy_recipe(object, *recipe);
-        }
+        let mut recipe = *row.masked_recipe.take()?;
+        recipe.definition = definition;
+        Some(recipe)
     }
 
     pub(super) fn merge_mutating_spell(&mut self, on_top: bool) {
@@ -381,8 +419,17 @@ impl Game {
         debug_assert_eq!(self.object_ref(spell.card), spell);
         let control_watch = self.freeze_control_watch();
         let temporary = self.temporary_copy_row(target);
-        let original_kind = temporary.map_or(object.copy_kind, |row| row.physical_kind);
         let hidden = self.face_down_physical(target);
+        let concealed_copy =
+            hidden.and_then(|_| ability_evaluation::masked_copy_recipe(self, target).copied());
+        // A fixed token's temporary mask marker is not a creation recipe.
+        let original_kind = if hidden
+            .is_some_and(|card| self.is_masked_fixed_token(target, card, concealed_copy.as_ref()))
+        {
+            CopyKind::None
+        } else {
+            temporary.map_or(object.copy_kind, |row| row.physical_kind)
+        };
         let original = Component {
             object: target,
             card: hidden.unwrap_or_else(|| self.physical_definition(id)),
@@ -397,7 +444,10 @@ impl Game {
         .then(|| {
             Box::new(
                 temporary
-                    .map_or_else(|| self.copy_recipe(target), |row| row.original_recipe)
+                    .map_or_else(
+                        || concealed_copy.or_else(|| self.copy_recipe(target)),
+                        |row| row.original_recipe,
+                    )
                     .unwrap_or_else(|| CopyRecipe::new(original.card)),
             )
         });
@@ -415,7 +465,37 @@ impl Game {
             .or_else(|| self.copy_recipe(target))
             .unwrap_or_else(|| self.copiable_recipe(target));
         let recipe = self.mutation_recipe(previous, donor, on_top, cohort);
-        self.mutate_earlier_copy_layers(target, donor, on_top, cohort);
+        // Keep the same mutation cohort and donor identity in both recipes.
+        // The full recipe stays private until the whole merge turns up.
+        let covered = if on_top && let Some(card) = hidden {
+            Some(concealed_copy.unwrap_or(CopyRecipe {
+                definition: card,
+                ..previous
+            }))
+        } else {
+            self.merged_permanent(target)
+                .and_then(|row| row.covered.as_deref().copied())
+        }
+        .map(|covered| Box::new(self.mutation_recipe(covered, donor, on_top, cohort)));
+        // Turning up restores the copy and all lower mutators. Placing a
+        // new top instead leaves the copy component face down (CR 731.2).
+        if !on_top && let Some(copy) = concealed_copy {
+            let revealed = self.mutation_recipe(copy, donor, false, cohort);
+            let (_, stored) = self
+                .state
+                .manifest
+                .as_mut()
+                .and_then(|state| state.masked_copy_recipes.iter_mut().find(|r| r.0 == target))
+                .or_rollback("concealed copy");
+            *stored = revealed;
+        }
+        self.mutate_earlier_copy_layers(
+            target,
+            donor,
+            on_top,
+            cohort,
+            (on_top && hidden.is_some()).then_some(&recipe),
+        );
         // Continue effects on the spell onto the *same* permanent. No entry,
         // controller change, new control timestamp or target departure occurs.
         self.continue_stack_characteristics(&before, target, Zone::Battlefield);
@@ -455,6 +535,7 @@ impl Game {
                     original_kind,
                     anchor_recipe,
                     masked_recipe: None,
+                    covered: None,
                     components: vec![original].into(),
                 });
                 rows.len() - 1
@@ -462,13 +543,12 @@ impl Game {
         let row = &mut rows[index];
         let masked = hidden.is_some() && !on_top;
         row.masked_recipe = masked.then(|| Box::new(recipe));
+        row.covered = covered;
         if on_top {
             if hidden.is_some() {
-                row.components
-                    .iter_mut()
-                    .find(|part| part.object == target)
-                    .or_rollback("concealed anchor")
-                    .known_to = original.known_to;
+                // The manifest record belongs to the previous top. The
+                // physical slot can belong to an unseen lower component.
+                row.components[0].known_to = original.known_to;
             }
             row.components.insert(0, added);
             self.state.objects[id as usize].copy_kind = if token {

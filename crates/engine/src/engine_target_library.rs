@@ -1,4 +1,5 @@
 //! Exact library destinations suspended inside the owned resolution.
+use super::ability_world::CharacteristicWorld;
 use super::*;
 use crate::cards::TriggerObject;
 use crate::cards::{LibraryPosition, OwnerLibraryChoice};
@@ -12,12 +13,65 @@ fn destination_at(position: LibraryPosition) -> LibraryDestination {
     }
 }
 
+/// The two public records have independent lifetimes. Keep their storage
+/// outside the common state until a spell actually records a destination.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub(super) struct LibraryMovementHistory {
+    pub(super) target: Option<TargetLibraryMovement>,
+    pub(super) attackers: Option<SharedVec<(ObjectRef, LibraryDestination)>>,
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) enum LibraryChoiceSubject {
     Targets(legality_work::Rows<BoundTarget>),
     /// One representative exact arrival for an untargeted source departure.
     DepartedSource(ObjectRef),
+    Attackers(Box<AttackerPlacement>),
+}
+
+// Public destinations in APNAP order, then the owners' private orders.
+// Each pair of piles contains the top followed by the bottom, highest card first.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub(super) struct AttackerPlacement {
+    attackers: legality_work::Rows<ObjectRef>,
+    placed: usize,
+    remaining: [legality_work::Rows<ObjectRef>; 4],
+    ordered: [legality_work::Rows<ObjectRef>; 4],
+    pile: usize,
+}
+
+impl AttackerPlacement {
+    fn next(&self) -> Option<ObjectRef> {
+        self.attackers
+            .get(self.placed)
+            .copied()
+            .or_else(|| self.remaining.get(self.pile)?.first().copied())
+    }
+
+    fn ordering(&self) -> Option<LibraryDestination> {
+        (self.placed == self.attackers.len() && self.pile < 4).then_some(
+            if self.pile.is_multiple_of(2) {
+                LibraryDestination::Top
+            } else {
+                LibraryDestination::Bottom
+            },
+        )
+    }
+
+    fn advance(&mut self) {
+        if self.placed != self.attackers.len() {
+            return;
+        }
+        while self.pile < 4 && self.remaining[self.pile].len() < 2 {
+            if let Some(last) = self.remaining[self.pile].pop_last() {
+                self.ordered[self.pile].push(last);
+            }
+            self.pile += 1;
+        }
+    }
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -33,13 +87,14 @@ impl TargetLibraryChoice {
         match &self.subject {
             LibraryChoiceSubject::Targets(targets) => targets.first()?.object,
             LibraryChoiceSubject::DepartedSource(object) => Some(*object),
+            LibraryChoiceSubject::Attackers(group) => group.next(),
         }
     }
 
     fn first_target(&self) -> Option<BoundTarget> {
         match &self.subject {
             LibraryChoiceSubject::Targets(targets) => targets.first().copied(),
-            LibraryChoiceSubject::DepartedSource(_) => None,
+            LibraryChoiceSubject::DepartedSource(_) | LibraryChoiceSubject::Attackers(_) => None,
         }
     }
 
@@ -60,6 +115,27 @@ impl TargetLibraryChoice {
             LibraryDestination::Bottom,
         ]
     }
+    pub(super) fn visit_destinations(&self, emit: &mut dyn FnMut(Action) -> bool) -> bool {
+        if let LibraryChoiceSubject::Attackers(group) = &self.subject
+            && let Some(destination) = group.ordering()
+        {
+            return group.remaining[group.pile].iter().any(|&object| {
+                emit(Action::ChooseLibraryDestination {
+                    object,
+                    destination,
+                })
+            });
+        }
+        let object = self
+            .library_choice_object()
+            .or_rollback("library choice object");
+        self.destinations().into_iter().any(|destination| {
+            emit(Action::ChooseLibraryDestination {
+                object,
+                destination,
+            })
+        })
+    }
     pub fn bytes(&self) -> usize {
         std::mem::size_of::<Self>()
             + match &self.subject {
@@ -67,6 +143,17 @@ impl TargetLibraryChoice {
                     targets.len() * std::mem::size_of::<BoundTarget>()
                 }
                 LibraryChoiceSubject::DepartedSource(_) => 0,
+                LibraryChoiceSubject::Attackers(group) => {
+                    std::mem::size_of::<AttackerPlacement>()
+                        + (group.attackers.len()
+                            + group
+                                .remaining
+                                .iter()
+                                .chain(&group.ordered)
+                                .map(|rows| rows.len())
+                                .sum::<usize>())
+                            * std::mem::size_of::<ObjectRef>()
+                }
             }
     }
 }
@@ -76,6 +163,11 @@ pub struct TargetLibraryView {
     pub source: ObjectRef,
     pub target: ObjectRef,
     pub player: Player,
+    /// When present, select the next highest card in the chosen pile.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub ordering: Option<LibraryDestination>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub ordered: Vec<ObjectRef>,
 }
 /// The latest public targeted movement, not a claim about current library position.
 /// Private looks/reorders and draws never update this historical payload.
@@ -292,14 +384,14 @@ impl Game {
         };
         // Publish only this targeted public movement. Later private looks,
         // rearrangements and draws leave this record alone.
-        self.state.last_target_library_move = Some(Box::new(TargetLibraryMovement {
+        self.state.library_movements.get_or_insert_default().target = Some(TargetLibraryMovement {
             source,
             card,
             target_before: object,
             target_after: event.after,
             owner: event.before.owner,
             destination,
-        }));
+        });
         true
     }
 
@@ -471,6 +563,10 @@ impl Game {
     ) {
         let r = self.state.active_resolution();
         let selection = r.target_library.as_ref().or_rollback("target library");
+        if matches!(selection.subject, LibraryChoiceSubject::Attackers(_)) {
+            self.choose_attacker_placement(object, destination);
+            return;
+        }
         assert_eq!(selection.library_choice_object(), Some(object));
         let Some(bound) = selection.first_target() else {
             let item = r.item.clone();
@@ -522,10 +618,216 @@ impl Game {
         }
         let f = self.state.resolving.as_ref()?.target_library.as_ref()?;
         let target = f.library_choice_object()?;
+        let group = match &f.subject {
+            LibraryChoiceSubject::Attackers(group) => Some(group),
+            _ => None,
+        };
         Some(TargetLibraryView {
             source: f.source,
             target,
             player,
+            ordering: group.and_then(|g| g.ordering()),
+            ordered: group
+                .filter(|g| g.ordering().is_some())
+                .map_or_else(Vec::new, |g| g.ordered[g.pile].to_vec()),
         })
+    }
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+impl Game {
+    pub(super) fn start_attacker_library_placement(&mut self, item: &SpellView) -> bool {
+        let Some(source) = item.source else {
+            return false;
+        };
+        let mut group = AttackerPlacement::default();
+        let query = self.characteristic_query();
+        for owner in [self.state.active, self.state.active.other()] {
+            for attacker in &self.state.attackers {
+                let id = attacker.card;
+                if self.state.objects[id as usize].owner == owner
+                    && self.on_battlefield(id)
+                    && query.kinds(id) & crate::cards::CREATURE_KIND != 0
+                {
+                    group.attackers.push(self.object_ref(id));
+                }
+            }
+        }
+        drop(query);
+        let Some(first) = group.next() else {
+            return false;
+        };
+        if let Some(history) = &mut self.state.library_movements {
+            history.attackers = None;
+        }
+        self.state.active_resolution_mut().target_library = Some(Box::new(TargetLibraryChoice {
+            source: source.object,
+            controller: item.controller,
+            choice: OwnerLibraryChoice::TopOrBottom,
+            subject: LibraryChoiceSubject::Attackers(Box::new(group)),
+        }));
+        self.state.pending = Pending::TargetLibrary {
+            player: self.state.objects[first.card as usize].owner,
+        };
+        true
+    }
+
+    fn choose_attacker_placement(&mut self, object: ObjectRef, destination: LibraryDestination) {
+        let mut choice = self
+            .state
+            .active_resolution_mut()
+            .target_library
+            .take()
+            .or_rollback("attacker library placement");
+        let LibraryChoiceSubject::Attackers(group) = &mut choice.subject else {
+            unreachable!("attacker placement")
+        };
+        if let Some(side) = group.ordering() {
+            assert_eq!(side, destination);
+            let remaining = &mut group.remaining[group.pile];
+            let index = remaining
+                .iter()
+                .position(|&r| r == object)
+                .or_rollback("unplaced component");
+            group.ordered[group.pile].push(remaining.remove(index));
+        } else {
+            assert_eq!(group.next(), Some(object));
+            let row = &self.state.objects[object.card as usize];
+            let pile = usize::from(row.owner != self.state.active) * 2
+                + usize::from(destination == LibraryDestination::Bottom);
+            self.state
+                .library_movements
+                .get_or_insert_default()
+                .attackers
+                .get_or_insert_default()
+                .push((object, destination));
+            group.placed += 1;
+            // Tokens choose destinations too, but only physical cards need
+            // private ordering. Split merged and melded objects before ordering.
+            let meld = self.melded_permanent(object);
+            if let Some(merged) = self.merged_permanent(object) {
+                group.remaining[pile].extend(merged.physical_components(meld));
+            } else if row.is_card() {
+                group.remaining[pile].push(object);
+                if let Some(meld) = meld {
+                    group.remaining[pile].push(meld.companion);
+                }
+            }
+        }
+        group.advance();
+        let next = group.next();
+        self.state.active_resolution_mut().target_library = Some(choice);
+        if let Some(next) = next {
+            self.state.pending = Pending::TargetLibrary {
+                player: self.state.objects[next.card as usize].owner,
+            };
+        } else {
+            self.commit_attacker_placement();
+            self.run_program();
+        }
+    }
+
+    // Replacements may still send an object to another zone. Only suppress
+    // redundant component-order prompts for this exact ordered library move.
+    pub(super) fn has_attacker_library_order(&self, object: ObjectRef) -> bool {
+        self.state
+            .resolving
+            .as_ref()
+            .and_then(|r| r.target_library.as_ref())
+            .is_some_and(|f| {
+                matches!(&f.subject, LibraryChoiceSubject::Attackers(group)
+                if group.pile == 4 && group.attackers.contains(&object))
+            })
+    }
+
+    fn commit_attacker_placement(&mut self) {
+        let selection = self
+            .state
+            .active_resolution()
+            .target_library
+            .as_ref()
+            .or_rollback("completed attacker placement");
+        let LibraryChoiceSubject::Attackers(group) = &selection.subject else {
+            unreachable!("completed attacker placement")
+        };
+        let ids: Vec<_> = group
+            .attackers
+            .iter()
+            .filter(|r| self.object_ref(r.card) == **r && self.on_battlefield(r.card))
+            .map(|r| r.card)
+            .collect();
+        let seats = [self.state.active, self.state.active.other()];
+        let known = seats.map(|owner| {
+            (
+                self.public_library_top(owner),
+                [Player::P0, Player::P1].map(|viewer| self.private_library_top(viewer, owner)),
+            )
+        });
+        // Movement and every trigger use public order, never the hidden order.
+        let events = self.move_objects_raw(&ids, Zone::Library);
+        let choice = self
+            .state
+            .active_resolution_mut()
+            .target_library
+            .take()
+            .or_rollback("completed placements");
+        let LibraryChoiceSubject::Attackers(group) = choice.subject else {
+            unreachable!("completed placements")
+        };
+        let mut arrived = legality_work::table(None, self.state.objects.len());
+        for event in &events {
+            if event.moved && event.destination == Zone::Library {
+                for r in event.objects_after() {
+                    if self.object_ref(r.card) == r
+                        && self.state.objects[r.card as usize].is_card()
+                        && self.state.objects[r.card as usize].zone == Zone::Library
+                    {
+                        arrived[r.card as usize] = Some(r);
+                    }
+                }
+            }
+        }
+        for (seat, owner) in seats.into_iter().enumerate() {
+            let pile = |n: usize| {
+                group.ordered[2 * seat + n]
+                    .iter()
+                    .filter_map(|r| arrived[r.card as usize])
+                    .collect::<Vec<_>>()
+            };
+            let top = pile(0);
+            let bottom = pile(1);
+            if top.is_empty() && bottom.is_empty() {
+                continue;
+            }
+            let library = &mut self.state.players[owner.index()].library;
+            library.retain(|&id| arrived[id as usize].is_none());
+            let mut rebuilt: Vec<_> = bottom.iter().rev().map(|r| r.card).collect();
+            rebuilt.extend(library.iter().copied());
+            rebuilt.extend(top.iter().rev().map(|r| r.card));
+            *library = rebuilt.into();
+            let Some(first) = self.top_library_card(owner).map(|id| self.object_ref(id)) else {
+                continue;
+            };
+            let (old_public, private) = known[seat];
+            if top.is_empty() && !bottom.contains(&first) {
+                if old_public == Some(first) {
+                    self.remember_library_top(owner, first);
+                }
+                for viewer in [Player::P0, Player::P1] {
+                    if private[viewer.index()] == Some(first) {
+                        self.remember_library_top_witnesses(owner, first, 1 << viewer.index());
+                    }
+                }
+            } else {
+                self.forget_library_top_witnesses(owner);
+                let first_pile = if top.is_empty() { &bottom } else { &top };
+                if first_pile.len() == 1 {
+                    self.remember_library_top(owner, first);
+                } else {
+                    self.remember_private_library_top(owner, owner, first);
+                }
+            }
+        }
+        self.finish_zone_events(&events, &[]);
     }
 }

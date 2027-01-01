@@ -438,14 +438,15 @@ impl Game {
             // CR701.24c: replacement of the move does not cancel the shuffle.
             self.shuffle_library_cards(before.owner);
             if event.moved && event.destination == Zone::Library {
-                self.state.last_target_library_move = Some(Box::new(TargetLibraryMovement {
-                    source: source.object,
-                    card: before.card,
-                    target_before: object,
-                    target_after: event.after,
-                    owner: before.owner,
-                    destination: LibraryDestination::Shuffle,
-                }));
+                self.state.library_movements.get_or_insert_default().target =
+                    Some(TargetLibraryMovement {
+                        source: source.object,
+                        card: before.card,
+                        target_before: object,
+                        target_after: event.after,
+                        owner: before.owner,
+                        destination: LibraryDestination::Shuffle,
+                    });
             }
         }
     }

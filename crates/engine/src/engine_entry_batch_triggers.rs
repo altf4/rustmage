@@ -12,6 +12,7 @@ pub(super) struct EntryTriggerRules {
     suppressed_controllers: [bool; 2],
     artifact_or_creature_extras: [usize; 2],
     artifact_or_creature_entrants: linear::IdSet,
+    pub(super) grant_origins: copy_grant_origins::BatchOrigins,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -621,6 +622,9 @@ impl Game {
                 matches!(source.entry_choice, Some(EntryChoiceValue::CreatureType(typ)) if entered.has_subtype(typ.name()))
             }
             EntryPredicate::FaceDown => self.is_face_down(entered.reference),
+            EntryPredicate::FaceDownCreature => {
+                entered.is_creature() && self.is_face_down(entered.reference)
+            }
             EntryPredicate::Snow => entered.snow,
             EntryPredicate::LegendaryCreature => entered.is_creature() && entered.is_legendary(),
             EntryPredicate::LegendarySubtype(subtype) => {

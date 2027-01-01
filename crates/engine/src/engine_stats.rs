@@ -359,6 +359,8 @@ impl Game {
                 TriggerCondition::CreatureAttacksYou { .. }
                     | TriggerCondition::CreaturesAttackYou
                     | TriggerCondition::CreatureAttacksYouOrPlaneswalker
+                    | TriggerCondition::NonflyingCreatureAttacksYouOrPlaneswalker
+                    | TriggerCondition::EachCreatureAttacksYou
                     | TriggerCondition::OpponentAttacksYourPlaneswalkers
                     | TriggerCondition::OpponentAttacksControlledPlaneswalker
                     | TriggerCondition::CreaturesAttackYouOrPlaneswalkersAtLeast(_)
@@ -388,6 +390,7 @@ impl Game {
                     | TriggerCondition::CreatureAttacksWithKeyword { .. }
                     | TriggerCondition::ControlledCreatureAttacksWithEqualPowerToughness
                     | TriggerCondition::ControlledCreatureAttacksMatching { .. }
+                    | TriggerCondition::ControlledNontokenCreatureAttacks
                     | TriggerCondition::ControlledCreatureAttacksWithPowerAtMost(_)
                     | TriggerCondition::ControlledCreatureAttacksWithCounter(_)
                     | TriggerCondition::ControlledCreatureAttacksPlayerAlone
@@ -487,6 +490,7 @@ impl Game {
                     | TriggerCondition::NontokenSacrificedOrPermanentDiscarded(_)
                     | TriggerCondition::DiscardedSubtypeOrDisturb(_)
                     | TriggerCondition::DiscardedKindsOneOrMore { .. }
+                    | TriggerCondition::DiscardedExcludingKinds { .. }
                     | TriggerCondition::DiscardedOneOrMoreExcludingKinds { .. }
             )
         }) {
@@ -504,6 +508,7 @@ impl Game {
                     | TriggerCondition::ExcessNoncombatDamageToCreatures { .. }
                     | TriggerCondition::ExcessDamageToCreatureOrPlaneswalker { .. }
                     | TriggerCondition::SelfDamaged
+                    | TriggerCondition::SelfCombatDamaged
                     | TriggerCondition::SelfDamagedAtLeast(_)
                     | TriggerCondition::SelfDamagedBySource
                     | TriggerCondition::SelfDamagedBySourceTrackController
@@ -561,11 +566,13 @@ impl Game {
                         | TriggerCondition::CardEntersGraveyard(_)
                         | TriggerCondition::LandCardEntersYourGraveyard
                         | TriggerCondition::CreatureCardEntersYourGraveyard
+                        | TriggerCondition::CreatureCardEntersOpponentGraveyard
                         | TriggerCondition::LandCardsEnterYourGraveyard
                         | TriggerCondition::FirstLandCardsEnterYourGraveyard
                         | TriggerCondition::PermanentCardEntersYourGraveyardFromLibrary
                         | TriggerCondition::CardsEnterYourGraveyardFromLibrary
                         | TriggerCondition::LandCardsEnterYourGraveyardFromLibrary
+                        | TriggerCondition::CreatureCardsEnterYourGraveyardFromLibrary
                         | TriggerCondition::ControlledCreaturesOrGraveyardCardsExiled
                         | TriggerCondition::CardsExiledFromBattlefieldOrGraveyard
                         | TriggerCondition::CardsPutIntoExile
@@ -732,6 +739,7 @@ impl Game {
                 | F::OpponentCausedDiscardMayRevealToLibraryTop
                 | F::GrantMadnessToOwnedVampireCreatures
                 | F::OpponentGraveyardLandPlaysProhibited
+                | F::ControllerLandPlaysProhibited
                 | F::GraveyardPermanentEntryProhibited
                 | F::GraveyardCreatureEntryProhibited
                 | F::CastFromGraveyardProhibited
@@ -797,6 +805,7 @@ impl Game {
                 | F::ChosenBasicLandType
                 | F::ChosenBasicLandTypeInAddition
                 | F::ControlledLandsAllBasicTypes
+                | F::AllLandsGainBasicType(_)
                 | F::ControlledNontokenArtifactsAreLands
                 | F::ControlledNontokenCreaturesGainLandType(_)
                 | F::ControlledNonlandPermanentsAreArtifacts
@@ -831,13 +840,16 @@ impl Game {
                 | F::ControlledAttacksRequireSubtype(_)
                 | F::BlocksEachCombat
                 | F::OpponentBlockersMustHaveOddManaValue
+                | F::ControlledAdditionalBlocks(_)
                 | F::MustBeBlockedByAll
                 | F::ControlledSubtypeAttacksEachCombat(_)
+                | F::OtherControlledSubtypeAttacksEachCombat(_)
                 | F::ControlledCreaturesAttackEachCombat
                 | F::CantAttackAlone
                 | F::CantBlockAlone
                 | F::FlyingCombatRestriction
                 | F::FlyingCannotAttackControllerOrPlaneswalkers
+                | F::AttackersRequireFlyingOrIslandwalk
                 | F::AuraEnchantedCantAttackController
                 | F::CannotBeBlockedBySubtype(_)
                 | F::CannotBeBlockedByCreaturesOfColor(_)
@@ -868,6 +880,7 @@ impl Game {
                 | F::ControlledTransformedKeywordsAndWard { .. }
                 | F::ControlledCreatureTrigger { .. }
                 | F::OwnedCommanderCreatureTrigger { .. }
+                | F::ControlledCreatureSubtypeEntryTrigger { .. }
                 | F::ControlledArtifactCreatureTrigger { .. }
                 | F::OtherEnchantmentStepTrigger(_)
                 | F::OtherControlledColoredCreatureTapTrigger { .. }
@@ -899,6 +912,7 @@ impl Game {
                 | F::ControlledSpellsCasualty { .. }
                 | F::NoncreatureConspire
                 | F::ConvokeCreatureSpells
+                | F::ConvokeArtifactSpells
                 | F::ConvokeNoncreatureSpells
                 | F::ConvokeSpellsFromExile
                 | F::SelfUntap(_)
@@ -906,6 +920,7 @@ impl Game {
                 | F::OpponentUntapStepLimit(_)
                 | F::UntapDuringOtherUntapSteps
                 | F::UntapControlledCreaturesDuringOtherUntapSteps
+                | F::UntapControlledCreaturesWithPlusOneCountersDuringOtherUntapSteps
                 | F::UntapControlledPermanentsDuringOtherUntapSteps
                 | F::DrawDuringOtherDrawSteps
                 | F::CounterProhibition(_)
@@ -918,6 +933,7 @@ impl Game {
                 | F::OpponentLifeLossDoubleOnOwnTurn
                 | F::OpponentMillAdditional(_)
                 | F::FirstCoinFlipsHeads
+                | F::SkipExtraTurns
                 | F::NoMaximumHandSize
                 | F::PlayersNoMaximumHandSize
                 | F::MaximumHandSize(_)
@@ -954,6 +970,7 @@ impl Game {
                 | F::CreatureGroupBonus { .. }
                 | F::CreatureGroupTapStateBonus { .. }
                 | F::ControlledCreaturesWithCounterBonus { .. }
+                | F::ControlledFaceDownCreatureBonus(_)
                 | F::ControlledCreaturesWithManaValueAtMostBonus { .. }
                 | F::CreatureGroupScaling { .. }
                 | F::CreatureGroupRecipientScaling { .. }
@@ -989,6 +1006,7 @@ impl Game {
                 | F::OtherControlledSubtypeToxic { .. }
                 | F::AttachmentToxic(_)
                 | F::AttachmentProtectionFromSubtype(_)
+                | F::AttachmentColorProtectionPreservingAuras
                 | F::OtherControlledSubtypeProtection { .. }
                 | F::EnchantedEquipmentGrantsBonus(_)
                 | F::EquippedCreatureGrantsSelfKeywordsWhileUntapped(_)
@@ -1067,6 +1085,7 @@ impl Game {
                         | crate::cards::ZoneReplacementRule::ExileControllerGraveyard
                         | crate::cards::ZoneReplacementRule::ExileControllerGraveyardCyclingCards
                         | crate::cards::ZoneReplacementRule::ExileOpponentGraveyardCards
+                        | crate::cards::ZoneReplacementRule::ExileOpponentCreatureCards
                         | crate::cards::ZoneReplacementRule::ExileUncontrolledOpponentGraveyardCardsLinked
                         | crate::cards::ZoneReplacementRule::ExileOpposingCreatureDeath { .. }
                         | crate::cards::ZoneReplacementRule::ExileOpposingNontokenCreatureDeath { .. }

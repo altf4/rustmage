@@ -1,0 +1,58 @@
+{
+  "name": "Set Adrift",
+  "catalogue_id": 19269,
+  "oracle_id": "f27f51e1-b881-4639-9d36-47cdf2a61117",
+  "facts_sha256": "6a2e094fad2cdac0bd7fae03dbff594e83b1119b60f10ac46e3e8e93d587d0bb",
+  "physical_metadata_sha256": "c73bfb0152f472e3d6ff607c4490a6ed7d6fb217532316c397e38acc58607577",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/s/SetAdrift.java",
+  "java_sha256": "a0be610827305d6049e9b8d37c5735ed7c8a35473d9549e622fb176ee3ea63d9",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/PutOnLibraryTargetEffect.java",
+      "sha256": "951bc60cfe514018c30547444de577c478547e2baba34025f149064a25c04a7f"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/DelveAbility.java",
+      "sha256": "27ff5af89ce6082ac6d9e746c13c9206a06c8a6bbe687c0ce3ae78550d7075da"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetNonlandPermanent.java",
+      "sha256": "6e4720e1386bdaa8f84eaf97cc8d6646845307f0be8697190c25cd1285ba598a"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/mechanics-khans-tarkir",
+  "scryfall_reference": {
+    "scryfall_id": "cdad122d-a872-449f-9a7c-0f054b711d11",
+    "set": "ktk",
+    "collector_number": "54",
+    "uri": "https://scryfall.com/card/ktk/54/set-adrift?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/cdad122d-a872-449f-9a7c-0f054b711d11",
+    "type_line": "Sorcery",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Aktk+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "813b8bf22f3ace34ff5513adef9f74f232fd5685287d1bc2d742c11519c11cd7",
+    "oracle_text_sha256": "81b40d040bc8a717f6ee963a1eb5dc0eb108d993ad71a2e1a7898c177eaa301b"
+  },
+  "complete": true,
+  "rules_tests": [
+    "ktk_white_blue_cards::cruise_draws_three_while_adrift_puts_a_borrowed_nonland_on_its_owners_library"
+  ]
+}

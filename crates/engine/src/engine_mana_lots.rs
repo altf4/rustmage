@@ -77,6 +77,7 @@ pub enum ManaSpellBonusView {
     CopyInstantSorcery,
     CreatureSpellRiot,
     MulticoloredCreaturePlusOneCounter,
+    CreatureHaste,
 }
 impl ManaSpellBonusView {
     fn tracks_spell_copy(self) -> bool {
@@ -391,6 +392,7 @@ impl Quality {
                 ManaSpellBonus::None => ManaSpellBonusView::None,
                 ManaSpellBonus::Uncounterable => ManaSpellBonusView::Uncounterable,
                 ManaSpellBonus::DragonCreatureHaste => ManaSpellBonusView::DragonCreatureHaste,
+                ManaSpellBonus::CreatureHaste => ManaSpellBonusView::CreatureHaste,
                 ManaSpellBonus::CopyRedInstantSorcery => ManaSpellBonusView::CopyRedInstantSorcery,
                 ManaSpellBonus::CopyInstantSorcery => ManaSpellBonusView::CopyInstantSorcery,
                 ManaSpellBonus::CreatureSpellRiot => ManaSpellBonusView::CreatureSpellRiot,
@@ -651,9 +653,11 @@ impl Quality {
         }
     }
     pub(super) fn grants_haste(self, purpose: Purpose) -> bool {
-        self.spell_bonus == ManaSpellBonusView::DragonCreatureHaste
-            && matches!(purpose, Purpose::Spell(facts)
-                if facts.kinds & CREATURE_KIND != 0 && facts.has_subtype("Dragon"))
+        matches!(purpose, Purpose::Spell(facts)
+            if facts.kinds & CREATURE_KIND != 0
+                && (self.spell_bonus == ManaSpellBonusView::CreatureHaste
+                    || self.spell_bonus == ManaSpellBonusView::DragonCreatureHaste
+                        && facts.has_subtype("Dragon")))
     }
     fn grants_multicolored_entry_counter(self) -> bool {
         self.spell_bonus == ManaSpellBonusView::MulticoloredCreaturePlusOneCounter

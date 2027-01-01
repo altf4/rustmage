@@ -4,6 +4,10 @@ use crate::cards::SearchFilter;
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 pub enum HandChoiceKind {
+    ChooseForManaValueGuess {
+        player: Player,
+        greater_than: u64,
+    },
     LookOnly,
     LookDiscardDraw,
     LookDiscardNonland,
@@ -117,6 +121,18 @@ impl HandChoiceKind {
                 | Self::RevealSubtypeReflexive { .. }
         )
     }
+}
+/// The player answers whether the privately chosen card's mana value is
+/// strictly greater than the threshold. ChooseOptional { accept: true } means yes.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+pub struct ManaValueGuessView {
+    pub player: Player,
+    pub greater_than: u64,
+    /// Visible only to the choosing player and anyone controlling their decisions.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub chosen: Option<ObjectRef>,
+    pub guessed_greater: Option<bool>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, Serialize)]
@@ -397,6 +413,87 @@ impl Game {
         self.state.linked_choices.get_or_insert_default().hand = Some(Box::new(interaction));
         self.state.pending = Pending::HandCardChoice { player: actor };
     }
+    pub(super) fn start_hand_mana_value_guess(
+        &mut self,
+        item: &SpellView,
+        greater_than: u64,
+    ) -> bool {
+        let candidates = self.exact_hand(item.controller);
+        if candidates.is_empty() {
+            return false;
+        }
+        let player = item.damage_event.or_rollback("damaged player").player;
+        self.set_hand_interaction(HandInteraction {
+            kind: HandChoiceKind::ChooseForManaValueGuess {
+                player,
+                greater_than,
+            },
+            actor: item.controller,
+            controller: item.controller,
+            victim: Some(item.controller),
+            source: item.source.or_rollback("combat damage source").object,
+            required: 1,
+            selected: Default::default(),
+            candidates: candidates.into(),
+        });
+        true
+    }
+
+    pub(super) fn guess_hand_mana_value(&mut self, guessed_greater: bool) {
+        let Pending::GuessManaValue {
+            player,
+            chosen,
+            greater_than,
+        } = self.state.pending
+        else {
+            unreachable!("mana value guess");
+        };
+        let controller = self.state.active_resolution().item.controller;
+        // CR 709.4. Compare the whole card in hand, then let casting
+        // permissions independently check each spell face and its costs.
+        let wrong = guessed_greater != (self.object_mana_value(chosen.card) > greater_than);
+        let remaining = if wrong { vec![chosen] } else { Vec::new() };
+        // Always give the controller the same private decision, even when
+        // there is no legal cast. Finishing it discloses neither the card
+        // nor whether the guess was correct.
+        self.offer_resolution_casts(ResolutionFreeCasts {
+            hand_guess: Some(ManaValueGuessView {
+                player,
+                greater_than,
+                chosen: Some(chosen),
+                guessed_greater: Some(guessed_greater),
+            }),
+            ..ResolutionFreeCasts::new(controller, Zone::Hand, remaining, Some(1))
+        });
+    }
+
+    pub(super) fn mana_value_guess_view(&self, viewer: Player) -> Option<ManaValueGuessView> {
+        let (controller, mut view) = match self.state.pending {
+            Pending::GuessManaValue {
+                player,
+                chosen,
+                greater_than,
+            } => (
+                self.state.active_resolution().item.controller,
+                ManaValueGuessView {
+                    player,
+                    greater_than,
+                    chosen: Some(chosen),
+                    guessed_greater: None,
+                },
+            ),
+            Pending::ResolutionCasts { player } => (
+                player,
+                self.state.resolution_free_casts.as_ref()?.hand_guess?,
+            ),
+            _ => return None,
+        };
+        if !self.shares_information(viewer, controller) {
+            view.chosen = None;
+        }
+        Some(view)
+    }
+
     pub(super) fn start_private_hand_discard(
         &mut self,
         item: &SpellView,
@@ -1064,7 +1161,8 @@ proposed.is_none_or(|a| matches!(a,Action::ChooseHandCard {object:Some(wanted)} 
             | HandChoiceKind::LookMayExileNonlandThenVictimDraw => {
                 in_hand && self.current_kinds(reference.card) & 2 == 0
             }
-            HandChoiceKind::LookDiscardDraw
+            HandChoiceKind::ChooseForManaValueGuess { .. }
+            | HandChoiceKind::LookDiscardDraw
             | HandChoiceKind::LookDiscard
             | HandChoiceKind::DiscardNonlandReflexive { .. }
             | HandChoiceKind::DiscardAnyReflexive { .. }
@@ -1322,6 +1420,17 @@ proposed.is_none_or(|a| matches!(a,Action::ChooseHandCard {object:Some(wanted)} 
                         .collect::<Vec<_>>();
                     let events = self.move_objects_raw(&cards, Zone::Exile);
                     self.finish_zone_events(&events, &[]);
+                }
+                HandChoiceKind::ChooseForManaValueGuess {
+                    player,
+                    greater_than,
+                } => {
+                    self.state.pending = Pending::GuessManaValue {
+                        player,
+                        chosen: object,
+                        greater_than,
+                    };
+                    return;
                 }
                 HandChoiceKind::LookOnly => unreachable!("look-only has no card action"),
                 HandChoiceKind::ExileRevealedForControlledCast => {

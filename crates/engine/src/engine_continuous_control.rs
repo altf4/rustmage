@@ -394,6 +394,18 @@ impl Game {
         {
             return;
         }
+        // The bearer observes its own attachment regardless of who owns or
+        // controls the Aura. Sample after layer two, including control Auras.
+        if self.has_trigger(recipient.card, |ability| {
+            ability.condition.event() == TriggerCondition::AuraAttachesToSource
+        }) {
+            let bearer = self.object_view(recipient.card);
+            for (index, ability) in bearer.trigger_templates() {
+                if ability.condition.event() == TriggerCondition::AuraAttachesToSource {
+                    self.queue_attachment_trigger(&bearer, index, aura, recipient);
+                }
+            }
+        }
         let mut opposing_nonland = None;
         let mut controlled_creature = None;
         for source in sources.iter().filter(|source| {

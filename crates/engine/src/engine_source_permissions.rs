@@ -697,7 +697,7 @@ impl Game {
                     || self.can_play_modal_land_back(actor, card);
                 let can_spell = !casting_prohibited
                     && (card.disguise_spec().is_some()
-                        || card.morph_spec().is_some()
+                        || card.morph_cost().is_some()
                         || CastFace::paid_choices(card).any(|face| {
                             face.definition(card)
                                 .is_some_and(|d| !d.is_land() && kind.accepts(d))

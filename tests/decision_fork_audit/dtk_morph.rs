@@ -18,6 +18,7 @@ const MANIFEST: CardRules = CardRules {
 };
 
 pub(super) fn exercise(audit: &mut Audit) {
+    reveal_morph(audit);
     for megamorph in [false, true] {
         let mut t = Deal::new(&["Opt"])
             .rules("Opt", &MANIFEST)
@@ -54,4 +55,49 @@ pub(super) fn exercise(audit: &mut Audit) {
             named("Grizzly Bears")
         );
     }
+}
+
+const REVEAL_MORPH: CardRules = CardRules {
+    effect: Effect::Creature(3, 1),
+    extras: &CardExtras {
+        reveal_morph: Some(ChoiceColor::Blue),
+        ..CardExtras::EMPTY
+    },
+    ..CardRules::EMPTY
+};
+
+fn reveal_morph(audit: &mut Audit) {
+    let mut t = Deal::new(&["Grizzly Bears", "Opt", "Absorb"])
+        .rules("Grizzly Bears", &REVEAL_MORPH)
+        .start(audit);
+    t.act(Action::AnnounceMorph {
+        card: t.id("Grizzly Bears"),
+    });
+    t.pay();
+    t.pass();
+    let hidden = t.game().observe(P1);
+    let object = hidden.face_down_permanents[0].object;
+    assert_eq!(hidden.face_down_permanents[0].underlying, None);
+    let chosen = t.game().object_ref(t.id("Absorb"));
+    let other = t.game().object_ref(t.id("Opt"));
+    for reveal in [chosen, other] {
+        let action = Action::TurnFaceUpRevealing { object, reveal };
+        assert!(t.game().legal_actions().contains(&action));
+        assert!(!hidden.actions.contains(&action));
+    }
+    t.act(Action::TurnFaceUpRevealing {
+        object,
+        reveal: chosen,
+    });
+    assert_eq!(t.kind(), K::Priority);
+    assert_eq!(t.game().object_ref(object.card), object);
+    assert_eq!(
+        t.game().object_view(object.card).card,
+        named("Grizzly Bears")
+    );
+    t.act(Action::Pass);
+    let public = t.game().observe(P1);
+    assert!(public.known_hand.contains(&chosen));
+    assert!(!public.known_hand.contains(&other));
+    t.act(Action::Pass);
 }

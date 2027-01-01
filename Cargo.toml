@@ -653,6 +653,22 @@ name = "ori_complete_games"
 path = "tests/ori_complete_games.rs"
 
 [[test]]
+name = "m15_scenarios"
+path = "tests/suite_m15_scenarios.rs"
+
+[[test]]
+name = "m15_complete_games"
+path = "tests/m15_complete_games.rs"
+
+[[test]]
+name = "ktk_scenarios"
+path = "tests/suite_ktk_scenarios.rs"
+
+[[test]]
+name = "ktk_complete_games"
+path = "tests/ktk_complete_games.rs"
+
+[[test]]
 name = "frf_scenarios"
 path = "tests/suite_frf_scenarios.rs"
 

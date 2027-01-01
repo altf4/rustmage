@@ -505,6 +505,8 @@ pub enum ZoneReplacementKind {
     ExileLinked {
         source: ObjectRef,
     },
+    /// Exile the departing permanent and grant its controller an extra turn.
+    ExileForExtraTurn,
     ExileWithCounter {
         source: ObjectRef,
         counter: CounterKind,
@@ -1222,4 +1224,5 @@ define_actions! {
     BeginMorphFaceUp { object: ObjectRef, cost: ManaCost },
     AttemptHiddenLinkedMorph { source: ObjectRef, marker: u64 },
     ChooseGraveyardSourceReturn { face_down: bool },
+    TurnFaceUpRevealing { object: ObjectRef, reveal: ObjectRef },
 }

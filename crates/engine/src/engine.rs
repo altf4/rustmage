@@ -48,7 +48,7 @@ pub mod behold;
 #[path = "engine_hand_choices.rs"]
 pub mod hand_choices;
 pub use behold::BeholdCostView;
-pub use hand_choices::{HandChoiceKind, HandChoiceView};
+pub use hand_choices::{HandChoiceKind, HandChoiceView, ManaValueGuessView};
 #[doc(hidden)]
 #[path = "engine_self_granted.rs"]
 pub mod self_granted;
@@ -779,6 +779,7 @@ pub use web_slinging::{PaidCastOrigin, WebSlingingOrigin};
 pub mod source_prevention;
 pub use source_prevention::{
     ChosenSourceShieldView, DamageSourceChoiceView, DamageSourceRef, SourceDamageLimitView,
+    SourcePreventionFollowUp,
 };
 #[doc(hidden)]
 #[path = "engine_counter_removal.rs"]
@@ -1148,7 +1149,8 @@ enum DamageDealtThisTurn {
     CombatToCreature,
 }
 
-/// Exact permanent use count with separate two-use permissions for each seat.
+/// Keep the ordinary zero, one or two uses and both seats' permissions inline.
+/// The third use marks an exact count in the turn history for this incarnation.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 struct LoyaltyUsage(u8);
@@ -1156,41 +1158,44 @@ struct LoyaltyUsage(u8);
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl LoyaltyUsage {
     const UNUSED: Self = Self(0);
-    const USES_MASK: u8 = 0b11;
-    const PERMISSION_SHIFT: usize = 2;
+    // The low two bits belong to nonadditive twice-per-turn permissions.
+    const PERMISSIONS: u8 = 0b11;
+    const USE: u8 = Self::PERMISSIONS + 1;
 
-    fn can_activate(self, player: Player) -> bool {
-        match self.count() {
-            0 => true,
-            1 => self.0 & Self::permission(player) != 0,
-            _ => false,
+    fn can_activate(self, game: &Game, source: ObjectRef, player: Player, additional: u64) -> bool {
+        let second = u64::from(self.0 & Self::permission(player) != 0);
+        self.count(game, source).saturating_sub(additional) <= second
+    }
+
+    fn count(self, game: &Game, source: ObjectRef) -> u64 {
+        match self.0 / Self::USE {
+            3 => game.repeated_loyalty_uses(source),
+            count => u64::from(count),
         }
     }
 
-    fn count(self) -> u8 {
-        self.0 & Self::USES_MASK
-    }
-
     fn used(self) -> bool {
-        self.count() != 0
+        self.0 >= Self::USE
     }
 
     fn permission(player: Player) -> u8 {
-        1 << (Self::PERMISSION_SHIFT + player.index())
+        1 << player.index()
     }
 
     fn enable_two(&mut self, player: Player) {
         self.0 |= Self::permission(player);
     }
 
-    fn record_use(&mut self) {
-        if self.count() < 2 {
-            self.0 += 1;
+    /// Returns true when the turn history also needs to record this use.
+    fn record_use(&mut self) -> bool {
+        if self.0 / Self::USE < 3 {
+            self.0 += Self::USE;
         }
+        self.0 / Self::USE == 3
     }
 
     fn uses_with_extra_permission(self) -> Option<u8> {
-        (self.0 & !Self::USES_MASK != 0).then(|| self.count())
+        (self.0 & Self::PERMISSIONS != 0).then(|| (self.0 / Self::USE).min(2))
     }
 
     fn twice_allowed_for(self) -> Option<[bool; 2]> {
@@ -1308,6 +1313,7 @@ struct PlayerState {
     surveilled_this_turn: bool,
     committed_crime_this_turn: bool,
     loyalty_ability_activated_this_turn: bool,
+    planeswalker_loyalty_activated_this_turn: bool,
     legend_rule_ignored_this_turn: bool,
     damage_received_this_turn: u128,
     noncombat_damage_last_turn: bool,
@@ -2186,7 +2192,13 @@ impl SpellView {
                 .is_some_and(|modes| modes.iter().any(|mode| copies_source(mode.program)))
     }
     fn needs_target_controller_lki(&self) -> bool {
-        self.needs_target_relation_lki(TargetGroupConstraint::DifferentControllers)
+        self.reads_target_relation(|constraint| {
+            matches!(
+                constraint,
+                TargetGroupConstraint::DifferentControllers
+                    | TargetGroupConstraint::ControllerOfPlayerGroup(_)
+            )
+        })
     }
     pub(super) fn source_details_lki(&self) -> Option<SourceDetailsLki> {
         self.targeting_lki.as_ref()?.source_details
@@ -2208,10 +2220,14 @@ impl SpellView {
             .find_map(|(reference, facts)| (*reference == object).then_some(*facts))
     }
     fn needs_target_relation_lki(&self, required: TargetGroupConstraint) -> bool {
+        self.reads_target_relation(|constraint| constraint == required)
+    }
+
+    fn reads_target_relation(&self, matches: impl Fn(TargetGroupConstraint) -> bool) -> bool {
         if !self.has_typed_ability() {
             return false;
         }
-        let needs = |spec: TargetSpec| spec.rule.group_constraint() == Some(required);
+        let needs = |spec: TargetSpec| spec.rule.group_constraint().is_some_and(&matches);
         self.program().is_some_and(|(plan, _)| match plan {
             TargetPlan::Single(spec) => needs(spec),
             TargetPlan::Groups(groups) => groups.iter().copied().any(needs),
@@ -3038,6 +3054,11 @@ enum Pending {
     LifeGainReplacement {
         player: Player,
     },
+    /// Choose which replacement skips this extra turn. Accept spends
+    /// a one-shot skip, decline uses the ongoing extra-turn prohibition.
+    SpendTurnSkip {
+        player: Player,
+    },
     ManaExpiryReplacement {
         player: Player,
     },
@@ -3238,6 +3259,11 @@ enum Pending {
     },
     HandCardChoice {
         player: Player,
+    },
+    GuessManaValue {
+        player: Player,
+        chosen: ObjectRef,
+        greater_than: u64,
     },
     RevealedDiscard {
         player: Player,
@@ -3682,7 +3708,7 @@ struct State {
     copied_trigger_groups: Option<SharedVec<CopiedTriggersView>>,
     manifest: Option<Box<manifest::ManifestState>>,
     evidence_data: Option<Box<evidence::EvidenceState>>,
-    last_target_library_move: Option<Box<TargetLibraryMovement>>,
+    library_movements: Option<Box<target_library::LibraryMovementHistory>>,
     players: [PlayerState; 2],
     rng: Rng,
     search_chance: Option<Box<search_game::SearchChance>>,
@@ -3712,6 +3738,8 @@ struct State {
     passes: u8,
     land_played: bool,
     continuous_land_plays_used: u64,
+    // A declaration or an attacking entry keeps the blockers step.
+    // Raid and attack triggers use the declaration history separately.
     attack_declared: bool,
     attackers: legality_work::Rows<Attacker>,
     blocking: legality_work::Rows<CardId>, // Remains blocking even after its attacker leaves combat.
@@ -3829,9 +3857,12 @@ pub struct ObjectView {
     /// Loyalty use is shared by all of this exact permanent's abilities.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub loyalty_activated_this_turn: bool,
-    /// Number used when this exact permanent has the two-activation limit.
+    /// Number of the ordinary two uses consumed when permitted to activate twice.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub loyalty_uses_with_two_allowed: Option<u8>,
+    /// Exact use count beyond the first, retained even if a permission ends.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub multiple_loyalty_uses: Option<u64>,
     /// P0/P1 permissions to activate twice, each still subject to the shared use count.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub loyalty_twice_allowed_for: Option<[bool; 2]>,
@@ -4144,6 +4175,8 @@ pub struct PlayerView {
     #[serde(skip_serializing_if = "is_false")]
     pub committed_crime_this_turn: bool,
     pub loyalty_ability_activated_this_turn: bool,
+    #[serde(skip_serializing_if = "is_false")]
+    pub planeswalker_loyalty_activated_this_turn: bool,
     pub legend_rule_ignored_this_turn: bool,
     pub noncombat_damage_this_turn: bool,
     /// All settled damage to this player this turn, including spell and emblem sources.
@@ -4685,6 +4718,8 @@ pub struct Observation {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub hand_choice: Option<HandChoiceView>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    pub mana_value_guess: Option<ManaValueGuessView>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub hand_deployment: Option<HandDeploymentView>,
     pub keep_types: Option<KeepTypesView>,
     pub linked_exile: Vec<LinkedExileView>,
@@ -5160,6 +5195,10 @@ pub struct Observation {
     pub equipment_attachment: Option<EquipmentAttachmentView>,
     pub target_library: Option<TargetLibraryView>,
     pub last_target_library_move: Option<TargetLibraryMovement>,
+    /// Most recent public attacker destinations, by pre-move object in declaration
+    /// order. This record contains no information about private library ordering.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub last_attacker_placements: Vec<(ObjectRef, LibraryDestination)>,
     pub recovery_choice: Option<RecoveryChoiceView>,
     pub milled_choice: Option<MilledSelectionView>,
     pub search_choice: Option<SearchChoiceView>,
@@ -5566,6 +5605,7 @@ impl Game {
             surveilled_this_turn: false,
             committed_crime_this_turn: false,
             loyalty_ability_activated_this_turn: false,
+            planeswalker_loyalty_activated_this_turn: false,
             legend_rule_ignored_this_turn: false,
             damage_received_this_turn: 0,
             noncombat_damage_last_turn: false,
@@ -5815,7 +5855,7 @@ impl Game {
                 saddle_history: Default::default(),
                 saddle_payment: None,
                 crew: None,
-                last_target_library_move: None,
+                library_movements: None,
                 players,
                 rng,
                 search_chance,
@@ -5920,6 +5960,7 @@ impl Game {
             | Pending::GameLossReplacement { player }
             | Pending::LifeLossReplacement { player }
             | Pending::LifeGainReplacement { player }
+            | Pending::SpendTurnSkip { player }
             | Pending::ManaExpiryReplacement { player }
             | Pending::ManaProductionReplacement { player }
             | Pending::MeldOrdering { player }
@@ -6030,6 +6071,7 @@ impl Game {
             | Pending::Legend { player }
             | Pending::MilledSelection { player }
             | Pending::HandCardChoice { player }
+            | Pending::GuessManaValue { player, .. }
             | Pending::RevealedDiscard { player, .. }
             | Pending::RecoverMilled { player, .. }
             | Pending::EffectSearch { player }
@@ -6757,7 +6799,8 @@ impl Game {
             | Action::AnnounceLibraryTopPlot { object, .. }
             | Action::BeginFaceUp { object, .. }
             | Action::BeginFaceUpX { object, .. }
-            | Action::BeginMorphFaceUp { object, .. } => object.card,
+            | Action::BeginMorphFaceUp { object, .. }
+            | Action::TurnFaceUpRevealing { object, .. } => object.card,
             Action::AnnounceSourceGrant { source, .. }
             | Action::AnnounceExiledCopyGrant { source }
             | Action::AnnouncePlaneswalkerGrant { source, .. }
@@ -6851,6 +6894,12 @@ impl Game {
         };
         if emit(Action::Concede) {
             return true;
+        }
+        // A proposed X may be inside a payable interval without appearing in
+        // its abbreviated menu. Check only that value, as in raw application.
+        if let Some(&Action::ChooseX { value }) = proposed {
+            return self.x_choice().is_some_and(|domain| domain.contains(value))
+                && emit(Action::ChooseX { value });
         }
         match s.pending {
             Pending::OutsideEntryReplacement { .. } => {
@@ -7133,14 +7182,8 @@ impl Game {
                     .target_library
                     .as_ref()
                     .or_rollback("target library");
-                let object = choice.library_choice_object().or_rollback("object");
-                for destination in choice.destinations() {
-                    if emit(Action::ChooseLibraryDestination {
-                        object,
-                        destination,
-                    }) {
-                        return true;
-                    }
+                if choice.visit_destinations(emit) {
+                    return true;
                 }
             }
             Pending::EvidenceIntent { .. } => {
@@ -7781,6 +7824,7 @@ impl Game {
                         | EffectChoiceKind::GraveyardCreaturesOnePerManaValue { .. }
                         | EffectChoiceKind::CopyControlledNonlegendaryPermanent { .. }
                         | EffectChoiceKind::CopyRememberedExileCastFree { .. }
+                        | EffectChoiceKind::CopyRememberedExileCastFreeRepeated { .. }
                         | EffectChoiceKind::ReturnRememberedExileToLibrary
                         | EffectChoiceKind::DeployRememberedExileUnderChooser
                         | EffectChoiceKind::ExcludeExiledCardFromCast { .. }
@@ -8174,6 +8218,7 @@ impl Game {
                     });
                 let mut exile_zero = None;
                 let mut jump_start = None;
+                let mut morph_reveals = None;
                 let mut graveyard_finality = None;
                 let mut escape_grants = None;
                 let cast_alternatives = if casting_prohibited {
@@ -8566,7 +8611,13 @@ impl Game {
                         if sorcery && self.visit_room_unlocks(actor, object, &mut emit) {
                             return true;
                         }
-                        if self.visit_face_up_actions(actor, object, &mut emit) {
+                        if self.visit_face_up_actions(
+                            actor,
+                            object,
+                            proposed,
+                            &mut morph_reveals,
+                            &mut emit,
+                        ) {
                             return true;
                         }
                     }
@@ -8591,12 +8642,7 @@ impl Game {
                                 || self.can_play_exiled_land(actor, card)
                                 || self.has_graveyard_cast(actor, card, GraveyardCastKind::Play)
                                 || self.can_play_static_land(actor, card))
-                            && (!s.land_played
-                                || self
-                                    .continuous_land_plays(actor)
-                                    .checked_add(s.players[actor.index()].extra_land_plays_granted)
-                                    .capacity("land allowance exhausted")
-                                    > s.continuous_land_plays_used)
+                            && self.land_play_available(actor)
                             && emit(Action::PlayLand { card })
                         {
                             return true;
@@ -8646,7 +8692,7 @@ impl Game {
                         return true;
                     }
                     if !casting_prohibited
-                        && obj.card.morph_spec().is_some()
+                        && obj.card.morph_cost().is_some()
                         && (sorcery
                             || self.cast_timing_granted(
                                 actor,
@@ -8985,12 +9031,7 @@ impl Game {
                             continue;
                         }
                         if sorcery
-                            && (!s.land_played
-                                || self
-                                    .continuous_land_plays(actor)
-                                    .checked_add(s.players[actor.index()].extra_land_plays_granted)
-                                    .capacity("land allowance exhausted")
-                                    > s.continuous_land_plays_used)
+                            && self.land_play_available(actor)
                             && emit(Action::PlayLand { card })
                         {
                             return true;
@@ -10115,7 +10156,9 @@ impl Game {
                 }
             }
             Pending::EffectOptional { .. }
+            | Pending::GuessManaValue { .. }
             | Pending::SurveilIncrease { .. }
+            | Pending::SpendTurnSkip { .. }
             | Pending::UntapStepChoice(_) => {
                 if emit(Action::ChooseOptional { accept: true })
                     || emit(Action::ChooseOptional { accept: false })
@@ -10834,6 +10877,9 @@ impl Game {
                 permanent_type: PermanentType::Land,
                 ..
             } => {
+                if !self.land_play_available(actor) {
+                    return Err(Error::IllegalAction);
+                }
                 let (action, land_face) = match action {
                     Action::PlayPermittedLandBack { object, permission } => (
                         Self::permitted_land_play(object, permission, CastFace::Normal),
@@ -11906,6 +11952,9 @@ impl Game {
             Action::BeginMorphFaceUp { object, cost } => {
                 self.begin_face_up(actor, object, cost, None, true)
             }
+            Action::TurnFaceUpRevealing { object, reveal } => {
+                self.turn_face_up_revealing(actor, object, reveal);
+            }
             Action::BeginFaceUpX {
                 object,
                 cost,
@@ -12190,7 +12239,7 @@ impl Game {
                     self.target_becomes_bound(&item, bound);
                     item.targets.push(bound);
                 }
-                self.pay_direct_cast(&mut item, payment, purpose);
+                self.pay_spell_mana(&mut item, payment, purpose);
                 self.push_stack_item(item);
                 self.state.passes = 0;
             }
@@ -12367,35 +12416,13 @@ impl Game {
                         .last()
                         .ok_or(Error::InvalidState("stack item"))?
                         .clone();
-                    let purpose = self
-                        .purpose_for_item(&item)
-                        .with_spell_source(item.source.map(|source| source.object));
-                    let outcome = self.spend_mana_for(actor, payment, purpose);
-                    if outcome.haste {
-                        self.grant_stack_keywords(
-                            item.source
-                                .ok_or(Error::InvalidState(
-                                    "cast or activated ability has a source",
-                                ))?
-                                .object,
-                            Keywords::HASTE,
-                        );
-                    }
-                    self.grant_cast_mana_riot(&mut item, outcome.riot_instances);
-                    self.record_paid_entry_counters(&item, outcome.plus_one_entry_counters);
-                    let spell = self
+                    let purpose = self.purpose_for_item(&item);
+                    self.pay_spell_mana(&mut item, payment, purpose);
+                    *self
                         .state
                         .stack
                         .last_mut()
-                        .ok_or(Error::InvalidState("stack item"))?;
-                    spell.source_keywords = item.source_keywords;
-                    spell
-                        .cast
-                        .as_mut()
-                        .ok_or(Error::InvalidState("cast record"))?
-                        .record_payment(payment, outcome.treasure_units);
-                    spell.mana_copy_sources = outcome.copies;
-                    spell.record_mana_provenance(outcome.provenance);
+                        .ok_or(Error::InvalidState("stack item"))? = item;
                     self.record_cast(
                         actor,
                         self.state.objects[card as usize].card,
@@ -13215,6 +13242,16 @@ impl Game {
                 }
             }
             Action::ChooseOptional { accept }
+                if matches!(self.state.pending, Pending::GuessManaValue { .. }) =>
+            {
+                self.guess_hand_mana_value(accept);
+            }
+            Action::ChooseOptional { accept }
+                if matches!(self.state.pending, Pending::SpendTurnSkip { .. }) =>
+            {
+                self.choose_turn_skip(accept);
+            }
+            Action::ChooseOptional { accept }
                 if matches!(self.state.pending, Pending::UntapStepChoice(_)) =>
             {
                 self.choose_untap_step(accept);
@@ -13913,6 +13950,7 @@ impl Game {
                     && event.before.has_subtype("Klingon")
             }),
             discarded_kinds: None,
+            discarded_creature_types: None,
             discarded_mana_value: None,
             sacrificed_suspected: events.iter().any(|event| {
                 event.sacrificed_by.is_some() && suspected.contains(&event.before.reference)
@@ -15404,17 +15442,15 @@ impl Game {
                         .map(|f| &mut f.announcement.item),
                 )
             {
-                if item.needs_target_controller_lki()
-                    && item
-                        .targets
-                        .iter()
-                        .any(|bound| bound.object == Some(before.reference))
-                {
-                    item.remember_departed_controller(&before);
-                }
                 item.visit_with_captured_copies_mut(|item| {
-                    if item.attachment_reference(&self.state.objects) == Some(before.reference)
-                        && item.reads_attached_controller()
+                    if (item.needs_target_controller_lki()
+                        && item
+                            .targets
+                            .iter()
+                            .any(|bound| bound.object == Some(before.reference)))
+                        || (item.attachment_reference(&self.state.objects)
+                            == Some(before.reference)
+                            && item.reads_attached_controller())
                     {
                         item.remember_departed_controller(&before);
                     }
@@ -15517,11 +15553,12 @@ impl Game {
         let was_face_down = before.zone == Zone::Battlefield && self.is_face_down(before.reference);
         let departing_merge = self.take_merged_permanent(before.reference);
         let manifested_physical = if before.zone == Zone::Battlefield {
-            self.take_face_down_physical(before.reference).or_else(|| {
-                departing_merge.as_ref().and_then(|row| {
-                    let anchor = row.anchor();
-                    anchor.face_down.then_some(anchor.card)
-                })
+            // Consume the top's mask even when a different component
+            // retains the battlefield slot as the merge splits.
+            let top = self.take_face_down_physical(before.reference);
+            departing_merge.as_ref().map_or(top, |row| {
+                let anchor = row.anchor();
+                anchor.face_down.then_some(anchor.card)
             })
         } else {
             None
@@ -15816,6 +15853,11 @@ impl Game {
                 None,
             );
         }
+        // This effect applies once to the departing permanent, including a
+        // token or a single permanent that separates into several cards.
+        if plan.completion == Some(zone_replacements::ZoneMoveCompletion::ExileForExtraTurn) {
+            self.add_extra_turn(before.controller, false);
+        }
         let linked_exile_life = plan.completion.and_then(|completion| {
             if let Some(cards) = &merged_after {
                 let mut life = None;
@@ -15942,6 +15984,9 @@ impl Game {
                 first_attacks.contains(&attack.card),
             );
         });
+        // Beginning-of-step triggers go on the stack only after the
+        // declaration, even if no attackers were declared (CR 508.2).
+        self.queue_delayed_steps(Step::Attackers);
         self.give_priority();
     }
     fn commit_attackers_with(
@@ -16101,6 +16146,12 @@ impl Game {
             data.exile_zero_uses = None;
             data.delayed_steps
                 .retain(|row| row.expires_turn.is_none_or(|turn| turn == self.state.turn));
+            for row in &mut data.delayed_steps {
+                if row.wait_for_next_turn && row.active_player == Some(self.state.active) {
+                    row.wait_for_next_turn = false;
+                    row.expires_turn = Some(self.state.turn);
+                }
+            }
         }
         self.prune_modal_history();
         self.state.entered_this_turn = None;
@@ -16190,6 +16241,7 @@ impl Game {
             player.surveilled_this_turn = false;
             player.committed_crime_this_turn = false;
             player.loyalty_ability_activated_this_turn = false;
+            player.planeswalker_loyalty_activated_this_turn = false;
             player.noncombat_damage_last_turn = took_noncombat_damage;
             player.damage_received_this_turn = 0;
             player.noncombat_damage_dealt_by_color_this_turn = [0; 5];
@@ -16569,6 +16621,12 @@ impl Game {
         // A turn skipped by the scheduler has no cleanup boundary. Combat
         // damage through a repeated cleanup still belongs to the ending turn.
         self.state.players[self.state.active.index()].combat_damage_since_last_own_turn = false;
+        if !self.extra_turns_replaced() || self.skip_pending_extra_turns() {
+            self.finish_turn_transition();
+        }
+    }
+
+    fn finish_turn_transition(&mut self) {
         let completed_turn_casts = self
             .state
             .players
@@ -17722,6 +17780,7 @@ impl Game {
                 .map_or_else(Vec::new, |v| v.to_vec()),
             keep_types: self.keep_types_view(detail_rows),
             hand_choice: self.hand_choice_view(viewer, detail_rows),
+            mana_value_guess: self.mana_value_guess_view(viewer),
             hand_deployment: self.public_hand_deployment_view(),
             dream_exiles: s
                 .zone_rules
@@ -18398,6 +18457,7 @@ impl Game {
                 Pending::GameLossReplacement { .. } => "game_loss_replacement",
                 Pending::LifeLossReplacement { .. } => "life_loss_replacement",
                 Pending::LifeGainReplacement { .. } => "life_gain_replacement",
+                Pending::SpendTurnSkip { .. } => "spend_turn_skip",
                 Pending::ManaExpiryReplacement { .. } => "mana_expiry_replacement",
                 Pending::ManaProductionReplacement { .. } => "mana_production_replacement",
                 Pending::MeldOrdering { .. } => "meld_ordering",
@@ -18508,6 +18568,7 @@ impl Game {
                 Pending::EquipmentAttachment { .. } => "equipment_attachment",
                 Pending::EffectLibrarySelection { .. } => "library_selection",
                 Pending::HandCardChoice { .. } => "hand_card_choice",
+                Pending::GuessManaValue { .. } => "guess_mana_value",
                 Pending::RevealedDiscard { .. } => "revealed_discard",
                 Pending::RecoverMilled { .. } => "recover_milled",
                 Pending::MilledSelection { .. } => "milled_selection",
@@ -18654,6 +18715,8 @@ impl Game {
                 committed_crime_this_turn: s.players[i].committed_crime_this_turn,
                 loyalty_ability_activated_this_turn: s.players[i]
                     .loyalty_ability_activated_this_turn,
+                planeswalker_loyalty_activated_this_turn: s.players[i]
+                    .planeswalker_loyalty_activated_this_turn,
                 legend_rule_ignored_this_turn: s.players[i].legend_rule_ignored_this_turn,
                 noncombat_damage_this_turn: s
                     .turn_event_history
@@ -18806,6 +18869,7 @@ impl Game {
                 .map(|offer| {
                     let mut view = offer.clone();
                     view.pending_cast = None;
+                    view.hand_guess = None;
                     if let std::borrow::Cow::Owned(cards) = self.resolution_cast_candidates(offer) {
                         view.remaining = cards;
                     }
@@ -19264,7 +19328,15 @@ impl Game {
             entry_transform: self.entry_transform_choice_view(),
             equipment_attachment: self.equipment_attachment_view(detail_rows),
             target_library: self.target_library_view(viewer),
-            last_target_library_move: s.last_target_library_move.as_deref().copied(),
+            last_target_library_move: s
+                .library_movements
+                .as_ref()
+                .and_then(|history| history.target),
+            last_attacker_placements: s
+                .library_movements
+                .as_ref()
+                .and_then(|history| history.attackers.as_ref())
+                .map_or_else(Vec::new, |rows| rows.to_vec()),
             optional_wheel_choices: s
                 .resolving
                 .as_ref()
@@ -19844,9 +19916,11 @@ impl Game {
                 .as_ref()
                 .map(|batch| batch.bytes())
                 .unwrap_or(0)
-            + s.last_target_library_move
-                .as_ref()
-                .map_or(0, |_| std::mem::size_of::<TargetLibraryMovement>())
+            + s.library_movements.as_deref().map_or(0, |history| {
+                std::mem::size_of_val(history)
+                    + history.attackers.as_ref().map_or(0, SharedVec::len)
+                        * std::mem::size_of::<(ObjectRef, LibraryDestination)>()
+            })
             + s.known_hand.len() * std::mem::size_of::<ObjectRef>()
             + s.explore_data.as_ref().map_or(0, |d| d.bytes())
             + s.manifest.as_ref().map_or(0, |d| d.bytes())
@@ -20197,9 +20271,21 @@ impl Game {
     fn no_maximum_hand_size(&self, player: Player) -> bool {
         self.maximum_hand_size(player).is_none()
     }
-    fn continuous_land_plays(&self, player: Player) -> u64 {
-        ability_evaluation::continuous_land_plays(self, player, || {
-            self.count_continuous_land_plays(player)
+    /// Shared by ordinary plays and explicit instructions to play a card
+    /// during resolution. Timing and permission to use a zone are separate.
+    fn land_play_available(&self, player: Player) -> bool {
+        ability_evaluation::land_play_available(self, player, || {
+            !cast_origins::has_fragment(self, player, |fragment| {
+                matches!(
+                    fragment,
+                    crate::cards::StaticAbilityFragment::ControllerLandPlaysProhibited
+                )
+            }) && (!self.state.land_played
+                || self
+                    .count_continuous_land_plays(player)
+                    .checked_add(self.state.players[player.index()].extra_land_plays_granted)
+                    .capacity("land allowance exhausted")
+                    > self.state.continuous_land_plays_used)
         })
     }
 

@@ -1,0 +1,68 @@
+{
+  "name": "Hot Soup",
+  "catalogue_id": 19364,
+  "oracle_id": "a853e48b-1e15-4492-a5b4-9924b1a4cf9a",
+  "facts_sha256": "89ff67dc12bd20aecc19a4b162d2a5277ad873b1dcd6207c9e38571b601fe3a1",
+  "physical_metadata_sha256": "c3a3f48ab87ee261769300e09aee9e7905637f7ba566a743f626a9e60dedc9b5",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/h/HotSoup.java",
+  "java_sha256": "ec6272914c6000adbaab28f41dbe8790a77de6164f72ed977e897e359c45dc99",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/DealtDamageAttachedTriggeredAbility.java",
+      "sha256": "aaecc7b1355a3be8e19c41220e24848e0831efb047bb27f49f28dce4336e780f"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/SimpleStaticAbility.java",
+      "sha256": "1c9a66a2159199adcaae9d4286a63b525791d4974175c39bba959fb1599fb789"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/costs/mana/GenericManaCost.java",
+      "sha256": "aa33b85567960c3a5eba6e72ee50b1ca29b7d26281235e3e1d4d5403f94029b5"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DestroyTargetEffect.java",
+      "sha256": "50e593333c49c56802fa00b28691f01008a2212154c08cc120560dc6a655fe00"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/combat/CantBeBlockedAttachedEffect.java",
+      "sha256": "93044c1776ed91c3635a9b1261950743b9bd542c3d1b7ebb309a7a9646f5d7d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/EquipAbility.java",
+      "sha256": "2110082abdb67e85629505ea5379fbf4205caf8df551d0cdf953a876e9eb051d"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/magic-2015-core-set-release-notes-2014-07-07",
+  "scryfall_reference": {
+    "scryfall_id": "cc46f4b0-1992-4060-8f21-643698d476f7",
+    "set": "m15",
+    "collector_number": "219",
+    "uri": "https://scryfall.com/card/m15/219/hot-soup?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/cc46f4b0-1992-4060-8f21-643698d476f7",
+    "type_line": "Artifact — Equipment",
+    "source_page": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=true&order=set&page=2&q=set%3Am15+lang%3Aen+game%3Apaper&unique=prints",
+    "response_sha256": "dcf3c6a51419699c4d9d559ee7c85e712dbf7978952b876c5e948b2a7c4e59a4",
+    "oracle_text_sha256": "5c353e7cccec24a81c8ccb906d60366e339af7f8e0b40b4960729dba079ce82e"
+  },
+  "complete": true,
+  "rules_tests": [
+    "m15_objects_cards::shield_uses_its_own_controllers_live_creature_count_and_soup_needs_actual_damage"
+  ]
+}

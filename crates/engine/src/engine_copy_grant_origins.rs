@@ -29,6 +29,33 @@ pub(super) struct GrantOrigin {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) type Rows = Option<SharedVec<GrantOrigin>>;
+
+/// Copy acquisition identities do not change while one entry batch queues
+/// its observers. Build the sparse index only when a granted trigger needs it.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Default)]
+pub(super) struct BatchOrigins {
+    acquired: std::cell::OnceCell<linear::IdMap<u64>>,
+}
+
+impl BatchOrigins {
+    pub(super) fn get(&self, game: &Game, source: ObjectRef) -> Option<u64> {
+        let rows = game.state.copy_grant_origins.as_ref()?;
+        self.acquired
+            .get_or_init(|| {
+                let mut index = linear::IdMap::default();
+                for row in rows {
+                    if let Some(origin) = row.ability.origin() {
+                        *index.entry(linear::identity(Some(row.source))) = origin;
+                    }
+                }
+                index
+            })
+            .get(linear::identity(Some(source)))
+            .copied()
+    }
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn owned_bytes(rows: &Rows) -> usize {
     rows.as_ref().map_or(0, |rows| {
@@ -162,6 +189,7 @@ pub(super) fn program_grant_active<W: ability_world::CharacteristicWorld + ?Size
                         | F::ControlledTransformedKeywordsAndWard { .. }
                         | F::ControlledCreatureTrigger { .. }
                         | F::OwnedCommanderCreatureTrigger { .. }
+                        | F::ControlledCreatureSubtypeEntryTrigger { .. }
                         | F::ControlledArtifactCreatureTrigger { .. }
                         | F::OtherEnchantmentStepTrigger(_)
                         | F::OtherControlledColoredCreatureTapTrigger { .. }

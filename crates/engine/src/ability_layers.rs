@@ -236,6 +236,8 @@ pub enum StaticAbilityFragment {
     },
     /// Generic increase for activations whose actual source has this chosen name.
     NamedActivationGenericIncrease(u32),
+    /// Increase every activation of the bearer, including mana abilities.
+    AttachedActivationGenericIncrease(u32),
     /// Increase loyalty activation costs on opposing planeswalkers.
     OpponentPlaneswalkerLoyaltyActivationTax(u32),
     /// Prohibit loyalty abilities of permanents that are currently planeswalkers.
@@ -323,6 +325,9 @@ pub enum StaticAbilityFragment {
     AttachedActivationsProhibited,
     /// Prohibit activating abilities of the exact permanent selected as this enters.
     EntryChosenPermanentActivationsProhibited,
+    /// No player may activate abilities of sources with the chosen name,
+    /// including mana abilities and abilities in zones other than the battlefield.
+    NamedActivationsProhibited,
     /// The exact attached permanent can still activate mana abilities.
     AttachedNonmanaActivationsProhibited,
     /// The attached permanent cannot contribute to a Vehicle's crew cost.
@@ -351,6 +356,8 @@ pub enum StaticAbilityFragment {
     GrantMadnessToOwnedVampireCreatures,
     /// No opposing player can play a land from any graveyard.
     OpponentGraveyardLandPlaysProhibited,
+    /// Prevent land plays from every zone, without preventing land entries.
+    ControllerLandPlaysProhibited,
     /// Permanent cards cannot move directly from any graveyard to the battlefield.
     GraveyardPermanentEntryProhibited,
     /// Creature cards cannot move directly from graveyards to the battlefield.
@@ -582,6 +589,8 @@ pub enum StaticAbilityFragment {
     BlockTaxWhileAttacking(u32),
     /// Generic cost charged once when declaring this permanent as an attacker or blocker.
     SourceCombatDeclarationTax(u32),
+    /// The bearer pays once per declaration, even when blocking several creatures.
+    AttachedCombatDeclarationTax(u32),
     /// Optional attack cost linked only to this static ability’s own trigger.
     AttackExert {
         trigger: Option<u16>,
@@ -592,6 +601,8 @@ pub enum StaticAbilityFragment {
     },
     /// An unlimited permission has no numerical bonus.
     BlockAdditionalAttackers(Option<u16>),
+    /// Each creature its controller controls can block this many extra attackers.
+    ControlledAdditionalBlocks(u16),
     /// The permanent bearing this attachment can block additional attackers.
     AttachedAdditionalBlocks(u16),
     AdditionalTriggers {
@@ -776,6 +787,8 @@ pub enum StaticAbilityFragment {
     ChosenBasicLandTypeInAddition,
     /// Add all five basic land subtypes to each controlled land in layer four.
     ControlledLandsAllBasicTypes,
+    /// Add one basic land subtype to all lands without removing any other types.
+    AllLandsGainBasicType(BasicLandType),
     /// This controller’s nontoken artifacts are also lands.
     ControlledNontokenArtifactsAreLands,
     /// Add Land and this basic land subtype to controlled nontoken creatures.
@@ -953,6 +966,8 @@ pub enum StaticAbilityFragment {
     ProtectionFrom(ProtectionQuality),
     /// Grant a separate instance to the exact enchanted or equipped permanent.
     AttachmentProtectionFromSubtype(&'static str),
+    /// Protection from each color with an exception for enchanting, but not Aura spell targets.
+    AttachmentColorProtectionPreservingAuras,
     /// Other controlled permanents of this subtype have protection from the source subtype.
     OtherControlledSubtypeProtection {
         subtype: &'static str,
@@ -1022,6 +1037,7 @@ pub enum StaticAbilityFragment {
     /// Each instance grants a distinct optional paired-tap copy cost.
     NoncreatureConspire,
     ConvokeCreatureSpells,
+    ConvokeArtifactSpells,
     ConvokeNoncreatureSpells,
     ConvokeSpellsFromExile,
     ControlledSpellsCasualty {
@@ -1041,6 +1057,8 @@ pub enum StaticAbilityFragment {
     OpponentMillAdditional(u16),
     /// The controller's first positive batch of coin flips comes up heads and is won.
     FirstCoinFlipsHeads,
+    /// Each player skips extra turns when they would begin.
+    SkipExtraTurns,
     CantGainLife,
     CantPayLifeForSpellsOrNonmanaAbilities,
     /// No player may pay life or sacrifice nonland permanents to cast spells or activate abilities.
@@ -1131,6 +1149,8 @@ pub enum StaticAbilityFragment {
     UntapDuringOtherUntapSteps,
     /// Include creatures this source's controller controls in other players' untap steps.
     UntapControlledCreaturesDuringOtherUntapSteps,
+    /// Sample controlled creatures with a +1/+1 counter at each other player's untap.
+    UntapControlledCreaturesWithPlusOneCountersDuringOtherUntapSteps,
     UntapControlledPermanentsDuringOtherUntapSteps,
     DrawDuringOtherDrawSteps,
     /// Uses exact-object +1/+1 placement history for the source's current controller.
@@ -1253,6 +1273,11 @@ pub enum StaticAbilityFragment {
     /// Other controlled creatures with any listed color gain the self-tap trigger.
     OtherControlledColoredCreatureTapTrigger {
         colors: u8,
+        ability: u16,
+    },
+    /// Each controlled creature of this subtype owns the indexed self-entry trigger.
+    ControlledCreatureSubtypeEntryTrigger {
+        subtype: &'static str,
         ability: u16,
     },
     /// Each controlled permanent of this subtype owns the indexed cast trigger.
@@ -1409,6 +1434,8 @@ pub enum StaticAbilityFragment {
         kind: CounterKind,
         stats: Stats,
     },
+    /// A layer-7c bonus determined by face-down status, regardless of the hidden face.
+    ControlledFaceDownCreatureBonus(Stats),
     /// Evaluate the same quantity separately for each matching creature.
     CreatureGroupRecipientScaling {
         filters: &'static [CreatureFilter],
@@ -1501,12 +1528,19 @@ pub enum StaticAbilityFragment {
     /// Each creature able to block this source has a separate requirement to do so.
     MustBeBlockedByAll,
     ControlledSubtypeAttacksEachCombat(&'static str),
+    OtherControlledSubtypeAttacksEachCombat(&'static str),
     /// Creatures controlled by this permanent's controller attack each combat if able.
     ControlledCreaturesAttackEachCombat,
     /// Flying creatures cannot attack this controller or block their creatures.
     FlyingCombatRestriction,
     /// Flying creatures cannot attack this controller or their planeswalkers.
     FlyingCannotAttackControllerOrPlaneswalkers,
+    /// Every attacking creature must have flying or islandwalk.
+    AttackersRequireFlyingOrIslandwalk,
+    /// Landwalk checks the defending player's current lands on declaration of blockers.
+    Landwalk(BasicLandType),
+    /// This creature can be blocked only by artifact creatures or creatures sharing a color.
+    Intimidate,
     /// Creatures enchanted by an Aura you control cannot attack you or your planeswalkers.
     AuraEnchantedCantAttackController,
     /// The source's evasion ability excludes blockers with an effective subtype.

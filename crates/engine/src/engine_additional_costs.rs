@@ -304,6 +304,14 @@ fn tap_cost_reserves_source(goal: &FundingGoal, object: ObjectRef) -> bool {
         })
 }
 
+fn records_discarded_creature_types(item: &SpellView) -> bool {
+    item.program().is_some_and(|(_, program)| {
+        program
+            .iter()
+            .any(|instruction| matches!(instruction, Instruction::IfPaidDiscardWasSubtype { .. }))
+    })
+}
+
 pub(super) fn records_sacrificed_creature_types(item: &SpellView) -> bool {
     item.program().is_some_and(|(_, program)| {
         program.iter().any(|instruction| {
@@ -927,7 +935,7 @@ impl Game {
         ) {
             return result;
         }
-        if matches!(purpose, mana_lots::Purpose::Spell(spell) if convoke::potential(self, spell.card, spell.cast_from_exile))
+        if matches!(purpose, mana_lots::Purpose::Spell(spell) if convoke::spell_potential(self, &spell))
         {
             return self.can_fund_convoke_for(base, purpose);
         }
@@ -1786,8 +1794,11 @@ impl Game {
             assert!(discard_group_matches(self, spec.kind, group));
             let cards = group.iter().map(|object| object.card).collect::<Vec<_>>();
             let record_mana_value = matches!(spec.kind, EffectChoiceKind::DiscardXCards(_));
-            a.item.paid_additional_cost =
-                Some(Box::new(self.discard_cost_batch(&cards, record_mana_value)));
+            a.item.paid_additional_cost = Some(Box::new(self.discard_cost_batch(
+                &cards,
+                record_mana_value,
+                records_discarded_creature_types(&a.item),
+            )));
             a.additional_paid = true;
             return;
         }
@@ -1797,7 +1808,11 @@ impl Game {
             cards
                 .first()
                 .or_rollback("random discard requires a card in hand");
-            a.item.paid_additional_cost = Some(Box::new(self.discard_cost_batch(&cards, false)));
+            a.item.paid_additional_cost = Some(Box::new(self.discard_cost_batch(
+                &cards,
+                false,
+                records_discarded_creature_types(&a.item),
+            )));
             a.additional_paid = true;
             return;
         }
@@ -2068,8 +2083,9 @@ impl Game {
                 .or_rollback("cost has an object source")
                 .object;
             assert_eq!(group.len(), amount as usize);
-            assert!(group.iter().enumerate().all(|(index, &r)| {
-                !group[..index].contains(&r)
+            let mut used = linear::IdSet::default();
+            assert!(legality_work::rows(group).iter().all(|&r| {
+                used.insert(linear::identity(Some(r)))
                     && self.additional_candidate(spec, a.item.controller, source, r)
             }));
             assert!(named_exile_group_matches(self, spec.kind, group));
@@ -2355,6 +2371,7 @@ impl Game {
             | EffectChoiceKind::GrantChosenGraveyardSpellCast
             | EffectChoiceKind::CopyControlledNonlegendaryPermanent { .. }
             | EffectChoiceKind::CopyRememberedExileCastFree { .. }
+            | EffectChoiceKind::CopyRememberedExileCastFreeRepeated { .. }
             | EffectChoiceKind::ReturnRememberedExileToLibrary
             | EffectChoiceKind::DeployRememberedExileUnderChooser
             | EffectChoiceKind::ExcludeExiledCardFromCast { .. }
@@ -2547,12 +2564,17 @@ impl Game {
             | EffectChoiceKind::DiscardNamed(_)
             | EffectChoiceKind::DiscardMatchingLegendary
             | EffectChoiceKind::DiscardLegendary => {
-                if a.item.program().is_some_and(|(_, program)| {
-                    program.iter().any(|instruction| {
-                        matches!(instruction, Instruction::IfPaidDiscardWasNonland { .. })
+                let creature_types = records_discarded_creature_types(&a.item);
+                if creature_types
+                    || a.item.program().is_some_and(|(_, program)| {
+                        program.iter().any(|instruction| {
+                            matches!(instruction, Instruction::IfPaidDiscardWasNonland { .. })
+                        })
                     })
-                }) {
-                    a.item.paid_additional_cost = self.discard_card_cost(object).map(Box::new);
+                {
+                    assert_eq!(self.object_ref(object.card), object);
+                    let paid = self.discard_cost_batch(&[object.card], false, creature_types);
+                    a.item.paid_additional_cost = (paid.count != 0).then(|| Box::new(paid));
                 } else {
                     self.discard_batch(&[object.card], None);
                 }

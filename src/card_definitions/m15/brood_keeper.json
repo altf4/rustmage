@@ -1,0 +1,73 @@
+{
+  "name": "Brood Keeper",
+  "catalogue_id": 19332,
+  "oracle_id": "c123f45d-a8db-405f-93ef-7227e826790c",
+  "facts_sha256": "18312cc457250e6ecb75d6e903cfc71af3c296df81a6cb2a9465d28f4090c509",
+  "physical_metadata_sha256": "079f5a532bca67c073e0afca97116f529d2514890f7d31168ca9d164878aefe4",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/b/BroodKeeper.java",
+  "java_sha256": "58e054fa3179a03a0a79bb54151be73c3ba2d7e5fa1e4a8e97e538c296ea4920",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/AuraAttachedTriggeredAbility.java",
+      "sha256": "a2b1f458a23b074d9fc646e0bdadb2a966d3c8f2704acf66a404360fdcb0c418"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/Effect.java",
+      "sha256": "92f49363848fa1b18215e3a0d516923e10d917638a38e5bbad73f274f6a1e917"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CreateTokenEffect.java",
+      "sha256": "3e8f27f61963a5e18ee548f257aebd310e6fd141c1a5798beb9f8c53f838ece3"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/permanent/token/DragonEggDragonToken.java",
+      "sha256": "cc0c94f4cc1305e559f3c875948811ff1aafe24e1368fa370966a370db4e5446"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/magic-2015-core-set-release-notes-2014-07-07",
+  "scryfall_reference": {
+    "scryfall_id": "0a640a5b-c638-4ae6-ad02-eb5fe20f4662",
+    "set": "m15",
+    "collector_number": "132",
+    "uri": "https://scryfall.com/card/m15/132/brood-keeper?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/0a640a5b-c638-4ae6-ad02-eb5fe20f4662",
+    "type_line": "Creature — Human Shaman",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Am15+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "1ec52dba7d1a041e01185fb736204ae826b325f1fa88f7107fd31894df380cf5",
+    "oracle_text_sha256": "a3e2d43f882cc76f7895168efd47c8b5631aa615a6ce8ce60550f553f5772724"
+  },
+  "complete": true,
+  "rules_tests": [
+    "m15_black_red_cards::an_aura_activates_brood_keeper_and_crucible_boosts_only_its_controllers_dragons"
+  ]
+}

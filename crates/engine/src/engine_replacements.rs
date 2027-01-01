@@ -10,21 +10,32 @@ use std::collections::{BTreeMap, BTreeSet, VecDeque, btree_map::Entry};
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Default)]
 struct DamageProviderIndex {
+    has_damage_cap: bool,
     players: [Vec<CardId>; 2],
-    general: Vec<CardId>,
-    exact: linear::IdMap<usize>,
+    general: Vec<(usize, CardId)>,
+    walkers: [Vec<(usize, CardId)>; 2],
+    exact: linear::IdMap<Vec<(usize, CardId)>>,
 }
 
 impl DamageProviderIndex {
     fn new(game: &Game) -> Self {
         use crate::cards::StaticAbilityFragment as Fragment;
         let mut index = Self::default();
-        for &id in legality_work::rows(&game.state.static_sources) {
+        for (position, &id) in legality_work::rows(&game.state.static_sources)
+            .iter()
+            .enumerate()
+        {
             let object = &game.state.objects[id as usize];
-            if object.zone != Zone::Battlefield {
+            if object.zone != Zone::Battlefield
+                && !(object.zone == Zone::Command && object.card.is_emblem())
+            {
                 continue;
             }
-            let (mut general, mut controller, mut exact) = (false, false, false);
+            let mut general = false;
+            let mut controller = false;
+            let mut walker = false;
+            let mut exact = false;
+            let mut equipment = false;
             for fragment in object.card.static_fragments() {
                 match fragment {
                     Fragment::Replacement(
@@ -34,15 +45,36 @@ impl DamageProviderIndex {
                     ) => controller = true,
                     Fragment::Replacement(
                         _,
+                        ReplacementSpec::CapDamageToControllerOrPlaneswalker(_),
+                    ) => {
+                        controller = true;
+                        walker = true;
+                        index.has_damage_cap = true;
+                    }
+                    Fragment::Replacement(
+                        _,
+                        ReplacementSpec::CapDamageToOtherControlledSubtype { .. },
+                    ) => {
+                        general = true;
+                        index.has_damage_cap = true;
+                    }
+                    Fragment::Replacement(
+                        _,
                         ReplacementSpec::DoubleDamageToSelf
                         | ReplacementSpec::PreventSelfDamageAndRemoveOneCounter(_),
                     ) => exact = true,
+                    Fragment::Replacement(
+                        _,
+                        ReplacementSpec::PreventDamageToEquippedCreature(_)
+                        | ReplacementSpec::PreventEquippedDamageByControlledCreatureCount,
+                    ) => equipment = true,
                     Fragment::Replacement(..) => general = true,
                     _ => {}
                 }
             }
-            if general {
-                index.general.push(id);
+            // A provider with overlapping scopes must occur only once per recipient.
+            if general || (walker && (exact || equipment)) || (exact && equipment) {
+                index.general.push((position, id));
                 for player in &mut index.players {
                     player.push(id);
                 }
@@ -50,27 +82,60 @@ impl DamageProviderIndex {
                 if controller {
                     index.players[object.controller.index()].push(id);
                 }
+                if walker {
+                    index.walkers[object.controller.index()].push((position, id));
+                }
                 if exact {
-                    *index.exact.entry(u128::from(id)) = index.general.len();
+                    index.exact.entry(u128::from(id)).push((position, id));
+                }
+                if equipment && let Some(bearer) = object.attached_to {
+                    index
+                        .exact
+                        .entry(u128::from(bearer.card))
+                        .push((position, id));
                 }
             }
         }
         index
     }
 
-    fn candidates(&self, target: Target) -> (&[CardId], Option<CardId>, &[CardId]) {
+    fn candidates(
+        &self,
+        target: Target,
+        walker: impl FnOnce() -> Option<Player>,
+    ) -> impl Iterator<Item = CardId> + '_ {
+        let mut players = &[][..];
+        let mut lists: [&[(usize, CardId)]; 3] = [&[]; 3];
         match target {
-            Target::Player(player) => (&self.players[player.index()], None, &[]),
+            Target::Player(player) => players = &self.players[player.index()],
             Target::Card(id) => {
-                if let Some(&slot) = self.exact.get(u128::from(id)) {
-                    let (before, after) = self.general.split_at(slot);
-                    (before, Some(id), after)
-                } else {
-                    (&self.general, None, &[])
+                lists[0] = &self.general;
+                if let Some(exact) = self.exact.get(u128::from(id)) {
+                    lists[1] = exact;
+                }
+                if self.walkers.iter().any(|row| !row.is_empty())
+                    && let Some(player) = walker()
+                {
+                    lists[2] = &self.walkers[player.index()];
                 }
             }
-            _ => (&self.general, None, &[]),
+            _ => lists[0] = &self.general,
         }
+        // Merge only these three ordered streams, preserving the original action order.
+        let mut lists = lists.map(legality_work::rows);
+        legality_work::rows(players)
+            .iter()
+            .copied()
+            .chain(std::iter::from_fn(move || {
+                let (_, slot) = lists
+                    .iter()
+                    .enumerate()
+                    .filter_map(|(slot, row)| row.first().map(|&(position, _)| (position, slot)))
+                    .min()?;
+                let (&(_, id), rest) = lists[slot].split_first()?;
+                lists[slot] = rest;
+                Some(id)
+            }))
     }
 }
 
@@ -321,6 +386,10 @@ pub enum CreatureDamageShieldScope {
     },
     ToPermanent(ObjectRef),
     ToPermanentFromColorless(ObjectRef),
+    ToRecipientFromColor {
+        recipient: BoundTarget,
+        color: crate::cards::ChoiceColor,
+    },
     FromPermanent {
         object: ObjectRef,
         combat_only: bool,
@@ -439,6 +508,9 @@ pub struct ReplacementChoiceView {
     /// Actual prevention accumulated by shield in the current simultaneous batch.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub prevented_for_damage: Vec<(u64, i128)>,
+    /// Guaranteed follow-up events from prevention in the current batch.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub reflected_damage: Vec<DamageEvent>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub damage_event_order: Vec<DamageEventOrderView>,
 }
@@ -1219,6 +1291,7 @@ struct DamageBatch {
     prevention_triggers: Option<SharedVec<DamagePreventionReceipt>>,
     prevented_for_tokens: Option<SharedVec<(u64, u128)>>,
     prevented_for_damage: Option<SharedVec<(u64, i128)>>,
+    reflected_damage: Option<SharedVec<(DamageEvent, bool)>>,
     /// A fresh, single-hit batch awaiting its source controller's decision.
     optional_damage_recipient: Option<ObjectRef>,
     /// Retire each whole-event shield after all simultaneous recipients.
@@ -1251,6 +1324,7 @@ impl DamageBatch {
             prevention_triggers: None,
             prevented_for_tokens: None,
             prevented_for_damage: None,
+            reflected_damage: None,
             optional_damage_recipient: None,
             whole_event_shields: None,
             used_preventions: Default::default(),
@@ -1472,6 +1546,9 @@ impl DamageBatch {
                 .prevented_for_damage
                 .as_ref()
                 .map_or(0, |rows| rows.len() * std::mem::size_of::<(u64, i128)>())
+            + self.reflected_damage.as_ref().map_or(0, |rows| {
+                rows.len() * std::mem::size_of::<(DamageEvent, bool)>()
+            })
             + self.whole_event_shields.as_ref().map_or(0, |rows| {
                 rows.len() * std::mem::size_of::<(u64, DamageEvent)>()
             })
@@ -3115,20 +3192,26 @@ impl Game {
             _ => None,
         });
         let mut out = Vec::new();
-        let (before, exact, after) = providers.map_or_else(
-            || (self.state.static_sources.as_slice(), None, &[] as &[CardId]),
-            |providers| providers.candidates(event.target),
-        );
-        for id in legality_work::rows(before)
+        let unindexed = if providers.is_none() {
+            self.state.static_sources.as_slice()
+        } else {
+            &[]
+        };
+        let indexed = providers
+            .into_iter()
+            .flat_map(|index| index.candidates(event.target, || *planeswalker_recipient));
+        let mut creature_counts = [None; 2];
+        for id in legality_work::rows(unindexed)
             .iter()
             .copied()
-            .chain(exact)
-            .chain(legality_work::rows(after).iter().copied())
+            .chain(indexed)
         {
-            if !self.on_battlefield(id) {
+            let object = &self.state.objects[id as usize];
+            if !self.on_battlefield(id)
+                && !(object.zone == Zone::Command && object.card.is_emblem())
+            {
                 continue;
             }
-            let object = &self.state.objects[id as usize];
             let source = self.object_ref(id);
             for (index, &spec) in object.card.replacement_effects().enumerate() {
                 let ability = u16::try_from(index).capacity("immutable replacement index");
@@ -3338,14 +3421,27 @@ impl Game {
                         event.source.facts.spell
                             && self.damage_recipient_controller(event) != object.controller
                     }
-                    ReplacementSpec::PreventDamageToEquippedCreature(amount) => {
-                        amount != 0
-                            && self.damage_prevention_allowed(event)
-                            && self.has_subtype(id, "Equipment")
+                    ReplacementSpec::PreventDamageToEquippedCreature(_)
+                    | ReplacementSpec::PreventEquippedDamageByControlledCreatureCount => {
+                        self.damage_prevention_allowed(event)
                             && matches!(event.target, Target::Card(target)
-                                if self.on_battlefield(target)
-                                    && self.is_creature(target)
-                                    && object.attached_to == Some(self.object_ref(target)))
+                                if object.attached_to == Some(self.object_ref(target)))
+                            && creature_recipient.is_some()
+                            && self.has_subtype(id, "Equipment")
+                            && match spec {
+                                ReplacementSpec::PreventDamageToEquippedCreature(amount) => amount > 0,
+                                _ => {
+                                    let amount = creature_counts[object.controller.index()]
+                                        .get_or_insert_with(|| self.equipment_creature_count(source));
+                                    *amount > 0
+                                }
+                            }
+                    }
+                    ReplacementSpec::CapDamageToControllerOrPlaneswalker(maximum) => {
+                        event.amount > i128::from(maximum)
+                            && self.damage_prevention_allowed(event)
+                            && (event.target == Target::Player(object.controller)
+                                || *planeswalker_recipient == Some(object.controller))
                     }
                     ReplacementSpec::PreventDamageToControlledPlaneswalkers(amount) => {
                         amount != 0
@@ -3753,6 +3849,12 @@ impl Game {
                             event.target == recipient.target && self.same_target_object(recipient),
                             DamagePreventionKind::RecipientThisTurn { id:shield.id, amount:remaining.min(u64::try_from(event.amount).unwrap_or(u64::MAX)) },
                         ),
+                        CreatureDamageShieldScope::ToRecipientFromColor { recipient, color } => (
+                            event.target == recipient.target
+                                && self.same_target_object(recipient)
+                                && event.source.facts.colors() & (1 << color.index()) != 0,
+                            DamagePreventionKind::ControlledCreaturesThisTurn(shield.id),
+                        ),
                         CreatureDamageShieldScope::ToPermanent(object) => (
                             matches!(event.target, Target::Card(id) if self.object_ref(id) == object),
                             DamagePreventionKind::ControlledCreaturesThisTurn(shield.id),
@@ -4007,7 +4109,11 @@ impl Game {
             for quality in protections.qualities() {
                 add(DamagePreventionKind::ProtectionFrom(quality));
             }
-            let protected_colors = keywords.protection_colors() & event.source.facts.colors;
+            let protected_colors = if protections.each_color_preserving_auras {
+                event.source.facts.colors
+            } else {
+                keywords.protection_colors() & event.source.facts.colors
+            };
             for color in crate::cards::ChoiceColor::ALL {
                 if protected_colors & (1 << color.index()) != 0 {
                     add(DamagePreventionKind::ProtectionColor(color));
@@ -4027,6 +4133,16 @@ impl Game {
         // CR 303.4m still identifies the exact attachment before the next SBA.
         (self.can_receive_damage(recipient.card) && self.object_ref(recipient.card) == recipient)
             .then_some(recipient.card)
+    }
+
+    fn equipment_creature_count(&self, provider: ObjectRef) -> i128 {
+        self.stat_value(
+            StatValue::Count(crate::cards::CountFilter::controlled(
+                crate::cards::CREATURE_KIND,
+            )),
+            provider,
+            self.state.objects[provider.card as usize].controller,
+        )
     }
 
     fn modify_damage(&mut self, choice: ReplacementEffectView, batch: &mut DamageBatch) {
@@ -4207,7 +4323,11 @@ impl Game {
             | ReplacementSpec::PreventDamageToControlledPlaneswalkers(amount) => {
                 event.amount = (event.amount - i128::from(amount)).max(0);
             }
-            ReplacementSpec::CapDamageToOtherControlledSubtype { maximum, .. } => {
+            ReplacementSpec::PreventEquippedDamageByControlledCreatureCount => {
+                event.amount = (event.amount - self.equipment_creature_count(choice.source)).max(0);
+            }
+            ReplacementSpec::CapDamageToControllerOrPlaneswalker(maximum)
+            | ReplacementSpec::CapDamageToOtherControlledSubtype { maximum, .. } => {
                 event.amount = i128::from(maximum);
             }
             ReplacementSpec::PreventCombatDamageToSelf
@@ -4428,11 +4548,39 @@ impl Game {
     pub(super) fn damage_replacement_candidates_exist(&self, events: &[DamageEvent]) -> bool {
         let has_candidates = || {
             let index = (events.len() > 1).then(|| DamageProviderIndex::new(self));
-            legality_work::rows(events).iter().any(|event| {
+            let has_replacement = |event: &DamageEvent| {
                 !self
                     .damage_replacements(event, &[], None, index.as_ref())
                     .is_empty()
-                    || !self.damage_preventions(event, &[]).is_empty()
+            };
+            let mut totals = linear::IdMap::<i128>::default();
+            legality_work::rows(events).iter().any(|event| {
+                if has_replacement(event) || !self.damage_preventions(event, &[]).is_empty() {
+                    return true;
+                }
+                if event.amount <= 0
+                    || !event.preventable
+                    || !index
+                        .as_ref()
+                        .is_some_and(|providers| providers.has_damage_cap)
+                {
+                    return false;
+                }
+                // A cap can first apply when fragments of one simultaneous hit
+                // combine. Use a linear upper bound per source slot, recipient
+                // and damage kind. Only staging merges exact DamageSource values,
+                // so a reused slot can at most cause an extra staging pass.
+                let key = (linear::target(event.target) << 33)
+                    | (u128::from(event.source.reference.card) << 1)
+                    | u128::from(event.combat);
+                let total = totals.entry(key);
+                let repeated = *total > 0;
+                *total = total.saturating_add(event.amount);
+                repeated
+                    && has_replacement(&DamageEvent {
+                        amount: *total,
+                        ..*event
+                    })
             })
         };
         if events.len() > 1 {
@@ -6631,6 +6779,16 @@ impl Game {
                         ReplacementSpec::PreventSelfDamageAndRemoveOneCounter(kind) => {
                             self.prevent_damage_removing_one_counter(*effect, kind, batch);
                         }
+                        ReplacementSpec::CapDamageToControllerOrPlaneswalker(maximum) => {
+                            batch.events[batch.next].amount = i128::from(maximum);
+                        }
+                        ReplacementSpec::PreventEquippedDamageByControlledCreatureCount => {
+                            // Continue within the same ability-evaluation scope so all hits
+                            // against this board reuse its per-controller creature counts.
+                            batch.events[batch.next].amount = (event.amount
+                                - self.equipment_creature_count(effect.source))
+                            .max(0);
+                        }
                         _ => return DamageStep::Replace(*choice),
                     }
                     self.finish_damage_replacement(*choice, batch, event);
@@ -7056,7 +7214,12 @@ impl Game {
                                 .push_front(Work::DamageCounters(batch.damage_counters));
                         }
                         for (id, event) in batch.whole_event_shields.into_iter().flatten() {
-                            self.consume_prevention_with_receipt(id, &event, event.amount);
+                            let follow_up =
+                                self.consume_prevention_with_receipt(id, &event, event.amount);
+                            debug_assert!(
+                                follow_up.is_none(),
+                                "whole-event shields have no follow-up"
+                            );
                         }
                         // Queue one optional damage event per shield. Each offer
                         // is consumed independently, including opposing shields
@@ -7077,6 +7240,18 @@ impl Game {
                                     amount,
                                     false,
                                     TokenCompletion::None,
+                                )));
+                            }
+                        }
+                        // Apply CR 615.5 immediately after the original damage,
+                        // before priority. The new hit has its own prevention
+                        // and replacement choices and uses the original spell.
+                        if let Some(hits) = batch.reflected_damage {
+                            for (hit, from_white_spell) in hits.into_iter().rev() {
+                                state.work.push_front(Work::Damage(DamageBatch::ordered(
+                                    vec![hit],
+                                    None,
+                                    from_white_spell,
                                 )));
                             }
                         }
@@ -7988,13 +8163,18 @@ impl Game {
         self.state.replacements = Some(state);
         self.advance_replacements(true);
     }
-    fn consume_prevention_with_receipt(&mut self, id: u64, event: &DamageEvent, prevented: i128) {
+    fn consume_prevention_with_receipt(
+        &mut self,
+        id: u64,
+        event: &DamageEvent,
+        prevented: i128,
+    ) -> Option<(DamageEvent, bool)> {
         self.record_mana_damage_step(cast_rollback_mana::ManaDamageStep::ConsumePrevention {
             id,
             event: *event,
             prevented,
         });
-        self.consume_source_prevention(id, event, prevented);
+        self.consume_source_prevention(id, event, prevented)
     }
     fn prevent_recipient_damage(
         &self,
@@ -8094,8 +8274,13 @@ impl Game {
                             if !used.iter().any(|(shield, _)| *shield == id) {
                                 used.push((id, *event));
                             }
-                        } else {
-                            self.consume_prevention_with_receipt(id, event, prevented);
+                        } else if let Some(hit) =
+                            self.consume_prevention_with_receipt(id, event, prevented)
+                        {
+                            batch
+                                .reflected_damage
+                                .get_or_insert_with(Default::default)
+                                .push(hit);
                         }
                         event.amount -= prevented;
                     }
@@ -8374,6 +8559,7 @@ impl Game {
                 damage_counter_removals: Vec::new(),
                 damage_mills: Vec::new(),
                 prevented_for_damage: Vec::new(),
+                reflected_damage: Vec::new(),
                 damage_event_order: Vec::new(),
             }),
             Event::Damage(batch) => {
@@ -8487,6 +8673,11 @@ impl Game {
                         })
                         .collect(),
                     damage_mills: batch.damage_mills.to_vec(),
+                    reflected_damage: batch
+                        .reflected_damage
+                        .iter()
+                        .flat_map(|rows| rows.iter().map(|(hit, _)| *hit))
+                        .collect(),
                     prevented_for_damage: batch
                         .prevented_for_damage
                         .as_ref()
@@ -8541,6 +8732,7 @@ impl Game {
                     damage_counter_removals: Vec::new(),
                     damage_mills: Vec::new(),
                     prevented_for_damage: Vec::new(),
+                    reflected_damage: Vec::new(),
                     damage_event_order: Vec::new(),
                 })
             }
@@ -8584,6 +8776,7 @@ impl Game {
                     damage_counter_removals: Vec::new(),
                     damage_mills: Vec::new(),
                     prevented_for_damage: Vec::new(),
+                    reflected_damage: Vec::new(),
                     damage_event_order: Vec::new(),
                     kind: "Counters",
                     object: Some(p.object),
@@ -8630,6 +8823,7 @@ impl Game {
                     damage_counter_removals: Vec::new(),
                     damage_mills: Vec::new(),
                     prevented_for_damage: Vec::new(),
+                    reflected_damage: Vec::new(),
                     damage_event_order: Vec::new(),
                     kind: if batch.optional.is_some() {
                         "TokensOptional"

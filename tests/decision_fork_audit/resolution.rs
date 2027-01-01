@@ -264,3 +264,34 @@ fn targeted_player_can_pay_for_and_retarget_a_resolving_spell_copy_in_a_fork() {
     assert_eq!(t.game().state.players[0].life, 17);
     audit.check(&[K::ResolutionMana, K::EffectOptional, K::Retarget]);
 }
+
+#[test]
+fn paid_random_graveyard_entry_replays_the_selection_and_its_delayed_return() {
+    const RETURN: CardRules = spell(&[
+        Instruction::mill(PlayerSet::Controller, 2),
+        Instruction::may_pay(&[ResolutionCost::mana(ManaCost::BLACK)], 3),
+        Instruction::CaptureEntryResult,
+        Instruction::ReturnRandomGraveyardCreature {
+            exile_on_exit: true,
+        },
+        Instruction::ScheduleEntryResultExile { own_end_step: true },
+    ]);
+    let mut audit = Audit::default();
+    let mut t = Deal::new(&["Opt"])
+        .rules("Opt", &RETURN)
+        .top(&["Bear Cub", "Grizzly Bears"])
+        .start(&mut audit);
+    t.resolve("Opt");
+    assert_eq!(t.kind(), K::ResolutionMana);
+    let before = t.game().state.rng;
+    t.pick(|action| matches!(action, Action::PayResolutionMana { .. }));
+    assert_ne!(t.game().state.rng, before);
+    let delayed = &t.game().state.delayed_returns.as_ref().unwrap()[0].view;
+    assert!(delayed.own_end_step);
+    let entrant = t.game().object_view(delayed.returning.object.card);
+    assert_eq!(entrant.reference, delayed.returning.object);
+    assert_eq!(entrant.zone, Zone::Battlefield);
+    assert!(entrant.exile_on_exit);
+    drop(t);
+    audit.check(&[K::ResolutionMana]);
+}

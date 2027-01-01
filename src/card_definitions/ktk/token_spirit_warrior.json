@@ -1,0 +1,44 @@
+{
+  "name": "@token/ktk-spirit-warrior",
+  "catalogue_id": 19316,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "43bf9c384b44f38f4e8ee1353f020262a08513f8a2372a8bf1bdc1e65ff5a015",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage/src/main/java/mage/game/permanent/token/SpiritWarriorToken.java",
+  "java_sha256": "40d25f7cbb2d92f3294dbfbdeeafb2db51f84e2c8927c32ce4273b03dd82dff0",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/mechanics-khans-tarkir",
+  "scryfall_reference": {
+    "scryfall_id": "febc7ce0-387f-413c-a387-2952b990ff3f",
+    "set": "tktk",
+    "collector_number": "10",
+    "uri": "https://scryfall.com/card/tktk/10/spirit-warrior?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/febc7ce0-387f-413c-a387-2952b990ff3f",
+    "type_line": "Token Creature — Spirit Warrior",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Atktk+lang%3Aen+game%3Apaper&unique=prints&order=set&include_extras=true",
+    "response_sha256": "4d154cb96a2a7a3debd2227c10ecd5ff322de99eac91318c3c88e7a22bb05274",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "complete": true,
+  "has_rules_abilities": false,
+  "rules_tests": [
+    "ktk_gold_cards::warrior_chiefs_exclude_themselves_and_kin_tree_invocation_preserves_its_sampled_size"
+  ]
+}

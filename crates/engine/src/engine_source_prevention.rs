@@ -16,6 +16,12 @@ pub enum DamageSourceRef {
     StackObject { stack_object: u64 },
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+pub enum SourcePreventionFollowUp {
+    Reflexive(u16),
+    DamageToSourceController,
+}
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct DamageSourceChoiceView {
     pub player: Player,
@@ -30,6 +36,8 @@ pub struct DamageSourceChoiceView {
     pub all_recipients: bool,
     #[serde(skip_serializing_if = "is_false")]
     pub through_end_of_turn: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub follow_up: Option<SourcePreventionFollowUp>,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -59,13 +67,14 @@ pub struct ChosenSourceShieldView {
     pub all_recipients: bool,
     #[serde(skip_serializing_if = "is_false")]
     pub through_end_of_turn: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub follow_up: Option<SourcePreventionFollowUp>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct Shield {
     view: ChosenSourceShieldView,
     item: SpellView,
-    ability: Option<u16>,
     permanent_spell: bool,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -179,14 +188,14 @@ impl SourceShields {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(super) struct SourcePreventionState {
-    choice: Option<(DamageSourceChoiceView, Option<u16>)>,
+    choice: Option<DamageSourceChoiceView>,
     shields: Arc<SourceShields>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl SourcePreventionState {
     pub(super) fn bytes(&self) -> usize {
         std::mem::size_of::<Self>()
-            + self.choice.as_ref().map_or(0, |(choice, _)| {
+            + self.choice.as_ref().map_or(0, |choice| {
                 choice.candidates.len() * std::mem::size_of::<ObjectRef>()
                     + choice.stack_objects.len() * std::mem::size_of::<u64>()
             })
@@ -653,8 +662,8 @@ impl Game {
         stack_objects.dedup();
         (objects, stack_objects)
     }
-    pub(super) fn choose_source_prevention(&mut self, ability: u16) {
-        self.start_source_prevention_choice(Some(ability), None, None, false, false);
+    pub(super) fn choose_source_prevention(&mut self, follow_up: SourcePreventionFollowUp) -> bool {
+        self.start_source_prevention_choice(Some(follow_up), None, None, false, false)
     }
     pub(super) fn choose_source_prevention_recipients(
         &mut self,
@@ -699,7 +708,7 @@ impl Game {
     }
     fn start_source_prevention_choice(
         &mut self,
-        ability: Option<u16>,
+        follow_up: Option<SourcePreventionFollowUp>,
         limit: Option<SourceDamageLimitView>,
         required_color: Option<crate::cards::ChoiceColor>,
         all_recipients: bool,
@@ -721,23 +730,21 @@ impl Game {
             .get_or_insert_with(Default::default)
             .source_prevention
             .get_or_insert_with(Default::default)
-            .choice = Some((
-            DamageSourceChoiceView {
-                player,
-                candidates,
-                stack_objects,
-                limit,
-                required_color,
-                all_recipients,
-                through_end_of_turn,
-            },
-            ability,
-        ));
+            .choice = Some(DamageSourceChoiceView {
+            player,
+            candidates,
+            stack_objects,
+            limit,
+            required_color,
+            all_recipients,
+            through_end_of_turn,
+            follow_up,
+        });
         self.state.pending = Pending::DamageSource { player };
         true
     }
     pub(super) fn damage_source_choice(&self, viewer: Player) -> Option<DamageSourceChoiceView> {
-        let (choice, _) = self
+        let choice = self
             .state
             .roles
             .as_ref()?
@@ -765,7 +772,7 @@ impl Game {
             .as_ref()
             .and_then(|r| r.source_prevention.as_ref())
             .and_then(|s| s.choice.as_ref())
-            .map_or(&[], |(choice, _)| &choice.candidates)
+            .map_or(&[], |choice| &choice.candidates)
     }
     pub(super) fn damage_stack_source_choices(&self) -> &[u64] {
         self.state
@@ -773,7 +780,7 @@ impl Game {
             .as_ref()
             .and_then(|r| r.source_prevention.as_ref())
             .and_then(|s| s.choice.as_ref())
-            .map_or(&[], |(choice, _)| &choice.stack_objects)
+            .map_or(&[], |choice| &choice.stack_objects)
     }
     pub(super) fn finish_source_prevention_choice(&mut self, chosen: DamageSourceRef) {
         let item = self
@@ -797,7 +804,7 @@ impl Game {
             .source_prevention
             .as_mut()
             .or_rollback("source prevention");
-        let (choice, ability) = state.choice.take().or_rollback("source choice");
+        let choice = state.choice.take().or_rollback("source choice");
         assert!(match chosen {
             DamageSourceRef::Object(object) =>
                 legality_work::rows(&choice.candidates).contains(&object),
@@ -817,9 +824,9 @@ impl Game {
                 required_color: choice.required_color,
                 all_recipients: choice.all_recipients,
                 through_end_of_turn: choice.through_end_of_turn,
+                follow_up: choice.follow_up,
             },
             item,
-            ability,
             permanent_spell,
         });
         self.run_program();
@@ -879,9 +886,9 @@ impl Game {
                 required_color: None,
                 all_recipients: combat_token.is_none(),
                 through_end_of_turn,
+                follow_up: None,
             },
             item: item.clone(),
-            ability: None,
             permanent_spell: false,
         });
     }
@@ -1094,7 +1101,7 @@ impl Game {
         id: u64,
         event: &DamageEvent,
         prevented: i128,
-    ) {
+    ) -> Option<(DamageEvent, bool)> {
         assert!(prevented > 0 && prevented <= event.amount && event.preventable);
         let state = self
             .state
@@ -1106,7 +1113,7 @@ impl Game {
             .or_rollback("source prevention");
         let active = state.shields.get(id).or_rollback("chosen shield");
         if active.view.through_end_of_turn {
-            return;
+            return None;
         }
         if active.view.limit.is_some() {
             let limit = Arc::make_mut(&mut state.shields)
@@ -1118,13 +1125,25 @@ impl Game {
             if limit.remaining == 0 {
                 self.remove_source_shield(id);
             }
-            return;
+            return None;
         }
         let shield = self.remove_source_shield(id);
-        let Some(ability) = shield.ability else {
-            return;
-        };
         let mut item = shield.item;
+        let ability = match shield.view.follow_up? {
+            SourcePreventionFollowUp::Reflexive(ability) => ability,
+            SourcePreventionFollowUp::DamageToSourceController => {
+                // CR 615.5. Use the damage source's controller at the hit,
+                // including its last known controller when the source has left.
+                let hit = DamageEvent {
+                    source: self.program_damage_source(&item),
+                    target: Target::Player(event.source.controller),
+                    amount: prevented,
+                    combat: false,
+                    preventable: true,
+                };
+                return Some((hit, self.white_instant_or_sorcery(&item)));
+            }
+        };
         item.damage_event = Some(DamageTriggerView {
             dealer: Some(event.source.reference),
             player: shield.view.controller,
@@ -1153,6 +1172,7 @@ impl Game {
                 *saved = event.source;
             }
         }
+        None
     }
     pub(super) fn expire_source_prevention(&mut self) {
         if let Some(roles) = &mut self.state.roles {

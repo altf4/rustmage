@@ -8,5 +8,41 @@
     "revision": "e287b66bab60272ac7c043510fc0051a87a6b68a",
     "definition_sha256": "7a66884ef9b0416b08f2e3fc1805dfba6acd8bd6f7a8779d4d0494ad1ed81618"
   },
-  "physical_metadata_sha256": "ea6110a33beffa2e6fc19191d27d0fb9e7c4a84e9e4b80d8e62a95eb0774cf09"
+  "physical_metadata_sha256": "ea6110a33beffa2e6fc19191d27d0fb9e7c4a84e9e4b80d8e62a95eb0774cf09",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage/src/main/java/mage/game/permanent/token/BeastToken.java",
+  "java_sha256": "45b5d57f3112d4bc1eb039a6e2f37b64365d27021abd3af72a89e0a4559f5e50",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/magic-2015-core-set-release-notes-2014-07-07",
+  "scryfall_reference": {
+    "scryfall_id": "dd81e49b-bd38-4c0c-b9fe-ce33c15621d6",
+    "set": "tm15",
+    "collector_number": "9",
+    "uri": "https://scryfall.com/card/tm15/9/beast?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/dd81e49b-bd38-4c0c-b9fe-ce33c15621d6",
+    "type_line": "Token Creature — Beast",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Atm15+lang%3Aen+game%3Apaper&unique=prints&order=set&include_extras=true",
+    "response_sha256": "efe5c2bd4c8a6e5cceea25846f16b70ba9d4abea1a499166703bd4ccc0e0c0d5",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "rules_tests": [
+    "m15_reprints::ordinary_tokens_have_no_abilities_even_when_the_set_also_uses_a_hasty_goblin"
+  ],
+  "has_rules_abilities": false
 }

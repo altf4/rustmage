@@ -12,6 +12,7 @@ impl Game {
                     | TriggerCondition::ManaAbilityResolved
                     | TriggerCondition::AbilityActivatedTargetingCreatureOrPlayer
                     | TriggerCondition::NinjutsuActivated
+                    | TriggerCondition::SelfOutlastActivated
                     | TriggerCondition::ActivatedEmbalmOrEternalize
                     | TriggerCondition::BoastActivatedBy(_)
                     | TriggerCondition::NonmanaAbilityActivated
@@ -256,8 +257,9 @@ impl Game {
             if let Some(object) = self.state.objects.get_mut(identity.object.card as usize)
                 && object.generation == identity.object.generation
                 && object.zone == source_zone
+                && object.loyalty_usage.record_use()
             {
-                object.loyalty_usage.record_use();
+                self.record_repeated_loyalty_use(identity.object);
             }
         }
         if let StackKind::ActivatedAbility { ability } = item.kind
@@ -269,7 +271,10 @@ impl Game {
                 .as_ref()
                 .is_some_and(|r| r.replay.is_some())
         {
-            self.state.players[item.controller.index()].loyalty_ability_activated_this_turn = true;
+            let player = &mut self.state.players[item.controller.index()];
+            player.loyalty_ability_activated_this_turn = true;
+            player.planeswalker_loyalty_activated_this_turn |= identity.facts.battlefield
+                && identity.facts.kinds & crate::cards::PLANESWALKER_KIND != 0;
             self.capture_delayed_activation_copies(
                 item,
                 TriggerCondition::DelayedInstantSorceryOrLoyalty,
@@ -362,6 +367,13 @@ impl Game {
                         TriggerCondition::NinjutsuActivated => {
                             own && identity.card.activation(ability_index).is_ninjutsu()
                         }
+                        TriggerCondition::SelfOutlastActivated => {
+                            own && source.reference == identity.object
+                                && matches!(
+                                    identity.card.activation(ability_index).program.first(),
+                                    Some(Instruction::ActivationOutlast)
+                                )
+                        }
                         TriggerCondition::BoastActivatedBy(relation) => {
                             relation.matches(source.controller, item.controller)
                                 && identity.card.activation(ability_index).guard
@@ -410,7 +422,11 @@ impl Game {
                         _ => false,
                     };
                     if qualifies && self.queue_trigger(&source, index) {
-                        if event == TriggerCondition::ActivatedEmbalmOrEternalize {
+                        if matches!(
+                            event,
+                            TriggerCondition::ActivatedEmbalmOrEternalize
+                                | TriggerCondition::SelfOutlastActivated
+                        ) {
                             continue;
                         }
                         let trigger = self.state.pending_trigger_mut();

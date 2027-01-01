@@ -314,6 +314,7 @@ impl Game {
                         &source,
                         index,
                         grant.map(Box::new),
+                        None,
                         Some(TriggerGuardBatch::Step(&mut facts)),
                     );
                     if queued
@@ -745,6 +746,14 @@ impl Game {
         {
             return false;
         }
+        if let TriggerCondition::SelfAttacksUnlessDefenderControlsSubtypes(subtypes) =
+            condition.event()
+            && item
+                .event_player
+                .is_none_or(|player| ability_evaluation::controls_subtype(self, player, subtypes))
+        {
+            return false;
+        }
         if let TriggerCondition::SelfAttacksUnlessDefenderControlsCreatureSubtype(subtype) =
             condition.event()
             && item
@@ -1091,10 +1100,13 @@ impl Game {
             StepGuard::CardExiledThisTurn => self.state.cards_exiled_this_turn,
             StepGuard::FaceDownCreatureEnteredThisTurn => p.turn_facts.face_down_creature_entered,
             StepGuard::ControlsGreatestCreaturePower => {
-                world.controls_greatest_creature_stat(player, |stats| stats.power)
+                world.controls_greatest_creature_stat(player, |stats| stats.power, true)
+            }
+            StepGuard::ControlsAllGreatestPowerCreatures => {
+                world.controls_greatest_creature_stat(player, |stats| stats.power, false)
             }
             StepGuard::ControlsGreatestCreatureToughness => {
-                world.controls_greatest_creature_stat(player, |stats| stats.toughness)
+                world.controls_greatest_creature_stat(player, |stats| stats.toughness, true)
             }
             StepGuard::ControlsCreatureWithPowerAboveBase => {
                 let query = characteristic_query::CharacteristicQuery::in_world(world);
@@ -1277,6 +1289,9 @@ impl Game {
             }
             StepGuard::GainedLife => p.life_gained_this_turn > 0,
             StepGuard::LostLifeLastTurn => p.lost_life_last_turn,
+            StepGuard::OpponentLostLifeLastTurn => {
+                self.state.players[player.other().index()].lost_life_last_turn
+            }
             StepGuard::NoSpellsCastLastTurn => {
                 self.state.previous_turn_casts == turn_facts::PreviousTurnCasts::NeitherPlayerCast
             }
@@ -1286,6 +1301,9 @@ impl Game {
             }
             StepGuard::ScriedOrSurveilledThisTurn => p.scried_or_surveilled_this_turn,
             StepGuard::LoyaltyAbilityActivatedThisTurn => p.loyalty_ability_activated_this_turn,
+            StepGuard::NoPlaneswalkerLoyaltyActivatedThisTurn => {
+                !p.planeswalker_loyalty_activated_this_turn
+            }
             StepGuard::OpponentNoncombatDamageLastTurn => {
                 self.state.players[player.other().index()].noncombat_damage_last_turn
             }
