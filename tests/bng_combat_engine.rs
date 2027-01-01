@@ -680,3 +680,73 @@ fn a_lure_can_require_a_whole_group_larger_than_the_free_blocker_sample() {
     branch(&mut game, Action::FinishBlockers);
     assert_eq!(game.state.blocks.len(), 65);
 }
+
+#[test]
+fn whole_defense_requires_the_combined_tax_before_the_first_pair() {
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &ALL)]);
+    let mut game = scenario(P);
+    let all = spawn(&mut game, P, Card::GrizzlyBears, Zone::Battlefield);
+    let angel = put(&mut game, P, "Archangel of Tithes", Zone::Battlefield);
+    let defenders = [(); 3].map(|_| put(&mut game, Q, "Bear Cub", Zone::Battlefield));
+    combat(&mut game, &[all, angel]);
+    game.state.players[Q.index()].mana = [0, 0, 0, 0, 0, 2];
+    reject(&mut game, block(defenders[0], all));
+    let payment = [0, 0, 0, 0, 0, 3];
+    game.state.players[Q.index()].mana = payment;
+    for defender in defenders {
+        branch(&mut game, block(defender, all));
+    }
+    let declared = game.snapshot();
+    branch(&mut game, Action::FinishBlockers);
+    assert_eq!(game.observe(Q).block_payment.unwrap().generic, 3);
+    let mut cancel = game.clone();
+    act(&mut cancel, Action::AbortBlockPayment);
+    assert_eq!(cancel.snapshot(), declared);
+    branch(&mut game, Action::PayBlockCost { payment });
+    assert_eq!(game.state.blocks.len(), 3);
+}
+
+#[test]
+fn an_entering_blocker_triggers_the_attacker_for_the_new_pair() {
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &BLOCK_TOKENS)]);
+    let mut game = scenario(P);
+    let blocker = spawn(&mut game, Q, Card::GrizzlyBears, Zone::Battlefield);
+    let boar = put(&mut game, P, "Nessian Boar", Zone::Battlefield);
+    combat(&mut game, &[boar]);
+    act(&mut game, block(blocker, boar));
+    act(&mut game, Action::FinishBlockers);
+    settle(&mut game);
+    assert_eq!(game.state.blocks.len(), 2);
+    assert_eq!(game.state.players[Q.index()].cards_drawn_this_turn, 2);
+    assert_eq!(game.state.players[P.index()].cards_drawn_this_turn, 0);
+}
+
+#[test]
+fn an_enchantment_attacker_can_return_as_payment_before_attack_triggers() {
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &RETURN_COST)]);
+    let mut game = scenario(P);
+    let paid = spawn(&mut game, P, Card::GrizzlyBears, Zone::Battlefield);
+    let enchantment = put(&mut game, P, "Nyxborn Courser", Zone::Battlefield);
+    let object = game.object_ref(enchantment);
+    begin(&mut game);
+
+    for card in [paid, enchantment] {
+        act(&mut game, Action::Attack { card });
+    }
+    act(&mut game, Action::FinishAttackers);
+    assert!(game.object_view(enchantment).tapped);
+    let mut prevented = game.clone();
+    prevented.state.zone_rules.get_or_insert_default();
+    with_prevented_zone_move(object, || {
+        act(&mut prevented, Action::ChooseAttackReturn { object })
+    });
+    // CR 118.11. A replacement changing the move does not undo payment.
+    assert_eq!(prevented.object_ref(enchantment), object);
+    assert_eq!(prevented.state.attackers.len(), 2);
+    assert!(prevented.observe(P).attack_payment.is_none());
+    branch(&mut game, Action::ChooseAttackReturn { object });
+    assert_eq!(game.object_view(enchantment).zone, Zone::Hand);
+    assert_eq!(game.state.attackers.len(), 1);
+    assert_eq!(game.state.attackers[0].card, paid);
+    assert!(!game.state.attacked_this_turn.contains(&object));
+}
