@@ -101,5 +101,8 @@
     "response_sha256": "6dab2fcbe8013573c235bd0792b785d1202a49183b70898a0b291626d0b7c793",
     "oracle_text_sha256": "2626b642e883e752c4a9092a78bc5e3022ef396b2b331ad2005838010c9bfb1c"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ktk_green_colorless_cards::ghostfire_blade_discounts_a_morph_and_keeps_its_bonus_after_turn_up"
+  ]
 }

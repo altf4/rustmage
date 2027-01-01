@@ -116,5 +116,8 @@
     "response_sha256": "813b8bf22f3ace34ff5513adef9f74f232fd5685287d1bc2d742c11519c11cd7",
     "oracle_text_sha256": "16dcb6219281e9e760b4dc9167be7539ddaaa720e219d2d894747e8d6a4ceaec"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ktk_green_colorless_cards::smoke_teller_reveals_the_opposing_face_only_to_the_activator"
+  ]
 }

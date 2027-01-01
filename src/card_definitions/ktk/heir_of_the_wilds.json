@@ -81,5 +81,8 @@
     "response_sha256": "813b8bf22f3ace34ff5513adef9f74f232fd5685287d1bc2d742c11519c11cd7",
     "oracle_text_sha256": "a13c1c240e5a04d0fdbc28b4cf7e518cf8a7f2388886a379bc2b4c9b73702571"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ktk_green_colorless_cards::the_heir_checks_ferocious_at_attack_and_resolution"
+  ]
 }

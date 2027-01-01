@@ -101,5 +101,8 @@
     "response_sha256": "6dab2fcbe8013573c235bd0792b785d1202a49183b70898a0b291626d0b7c793",
     "oracle_text_sha256": "6b810a3ecfcbb976b6cabb941c2091f99bf2ac37c7f5aec97f4dfe1692ea2635"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ktk_green_colorless_cards::dragon_throne_uses_the_departed_bearers_power_and_boosts_only_other_allies"
+  ]
 }

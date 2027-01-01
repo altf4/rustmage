@@ -71,5 +71,8 @@
     "response_sha256": "813b8bf22f3ace34ff5513adef9f74f232fd5685287d1bc2d742c11519c11cd7",
     "oracle_text_sha256": "0cfc33c58b3e0095015de0fe548b370d807e75c8b1bc17b9d3452a6254bf8237"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ktk_green_colorless_cards::see_the_unwritten_reveals_eight_and_puts_up_to_two_creatures_into_play"
+  ]
 }

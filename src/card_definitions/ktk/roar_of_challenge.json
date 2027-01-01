@@ -81,5 +81,8 @@
     "response_sha256": "813b8bf22f3ace34ff5513adef9f74f232fd5685287d1bc2d742c11519c11cd7",
     "oracle_text_sha256": "73c8376b70f30699f1c23a7d7a0ca2b911600b5caf15e01205591bda1b4b1a35"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ktk_green_colorless_cards::roar_forces_each_able_blocker_and_checks_power_on_resolution"
+  ]
 }

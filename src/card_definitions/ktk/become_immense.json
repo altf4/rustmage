@@ -56,5 +56,8 @@
     "response_sha256": "813b8bf22f3ace34ff5513adef9f74f232fd5685287d1bc2d742c11519c11cd7",
     "oracle_text_sha256": "d7d526cde92554858d3595df60f6cc8554a354d08329f3eccaaee1ae273fb877"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ktk_green_colorless_cards::become_immense_delves_five_cards_but_still_needs_green"
+  ]
 }

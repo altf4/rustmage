@@ -61,5 +61,8 @@
     "response_sha256": "813b8bf22f3ace34ff5513adef9f74f232fd5685287d1bc2d742c11519c11cd7",
     "oracle_text_sha256": "99f4f312e0827e3d2a787288809e2a33ba55671f3ae27d6e9ba0f718b73db272"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ktk_green_colorless_cards::altar_mills_each_other_permanent_including_the_bear_but_ignores_itself"
+  ]
 }

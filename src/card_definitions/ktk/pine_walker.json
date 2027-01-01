@@ -81,5 +81,8 @@
     "response_sha256": "813b8bf22f3ace34ff5513adef9f74f232fd5685287d1bc2d742c11519c11cd7",
     "oracle_text_sha256": "b7def80d833df86b8710c17050c53fa8669e7392aac390b0130d2db16c20b804"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ktk_green_colorless_cards::pine_walker_untaps_itself_and_then_another_turned_creature"
+  ]
 }

@@ -51,5 +51,8 @@
     "response_sha256": "6dab2fcbe8013573c235bd0792b785d1202a49183b70898a0b291626d0b7c793",
     "oracle_text_sha256": "ceedc9371346ae8d4d0a4b45f2680e86ccef18d0be5bd23ed275809173f88fcd"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ktk_green_colorless_cards::the_five_fetch_lands_pay_life_and_sacrifice_for_either_subtype_including_nonbasics"
+  ]
 }

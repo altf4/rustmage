@@ -61,5 +61,8 @@
     "response_sha256": "813b8bf22f3ace34ff5513adef9f74f232fd5685287d1bc2d742c11519c11cd7",
     "oracle_text_sha256": "4283e390cf277fd14a30ceb748c4448614589f19925d0e10fb8cc5fe7bacddaa"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ktk_green_colorless_cards::morph_costs_restore_the_printed_body_and_keywords_without_a_megamorph_bonus"
+  ]
 }

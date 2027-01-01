@@ -86,5 +86,8 @@
     "response_sha256": "813b8bf22f3ace34ff5513adef9f74f232fd5685287d1bc2d742c11519c11cd7",
     "oracle_text_sha256": "609e3ab2563fdb9f62cbca0a44c1222b4889002fd888748f7a73d7d1dc0146bd"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ktk_green_colorless_cards::outlast_grants_follow_creature_controller_and_live_plus_one_counters"
+  ]
 }

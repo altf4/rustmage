@@ -86,5 +86,8 @@
     "response_sha256": "813b8bf22f3ace34ff5513adef9f74f232fd5685287d1bc2d742c11519c11cd7",
     "oracle_text_sha256": "c5df189b3fc98c380ee88d5da7f44815e921875f1f0e42a60aaba96c7b09a9d5"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ktk_green_colorless_cards::rattleclaw_produces_all_three_colors_on_reveal_and_one_when_tapped"
+  ]
 }

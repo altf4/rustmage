@@ -76,5 +76,8 @@
     "response_sha256": "6dab2fcbe8013573c235bd0792b785d1202a49183b70898a0b291626d0b7c793",
     "oracle_text_sha256": "439e6e236c30378883edbe8d913fe76e4e2666f5a76b90dbf201049cd76e790f"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ktk_green_colorless_cards::nexus_replaces_its_own_graveyard_move_and_a_second_nexus_skips_the_extra_turn"
+  ]
 }

@@ -106,5 +106,8 @@
     "response_sha256": "813b8bf22f3ace34ff5513adef9f74f232fd5685287d1bc2d742c11519c11cd7",
     "oracle_text_sha256": "062262a0a98e76c7c47f488f26595f69a801c52bd0b19e9a3f64bc1837ced5cb"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ktk_green_colorless_cards::towershell_returns_tapped_and_attacking_next_turn_and_islandwalk_affects_blockers"
+  ]
 }

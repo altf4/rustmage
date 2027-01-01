@@ -91,5 +91,8 @@
     "response_sha256": "813b8bf22f3ace34ff5513adef9f74f232fd5685287d1bc2d742c11519c11cd7",
     "oracle_text_sha256": "ec4ebeecf7c431c16251a76b2b6335f268054edd66cb51ed1f1c1c308788fb72"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ktk_green_colorless_cards::trail_of_mystery_tracks_face_down_entry_and_bonuses_the_creature_that_turns_up"
+  ]
 }

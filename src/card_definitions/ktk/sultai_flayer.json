@@ -76,5 +76,8 @@
     "response_sha256": "813b8bf22f3ace34ff5513adef9f74f232fd5685287d1bc2d742c11519c11cd7",
     "oracle_text_sha256": "9d752682e51da0c4ccde1ba01ac237f52ac6c145c96d4af355a623c0958d0687"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ktk_green_colorless_cards::rhino_drains_three_and_flayer_counts_itself_and_the_rhino_in_a_mass_death"
+  ]
 }

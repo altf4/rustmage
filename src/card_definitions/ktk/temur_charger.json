@@ -106,5 +106,8 @@
     "response_sha256": "813b8bf22f3ace34ff5513adef9f74f232fd5685287d1bc2d742c11519c11cd7",
     "oracle_text_sha256": "5f0910f254a476f0a07a835ae587a357e44f43b394b2e7c2949d2a23b22a8349"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ktk_green_colorless_cards::a_revealed_green_card_pays_for_chargers_trample_and_stays_in_hand"
+  ]
 }

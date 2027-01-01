@@ -76,5 +76,9 @@
     "response_sha256": "813b8bf22f3ace34ff5513adef9f74f232fd5685287d1bc2d742c11519c11cd7",
     "oracle_text_sha256": "54ea04cd229283ff5b08c07c918642e87b92d3090dd4c7b1947c5eb5970e006f"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ktk_green_colorless_cards::pine_walker_untaps_itself_and_then_another_turned_creature",
+    "ktk_green_colorless_cards::ghostfire_blade_discounts_a_morph_and_keeps_its_bonus_after_turn_up"
+  ]
 }

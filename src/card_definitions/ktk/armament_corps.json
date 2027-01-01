@@ -71,5 +71,8 @@
     "response_sha256": "813b8bf22f3ace34ff5513adef9f74f232fd5685287d1bc2d742c11519c11cd7",
     "oracle_text_sha256": "b15859d5b986999d6a049f6bd9f7395afd4fc27f4ea162214037e71d03a25757"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ktk_green_colorless_cards::armament_corps_allocates_two_counters_to_itself_or_shares_with_one_ally"
+  ]
 }

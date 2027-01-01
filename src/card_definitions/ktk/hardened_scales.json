@@ -56,5 +56,9 @@
     "response_sha256": "813b8bf22f3ace34ff5513adef9f74f232fd5685287d1bc2d742c11519c11cd7",
     "oracle_text_sha256": "e71c8d987cb2378aed5e55b0fed33ad7aaeb3e45d58f598ff7120bdccc8b9c40"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ktk_green_colorless_cards::scales_changes_hydras_entry_and_turn_up_then_death_counts_its_last_counters",
+    "ktk_green_colorless_cards::incremental_growth_needs_three_distinct_targets_and_scales_only_own_creatures"
+  ]
 }

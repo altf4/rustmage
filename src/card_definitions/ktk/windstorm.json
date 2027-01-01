@@ -51,5 +51,8 @@
     "response_sha256": "813b8bf22f3ace34ff5513adef9f74f232fd5685287d1bc2d742c11519c11cd7",
     "oracle_text_sha256": "0453749f541f0291487d3737c8dedf5f92c2f45dff22755a21c5dad17fbe24c8"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ktk_green_colorless_cards::windstorm_deals_x_to_flyers_on_both_sides_but_reach_is_safe"
+  ]
 }

@@ -96,5 +96,8 @@
     "response_sha256": "6dab2fcbe8013573c235bd0792b785d1202a49183b70898a0b291626d0b7c793",
     "oracle_text_sha256": "6c6e6c9f2e9239b29bcd2a8e5722483d393b5dc962651af8a758d8bec5d09865"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ktk_green_colorless_cards::purse_must_pay_a_gem_and_stops_both_attack_and_block"
+  ]
 }

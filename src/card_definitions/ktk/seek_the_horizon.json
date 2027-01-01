@@ -51,5 +51,8 @@
     "response_sha256": "813b8bf22f3ace34ff5513adef9f74f232fd5685287d1bc2d742c11519c11cd7",
     "oracle_text_sha256": "6d7c65e88fd0cf7a3164589afc9ed593f5855f3518c8ae5308a81eba24724007"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ktk_green_colorless_cards::seek_the_horizon_reveals_at_most_three_basics_and_accepts_none"
+  ]
 }

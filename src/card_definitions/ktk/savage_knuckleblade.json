@@ -91,5 +91,8 @@
     "response_sha256": "6dab2fcbe8013573c235bd0792b785d1202a49183b70898a0b291626d0b7c793",
     "oracle_text_sha256": "c06fd0d0fefc5a2348e43915c8a9501781fbb6f3b71fa5af918cc78793a2fd3a"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ktk_green_colorless_cards::knuckleblade_limits_only_the_pump_and_can_bounce_in_response"
+  ]
 }

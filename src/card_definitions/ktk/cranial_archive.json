@@ -91,5 +91,8 @@
     "response_sha256": "6dab2fcbe8013573c235bd0792b785d1202a49183b70898a0b291626d0b7c793",
     "oracle_text_sha256": "a5da67bd60d4752e74a89a75069464dd1b363ffca2d6c7a4619831095042cbd3"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ktk_green_colorless_cards::cranial_archive_is_exiled_as_cost_and_shuffles_only_the_target_before_the_draw"
+  ]
 }

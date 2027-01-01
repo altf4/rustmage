@@ -86,5 +86,8 @@
     "response_sha256": "813b8bf22f3ace34ff5513adef9f74f232fd5685287d1bc2d742c11519c11cd7",
     "oracle_text_sha256": "cc84ce5365578a10ab4d2aa9d97db240546a6843778f8f4b0c1b34042cac45ed"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ktk_green_colorless_cards::incremental_growth_needs_three_distinct_targets_and_scales_only_own_creatures"
+  ]
 }
