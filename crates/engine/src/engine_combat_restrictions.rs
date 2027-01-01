@@ -800,8 +800,8 @@ impl Game {
             .enumerate()
             .filter(|(index, group)| {
                 group.fragments.iter().any(|fragment| match *fragment {
-                    StaticAbilityFragment::AttacksEachCombat => true,
-                    StaticAbilityFragment::AttacksEachCombatUnless(value) => {
+                    crate::cards::StaticAbilityFragment::AttacksEachCombat => true,
+                    crate::cards::StaticAbilityFragment::AttacksEachCombatUnless(value) => {
                         self.stat_value(
                             value,
                             recipient,
