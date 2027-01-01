@@ -136,5 +136,8 @@
     "response_sha256": "56b2c0be533223c346a29e12ef53aff4e6d31e37588e69783646ae456b2dabb1",
     "oracle_text_sha256": "a553f474bcc76df4eadefa54b2cc76731580ca59ac828be159b820bd1e79bd40"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "bng_library_cards::mindreaver_links_each_heroic_exile_to_its_own_counter_ability"
+  ]
 }

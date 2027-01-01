@@ -101,5 +101,8 @@
     "response_sha256": "56b2c0be533223c346a29e12ef53aff4e6d31e37588e69783646ae456b2dabb1",
     "oracle_text_sha256": "4626a8704abe77d7da801adc53683c39545a28e2f88a05790fcb2f832a94d74c"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "bng_library_cards::arbiter_reveals_only_on_untap_and_constellation_sees_the_new_enchantment"
+  ]
 }

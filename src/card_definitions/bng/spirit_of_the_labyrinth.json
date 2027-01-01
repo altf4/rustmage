@@ -66,5 +66,9 @@
     "response_sha256": "56b2c0be533223c346a29e12ef53aff4e6d31e37588e69783646ae456b2dabb1",
     "oracle_text_sha256": "1892842231c83d48e408e3dfeb03f1ea4150b06ff1b414fef09b1ea36eadb826"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "bng_library_cards::spirit_tracks_draws_separately_even_before_it_enters_and_releases_both_players",
+    "bng_library_cards::a_replaced_draw_leaves_the_spirits_one_draw_available"
+  ]
 }
