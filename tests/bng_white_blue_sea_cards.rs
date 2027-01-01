@@ -265,6 +265,24 @@ fn wave_spares_four_sea_types_but_returns_merfolk_and_borrowed_creatures() {
     }
 }
 
+fn exchange_back(g: &mut Game, chimeras: [CardId; 2]) {
+    let second = chimeras
+        .into_iter()
+        .find(|&id| g.object_view(id).controller == Q)
+        .unwrap();
+    // The second trigger remains Q's even though P gains its source.
+    let theft = put(g, P, "Turn Against", Zone::Hand);
+    cast(g, theft, Some(Target::Card(second)));
+    passes(g);
+    branch(g, Action::ChooseOptional { accept: false });
+    passes(g);
+    assert_eq!(g.object_view(second).controller, P);
+    passes(g);
+    assert_eq!(g.actor(), Some(Q));
+    branch(g, Action::ChooseOptional { accept: true });
+    assert_eq!(g.object_view(second).controller, Q);
+}
+
 #[test]
 fn chimeras_remember_a_face_down_spell_only_after_controlling_it() {
     let mut g = scenario(P);
@@ -284,21 +302,7 @@ fn chimeras_remember_a_face_down_spell_only_after_controlling_it() {
     assert_eq!(g.observe(Q).face_down_spells[0].underlying, None);
     branch(&mut g, Action::ChooseOptional { accept: true });
     assert_eq!(g.observe(Q).face_down_spells[0].underlying, Some(mystic));
-    let second = chimeras
-        .into_iter()
-        .find(|&id| g.object_view(id).controller == Q)
-        .unwrap();
-    // The second trigger remains Q's even though P gains its source.
-    let theft = put(&mut g, P, "Turn Against", Zone::Hand);
-    cast(&mut g, theft, Some(Target::Card(second)));
-    passes(&mut g);
-    branch(&mut g, Action::ChooseOptional { accept: false });
-    passes(&mut g);
-    assert_eq!(g.object_view(second).controller, P);
-    passes(&mut g);
-    assert_eq!(g.actor(), Some(Q));
-    branch(&mut g, Action::ChooseOptional { accept: true });
-    assert_eq!(g.object_view(second).controller, Q);
+    exchange_back(&mut g, chimeras);
     let viewed = g.observe(Q);
     assert_eq!(viewed.stack[0].controller, P);
     assert_eq!(viewed.face_down_spells[0].underlying, Some(mystic));
@@ -315,4 +319,53 @@ fn chimeras_remember_a_face_down_spell_only_after_controlling_it() {
         passes(&mut g);
     }
     assert_eq!(g.observe(Q).face_down_permanents[0].underlying, None);
+}
+
+#[test]
+fn a_second_chimera_exchange_cannot_restore_suspend_haste() {
+    let mut g = scenario(P);
+    let chimeras = [(); 2].map(|_| put(&mut g, Q, "Perplexing Chimera", Zone::Battlefield));
+    let card = put(&mut g, P, "Durkwood Baloth", Zone::Hand);
+    let object = g.object_ref(card);
+    act(&mut g, Action::AnnounceSuspend { object });
+    act(
+        &mut g,
+        Action::PaySuspend {
+            payment: [0, 0, 0, 0, 1, 0],
+        },
+    );
+    g.pay_counters(card, &Counters::of(CounterKind::Time, 5));
+    g.give_priority();
+    passes(&mut g);
+    let object = g.object_ref(card);
+    branch(
+        &mut g,
+        Action::CastExiledDuringResolution {
+            object,
+            face: CastFace::Normal,
+        },
+    );
+    pay(&mut g);
+    act(&mut g, Action::FinishResolutionCasts);
+    for _ in 0..2 {
+        if matches!(g.state.pending, Pending::OrderTriggers { .. }) {
+            choose(&mut g, |a| matches!(a, Action::PutTrigger { .. }));
+        }
+    }
+    passes(&mut g);
+    assert!(g.keywords(card).contains(Keywords::HASTE));
+    let mut retained = g.clone();
+    for _ in 0..2 {
+        act(&mut retained, Action::ChooseOptional { accept: false });
+        passes(&mut retained);
+    }
+    assert!(retained.keywords(card).contains(Keywords::HASTE));
+    branch(&mut g, Action::ChooseOptional { accept: true });
+    assert!(!g.keywords(card).contains(Keywords::HASTE));
+    exchange_back(&mut g, chimeras);
+    assert_eq!(g.object_view(card).controller, P);
+    assert!(!g.keywords(card).contains(Keywords::HASTE));
+    settle(&mut g);
+    assert_eq!(g.object_view(card).zone, Zone::Battlefield);
+    assert!(!g.keywords(card).contains(Keywords::HASTE));
 }

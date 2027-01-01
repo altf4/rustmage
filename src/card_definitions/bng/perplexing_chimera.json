@@ -134,6 +134,7 @@
   "complete": true,
   "rules_tests": [
     "bng_white_blue_sea_cards::chimera_retargets_under_new_control_without_casting_and_keeps_untargeted_permanents",
-    "bng_white_blue_sea_cards::chimeras_remember_a_face_down_spell_only_after_controlling_it"
+    "bng_white_blue_sea_cards::chimeras_remember_a_face_down_spell_only_after_controlling_it",
+    "bng_white_blue_sea_cards::a_second_chimera_exchange_cannot_restore_suspend_haste"
   ]
 }
