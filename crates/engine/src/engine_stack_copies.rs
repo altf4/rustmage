@@ -1596,6 +1596,44 @@ impl Game {
             }
         }
     }
+    pub(super) fn cast_spell_exchange(&self, item: &SpellView) -> Option<(ObjectRef, usize)> {
+        let (source, _) = item.source_identity()?;
+        let event = item.cast_event.as_deref()?;
+        let index = self.state.stack.iter().position(|spell| {
+            spell.kind == StackKind::Spell
+                && spell.id == event.stack_id
+                && spell
+                    .source
+                    .is_some_and(|origin| origin.object == event.object)
+        })?;
+        (self.on_battlefield(source.card)
+            && self.object_ref(source.card) == source
+            && self.state.objects[event.object.card as usize].zone == Zone::Stack
+            && self.object_ref(event.object.card) == event.object
+            && self.state.objects[source.card as usize].controller
+                != self.state.stack[index].controller)
+            .then_some((source, index))
+    }
+
+    pub(super) fn exchange_control_with_cast_spell(&mut self, item: &SpellView) -> bool {
+        let Some((source, index)) = self.cast_spell_exchange(item) else {
+            return false;
+        };
+        // Preserve the original caster and cost receipt. Only the spell changes
+        // controller, never an ability with a coincident source on the stack.
+        let controller = self.state.objects[source.card as usize].controller;
+        let spell = &self.state.stack[index];
+        let old = spell.controller;
+        let object = spell.source.or_rollback("cast spell source").object;
+        self.begin_control_transfer(object, controller);
+        self.state.stack[index].controller = controller;
+        self.state.objects[object.card as usize].controller = controller;
+        self.record_fixed_control_batch([(source, old)]);
+        // The trigger's controller chooses. Relations are evaluated for the
+        // spell's new controller, including when no targets can be changed.
+        self.change_cast_spell_targets(item)
+    }
+
     pub(super) fn change_cast_spell_targets(&mut self, item: &SpellView) -> bool {
         let Some(victim) = item
             .cast_event
@@ -1727,6 +1765,7 @@ impl Game {
             Some(
                 TargetGroupConstraint::SameGraveyard
                     | TargetGroupConstraint::SharedCardType
+                    | TargetGroupConstraint::SharesCardTypeWithGroup(_)
                     | TargetGroupConstraint::SharedPermanentType
                     | TargetGroupConstraint::OtherThanGroup(_)
                     | TargetGroupConstraint::OptionalOtherThanEarlierGroups
@@ -2469,6 +2508,14 @@ impl Game {
             .or_rollback("validated cast spell copy")
             .clone();
         let target_observers = OnceCell::new();
+        if recipients.len() > 1 {
+            ability_target_events::TargetObserverIndex::prepare_ward(
+                self,
+                controller,
+                legality_work::rows(recipients).iter().copied(),
+                &target_observers,
+            );
+        }
         // All copies are placed in one resolution, without priority. The
         // observers enqueue abilities but cannot alter the frozen cohorts.
         let copy_observers = (recipients.len() > 1).then(|| self.spell_copy_observers(controller));
@@ -2482,6 +2529,9 @@ impl Game {
             } else {
                 self.push_targeted_stack_copy(copy);
             }
+        }
+        if let Some(index) = target_observers.get() {
+            index.finish(self);
         }
     }
 

@@ -6,7 +6,7 @@ use std::cell::Cell;
 
 // A check can itself read the whole board. In particular an army of fliers
 // facing only ground blockers has *no* output to pay for a product of scans.
-const CLASSES: usize = 64;
+pub(super) const CLASSES: usize = 64;
 
 #[derive(Default)]
 struct Groups {
@@ -78,7 +78,8 @@ impl Game {
     }
 
     /// In large combats, indices identify a bounded set of suggestions.
-    /// The caller can still name any exact pair using a raw action.
+    /// The caller can still name an exact pair using a raw action. Cost
+    /// menus signal truncation directly when they exhaust their previews.
     pub(super) fn manual_combat(&self) -> bool {
         matches!(self.state.pending, Pending::Attackers | Pending::Blockers)
             && self.state.objects.battlefield().nth(CLASSES).is_some()
@@ -304,7 +305,34 @@ impl Game {
     ) -> bool {
         let s = &self.state;
         let plain = pair.is_none() && self.plain_armies();
-        let selected = blocking::BlockSelections::from_pairs(&s.selected_blocks);
+        let actual = blocking::BlockSelections::from_pairs(&s.selected_blocks);
+        let mut reserved = self.reserved_block_pairs(&actual);
+        let mut selected_cost = selected_cost;
+        let mut reserved_index = None;
+        let prefix = if reserved.is_empty() {
+            s.selected_blocks.as_slice()
+        } else {
+            let mut payers = linear::IdSet::default();
+            for &(id, _) in &reserved {
+                if actual.used(id) == 0 && payers.insert(id) {
+                    selected_cost = selected_cost
+                        .checked_add(taxes.for_blocker(id))
+                        .capacity("block tax exhausted");
+                }
+            }
+            reserved.extend(s.selected_blocks.iter().copied());
+            reserved_index = Some(blocking::BlockSelections::from_pairs(&reserved));
+            &reserved[..]
+        };
+        let selected = reserved_index.as_ref().unwrap_or(&actual);
+        let prefix = blocking::BlockPrefix {
+            pairs: prefix,
+            selected,
+            taxes,
+            cost: selected_cost,
+        };
+        let rules = ability_evaluation::static_combat_requirements(self);
+        let mut all_allowed = [None; CLASSES];
         let mut started = legality_work::table(false, s.objects.len());
         for &(_, a) in &s.selected_blocks {
             started[a as usize] = true;
@@ -351,7 +379,7 @@ impl Game {
             && s.objects.len() > CLASSES
             && self.block_declaration_chooser() != s.active.other();
         let witnesses =
-            reserve.then(|| linear::IdSet::cards(&self.free_block_witnesses(&selected, taxes)));
+            reserve.then(|| linear::IdSet::cards(&self.free_block_witnesses(selected, taxes)));
         let mut remaining = witnesses.as_ref().map_or(0, linear::IdSet::len);
         let mut blockers = Groups::default();
         let mut rows: Vec<Vec<CardId>> = Vec::new();
@@ -369,7 +397,7 @@ impl Game {
             } else if pair.is_none() && !self.combat_candidate(blocker, 1, plain, &mut extra) {
                 continue;
             }
-            let used = selected.used(blocker);
+            let used = actual.used(blocker);
             if used != 0 && used >= self.blocker_capacity(blocker) {
                 continue;
             }
@@ -382,17 +410,22 @@ impl Game {
                 let mut allowed = [false; CLASSES];
                 if self.can_be_blocker_with(blocker, || query.stats(blocker)) {
                     for (j, &attacker) in attackers.first.iter().enumerate() {
-                        allowed[j] = (used == 0 || !selected.contains(blocker, attacker))
+                        if let Some(defenders) = rules.all_defenders(attacker) {
+                            allowed[j] = if started[attacker as usize] {
+                                !actual.contains(blocker, attacker)
+                            } else {
+                                *all_allowed[j].get_or_insert_with(|| {
+                                    self.can_start_all_blocks(attacker, defenders, prefix, fundable)
+                                })
+                            };
+                            continue;
+                        }
+                        allowed[j] = (reserved_index.is_none()
+                            || selected.used(blocker) < self.blocker_capacity(blocker))
+                            && (used == 0 || !selected.contains(blocker, attacker))
                             && self.can_block_eligible_pair(blocker, attacker)
                             && self
-                                .minimum_block_declaration_with(
-                                    blocker,
-                                    attacker,
-                                    &selected,
-                                    taxes,
-                                    selected_cost,
-                                    fundable,
-                                )
+                                .minimum_block_declaration_with(blocker, attacker, prefix, fundable)
                                 .is_some_and(&mut *fundable);
                     }
                 }

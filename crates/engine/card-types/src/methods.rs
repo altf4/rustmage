@@ -69,6 +69,7 @@ impl ActivatedAbility {
             matches!(
                 spec.kind,
                 EffectChoiceKind::TapXPermanents
+                    | EffectChoiceKind::SacrificeXPermanents
                     | EffectChoiceKind::DiscardXCards(None)
                     | EffectChoiceKind::ExileGraveyardLinkedPositiveX(None)
                     | EffectChoiceKind::ExileXGraveyardCards

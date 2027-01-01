@@ -1,0 +1,74 @@
+{
+  "name": "Snake of the Golden Grove",
+  "catalogue_id": 19686,
+  "oracle_id": "ef0c8193-8cbe-409e-9c2e-96b46ffcc420",
+  "facts_sha256": "4ffafab84633a452b3402a93290fed1fac60996ea414b745ff780a453de6f14c",
+  "physical_metadata_sha256": "fa32561d6340a304b5bd037e8ac9653c2ff661804e74fffd6e2e20cbeb84d40b",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/s/SnakeOfTheGoldenGrove.java",
+  "java_sha256": "017a9c4f289e8ca6d7f7dd5221df7f58963de96f85fb51a70cfcc775b0c9933f",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/EntersBattlefieldTriggeredAbility.java",
+      "sha256": "fe0f61e31ac694f619d2cc03ac5296abd75a7be102b7257f4a322ad5127b285f"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/condition/common/TributeNotPaidCondition.java",
+      "sha256": "af714138aacd30659cb655e3c5977faaaa0dbb2036001d0656eb4ba044364a1b"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/GainLifeEffect.java",
+      "sha256": "26f9a577e4c05bdc220b36536a5ec882a66ba7b0cee1acde0539e06590723029"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/TributeAbility.java",
+      "sha256": "3a01f79ca39f36f8491b101d49c418da7fe51435dd87b4842787ce791b734a49"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/release-notes-2014-01-22",
+  "scryfall_reference": {
+    "scryfall_id": "08b10bd7-3f8b-426f-acdf-5a9559b9bc7d",
+    "set": "bng",
+    "collector_number": "141",
+    "uri": "https://scryfall.com/card/bng/141/snake-of-the-golden-grove?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/08b10bd7-3f8b-426f-acdf-5a9559b9bc7d",
+    "type_line": "Creature — Snake",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Abng+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "56b2c0be533223c346a29e12ef53aff4e6d31e37588e69783646ae456b2dabb1",
+    "oracle_text_sha256": "8b1e2fa3dc89b1ec3446d0cff27c883b5db704bf968ec88f19ccf097f110f6cb"
+  },
+  "complete": true,
+  "rules_tests": [
+    "bng_tribute_cards::paying_tribute_places_the_printed_amount_without_the_unpaid_trigger",
+    "bng_tribute_cards::unpaid_ornitharch_giant_and_snake_resolve_after_departure"
+  ]
+}

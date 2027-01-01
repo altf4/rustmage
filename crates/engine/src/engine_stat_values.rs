@@ -825,6 +825,9 @@ impl Game {
             StatValue::SourceHasNotDealtDamage => i128::from(
                 source_object().is_some_and(|object| !object.incarnation_history.dealt_damage()),
             ),
+            StatValue::SourceMonstrous => i128::from(source_object().is_some_and(|object| {
+                object.zone == Zone::Battlefield && object.incarnation_history.monstrous()
+            })),
             StatValue::SourceRenowned => i128::from(source_object().is_some_and(|object| {
                 object.zone == Zone::Battlefield && object.incarnation_history.renowned()
             })),
@@ -1371,6 +1374,14 @@ impl Game {
                     })
                     .count() as i128
             }
+            StatValue::SourceAttackingOrBlocking => i128::from(
+                case::is_live(world, source)
+                    && (world.attacking(source.card)
+                        || (world.object(source.card).controller
+                            == self.state.objects[source.card as usize].controller
+                            && ability_evaluation::blocking(self, source.card)
+                            && kinds(source.card, world.object(source.card)) & CREATURE_KIND != 0)),
+            ),
             StatValue::SourceAttacking => i128::from(
                 self.state.attack_declared
                     && world.attacking(source.card)

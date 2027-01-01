@@ -195,3 +195,33 @@ impl Game {
         any_placed(&self.state.counter_placement_history, object, player)
     }
 }
+
+/// Register who placed each kind before the entry batch emits triggers.
+/// A replaced Tribute of zero must not produce a placement history row.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+pub(super) fn record_entry(
+    rows: &mut Rows,
+    object: ObjectRef,
+    controller: Player,
+    counters: &super::Counters,
+    tribute: Option<super::tribute::Outcome>,
+    on_creature: bool,
+) {
+    let opponent = match tribute {
+        Some(super::tribute::Outcome::Paid(n)) if n > 0 => {
+            record(rows, object, controller.other(), true, false, on_creature);
+            n
+        }
+        _ => 0,
+    };
+    if opponent == 0 || counters.total() > u128::from(opponent) {
+        record(
+            rows,
+            object,
+            controller,
+            counters.plus_one > opponent,
+            counters.lore > 0,
+            on_creature,
+        );
+    }
+}

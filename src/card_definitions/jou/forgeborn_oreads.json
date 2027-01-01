@@ -1,0 +1,73 @@
+{
+  "name": "Forgeborn Oreads",
+  "catalogue_id": 19497,
+  "oracle_id": "8289190c-b180-48e3-b92f-7dccbca61b39",
+  "facts_sha256": "074324e8c725d34b79b7d9313430b72807315dae854021fbeb97849e40a27e43",
+  "physical_metadata_sha256": "7146afe55624caaa7b790a88da5ceae83c9e9e482f821456efe33b4ac3464b07",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/f/ForgebornOreads.java",
+  "java_sha256": "1623d5e8291622122aaedec6739d391743d101185d6dec1719ac0881ce4ddfde",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/Ability.java",
+      "sha256": "013065404a9a86318329e698299b6fe0f9abc8aac86759382c56abf274cb3a6b"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/abilityword/ConstellationAbility.java",
+      "sha256": "b59a527a353cad2453cbc7109f4bb16e1533e3ae5258f71b7901bfbf65b1f354"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageTargetEffect.java",
+      "sha256": "92a79e273683635fa00ad89fa36b3792b6ac1c6b050d879025d0b0dc97f20f25"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetAnyTarget.java",
+      "sha256": "94f28b8a4a9908ef9b7599805c0ac39faf0aae249231969cd51373db206ebf34"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/release-notes-2014-04-23",
+  "scryfall_reference": {
+    "scryfall_id": "b80038ed-4206-4e44-943e-f332e4ce2f14",
+    "set": "jou",
+    "collector_number": "98",
+    "uri": "https://scryfall.com/card/jou/98/forgeborn-oreads?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/b80038ed-4206-4e44-943e-f332e4ce2f14",
+    "type_line": "Enchantment Creature — Nymph",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+    "oracle_text_sha256": "cb096d5896758e6bd912b1d34105e46a867d72efd780d12fb09729bd5863e16c"
+  },
+  "complete": true,
+  "rules_tests": [
+    "jou_black_red_enchantment_cards::oreads_deals_one_on_entry_and_each_later_enchantment_can_hit_a_different_target"
+  ]
+}

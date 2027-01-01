@@ -1811,12 +1811,34 @@ impl Game {
                     .or_rollback("battlefield entry controller");
                 let counters = self.counter_amounts(event.after.card).to_owned();
                 // A successful true zone entry has a fresh exact incarnation.
-                self.controlled_creature_counter_events(
-                    std::iter::once((event.after, &counters, placed_by)),
-                    true,
-                );
+                let other = event.tribute_paid_counters();
+                if other == 0 {
+                    self.controlled_creature_counter_events(
+                        std::iter::once((event.after, &counters, placed_by)),
+                        true,
+                    );
+                } else {
+                    let placements: Vec<_> = event.entry_placements(counters.clone()).collect();
+                    self.controlled_creature_counter_events(
+                        placements
+                            .iter()
+                            .map(|(object, amount, player)| (*object, amount, *player)),
+                        true,
+                    );
+                }
                 for kind in CounterKind::ALL {
-                    self.self_counters_added(event.after, kind, counters.get(kind), placed_by);
+                    let tribute = if kind == CounterKind::PlusOne {
+                        other
+                    } else {
+                        0
+                    };
+                    self.observe_counter_kind(
+                        event.after,
+                        kind,
+                        counters.get(kind),
+                        placed_by,
+                        tribute,
+                    );
                 }
                 self.lore_counters_added(event.after, 0);
             }
@@ -1825,14 +1847,8 @@ impl Game {
             let placements: Vec<_> = events
                 .iter()
                 .filter(|event| event.moved && event.destination == Zone::Battlefield)
-                .map(|event| {
-                    (
-                        event.after,
-                        self.counter_amounts(event.after.card).to_owned(),
-                        event
-                            .entry_counter_player
-                            .or_rollback("battlefield entry controller"),
-                    )
+                .flat_map(|event| {
+                    event.entry_placements(self.counter_amounts(event.after.card).to_owned())
                 })
                 .collect();
             self.counter_batch_added(

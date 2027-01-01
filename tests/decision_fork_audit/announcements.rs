@@ -378,3 +378,62 @@ fn colorless_hand_reveal_preserves_private_candidates_and_public_payment() {
     }
     audit.check(&[K::CastCosts, K::AdditionalCost]);
 }
+
+#[test]
+fn strive_and_untap_exchange_reconstruct_paid_and_dependent_targets() {
+    const STRIVE: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::up_to(usize::MAX, TargetRule::CREATURE),
+            &[
+                Instruction::Tap(Subject::Targets),
+                Instruction::Untap(Subject::Targets),
+            ],
+        ),
+        extras: &CardExtras {
+            additional_target_mana: Some(ManaCost::with_symbols(2, &[ChoiceColor::Blue])),
+            ..CardExtras::EMPTY
+        },
+        ..CardRules::EMPTY
+    };
+    const EXCHANGE: CardRules = CardRules {
+        triggers: &[TriggeredAbility {
+            condition: TriggerCondition::SelfBecomesUntapped,
+            targets: TargetPlan::Groups(&[
+                TargetSpec::one(TargetRule::Object(ObjectTarget {
+                    nonland: true,
+                    ..ObjectTarget::YOURS
+                })),
+                TargetSpec::one(TargetRule::Grouped {
+                    base: &TargetRule::Object(ObjectTarget::OPPONENTS),
+                    constraint: TargetGroupConstraint::SharesCardTypeWithGroup(0),
+                }),
+            ]),
+            program: &[Instruction::may(1), Instruction::ExchangeControlTargets],
+        }],
+        ..BODY
+    };
+    let mut audit = Audit::default();
+    let mut t = Deal::new(&["Divination", "Hill Giant", "Bear Cub"])
+        .other(&["Grizzly Bears"])
+        .rules("Divination", &STRIVE)
+        .rules("Hill Giant", &EXCHANGE)
+        .rules("Bear Cub", &BODY)
+        .rules("Grizzly Bears", &BODY)
+        .start(&mut audit);
+    t.announce("Divination");
+    t.target_card("Hill Giant");
+    t.target_card("Grizzly Bears");
+    t.act(Action::FinishTargets);
+    t.finish_payment();
+    t.pass();
+    t.reject(Action::ChooseTarget {
+        target: t.target(STARTER),
+    });
+    t.target_card("Bear Cub");
+    t.target_card("Grizzly Bears");
+    t.pass();
+    t.act(Action::ChooseOptional { accept: true });
+    assert_eq!(t.game().object_view(t.id("Bear Cub")).controller, P1);
+    assert_eq!(t.game().object_view(t.id("Grizzly Bears")).controller, P0);
+    audit.check(&[K::Targets, K::PayCosts]);
+}

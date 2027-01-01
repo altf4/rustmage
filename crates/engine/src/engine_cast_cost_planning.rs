@@ -40,6 +40,8 @@ pub(super) struct CostContext {
     life_cost_kind: life_loss::CostKind,
     source: ObjectRef,
     source_tap_reserved: bool,
+    /// Preserve the declared sacrifice group after binding its X to a fixed count.
+    activation_sacrifice_x: bool,
     source_counter_reservation: Counters,
     clauses: legality_work::Rows<CastCostRow>,
     active: Option<u16>,
@@ -220,6 +222,8 @@ impl CostContext {
                 .as_ref()
                 .map_or(0, |frame| frame.substituted.len()),
             mana_closed: c.mana_closed,
+            activation_sacrifice_x: matches!(a.item.kind, StackKind::ActivatedAbility { .. })
+                && a.sacrifice_count_x_filter().is_some(),
             source_tap_reserved,
             source_counter_reservation,
             teammates: c.teammates.as_slice().into(),
@@ -910,10 +914,12 @@ impl FundingState<'_> {
                             | OpponentNonhandCastProhibited
                             | ControlledKeywordSpellsUncounterable(_)
                             | ControlledSpellsTargetingCreatureReduction(_)
+                            | ControlledInstantSorceryReductionPerTargetCreature(_)
                             | ChosenCardTypeSpellTax(_)
                             | AdditionalTriggers { .. }
                             | AttachedChosenColor
                             | BasicLandTapManaBonus(_)
+                            | LandTapManaBonus(_)
                             | ControlledBasicLandManaMultiplier(_)
                             | ControlledTapManaMultiplier(_)
                             | ControlledLandTapManaBonus(_)
@@ -1415,7 +1421,7 @@ impl FundingState<'_> {
         choices
     }
 
-    pub(super) fn cost_departures(
+    pub(in crate::engine) fn cost_departures(
         &self,
         objects: &[ObjectRef],
         requested: Zone,
@@ -1853,6 +1859,82 @@ impl FundingState<'_> {
         .then(|| u128::from(cost.generic) + cost.colored.into_iter().map(u128::from).sum::<u128>())
     }
 
+    /// Plain life payments and a locked mana bill do not compete for
+    /// resources after mana activations. All fees remain separate choices
+    /// at commitment, but any order has the same affordability proof.
+    fn independent_life_completion(&self, c: &CostContext) -> Option<bool> {
+        if !matches!(self.purpose, mana_lots::Purpose::Spell(_))
+            || auto_tap::limits::active()
+            || c.clauses.len() > usize::from(u16::MAX) + 1
+        {
+            return None;
+        }
+        let mut life = 0i128;
+        let mut mana = false;
+        let mut fee = None;
+        let mut uniform = true;
+        for row in &c.clauses {
+            if row.paid {
+                continue;
+            }
+            match row.clause {
+                CastCostClause::Mana => mana = true,
+                CastCostClause::Life(amount) | CastCostClause::AlternativeLife(amount) => {
+                    uniform &= *fee.get_or_insert(amount) == amount;
+                    life += i128::from(amount);
+                }
+                _ => return None,
+            }
+        }
+        if life == 0 || self.has_contributions() {
+            return None;
+        }
+        if !ordinary_mana::independent_life_payments(self, c.actor, self.life > life) {
+            // Equal fees have a predictable nonlethal prefix. Project that
+            // prefix once, leaving the potentially lethal payment and any
+            // later costs to the ordinary replacement and transform logic.
+            if !uniform
+                || self.life <= 0
+                || !ordinary_mana::independent_life_payments(self, c.actor, true)
+            {
+                return None;
+            }
+            let fee = i128::from(fee?);
+            let count = (self.life - 1) / fee;
+            // Keep the same proof after each committed fee. Replaying
+            // every loss for every next slot would duplicate projected
+            // worlds once the unpaid list drops below the planner limit.
+            if count == 0 {
+                return None;
+            }
+            let mut remaining = c.unpaid();
+            let prefix = fee * count;
+            if !life_loss::cost_payment_allowed(self, c.life_cost_kind, prefix) {
+                return Some(false);
+            }
+            let mut skip = count;
+            remaining.retain(|&i| {
+                if skip == 0 || matches!(c.clauses[i].clause, CastCostClause::Mana) {
+                    return true;
+                }
+                skip -= 1;
+                false
+            });
+            let mut next = self.clone();
+            next.pay_ordinary_projected_life(c.actor, prefix);
+            let mut later = c.clone();
+            later.active = c
+                .active
+                .filter(|&i| matches!(c.clauses[usize::from(i)].clause, CastCostClause::Mana));
+            return Some(next.complete_cost_rows(&later, &remaining));
+        }
+        Some(
+            self.life >= life
+                && life_loss::cost_payment_allowed(self, c.life_cost_kind, life)
+                && (!mana || self.mana_clause_payable(c)),
+        )
+    }
+
     pub(in crate::engine) fn cost_completion(&self) -> bool {
         // Completion may project this whole world, even for one named row.
         legality_work::charge(self.resource_by_id.len());
@@ -1867,6 +1949,9 @@ impl FundingState<'_> {
             .is_some_and(|needed| self.mana.into_iter().fold(0u128, u128::saturating_add) < needed)
         {
             return false;
+        }
+        if let Some(payable) = self.independent_life_completion(context) {
+            return payable;
         }
         self.complete_cost_rows(context, &context.unpaid())
     }
@@ -2290,15 +2375,21 @@ impl FundingState<'_> {
             mana_lots::Purpose::Spell(spell) => Some(spell.card),
             _ => None,
         };
-        let sacrifice_count_x = spell_card.is_some_and(|card| {
-            card.additional_cost()
-                .is_some_and(|spec| spec.kind == EffectChoiceKind::SacrificeXPermanents)
-        });
+        let sacrifice_count_x = c.activation_sacrifice_x
+            || spell_card.is_some_and(|card| {
+                card.additional_cost()
+                    .is_some_and(|spec| spec.kind == EffectChoiceKind::SacrificeXPermanents)
+            });
         if auto_tap::limits::active() {
             auto_tap::limits::charge();
             if remaining.len() > 2
                 || remaining.iter().any(|&i| {
-                    !auto_tap::limits::simple_clause(c.clauses[i].clause, c.additional, spell_card)
+                    !auto_tap::limits::simple_clause(
+                        c.clauses[i].clause,
+                        c.additional,
+                        spell_card,
+                        sacrifice_count_x,
+                    )
                 })
             {
                 auto_tap::limits::hand_off();
@@ -3808,6 +3899,7 @@ impl Game {
             life_cost_kind: goal.activation_life_cost_kind(),
             source: *source,
             source_tap_reserved: goal.reserves_source_tap(*source),
+            activation_sacrifice_x: false,
             source_counter_reservation: Counters::default(),
             clauses: std::iter::once(CastCostClause::Mana)
                 .chain(craft.then_some(CastCostClause::CraftSource))
@@ -3923,29 +4015,34 @@ impl Game {
         let Some(a) = self.state.announcing.as_ref() else {
             return false;
         };
+        let Some(costs) = a.cast_costs.as_ref() else {
+            return false;
+        };
         let world = self.cast_cost_world(a);
-        for (index, row) in match a.cast_costs.as_ref() {
-            Some(value) => value,
-            None => return false,
+        let independent = world
+            .cast_costs
+            .as_ref()
+            .and_then(|c| world.independent_life_completion(c));
+        if independent == Some(false) {
+            return false;
         }
-        .clauses
-        .iter()
-        .enumerate()
-        {
+        for (index, row) in legality_work::rows(&costs.clauses).iter().enumerate() {
             if row.paid {
                 continue;
             }
-            let mut choice = world.clone();
-            match choice.cast_costs.as_mut() {
-                Some(value) => value,
-                None => return false,
+            if independent.is_none() {
+                let mut choice = world.clone();
+                let Some(context) = choice.cast_costs.as_mut() else {
+                    return false;
+                };
+                context.active = Some(index as u16);
+                if !choice.cost_completion() {
+                    continue;
+                }
             }
-            .active = Some(index as u16);
-            if choice.cost_completion()
-                && emit(Action::ChooseCastCost {
-                    clause: index as u16,
-                })
-            {
+            if emit(Action::ChooseCastCost {
+                clause: index as u16,
+            }) {
                 return true;
             }
         }
@@ -4767,6 +4864,7 @@ impl Game {
                     }),
                     source,
                     source_tap_reserved: false,
+                    activation_sacrifice_x: false,
                     source_counter_reservation: Counters::default(),
                     clauses: clauses.into(),
                     active: None,
@@ -4830,6 +4928,7 @@ impl Game {
             life_cost_kind: goal.life_cost_kind(purpose),
             source,
             source_tap_reserved: goal.reserves_source_tap(source),
+            activation_sacrifice_x: false,
             source_counter_reservation: Counters::default(),
             clauses: vec![
                 CastCostRow {

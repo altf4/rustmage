@@ -365,13 +365,17 @@ pub(crate) fn check_partial_menu(game: &Game, action: &Action) -> (usize, Vec<Ac
 #[track_caller]
 pub(crate) fn check_numeric_proposal(game: &Game, action: Action, expected: bool) {
     let mut visited = 0;
-    let found =
-        game.visit_unfiltered_actions(&std::cell::Cell::new(0), Some(&action), &mut |candidate| {
+    let found = game.visit_unfiltered_actions(
+        &std::cell::Cell::new(0),
+        Some(&action),
+        &mut false,
+        &mut |candidate| {
             if candidate != Action::Concede {
                 visited += 1;
             }
             action == candidate
-        });
+        },
+    );
     assert_eq!(found, expected, "{action:?}");
     assert_eq!(visited, usize::from(expected), "{action:?}");
 }

@@ -98,6 +98,34 @@ pub struct BattlefieldPilesView {
     pub remaining: Vec<ObjectRef>,
     pub piles: [Vec<ObjectRef>; 2],
 }
+/// Public assignments by player index. References do not expose the identities
+/// of face-down permanents. No random outcome is selected during partitioning.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+pub struct SacrificePilesView {
+    pub controller: Player,
+    pub remaining: [Vec<ObjectRef>; 2],
+    pub piles: [[Vec<ObjectRef>; 3]; 2],
+}
+
+impl SacrificePilesView {
+    fn next_player(&self) -> Option<Player> {
+        [self.controller, self.controller.other()]
+            .into_iter()
+            .find(|player| !self.remaining[player.index()].is_empty())
+    }
+
+    fn bytes(&self) -> usize {
+        std::mem::size_of::<Self>()
+            + self
+                .remaining
+                .iter()
+                .chain(self.piles.iter().flatten())
+                .map(|items| std::mem::size_of_val(items.as_slice()))
+                .sum::<usize>()
+    }
+}
+
 impl LibraryPilesView {
     pub(crate) fn counts(&self) -> [usize; 2] {
         if let Some(sizes) = self.concealed_pile_sizes {
@@ -187,6 +215,7 @@ pub(super) struct ChoiceState {
     pub library_cast: Option<Box<super::library_cast_look::LibraryCastLook>>,
     pub deployment: Option<Box<super::library_hand_exchange::HandDeployment>>,
     piles: Option<Piles>,
+    sacrifice_piles: Option<Box<SacrificePilesView>>,
     keep_types: Option<KeepTypes>,
     // Some(None) means tracking this instruction but no successful own sacrifice.
     sacrifice: Option<Option<ObjectRef>>,
@@ -472,6 +501,7 @@ impl ChoiceState {
                 * std::mem::size_of::<(u64, limited_exile::LimitedExilePlay, bool)>()
             + self.null_cast_links.len() * std::mem::size_of::<NullCastLink>()
             + std::mem::size_of_val(self.secret_creature_types.as_slice())
+            + self.sacrifice_piles.as_ref().map_or(0, |p| p.bytes())
             + self.piles.as_ref().map_or(0, |p| {
                 (p.remaining.len() + p.separated[0].len() + p.separated[1].len())
                     * std::mem::size_of::<ObjectRef>()
@@ -557,6 +587,60 @@ impl Game {
         self.advance_piles();
         true
     }
+    pub(super) fn start_random_sacrifice_piles(&mut self, controller: Player) -> bool {
+        let mut data = SacrificePilesView {
+            controller,
+            remaining: Default::default(),
+            piles: Default::default(),
+        };
+        for (i, object) in self.state.objects.iter().enumerate() {
+            if object.zone == Zone::Battlefield {
+                data.remaining[object.controller.index()].push(self.object_ref(i as CardId));
+            }
+        }
+        self.state
+            .linked_choices
+            .get_or_insert_default()
+            .sacrifice_piles = Some(Box::new(data));
+        self.advance_random_sacrifice_piles()
+    }
+
+    fn advance_random_sacrifice_piles(&mut self) -> bool {
+        let data = &mut self
+            .state
+            .linked_choices
+            .as_mut()
+            .or_rollback("linked choices")
+            .sacrifice_piles;
+        if let Some(player) = data.as_ref().and_then(|p| p.next_player()) {
+            self.state.pending = Pending::LinkedChoice { player };
+            return true;
+        }
+        let data = data.take().or_rollback("completed sacrifice partitions");
+        // Both partitions are final before either random selection. Empty
+        // piles remain in the distribution, including for an empty board.
+        let mut sacrifices = Vec::new();
+        for player in [data.controller, data.controller.other()] {
+            let index = self.state.rng.below(3) as usize;
+            for &object in &data.piles[player.index()][index] {
+                if self.on_battlefield(object.card)
+                    && self.object_ref(object.card) == object
+                    && self.state.objects[object.card as usize].controller == player
+                {
+                    sacrifices.push((player, object.card));
+                }
+            }
+        }
+        if !sacrifices.is_empty() {
+            self.sacrifice_batch(&sacrifices);
+        }
+        false
+    }
+
+    pub(super) fn sacrifice_piles_view(&self) -> Option<Box<SacrificePilesView>> {
+        self.state.linked_choices.as_ref()?.sacrifice_piles.clone()
+    }
+
     pub(super) fn start_battlefield_piles(&mut self, controller: Player, target: Player) {
         let remaining = self
             .state
@@ -619,6 +703,28 @@ impl Game {
         };
     }
     pub(super) fn assign_linked_pile(&mut self, object: ObjectRef, index: usize) {
+        if let Some(data) = self
+            .state
+            .linked_choices
+            .as_mut()
+            .and_then(|c| c.sacrifice_piles.as_mut())
+        {
+            let actor = data
+                .next_player()
+                .or_rollback("partitioning player")
+                .index();
+            let remaining = &mut data.remaining[actor];
+            let at = remaining
+                .iter()
+                .position(|&o| o == object)
+                .or_rollback("unassigned permanent");
+            remaining.remove(at);
+            data.piles[actor][index].push(object);
+            if !self.advance_random_sacrifice_piles() {
+                self.run_program();
+            }
+            return;
+        }
         let piles = self
             .state
             .linked_choices
@@ -921,15 +1027,25 @@ impl Game {
         let Some(data) = self.state.linked_choices.as_ref() else {
             return false;
         };
+        if let Some(partition) = &data.sacrifice_piles {
+            let actor = partition.next_player().or_rollback("partitioning player");
+            return legality_work::rows(&partition.remaining[actor.index()])
+                .iter()
+                .any(|&object| {
+                    BattlefieldPile::ALL
+                        .into_iter()
+                        .any(|pile| emit(Action::AssignBattlefieldPile { object, pile }))
+                });
+        }
         if let Some(piles) = &data.piles {
             if matches!(piles.partition, PilePartition::Battlefield { .. }) {
                 if piles.step == PileStep::Choose {
-                    return BattlefieldPile::ALL
+                    return BattlefieldPile::PAIR
                         .into_iter()
                         .any(|pile| emit(Action::ChooseBattlefieldPile { pile }));
                 }
                 return piles.remaining.iter().any(|&object| {
-                    BattlefieldPile::ALL
+                    BattlefieldPile::PAIR
                         .into_iter()
                         .any(|pile| emit(Action::AssignBattlefieldPile { object, pile }))
                 });

@@ -182,6 +182,8 @@ pub enum StaticAbilityFragment {
     CantDrawCards,
     /// Each opponent may complete at most this many draws each turn.
     OpponentDrawLimit(u64),
+    /// Applies to every player, including the controller.
+    DrawLimit(u64),
     /// Add one die to each numerical roll by the controller and ignore one lowest result.
     RollExtraDieIgnoreLowest,
     /// Phased-out permanents cannot return while this permanent's rule is active.
@@ -293,6 +295,8 @@ pub enum StaticAbilityFragment {
     AttachedChosenColor,
     AttachmentManaBonus(ManaProduction),
     BasicLandTapManaBonus(u16),
+    /// The tapping player adds mana of a type their land actually produced.
+    LandTapManaBonus(u16),
     /// Multiply the original output when the controller taps a basic land for mana.
     ControlledBasicLandManaMultiplier(u16),
     /// Replace a land ability's production of at least two mana with one colorless mana.
@@ -457,6 +461,9 @@ pub enum StaticAbilityFragment {
     RequireAnAttackAgainstControllerOrPlaneswalker,
     /// The exact attached creature attacks each combat if able.
     AttachedCreatureAttacksEachCombat,
+    /// A requirement imposed by the attachment on its current bearer.
+    AttachedCreatureBlocksEachCombat,
+    AttachedCreatureCantAttackAlone,
     /// Controlled creatures with greater toughness assign combat damage using toughness.
     ControlledCombatDamageByGreaterToughness,
     /// Controlled creatures assign combat damage using toughness even if lower than power.
@@ -568,6 +575,8 @@ pub enum StaticAbilityFragment {
     },
     /// Reduce a controlled spell's generic cost once if any target is a creature permanent.
     ControlledSpellsTargetingCreatureReduction(u32),
+    /// Reduce each controlled instant or sorcery for every distinct creature permanent targeted.
+    ControlledInstantSorceryReductionPerTargetCreature(u32),
     /// Signed change in the spell's generic cost for every distinct target chosen.
     SpellCostPerTarget {
         caster: CastRelation,
@@ -589,6 +598,8 @@ pub enum StaticAbilityFragment {
     BlockTaxWhileAttacking(u32),
     /// Generic cost charged once when declaring this permanent as an attacker or blocker.
     SourceCombatDeclarationTax(u32),
+    /// An additional declaration cost, only when attacking.
+    AttackReturnControlledEnchantment,
     /// The bearer pays once per declaration, even when blocking several creatures.
     AttachedCombatDeclarationTax(u32),
     /// Optional attack cost linked only to this static ability’s own trigger.
@@ -632,6 +643,11 @@ pub enum StaticAbilityFragment {
     /// The controller may reveal their first actual draw of the turn.
     RevealFirstDraw {
         trigger: u16,
+    },
+    /// Reveal the first actual draw on the controller's turn, triggering by its type.
+    RevealFirstOwnTurnDraw {
+        land: u16,
+        nonland: u16,
     },
     HandMiracle {
         filter: CastFilter,
@@ -1079,6 +1095,8 @@ pub enum StaticAbilityFragment {
     ExpiringManaBecomesRed,
     /// This controller's mana that would expire becomes black.
     ExpiringManaBecomesBlack,
+    /// Convert only unspent mana this player would lose, retaining its spending rules.
+    ExpiringManaBecomesColorless,
     NoMaximumHandSize,
     PlayersNoMaximumHandSize,
     MaximumHandSize(u16),
@@ -1233,6 +1251,8 @@ pub enum StaticAbilityFragment {
     AttachmentEntryTurnKeywords(Keywords),
     AttachmentAttackingKeywords(Keywords),
     AttachedAttackerMustBeBlocked,
+    /// Each creature able to block the bearer must do so.
+    AttachedAttackerMustBeBlockedByAll,
     /// At least one blocker must have this creature type if able.
     AttachedAttackerMustBeBlockedByType(CreatureType),
     /// The attached creature cannot be blocked while it is the only attacker.
@@ -1409,6 +1429,8 @@ pub enum StaticAbilityFragment {
     /// Grant the provider's activation template to its controller's face-down creatures.
     ControlledFaceDownCreatureActivation(u16),
     KeywordGrant(KeywordGrant),
+    /// Opposing creatures lose these abilities and cannot have or gain them.
+    OpposingCreatureKeywordProhibition(Keywords),
     StaticRuleGrant(KeywordGrant),
     /// A removable ability such as trample.
     CounterKeywords(CounterGrant),
@@ -1456,6 +1478,8 @@ pub enum StaticAbilityFragment {
     },
     /// A layer-7c bonus to the source controller's current legendary creatures.
     ControlledLegendaryCreatureBonus(Stats),
+    /// Each controlled legendary creature counts all the others, excluding itself.
+    ControlledLegendaryCreatureBonusPerOther(Stats),
     /// A layer-7c bonus to other legendary creatures controlled by this source's controller.
     OtherControlledLegendaryCreatureBonus(Stats),
     /// A layer-7c bonus to other creatures of this controller with no effective colors.
@@ -1516,6 +1540,8 @@ pub enum StaticAbilityFragment {
     CombatRestriction(CombatRestriction),
     /// The source cannot be the sole declared attacker; blocking is unrestricted.
     CantAttackAlone,
+    /// The defending player must control an enchantment or an enchanted permanent.
+    AttackRequiresDefenderEnchantment,
     /// The source cannot be the sole declared blocking creature.
     CantBlockAlone,
     /// Source attacks every combat when independently able to attack.
@@ -1527,6 +1553,8 @@ pub enum StaticAbilityFragment {
     BlocksEachCombat,
     /// Each creature able to block this source has a separate requirement to do so.
     MustBeBlockedByAll,
+    /// Blocking is optional, but the whole defending army must participate.
+    MustBeBlockedByEachDefenderOrNone,
     ControlledSubtypeAttacksEachCombat(&'static str),
     OtherControlledSubtypeAttacksEachCombat(&'static str),
     /// Creatures controlled by this permanent's controller attack each combat if able.
@@ -1541,6 +1569,8 @@ pub enum StaticAbilityFragment {
     Landwalk(BasicLandType),
     /// This creature can be blocked only by artifact creatures or creatures sharing a color.
     Intimidate,
+    /// A layer-six grant to the current bearer, removable with its abilities.
+    AttachedIntimidate,
     /// Creatures enchanted by an Aura you control cannot attack you or your planeswalkers.
     AuraEnchantedCantAttackController,
     /// The source's evasion ability excludes blockers with an effective subtype.
@@ -1572,12 +1602,15 @@ pub enum StaticAbilityFragment {
     CannotBeBlockedByEnchantedOrEnchantmentCreatures,
     CannotBeBlockedByCreaturesWithPowerAtLeast(i128),
     CannotBeBlockedByCreaturesWithPowerAtMost(i128),
+    CannotBeBlockedByCreaturesWithPowerBelow(StatValue),
     /// Block restriction supplied by this attachment; the bearer need not retain abilities.
     AttachedCannotBeBlockedByPowerAtLeast(i128),
     /// This attachment prevents all combat damage dealt by its bearer.
     PreventAttachedCombatDamage,
     /// Prevent all preventable damage dealt by the attached permanent.
     PreventDamageByAttached,
+    /// Prevent damage dealt by the bearer while it lacks every listed card type.
+    PreventDamageByAttachedUnlessKinds(u16),
     /// Prevent all preventable damage dealt to the attached permanent.
     PreventDamageToAttached,
     CannotBeBlockedByCreaturesWithKeyword(Keywords),

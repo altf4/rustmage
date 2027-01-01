@@ -1639,6 +1639,7 @@ impl Game {
                     StaticAbilityFragment::RetainManaColor(_)
                         | StaticAbilityFragment::ExpiringManaBecomesRed
                         | StaticAbilityFragment::ExpiringManaBecomesBlack
+                        | StaticAbilityFragment::ExpiringManaBecomesColorless
                 ) && self.active_rule_fragment(id, |candidate| std::ptr::eq(candidate, fragment))
                 {
                     match *fragment {
@@ -1650,6 +1651,9 @@ impl Game {
                         }
                         StaticAbilityFragment::ExpiringManaBecomesBlack => {
                             convert[source.controller.index()] |= 1 << ChoiceColor::Black.index();
+                        }
+                        StaticAbilityFragment::ExpiringManaBecomesColorless => {
+                            convert[source.controller.index()] |= ManaProduction::COLORLESS_MASK;
                         }
                         _ => unreachable!("mana expiry fragment"),
                     }
@@ -1696,7 +1700,7 @@ impl Game {
             conversion[index] = if mask == 0 {
                 None
             } else if mask.is_power_of_two() {
-                Some(ChoiceColor::ALL[mask.trailing_zeros() as usize])
+                Some(mask.trailing_zeros() as usize)
             } else if self.has_expiring_mana(player, retained_colors[index], keep_combat, keep_turn)
             {
                 Some(self.select_mana_expiry_replacement(player, mask))
@@ -1801,7 +1805,7 @@ fn mana_duration_survives(retention: ManaRetention, keep_combat: bool, keep_turn
 fn expire_mana_amounts(
     amounts: &mut [u128; 6],
     retained_colors: u8,
-    conversion: Option<ChoiceColor>,
+    conversion: Option<usize>,
 ) -> bool {
     let mut expiring = 0;
     for (color, amount) in amounts.iter_mut().enumerate() {
@@ -1809,8 +1813,8 @@ fn expire_mana_amounts(
             expiring += std::mem::take(amount);
         }
     }
-    if let Some(color) = conversion {
-        amounts[color.index()] += expiring;
+    if let Some(output) = conversion {
+        amounts[output] += expiring;
     }
     expiring != 0 && conversion.is_none()
 }

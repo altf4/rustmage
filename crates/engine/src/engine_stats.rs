@@ -133,7 +133,8 @@ impl Game {
             ability.condition.origin() == Some(TargetZone::Graveyard)
                 && matches!(
                     ability.condition.event(),
-                    TriggerCondition::ScryOrSurveil
+                    TriggerCondition::Scried
+                        | TriggerCondition::ScryOrSurveil
                         | TriggerCondition::Surveilled
                         | TriggerCondition::FirstSurveilThisTurn
                         | TriggerCondition::ScryToBottom
@@ -167,6 +168,7 @@ impl Game {
                     TriggerCondition::PlayerDamaged { .. }
                         | TriggerCondition::CombatDamageToController
                         | TriggerCondition::ControlledSpellDealsDamage
+                        | TriggerCondition::ControlledInstantSorceryDamagesOpponent
                         | TriggerCondition::ControlledInstantSorceryDamagesOpponentOrBattle
                 )
         }) {
@@ -420,6 +422,7 @@ impl Game {
                     | TriggerCondition::SourceOrEquippedCreatureBecomesBlocked
                     | TriggerCondition::EquippedCreatureBecomesBlocked
                     | TriggerCondition::EquippedCreatureBecomesBlockedByColorless
+                    | TriggerCondition::EquippedCreatureBlocksOrBecomesBlocked
                     | TriggerCondition::ControlledSubtypeBecomesBlocked(_)
                     | TriggerCondition::ControlledCreatureBecomesBlocked
                     | TriggerCondition::ControlledKeywordCreatureBecomesBlocked(_)
@@ -466,7 +469,8 @@ impl Game {
             ability.condition.origin() != Some(TargetZone::Graveyard)
                 && matches!(
                     ability.condition.event(),
-                    TriggerCondition::ScryOrSurveil
+                    TriggerCondition::Scried
+                        | TriggerCondition::ScryOrSurveil
                         | TriggerCondition::Surveilled
                         | TriggerCondition::FirstSurveilThisTurn
                         | TriggerCondition::ScryToBottom
@@ -538,6 +542,7 @@ impl Game {
                     | TriggerCondition::AttachedCreatureDamaged
                     | TriggerCondition::ControlledSpellDamagesSoleCreatureTarget
                     | TriggerCondition::ControlledSpellDealsDamage
+                    | TriggerCondition::ControlledInstantSorceryDamagesOpponent
                     | TriggerCondition::ControlledInstantSorceryDamagesOpponentOrBattle
                     | TriggerCondition::ControlledCombatDamageCohort(_)
                     | TriggerCondition::ControlledCreatureCombatDamagesPlaneswalker
@@ -706,6 +711,7 @@ impl Game {
                 | F::ControlledLandProducedTypeTapManaBonus
                 | F::AttachmentManaBonus(_)
                 | F::BasicLandTapManaBonus(_)
+                | F::LandTapManaBonus(_)
                 | F::ControlledBasicLandManaMultiplier(_)
                 | F::ControlledTapManaMultiplier(_)
                 | F::LimitLandManaToOneColorless
@@ -721,14 +727,18 @@ impl Game {
                 | F::RequireAttacksAgainstAttachedController
                 | F::RequireAnAttackAgainstControllerOrPlaneswalker
                 | F::AttachedCreatureAttacksEachCombat
+                | F::AttachedCreatureBlocksEachCombat
+                | F::AttachedCreatureCantAttackAlone
                 | F::AttachedCreatureUnblockableWhileAttackingAlone
                 | F::AttachedCreatureUnblockableWithPowerAtMost(_)
                 | F::AttachedForbiddenBlocker(_)
+                | F::AttachedCannotBeBlockedByPowerAtLeast(_)
                 | F::AttachedCanBlockOnlyFlying
                 | F::AttackControllerTax { .. }
                 | F::AttackControllerOrPlaneswalkerTax { .. }
                 | F::BlockTaxWhileAttacking(_)
                 | F::SourceCombatDeclarationTax(_)
+                | F::AttackReturnControlledEnchantment
                 | F::OpponentNoncreatureSpellTax(_)
                 | F::OpponentNoncreatureSpellTaxAtManaValue { .. }
                 | F::OpponentSpellTaxDuringOwnTurn(_)
@@ -787,6 +797,7 @@ impl Game {
                 | F::OpponentTargetSubtypeBundleTax { .. }
                 | F::SpellCostPerTarget { .. }
                 | F::ControlledSpellsTargetingCreatureReduction(_)
+                | F::ControlledInstantSorceryReductionPerTargetCreature(_)
                 | F::ChosenCardTypeSpellTax(_)
                 | F::NamedActivationGenericIncrease(_)
                 | F::OpponentPlaneswalkerLoyaltyActivationTax(_)
@@ -807,6 +818,7 @@ impl Game {
                 | F::RoomUnlockReduction(_)
                 | F::ExpiringManaBecomesRed
                 | F::ExpiringManaBecomesBlack
+                | F::ExpiringManaBecomesColorless
                 | F::PlotFromLibraryTop
                 | F::TapMana { .. }
                 | F::OtherControlledSubtypeTapManaActivation { .. }
@@ -868,6 +880,7 @@ impl Game {
                 | F::OtherControlledSubtypeAttacksEachCombat(_)
                 | F::ControlledCreaturesAttackEachCombat
                 | F::CantAttackAlone
+                | F::AttackRequiresDefenderEnchantment
                 | F::CantBlockAlone
                 | F::FlyingCombatRestriction
                 | F::FlyingCannotAttackControllerOrPlaneswalkers
@@ -889,6 +902,9 @@ impl Game {
                 | F::CannotBlockAttackersWithPowerAtLeast(_)
                 | F::CannotBeBlockedByCreaturesWithPowerAtLeast(_)
                 | F::CannotBeBlockedByCreaturesWithPowerAtMost(_)
+                | F::CannotBeBlockedByCreaturesWithPowerBelow(_)
+                | F::MustBeBlockedByEachDefenderOrNone
+                | F::AttachedAttackerMustBeBlockedByAll
                 | F::CannotBeBlockedByCreaturesWithKeyword(_)
                 | F::ControlledCreaturesCannotBeBlockedIfPowerOrToughnessAtMost(_)
                 | F::ControlledCreaturesWithPlusOneCountersCannotBeBlocked
@@ -999,6 +1015,7 @@ impl Game {
                 | F::ControlledCreatureBonusPerSubtype { .. }
                 | F::NontokenCreatureBonusPerSameName
                 | F::ControlledLegendaryCreatureBonus(_)
+                | F::ControlledLegendaryCreatureBonusPerOther(_)
                 | F::OtherControlledLegendaryCreatureBonus(_)
                 | F::OtherControlledColorlessCreatureBonus(_)
                 | F::ControlledMulticoloredCreatureBonus { .. }
@@ -1031,12 +1048,14 @@ impl Game {
                 | F::AttachmentColorProtectionPreservingAuras
                 | F::OtherControlledSubtypeProtection { .. }
                 | F::EnchantedEquipmentGrantsBonus(_)
+                | F::AttachedIntimidate
                 | F::EquippedCreatureGrantsSelfKeywordsWhileUntapped(_)
                 | F::ControlledToxicCreatureKeywords { .. }
                 | F::GrantRiotToOtherControlledSubtype(_)
                 | F::ControlledUntappedSubtypeKeywords { .. }
                 | F::PlusOnePlacedKeywords { .. }
                 | F::CounterKeywords(..)
+                | F::OpposingCreatureKeywordProhibition(_)
                 | F::ScalingModifier(_)
                 | F::KeywordGrant(_)
                 | F::StaticRuleGrant(_)
@@ -1054,6 +1073,7 @@ impl Game {
                 | F::EquipTargetReduction(_)
                 | F::CantDrawCards
                 | F::OpponentDrawLimit(_)
+                | F::DrawLimit(_)
                 | F::SkipEmptyLibraryDraws
                 | F::WinInsteadOfEmptyLibraryDraw
                 | F::ReplaceDrawWithTopExilePlay(_)

@@ -1,0 +1,9 @@
+pub(in crate::cards) const RULES: CardRules = CardRules {
+    effect: Effect::Aura(one(TargetRule::CREATURE)),
+    aura: Some(AuraSpec::CREATURE),
+    extras: &CardExtras {
+        bestow_parent: Some(Card(19653)),
+        ..CardExtras::EMPTY
+    },
+    ..CardRules::EMPTY
+};

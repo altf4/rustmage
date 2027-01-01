@@ -500,24 +500,41 @@ impl Game {
         actor: Player,
         declared: &[AttackDeclaration],
     ) {
-        let grants = self
-            .state
-            .temporary_abilities
-            .as_deref()
-            .into_iter()
-            .flatten()
-            .copied()
-            .filter_map(|grant| {
+        let Some(grants) = self.state.temporary_abilities.as_deref() else {
+            return;
+        };
+        if grants.is_empty() || declared.is_empty() {
+            return;
+        }
+        // A single cast can give the same attack trigger to the whole army.
+        // Freeze one view per attacker before queueing in grant order. Within
+        // each view the effect timestamp and template locate a grant, and the
+        // full origin is checked again before it can trigger.
+        let (views, pending) = ability_evaluation::during_visit(self, || {
+            let mut positions = linear::IdIndex::default();
+            for (position, attack) in legality_work::rows(declared).iter().enumerate() {
+                positions.insert(u128::from(attack.card), position);
+            }
+            let mut views = Vec::new();
+            let mut pending = Vec::new();
+            let mut recipients = linear::IdIndex::default();
+            let query =
+                std::cell::LazyCell::new(|| self.characteristic_query().with_contributor_index());
+            let key =
+                |timestamp: u64, ability: u16| (u128::from(timestamp) << 16) | u128::from(ability);
+            for &grant in grants.iter() {
+                let id = grant.recipient.card;
                 if !(grant.permanent || grant.expires_turn == self.state.turn)
-                    || !self.on_battlefield(grant.recipient.card)
-                    || self.object_ref(grant.recipient.card) != grant.recipient
-                    || self.state.objects[grant.recipient.card as usize].controller != actor
+                    || !self.on_battlefield(id)
+                    || self.object_ref(id) != grant.recipient
+                    || self.state.objects[id as usize].controller != actor
                 {
-                    return None;
+                    continue;
                 }
-                let attack = declared
-                    .iter()
-                    .find(|attack| attack.card == grant.recipient.card)?;
+                let Some(position) = positions.get(u128::from(id)) else {
+                    continue;
+                };
+                let attack = &declared[position];
                 let event = grant.granting_card.triggers()[usize::from(grant.ability)]
                     .condition
                     .event();
@@ -526,23 +543,53 @@ impl Game {
                     | TriggerCondition::SelfAttacksDefendingPlayer => {}
                     TriggerCondition::SelfAttacksBattle
                         if self.is_battle_defender(attack.defender) => {}
-                    _ => return None,
+                    _ => continue,
                 }
-                Some((grant, self.defending_player_for_attack(attack.defender)))
-            })
-            .collect::<Vec<_>>();
-        for (grant, defender) in grants {
-            let source = self.object_view(grant.recipient.card);
-            if !source.grant_available(
-                grant.grantor,
-                grant.granting_card,
-                grant.ability,
-                Some(grant.timestamp),
-            ) {
-                continue;
+                let index = recipients.get(u128::from(id)).unwrap_or_else(|| {
+                    let index = views.len();
+                    let view = query.object_view(id);
+                    let mut slots = linear::IdIndex::default();
+                    if let Some(abilities) = &view.abilities {
+                        for (slot, bound) in
+                            legality_work::rows(&abilities.grants).iter().enumerate()
+                        {
+                            if let Some(template) = bound.ability
+                                && bound.static_rule.is_none()
+                            {
+                                slots.insert(key(bound.timestamp, template), slot);
+                            }
+                        }
+                    }
+                    recipients.insert(u128::from(id), index);
+                    let extra = trigger_multiplicity::additional_attack_triggers(&query, id);
+                    views.push((view, slots, extra));
+                    index
+                });
+                let (source, slots, _) = &views[index];
+                let slot = slots.get(key(grant.timestamp, grant.ability));
+                if (slot.is_some() || source.abilities.is_none())
+                    && source.grant_available_at(
+                        grant.grantor,
+                        grant.granting_card,
+                        grant.ability,
+                        Some(grant.timestamp),
+                        slot,
+                    )
+                {
+                    pending.push((
+                        grant,
+                        self.defending_player_for_attack(attack.defender),
+                        index,
+                        slot,
+                    ));
+                }
             }
-            self.queue_attack_trigger_from(
-                &source,
+            (views, pending)
+        });
+        for (grant, defender, index, slot) in pending {
+            let (source, _, extra) = &views[index];
+            self.queue_attack_trigger_with_grant(
+                source,
                 usize::from(grant.ability),
                 Some(Box::new(AttachmentTriggerView {
                     grantor: grant.grantor,
@@ -553,6 +600,8 @@ impl Game {
                     granted: true,
                     origin: grant.origin,
                 })),
+                slot,
+                Some(*extra),
             );
         }
     }

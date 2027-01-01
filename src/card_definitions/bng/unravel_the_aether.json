@@ -1,0 +1,58 @@
+{
+  "name": "Unravel the Aether",
+  "catalogue_id": 19696,
+  "oracle_id": "128e0bd1-ed1d-4f53-8dae-83ee95f6fa2a",
+  "facts_sha256": "ac149b059eb5780d1102758d1f2eab96ae56698437ce9e4da6a7ca4573fc9fe8",
+  "physical_metadata_sha256": "0ec00d720c3a9b3f7f2dd1e1d3030cdafb82060840179ae353d20ac46e6b2ba9",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/u/UnravelTheAether.java",
+  "java_sha256": "c26feeb81f1cdf0a7fe1ec7cbd270b199891ef6949bdcf70aea394cc9e9e1798",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ShuffleIntoLibraryTargetEffect.java",
+      "sha256": "453f0d6256823dca73013ff64fdee6296512c5cbc9ad1465f0dc72e165a2fe02"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "c37c0bf0ea99fe000c8262cedbb3375bd188ca48267e45eafd0eee2a34d3b105"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/TargetPermanent.java",
+      "sha256": "1287b2516023fe0a65202c59b9c8cfde8144239d0fbaf8b2a8da636b55a4d2fb"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/release-notes-2014-01-22",
+  "scryfall_reference": {
+    "scryfall_id": "5584c26f-62ac-4d0b-9142-5159f2a05734",
+    "set": "bng",
+    "collector_number": "143",
+    "uri": "https://scryfall.com/card/bng/143/unravel-the-aether?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/5584c26f-62ac-4d0b-9142-5159f2a05734",
+    "type_line": "Instant",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Abng+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "56b2c0be533223c346a29e12ef53aff4e6d31e37588e69783646ae456b2dabb1",
+    "oracle_text_sha256": "f8b22452a45dda6d0b11d673873645b88729e677ff95c13478f42fd9e28efb3c"
+  },
+  "complete": true,
+  "rules_tests": [
+    "bng_green_cost_cards::unravel_shuffles_the_owners_library_even_for_a_token_but_not_a_stale_target"
+  ]
+}

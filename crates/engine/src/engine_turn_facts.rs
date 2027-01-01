@@ -187,6 +187,7 @@ impl PirateCombatDamage {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(super) struct TurnEventHistory {
+    pub(super) previous_creature_entries: [PreviousCreatureEntries; 2],
     zone_changes: ZoneChangeTurnHistory,
     pub(super) damage_sources: [legality_work::Rows<ObjectRef>; 2],
     pub(super) damage_to_players: legality_work::Rows<PlayerDamageHistoryView>,

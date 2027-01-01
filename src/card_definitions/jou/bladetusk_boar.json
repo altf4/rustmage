@@ -1,0 +1,58 @@
+{
+  "name": "Bladetusk Boar",
+  "catalogue_id": 19466,
+  "oracle_id": "f640a102-7ee8-4605-9e15-09938fb229b2",
+  "facts_sha256": "f3ca2e40e5f7b34030580dec9259d5426c59d8a9a77988cfcc662676ed11fc40",
+  "physical_metadata_sha256": "3082ffcf227f26fcc4d1a0da571d9cfcd9d78665b9c029f005fcb8051cd887f1",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/b/BladetuskBoar.java",
+  "java_sha256": "ac44e0edef1082ec3111d19cecb2d66d94c07eecb3259282c30cd9a3c67f7821",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/IntimidateAbility.java",
+      "sha256": "479e4dd44716f3dab1063ab8b498a6fd00947fe70051295f7e83df716b980f1b"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/release-notes-2014-04-23",
+  "scryfall_reference": {
+    "scryfall_id": "5f157fb0-81ac-4108-aafc-7ee81df965a9",
+    "set": "jou",
+    "collector_number": "90",
+    "uri": "https://scryfall.com/card/jou/90/bladetusk-boar?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/5f157fb0-81ac-4108-aafc-7ee81df965a9",
+    "type_line": "Creature — Boar",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+    "oracle_text_sha256": "005a567532085bb2a868a460f23ad57bdb6e5a0190f765c462a8564c69328086"
+  },
+  "complete": true,
+  "rules_tests": [
+    "jou_black_red_cards::boar_checks_color_and_artifact_type_as_blocks_are_declared"
+  ]
+}

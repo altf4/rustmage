@@ -42,6 +42,14 @@ impl BlockSelections {
 }
 
 #[derive(Clone, Copy)]
+pub(super) struct BlockPrefix<'a> {
+    pub pairs: &'a [(CardId, CardId)],
+    pub selected: &'a BlockSelections,
+    pub taxes: &'a BlockTaxes,
+    pub cost: u32,
+}
+
+#[derive(Clone, Copy)]
 struct BlockCandidate {
     id: CardId,
     capacity: usize,
@@ -182,11 +190,64 @@ impl Game {
     }
 }
 
+/// One immutable visit may compare the same attacker with every blocker.
+/// Auras and Equipment modify both its characteristics and the rules for
+/// that pair. Use one entry per exact bearer for the entire visit.
+#[derive(Default)]
+struct AttackerEvasion {
+    keywords: std::cell::OnceCell<Keywords>,
+    stats: std::cell::OnceCell<Stats>,
+    alone: bool,
+    attacker_at_most: Option<i128>,
+    blocker_at_least: Option<i128>,
+    forbidden: Vec<&'static [TargetPredicate]>,
+}
+
+impl AttackerEvasion {
+    fn include(&mut self, fragment: &StaticAbilityFragment) {
+        match *fragment {
+            StaticAbilityFragment::AttachedCreatureUnblockableWhileAttackingAlone => {
+                self.alone = true;
+            }
+            StaticAbilityFragment::AttachedCreatureUnblockableWithPowerAtMost(maximum) => {
+                self.attacker_at_most = self.attacker_at_most.max(Some(maximum));
+            }
+            StaticAbilityFragment::AttachedCannotBeBlockedByPowerAtLeast(minimum) => {
+                let bound = self.blocker_at_least.get_or_insert(minimum);
+                *bound = (*bound).min(minimum);
+            }
+            // These are fixed printed predicate lists. Copies of the same
+            // effect never increase the number of tests per blocker.
+            StaticAbilityFragment::AttachedForbiddenBlocker(predicates)
+                if !legality_work::rows(&self.forbidden).contains(&predicates) =>
+            {
+                self.forbidden.push(predicates);
+            }
+            _ => {}
+        }
+    }
+
+    fn forbids(&self, game: &Game, attacker: CardId, blocker: CardId) -> bool {
+        self.alone && game.state.attackers.len() == 1 && game.state.attackers[0].card == attacker
+            || self.attacker_at_most.is_some_and(|maximum| {
+                self.stats.get_or_init(|| game.stats(attacker)).power <= maximum
+            })
+            || self
+                .blocker_at_least
+                .is_some_and(|minimum| game.stats(blocker).power >= minimum)
+            || legality_work::rows(&self.forbidden)
+                .iter()
+                .any(|predicates| game.forbidden_blocker_matches(attacker, blocker, predicates))
+    }
+}
+
 pub(super) struct StaticBlockRules {
     counter_evasion: [bool; 2],
     odd_blockers_only: [bool; 2],
     additional_blocks: [usize; 2],
     attached_flying_only: linear::IdSet,
+    evasion: linear::IdMap<AttackerEvasion>,
+    granted_intimidate: linear::IdSet,
     pair_sources: Vec<CardId>,
 }
 
@@ -198,9 +259,35 @@ impl StaticBlockRules {
             odd_blockers_only: [false; 2],
             additional_blocks: [0; 2],
             attached_flying_only: linear::IdSet::default(),
+            evasion: linear::IdMap::default(),
+            granted_intimidate: linear::IdSet::default(),
             pair_sources: Vec::new(),
         };
+        for attack in legality_work::rows(&game.state.attackers) {
+            rules
+                .evasion
+                .entry(linear::identity(Some(game.object_ref(attack.card))));
+        }
         let query = std::cell::LazyCell::new(|| game.characteristic_query());
+        let mut checked_intimidate = linear::IdSet::default();
+        // A single spell can grant an ability to the entire battlefield. Read
+        // the metered grant rows once for this visit, regardless of pair count.
+        if let Some(grants) = &game.state.self_granted_abilities {
+            #[cfg(feature = "test-support")]
+            STATIC_BLOCK_RULE_ROWS.set(STATIC_BLOCK_RULE_ROWS.get().saturating_add(grants.len()));
+            for grant in grants.iter() {
+                if grant.kind == SelfGrantedAbilityKind::Intimidate
+                    && grant
+                        .expires_turn
+                        .is_none_or(|turn| turn == game.state.turn)
+                    && query.self_grant_available(grant.recipient, grant.timestamp)
+                {
+                    rules
+                        .granted_intimidate
+                        .insert(linear::identity(Some(grant.recipient)));
+                }
+            }
+        }
         for &source in legality_work::rows(&game.state.static_sources) {
             #[cfg(feature = "test-support")]
             STATIC_BLOCK_RULE_ROWS.set(STATIC_BLOCK_RULE_ROWS.get().saturating_add(1));
@@ -211,6 +298,24 @@ impl StaticBlockRules {
             // One controller total per immutable visit, shared by the menu,
             // requirement witnesses and the exact raw declaration check.
             for (index, group) in object.card.static_ability_groups().iter().enumerate() {
+                if let Some(bearer) = object.attached_to
+                    && query.continuous_group_available(game.object_ref(source), index, group)
+                {
+                    let evasion = rules.evasion.entry(linear::identity(Some(bearer)));
+                    for fragment in group.fragments {
+                        evasion.include(fragment);
+                        // Several Auras can share a bearer. Inspect its surviving
+                        // layer-six grants once, even if every grant was removed.
+                        if matches!(fragment, AttachedIntimidate)
+                            && checked_intimidate.insert(linear::identity(Some(bearer)))
+                            && query.has_attached_intimidate(bearer)
+                        {
+                            rules
+                                .granted_intimidate
+                                .insert(linear::identity(Some(bearer)));
+                        }
+                    }
+                }
                 for fragment in group.fragments {
                     if let ControlledAdditionalBlocks(extra) = *fragment
                         && query.continuous_group_available(game.object_ref(source), index, group)
@@ -265,15 +370,26 @@ impl StaticBlockRules {
     }
 }
 
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
-    fn source_forbids_block(&self, attacker: CardId, blocker: CardId) -> bool {
+    fn intimidate_forbids_block(&self, attacker: CardId, blocker: CardId) -> bool {
+        self.current_kinds(blocker) & crate::cards::ARTIFACT_KIND == 0
+            && ability_world::CharacteristicWorld::colors(self, attacker)
+                & ability_world::CharacteristicWorld::colors(self, blocker)
+                == 0
+    }
+
+    fn source_forbids_block(
+        &self,
+        attacker: CardId,
+        blocker: CardId,
+        attacker_stats: &std::cell::OnceCell<Stats>,
+    ) -> bool {
         if self.active_rule_fragment(blocker, |fragment| match *fragment {
             StaticAbilityFragment::CannotBlockArtifactCreatures => {
                 self.current_kinds(attacker) & crate::cards::ARTIFACT_KIND != 0
             }
             StaticAbilityFragment::CannotBlockAttackersWithPowerAtLeast(minimum) => {
-                self.stats(attacker).power >= minimum
+                attacker_stats.get_or_init(|| self.stats(attacker)).power >= minimum
             }
             _ => false,
         }) {
@@ -302,11 +418,7 @@ impl Game {
                             ) > 0
                     }
                     StaticAbilityFragment::Intimidate => {
-                        active()
-                            && self.current_kinds(blocker) & crate::cards::ARTIFACT_KIND == 0
-                            && ability_world::CharacteristicWorld::colors(self, attacker)
-                                & ability_world::CharacteristicWorld::colors(self, blocker)
-                                == 0
+                        active() && self.intimidate_forbids_block(attacker, blocker)
                     }
                     StaticAbilityFragment::CannotBeBlockedAfterHistoricCast => {
                         let controller = self.state.objects[attacker as usize].controller;
@@ -316,7 +428,8 @@ impl Game {
                             && active()
                     }
                     StaticAbilityFragment::CannotBeBlockedIfSourcePowerAtMost(maximum) => {
-                        active() && self.stats(attacker).power <= maximum
+                        active()
+                            && attacker_stats.get_or_init(|| self.stats(attacker)).power <= maximum
                     }
                     StaticAbilityFragment::CannotBeBlockedByNamelessCreatures => {
                         active()
@@ -352,11 +465,16 @@ impl Game {
         attacker: CardId,
         blocker: CardId,
         attacker_keywords: Keywords,
+        attacker_stats: &std::cell::OnceCell<Stats>,
+        rules: &StaticBlockRules,
     ) -> bool {
         let controller = self.state.objects[attacker as usize].controller;
-        let rules = ability_evaluation::static_block_rules(self);
         if (rules.counter_evasion[controller.index()]
             && self.counter_count(attacker, CounterKind::PlusOne) != 0)
+            || (rules
+                .granted_intimidate
+                .contains(linear::identity(Some(self.object_ref(attacker))))
+                && self.intimidate_forbids_block(attacker, blocker))
             || (!attacker_keywords.contains(Keywords::FLYING)
                 && rules
                     .attached_flying_only
@@ -364,7 +482,6 @@ impl Game {
         {
             return true;
         }
-        let attacker_stats = std::cell::OnceCell::new();
         let blocker_power = std::cell::OnceCell::new();
         legality_work::rows(&rules.pair_sources).iter().copied().any(|source| {
             let controlled = self.state.objects[source as usize].controller == controller;
@@ -401,7 +518,10 @@ impl Game {
                 })
         })
     }
+}
 
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+impl Game {
     fn combat_pair_excluded_by_subtype(&self, source: CardId, other: CardId) -> bool {
         self.active_rule_fragment(source, |fragment| {
             matches!(
@@ -410,23 +530,6 @@ impl Game {
                     if !self.has_subtype(other, subtype)
             )
         })
-    }
-
-    fn attachment_forbids_block(&self, attacker: CardId, blocker: CardId) -> bool {
-        let alone = matches!(self.state.attackers.as_slice(), [only] if only.card == attacker);
-        let power = std::cell::OnceCell::new();
-        self.live_attachments_with(self.object_ref(attacker), |fragment| match *fragment {
-            StaticAbilityFragment::AttachedForbiddenBlocker(predicates) => {
-                self.forbidden_blocker_matches(attacker, blocker, predicates)
-            }
-            StaticAbilityFragment::AttachedCreatureUnblockableWhileAttackingAlone => alone,
-            StaticAbilityFragment::AttachedCreatureUnblockableWithPowerAtMost(maximum) => {
-                *power.get_or_init(|| self.stats(attacker).power) <= maximum
-            }
-            _ => false,
-        })
-        .next()
-        .is_some()
     }
 
     pub(super) fn allow_additional_blocks(
@@ -580,7 +683,13 @@ impl Game {
         {
             return false;
         }
-        let keywords = self.keywords(attacker);
+        let rules = ability_evaluation::static_block_rules(self);
+        let unregistered = AttackerEvasion::default();
+        let evasion = rules
+            .evasion
+            .get(linear::identity(Some(self.object_ref(attacker))))
+            .unwrap_or(&unregistered);
+        let keywords = *evasion.keywords.get_or_init(|| self.keywords(attacker));
         if self.state.objects[attacker as usize]
             .card
             .static_fragments()
@@ -592,18 +701,24 @@ impl Game {
                     std::ptr::eq(candidate, fragment)
                 })
             })
-            && self.stats(blocker).power < self.stats(attacker).power
+            && self.stats(blocker).power < evasion.stats.get_or_init(|| self.stats(attacker)).power
         {
             return false;
         }
         if self.flying_block_forbidden(blocker, attacker)
-            || self.source_forbids_block(attacker, blocker)
+            || self.source_forbids_block(attacker, blocker, &evasion.stats)
             || self.combat_pair_excluded_by_subtype(attacker, blocker)
             || self.combat_pair_excluded_by_subtype(blocker, attacker)
-            || self.static_creature_block_forbidden(attacker, blocker, keywords)
+            || self.static_creature_block_forbidden(
+                attacker,
+                blocker,
+                keywords,
+                &evasion.stats,
+                &rules,
+            )
             || self.blocker_subtype_excluded(attacker, blocker)
             || self.live_static_forbids_block(blocker, attacker)
-            || self.attachment_forbids_block(attacker, blocker)
+            || evasion.forbids(self, attacker, blocker)
             || self.blocker_power_forbidden(attacker, blocker)
             || self.blocker_color_forbidden(attacker, blocker)
             || self.state.combat_rules.as_ref().is_some_and(|rules| {
@@ -680,7 +795,7 @@ impl Game {
         if keywords.intersects(power_rules) {
             let power = self.stats(blocker).power;
             if keywords.intersects(Keywords::SKULK.union(Keywords::NO_GREATER_POWER_BLOCKERS))
-                && power > self.stats(attacker).power
+                && power > evasion.stats.get_or_init(|| self.stats(attacker)).power
                 || keywords.contains(Keywords::NO_POWER_LE_TWO_BLOCKERS) && power <= 2
                 || keywords.contains(Keywords::NO_POWER_GE_THREE_BLOCKERS) && power >= 3
             {
@@ -701,18 +816,22 @@ impl Game {
                 .any(|&(object, maximum)| {
                     object == attacker && self.stats(blocker).power <= i128::from(maximum)
                 })
-        }) || self.live_attachments_with(self.object_ref(attacker), |fragment| {
-            matches!(fragment, StaticAbilityFragment::AttachedCannotBeBlockedByPowerAtLeast(minimum) if self.stats(blocker).power >= *minimum)
-        }).next().is_some() || self.active_rule_fragment(attacker, |fragment| {
-            match *fragment {
-                StaticAbilityFragment::CannotBeBlockedByCreaturesWithPowerAtLeast(minimum) => {
-                    self.stats(blocker).power >= minimum
-                }
-                StaticAbilityFragment::CannotBeBlockedByCreaturesWithPowerAtMost(maximum) => {
-                    self.stats(blocker).power <= maximum
-                }
-                _ => false,
+        }) || self.active_rule_fragment(attacker, |fragment| match *fragment {
+            StaticAbilityFragment::CannotBeBlockedByCreaturesWithPowerAtLeast(minimum) => {
+                self.stats(blocker).power >= minimum
             }
+            StaticAbilityFragment::CannotBeBlockedByCreaturesWithPowerBelow(value) => {
+                self.stats(blocker).power
+                    < self.stat_value(
+                        value,
+                        self.object_ref(attacker),
+                        self.state.objects[attacker as usize].controller,
+                    )
+            }
+            StaticAbilityFragment::CannotBeBlockedByCreaturesWithPowerAtMost(maximum) => {
+                self.stats(blocker).power <= maximum
+            }
+            _ => false,
         })
     }
 
@@ -793,6 +912,105 @@ impl Game {
         }
     }
 
+    pub(super) fn complete_block_minimum(&self, attacker: CardId) -> usize {
+        let minimum = self.minimum_blockers(attacker);
+        ability_evaluation::static_combat_requirements(self)
+            .all_defenders(attacker)
+            .map_or(minimum, |defenders| minimum.max(defenders.len()))
+    }
+
+    // All-or-none groups can be much larger than the fixed menace table.
+    // During a menu visit, reserve the unselected pairs of each started group
+    // so ordinary blocks cannot spend those defenders' last slots or mana.
+    pub(super) fn reserved_block_pairs(&self, selected: &BlockSelections) -> Vec<(CardId, CardId)> {
+        let rules = ability_evaluation::static_combat_requirements(self);
+        let mut started = linear::IdSet::default();
+        let mut reserved = Vec::new();
+        for &(_, attacker) in &self.state.selected_blocks {
+            if let Some(defenders) = rules.all_defenders(attacker)
+                && started.insert(attacker)
+            {
+                for &id in legality_work::rows(defenders) {
+                    if !selected.contains(id, attacker) {
+                        reserved.push((id, attacker));
+                    }
+                }
+            }
+        }
+        reserved
+    }
+
+    fn all_blocks_complete(&self) -> bool {
+        let rules = ability_evaluation::static_combat_requirements(self);
+        let mut counts = linear::IdMap::<usize>::default();
+        let mut missing = 0;
+        for &(_, attacker) in &self.state.selected_blocks {
+            if let Some(defenders) = rules.all_defenders(attacker) {
+                let count = counts.entry(u128::from(attacker));
+                if *count == 0 {
+                    missing += defenders.len();
+                }
+                *count += 1;
+                missing -= 1;
+            }
+        }
+        missing == 0
+    }
+
+    /// All first pairs for this attacker have the same completion proof.
+    pub(super) fn can_start_all_blocks(
+        &self,
+        attacker: CardId,
+        defenders: &[CardId],
+        prefix: BlockPrefix<'_>,
+        fundable: &mut dyn FnMut(u32) -> bool,
+    ) -> bool {
+        if defenders.len() < self.minimum_blockers(attacker)
+            || defenders.len() > 1 && self.attacker_at_most_one_blocker(attacker)
+            || defenders.len() == 1 && self.combat_requires_company(defenders[0])
+        {
+            return false;
+        }
+        let BlockPrefix {
+            pairs,
+            selected,
+            taxes,
+            mut cost,
+        } = prefix;
+        let mut pairs = legality_work::rows(pairs).to_vec();
+        let mut available = Vec::new();
+        for &id in legality_work::rows(defenders) {
+            let used = selected.used(id);
+            let capacity = self.blocker_capacity(id);
+            if used >= capacity || !self.can_block_pair(id, attacker) {
+                return false;
+            }
+            if used == 0 {
+                cost = cost
+                    .checked_add(taxes.for_blocker(id))
+                    .capacity("block tax exhausted");
+            }
+            pairs.push((id, attacker));
+            if used + 1 < capacity {
+                available.push(BlockCandidate {
+                    id,
+                    capacity: capacity - used - 1,
+                    cost: 0,
+                });
+            }
+        }
+        let needs: Vec<_> = self.open_slots().collect();
+        if !needs.is_empty()
+            && cover_block_slots(&needs, &available, |id, target| {
+                !selected.contains(id, target) && self.can_block_pair(id, target)
+            })
+            .is_none()
+        {
+            return false;
+        }
+        fundable(cost) && self.block_requirements_preserved(&pairs, None, taxes, cost, fundable)
+    }
+
     fn open_slots(&self) -> impl Iterator<Item = CardId> + '_ {
         self.state
             .combat_rules
@@ -807,6 +1025,12 @@ impl Game {
             .combat_rules
             .as_ref()
             .map_or([None; OPEN_SLOTS], |r| r.unfilled_blocks);
+        if ability_evaluation::static_combat_requirements(self)
+            .all_defenders(attacker)
+            .is_some()
+        {
+            return Some(slots);
+        }
         let occupied = self
             .state
             .selected_blocks
@@ -876,6 +1100,7 @@ impl Game {
 
     pub(super) fn blocks_complete(&self, taxes: &BlockTaxes) -> bool {
         self.open_slots().next().is_none()
+            && self.all_blocks_complete()
             && !self.sole_blocker_needs_company()
             && self.block_requirements_complete(taxes)
     }
@@ -884,6 +1109,7 @@ impl Game {
         !self.state.selected_blocks.is_empty()
             && (taxes.any()
                 || self.open_slots().next().is_some()
+                || !self.all_blocks_complete()
                 || self.sole_blocker_needs_company()
                 || !self.block_requirements_complete(taxes))
     }
@@ -911,6 +1137,25 @@ impl Game {
             // when no blocker could fill the bundle and we skip every pair.
             if i == PAIR_PROBES {
                 return Some(lower_bound);
+            }
+            // The prospective lone blocker must be able to join every
+            // all-defenders group that might supply its company.
+            if let Some(defenders) =
+                ability_evaluation::static_combat_requirements(self).all_defenders(attack.card)
+            {
+                if defenders.len() > 1
+                    && self.blocker_capacity(blocker) > 1
+                    && self.can_block_pair(blocker, attack.card)
+                    && !self.attacker_at_most_one_blocker(attack.card)
+                    && defenders.len() >= self.minimum_blockers(attack.card)
+                    && defenders
+                        .iter()
+                        .all(|&id| self.can_block_pair(id, attack.card))
+                {
+                    let cost = other.clone().map(|candidate| candidate.cost).sum();
+                    best = Some(best.map_or(cost, |previous: usize| previous.min(cost)));
+                }
+                continue;
             }
             let one = self.attacker_at_most_one_blocker(attack.card);
             let needed = if attack.card == attacker
@@ -970,11 +1215,15 @@ impl Game {
         &self,
         blocker: CardId,
         attacker: CardId,
-        selected: &BlockSelections,
-        taxes: &BlockTaxes,
-        selected_cost: u32,
+        prefix: BlockPrefix<'_>,
         fundable: &mut dyn FnMut(u32) -> bool,
     ) -> Option<u32> {
+        let BlockPrefix {
+            pairs: prefix,
+            selected,
+            taxes,
+            cost: selected_cost,
+        } = prefix;
         let is_new = selected.used(blocker) == 0;
         let selected_count = selected.distinct_count() + usize::from(is_new);
         let selected_cost = selected_cost
@@ -993,7 +1242,13 @@ impl Game {
             selected_count == 1 && needs.is_empty() && self.combat_requires_company(blocker);
         if needs.is_empty() && !company {
             return self
-                .block_requirements_preserved(blocker, attacker, taxes, selected_cost, fundable)
+                .block_requirements_preserved(
+                    prefix,
+                    Some((blocker, attacker)),
+                    taxes,
+                    selected_cost,
+                    fundable,
+                )
                 .then_some(selected_cost);
         }
         legality_work::charge(self.state.objects.len());
@@ -1032,17 +1287,62 @@ impl Game {
                     && self.can_block_pair(id, target)
             })?
         };
-        self.block_requirements_preserved(blocker, attacker, taxes, selected_cost, fundable)
-            .then(|| {
-                selected_cost
-                    .checked_add(u32::try_from(extra).capacity("block tax exhausted"))
-                    .capacity("block tax exhausted")
-            })
+        self.block_requirements_preserved(
+            prefix,
+            Some((blocker, attacker)),
+            taxes,
+            selected_cost,
+            fundable,
+        )
+        .then(|| {
+            selected_cost
+                .checked_add(u32::try_from(extra).capacity("block tax exhausted"))
+                .capacity("block tax exhausted")
+        })
     }
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
+    pub(super) fn enter_blocking(&mut self, entries: &[(ObjectRef, ObjectRef)]) {
+        // CR 506.3e, 506.4c, 509.4. An attacker whose defender left is still
+        // in combat, but an entering creature can't enter blocking it. A
+        // successful entry adds a block relationship without a declaration.
+        let defender = self.state.active.other();
+        let first = self.state.blocks.len();
+        let mut index = linear::IdIndex::default();
+        for (i, row) in self.state.attackers.iter().enumerate() {
+            if row.defender.is_some() && self.defending_player_for_attack(row.defender) == defender
+            {
+                index.insert(u128::from(row.card), i);
+            }
+        }
+        let mut newly_blocked = Vec::new();
+        for &(blocker, attacker) in entries {
+            let Some(i) = index.get(u128::from(attacker.card)) else {
+                continue;
+            };
+            if self.object_ref(attacker.card) != attacker
+                || !self.on_battlefield(blocker.card)
+                || self.object_ref(blocker.card) != blocker
+                || self.state.objects[blocker.card as usize].controller != defender
+                || !self.is_creature(blocker.card)
+                || self.current_kinds(blocker.card) & crate::cards::BATTLE_KIND != 0
+            {
+                continue;
+            }
+            self.state.blocking.push(blocker.card);
+            self.state.blocks.push((blocker.card, attacker.card));
+            if !self.state.attackers[i].blocked {
+                newly_blocked.push(attacker.card);
+                self.state.attackers[i].blocked = true;
+            }
+        }
+        if self.state.blocks.len() > first {
+            self.block_relationship_triggers(defender, first, &newly_blocked, false);
+        }
+    }
+
     pub(super) fn finish_block_declaration(&mut self, actor: Player) {
         let declared = self.selected_blockers();
         self.record_declared_blockers(&declared);
@@ -1066,7 +1366,7 @@ impl Game {
             }
             attacker.blocked |= blocked;
         }
-        self.block_relationship_triggers(actor, first_new_block, &newly_blocked);
+        self.block_relationship_triggers(actor, first_new_block, &newly_blocked, true);
         self.unblocked_declaration_triggers(actor);
         self.give_priority();
     }

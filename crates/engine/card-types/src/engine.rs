@@ -126,6 +126,8 @@ pub enum SelfGrantedAbilityKind {
     AttacksEachCombat,
     /// This creature's controller may assign its combat damage as though it were unblocked.
     CombatDamageAsUnblocked,
+    /// Blockers must be artifacts or share a color with this attacker.
+    Intimidate,
     /// The protection belongs to this exact permanent while the grant is active.
     ProtectionFrom(crate::cards::ProtectionQuality),
     /// Replace this permanent's departure from the battlefield with exile.

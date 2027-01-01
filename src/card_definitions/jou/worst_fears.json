@@ -1,0 +1,59 @@
+{
+  "name": "Worst Fears",
+  "catalogue_id": 19572,
+  "oracle_id": "face0a43-6604-4508-b511-81ab0bef7b18",
+  "facts_sha256": "8db1df1422bf64c84b31e0632f64726d7da1a74c4ec537d60771cbadd4a3b643",
+  "physical_metadata_sha256": "d63f8375acfc4c48554e801a7a95147024aba11c8e2fd660bec2937484bc653e",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/w/WorstFears.java",
+  "java_sha256": "27b33bae6af4994a445f7ea53bc10bfcb997e60714e0073add20d9d8996beb98",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ExileSpellEffect.java",
+      "sha256": "a7e5f14c36dc0938ad32916c58ae5c50971810fbdb26b8a69f4bfcfdd243b78c"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/turn/ControlTargetPlayerNextTurnEffect.java",
+      "sha256": "a9007f2b299554e30b369cca080680d3c1f575a7626194ae679f2fb2dc38f79b"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/TargetPlayer.java",
+      "sha256": "36179d4a02c9e6216c0844db52d312bde0be07181238041064691b98d92a6eba"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/release-notes-2014-04-23",
+  "scryfall_reference": {
+    "scryfall_id": "8f4e21ac-4f3e-4a3e-83c0-0a59a1b84020",
+    "set": "jou",
+    "collector_number": "87",
+    "uri": "https://scryfall.com/card/jou/87/worst-fears?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/8f4e21ac-4f3e-4a3e-83c0-0a59a1b84020",
+    "type_line": "Sorcery",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+    "oracle_text_sha256": "4927cd65f93d71e989511d75233396039a833606be236410f1bc71c86cd6c44e"
+  },
+  "complete": true,
+  "rules_tests": [
+    "jou_black_red_choice_cards::worst_fears_shares_hidden_information_and_decisions_for_one_turn_using_the_victims_resources",
+    "jou_black_red_choice_cards::worst_fears_can_target_its_caster_to_overwrite_earlier_control_of_that_turn"
+  ]
+}

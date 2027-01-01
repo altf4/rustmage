@@ -1,0 +1,58 @@
+{
+  "name": "Mana Confluence",
+  "catalogue_id": 19520,
+  "oracle_id": "d0ee5bdc-2b69-4b73-9a20-ffcc18783b29",
+  "facts_sha256": "b22da19e1f987b66adf1e6630b18231c8bfe34ebca4e4db747322f232b55d3a4",
+  "physical_metadata_sha256": "2fa289b992c8200e525ac4e12102f2b7b7107aa6ef01c12c97fe3e29d280b104",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/m/ManaConfluence.java",
+  "java_sha256": "68a633d5b38f73b4d0143b89b02fb28019928dfaaf7782cc67a1890681d0f862",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/Ability.java",
+      "sha256": "013065404a9a86318329e698299b6fe0f9abc8aac86759382c56abf274cb3a6b"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/costs/common/PayLifeCost.java",
+      "sha256": "c8f22864cdcf8fec2928294b6d19e9cc92ca303cdeee82d00f422c9ebe8350c4"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/mana/AnyColorManaAbility.java",
+      "sha256": "00c9d147d7ae5aea30cf0213451ea9b3e4e78819226fe14ed5569c25549a8a11"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/release-notes-2014-04-23",
+  "scryfall_reference": {
+    "scryfall_id": "504a69eb-3c2d-4bb1-b117-252b15acf0c2",
+    "set": "jou",
+    "collector_number": "163",
+    "uri": "https://scryfall.com/card/jou/163/mana-confluence?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/504a69eb-3c2d-4bb1-b117-252b15acf0c2",
+    "type_line": "Land",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+    "oracle_text_sha256": "e381b99c0c1ec7115ac2f615ff3c483d2b2cea38791c7cb7b3adddc2180506b4"
+  },
+  "complete": true,
+  "rules_tests": [
+    "jou_artifacts_land_cards::confluence_pays_a_life_for_every_color_and_funds_an_otherwise_unpayable_spell"
+  ]
+}

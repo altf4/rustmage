@@ -44,6 +44,7 @@ pub(super) fn is_library_only_search(instruction: Instruction) -> bool {
             | Instruction::SearchCreatureBelowDepartureManaValueTapped
             | Instruction::SearchCreatureBelowCastManaValue
             | Instruction::SearchSharingSourceColor { .. }
+            | Instruction::SearchExactManaValueToHand(_)
             | Instruction::SearchCreatureExactManaValueWithoutShuffle(_)
             | Instruction::SearchCreatureExactManaValueToBattlefield(_)
             | Instruction::SearchCreatureManaValue { .. }

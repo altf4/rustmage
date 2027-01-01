@@ -311,14 +311,16 @@ fn choose(observation: &Observation, actions: &[Action], attempts: &AttackAttemp
     };
     let retry_required_attack = attempts.required && !attempts.cancelled.is_empty();
     let score = |action: &Action| -> i128 {
-        // Re-equipping for free or spending a huge pool on repeated team
-        // boosts can consume an entire game budget. Try each once per turn.
+        // Free equipment, removing all counters (including zero) for extra
+        // turns, and repeated team boosts can use up an entire game budget.
+        // Try each once per turn without changing the actual legal actions.
         if let Some(program) = used_activation(observation, action)
             && program.iter().any(|instruction| {
                 matches!(
                     instruction,
                     Instruction::AttachSource
                         | Instruction::Equip(_)
+                        | Instruction::ExtraTurns(_)
                         | Instruction::AffectBattlefieldGroup {
                             group: crate::cards::BattlefieldGroup::YOUR_CREATURES,
                             effect: crate::cards::BattlefieldGroupEffect::Modify { .. },
@@ -348,6 +350,10 @@ fn choose(observation: &Observation, actions: &[Action], attempts: &AttackAttemp
                 -(piles.counts()[pile.index()] as i128)
             }
             Action::AssignBattlefieldPile { pile, .. } => {
+                if let Some(partition) = &observation.sacrifice_piles {
+                    // The player chooses their own distribution. Prefer even sizes.
+                    return -(partition.piles[actor.index()][pile.index()].len() as i128);
+                }
                 let Some(view) = &observation.battlefield_piles else {
                     return 0;
                 };
@@ -357,7 +363,9 @@ fn choose(observation: &Observation, actions: &[Action], attempts: &AttackAttemp
                 let Some(view) = &observation.battlefield_piles else {
                     return 0;
                 };
-                -(view.piles[pile.index()].len() as i128)
+                view.piles
+                    .get(pile.index())
+                    .map_or(0, |objects| -(objects.len() as i128))
             }
             Action::KeepPermanentType { object } => observation
                 .objects
@@ -589,6 +597,7 @@ fn choose(observation: &Observation, actions: &[Action], attempts: &AttackAttemp
             | Action::ChooseGameLossReplacement { .. }
             | Action::ChooseGameLossDestination { .. }
             | Action::ChooseManaExpiryReplacement { .. }
+            | Action::ChooseColorlessManaExpiryReplacement
             | Action::ChooseMeldOrder { .. }
             | Action::ChooseMergeOrder { .. }
             | Action::ChooseMutationPlacement { .. } => 50,
@@ -747,6 +756,9 @@ fn choose(observation: &Observation, actions: &[Action], attempts: &AttackAttemp
             | Action::PayRoomUnlock { .. }
             | Action::PayCompanion { .. }
             | Action::PayAttackCost { .. }
+            | Action::PayAttackExert { .. }
+            | Action::PayEnlist { .. }
+            | Action::ChooseAttackReturn { .. }
             | Action::PayBlockCost { .. } => 100,
             Action::ChooseSpellCost { .. } | Action::ChooseActivationCost { .. } => 50,
             Action::ChooseSpellReductionOrder { generic } => 50 - i128::from(*generic),
@@ -869,6 +881,8 @@ fn choose(observation: &Observation, actions: &[Action], attempts: &AttackAttemp
             Action::ChooseEntryDevour { .. } => -1,
             Action::FinishEntryDevour => 0,
             Action::ChooseEntryRiot { counter } => i128::from(*counter),
+            Action::ChooseEntryTributeOrder { tribute_first } => i128::from(*tribute_first),
+            Action::ChooseEntryTribute { pay } => i128::from(*pay),
             Action::ChooseNextEntryCopy { .. } => 60,
             Action::ChooseEntryCopy { object } => {
                 // Copying an unchanged as-entry copier grants a fresh choice.

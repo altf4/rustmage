@@ -106,6 +106,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "rustmage-cards-bng"
+version = "0.1.0"
+dependencies = [
+ "rustmage-card-types",
+]
+
+[[package]]
 name = "rustmage-cards-bro"
 version = "0.1.0"
 dependencies = [
@@ -282,6 +289,13 @@ dependencies = [
 
 [[package]]
 name = "rustmage-cards-jmp"
+version = "0.1.0"
+dependencies = [
+ "rustmage-card-types",
+]
+
+[[package]]
+name = "rustmage-cards-jou"
 version = "0.1.0"
 dependencies = [
  "rustmage-card-types",
@@ -620,6 +634,7 @@ dependencies = [
  "rustmage-cards-bfz",
  "rustmage-cards-big",
  "rustmage-cards-blb",
+ "rustmage-cards-bng",
  "rustmage-cards-bro",
  "rustmage-cards-cmm",
  "rustmage-cards-ddg",
@@ -646,6 +661,7 @@ dependencies = [
  "rustmage-cards-iko",
  "rustmage-cards-inr",
  "rustmage-cards-jmp",
+ "rustmage-cards-jou",
  "rustmage-cards-khm",
  "rustmage-cards-kld",
  "rustmage-cards-ktk",

@@ -115,7 +115,7 @@ pub(super) struct AttackExertSlot {
     source: ObjectView,
     line: u16,
     trigger: Option<u16>,
-    paid: bool,
+    due: bool,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -181,7 +181,7 @@ impl Game {
                                 source: world.object_view(attack.card),
                                 line: group.line,
                                 trigger,
-                                paid: false,
+                                due: false,
                             });
                         }
                     }
@@ -219,21 +219,46 @@ impl Game {
             .as_mut()
             .or_rollback("optional attack exert");
         // Announce optional attack costs before committing any exert (CR 508.1g–j).
-        exert.slots[exert.next].paid = paid;
+        exert.slots[exert.next].due = paid;
         exert.next += 1;
         if exert.next == exert.slots.len() {
             self.begin_attack_enlist(player);
         }
     }
 
-    pub(super) fn chosen_attack_exertions(&self) -> impl Iterator<Item = ObjectRef> + '_ {
+    pub(super) fn unpaid_attack_exertions(&self) -> impl Iterator<Item = (ObjectRef, u16)> + '_ {
         self.state.attack_exert.iter().flat_map(|exert| {
             exert
                 .slots
                 .iter()
-                .filter(|slot| slot.paid)
-                .map(|slot| slot.source.reference)
+                .filter(|slot| slot.due)
+                .map(|slot| (slot.source.reference, slot.line))
         })
+    }
+
+    pub(super) fn chosen_attack_exertions(&self) -> impl Iterator<Item = ObjectRef> + '_ {
+        self.unpaid_attack_exertions().map(|(object, _)| object)
+    }
+
+    pub(super) fn pay_one_attack_exertion(
+        &mut self,
+        player: Player,
+        attacker: ObjectRef,
+        line: u16,
+    ) {
+        let exert = self
+            .state
+            .attack_exert
+            .as_mut()
+            .or_rollback("attack exertion");
+        let slot = (&mut exert.slots)
+            .into_iter()
+            .find(|slot| slot.due && slot.source.reference == attacker && slot.line == line)
+            .or_rollback("announced exertion");
+        slot.due = false;
+        let slot = slot.clone();
+        let observers = self.exert_observers(player);
+        self.pay_exert_slot(player, slot, &observers);
     }
 
     pub(super) fn attack_exertions_payable_in<W: CharacteristicWorld + ?Sized>(
@@ -251,37 +276,46 @@ impl Game {
         let Some(exert) = self.state.attack_exert.take() else {
             return;
         };
-        if !exert.slots.iter().any(|slot| slot.paid) {
+        if !exert.slots.iter().any(|slot| slot.due) {
             return;
         }
         let observers = self.exert_observers(player);
-        for slot in exert.slots.into_iter().filter(|slot| slot.paid) {
-            // CR 508.1j comes before 508.1k. A changed controller or type
-            // can remove the permanent from the attack, but it can still be exerted.
-            let object = slot.source.reference;
-            self.commit_exertion(object, player, &observers);
+        for slot in exert.slots.into_iter().filter(|slot| slot.due) {
+            self.pay_exert_slot(player, slot, &observers);
+        }
+    }
 
-            let Some(trigger) = slot.trigger else {
-                continue;
-            };
-            let chosen_origin = slot
-                .source
-                .temporary_copy
-                .as_ref()
-                .map(|copy| copy.active_origin);
-            if self.state.objects[object.card as usize].card != slot.source.card
-                || self.copy_ability_origin(object) != chosen_origin
-            {
-                // A locked cost survives loss of its template. The linked
-                // trigger still needs the same live ability acquisition.
-                continue;
-            }
-            let source = self.object_view(object.card);
-            if self.queue_trigger(&source, usize::from(trigger)) {
-                let packet = self.state.pending_trigger_mut();
-                packet.event_player = Some(player);
-                packet.refer_objects([object]);
-            }
+    fn pay_exert_slot(
+        &mut self,
+        player: Player,
+        slot: AttackExertSlot,
+        observers: &[(ObjectView, usize)],
+    ) {
+        // CR 508.1j comes before 508.1k. A changed controller or type
+        // can remove the permanent from the attack, but it can still be exerted.
+        let object = slot.source.reference;
+        self.commit_exertion(object, player, observers);
+
+        let Some(trigger) = slot.trigger else {
+            return;
+        };
+        let chosen_origin = slot
+            .source
+            .temporary_copy
+            .as_ref()
+            .map(|copy| copy.active_origin);
+        if self.state.objects[object.card as usize].card != slot.source.card
+            || self.copy_ability_origin(object) != chosen_origin
+        {
+            // A locked cost survives loss of its template. The linked
+            // trigger still needs the same live ability acquisition.
+            return;
+        }
+        let source = self.object_view(object.card);
+        if self.queue_trigger(&source, usize::from(trigger)) {
+            let packet = self.state.pending_trigger_mut();
+            packet.event_player = Some(player);
+            packet.refer_objects([object]);
         }
     }
 }

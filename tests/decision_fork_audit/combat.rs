@@ -456,3 +456,73 @@ fn immediate_prevention_damage(audit: &mut Audit) {
     assert!(t.game().state.stack.is_empty());
     assert!(t.game().observe(P1).chosen_source_shields.is_none());
 }
+
+#[test]
+fn optional_exile_of_a_blocking_opponent_reconstructs_its_event_and_link() {
+    const BLADE: CardRules = CardRules {
+        effect: Effect::Permanent,
+        triggers: &[TriggeredAbility::untargeted(
+            TriggerCondition::EquippedCreatureBlocksOrBecomesBlocked,
+            &[Instruction::ChooseObjects {
+                kind: EffectChoiceKind::ExileBlockingOpponentLinked(0),
+                players: PlayerSet::Controller,
+                filter: SacrificeFilter::ANY,
+                amount: AmountValue::Fixed(1),
+                optional_skip: Some(0),
+            }],
+        )],
+        static_groups: &[StaticAbilityGroup {
+            line: 2,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[StaticAbilityFragment::OpponentCannotCastAbilityLinkedNames(
+                0,
+            )],
+        }],
+        activated: &[ActivatedAbility::equip(ManaCost::with_symbols(3, &[]))],
+        ..CardRules::EMPTY
+    };
+    let mut audit = Audit::default();
+    for decline in [false, true] {
+        let mut t = Deal::new(&["Grizzly Bears", "Short Sword"])
+            .other(&["Bear Cub", "Hill Giant"])
+            .rules("Short Sword", &BLADE)
+            .rules("Grizzly Bears", &ORDINARY)
+            .rules("Hill Giant", &ORDINARY)
+            .rules("Bear Cub", &ORDINARY)
+            .start(&mut audit);
+        t.resolve("Short Sword");
+        t.announce_ability("Short Sword", 0);
+        t.target_card("Grizzly Bears");
+        t.finish_payment();
+        t.pass();
+        t.until(K::Attackers);
+        let attacker = t.id("Grizzly Bears");
+        t.act(Action::Attack { card: attacker });
+        t.act(Action::FinishAttackers);
+        t.until(K::Blockers);
+        for name in ["Hill Giant", "Bear Cub"] {
+            t.act(Action::Block {
+                blocker: t.id(name),
+                attacker,
+            });
+        }
+        t.act(Action::FinishBlockers);
+        t.pass();
+        assert_eq!(t.kind(), K::EffectChoice);
+        t.reject(Action::SelectResolutionExile {
+            object: t.game().object_ref(attacker),
+        });
+        if decline {
+            t.act(Action::ChooseOptional { accept: false });
+        } else {
+            t.act(Action::SelectResolutionExile {
+                object: t.game().object_ref(t.id("Bear Cub")),
+            });
+        }
+        assert_eq!(
+            t.game().observe(P1).ability_exile_links.len(),
+            usize::from(!decline)
+        );
+    }
+    audit.check(&[K::EffectChoice]);
+}

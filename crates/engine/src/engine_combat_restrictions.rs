@@ -6,13 +6,22 @@ use crate::cards::{BATTLE_KIND, CREATURE_KIND, PLANESWALKER_KIND};
 mod defender_requirements;
 use defender_requirements::{SpecificAttackRoutes, maximum_specific_attack_matching};
 
-/// An immutable attacker visit can query every creature repeatedly. Pool
+/// An immutable combat visit can query every creature repeatedly. Pool
 /// active requirement groups by controller, subtype and exact attachment
 /// once, retaining an exclusion for each "other" provider.
 #[derive(Default)]
-pub(super) struct StaticAttackRequirements {
+pub(super) struct StaticCombatRequirements {
     controlled: [usize; 2],
     attached: linear::IdMap<usize>,
+    attached_blocks: linear::IdMap<usize>,
+    attached_lures: linear::IdMap<usize>,
+    all_defenders: linear::IdSet,
+    defending_creatures: Vec<CardId>,
+    company: linear::IdSet,
+    needs_company: [bool; 2],
+    required_types: [std::collections::BTreeSet<&'static str>; 2],
+    needs_enchantment: linear::IdSet,
+    defender_qualifies: [bool; 2],
     // The keys come from printed subtype predicates. More copies of a
     // provider only update the corresponding counts and exact exceptions.
     subtypes: std::collections::BTreeMap<&'static str, SubtypeRequirements>,
@@ -24,9 +33,10 @@ struct SubtypeRequirements {
     exceptions: linear::IdMap<usize>,
 }
 
-impl StaticAttackRequirements {
+impl StaticCombatRequirements {
     pub(super) fn new(game: &Game) -> Self {
         use crate::cards::StaticAbilityFragment as F;
+        use ability_world::CharacteristicWorld;
         let mut rules = Self::default();
         let query = std::cell::LazyCell::new(|| game.characteristic_query());
         for &provider in legality_work::rows(&game.state.static_sources) {
@@ -36,41 +46,138 @@ impl StaticAttackRequirements {
             let object = &game.state.objects[provider as usize];
             let controller = object.controller.index();
             let source = game.object_ref(provider);
-            for (index, group) in object.card.static_ability_groups().iter().enumerate() {
-                let Some(fragment) = group.fragments.iter().find(|f| {
+            for (index, group) in query
+                .definition(provider)
+                .static_ability_groups()
+                .iter()
+                .enumerate()
+            {
+                for fragment in group.fragments.iter().filter(|f| {
                     matches!(
                         f,
                         F::ControlledCreaturesAttackEachCombat
                             | F::ControlledSubtypeAttacksEachCombat(_)
                             | F::OtherControlledSubtypeAttacksEachCombat(_)
                             | F::AttachedCreatureAttacksEachCombat
+                            | F::AttachedCreatureBlocksEachCombat
+                            | F::AttachedAttackerMustBeBlockedByAll
+                            | F::MustBeBlockedByEachDefenderOrNone
+                            | F::AttachedCreatureCantAttackAlone
+                            | F::CantAttackAlone
+                            | F::AttackRequiresDefenderEnchantment
+                            | F::ControlledAttacksRequireSubtype(_)
                     )
-                }) else {
-                    continue;
-                };
-                if !query.continuous_group_available(source, index, group) {
+                }) {
+                    if !query.continuous_group_available(source, index, group) {
+                        continue;
+                    }
+                    match *fragment {
+                        F::ControlledCreaturesAttackEachCombat => rules.controlled[controller] += 1,
+                        F::ControlledAttacksRequireSubtype(kind) => {
+                            rules.required_types[controller].insert(kind);
+                        }
+                        F::AttackRequiresDefenderEnchantment => {
+                            rules.needs_enchantment.insert(provider);
+                        }
+                        F::CantAttackAlone => {
+                            rules.company.insert(provider);
+                            rules.needs_company[controller] = true;
+                        }
+                        F::MustBeBlockedByEachDefenderOrNone => {
+                            if game.state.active == object.controller {
+                                rules.all_defenders.insert(provider);
+                            }
+                        }
+                        F::AttachedCreatureCantAttackAlone
+                        | F::AttachedAttackerMustBeBlockedByAll
+                        | F::AttachedCreatureBlocksEachCombat => {
+                            if let Some(bearer) = object.attached_to
+                                && game.object_ref(bearer.card) == bearer
+                                && query.attached(source, bearer.card)
+                            {
+                                if matches!(fragment, F::AttachedCreatureCantAttackAlone) {
+                                    rules.company.insert(bearer.card);
+                                    rules.needs_company
+                                        [game.object(bearer.card).controller.index()] = true;
+                                } else if matches!(fragment, F::AttachedAttackerMustBeBlockedByAll)
+                                {
+                                    *rules.attached_lures.entry(linear::identity(Some(bearer))) +=
+                                        1;
+                                } else {
+                                    *rules.attached_blocks.entry(linear::identity(Some(bearer))) +=
+                                        1;
+                                }
+                            }
+                        }
+                        F::AttachedCreatureAttacksEachCombat => {
+                            if let Some(bearer) = object.attached_to {
+                                *rules.attached.entry(linear::identity(Some(bearer))) += 1;
+                            }
+                        }
+                        F::ControlledSubtypeAttacksEachCombat(subtype)
+                        | F::OtherControlledSubtypeAttacksEachCombat(subtype) => {
+                            let row = rules.subtypes.entry(subtype).or_default();
+                            row.counts[controller] += 1;
+                            if matches!(fragment, F::OtherControlledSubtypeAttacksEachCombat(_)) {
+                                *row.exceptions.entry(linear::identity(Some(source))) += 1;
+                            }
+                        }
+                        _ => unreachable!(),
+                    }
+                }
+            }
+        }
+        if rules.needs_enchantment.len() != 0 {
+            // Each Aura can witness a different player's qualification through its
+            // bearer. Check each attachment edge once, including noncreature lands.
+            for (index, object) in game.state.objects.rows().enumerate() {
+                if object.zone != Zone::Battlefield {
                     continue;
                 }
-                match *fragment {
-                    F::ControlledCreaturesAttackEachCombat => rules.controlled[controller] += 1,
-                    F::AttachedCreatureAttacksEachCombat => {
-                        if let Some(bearer) = object.attached_to {
-                            *rules.attached.entry(linear::identity(Some(bearer))) += 1;
-                        }
-                    }
-                    F::ControlledSubtypeAttacksEachCombat(subtype)
-                    | F::OtherControlledSubtypeAttacksEachCombat(subtype) => {
-                        let row = rules.subtypes.entry(subtype).or_default();
-                        row.counts[controller] += 1;
-                        if matches!(fragment, F::OtherControlledSubtypeAttacksEachCombat(_)) {
-                            *row.exceptions.entry(linear::identity(Some(source))) += 1;
-                        }
-                    }
-                    _ => unreachable!(),
+                let id = index as CardId;
+                if query.kinds(id) & 32 != 0 {
+                    rules.defender_qualifies[object.controller.index()] = true;
+                }
+                if let Some(bearer) = object.attached_to
+                    && query.is_aura(id)
+                    && query.attachment_link(game.object_ref(id), bearer)
+                {
+                    rules.defender_qualifies[game.object(bearer.card).controller.index()] = true;
+                }
+            }
+        }
+        if rules.all_defenders.len() != 0 {
+            for (index, object) in game.state.objects.rows().enumerate() {
+                let id = index as CardId;
+                if object.zone == Zone::Battlefield
+                    && object.controller != game.state.active
+                    && query.kinds(id) & CREATURE_KIND != 0
+                {
+                    rules.defending_creatures.push(id);
                 }
             }
         }
         rules
+    }
+
+    pub(super) fn all_defenders(&self, attacker: CardId) -> Option<&[CardId]> {
+        self.all_defenders
+            .contains(attacker)
+            .then_some(&self.defending_creatures)
+    }
+
+    pub(super) fn attached_lure_count(&self, attacker: ObjectRef) -> usize {
+        self.attached_lures
+            .get(linear::identity(Some(attacker)))
+            .copied()
+            .unwrap_or(0)
+    }
+
+    pub(super) fn attached_block_count(&self, blocker: ObjectRef) -> usize {
+        self.attached_blocks
+            .get(linear::identity(Some(blocker)))
+            .copied()
+            .unwrap_or(0)
     }
 
     fn count(&self, game: &Game, recipient: ObjectRef) -> usize {
@@ -109,13 +216,21 @@ pub(super) struct CombatPayment {
     pub player: Player,
     pub generic: u32,
     pub declaration: CombatDeclaration,
+    pub return_enchantments: usize,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, Serialize)]
 pub struct AttackPaymentView {
     pub player: Player,
     pub generic: u32,
+    /// Number of controlled enchantments still due after spending mana.
+    #[serde(skip_serializing_if = "is_zero_count")]
+    pub return_enchantments: usize,
 }
+fn is_zero_count(count: &usize) -> bool {
+    *count == 0
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl CombatPayment {
     pub(super) fn bytes(&self) -> usize {
@@ -473,9 +588,36 @@ impl Game {
                             matches!(
                                 fragment,
                                 crate::cards::StaticAbilityFragment::SourceCombatDeclarationTax(_)
+                                | crate::cards::StaticAbilityFragment::AttackReturnControlledEnchantment
                             )
                         })
                 })
+    }
+
+    fn has_attack_return_cost(&self, card: CardId) -> bool {
+        self.active_rule_fragment(card, |fragment| {
+            matches!(
+                fragment,
+                crate::cards::StaticAbilityFragment::AttackReturnControlledEnchantment
+            )
+        })
+    }
+
+    fn has_source_attack_cost(&self, card: CardId) -> bool {
+        self.source_declaration_tax(card) != 0 || self.has_attack_return_cost(card)
+    }
+
+    /// Costs become locked after declarations and taps. Funding worlds must
+    /// retain the same obligation even if a mana ability removes its provider.
+    pub(super) fn attack_returns_due(&self) -> usize {
+        if let Some(payment) = &self.state.combat_payment {
+            return payment.return_enchantments;
+        }
+        self.state
+            .selected_attackers
+            .iter()
+            .filter(|attack| self.has_attack_return_cost(attack.card))
+            .count()
     }
 
     pub(super) fn selected_attack_tax(&self) -> u32 {
@@ -583,6 +725,11 @@ impl Game {
         let payment = CombatPayment {
             player,
             generic,
+            return_enchantments: if matches!(declaration, CombatDeclaration::Attack(_)) {
+                self.attack_returns_due()
+            } else {
+                0
+            },
             declaration,
         };
         self.state.pending = payment.pending();
@@ -591,6 +738,31 @@ impl Game {
 
     pub(super) fn pay_combat_tax(&mut self, actor: Player, payment: Mana) {
         self.spend_mana_for(actor, payment, mana_lots::Purpose::Other);
+        if let Some(request) = &mut self.state.combat_payment
+            && request.return_enchantments != 0
+        {
+            request.generic = 0;
+            return;
+        }
+        self.finish_combat_payment(actor);
+    }
+
+    pub(super) fn pay_attack_return(&mut self, object: ObjectRef) {
+        // CR 508.1j. A linked return can change which observers see a
+        // later exertion or enlistment. Leave other costs pending here.
+        let events = self.move_objects_raw(&[object.card], Zone::Hand);
+        self.finish_zone_events(&events, &[]);
+        let request = self
+            .state
+            .combat_payment
+            .as_mut()
+            .or_rollback("attack return");
+        // Keep ownership of the declaration until every replacement and
+        // linked return caused by this payment has finished.
+        request.return_enchantments -= 1;
+    }
+
+    pub(super) fn finish_combat_payment(&mut self, actor: Player) {
         let context = self
             .state
             .combat_payment
@@ -666,6 +838,13 @@ impl Game {
         preview.refresh_continuous_designations();
         f(&preview)
     }
+    pub(super) fn attack_payment_required(&self) -> bool {
+        self.has_attack_tax_provider()
+            && self.after_attacker_taps(&self.state.selected_attackers, |preview| {
+                preview.selected_attack_tax() != 0 || preview.attack_returns_due() != 0
+            })
+    }
+
     pub(super) fn projected_attack_tax(&self) -> u32 {
         if !self.has_attack_tax_provider() {
             return 0;
@@ -725,14 +904,13 @@ impl Game {
                 })
                 || self.source_ignores_defender(actor, id))
             && !self.combat_restricted(id, true)
-            && !self.state.static_sources.iter().any(|&source|{
-                let provider=&self.state.objects[source as usize];
-                provider.controller==actor && self.on_battlefield(source)
-                    && provider.card.static_fragments().any(|fragment|{
-                        matches!(*fragment,crate::cards::StaticAbilityFragment::ControlledAttacksRequireSubtype(subtype)
-                        if !self.has_subtype(id,subtype) && self.continuous_fragment_available(source,|f| std::ptr::eq(f, fragment)))
-                    })
-            })
+            && {
+                let rules = ability_evaluation::static_combat_requirements(self);
+                let required = &rules.required_types[actor.index()];
+                legality_work::charge(required.len());
+                (!rules.needs_enchantment.contains(id) || rules.defender_qualifies[actor.other().index()])
+                    && required.iter().all(|&kind| self.has_subtype(id, kind))
+            }
     }
 
     fn source_ignores_defender(&self, player: Player, id: CardId) -> bool {
@@ -865,14 +1043,9 @@ impl Game {
             return this_combat;
         }
         let query = std::cell::OnceCell::new();
-        let granted = self
-            .state
-            .self_granted_abilities
-            .iter()
-            .flat_map(|rows| rows.iter())
+        let granted = ability_evaluation::combat_grants(self, recipient)
             .filter(|row| {
-                row.recipient == recipient
-                    && row.kind == SelfGrantedAbilityKind::AttacksEachCombat
+                row.kind == SelfGrantedAbilityKind::AttacksEachCombat
                     && row.expires_turn.is_none_or(|turn| turn == self.state.turn)
                     && query
                         .get_or_init(|| self.characteristic_query())
@@ -913,7 +1086,7 @@ impl Game {
         if self.state.static_sources.is_empty() {
             return found;
         }
-        let rules = ability_evaluation::static_attack_requirements(self);
+        let rules = ability_evaluation::static_combat_requirements(self);
         found + rules.count(self, recipient).min(LIMIT - found)
     }
 
@@ -1055,17 +1228,12 @@ impl Game {
         })
     }
     fn attack_requires_company(&self, id: CardId) -> bool {
-        self.active_rule_fragment(id, |fragment| {
-            matches!(
-                fragment,
-                crate::cards::StaticAbilityFragment::CantAttackAlone
-            )
-        })
+        ability_evaluation::static_combat_requirements(self)
+            .company
+            .contains(id)
     }
     pub(super) fn has_combat_company_rule(&self, player: Player) -> bool {
-        self.state.static_sources.iter().copied().any(|id| {
-            self.state.objects[id as usize].controller == player && self.attack_requires_company(id)
-        })
+        ability_evaluation::static_combat_requirements(self).needs_company[player.index()]
     }
     pub(super) fn attack_declaration_has_company(&self, attacks: &[Attacker]) -> bool {
         !matches!(attacks, [sole] if self.attack_requires_company(sole.card))
@@ -1324,7 +1492,7 @@ impl Game {
                     let (_, walker_cost) = preview.attack_controller_taxes(actor.other());
                     let tax = preview.selected_attack_tax();
                     walker_cost == 0
-                        && (position.is_some() || preview.source_declaration_tax(card) == 0)
+                        && (position.is_some() || !preview.has_source_attack_cost(card))
                         && tax <= *chosen_tax.get_or_init(|| self.projected_attack_tax())
                         && preview.combat_tax_fundable(actor, tax)
                 });
@@ -1440,8 +1608,7 @@ impl Game {
                     || company
                     || defender_requirements != 0)
                     && (!extending || declarations[id as usize].is_none())
-                    && (declarations[id as usize].is_some()
-                        || self.source_declaration_tax(id) == 0)
+                    && (declarations[id as usize].is_some() || !self.has_source_attack_cost(id))
                     && self.can_declare_attacker(actor, id))
                 .then_some((id, count, player_count))
             })
@@ -1717,7 +1884,7 @@ impl Game {
         let company = self.attack_declaration_has_company(&chosen);
         let source_tax = legality_work::rows(&chosen)
             .iter()
-            .any(|attack| self.source_declaration_tax(attack.card) != 0);
+            .any(|attack| self.has_source_attack_cost(attack.card));
         let specific = self
             .active_planeswalker_attack_requirements()
             .next()
@@ -1831,7 +1998,7 @@ impl Game {
                                     blocked: false,
                                 },
                             ];
-                            let free = self.source_declaration_tax(other) == 0
+                            let free = !self.has_source_attack_cost(other)
                                 && match route {
                                     CombatDefender::Player(_) => player_cost == 0,
                                     CombatDefender::Planeswalker(_) => walker_cost == 0,
@@ -1941,7 +2108,7 @@ impl Game {
             })
             .take(COMBATANTS)
         {
-            if !self.can_declare_attacker(actor, id) || self.source_declaration_tax(id) != 0 {
+            if !self.can_declare_attacker(actor, id) || self.has_source_attack_cost(id) {
                 continue;
             }
             let (battles, walkers) = defenders.get_or_init(|| {
@@ -2080,12 +2247,12 @@ impl Game {
         let mut allowing_omissions = 1usize;
         for &card in &inventory.attackers {
             let position = positions[card as usize];
-            let source_price = self.source_declaration_tax(card);
-            if position.is_none() && source_price != 0 || !self.can_declare_attacker(actor, card) {
+            let paid_source = self.has_source_attack_cost(card);
+            if position.is_none() && paid_source || !self.can_declare_attacker(actor, card) {
                 continue;
             }
             let already_paying = position.is_some_and(|index| {
-                source_price != 0
+                paid_source
                     || chosen[index]
                         .defender
                         .is_some_and(|defender| destination_price(defender) != 0)
@@ -2193,7 +2360,7 @@ impl Game {
         }
         if legality_work::rows(chosen)
             .iter()
-            .any(|attack| self.source_declaration_tax(attack.card) != 0)
+            .any(|attack| self.has_source_attack_cost(attack.card))
         {
             return self.paid_source_attack_requirements_complete(actor, chosen);
         }
@@ -2251,7 +2418,7 @@ impl Game {
                         && !player_required
                         && self.player_attack_requirement_count(id) == 0)
                         || !self.can_declare_attacker(actor, id)
-                        || self.source_declaration_tax(id) != 0
+                        || self.has_source_attack_cost(id)
                         || chosen.is_empty() && self.attack_requires_company(id)
                     {
                         return true;
@@ -2383,10 +2550,15 @@ impl Game {
                     && source_linked_effects::active(self, row)
             })
         }) || self.combat_restriction_from(id, id, attack)
-            || self
-                .state
-                .attachment_sources
-                .iter()
-                .any(|&source| self.combat_restriction_from(source, id, attack))
+            || (!self.state.attachment_sources.is_empty() && {
+                let index = ability_evaluation::contributor_providers(self);
+                let candidates = index.as_ref().map_or_else(
+                    || legality_work::rows(&self.state.attachment_sources),
+                    |index| index.attachments_for(self.object_ref(id)),
+                );
+                candidates
+                    .iter()
+                    .any(|&source| self.combat_restriction_from(source, id, attack))
+            })
     }
 }

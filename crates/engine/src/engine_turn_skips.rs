@@ -159,6 +159,8 @@ impl Game {
                 self.state.pending = Pending::SpendTurnSkip { player };
                 return false;
             }
+            // Without a competing finite skip, the replacement applies to
+            // every remaining turn of this insertion.
             schedule.pending.pop();
         }
         true
@@ -170,8 +172,7 @@ impl Game {
             .turn_schedule
             .as_mut()
             .or_rollback("extra turn schedule")
-            .pending
-            .pop()
+            .take_one()
             .or_rollback("extra turn to skip");
         if spend {
             let skips = self

@@ -653,6 +653,22 @@ name = "ori_complete_games"
 path = "tests/ori_complete_games.rs"
 
 [[test]]
+name = "bng_scenarios"
+path = "tests/suite_bng_scenarios.rs"
+
+[[test]]
+name = "bng_complete_games"
+path = "tests/bng_complete_games.rs"
+
+[[test]]
+name = "jou_scenarios"
+path = "tests/suite_jou_scenarios.rs"
+
+[[test]]
+name = "jou_complete_games"
+path = "tests/jou_complete_games.rs"
+
+[[test]]
 name = "m15_scenarios"
 path = "tests/suite_m15_scenarios.rs"
 

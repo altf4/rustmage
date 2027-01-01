@@ -96,6 +96,7 @@ pub(in crate::engine) fn simple_clause(
     clause: CastCostClause,
     additional: Option<AdditionalCost>,
     spell: Option<Card>,
+    sacrifice_count_x: bool,
 ) -> bool {
     match clause {
         CastCostClause::Mana | CastCostClause::Harmonize(_) => true,
@@ -104,12 +105,9 @@ pub(in crate::engine) fn simple_clause(
         }
         CastCostClause::Additional => additional.is_some_and(|cost| {
             matches!(cost.kind, EffectChoiceKind::UntapCreatures(amount) if amount.get() == 1)
+                || sacrifice_count_x
+                    && matches!(cost.kind, EffectChoiceKind::SacrificePermanents(_))
                 || spell.is_some_and(|card| match cost.kind {
-                    EffectChoiceKind::SacrificePermanents(_) => {
-                        card.additional_cost().is_some_and(|printed| {
-                            printed.kind == EffectChoiceKind::SacrificeXPermanents
-                        })
-                    }
                     EffectChoiceKind::DiscardXCards(Some(_)) => {
                         card.additional_cost().is_some_and(|printed| {
                             printed.kind == EffectChoiceKind::DiscardXCards(None)
@@ -184,6 +182,7 @@ impl Game {
                                         frame.item.source
                                             .filter(|_| frame.item.kind == StackKind::Spell)
                                             .map(|source| source.card),
+                                        frame.sacrifice_count_x_filter().is_some(),
                                     )
                             })
                     })

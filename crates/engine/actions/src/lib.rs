@@ -206,11 +206,13 @@ pub enum CombatDefender {
 pub enum BattlefieldPile {
     First,
     Second,
+    Third,
 }
 
 #[doc(hidden)]
 impl BattlefieldPile {
-    pub const ALL: [Self; 2] = [Self::First, Self::Second];
+    pub const PAIR: [Self; 2] = [Self::First, Self::Second];
+    pub const ALL: [Self; 3] = [Self::First, Self::Second, Self::Third];
 
     pub fn index(self) -> usize {
         self as usize
@@ -325,7 +327,7 @@ pub enum LibraryDestination {
     Graveyard,
     Shuffle,
     SecondFromTop,
-    NthFromTop(u16),
+    NthFromTop(u32),
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -590,6 +592,7 @@ define_actions! {
     ChooseGameLossReplacement { source: ObjectRef },
     ChooseGameLossDestination { exile: bool },
     ChooseManaExpiryReplacement { color: ChoiceColor },
+    ChooseColorlessManaExpiryReplacement,
     ChooseMeldOrder { first: ObjectRef },
     ChooseMergeOrder { first: ObjectRef },
     ChooseMutationPlacement { on_top: bool },
@@ -836,6 +839,8 @@ define_actions! {
     ChooseEntryDevour { object: ObjectRef },
     FinishEntryDevour,
     ChooseEntryRiot { counter: bool },
+    ChooseEntryTributeOrder { tribute_first: bool },
+    ChooseEntryTribute { pay: bool },
     ChooseCreatureType { creature_type: crate::cards::CreatureType },
     ChooseEntryLife {
         pay: bool,
@@ -1152,6 +1157,10 @@ define_actions! {
     ChooseAttackExert { exert: bool },
     CancelAttackDeclaration,
     PayAttackCost { payment: Mana },
+    // Pay an announced optional cost before the next enchantment return.
+    PayAttackExert { attacker: ObjectRef, ability_line: u16 },
+    PayEnlist { contributor: ObjectRef },
+    ChooseAttackReturn { object: ObjectRef },
     AbortAttackPayment,
     CancelBlockDeclaration,
     PayBlockCost { payment: Mana },

@@ -298,6 +298,38 @@ impl Game {
         self.shuffle_into_owners_libraries(&ids);
     }
 
+    pub(super) fn shuffle_source_and_combat_opponents(&mut self, item: &SpellView) {
+        let Some((source, _)) = item.source_identity() else {
+            return;
+        };
+        let mut ids = Vec::new();
+        let live;
+        let opponents = if self.on_battlefield(source.card)
+            && self.object_ref(source.card) == source
+        {
+            ids.push(source.card);
+            live =
+                SourceCombatOpponent::capture(source.card, &self.state.blocks, &self.state.objects);
+            Some(&live)
+        } else {
+            item.targeting_lki
+                .as_ref()
+                .and_then(|facts| facts.source_combat_opponents.as_ref())
+        };
+        for opponent in opponents.into_iter().flat_map(|rows| rows.iter()) {
+            let other = opponent.reference;
+            if self.on_battlefield(other.card)
+                && self.object_ref(other.card) == other
+                && self.is_creature(other.card)
+            {
+                ids.push(other.card);
+            }
+        }
+        if !ids.is_empty() {
+            self.shuffle_into_owners_libraries(&ids);
+        }
+    }
+
     pub(super) fn shuffle_into_owners_libraries(&mut self, ids: &[CardId]) {
         let mut owners = [false; 2];
         for &id in ids {
