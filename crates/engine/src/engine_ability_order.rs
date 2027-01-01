@@ -35,6 +35,7 @@ pub(super) enum GrantedAbilityKind {
     PlaneswalkerAttackLimit,
     EquippedCreatureDeathMultiplier,
     EquippedCreatureBonus,
+    Intimidate,
     UntappedSelfKeywords(Keywords),
     LookAtLibraryTop,
     TargetTax(u32),

@@ -269,6 +269,7 @@ impl StaticBlockRules {
                 .entry(linear::identity(Some(game.object_ref(attack.card))));
         }
         let query = std::cell::LazyCell::new(|| game.characteristic_query());
+        let mut checked_intimidate = linear::IdSet::default();
         // A single spell can grant an ability to the entire battlefield. Read
         // the metered grant rows once for this visit, regardless of pair count.
         if let Some(grants) = &game.state.self_granted_abilities {
@@ -303,6 +304,14 @@ impl StaticBlockRules {
                     let evasion = rules.evasion.entry(linear::identity(Some(bearer)));
                     for fragment in group.fragments {
                         evasion.include(fragment);
+                        // Several Auras can share a bearer. Inspect its surviving
+                        // layer-six grants once, even if every grant was removed.
+                        if matches!(fragment, AttachedIntimidate)
+                            && checked_intimidate.insert(linear::identity(Some(bearer)))
+                            && query.has_attached_intimidate(bearer)
+                        {
+                            rules.granted_intimidate.insert(linear::identity(Some(bearer)));
+                        }
                     }
                 }
                 for fragment in group.fragments {

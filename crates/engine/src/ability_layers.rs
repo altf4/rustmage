@@ -1567,6 +1567,8 @@ pub enum StaticAbilityFragment {
     Landwalk(BasicLandType),
     /// This creature can be blocked only by artifact creatures or creatures sharing a color.
     Intimidate,
+    /// A layer-six grant to the current bearer, removable with its abilities.
+    AttachedIntimidate,
     /// Creatures enchanted by an Aura you control cannot attack you or your planeswalkers.
     AuraEnchantedCantAttackController,
     /// The source's evasion ability excludes blockers with an effective subtype.

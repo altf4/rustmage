@@ -2970,6 +2970,7 @@ pub(super) fn grant_recipients(fragment: &StaticAbilityFragment) -> Option<Layer
             ..
         } => LayerSixRecipients::Source,
         AttachmentKeywords(..)
+        | AttachedIntimidate
         | AttachmentConditionalBonus { .. }
         | EnchantedEquipmentGrantsBonus(_)
         | EquippedCreatureGrantsSelfKeywordsWhileUntapped(_)
@@ -3139,12 +3140,14 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
     if matches!(
         fragment,
         StaticAbilityFragment::EnchantedEquipmentGrantsBonus(_)
+            | StaticAbilityFragment::AttachedIntimidate
             | StaticAbilityFragment::EquippedCreatureGrantsSelfKeywordsWhileUntapped(_)
     ) {
         if !world.attached(source, id) {
             return None;
         }
         let ability = match *fragment {
+            StaticAbilityFragment::AttachedIntimidate => GrantedAbilityKind::Intimidate,
             StaticAbilityFragment::EnchantedEquipmentGrantsBonus(_) if world.is_equipment(id) => {
                 GrantedAbilityKind::EquippedCreatureBonus
             }
@@ -4292,6 +4295,7 @@ fn other_ability_effects<W: CharacteristicWorld + ?Sized>(
                 && source.card.static_fragments().any(|fragment| matches!(
                         fragment,
                         StaticAbilityFragment::SourceEntryModeActivation { .. }
+                            | StaticAbilityFragment::AttachedIntimidate
                             | StaticAbilityFragment::EnchantedEquipmentGrantsBonus(_)
                         | StaticAbilityFragment::EquippedCreatureGrantsSelfKeywordsWhileUntapped(_)
                             | StaticAbilityFragment::CounterRule(..)
@@ -5371,6 +5375,7 @@ pub(super) fn apply_rule_effects<W: CharacteristicWorld + ?Sized>(
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 pub enum GrantedStaticRule {
+    Intimidate,
     PlaneswalkerAttackLimit,
     EquippedCreatureDeathMultiplier,
     EquippedCreatureBonus,

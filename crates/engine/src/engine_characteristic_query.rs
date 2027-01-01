@@ -2577,6 +2577,15 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                 .fold(0, u64::saturating_add)
         })
     }
+    pub(super) fn has_attached_intimidate(&self, bearer: ObjectRef) -> bool {
+        self.object_ref(bearer.card) == bearer
+            && self.evaluation.as_ref().is_some_and(|value| {
+                value.result.objects[bearer.card as usize]
+                    .grants
+                    .iter()
+                    .any(|grant| grant.kind == ability_order::GrantedAbilityKind::Intimidate)
+            })
+    }
     pub(super) fn equipped_death_multiplier_available(
         &self,
         bearer: CardId,
@@ -2673,6 +2682,9 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                     static_rule: match grant.kind {
                         ability_order::GrantedAbilityKind::UntappedSelfKeywords(keywords) =>
                             Some(ability_evaluation::GrantedStaticRule::UntappedSelfKeywords(keywords)),
+                        ability_order::GrantedAbilityKind::Intimidate => {
+                            Some(ability_evaluation::GrantedStaticRule::Intimidate)
+                        }
                         ability_order::GrantedAbilityKind::EquippedCreatureBonus => {
                             Some(ability_evaluation::GrantedStaticRule::EquippedCreatureBonus)
                         }

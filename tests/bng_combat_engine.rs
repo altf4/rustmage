@@ -1241,3 +1241,107 @@ fn a_lure_rechecks_aura_and_equipment_evasion_after_power_and_ability_changes() 
     assert_eq!(Game::take_static_block_rule_rows(), 4);
     assert_eq!(Game::take_live_attachment_rule_rows(), 0);
 }
+
+const INTIMIDATE_AURA: CardRules = CardRules {
+    static_groups: &[StaticAbilityGroup {
+        line: 1,
+        first_layer: AbilityLayer::Ability,
+        fragments: &[StaticAbilityFragment::AttachedIntimidate],
+    }],
+    ..LURE
+};
+
+#[test]
+fn attached_intimidate_tracks_both_ability_layers_and_live_colors() {
+    let aura = Card::from_name("Pacifism").unwrap();
+    let _rules = fixture_rules::activate(&[(aura, &INTIMIDATE_AURA)]);
+    let mut game = scenario(P);
+    let first = put(&mut game, P, "Grizzly Bears", Zone::Battlefield);
+    let second = put(&mut game, P, "Bear Cub", Zone::Battlefield);
+    let green = put(&mut game, Q, "Bear Cub", Zone::Battlefield);
+    let red = put(&mut game, Q, "Hill Giant", Zone::Battlefield);
+    let artifact = put(&mut game, Q, "Ornithopter", Zone::Battlefield);
+    let source = spawn(&mut game, Q, aura, Zone::Battlefield);
+    let provider = game.object_ref(source);
+    game.reattach_battlefield_aura(provider, game.object_ref(first));
+    combat(&mut game, &[first, second]);
+    reject(&mut game, block(red, first));
+    for allowed in [
+        block(green, first),
+        block(artifact, first),
+        block(red, second),
+    ] {
+        branch(&mut game.clone(), allowed);
+    }
+    game.set_color_effects(&[first], colors::RED, AnimationDuration::EndOfTurn);
+    reject(&mut game, block(green, first));
+    branch(&mut game.clone(), block(red, first));
+    let before = game.snapshot();
+    for card in [first, source] {
+        game.remove_abilities_exact(
+            &[game.object_ref(card)],
+            game.object_ref(red),
+            Q,
+            AnimationDuration::EndOfTurn,
+        );
+        branch(&mut game, block(green, first));
+        game.restore(&before).unwrap();
+    }
+    game.remove_abilities_exact(
+        &[game.object_ref(second)],
+        game.object_ref(red),
+        Q,
+        AnimationDuration::EndOfTurn,
+    );
+    game.reattach_battlefield_aura(provider, game.object_ref(second));
+    reject(&mut game, block(red, second));
+    branch(&mut game, block(green, first));
+}
+
+#[test]
+fn intimidate_attachments_are_indexed_once_even_on_a_single_bearer() {
+    let aura = Card::from_name("Pacifism").unwrap();
+    let _rules = fixture_rules::activate(&[(aura, &INTIMIDATE_AURA)]);
+    for (count, width) in [(40, 40), (40, 171), (171, 40), (171, 171)] {
+        let mut game = scenario(P);
+        let red = put(&mut game, Q, "Hill Giant", Zone::Battlefield);
+        let green = put(&mut game, Q, "Bear Cub", Zone::Battlefield);
+        let bodies: Vec<_> = (0..width)
+            .map(|_| put(&mut game, P, "Grizzly Bears", Zone::Battlefield))
+            .collect();
+        for index in 0..count {
+            let source = spawn(&mut game, Q, aura, Zone::Battlefield);
+            let target = bodies[if index < count / 2 { 0 } else { index % width }];
+            game.state.objects[source as usize].attached_to = Some(game.object_ref(target));
+        }
+        for stripped in [false, true] {
+            if stripped {
+                game.remove_abilities_exact(
+                    &[game.object_ref(bodies[0])],
+                    game.object_ref(red),
+                    Q,
+                    AnimationDuration::EndOfTurn,
+                );
+            }
+            Game::take_static_block_rule_rows();
+            Game::take_block_pair_checks();
+            Game::limit_next_legality_check(300 * game.state.objects.len());
+            game.check_work(|| {
+                ability_evaluation::during_visit(&game, || {
+                    for (index, &attacker) in bodies.iter().enumerate() {
+                        let evades = if index == 0 {
+                            !stripped
+                        } else {
+                            (count / 2..count).any(|i| i % width == index)
+                        };
+                        assert_eq!(game.can_block_pair(red, attacker), !evades);
+                        assert!(game.can_block_pair(green, attacker));
+                    }
+                });
+            })
+            .expect("each combat visit shares the layer and grant queries");
+            assert_eq!(Game::take_block_pair_checks(), 2 * width);
+            assert_eq!(Game::take_static_block_rule_rows(), count);
+        }
+    }
+}

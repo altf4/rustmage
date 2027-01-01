@@ -1025,6 +1025,7 @@ impl Game {
                 | F::AttachmentColorProtectionPreservingAuras
                 | F::OtherControlledSubtypeProtection { .. }
                 | F::EnchantedEquipmentGrantsBonus(_)
+                | F::AttachedIntimidate
                 | F::EquippedCreatureGrantsSelfKeywordsWhileUntapped(_)
                 | F::ControlledToxicCreatureKeywords { .. }
                 | F::GrantRiotToOtherControlledSubtype(_)
