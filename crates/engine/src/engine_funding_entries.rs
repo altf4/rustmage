@@ -772,6 +772,12 @@ impl FundingState<'_> {
                 });
             }
         }
+        let Some(projection) = next.entry_projection.as_ref() else {
+            return false;
+        };
+        let first_animation = projection.roles.animations.len();
+        let first_grant = projection.roles.keyword_effects.len();
+        let mut granted = Keywords::NONE;
         for &i in order {
             let m = &moves[i];
             if m.skipped || m.destination != Zone::Battlefield {
@@ -781,6 +787,9 @@ impl FundingState<'_> {
             let Some(p) = next.entry_projection.as_mut() else {
                 return false;
             };
+            if let Some((_, keywords)) = m.keywords_after {
+                granted = granted.union(keywords);
+            }
             if !Self::entry_has_timestamp(m) {
                 continue;
             }
@@ -812,6 +821,7 @@ impl FundingState<'_> {
                 Some(timestamp),
             );
             if let Some(animation) = m.animation {
+                granted = granted.union(animation.keywords);
                 let timestamp = p.roles.next_timestamp();
                 p.roles
                     .animations
@@ -860,6 +870,7 @@ impl FundingState<'_> {
             if m.return_modification
                 .is_some_and(|(kind, _)| kind == ReturnKind::FlyingRobot)
             {
+                granted = granted.union(Keywords::FLYING);
                 let timestamp = p.roles.next_timestamp();
                 p.roles
                     .animations
@@ -890,6 +901,7 @@ impl FundingState<'_> {
                         timestamp,
                     });
                 if keywords != Keywords::NONE {
+                    granted = granted.union(keywords);
                     p.roles.keyword_effects.push(KeywordEffectView {
                         recipient: source,
                         origin: KeywordEffectOrigin::Resolution { source: origin },
@@ -1012,12 +1024,33 @@ impl FundingState<'_> {
                 .grant_riot_haste(recipient);
             }
         }
+        // Resolve restrictions only after the entire projected batch has
+        // its layer-four types and providers. Keyword counters are independent.
+        let prohibitions = ability_evaluation::KeywordProhibitions::for_grant(&next, granted);
+        if granted != Keywords::NONE {
+            let Some(projection) = next.entry_projection.as_mut() else {
+                return false;
+            };
+            let roles = &mut projection.roles;
+            for row in &mut roles.animations[first_animation..] {
+                row.keywords = prohibitions.allowed(row.object.card, row.keywords);
+            }
+            for row in &mut roles.keyword_effects[first_grant..] {
+                if matches!(row.origin, KeywordEffectOrigin::Resolution { .. }) {
+                    row.keywords = prohibitions.allowed(row.recipient.card, row.keywords);
+                }
+            }
+        }
         for m in &moves {
             if !m.skipped
                 && m.destination == Zone::Battlefield
                 && let Some((origin, keywords)) = m.keywords_after
             {
                 let recipient = next.reference(m.before.id);
+                let keywords = prohibitions.allowed(recipient.card, keywords);
+                if keywords == Keywords::NONE {
+                    continue;
+                }
                 let turn = next.game.state.turn;
                 let Some(p) = next.entry_projection.as_mut() else {
                     return false;

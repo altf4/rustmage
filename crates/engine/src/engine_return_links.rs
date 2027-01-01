@@ -1235,14 +1235,9 @@ impl Game {
         }
         if kind == ReturnKind::FlyingRobot {
             let timestamp = self.next_role_timestamp();
-            self.state
-                .roles
-                .as_mut()
-                .or_rollback("active roles")
-                .animations
-                .push(characteristic_layers::flying_robot_form(
-                    recipient, timestamp,
-                ));
+            self.apply_resolved_animation(characteristic_layers::flying_robot_form(
+                recipient, timestamp,
+            ));
             return;
         }
         let Some((types, keywords)) = modification(kind) else {

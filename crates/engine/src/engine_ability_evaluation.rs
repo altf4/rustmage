@@ -3979,13 +3979,15 @@ impl KeywordProhibitions {
         world: &W,
         keywords: Keywords,
     ) -> Self {
+        let relevant = |fragment: &StaticAbilityFragment| {
+            matches!(fragment, StaticAbilityFragment::OpposingCreatureKeywordProhibition(mask)
+                if ability_order::removed_keywords(*mask).intersects(keywords))
+        };
         let present = keywords != Keywords::NONE
             && world.static_sources().iter().any(|&id| {
+                legality_work::charge(1);
                 let source = world.object(id);
-                source.zone == Zone::Battlefield && source.card.static_fragments().any(|fragment| {
-                matches!(fragment, StaticAbilityFragment::OpposingCreatureKeywordProhibition(mask)
-                    if ability_order::removed_keywords(*mask).intersects(keywords))
-            })
+                source.zone == Zone::Battlefield && source.card.static_fragments().any(relevant)
             });
         Self(present.then(|| evaluate_abilities(world)))
     }

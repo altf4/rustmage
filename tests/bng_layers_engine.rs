@@ -308,3 +308,159 @@ fn a_single_departed_entrant_counts_by_its_original_side_without_an_observer() {
         assert_eq!(g.state.players[p.other().index()].cards_drawn_this_turn, 0);
     }
 }
+
+#[test]
+fn a_dependent_grant_reads_first_strike_after_the_prohibition() {
+    let _guard = fixture_rules::activate(&[(Card::HillGiant, &CYCLE[2].1)]);
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let knight = put(&mut g, p, "Youthful Knight", Zone::Battlefield);
+    let kwende = put(&mut g, p, "Kwende, Pride of Femeref", Zone::Battlefield);
+    let strikes = Keywords::FIRST_STRIKE.union(Keywords::DOUBLE_STRIKE);
+    assert!(g.keywords(knight).contains(strikes));
+    let source = put(&mut g, p.other(), "Hill Giant", Zone::Battlefield);
+    assert!(!g.keywords(knight).intersects(strikes));
+    assert!(g.keywords(kwende).contains(Keywords::DOUBLE_STRIKE));
+    g.move_object(source, Zone::Graveyard);
+    assert!(g.keywords(knight).contains(strikes));
+}
+
+#[test]
+fn flying_restrictions_change_sides_before_attack_and_reach_remains_legal() {
+    let _guard = fixture_rules::activate(&[(Card::HillGiant, &CYCLE[0].1)]);
+    let p = Player::P0;
+    let q = p.other();
+    let mut g = scenario(p);
+    let attacker = put(&mut g, p, "Bear Cub", Zone::Battlefield);
+    let drake = put(&mut g, q, "Wind Drake", Zone::Battlefield);
+    let spider = put(&mut g, q, "Giant Spider", Zone::Battlefield);
+    let source = put(&mut g, q, "Hill Giant", Zone::Battlefield);
+    assert!(!g.keywords(attacker).contains(Keywords::FLYING));
+    assert!(g.keywords(drake).contains(Keywords::FLYING));
+    let steal = put(&mut g, p, "Act of Treason", Zone::Hand);
+    cast(&mut g, steal, Some(Target::Card(source)));
+    settle(&mut g);
+    assert!(g.keywords(attacker).contains(Keywords::FLYING));
+    assert!(!g.keywords(drake).contains(Keywords::FLYING));
+    for _ in 0..16 {
+        if g.state.pending == Pending::Attackers {
+            break;
+        }
+        act(&mut g, Action::Pass);
+    }
+    act(&mut g, Action::Attack { card: attacker });
+    act(&mut g, Action::FinishAttackers);
+    act(&mut g, Action::Pass);
+    act(&mut g, Action::Pass);
+    reject(
+        &mut g,
+        Action::Block {
+            attacker,
+            blocker: drake,
+        },
+    );
+    branch(
+        &mut g,
+        Action::Block {
+            attacker,
+            blocker: spider,
+        },
+    );
+}
+
+#[test]
+fn blocking_one_recipient_does_not_retime_an_earlier_grant() {
+    let _guard = fixture_rules::activate(&[(Card::HillGiant, &CYCLE[1].1)]);
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let source = put(&mut g, p, "Hill Giant", Zone::Battlefield);
+    let our = put(&mut g, p, "Bear Cub", Zone::Battlefield);
+    let their = put(&mut g, p.other(), "Bear Cub", Zone::Battlefield);
+    let origin = g.object_ref(source);
+    g.grant_keyword_effects(&[their], origin, Keywords::REACH);
+    g.grant_keywords_until_next_turn(&[our, their], origin, p, Keywords::TRAMPLE);
+    g.grant_keyword_effects_for_incarnation(&[their], origin, Keywords::TRAMPLE);
+    g.move_object(source, Zone::Graveyard);
+    assert!(g.keywords(their).contains(Keywords::REACH));
+    assert!(!g.keywords(their).contains(Keywords::TRAMPLE));
+    next_upkeep(&mut g);
+    assert!(
+        !g.keywords(their)
+            .intersects(Keywords::TRAMPLE.union(Keywords::REACH))
+    );
+    assert!(g.keywords(our).contains(Keywords::TRAMPLE));
+    next_upkeep(&mut g);
+    assert!(!g.keywords(our).contains(Keywords::TRAMPLE));
+}
+
+#[test]
+fn becoming_a_creature_obeys_keyword_limits_without_a_new_creature_entry() {
+    let _guard = fixture_rules::activate(&[
+        (Card::HillGiant, &CYCLE[4].1),
+        (Card::GrizzlyBears, &LAST_TURN),
+    ]);
+    let p = Player::P0;
+    let mut g = scenario(p);
+    put(&mut g, p, "Grizzly Bears", Zone::Battlefield);
+    let source = put(&mut g, p.other(), "Hill Giant", Zone::Battlefield);
+    let land = put(&mut g, p, "Lumbering Falls", Zone::Hand);
+    act(&mut g, Action::PlayLand { card: land });
+    let payment = [0, 1, 0, 0, 1, 2];
+    g.state.players[p.index()].mana = payment;
+    act(
+        &mut g,
+        Action::AnnounceActivate {
+            card: land,
+            ability: 1,
+            counter_payment: Counters::default(),
+        },
+    );
+    act(&mut g, Action::PayCosts { payment });
+    settle(&mut g);
+    assert_eq!(stats(&g, land), (3, 3));
+    assert!(!g.keywords(land).contains(Keywords::HEXPROOF));
+    g.move_object(source, Zone::Graveyard);
+    assert!(!g.keywords(land).contains(Keywords::HEXPROOF));
+    next_upkeep(&mut g);
+    assert!(g.state.stack.is_empty());
+}
+
+#[test]
+fn a_source_linked_grant_keeps_only_its_permitted_keywords() {
+    const GRANT: CardRules = CardRules {
+        effect: Effect::Creature(2, 2),
+        triggers: &[TriggeredAbility {
+            condition: TriggerCondition::SelfEnters,
+            targets: TargetPlan::Single(TargetSpec::one(TargetRule::YOUR_CREATURE)),
+            program: &[Instruction::GrantKeywordsWhileSourceControlled(
+                Keywords::DEATHTOUCH.union(Keywords::VIGILANCE),
+            )],
+        }],
+        ..CardRules::EMPTY
+    };
+    let _guard =
+        fixture_rules::activate(&[(Card::HillGiant, &CYCLE[3].1), (Card::GrizzlyBears, &GRANT)]);
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let source = put(&mut g, p.other(), "Hill Giant", Zone::Battlefield);
+    let recipient = put(&mut g, p, "Bear Cub", Zone::Battlefield);
+    let donor = put(&mut g, p, "Grizzly Bears", Zone::Hand);
+    cast(&mut g, donor, None);
+    act(&mut g, Action::Pass);
+    act(&mut g, Action::Pass);
+    branch(
+        &mut g,
+        Action::ChooseTarget {
+            target: Target::Card(recipient),
+        },
+    );
+    if g.legal_actions().contains(&Action::FinishTargets) {
+        act(&mut g, Action::FinishTargets);
+    }
+    settle(&mut g);
+    g.move_object(source, Zone::Graveyard);
+    assert!(!g.keywords(recipient).contains(Keywords::DEATHTOUCH));
+    assert!(g.keywords(recipient).contains(Keywords::VIGILANCE));
+    g.move_object(donor, Zone::Graveyard);
+    assert!(!g.keywords(recipient).contains(Keywords::VIGILANCE));
+}
