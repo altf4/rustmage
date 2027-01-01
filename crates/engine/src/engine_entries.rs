@@ -2934,6 +2934,7 @@ impl Game {
                 .grant_riot_haste(recipient);
         }
         self.refresh_controllers_after(Some(control_watch));
+        self.bind_returned_enlist_contributors(&events);
         for (entrant, controller, exile) in copy_exile_results {
             self.queue_entry_copy_exile(entrant, controller, exile);
         }

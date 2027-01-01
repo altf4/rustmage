@@ -9543,7 +9543,7 @@ impl Game {
                     || emit(Action::ChooseAttackExert { exert: true });
             }
             Pending::Enlist { player } => {
-                if self.visit_enlist_actions(player, &mut emit) {
+                if self.visit_enlist_actions(player, proposed, &mut emit) {
                     return true;
                 }
             }

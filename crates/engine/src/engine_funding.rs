@@ -8834,7 +8834,8 @@ impl Game {
             // CR 508.1j. Each chosen cost may precede any return. After
             // the final return, settle the remaining costs together.
             for contributor in self.enlist_contributors() {
-                if emit(Action::PayEnlist { contributor }) {
+                // Linked reservations cannot be tapped while still in exile.
+                if self.on_battlefield(contributor.card) && emit(Action::PayEnlist { contributor }) {
                     return true;
                 }
             }

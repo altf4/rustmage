@@ -144,9 +144,77 @@ impl Game {
         })
     }
 
+    // CR 508.1g–j, 610.3. A mandatory return cost can supply the creature
+    // that will pay enlist. Index only public, exact links into play. During
+    // a projected return the source has already left the funding world.
+    fn enlist_release_sources<W: CharacteristicWorld + ?Sized>(
+        &self,
+        world: &W,
+        player: Player,
+        departing: Option<ObjectRef>,
+    ) -> Vec<Option<ObjectRef>> {
+        if self.state.exile_links.is_empty() || world.exiles_uncast_creature_entries() {
+            return Vec::new();
+        }
+        let hidden = self.face_down_exile_identities();
+        let mut releases = legality_work::table(None, self.state.objects.len());
+        let mut sources = linear::IdMap::<Option<bool>>::default();
+        for link in &self.state.exile_links {
+            let id = link.exiled.card;
+            if link.return_zone != Zone::Battlefield
+                || hidden.contains(linear::identity(Some(link.exiled)))
+                || world.reference(id) != link.exiled
+            {
+                continue;
+            }
+            let object = world.object(id);
+            if object.zone != Zone::Exile || object.owner != player || !object.is_card() {
+                continue;
+            }
+            let kinds = object.card.front_face().kind_mask();
+            if kinds & crate::cards::CREATURE_KIND == 0
+                || world.battlefield_entry_prohibited(id, kinds, false)
+            {
+                continue;
+            }
+            let source = link.source;
+            let valid = sources
+                .entry(linear::identity(Some(source)))
+                .get_or_insert_with(|| {
+                    if world.reference(source.card) != source {
+                        return departing == Some(source);
+                    }
+                    let prison = world.object(source.card);
+                    prison.zone == Zone::Battlefield
+                        && prison.controller == player
+                        && world.kinds(source.card) & crate::cards::ENCHANTMENT_KIND != 0
+                });
+            if *valid {
+                releases[id as usize] = Some(source);
+            }
+        }
+        releases
+    }
+
+    fn returning_enlist_candidate(&self, id: CardId, player: Player) -> bool {
+        let movement = self.entry_move(id, Zone::Battlefield, false);
+        if self.raw_entry_controller(&movement.before, Zone::Battlefield, Some(player))
+            != Some(player)
+            || self.enters_tapped_for(id, player)
+        {
+            return false;
+        }
+        self.ghost_entry_preview(&movement).is_some_and(|view| {
+            view.is_creature()
+                && (view.keywords.contains(Keywords::HASTE)
+                    || self.preview_entry_riot(&movement).is_some())
+        })
+    }
+
     pub(super) fn visit_enlist_actions(
         &self,
         player: Player,
+        proposed: Option<&Action>,
         emit: &mut impl FnMut(Action) -> bool,
     ) -> bool {
         let enlist = self
@@ -158,20 +226,54 @@ impl Game {
         if emit(Action::ChooseEnlist { contributor: None }) {
             return true;
         }
+        let only = match proposed {
+            Some(Action::ChooseEnlist {
+                contributor: Some(r),
+            }) => Some(*r),
+            Some(_) => return false,
+            None => None,
+        };
         let tax = self.selected_attack_tax();
-        for index in 0..self.state.objects.len() {
+        let due = self.attack_returns_due();
+        let releases = if due == 0 {
+            Vec::new()
+        } else {
+            self.enlist_release_sources(self, player, None)
+        };
+        let mut reserved = linear::IdSet::default();
+        let mut required = linear::IdSet::default();
+        for attack in &self.state.selected_attackers {
+            reserved.insert(attack.card);
+        }
+        for contributor in enlist.slots.iter().filter_map(|slot| slot.contributor) {
+            reserved.insert(contributor.card);
+            if let Some(Some(source)) = releases.get(contributor.card as usize) {
+                required.insert(linear::identity(Some(*source)));
+            }
+        }
+        let mut projections = 0;
+        for index in self.entry_candidate_ids(only) {
+            legality_work::charge(1);
             let reference = self.object_ref(index as CardId);
-            if self
-                .state
-                .selected_attackers
-                .iter()
-                .any(|attack| attack.card == reference.card)
-                || enlist
-                    .slots
-                    .iter()
-                    .any(|slot| slot.contributor == Some(reference))
-                || !eligible_contributor(self, player, reference)
-            {
+            if reserved.contains(reference.card) {
+                continue;
+            }
+            if let Some(Some(source)) = releases.get(index) {
+                // Several contributors can share a release, but two distinct
+                // prisons cannot be returned for a single Serpent.
+                if required.len() == due && !required.contains(linear::identity(Some(*source))) {
+                    continue;
+                }
+                // A prospective Haste query can read the entire board. Bound
+                // indexed projections and check raw proposals individually.
+                if projections == combat_menu::CLASSES {
+                    continue;
+                }
+                projections += 1;
+                if !self.returning_enlist_candidate(reference.card, player) {
+                    continue;
+                }
+            } else if !eligible_contributor(self, player, reference) {
                 continue;
             }
             if tax != 0 {
@@ -237,8 +339,71 @@ impl Game {
         world: &W,
         player: Player,
     ) -> bool {
-        self.enlist_contributors()
-            .all(|object| eligible_contributor(world, player, object))
+        self.enlist_costs_payable(world, player, None)
+    }
+
+    pub(super) fn enlist_payable_after_return<W: CharacteristicWorld + ?Sized>(
+        &self,
+        world: &W,
+        player: Player,
+        remaining: usize,
+        departing: ObjectRef,
+    ) -> bool {
+        self.enlist_costs_payable(world, player, Some((remaining, departing)))
+    }
+
+    fn enlist_costs_payable<W: CharacteristicWorld + ?Sized>(
+        &self,
+        world: &W,
+        player: Player,
+        projection: Option<(usize, ObjectRef)>,
+    ) -> bool {
+        let departing = projection.map(|(_, source)| source);
+        let releases =
+            std::cell::LazyCell::new(|| self.enlist_release_sources(world, player, departing));
+        let mut required = linear::IdSet::default();
+        for object in self.enlist_contributors() {
+            if eligible_contributor(world, player, object) {
+                continue;
+            }
+            if world.reference(object.card) != object
+                || world.object(object.card).zone != Zone::Exile
+            {
+                return false;
+            }
+            let Some(Some(source)) = releases.get(object.card as usize) else {
+                return false;
+            };
+            if Some(*source) != departing || world.reference(source.card) == *source {
+                required.insert(linear::identity(Some(*source)));
+            }
+        }
+        required.len() == 0
+            || required.len()
+                <= projection.map_or_else(|| self.attack_returns_due(), |(due, _)| due)
+    }
+
+    // Follow only the reserved exile incarnation through a committed return.
+    // A replacement that prevented entry, or another card reusing a slot,
+    // can never stand in for that contributor.
+    pub(super) fn bind_returned_enlist_contributors(&mut self, events: &[ZoneChange]) {
+        let Some(enlist) = self.state.attack_enlist.as_mut() else {
+            return;
+        };
+        let mut arrivals = linear::IdMap::<Option<ObjectRef>>::default();
+        for event in events {
+            if event.moved
+                && event.before.zone == Zone::Exile
+                && event.destination == Zone::Battlefield
+            {
+                *arrivals.entry(linear::identity(Some(event.before.reference))) = Some(event.after);
+            }
+        }
+        for slot in &mut enlist.slots {
+            if let Some(arrival) = arrivals.get(linear::identity(slot.contributor)) {
+                slot.contributor = *arrival;
+            }
+        }
     }
 
     pub(super) fn pay_one_enlist_contributor(&mut self, player: Player, contributor: ObjectRef) {
