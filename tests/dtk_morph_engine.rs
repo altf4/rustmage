@@ -453,7 +453,17 @@ fn concealing_a_second_time_shows_the_public_top_and_splits_the_original_manifes
             (viewer == player).then_some(physical)
         );
     }
-    game.move_object(lower.card, Zone::Graveyard);
+    let removal = put(&mut game, player, "Murder", Zone::Hand);
+    cast(&mut game, removal, Some(Target::Card(lower.card)));
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    let order = game.observe(player).merge_ordering_choice.unwrap();
+    assert_eq!(order.destination, Zone::Graveyard);
+    assert_eq!(order.components.len(), 2);
+    assert!(game.observe(player.other()).merge_ordering_choice.is_none());
+    act(&mut game, Action::ChooseMergeOrder { first: lower });
+    settle(&mut game);
+    assert_eq!(game.object_view(lower.card).zone, Zone::Graveyard);
     assert_eq!(game.object_view(lower.card).card, physical);
     assert!(game.observe(player).face_down_permanents.is_empty());
 }
