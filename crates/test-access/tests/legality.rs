@@ -1619,6 +1619,16 @@ fn scan(root: &Path) -> BTreeSet<String> {
             "rows",
         ),
         (
+            "engine_subtypes.rs",
+            "basic_land_timeline",
+            "attached_objects",
+        ),
+        (
+            "engine_characteristic_layers.rs",
+            "land_type_grants",
+            "identity",
+        ),
+        (
             "engine_characteristic_layers.rs",
             "nonland_color_time",
             "rows",

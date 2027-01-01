@@ -808,6 +808,8 @@ pub enum StaticAbilityFragment {
     ChosenBasicLandTypeInAddition,
     /// Add all five basic land subtypes to each controlled land in layer four.
     ControlledLandsAllBasicTypes,
+    /// Add all five basic land subtypes to the attached land of either player.
+    AttachedLandAllBasicTypes,
     /// Add one basic land subtype to all lands without removing any other types.
     AllLandsGainBasicType(BasicLandType),
     /// This controller’s nontoken artifacts are also lands.
