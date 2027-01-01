@@ -106,5 +106,8 @@
     "response_sha256": "de0cabc8d2c49cedd1b9ccc25f75e02f507df2d28ab14815a44f08400dc1db03",
     "oracle_text_sha256": "c8cb5a4ded01870c13e86e9cec180a727a6381cef4b74e2a27090faccf2b72a9"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ths_black_red_combat_cards::titan_grants_only_ready_friendly_humans_their_own_damage_ability"
+  ]
 }

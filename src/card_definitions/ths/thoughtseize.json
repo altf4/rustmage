@@ -56,5 +56,9 @@
     "response_sha256": "de0cabc8d2c49cedd1b9ccc25f75e02f507df2d28ab14815a44f08400dc1db03",
     "oracle_text_sha256": "9db4202085457fc2e687c39a501f61fff2add6426bf7af9da13702b62ec3455b"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ths_black_red_spells_cards::thoughtseize_reveals_every_card_but_the_caster_must_choose_a_nonland_before_losing_life",
+    "ths_black_red_spells_cards::thoughtseize_still_costs_two_life_for_an_empty_hand_or_an_all_land_self_target"
+  ]
 }

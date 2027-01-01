@@ -66,5 +66,8 @@
     "response_sha256": "de0cabc8d2c49cedd1b9ccc25f75e02f507df2d28ab14815a44f08400dc1db03",
     "oracle_text_sha256": "83185e1b813f694474e27e92bbd459ca9fd2149e92464bf58807eaef860b392f"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ths_black_red_damage_cards::rage_ignores_shields_then_scries_privately_even_when_the_damage_was_prevented"
+  ]
 }

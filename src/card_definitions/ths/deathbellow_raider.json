@@ -71,5 +71,9 @@
     "response_sha256": "de0cabc8d2c49cedd1b9ccc25f75e02f507df2d28ab14815a44f08400dc1db03",
     "oracle_text_sha256": "9525ff80ee3efce995fdcd6b68b48cb2e85ee829ab593a3f6968bfd798be3303"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ths_black_red_combat_cards::raider_is_required_only_when_able_and_warcaller_enables_both_fresh_minotaurs",
+    "ths_black_red_damage_cards::paid_regeneration_removes_an_attacker_from_combat_and_stops_one_destruction"
+  ]
 }

@@ -131,5 +131,9 @@
     "response_sha256": "de0cabc8d2c49cedd1b9ccc25f75e02f507df2d28ab14815a44f08400dc1db03",
     "oracle_text_sha256": "7d11f68c0572f7ead8ee3138f0e572e6a71c138c71de2bf37f17f01dab3a9612"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ths_black_red_returns_cards::rescue_sacrifices_now_and_returns_both_under_the_casters_control_next_upkeep",
+    "ths_black_red_returns_cards::rescue_tracks_whips_exiled_sacrifice_independently_of_the_graveyard_target"
+  ]
 }

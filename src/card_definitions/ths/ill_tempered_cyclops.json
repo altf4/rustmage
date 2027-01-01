@@ -56,5 +56,8 @@
     "response_sha256": "de0cabc8d2c49cedd1b9ccc25f75e02f507df2d28ab14815a44f08400dc1db03",
     "oracle_text_sha256": "b6599125bb5643bdf7b9a62590b191a44622ff1aae66e13a2f3cd0a2b7b0e2f2"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ths_black_red_monsters_cards::cyclops_can_pay_twice_but_tramples_with_only_three_added_counters"
+  ]
 }

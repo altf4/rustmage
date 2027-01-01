@@ -66,5 +66,10 @@
     "response_sha256": "de0cabc8d2c49cedd1b9ccc25f75e02f507df2d28ab14815a44f08400dc1db03",
     "oracle_text_sha256": "a97ff2aa530a5c0e4109d0e39a8277bd4f1a608d34667914140553e01db70959"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ths_black_red_spells_cards::maneuvers_can_choose_zero_or_two_distinct_creatures_on_either_side",
+    "ths_black_red_spells_cards::assault_wins_combat_before_normal_damage_and_maneuver_gains_life_on_damage",
+    "ths_black_red_spells_cards::agent_makes_the_opponent_sacrifice_before_a_two_target_trick_resolves"
+  ]
 }

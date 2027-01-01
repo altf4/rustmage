@@ -91,5 +91,9 @@
     "response_sha256": "a9c47d1b74e07cc07a420b13ef74926d557b5915c56fcf3e18e5c229a8b0753e",
     "oracle_text_sha256": "c484253e5e69d1b5fe9f132f37409211cee24337047d1972c7b9a616ac40ef58"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ths_black_red_combat_cards::raider_is_required_only_when_able_and_warcaller_enables_both_fresh_minotaurs",
+    "ths_black_red_combat_cards::team_grants_share_a_single_query_across_minotaurs_and_unrelated_creatures"
+  ]
 }

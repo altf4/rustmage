@@ -91,5 +91,8 @@
     "response_sha256": "de0cabc8d2c49cedd1b9ccc25f75e02f507df2d28ab14815a44f08400dc1db03",
     "oracle_text_sha256": "27dd6d8b7e5dabbba71ee3203da8a782c61e6ba50a1f6cc9990871fe9ec1b099"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ths_black_red_monsters_cards::stoneshock_checks_who_controls_each_nonflyer_at_block_declaration"
+  ]
 }
