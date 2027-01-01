@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "3705d7480289a42a292ec8c97f1a1cf1e220d9475769f944e2126d3607f134f9",
+  "catalogue_version": "57d9c3a3bc3af79fb4cbf2bda0e7cd1cda27d9692b721506dfb7fdc5fc922e9f",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 18132,
+  "implemented_total": 18171,
   "token_definitions": 484,
   "emblem_definitions": 68,
   "adventure_definitions": 116,
@@ -145242,16 +145242,16 @@
     {
       "name": "Aegis of the Gods",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/aegis_of_the_gods.rs",
       "set": "jou"
     },
     {
       "name": "Aerial Formation",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/aerial_formation.rs",
       "set": "jou"
     },
@@ -145266,8 +145266,8 @@
     {
       "name": "Ajani's Presence",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/ajani_s_presence.rs",
       "set": "jou"
     },
@@ -145282,8 +145282,8 @@
     {
       "name": "Akroan Line Breaker",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/akroan_line_breaker.rs",
       "set": "jou"
     },
@@ -145306,8 +145306,8 @@
     {
       "name": "Bassara Tower Archer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/bassara_tower_archer.rs",
       "set": "jou"
     },
@@ -145330,24 +145330,24 @@
     {
       "name": "Bladetusk Boar",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/bladetusk_boar.rs",
       "set": "jou"
     },
     {
       "name": "Blinding Flare",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/blinding_flare.rs",
       "set": "jou"
     },
     {
       "name": "Bloodcrazed Hoplite",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/bloodcrazed_hoplite.rs",
       "set": "jou"
     },
@@ -145370,8 +145370,8 @@
     {
       "name": "Colossal Heroics",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/colossal_heroics.rs",
       "set": "jou"
     },
@@ -145394,8 +145394,8 @@
     {
       "name": "Cruel Feeding",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/cruel_feeding.rs",
       "set": "jou"
     },
@@ -145410,8 +145410,8 @@
     {
       "name": "Cyclops of Eternal Fury",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/cyclops_of_eternal_fury.rs",
       "set": "jou"
     },
@@ -145458,8 +145458,8 @@
     {
       "name": "Desperate Stand",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/desperate_stand.rs",
       "set": "jou"
     },
@@ -145474,8 +145474,8 @@
     {
       "name": "Dictate of Heliod",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/dictate_of_heliod.rs",
       "set": "jou"
     },
@@ -145522,16 +145522,16 @@
     {
       "name": "Eidolon of Blossoms",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/eidolon_of_blossoms.rs",
       "set": "jou"
     },
     {
       "name": "Eidolon of Rhetoric",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/eidolon_of_rhetoric.rs",
       "set": "jou"
     },
@@ -145546,24 +145546,24 @@
     {
       "name": "Extinguish All Hope",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/extinguish_all_hope.rs",
       "set": "jou"
     },
     {
       "name": "Felhide Petrifier",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/felhide_petrifier.rs",
       "set": "jou"
     },
     {
       "name": "Fleetfeather Cockatrice",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/fleetfeather_cockatrice.rs",
       "set": "jou"
     },
@@ -145578,8 +145578,8 @@
     {
       "name": "Gluttonous Cyclops",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/gluttonous_cyclops.rs",
       "set": "jou"
     },
@@ -145594,8 +145594,8 @@
     {
       "name": "Godhunter Octopus",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/godhunter_octopus.rs",
       "set": "jou"
     },
@@ -145610,8 +145610,8 @@
     {
       "name": "Goldenhide Ox",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/goldenhide_ox.rs",
       "set": "jou"
     },
@@ -145650,8 +145650,8 @@
     {
       "name": "Hydra Broodmaster",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/hydra_broodmaster.rs",
       "set": "jou"
     },
@@ -145794,8 +145794,8 @@
     {
       "name": "Nightmarish End",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/nightmarish_end.rs",
       "set": "jou"
     },
@@ -145810,16 +145810,16 @@
     {
       "name": "Nyx-Fleece Ram",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/nyx_fleece_ram.rs",
       "set": "jou"
     },
     {
       "name": "Phalanx Formation",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/phalanx_formation.rs",
       "set": "jou"
     },
@@ -145834,8 +145834,8 @@
     {
       "name": "Pheres-Band Warchief",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/pheres_band_warchief.rs",
       "set": "jou"
     },
@@ -145874,16 +145874,16 @@
     {
       "name": "Ravenous Leucrocota",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/ravenous_leucrocota.rs",
       "set": "jou"
     },
     {
       "name": "Revel of the Fallen God",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/revel_of_the_fallen_god.rs",
       "set": "jou"
     },
@@ -145914,24 +145914,24 @@
     {
       "name": "Ritual of the Returned",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/ritual_of_the_returned.rs",
       "set": "jou"
     },
     {
       "name": "Rollick of Abandon",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/rollick_of_abandon.rs",
       "set": "jou"
     },
     {
       "name": "Rouse the Mob",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/rouse_the_mob.rs",
       "set": "jou"
     },
@@ -146018,16 +146018,16 @@
     {
       "name": "Spiteful Blow",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/spiteful_blow.rs",
       "set": "jou"
     },
     {
       "name": "Squelching Leeches",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/squelching_leeches.rs",
       "set": "jou"
     },
@@ -146042,8 +146042,8 @@
     {
       "name": "Stonewise Fortifier",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/stonewise_fortifier.rs",
       "set": "jou"
     },
@@ -146058,24 +146058,24 @@
     {
       "name": "Strength from the Fallen",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/strength_from_the_fallen.rs",
       "set": "jou"
     },
     {
       "name": "Swarmborn Giant",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/swarmborn_giant.rs",
       "set": "jou"
     },
     {
       "name": "Thassa's Ire",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/thassa_s_ire.rs",
       "set": "jou"
     },
@@ -146106,8 +146106,8 @@
     {
       "name": "Underworld Coinsmith",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/underworld_coinsmith.rs",
       "set": "jou"
     },
@@ -146122,8 +146122,8 @@
     {
       "name": "Wildfire Cerberus",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/wildfire_cerberus.rs",
       "set": "jou"
     },
