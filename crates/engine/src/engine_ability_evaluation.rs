@@ -2802,6 +2802,7 @@ fn acquired_static_effect<W: CharacteristicWorld + ?Sized>(
 
 /// The same classification drives timestamp registration and the actual
 /// layer-six pass. An attachment can only grant to its current bearer.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(super) enum LayerSixRecipients {
     ControlledCreatureSubtype(&'static str),
@@ -2972,7 +2973,7 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
     world: &W,
     source: ObjectRef,
     fragment: &StaticAbilityFragment,
-    id: CardId,
+    (id, recipients): (CardId, LayerSixRecipients),
     subtypes: impl FnOnce() -> GrantedSubtypes,
     time: u64,
     mana_origin: ManaGrantOrigin,
@@ -3220,7 +3221,18 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
         | StaticAbilityFragment::OtherEnchantmentStepTrigger(_)
         | StaticAbilityFragment::OtherControlledColoredCreatureTapTrigger { .. }
         | StaticAbilityFragment::ControlledSubtypeCastTrigger { .. } => {
-            let ability = world.controlled_trigger_ability(source, id, *fragment)?;
+            // Homogeneous subtype grants already share fully qualified
+            // layer-four recipients. Mixed groups still test each fragment.
+            let ability = match (recipients, *fragment) {
+                (
+                    LayerSixRecipients::ControlledCreatureSubtype(qualified),
+                    StaticAbilityFragment::ControlledCreatureSubtypeEntryTrigger {
+                        subtype,
+                        ability,
+                    },
+                ) if qualified == subtype => ability,
+                _ => world.controlled_trigger_ability(source, id, *fragment)?,
+            };
             return Some(LayerSixGrant {
                 recipient: id,
                 toxic: 0,
@@ -4661,7 +4673,7 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                                 world,
                                 source,
                                 fragment,
-                                id,
+                                (id, grants),
                                 || *subtypes,
                                 time,
                                 ManaGrantOrigin::Static {
@@ -5117,7 +5129,7 @@ pub(super) fn apply_rule_effects<W: CharacteristicWorld + ?Sized>(
                         world,
                         reference,
                         fragment,
-                        recipient as CardId,
+                        (recipient as CardId, LayerSixRecipients::General),
                         || world.subtypes(recipient as CardId),
                         0,
                         ManaGrantOrigin::Static {
