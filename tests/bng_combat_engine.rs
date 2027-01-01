@@ -603,3 +603,39 @@ fn attack_mana_may_tap_the_returned_enchantment_but_may_not_consume_the_only_one
     assert_eq!(game.state.players[P.index()].mana, [0; 6]);
     assert_eq!(game.state.attackers[0].card, attacker);
 }
+
+#[test]
+fn a_lure_still_requires_the_last_free_blocker_beyond_the_score_table() {
+    const INTRINSIC: CardRules = CardRules {
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[StaticAbilityFragment::MustBeBlockedByAll],
+        }],
+        ..BODY
+    };
+    let aura = Card::from_name("Pacifism").unwrap();
+    let _rules = fixture_rules::activate(&[(aura, &LURE), (Card::GrizzlyBears, &INTRINSIC)]);
+    for attached in [false, true] {
+        let mut game = scenario(P);
+        let attacker = if attached {
+            let id = put(&mut game, P, "Hill Giant", Zone::Battlefield);
+            let source = spawn(&mut game, P, aura, Zone::Battlefield);
+            game.state.objects[source as usize].attached_to = Some(game.object_ref(id));
+            id
+        } else {
+            spawn(&mut game, P, Card::GrizzlyBears, Zone::Battlefield)
+        };
+        let blockers: Vec<_> = (0..65)
+            .map(|_| put(&mut game, Q, "Bear Cub", Zone::Battlefield))
+            .collect();
+        combat(&mut game, &[attacker]);
+        for &id in &blockers[..64] {
+            act(&mut game, block(id, attacker));
+        }
+        reject(&mut game, Action::FinishBlockers);
+        branch(&mut game, block(blockers[64], attacker));
+        branch(&mut game, Action::FinishBlockers);
+        assert_eq!(game.state.blocks.len(), 65);
+    }
+}
