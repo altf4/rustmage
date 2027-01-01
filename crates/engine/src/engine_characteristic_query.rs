@@ -1934,15 +1934,24 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
             }
             let object = self.object(id);
             let recipe = self.recipe(id);
-            let present = recipe
-                .intrinsic_keywords()
+            // Intrinsic keywords include the exact permanent's delve receipt.
+            let present = CharacteristicWorld::intrinsic_keywords(self, id)
                 .union(self.copied_keywords(id))
                 .union(object.gained_keywords);
             let has_haste_fragment = |fragment: &StaticAbilityFragment| match *fragment {
-                F::DelvedCreatureKeywords(keywords)
-                | F::SourceCounterCreature { keywords, .. }
-                | F::SourceCounterSubtype { keywords, .. }
-                | F::SourceAdditionalCreature { keywords, .. }
+                F::SourceCounterCreature {
+                    keywords,
+                    kind,
+                    minimum,
+                    ..
+                }
+                | F::SourceCounterSubtype {
+                    keywords,
+                    kind,
+                    minimum,
+                    ..
+                } => keywords.contains(Keywords::HASTE) && self.counter_count(id, kind) >= minimum,
+                F::SourceAdditionalCreature { keywords, .. }
                 | F::SourcePlusOnePlacedKeywords(keywords) => keywords.contains(Keywords::HASTE),
                 _ => false,
             };
