@@ -463,3 +463,42 @@ fn a_life_fee_target_can_be_the_only_way_to_afford_an_optional_strive_cast() {
     assert_eq!(game.state.players[P.index()].mana, [0; 6]);
     assert!(game.object_view(dragon).tapped);
 }
+
+#[test]
+fn uniform_creature_discounts_preserve_the_whole_exact_x_domain() {
+    let _scope = fixture_rules::activate(&[(Card::HillGiant, &DISCOUNT)]);
+    let mut game = scenario(P);
+    spawn(&mut game, P, Card::HillGiant, Zone::Battlefield);
+    let creatures = (0..170)
+        .map(|_| put(&mut game, Q, "Bear Cub", Zone::Battlefield))
+        .collect::<Vec<_>>();
+    let card = put(&mut game, P, "Icy Blast", Zone::Hand);
+    game.state.players[P.index()].mana = U;
+    act(&mut game, Action::AnnounceCast { card });
+    assert_eq!(
+        game.x_choice().unwrap().intervals,
+        vec![XInterval {
+            minimum: 0,
+            maximum: 171
+        }]
+    );
+    reject(&mut game, Action::ChooseX { value: 172 });
+    let mut raw = game.clone();
+    act(&mut raw, Action::ChooseX { value: 80 });
+    fork(&mut game, Action::ChooseX { value: 85 });
+    for &target in &creatures[..85] {
+        act(&mut game, choose(target));
+    }
+    if game.legal_actions().contains(&Action::FinishTargets) {
+        act(&mut game, Action::FinishTargets);
+    }
+    assert_eq!(game.mana_payment_domain().unwrap().generic, 0);
+    pay(&mut game);
+    assert_eq!(game.state.stack[0].x, Some(85));
+    assert_eq!(game.state.stack[0].targets.len(), 85);
+    settle(&mut game);
+    assert_eq!(game.state.players[P.index()].mana, [0; 6]);
+    for (i, id) in creatures.iter().enumerate() {
+        assert_eq!(game.object_view(*id).tapped, i < 85);
+    }
+}
