@@ -1,0 +1,50 @@
+{
+  "name": "Sultai Ascendancy",
+  "catalogue_id": 19277,
+  "oracle_id": "06e92ab3-c781-4f32-9ada-09a388047067",
+  "facts_sha256": "c34a27db9a492c662ac45b562e5d621656e54bf70beeb718952fc5a80d9e1d91",
+  "physical_metadata_sha256": "a5360361336da7402348ce59f072850a78e6da70ba87d035c8f57eb8c677c122",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/s/SultaiAscendancy.java",
+  "java_sha256": "4592d34eb16666ed5f72a4f906ab1cb068dc7cd2978d1e0a246a1f41f2096e1e",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/keyword/SurveilEffect.java",
+      "sha256": "9c03dc52b3cdc9493a32c2ecf56f4ecf48e1a6299bac040305e5277d60cdd7d1"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/triggers/BeginningOfUpkeepTriggeredAbility.java",
+      "sha256": "19d54f1b78cb52ba734fba0b70e19280b8b342d8bfa9a8e49aaeb96edccd8732"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/mechanics-khans-tarkir",
+  "scryfall_reference": {
+    "scryfall_id": "3314d77a-039f-43e4-a457-6ceba20c0ffe",
+    "set": "ktk",
+    "collector_number": "203",
+    "uri": "https://scryfall.com/card/ktk/203/sultai-ascendancy?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/3314d77a-039f-43e4-a457-6ceba20c0ffe",
+    "type_line": "Enchantment",
+    "source_page": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=true&order=set&page=2&q=set%3Aktk+lang%3Aen+game%3Apaper&unique=prints",
+    "response_sha256": "6dab2fcbe8013573c235bd0792b785d1202a49183b70898a0b291626d0b7c793",
+    "oracle_text_sha256": "0ced4082a5314e23849b4fed80c2b8b20d81c1193a6f384585dfcb8bb4cf8724"
+  },
+  "complete": false
+}

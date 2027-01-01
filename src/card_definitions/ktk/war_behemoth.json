@@ -1,0 +1,60 @@
+{
+  "name": "War Behemoth",
+  "catalogue_id": 19299,
+  "oracle_id": "4792a05e-b557-4132-8303-235feefe0d99",
+  "facts_sha256": "1da30009c376dfcf069348ed1839a0c9104e5eef78c51821e3f52ceabd0289e5",
+  "physical_metadata_sha256": "c156b0c3b9a28e7b28116ea8d72725d55956f433388411211cbc3e386a2d26b4",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/w/WarBehemoth.java",
+  "java_sha256": "57ccf3a9527ed22cda2524d27a71ad1f73c34681bb6b1aec6de98d229c7ff3cc",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/costs/mana/ManaCostsImpl.java",
+      "sha256": "688c76a95c8de7351eda3a0f3aafc95d8d01b0b0db70970a286cd60e537b6154"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/MorphAbility.java",
+      "sha256": "8750c377836d9508c2f94eabcc0fc7f69d6ae11272beee0088159179ee2c2789"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/mechanics-khans-tarkir",
+  "scryfall_reference": {
+    "scryfall_id": "652109b9-d607-42b6-945d-0c0dd5bba89c",
+    "set": "ktk",
+    "collector_number": "29",
+    "uri": "https://scryfall.com/card/ktk/29/war-behemoth?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/652109b9-d607-42b6-945d-0c0dd5bba89c",
+    "type_line": "Creature — Beast",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Aktk+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "813b8bf22f3ace34ff5513adef9f74f232fd5685287d1bc2d742c11519c11cd7",
+    "oracle_text_sha256": "3e9f660dc3cfa4c86cb3ca06f327cdde8ab9d27dffcad24dd12fa960e4beba54"
+  },
+  "complete": false
+}

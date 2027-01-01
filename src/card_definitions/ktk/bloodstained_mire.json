@@ -1,0 +1,55 @@
+{
+  "name": "Bloodstained Mire",
+  "catalogue_id": 19170,
+  "oracle_id": "fc0707c7-d504-4ccf-a0d2-3eb6e26e7a57",
+  "facts_sha256": "465e2d93f81ae4c41ec41f7ac96460a4a023e74c6df689403cae5d727c29c694",
+  "physical_metadata_sha256": "d42eb93415756ef4d181e72bb7c1131a53d6295900705e136466e3d4c02b01e6",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/b/BloodstainedMire.java",
+  "java_sha256": "ad7b75c9e75559f73faa1cc900cf37d2c8469abdb53952ca03d462e19973c98b",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/ObjectColor.java",
+      "sha256": "4007f6c67ee8bc5323a9df1ab068a9877564922ef0e16e0cee636b010f79c7b7"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/FetchLandActivatedAbility.java",
+      "sha256": "c09b603e7cdcb6763563780247c874e480b14f45515377e689943e1e5123fd4a"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/mechanics-khans-tarkir",
+  "scryfall_reference": {
+    "scryfall_id": "7f430794-0d86-4f6a-97e0-4bbb6716d613",
+    "set": "ktk",
+    "collector_number": "230",
+    "uri": "https://scryfall.com/card/ktk/230/bloodstained-mire?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/7f430794-0d86-4f6a-97e0-4bbb6716d613",
+    "type_line": "Land",
+    "source_page": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=true&order=set&page=2&q=set%3Aktk+lang%3Aen+game%3Apaper&unique=prints",
+    "response_sha256": "6dab2fcbe8013573c235bd0792b785d1202a49183b70898a0b291626d0b7c793",
+    "oracle_text_sha256": "e07ddc5d1f6d637989a9b0a9063b5a57adadc932724cd8346c27d7af10039369"
+  },
+  "complete": false
+}

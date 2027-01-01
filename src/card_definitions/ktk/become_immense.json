@@ -1,0 +1,60 @@
+{
+  "name": "Become Immense",
+  "catalogue_id": 19166,
+  "oracle_id": "40e5b83e-5f53-4b15-8bfd-c0c0b8355a6f",
+  "facts_sha256": "ce8771034e36816bda04a73f04d5de8973f3ccbb8c5cd5c267573e415eb345a1",
+  "physical_metadata_sha256": "4177ca4209f1d397847b6756c85966d8ffa20ece458d89184da558a22a2c1c79",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/b/BecomeImmense.java",
+  "java_sha256": "afaade63f2d6251dabd37d15433c4efa05dc6d4a9c31dec1d9e6547de5593c0f",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostTargetEffect.java",
+      "sha256": "a5c11133fd9545d40641b3a8dad43238f557c33d1371f210bc8bb351697fffe9"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/DelveAbility.java",
+      "sha256": "27ff5af89ce6082ac6d9e746c13c9206a06c8a6bbe687c0ce3ae78550d7075da"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/mechanics-khans-tarkir",
+  "scryfall_reference": {
+    "scryfall_id": "5e17b65e-56c3-4e12-a774-780514dfd8ba",
+    "set": "ktk",
+    "collector_number": "130",
+    "uri": "https://scryfall.com/card/ktk/130/become-immense?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/5e17b65e-56c3-4e12-a774-780514dfd8ba",
+    "type_line": "Instant",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Aktk+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "813b8bf22f3ace34ff5513adef9f74f232fd5685287d1bc2d742c11519c11cd7",
+    "oracle_text_sha256": "d7d526cde92554858d3595df60f6cc8554a354d08329f3eccaaee1ae273fb877"
+  },
+  "complete": false
+}

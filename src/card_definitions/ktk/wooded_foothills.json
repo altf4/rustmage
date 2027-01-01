@@ -1,0 +1,55 @@
+{
+  "name": "Wooded Foothills",
+  "catalogue_id": 19309,
+  "oracle_id": "6587a463-a108-4854-b6d1-944e89b8c8a4",
+  "facts_sha256": "8f0c73d647829015f127317dcc8fab1a06b6ec2bff5fbb0746ec963a1f82f43d",
+  "physical_metadata_sha256": "ac252ad21d9f3c821456b688cde11a647259f205f89d33dd70bd7c6b3bec4fb4",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/w/WoodedFoothills.java",
+  "java_sha256": "481a537e0861c1747c2659faaeefbd7a26a1d893e136501413e4ce13eb5131ac",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/ObjectColor.java",
+      "sha256": "4007f6c67ee8bc5323a9df1ab068a9877564922ef0e16e0cee636b010f79c7b7"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/FetchLandActivatedAbility.java",
+      "sha256": "c09b603e7cdcb6763563780247c874e480b14f45515377e689943e1e5123fd4a"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/mechanics-khans-tarkir",
+  "scryfall_reference": {
+    "scryfall_id": "a8503cca-7e7d-44c4-8587-81376b396398",
+    "set": "ktk",
+    "collector_number": "249",
+    "uri": "https://scryfall.com/card/ktk/249/wooded-foothills?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/a8503cca-7e7d-44c4-8587-81376b396398",
+    "type_line": "Land",
+    "source_page": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=true&order=set&page=2&q=set%3Aktk+lang%3Aen+game%3Apaper&unique=prints",
+    "response_sha256": "6dab2fcbe8013573c235bd0792b785d1202a49183b70898a0b291626d0b7c793",
+    "oracle_text_sha256": "2594abfab4bd29e2608682641a3200be8ac7230244231c08fcd05c223522ccd4"
+  },
+  "complete": false
+}

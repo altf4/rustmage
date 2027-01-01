@@ -1,0 +1,55 @@
+{
+  "name": "Flooded Strand",
+  "catalogue_id": 19198,
+  "oracle_id": "f3c7af78-a77d-4134-82a2-a5ce84285a84",
+  "facts_sha256": "688df3bfed6a33d6917e6b3ea9de0b1a8e9f98ceff6ca88a03992e80ee336f47",
+  "physical_metadata_sha256": "69b4a50731a239cb55782251fa4ba09a049572951a498fde60dae771ccd21f04",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/f/FloodedStrand.java",
+  "java_sha256": "43c7e8e23621978279daef2a7d10a6697753a4bd309192baf3a8a652f1c1475e",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/ObjectColor.java",
+      "sha256": "4007f6c67ee8bc5323a9df1ab068a9877564922ef0e16e0cee636b010f79c7b7"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/FetchLandActivatedAbility.java",
+      "sha256": "c09b603e7cdcb6763563780247c874e480b14f45515377e689943e1e5123fd4a"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/mechanics-khans-tarkir",
+  "scryfall_reference": {
+    "scryfall_id": "8c2996d9-3287-4480-8c04-7a378e37e3cf",
+    "set": "ktk",
+    "collector_number": "233",
+    "uri": "https://scryfall.com/card/ktk/233/flooded-strand?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/8c2996d9-3287-4480-8c04-7a378e37e3cf",
+    "type_line": "Land",
+    "source_page": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=true&order=set&page=2&q=set%3Aktk+lang%3Aen+game%3Apaper&unique=prints",
+    "response_sha256": "6dab2fcbe8013573c235bd0792b785d1202a49183b70898a0b291626d0b7c793",
+    "oracle_text_sha256": "25e050ae7cc382b2fca7c5e01d3b18855e6ba92e1a8c8ba0f1405d9c0e0857b6"
+  },
+  "complete": false
+}

@@ -1,0 +1,50 @@
+{
+  "name": "Waterwhirl",
+  "catalogue_id": 19303,
+  "oracle_id": "77636154-962f-4ca8-85e7-c0c9c0c3cd2d",
+  "facts_sha256": "f3a92d3016d3dcc1d65337d6ee088a72c3807ebecf8022c37f781adf67c9c552",
+  "physical_metadata_sha256": "f3274f0e36443e32d287fea7c203c35c4ec979e6c4e3d8dea96d0e9e6bc8341b",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/w/Waterwhirl.java",
+  "java_sha256": "5632117f59389bfe3aad3b02a57ece1381e287399e25e6461224c5283f26d5e3",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ReturnToHandTargetEffect.java",
+      "sha256": "188af7aa10129fa989431310176164a8309fdb40a104dc4f29970b99377879fd"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/mechanics-khans-tarkir",
+  "scryfall_reference": {
+    "scryfall_id": "9dd58503-d269-4756-a71c-a6a2bfb1658d",
+    "set": "ktk",
+    "collector_number": "60",
+    "uri": "https://scryfall.com/card/ktk/60/waterwhirl?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/9dd58503-d269-4756-a71c-a6a2bfb1658d",
+    "type_line": "Instant",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Aktk+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "813b8bf22f3ace34ff5513adef9f74f232fd5685287d1bc2d742c11519c11cd7",
+    "oracle_text_sha256": "7cd9666a99b9f8dd6bb200d19b432a9579aff5e201cafe62e73f9be55bd73fb2"
+  },
+  "complete": false
+}

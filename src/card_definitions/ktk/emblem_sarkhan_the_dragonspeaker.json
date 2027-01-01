@@ -1,0 +1,60 @@
+{
+  "name": "@emblem/ktk-sarkhan-the-dragonspeaker",
+  "catalogue_id": 19317,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "495cd74f7847a9a9faf558be862bb1abad8aa5dd4725e340c575808408299ded",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage/src/main/java/mage/game/command/emblems/SarkhanTheDragonspeakerEmblem.java",
+  "java_sha256": "c88a9bf41275ff591a444f04abbb414f0aa45fc6a6b1ddb6354041da9c57e455",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/discard/DiscardHandControllerEffect.java",
+      "sha256": "eb06f3b2c08e062ab3b8cdb8257c987c02ea8c42df4f9df0e167bb550a601982"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/triggers/BeginningOfDrawTriggeredAbility.java",
+      "sha256": "523dd4efb5e2b9b87196c19d00a10fad8d6ea5f1d996023974ccf545f59148fc"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/triggers/BeginningOfEndStepTriggeredAbility.java",
+      "sha256": "797e7d1a3285c709d5a007fb079940216b0d4a574d1dfb26787bb95c08a225de"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/TargetController.java",
+      "sha256": "bd1591f2b4d3613a47bd6e509f92d688fea7c10d31a19ce7601ccba62cbba7f6"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/Zone.java",
+      "sha256": "4d8040e25af69a6e12c441a029b7cb44f1115d1016148738eafa4d2096f5610e"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/command/Emblem.java",
+      "sha256": "a3e808f23d208af21a3e3312599b2481555f49fe330a533878931e69dbc2189d"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/mechanics-khans-tarkir",
+  "scryfall_reference": {
+    "scryfall_id": "9d0430bc-5b7e-431e-a8d0-168f679fe79c",
+    "set": "tktk",
+    "collector_number": "12",
+    "uri": "https://scryfall.com/card/tktk/12/sarkhan-the-dragonspeaker-emblem?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/9d0430bc-5b7e-431e-a8d0-168f679fe79c",
+    "type_line": "Emblem — Sarkhan",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Atktk+lang%3Aen+game%3Apaper&unique=prints&order=set&include_extras=true",
+    "response_sha256": "4d154cb96a2a7a3debd2227c10ecd5ff322de99eac91318c3c88e7a22bb05274",
+    "oracle_text_sha256": "a6d6385b650a0e3370f42b9ab148b4be910701e4d2e1c955210148cfdf67c95e"
+  },
+  "complete": false
+}

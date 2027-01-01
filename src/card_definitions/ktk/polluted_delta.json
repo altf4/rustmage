@@ -1,0 +1,55 @@
+{
+  "name": "Polluted Delta",
+  "catalogue_id": 19247,
+  "oracle_id": "ef86989d-ce80-4e55-aece-7d11710eeffa",
+  "facts_sha256": "9ee95d38cd772f63331f51baba9f37899c097d7cd9dc2792ba1bc05f7aa2b97a",
+  "physical_metadata_sha256": "a79553b8bb74967827ce3743c50fdea3dc1c3c0cb930ec0e954fabc5dcfb53a5",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/p/PollutedDelta.java",
+  "java_sha256": "d559c653e6f05eb20d3173c29d53c79586b674bff9e82b8d393dab1eb06cc7d8",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/ObjectColor.java",
+      "sha256": "4007f6c67ee8bc5323a9df1ab068a9877564922ef0e16e0cee636b010f79c7b7"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/FetchLandActivatedAbility.java",
+      "sha256": "c09b603e7cdcb6763563780247c874e480b14f45515377e689943e1e5123fd4a"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/mechanics-khans-tarkir",
+  "scryfall_reference": {
+    "scryfall_id": "ff2f5f58-9a95-4ca6-93a0-813738f0072f",
+    "set": "ktk",
+    "collector_number": "239",
+    "uri": "https://scryfall.com/card/ktk/239/polluted-delta?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/ff2f5f58-9a95-4ca6-93a0-813738f0072f",
+    "type_line": "Land",
+    "source_page": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=true&order=set&page=2&q=set%3Aktk+lang%3Aen+game%3Apaper&unique=prints",
+    "response_sha256": "6dab2fcbe8013573c235bd0792b785d1202a49183b70898a0b291626d0b7c793",
+    "oracle_text_sha256": "27f93736df4dee4e632606c538744294578b5e9a8be28fdafc98d39868477b8a"
+  },
+  "complete": false
+}

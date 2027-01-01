@@ -1,0 +1,50 @@
+{
+  "name": "Take Up Arms",
+  "catalogue_id": 19284,
+  "oracle_id": "61e2d557-f08d-489b-94c8-aff87e5189f9",
+  "facts_sha256": "f58515ece23beb35bd93c5f494b080e2899f683dc0e2f5d27798528483b987c4",
+  "physical_metadata_sha256": "e50d1f91cdf17e33af614d78cb9da17dee6588fd28717ce8ede17697ef337f9f",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/t/TakeUpArms.java",
+  "java_sha256": "77168e8e103fd46ac8faa12d56baabd202c08e24247825fbd42e0b4e64dce2ea",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CreateTokenEffect.java",
+      "sha256": "3e8f27f61963a5e18ee548f257aebd310e6fd141c1a5798beb9f8c53f838ece3"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/permanent/token/WarriorToken.java",
+      "sha256": "1e8c08ceaf78fbaac737189ebb0ddbb55a000fb95314f6dad82f47ba1a900db5"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/mechanics-khans-tarkir",
+  "scryfall_reference": {
+    "scryfall_id": "fc783f49-f58a-4783-87b4-4dbc7e896f2e",
+    "set": "ktk",
+    "collector_number": "26",
+    "uri": "https://scryfall.com/card/ktk/26/take-up-arms?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/fc783f49-f58a-4783-87b4-4dbc7e896f2e",
+    "type_line": "Instant",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Aktk+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "813b8bf22f3ace34ff5513adef9f74f232fd5685287d1bc2d742c11519c11cd7",
+    "oracle_text_sha256": "0c726dcb2a9fc738fd047f4603fb63b12385e3634029ea3a46b4cf0df3719d74"
+  },
+  "complete": false
+}

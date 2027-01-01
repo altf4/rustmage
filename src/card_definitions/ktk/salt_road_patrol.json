@@ -1,0 +1,60 @@
+{
+  "name": "Salt Road Patrol",
+  "catalogue_id": 19262,
+  "oracle_id": "b101943b-23f1-450f-a722-13761dc33419",
+  "facts_sha256": "7e998d79478ef1ed622564a335b8f840b078380dffbc5d5a455127ef14df26cd",
+  "physical_metadata_sha256": "2123952fe62099a8c8c1e7a4af707236960429b4e9c11ffca16972de4880499c",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/s/SaltRoadPatrol.java",
+  "java_sha256": "5724865cc65e87fdb85ba77534ea4c239e4ca8c21d47145c560b2ba1dd523f00",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/costs/mana/ManaCostsImpl.java",
+      "sha256": "688c76a95c8de7351eda3a0f3aafc95d8d01b0b0db70970a286cd60e537b6154"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/OutlastAbility.java",
+      "sha256": "48d72bb8f7c6aa3a8d759c558ac8ba37abe60a37053223a7ad6dc84e64fc49aa"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/mechanics-khans-tarkir",
+  "scryfall_reference": {
+    "scryfall_id": "2c5ee84d-e5b9-4103-8ba7-ccd79a272c0f",
+    "set": "ktk",
+    "collector_number": "21",
+    "uri": "https://scryfall.com/card/ktk/21/salt-road-patrol?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/2c5ee84d-e5b9-4103-8ba7-ccd79a272c0f",
+    "type_line": "Creature — Human Scout",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Aktk+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "813b8bf22f3ace34ff5513adef9f74f232fd5685287d1bc2d742c11519c11cd7",
+    "oracle_text_sha256": "6daf6cf76fdee67e4e3afed06fadb6bc06a845eb14b187e89d73df258a75878a"
+  },
+  "complete": false
+}
