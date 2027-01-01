@@ -464,3 +464,60 @@ fn a_source_linked_grant_keeps_only_its_permitted_keywords() {
     g.move_object(donor, Zone::Graveyard);
     assert!(!g.keywords(recipient).contains(Keywords::VIGILANCE));
 }
+
+#[test]
+fn projected_and_committed_entries_agree_after_the_prohibition_source_is_sacrificed() {
+    use rustmage_core::engine::{
+        characteristic_query::CharacteristicQuery,
+        funding::{FundingGoal, FundingState},
+    };
+    let _guard = fixture_rules::activate(&[(Card::HillGiant, &CYCLE[0].1)]);
+    let p = Player::P0;
+    for animated in [false, true] {
+        let mut g = scenario(p);
+        let source = put(&mut g, p, "Hill Giant", Zone::Battlefield);
+        let card = if animated { "Forest" } else { "Bear Cub" };
+        let recipient = put(&mut g, p.other(), card, Zone::Exile);
+        let mut movement = g.entry_move(recipient, Zone::Battlefield, false);
+        if animated {
+            const FORM: AnimationSpec = AnimationSpec {
+                keywords: Keywords::FLYING.union(Keywords::VIGILANCE),
+                base: Some((2, 2)),
+                ..AnimationSpec::UNTIL_END_OF_TURN
+            };
+            movement.animation = Some(&FORM);
+        } else {
+            movement.keywords_after = Some((
+                g.object_ref(source),
+                Keywords::FLYING.union(Keywords::VIGILANCE),
+            ));
+        }
+        let before = g.snapshot();
+        let goal = FundingGoal {
+            actor: p,
+            required: [0; 6],
+            generic: 0,
+            reserve: None,
+            source: None,
+        };
+        let world = FundingState::from_game(&g, &goal);
+        let verify = |keys: Keywords| {
+            assert!(keys.contains(Keywords::VIGILANCE));
+            assert!(!keys.contains(Keywords::FLYING));
+        };
+        assert!(
+            world.commit_projected_entries(vec![movement.clone()], &[0], &mut |entered| {
+                verify(CharacteristicQuery::in_world(entered).keywords(recipient));
+                entered.cost_departures(&[g.object_ref(source)], Zone::Graveyard, &mut |after| {
+                    verify(CharacteristicQuery::in_world(after).keywords(recipient));
+                    true
+                })
+            })
+        );
+        assert_eq!(g.snapshot(), before);
+        g.stage_entries(vec![movement], None);
+        verify(g.keywords(recipient));
+        g.move_object(source, Zone::Graveyard);
+        verify(g.keywords(recipient));
+    }
+}
