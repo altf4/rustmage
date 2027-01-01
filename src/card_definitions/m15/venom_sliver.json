@@ -76,5 +76,9 @@
     "response_sha256": "dcf3c6a51419699c4d9d559ee7c85e712dbf7978952b876c5e948b2a7c4e59a4",
     "oracle_text_sha256": "63d5b11a197ae17d3306d3cfd17d949402001f7b92b805c19639754112d09de3"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m15_objects_cards::sliver_grants_follow_control_and_are_lost_independently_during_combat",
+    "m15_objects_cards::hive_restricts_colored_mana_to_sliver_spells_and_checks_a_token_witness_only_once"
+  ]
 }

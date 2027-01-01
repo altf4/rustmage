@@ -71,5 +71,8 @@
     "response_sha256": "1ec52dba7d1a041e01185fb736204ae826b325f1fa88f7107fd31894df380cf5",
     "oracle_text_sha256": "67af7d9e7d0b665dbc854fae51fd4532c1254db31951781060a726e303ab3899"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m15_objects_cards::leeching_counts_its_own_attack_and_other_slivers_attacking_a_walker"
+  ]
 }

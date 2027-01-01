@@ -61,5 +61,9 @@
     "response_sha256": "1ec52dba7d1a041e01185fb736204ae826b325f1fa88f7107fd31894df380cf5",
     "oracle_text_sha256": "d5b9f12f099aab617bd4cce6637de62007a28d674a6c1723b44547ddeee7292a"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m15_objects_cards::sliver_grants_follow_control_and_are_lost_independently_during_combat",
+    "m15_objects_cards::leeching_counts_its_own_attack_and_other_slivers_attacking_a_walker"
+  ]
 }

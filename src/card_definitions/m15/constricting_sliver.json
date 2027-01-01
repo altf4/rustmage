@@ -71,5 +71,8 @@
     "response_sha256": "1ec52dba7d1a041e01185fb736204ae826b325f1fa88f7107fd31894df380cf5",
     "oracle_text_sha256": "f8b10634b86c602a46070c2c0ab74598b0ecf4e15299c430110b66c17a707a75"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m15_objects_cards::constricting_exiles_end_with_each_entrant_even_after_the_provider_leaves"
+  ]
 }

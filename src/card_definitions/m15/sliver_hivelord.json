@@ -76,5 +76,10 @@
     "response_sha256": "dcf3c6a51419699c4d9d559ee7c85e712dbf7978952b876c5e948b2a7c4e59a4",
     "oracle_text_sha256": "2d8128f7b0dbde4f4c05230adfa3f03777d76f7ece66de1937947e80869a4bb7"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m15_objects_cards::sliver_grants_follow_control_and_are_lost_independently_during_combat",
+    "m15_objects_cards::garruk_gains_toughness_even_on_failed_destruction_but_needs_a_legal_target",
+    "m15_objects_cards::vault_exiles_itself_as_cost_and_spares_only_lands_even_among_indestructible_permanents"
+  ]
 }
