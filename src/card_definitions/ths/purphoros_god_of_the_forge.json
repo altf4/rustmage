@@ -96,5 +96,10 @@
     "response_sha256": "de0cabc8d2c49cedd1b9ccc25f75e02f507df2d28ab14815a44f08400dc1db03",
     "oracle_text_sha256": "7d3e1045e21f8d9f33487bf7b532886a23eefd97e10e7a6f9e938f43753b7d6e"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ths_black_red_devotion_cards::mono_colored_gods_count_their_own_symbol_and_retain_indestructible",
+    "ths_black_red_devotion_cards::overlord_counts_live_devotion_and_each_harpy_triggers_purphoros",
+    "ths_black_red_devotion_cards::purphoros_pumps_only_the_team_present_as_the_ability_resolves"
+  ]
 }

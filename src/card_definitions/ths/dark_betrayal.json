@@ -71,5 +71,8 @@
     "response_sha256": "de0cabc8d2c49cedd1b9ccc25f75e02f507df2d28ab14815a44f08400dc1db03",
     "oracle_text_sha256": "8ea34682a85d610cb9cd67dca2c4ff086e4f1c80c5074c8dabf25ff370960713"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ths_black_red_spells_cards::dark_betrayal_rechecks_black_even_on_a_multicolor_creature"
+  ]
 }

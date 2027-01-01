@@ -91,5 +91,8 @@
     "response_sha256": "de0cabc8d2c49cedd1b9ccc25f75e02f507df2d28ab14815a44f08400dc1db03",
     "oracle_text_sha256": "8239aa30a991e16670d948276924d3b59f5fe0046abf54ca6039acd797ba355c"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ths_black_red_devotion_cards::marauder_locks_its_target_cap_then_gives_survivors_haste_and_intimidate"
+  ]
 }

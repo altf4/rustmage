@@ -76,5 +76,8 @@
     "response_sha256": "de0cabc8d2c49cedd1b9ccc25f75e02f507df2d28ab14815a44f08400dc1db03",
     "oracle_text_sha256": "d95033ba23947c1f46300ba67687884f3dfe61e3d8e10d59132455ef35cf3f9b"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ths_black_red_damage_cards::flamespeaker_bonuses_stack_once_per_own_scry_even_when_both_cards_stay_on_top"
+  ]
 }

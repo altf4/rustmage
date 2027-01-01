@@ -56,5 +56,8 @@
     "response_sha256": "de0cabc8d2c49cedd1b9ccc25f75e02f507df2d28ab14815a44f08400dc1db03",
     "oracle_text_sha256": "86d8cdeb5b52136290321e2a640cd407852c490f1cd4c81c60abd5fd7497d7f0"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ths_black_red_devotion_cards::harpy_flies_over_ground_blockers_and_erebos_stops_only_opposing_lifelink"
+  ]
 }

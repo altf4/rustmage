@@ -81,5 +81,8 @@
     "response_sha256": "a9c47d1b74e07cc07a420b13ef74926d557b5915c56fcf3e18e5c229a8b0753e",
     "oracle_text_sha256": "47abff89100fa495ff8f3918e70df82d7f96ccbbbaddc993cac26118b0b3c20d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ths_black_red_spells_cards::eruption_and_revelry_use_last_control_and_deal_damage_even_if_destruction_fails"
+  ]
 }

@@ -71,5 +71,8 @@
     "response_sha256": "de0cabc8d2c49cedd1b9ccc25f75e02f507df2d28ab14815a44f08400dc1db03",
     "oracle_text_sha256": "eeea7ebc3c56e301d86a3b97864526e6cba4a7e8703033b155e46994514e3da1"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ths_black_red_devotion_cards::fanatic_recounts_live_red_symbols_and_uses_last_known_lifelink"
+  ]
 }

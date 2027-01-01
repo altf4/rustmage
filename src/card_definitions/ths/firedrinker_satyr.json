@@ -71,5 +71,8 @@
     "response_sha256": "de0cabc8d2c49cedd1b9ccc25f75e02f507df2d28ab14815a44f08400dc1db03",
     "oracle_text_sha256": "87088d50d9f1fb506715f8b5206f1ee41395b17f9faec91a0816da2a46b61e76"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ths_black_red_damage_cards::satyr_pays_for_power_in_damage_and_reflects_the_full_lethal_hit"
+  ]
 }

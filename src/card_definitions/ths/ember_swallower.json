@@ -66,5 +66,8 @@
     "response_sha256": "de0cabc8d2c49cedd1b9ccc25f75e02f507df2d28ab14815a44f08400dc1db03",
     "oracle_text_sha256": "fac1077d459492b47a76a90472f30aaf5fe033bac1da17a92cbaa64dabfdc021"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ths_black_red_monsters_cards::swallower_collects_lands_in_active_player_order_then_sacrifices_them_together"
+  ]
 }

@@ -91,5 +91,9 @@
     "response_sha256": "de0cabc8d2c49cedd1b9ccc25f75e02f507df2d28ab14815a44f08400dc1db03",
     "oracle_text_sha256": "c05ce156cb3a65bceb539c85ee41fc9ae2f79d551cc30c7fd7d8848b1edc6cfa"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ths_black_red_devotion_cards::overlord_counts_live_devotion_and_each_harpy_triggers_purphoros",
+    "ths_black_red_devotion_cards::overlord_can_make_no_harpies_and_must_sacrifice_itself_when_alone"
+  ]
 }

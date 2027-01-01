@@ -66,5 +66,10 @@
     "response_sha256": "de0cabc8d2c49cedd1b9ccc25f75e02f507df2d28ab14815a44f08400dc1db03",
     "oracle_text_sha256": "33240089476fad1f4d01595299852c8fdceaae4dc5be6e359024ea60739568b8"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ths_black_red_damage_cards::paid_regeneration_removes_an_attacker_from_combat_and_stops_one_destruction",
+    "ths_black_red_damage_cards::anger_exiles_only_actual_damage_recipients_that_would_die_that_turn",
+    "ths_black_red_monsters_cards::hythonia_destroys_both_sides_non_gorgons_except_regenerated_and_indestructible_creatures"
+  ]
 }

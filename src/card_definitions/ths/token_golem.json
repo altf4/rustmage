@@ -36,5 +36,10 @@
     "response_sha256": "e6f194c0222d3effae92aa51e1fa622cf35477637e667ff531c3a42884424669",
     "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ths_black_red_combat_cards::hammer_can_sacrifice_the_mountain_that_paid_for_its_hasty_golem",
+    "ths_black_red_combat_cards::team_grants_share_a_single_query_across_minotaurs_and_unrelated_creatures"
+  ],
+  "has_rules_abilities": false
 }

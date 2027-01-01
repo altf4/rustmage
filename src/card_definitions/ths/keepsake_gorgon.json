@@ -101,5 +101,8 @@
     "response_sha256": "de0cabc8d2c49cedd1b9ccc25f75e02f507df2d28ab14815a44f08400dc1db03",
     "oracle_text_sha256": "3ec342defea4b836cac75eb41834a06537443c81282e0d09a8becc3c9efc50c7"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ths_black_red_monsters_cards::keepsake_gorgon_needs_an_opposing_non_gorgon_for_the_trigger_only"
+  ]
 }

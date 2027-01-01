@@ -101,5 +101,9 @@
     "response_sha256": "de0cabc8d2c49cedd1b9ccc25f75e02f507df2d28ab14815a44f08400dc1db03",
     "oracle_text_sha256": "9f358b5ddc3f175d8b6faa3f545da74edf43b47a14a2d4c0679f1a374a20e982"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ths_black_red_monsters_cards::stormbreath_can_attack_immediately_and_white_cannot_target_or_block_it",
+    "ths_black_red_monsters_cards::stormbreath_counts_the_opponents_hand_at_trigger_resolution_without_revealing_it"
+  ]
 }

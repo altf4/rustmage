@@ -86,5 +86,10 @@
     "response_sha256": "de0cabc8d2c49cedd1b9ccc25f75e02f507df2d28ab14815a44f08400dc1db03",
     "oracle_text_sha256": "3e19c487a76acfadc021a14d085c1a1ad70c6fc34ced71bad4f2d32e38e547ff"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ths_black_red_devotion_cards::mono_colored_gods_count_their_own_symbol_and_retain_indestructible",
+    "ths_black_red_devotion_cards::erebos_pays_life_up_front_and_cannot_pay_more_than_its_controllers_life",
+    "ths_black_red_devotion_cards::harpy_flies_over_ground_blockers_and_erebos_stops_only_opposing_lifelink"
+  ]
 }

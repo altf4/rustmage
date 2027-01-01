@@ -66,5 +66,8 @@
     "response_sha256": "de0cabc8d2c49cedd1b9ccc25f75e02f507df2d28ab14815a44f08400dc1db03",
     "oracle_text_sha256": "90ccfa1572cfb578e9b6c013ed5796909109d91c549152fbaf070ed12414eb4d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ths_black_red_spells_cards::labyrinth_champion_chooses_a_separate_damage_target_only_on_its_controllers_cast"
+  ]
 }
