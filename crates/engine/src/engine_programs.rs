@@ -15801,6 +15801,11 @@ impl Game {
                 Instruction::ExtraTurn {
                     power_up_prohibited,
                 } => self.add_extra_turn(item.controller, power_up_prohibited),
+                Instruction::ExtraTurns(amount) => {
+                    let count = u64::try_from(self.item_amount(amount, &item))
+                        .capacity("extra turn count exhausted");
+                    self.add_extra_turns(item.controller, count);
+                }
                 Instruction::ExtraTurnForTargetPlayer { group } => {
                     if let Some(player) = item.targets.iter().find_map(|bound| {
                         match (bound.group == group, bound.target) {

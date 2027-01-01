@@ -7813,6 +7813,8 @@ pub enum Instruction {
     ExtraTurn {
         power_up_prohibited: bool,
     },
+    /// Consecutive ordinary extra turns for this ability's controller.
+    ExtraTurns(AmountValue),
     /// Schedule an additional turn for the surviving player target in this group.
     ExtraTurnForTargetPlayer {
         group: u16,
@@ -11858,6 +11860,7 @@ impl Instruction {
             | Self::AddManaScaled { amount: value, .. }
             | Self::AdditionalLandPlays(value)
             | Self::AdditionalUpkeepsAfterCombat(value)
+            | Self::ExtraTurns(value)
             | Self::Amass { amount: value, .. }
             | Self::AnimateSearchResultWithCounters { amount: value, .. }
             | Self::CastHandFreeUpTo(value)

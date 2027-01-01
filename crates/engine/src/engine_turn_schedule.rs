@@ -1,9 +1,18 @@
 //! Source-independent extra turns and inserted end steps (CR500.7–9).
 use super::*;
+
+fn single_turn(count: &u64) -> bool {
+    *count == 1
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct ExtraTurnView {
     pub player: Player,
+    /// Number of turns remaining from this insertion. The current turn is
+    /// always a singleton. A missing count in a serialized view means one.
+    #[serde(skip_serializing_if = "single_turn")]
+    pub count: u64,
     pub power_up_prohibited: bool,
     #[serde(skip_serializing_if = "is_false")]
     pub damage_prevention_prohibited: bool,
@@ -13,11 +22,27 @@ pub struct ExtraTurnView {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct TurnScheduleView {
-    /// Creation order: the last pending row is taken first.
+    /// The most recently added row is taken first, one actual turn at a time.
     pub pending: Vec<ExtraTurnView>,
     pub current: Option<ExtraTurnView>,
     pub normal_successor: Player,
 }
+impl TurnScheduleView {
+    /// Interrupt a run for one actual turn or a replacement decision. New
+    /// insertions go above its remainder, preserving the ordinary successor.
+    pub(super) fn take_one(&mut self) -> Option<ExtraTurnView> {
+        let turn = self.pending.last_mut()?;
+        if turn.count == 1 {
+            return self.pending.pop();
+        }
+        turn.count -= 1;
+        Some(ExtraTurnView {
+            count: 1,
+            ..turn.clone()
+        })
+    }
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn owned_bytes(s: &Option<Box<TurnScheduleView>>) -> usize {
     s.as_ref().map_or(0, |s| {
@@ -70,9 +95,22 @@ impl Game {
         true
     }
 
+    pub(super) fn add_extra_turns(&mut self, player: Player, count: u64) {
+        if count != 0 {
+            self.schedule_extra_turn(ExtraTurnView {
+                player,
+                count,
+                power_up_prohibited: false,
+                damage_prevention_prohibited: false,
+                end_trigger: None,
+            });
+        }
+    }
+
     pub(super) fn add_extra_turn(&mut self, player: Player, power_up_prohibited: bool) {
         self.schedule_extra_turn(ExtraTurnView {
             player,
+            count: 1,
             power_up_prohibited,
             damage_prevention_prohibited: false,
             end_trigger: None,
@@ -89,6 +127,7 @@ impl Game {
             end_trigger.map(|ability| Box::new(self.delayed_step_packet(item, ability, [])));
         self.schedule_extra_turn(ExtraTurnView {
             player: item.controller,
+            count: 1,
             power_up_prohibited: false,
             damage_prevention_prohibited,
             end_trigger,
@@ -111,15 +150,20 @@ impl Game {
     pub(super) fn scheduled_next_turn(&mut self) -> Option<Player> {
         let schedule = self.state.turn_schedule.as_mut()?;
         schedule.current = None;
-        while let Some(turn) = schedule.pending.pop() {
-            if let Some(skips) = self.state.turn_skips.as_mut()
-                && skips[turn.player.index()] > 0
-            {
-                skips[turn.player.index()] -= 1;
-                continue;
-            }
+        while let Some(turn) = schedule.pending.last_mut() {
             let player = turn.player;
-            schedule.current = Some(turn);
+            // No other replacement applies here. Spend all unavoidable
+            // skips against a single insertion in constant time.
+            if let Some(skips) = self.state.turn_skips.as_mut() {
+                let spent = skips[player.index()].min(turn.count);
+                skips[player.index()] -= spent;
+                turn.count -= spent;
+                if turn.count == 0 {
+                    schedule.pending.pop();
+                    continue;
+                }
+            }
+            schedule.current = schedule.take_one();
             return Some(player);
         }
         let next = schedule.normal_successor;
