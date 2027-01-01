@@ -208,6 +208,56 @@ fn everflame_decides_what_to_pump_on_resolution_and_never_moves_the_bonus_afterw
 }
 
 #[test]
+fn everflame_follows_its_last_enchanted_god_through_devotion_loss() {
+    let mut g = scenario(P);
+    let god = put(&mut g, P, "Mogis, God of Slaughter", Zone::Battlefield);
+    let black = put(&mut g, P, "Phyrexian Obliterator", Zone::Battlefield);
+    put(&mut g, P, "Hill Giant", Zone::Battlefield);
+    let gear = put(&mut g, P, "Adventuring Gear", Zone::Battlefield);
+    assert!(g.attach_equipment(g.object_ref(gear), g.object_ref(god)));
+    let eidolon = put(&mut g, P, "Everflame Eidolon", Zone::Hand);
+    let object = g.object_ref(eidolon);
+    branch(
+        &mut g,
+        Action::AnnouncePrintedManaAlternative {
+            object,
+            face: CastFace::Bestow,
+            cost: ManaCost::with_symbols(2, &[Red]),
+            flash_surcharge: false,
+            origin: PaidCastOrigin::Ordinary,
+        },
+    );
+    aim(&mut g, Target::Card(god));
+    pay(&mut g);
+    settle(&mut g);
+    assert_eq!(stats(&g, god), (8, 6));
+
+    let land = put(&mut g, P, "Forest", Zone::Hand);
+    act(&mut g, Action::PlayLand { card: land });
+    pump(&mut g, eidolon);
+    assert_eq!(g.state.stack.len(), 2);
+    for card in [eidolon, gear, black] {
+        g.move_object(card, Zone::Exile);
+    }
+    assert!(!g.is_creature(god));
+    let mut blinked = g.clone();
+    blinked.move_object(god, Zone::Exile);
+    blinked.move_object(god, Zone::Battlefield);
+    settle(&mut blinked);
+    blinked.move_object(black, Zone::Battlefield);
+    assert_eq!(stats(&blinked, god), (7, 5));
+
+    settle(&mut g);
+    // CR 303.4m and 208.3a follow the enchanted object through the type
+    // change. Gear's landfall requires an equipped creature (CR 301.5f).
+    g.move_object(black, Zone::Battlefield);
+    assert_eq!(stats(&g, god), (8, 5));
+    g.begin_step(Step::Cleanup);
+    g.finish_cleanup();
+    assert_eq!(stats(&g, god), (7, 5));
+}
+
+#[test]
 fn thunderous_might_counts_its_controllers_current_red_devotion_for_the_triggering_bearer() {
     let mut g = scenario(P);
     let host = put(&mut g, Q, "Grizzly Bears", Zone::Battlefield);

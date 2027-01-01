@@ -23,20 +23,40 @@ fn bestow(g: &mut Game, card: CardId, host: CardId, cost: ManaCost) {
     assert!(!g.object_view(card).is_creature());
 }
 
+const CHROMANTICORE_KEYWORDS: Keywords = Keywords::FLYING
+    .union(Keywords::FIRST_STRIKE)
+    .union(Keywords::VIGILANCE)
+    .union(Keywords::TRAMPLE)
+    .union(Keywords::LIFELINK);
+
+#[test]
+fn chromanticore_keeps_flying_when_bestowed_from_the_library() {
+    use ChoiceColor::*;
+    let mut g = scenario(P);
+    let host = put(&mut g, P, "Errant and Giada", Zone::Battlefield);
+    let card = put(&mut g, P, "Chromanticore", Zone::Library);
+    let cost = ManaCost::with_symbols(2, &[White, Blue, Black, Red, Green]);
+    g.state.players[0].mana = cost.colored;
+    g.state.players[0].mana[5] = cost.generic;
+    assert!(g.observe(Q).known_library_top[0].is_none());
+    bestow(&mut g, card, host, cost);
+    assert_eq!(g.state.stack[0].cast.unwrap().origin, Zone::Library);
+    assert_eq!(g.keywords(card), CHROMANTICORE_KEYWORDS);
+    settle(&mut g);
+    assert_eq!(g.object_view(card).attached_to, Some(g.object_ref(host)));
+    assert_eq!(stats(&g, host), (6, 7));
+    assert!(g.keywords(host).contains(CHROMANTICORE_KEYWORDS));
+}
+
 #[test]
 fn three_bestow_costs_preserve_physical_identity_and_fall_back_on_a_stale_bearer() {
     use ChoiceColor::*;
-    let all = Keywords::FLYING
-        .union(Keywords::FIRST_STRIKE)
-        .union(Keywords::VIGILANCE)
-        .union(Keywords::TRAMPLE)
-        .union(Keywords::LIFELINK);
     for (name, cost, pt, keywords) in [
         (
             "Chromanticore",
             ManaCost::with_symbols(2, &[White, Blue, Black, Red, Green]),
             (4, 4),
-            all,
+            CHROMANTICORE_KEYWORDS,
         ),
         (
             "Noble Quarry",
