@@ -2034,6 +2034,8 @@ impl Game {
                     | TriggerCondition::CreatureAttacksYou { .. }
                     | TriggerCondition::CreaturesAttackYou
                     | TriggerCondition::CreatureAttacksYouOrPlaneswalker
+                    | TriggerCondition::NonflyingCreatureAttacksYouOrPlaneswalker
+                    | TriggerCondition::EachCreatureAttacksYou
                     | TriggerCondition::OpponentAttacksYourPlaneswalkers
                     | TriggerCondition::OpponentAttacksControlledPlaneswalker
                     | TriggerCondition::CreaturesAttackYouOrPlaneswalkersAtLeast(_)
@@ -2070,6 +2072,7 @@ impl Game {
                     | TriggerCondition::SelfAttacksBattle
                     | TriggerCondition::SelfAttacksDefendingPlayer
                     | TriggerCondition::SelfAttacksUnlessDefenderControlsCreatureSubtype(_)
+                    | TriggerCondition::SelfAttacksUnlessDefenderControlsSubtypes(_)
                     | TriggerCondition::SelfAttacksPlayerWithMostLife
                     | TriggerCondition::SelfAttacksIfEquipped
                     | TriggerCondition::SelfFirstAttack
@@ -5007,12 +5010,15 @@ impl Game {
             .iter()
             .copied()
             .filter(|&id| {
-                self.on_battlefield(id)
+                let object = &self.state.objects[id as usize];
+                (self.on_battlefield(id) || object.zone == Zone::Command && object.card.is_emblem())
                     && self.has_trigger(id, |ability| {
                         matches!(
                             ability.condition.event(),
                             TriggerCondition::CreaturesAttackYou
                                 | TriggerCondition::CreatureAttacksYouOrPlaneswalker
+                                | TriggerCondition::NonflyingCreatureAttacksYouOrPlaneswalker
+                                | TriggerCondition::EachCreatureAttacksYou
                                 | TriggerCondition::OpponentAttacksYourPlaneswalkers
                                 | TriggerCondition::OpponentAttacksControlledPlaneswalker
                                 | TriggerCondition::CreaturesAttackYouOrPlaneswalkersAtLeast(_)
@@ -5112,14 +5118,27 @@ impl Game {
                             packet.refer_objects(cohort);
                         }
                     }
-                    TriggerCondition::CreatureAttacksYouOrPlaneswalker
+                    condition @ (TriggerCondition::CreatureAttacksYouOrPlaneswalker
+                    | TriggerCondition::NonflyingCreatureAttacksYouOrPlaneswalker
+                    | TriggerCondition::EachCreatureAttacksYou)
                         if source.controller != actor =>
                     {
                         for attack in declared {
-                            if self
-                                .attack_threatens_player_or_planeswalker(attack, source.controller)
-                                && self.queue_attack_trigger(&source, index)
-                            {
+                            let qualifies = match condition {
+                                TriggerCondition::EachCreatureAttacksYou => {
+                                    attack.defender
+                                        == Some(CombatDefender::Player(source.controller))
+                                }
+                                _ => {
+                                    self.attack_threatens_player_or_planeswalker(
+                                        attack,
+                                        source.controller,
+                                    ) && (condition
+                                        == TriggerCondition::CreatureAttacksYouOrPlaneswalker
+                                        || !self.keywords(attack.card).contains(Keywords::FLYING))
+                                }
+                            };
+                            if qualifies && self.queue_attack_trigger(&source, index) {
                                 let object = self.object_ref(attack.card);
                                 let packet = self.state.pending_trigger_mut();
                                 packet.entering_object = Some(object);
@@ -5954,6 +5973,9 @@ impl Game {
                 | TriggerCondition::SelfCastOrAttacks
                 | TriggerCondition::SelfEntersOrAttacks => true,
                 TriggerCondition::SelfAttacksBattle => self.is_battle_defender(defender),
+                TriggerCondition::SelfAttacksUnlessDefenderControlsSubtypes(subtypes) => {
+                    !ability_evaluation::controls_subtype(self, defending_player, subtypes)
+                }
                 TriggerCondition::SelfAttacksUnlessDefenderControlsCreatureSubtype(subtype) => {
                     !self.controls_creature_subtype(defending_player, subtype)
                 }
@@ -5995,6 +6017,7 @@ impl Game {
                 TriggerCondition::SelfAttacksDefendingPlayer
                     | TriggerCondition::SelfAttacksPlayerWithMostLife
                     | TriggerCondition::SelfAttacksUnlessDefenderControlsCreatureSubtype(_)
+                    | TriggerCondition::SelfAttacksUnlessDefenderControlsSubtypes(_)
             )
             .then_some(defending_player);
             if matches && self.queue_attack_trigger(source, index) {

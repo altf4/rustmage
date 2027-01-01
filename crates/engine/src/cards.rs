@@ -4893,6 +4893,10 @@ pub enum BattlefieldGroup {
     },
     /// Exclude only the exact legal targets of the selected group.
     YourCreaturesExceptTargets,
+    ControlledCreaturesWithoutKeyword {
+        players: PlayerSet,
+        keyword: Keywords,
+    },
 }
 
 impl BattlefieldGroup {
@@ -15178,6 +15182,8 @@ pub enum StepGuard {
     ControlsCreaturesWithAndWithoutSubtype(&'static str),
     AnyPlayerControlsNoCreatures,
     ControlsGreatestCreaturePower,
+    /// All creatures tied for greatest signed power must be ours.
+    ControlsAllGreatestPowerCreatures,
     ControlsGreatestCreatureToughness,
     /// A creature this player controls has current power above its current base power.
     ControlsCreatureWithPowerAboveBase,
@@ -15240,6 +15246,7 @@ pub enum StepGuard {
     OpponentNoncombatDamageLastTurn,
     /// The controller lost positive life during the immediately preceding turn.
     LostLifeLastTurn,
+    OpponentLostLifeLastTurn,
     /// No player cast a spell in the preceding actual turn.
     NoSpellsCastLastTurn,
     /// At least one player cast two or more spells in the preceding actual turn.
@@ -16453,6 +16460,8 @@ pub enum TriggerCondition {
     SelfAttacksDefendingPlayer,
     /// Intervening condition using the same defender at declaration and resolution.
     SelfAttacksUnlessDefenderControlsCreatureSubtype(&'static str),
+    /// Check all permanents of the defending player, including noncreature Kindred.
+    SelfAttacksUnlessDefenderControlsSubtypes(&'static [&'static str]),
     /// Declare this creature attacking a player whose life is highest, including ties.
     SelfAttacksPlayerWithMostLife,
     /// Intervening equipped clause, with exact source-departure quantities.
@@ -16504,6 +16513,10 @@ pub enum TriggerCondition {
     CreaturesAttackYou,
     /// One trigger per attacker against this controller or one of their planeswalkers.
     CreatureAttacksYouOrPlaneswalker,
+    /// Each nonflying attacker at declaration. Flying gained later does not matter.
+    NonflyingCreatureAttacksYouOrPlaneswalker,
+    /// A distinct trigger for each attacker directed at the player themselves.
+    EachCreatureAttacksYou,
     /// One opposing declaration with at least this many attackers directed at
     /// you or your planeswalkers. Recheck those exact attackers at resolution.
     CreaturesAttackYouOrPlaneswalkersAtLeast(u16),

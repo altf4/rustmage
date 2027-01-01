@@ -304,6 +304,11 @@ impl Game {
                     })
                     .collect()
             }
+            BattlefieldGroup::ControlledCreaturesWithoutKeyword { players, keyword } => {
+                let mut recipients = self.player_creature_recipients(players, item);
+                recipients.retain(|&id| !self.keywords(id).contains(keyword));
+                recipients
+            }
             BattlefieldGroup::YourCreaturesExceptTargets => {
                 let mut excluded = legality_work::table(false, self.state.objects.len());
                 for target in &item.targets {

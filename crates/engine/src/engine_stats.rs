@@ -359,6 +359,8 @@ impl Game {
                 TriggerCondition::CreatureAttacksYou { .. }
                     | TriggerCondition::CreaturesAttackYou
                     | TriggerCondition::CreatureAttacksYouOrPlaneswalker
+                    | TriggerCondition::NonflyingCreatureAttacksYouOrPlaneswalker
+                    | TriggerCondition::EachCreatureAttacksYou
                     | TriggerCondition::OpponentAttacksYourPlaneswalkers
                     | TriggerCondition::OpponentAttacksControlledPlaneswalker
                     | TriggerCondition::CreaturesAttackYouOrPlaneswalkersAtLeast(_)

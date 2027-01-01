@@ -169,7 +169,12 @@ pub(super) trait CharacteristicWorld {
             .distinct_controlled_creature_powers(controller)
     }
 
-    fn controls_greatest_creature_stat(&self, player: Player, stat: fn(Stats) -> i128) -> bool {
+    fn controls_greatest_creature_stat(
+        &self,
+        player: Player,
+        stat: fn(Stats) -> i128,
+        allow_opposing_tie: bool,
+    ) -> bool {
         let query = characteristic_query::CharacteristicQuery::in_world(self);
         let mut greatest: [Option<i128>; 2] = [None; 2];
         for id in 0..self.game().state.objects.len() {
@@ -182,7 +187,8 @@ pub(super) trait CharacteristicWorld {
             }
         }
         let own = greatest[player.index()];
-        own.is_some() && own >= greatest[player.other().index()]
+        let other = greatest[player.other().index()];
+        own.is_some() && (own > other || allow_opposing_tie && own == other)
     }
     fn game(&self) -> &Game;
     // Only an immutable borrow inside a scoped visitor can reuse its
