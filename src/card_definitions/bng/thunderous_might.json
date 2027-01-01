@@ -78,6 +78,7 @@
   },
   "complete": true,
   "rules_tests": [
-    "bng_bestow_cards::thunderous_might_counts_its_controllers_current_red_devotion_for_the_triggering_bearer"
+    "bng_bestow_cards::thunderous_might_counts_its_controllers_current_red_devotion_for_the_triggering_bearer",
+    "bng_bestow_cards::thunderous_might_follows_the_attacking_god_even_if_devotion_drops_before_resolution"
   ]
 }
