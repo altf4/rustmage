@@ -269,9 +269,11 @@ fn podium_counts_only_creatures_while_a_god_gains_and_loses_devotion() {
 
 #[test]
 fn podium_reuses_the_same_legendary_count_across_a_wide_pre_legend_rule_board() {
-    for width in [40, 171] {
+    for (sources, width) in [(1, 171), (40, 40), (171, 40), (40, 171), (171, 171)] {
         let mut g = scenario(P);
-        put(&mut g, P, PODIUM, Zone::Battlefield);
+        for _ in 0..sources {
+            put(&mut g, P, PODIUM, Zone::Battlefield);
+        }
         let legends: Vec<_> = (0..width)
             .map(|_| put(&mut g, P, YARGLE, Zone::Battlefield))
             .collect();
@@ -286,21 +288,28 @@ fn podium_reuses_the_same_legendary_count_across_a_wide_pre_legend_rule_board() 
                     });
                 }
             }
+            Game::limit_next_legality_check(200 * g.state.objects.len());
+            g.check_work(|| ability_evaluation::evaluate_abilities(&g))
+                .expect("one complete ability evaluation");
             Game::take_layered_stat_work();
             Game::limit_next_legality_check(200 * g.state.objects.len());
             g.check_work(|| {
                 let q = g.characteristic_query();
                 for &id in &legends {
-                    assert_eq!(q.stats(id).power, 9 + width - 1);
+                    assert_eq!(q.stats(id).power, 9 + (width - 1) * sources);
                 }
                 assert_eq!(q.stats(bear).power, 2);
             })
             .expect("the legendary count is shared across recipients");
-            let (_, walks) = Game::take_layered_stat_work();
-            assert!((1..=2).contains(&walks), "{walks} creature walks");
+            let (visits, walks) = Game::take_layered_stat_work();
+            assert!(
+                visits <= 3 * g.state.objects.len(),
+                "{visits} provider visits"
+            );
+            assert_eq!(walks, 1);
         }
         g.change_controller(g.object_ref(legends[0]), Q);
-        assert_eq!(stats(&g, legends[1]).0, 9 + width - 2);
+        assert_eq!(stats(&g, legends[1]).0, 9 + (width - 2) * sources);
         assert_eq!(stats(&g, legends[0]).0, 9);
     }
 }

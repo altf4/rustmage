@@ -3,19 +3,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Modify,
-        // Every recipient is itself one of the creatures counted, even if
-        // the Podium has become a creature.
         fragments: &[
-            StaticAbilityFragment::ControlledLegendaryCreatureScaling {
-                value: StatValue::LegendaryCreaturesYouControl,
-                stats: Stats {
-                    power: 1,
-                    toughness: 1,
-                },
-            },
-            StaticAbilityFragment::ControlledLegendaryCreatureBonus(Stats {
-                power: -1,
-                toughness: -1,
+            StaticAbilityFragment::ControlledLegendaryCreatureBonusPerOther(Stats {
+                power: 1,
+                toughness: 1,
             }),
         ],
     }],
