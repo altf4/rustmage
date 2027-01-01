@@ -154,3 +154,123 @@ fn first_draw_on_an_opponents_turn_and_later_draws_after_entry_stay_private() {
         assert!(g.state.stack.is_empty());
     }
 }
+
+const OWNED_DEATH: CardRules = CardRules {
+    effect: Effect::Creature(3, 3),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+            kinds: CREATURE_KIND,
+            subject: DepartureSubject::OtherOwnedBySourceController,
+            destinations: &[Zone::Graveyard],
+            ..DepartureRule::ANY
+        }),
+        targets: one(TargetRule::OPPONENT),
+        program: &[
+            Instruction::MayPayCosts {
+                payer: PlayerSet::Targeted,
+                costs: &[ResolutionCost::life(AmountValue::Fixed(3))],
+                skip: 1,
+            },
+            Instruction::Skip(1),
+            Instruction::ReturnEventCardToHand,
+        ],
+    }],
+    ..CardRules::EMPTY
+};
+
+fn target_opponent(g: &mut Game, p: Player) {
+    reject(
+        g,
+        Action::ChooseTarget {
+            target: Target::Player(p),
+        },
+    );
+    branch(
+        g,
+        Action::ChooseTarget {
+            target: Target::Player(p.other()),
+        },
+    );
+    assert_eq!(g.state.stack.len(), 1);
+}
+
+#[test]
+fn owned_deaths_exclude_self_and_follow_the_exact_graveyard_arrival_unless_paid() {
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &OWNED_DEATH)]);
+    for p in [Player::P0, Player::P1] {
+        let q = p.other();
+        let mut g = scenario(p);
+        let source = put(&mut g, p, "Hill Giant", Zone::Battlefield);
+        let owned = put(&mut g, p, "Bear Cub", Zone::Battlefield);
+        let borrowed = put(&mut g, q, "Grizzly Bears", Zone::Battlefield);
+        let swap = put(&mut g, p, "Switcheroo", Zone::Hand);
+        let sweep = put(&mut g, p, "Day of Judgment", Zone::Hand);
+        announce(&mut g, swap, &[Target::Card(owned), Target::Card(borrowed)]);
+        settle(&mut g);
+        assert_eq!(g.object_view(owned).controller, q);
+        assert_eq!(g.object_view(borrowed).controller, p);
+        cast(&mut g, sweep, None);
+        pass_pair(&mut g);
+        target_opponent(&mut g, p);
+        assert_eq!(g.object_view(source).zone, Zone::Graveyard);
+
+        let mut moved = g.clone();
+        moved.move_object(owned, Zone::Exile);
+        moved.move_object(owned, Zone::Graveyard);
+        pass_pair(&mut moved);
+        branch(&mut moved, Action::DeclineResolutionLife);
+        assert_eq!(moved.object_view(owned).zone, Zone::Graveyard);
+
+        let mut protected = g.clone();
+        put(&mut protected, q, "Leyline of Sanctity", Zone::Battlefield);
+        settle(&mut protected);
+        assert_eq!(protected.object_view(owned).zone, Zone::Graveyard);
+        assert_eq!(protected.state.players[q.index()].life, 20);
+
+        pass_pair(&mut g);
+        assert_eq!(g.actor(), Some(q));
+        let mut paid = g.clone();
+        branch(&mut paid, Action::PayResolutionLife);
+        assert_eq!(paid.state.players[q.index()].life, 17);
+        assert_eq!(paid.object_view(owned).zone, Zone::Graveyard);
+        branch(&mut g, Action::DeclineResolutionLife);
+        assert_eq!(g.object_view(owned).zone, Zone::Hand);
+        assert_eq!(g.object_view(borrowed).zone, Zone::Graveyard);
+        assert_eq!(g.object_view(source).zone, Zone::Graveyard);
+        assert_eq!(g.state.players[q.index()].life, 20);
+    }
+}
+
+#[test]
+fn death_of_an_owned_token_still_offers_life_but_a_replaced_death_does_not() {
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &OWNED_DEATH)]);
+    let p = Player::P0;
+    let q = p.other();
+    let mut g = scenario(p);
+    put(&mut g, p, "Hill Giant", Zone::Battlefield);
+    g.create_tokens(p, Card::from_catalogue_id(5318), 1, false);
+    let sweep = put(&mut g, p, "Day of Judgment", Zone::Hand);
+    let mut exiled = g.clone();
+    put(&mut exiled, p, "Rest in Peace", Zone::Battlefield);
+    cast(&mut exiled, sweep, None);
+    settle(&mut exiled);
+    assert_eq!(exiled.state.players[q.index()].life, 20);
+    cast(&mut g, sweep, None);
+    pass_pair(&mut g);
+    target_opponent(&mut g, p);
+    for life in [2, 3, 20] {
+        let mut trial = g.clone();
+        trial.state.players[q.index()].life = life;
+        pass_pair(&mut trial);
+        assert_eq!(trial.actor(), Some(q));
+        if life < 3 {
+            reject(&mut trial, Action::PayResolutionLife);
+            branch(&mut trial, Action::DeclineResolutionLife);
+        } else {
+            branch(&mut trial, Action::PayResolutionLife);
+            assert_eq!(trial.state.players[q.index()].life, life - 3);
+            assert_eq!(trial.outcome().is_some(), life == 3);
+        }
+        assert_eq!(trial.hand_count(p), 0);
+    }
+}
