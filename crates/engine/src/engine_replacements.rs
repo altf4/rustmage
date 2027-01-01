@@ -10,6 +10,7 @@ use std::collections::{BTreeMap, BTreeSet, VecDeque, btree_map::Entry};
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Default)]
 struct DamageProviderIndex {
+    has_damage_cap: bool,
     players: [Vec<CardId>; 2],
     general: Vec<(usize, CardId)>,
     walkers: [Vec<(usize, CardId)>; 2],
@@ -48,6 +49,14 @@ impl DamageProviderIndex {
                     ) => {
                         controller = true;
                         walker = true;
+                        index.has_damage_cap = true;
+                    }
+                    Fragment::Replacement(
+                        _,
+                        ReplacementSpec::CapDamageToOtherControlledSubtype { .. },
+                    ) => {
+                        general = true;
+                        index.has_damage_cap = true;
                     }
                     Fragment::Replacement(
                         _,
@@ -4539,11 +4548,39 @@ impl Game {
     pub(super) fn damage_replacement_candidates_exist(&self, events: &[DamageEvent]) -> bool {
         let has_candidates = || {
             let index = (events.len() > 1).then(|| DamageProviderIndex::new(self));
-            legality_work::rows(events).iter().any(|event| {
+            let has_replacement = |event: &DamageEvent| {
                 !self
                     .damage_replacements(event, &[], None, index.as_ref())
                     .is_empty()
-                    || !self.damage_preventions(event, &[]).is_empty()
+            };
+            let mut totals = linear::IdMap::<i128>::default();
+            legality_work::rows(events).iter().any(|event| {
+                if has_replacement(event) || !self.damage_preventions(event, &[]).is_empty() {
+                    return true;
+                }
+                if event.amount <= 0
+                    || !event.preventable
+                    || !index
+                        .as_ref()
+                        .is_some_and(|providers| providers.has_damage_cap)
+                {
+                    return false;
+                }
+                // A cap can first apply when fragments of one simultaneous hit
+                // combine. Use a linear upper bound per source slot, recipient
+                // and damage kind. Only staging merges exact DamageSource values,
+                // so a reused slot can at most cause an extra staging pass.
+                let key = (linear::target(event.target) << 33)
+                    | (u128::from(event.source.reference.card) << 1)
+                    | u128::from(event.combat);
+                let total = totals.entry(key);
+                let repeated = *total > 0;
+                *total = total.saturating_add(event.amount);
+                repeated
+                    && has_replacement(&DamageEvent {
+                        amount: *total,
+                        ..*event
+                    })
             })
         };
         if events.len() > 1 {
