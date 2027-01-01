@@ -316,6 +316,20 @@ fn flamespeaker_exiles_one_for_each_hit_and_allows_only_normal_paid_plays_this_t
 #[test]
 fn worst_fears_shares_hidden_information_and_decisions_for_one_turn_using_the_victims_resources() {
     let mut g = scenario(P);
+    let configured = Game::new_with_outside(
+        Config {
+            decks: [vec![Card::Forest; 60], vec![Card::Forest; 60]],
+            seed: 87,
+            starting_player: P,
+            deck_rules: DeckRules::Constructed,
+        },
+        OutsideGameConfig {
+            mode: OutsideGameMode::ConstructedSideboard,
+            pools: [vec![Card::Shock], vec![Card::HillGiant]],
+        },
+    )
+    .unwrap();
+    g.state.outside_game = configured.state.outside_game;
     let hidden = put(&mut g, Q, "Bear Cub", Zone::Hand);
     let spare = put(&mut g, Q, "Island", Zone::Hand);
     let fears = play(&mut g, "Worst Fears", Some(Target::Player(Q)));
@@ -337,7 +351,11 @@ fn worst_fears_shares_hidden_information_and_decisions_for_one_turn_using_the_vi
     assert_eq!(g.semantic_actor(), Some(Q));
     let view = g.observe(P);
     assert!(view.objects.iter().any(|o| o.id == hidden));
-    assert!(view.owned_outside.unwrap()[Q.index()].is_none());
+    assert_eq!(view.owned_outside, Some([Some(vec![Card::Shock]), None]));
+    assert_eq!(
+        g.observe(Q).owned_outside,
+        Some([None, Some(vec![Card::HillGiant])])
+    );
     g.state.players[P.index()].mana = [8; 6];
     g.state.players[Q.index()].mana = [0; 6];
     reject(&mut g, Action::AnnounceCast { card: hidden });
