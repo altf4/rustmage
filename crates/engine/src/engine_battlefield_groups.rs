@@ -95,43 +95,6 @@ impl Game {
             .collect();
         self.grant_keyword_effects(&recipients, source.object, keywords);
     }
-    pub(super) fn set_player_creature_characteristics(
-        &mut self,
-        item: &SpellView,
-        players: PlayerSet,
-        types: &'static [&'static str],
-        power: i32,
-        toughness: i32,
-        remove: bool,
-    ) {
-        let Some(source) = item.source else { return };
-        let recipients: Vec<_> = self
-            .player_creature_recipients(players, item)
-            .into_iter()
-            .map(|id| self.object_ref(id))
-            .collect();
-        if remove {
-            self.remove_abilities_exact(
-                &recipients,
-                source.object,
-                item.controller,
-                crate::cards::AnimationDuration::Permanent,
-            );
-        }
-        for recipient in recipients {
-            self.change_object_form(
-                recipient,
-                AnimationSpec {
-                    artifact: false,
-                    creature_types: crate::cards::AnimationCreatureTypes::Additional(types),
-                    base: Some((i128::from(power), i128::from(toughness))),
-                    keywords: Keywords::NONE,
-                    duration: crate::cards::AnimationDuration::Permanent,
-                },
-                characteristic_layers::AnimationTypeMode::PreserveCardTypes,
-            );
-        }
-    }
     pub(super) fn remove_group_keywords(
         &mut self,
         source: ObjectRef,

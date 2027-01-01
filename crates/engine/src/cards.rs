@@ -5566,6 +5566,13 @@ pub enum Instruction {
         players: PlayerSet,
         duration: AnimationDuration,
     },
+    /// Apply one form to the selected players' creatures as they exist at resolution.
+    ChangePlayerCreatureForm {
+        players: PlayerSet,
+        spec: &'static AnimationSpec,
+        colors: Option<u8>,
+        remove_abilities: bool,
+    },
     SetPlayerCreatureCharacteristics {
         players: PlayerSet,
         additional_types: &'static [&'static str],

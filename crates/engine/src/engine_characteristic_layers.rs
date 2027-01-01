@@ -2692,6 +2692,35 @@ impl Game {
             }));
     }
 
+    pub(super) fn change_player_creature_form(
+        &mut self,
+        item: &SpellView,
+        players: PlayerSet,
+        spec: AnimationSpec,
+        colors: Option<u8>,
+        remove: bool,
+    ) {
+        let Some(source) = item.source else { return };
+        // Freeze a single cohort before removing any ability that might animate a recipient.
+        let recipients: Vec<_> = self
+            .player_creature_recipients(players, item)
+            .into_iter()
+            .map(|id| self.object_ref(id))
+            .collect();
+        if remove {
+            self.remove_abilities_exact(&recipients, source.object, item.controller, spec.duration);
+        }
+        for recipient in recipients {
+            self.change_object_form_colored(
+                recipient,
+                spec,
+                AnimationTypeMode::PreserveCardTypes,
+                colors,
+                AnimationLimit::AsSpecified,
+            );
+        }
+    }
+
     pub(super) fn change_object_form(
         &mut self,
         object: ObjectRef,

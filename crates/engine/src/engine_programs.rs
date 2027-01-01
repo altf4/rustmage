@@ -21300,14 +21300,25 @@ impl Game {
                     power,
                     toughness,
                     remove_abilities,
-                } => self.set_player_creature_characteristics(
+                } => self.change_player_creature_form(
                     &item,
                     players,
-                    additional_types,
-                    power,
-                    toughness,
+                    crate::cards::AnimationSpec {
+                        artifact: false,
+                        creature_types: crate::cards::AnimationCreatureTypes::Additional(additional_types),
+                        base: Some((i128::from(power), i128::from(toughness))),
+                        keywords: Keywords::NONE,
+                        duration: crate::cards::AnimationDuration::Permanent,
+                    },
+                    None,
                     remove_abilities,
                 ),
+                Instruction::ChangePlayerCreatureForm {
+                    players,
+                    spec,
+                    colors,
+                    remove_abilities,
+                } => self.change_player_creature_form(&item, players, *spec, colors, remove_abilities),
                 Instruction::DoublePlayerCreatureStats(players) => {
                     let recipients = self.player_creature_recipients(players, &item);
                     let query = self.characteristic_query();
