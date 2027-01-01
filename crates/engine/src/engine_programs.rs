@@ -10359,6 +10359,18 @@ impl Game {
                         self.move_object(target.card, Zone::Exile);
                     }
                 }
+                Instruction::ExileGraveyardTargetGainToughness => {
+                    for &bound in &item.targets {
+                        if let Some(object) = bound.object
+                            && self.same_target_object(bound)
+                            && self.state.objects[object.card as usize].zone == Zone::Graveyard
+                        {
+                            self.move_object(object.card, Zone::Exile);
+                            let toughness = self.stats(object.card).toughness.max(0);
+                            self.gain_life(item.controller, toughness);
+                        }
+                    }
+                }
                 Instruction::ExileAndGainLifeEqualPower => {
                     for bound in &item.targets {
                         if !self.same_target_object(*bound) {

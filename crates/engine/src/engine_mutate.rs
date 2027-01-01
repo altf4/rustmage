@@ -264,6 +264,7 @@ impl Game {
             sacrifice_only_abilities: old.sacrifice_only_abilities,
             conditional_sacrifice_abilities: old.conditional_sacrifice_abilities,
             retained_activation: old.retained_activation,
+            added_activation: old.added_activation,
             equip_generic_reduction: old.equip_generic_reduction,
             construct_bonuses: old.construct_bonuses,
             ..CopyExceptions::NONE

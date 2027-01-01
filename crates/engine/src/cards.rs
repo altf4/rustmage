@@ -71,6 +71,10 @@ pub struct CopyExceptions {
     pub base: Option<(i16, i16)>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub retained_activation: Option<RetainedCopyActivation>,
+    /// A repeatable activation added as part of an entry copy, independent of
+    /// any linked ability the blueprint previously retained.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub added_activation: Option<(RetainedCopyActivation, u16)>,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub embalm: bool,
     /// The copiable values do not include a mana cost.
@@ -152,6 +156,7 @@ impl CopyExceptions {
         fractal: false,
         base: None,
         retained_activation: None,
+        added_activation: None,
         embalm: false,
         without_mana_cost: false,
         spider_human_hero: false,
@@ -245,6 +250,17 @@ impl CopyExceptions {
             fractal: self.fractal || other.fractal,
             base: other.base.or(self.base),
             retained_activation: other.retained_activation.or(self.retained_activation),
+            added_activation: match (self.added_activation, other.added_activation) {
+                (Some((template, n)), Some((addition, count))) => {
+                    assert_eq!(template, addition, "one added entry template per recipe");
+                    Some((
+                        template,
+                        n.checked_add(count)
+                            .capacity("entry activation copies exhausted"),
+                    ))
+                }
+                (old, new) => old.or(new),
+            },
             embalm: self.embalm || other.embalm,
             without_mana_cost: self.without_mana_cost || other.without_mana_cost,
             spider_human_hero: self.spider_human_hero || other.spider_human_hero,
@@ -9785,6 +9801,8 @@ pub enum Instruction {
     /// Freeze the target's last battlefield toughness, then exile it. The next
     /// instruction can test the board after any linked returns have completed.
     ExileRememberToughness,
+    /// Exile a targeted graveyard card, then read that card's resulting toughness.
+    ExileGraveyardTargetGainToughness,
     /// Capture the destroyed land's controller, then offer both optional basic searches.
     DestroyLandAndSearch,
     /// Each player searches for a basic, puts it onto the battlefield, then shuffles.
