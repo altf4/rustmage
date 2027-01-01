@@ -580,3 +580,78 @@ fn linked_damage_uses_the_chosen_walkers_current_or_departed_controller() {
     game.finish_cleanup();
     assert!(!game.keywords(other).contains(Keywords::CANT_BLOCK));
 }
+
+#[test]
+fn linked_damage_rechecks_copied_slots_and_combines_a_creature_walkers_hits() {
+    const COPY: CardRules = CardRules {
+        effect: Effect::Spell(
+            one(TargetRule::SPELL),
+            &[Instruction::CopyTargetSpell {
+                group: 0,
+                retarget: true,
+                exceptions: CopyExceptions::NONE,
+            }],
+        ),
+        ..CardRules::EMPTY
+    };
+    let opt = Card::from_name("Opt").unwrap();
+    let _rules = fixture_rules::activate(&[(Card::Divination, &LINKED_DAMAGE), (opt, &COPY)]);
+    let mut game = scenario(P);
+    let walker = put(
+        &mut game,
+        Q,
+        "Ajani, Adversary of Tyrants",
+        Zone::Battlefield,
+    );
+    game.add_counter(walker, CounterKind::Loyalty, 5);
+    game.change_object_form(
+        game.object_ref(walker),
+        AnimationSpec {
+            creature_types: AnimationCreatureTypes::Named(&["Frog"]),
+            base: Some((4, 4)),
+            ..AnimationSpec::UNTIL_END_OF_TURN
+        },
+        AnimationTypeMode::AddCreature,
+    );
+    let spell = spawn(&mut game, P, Card::Divination, Zone::Hand);
+    let own = put(&mut game, P, "Grizzly Bears", Zone::Battlefield);
+    announce(
+        &mut game,
+        spell,
+        &[Target::Card(walker), Target::Card(walker)],
+    );
+
+    let mut shielded = game.clone();
+    shielded.add_counter(walker, CounterKind::Shield, 1);
+    settle(&mut shielded);
+    assert_eq!(shielded.counter_count(walker, CounterKind::Shield), 0);
+    assert_eq!(shielded.counter_count(walker, CounterKind::Loyalty), 5);
+    assert_eq!(shielded.object_view(walker).damage, 0);
+    assert!(!shielded.can_block_pair(walker, own));
+
+    let copy = spawn(&mut game, P, opt, Zone::Hand);
+    cast(&mut game, copy, Some(Target::Spell(spell)));
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    act(
+        &mut game,
+        Action::SetStackTarget {
+            index: 0,
+            target: Target::Player(P),
+        },
+    );
+    reject(&mut game, Action::FinishStackTargets);
+    act(
+        &mut game,
+        Action::SetStackTarget {
+            index: 1,
+            target: Target::Card(own),
+        },
+    );
+    choose_and_restore(&mut game, Action::FinishStackTargets);
+    settle(&mut game);
+    assert_eq!(game.state.players[P.index()].life, 19);
+    assert_eq!(game.object_view(own).damage, 1);
+    assert_eq!(game.counter_count(walker, CounterKind::Loyalty), 3);
+    assert_eq!(game.object_view(walker).damage, 2);
+}

@@ -2187,7 +2187,13 @@ impl SpellView {
                 .is_some_and(|modes| modes.iter().any(|mode| copies_source(mode.program)))
     }
     fn needs_target_controller_lki(&self) -> bool {
-        self.needs_target_relation_lki(TargetGroupConstraint::DifferentControllers)
+        self.reads_target_relation(|constraint| {
+            matches!(
+                constraint,
+                TargetGroupConstraint::DifferentControllers
+                    | TargetGroupConstraint::ControllerOfPlayerGroup(_)
+            )
+        })
     }
     pub(super) fn source_details_lki(&self) -> Option<SourceDetailsLki> {
         self.targeting_lki.as_ref()?.source_details
@@ -2209,10 +2215,14 @@ impl SpellView {
             .find_map(|(reference, facts)| (*reference == object).then_some(*facts))
     }
     fn needs_target_relation_lki(&self, required: TargetGroupConstraint) -> bool {
+        self.reads_target_relation(|constraint| constraint == required)
+    }
+
+    fn reads_target_relation(&self, matches: impl Fn(TargetGroupConstraint) -> bool) -> bool {
         if !self.has_typed_ability() {
             return false;
         }
-        let needs = |spec: TargetSpec| spec.rule.group_constraint() == Some(required);
+        let needs = |spec: TargetSpec| spec.rule.group_constraint().is_some_and(&matches);
         self.program().is_some_and(|(plan, _)| match plan {
             TargetPlan::Single(spec) => needs(spec),
             TargetPlan::Groups(groups) => groups.iter().copied().any(needs),
@@ -15443,17 +15453,15 @@ impl Game {
                         .map(|f| &mut f.announcement.item),
                 )
             {
-                if item.needs_target_controller_lki()
-                    && item
-                        .targets
-                        .iter()
-                        .any(|bound| bound.object == Some(before.reference))
-                {
-                    item.remember_departed_controller(&before);
-                }
                 item.visit_with_captured_copies_mut(|item| {
-                    if item.attachment_reference(&self.state.objects) == Some(before.reference)
-                        && item.reads_attached_controller()
+                    if (item.needs_target_controller_lki()
+                        && item
+                            .targets
+                            .iter()
+                            .any(|bound| bound.object == Some(before.reference)))
+                        || (item.attachment_reference(&self.state.objects)
+                            == Some(before.reference)
+                            && item.reads_attached_controller())
                     {
                         item.remember_departed_controller(&before);
                     }

@@ -2885,6 +2885,31 @@ impl Game {
         })
     }
 
+    /// A separate target may depend on this player's identity even after
+    /// the first target becomes illegal. A new incarnation must not supply it.
+    fn target_group_controller(
+        &self,
+        chosen: &[BoundTarget],
+        group: u16,
+        item: Option<&SpellView>,
+    ) -> Option<Player> {
+        let first = chosen.iter().find(|bound| bound.group == group)?;
+        match first.target {
+            Target::Player(player) => Some(player),
+            Target::Card(id)
+                if self.same_target_object(*first)
+                    && matches!(
+                        self.state.objects[id as usize].zone,
+                        Zone::Battlefield | Zone::PhasedOut
+                    ) =>
+            {
+                Some(self.state.objects[id as usize].controller)
+            }
+            Target::Card(_) => item?.departed_controller(first.object?),
+            Target::Stack(_) | Target::Spell(_) => None,
+        }
+    }
+
     /// Graveyard identity is its owner's player, never the battlefield controller.
     /// Bindings already own exact incarnations; this relationship adds no state.
     pub(super) fn target_group_compatible(
@@ -3000,7 +3025,7 @@ impl Game {
                 | TargetGroupConstraint::DistinctColorSlots => unreachable!(),
             TargetGroupConstraint::TotalManaValueAtMostX => false,
             TargetGroupConstraint::ControllerOfPlayerGroup(first_group) => object.zone == Zone::Battlefield
-                && chosen.iter().find(|b| b.group == first_group).is_some_and(|b| matches!(b.target, Target::Player(player) if object.controller == player)),
+                && self.target_group_controller(chosen, first_group, None) == Some(object.controller),
             TargetGroupConstraint::GraveyardOwnerOfPlayerGroup(first_group) => object.zone == Zone::Graveyard
                 && chosen.iter().find(|b| b.group == first_group).is_some_and(|b| matches!(b.target, Target::Player(player) if object.owner == player)),
             TargetGroupConstraint::AttachedToGroup(first_group) => object.zone == Zone::Battlefield
@@ -3419,10 +3444,21 @@ impl Game {
                     second.is_some_and(|types| first.intersects(types))
                 });
         }
+        if let TargetGroupConstraint::ControllerOfPlayerGroup(first_group) = constraint {
+            let Target::Card(id) = bound.target else {
+                return false;
+            };
+            return self.same_target_object(bound)
+                && self.on_battlefield(id)
+                && self.target_group_controller(
+                    legality_work::rows(&item.targets),
+                    first_group,
+                    Some(item),
+                ) == Some(self.state.objects[id as usize].controller);
+        }
         if matches!(
             constraint,
-            TargetGroupConstraint::ControllerOfPlayerGroup(_)
-                | TargetGroupConstraint::GraveyardOwnerOfPlayerGroup(_)
+            TargetGroupConstraint::GraveyardOwnerOfPlayerGroup(_)
         ) {
             return self.target_group_compatible(
                 group.rule,

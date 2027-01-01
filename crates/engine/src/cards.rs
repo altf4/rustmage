@@ -466,7 +466,8 @@ pub enum TargetGroupConstraint {
     SharedPermanentType,
     /// Two cards or permanents in the same zone that share a creature subtype.
     SharedCreatureType,
-    /// Controlled by the player chosen in a distinct target group.
+    /// Controlled by the player chosen in a distinct target group, or by
+    /// the controller of the permanent chosen there.
     ControllerOfPlayerGroup(u16),
     /// Graveyard card owned by the player selected in another target group.
     GraveyardOwnerOfPlayerGroup(u16),
