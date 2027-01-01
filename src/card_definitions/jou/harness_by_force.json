@@ -76,5 +76,8 @@
     "response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
     "oracle_text_sha256": "5a74c15fc751154cbba43fffc8d5e54cfe1f5e7398ab58cf360b4a02dde87bdd"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "jou_strive_groups_cards::harness_untaps_both_sides_and_returns_only_the_borrowed_creature"
+  ]
 }

@@ -71,5 +71,8 @@
     "response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
     "oracle_text_sha256": "b79b41b341fcafd5ae572a08aaacb45cd6b778802fe7c7dd70e05227ccd3ae81"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "jou_strive_groups_cards::a_thaumaturge_discounts_only_the_creature_among_consign_targets"
+  ]
 }

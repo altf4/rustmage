@@ -81,5 +81,8 @@
     "response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
     "oracle_text_sha256": "d7b67ee46e8fa4aa887ecbe3d6353268e5003f9a7eadec929d32cf77b023b094"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "jou_strive_groups_cards::solidarity_doubles_counters_after_heroic_and_panoply_including_opposing_creatures"
+  ]
 }

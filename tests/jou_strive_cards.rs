@@ -124,6 +124,9 @@ fn flare_blocks_neither_untargeted_nor_later_turn_defenders() {
     assert!(!g.can_block_pair(second, attacker));
     assert!(g.can_block_pair(third, attacker));
     cleanup(&mut g);
+    // The same blockers defend again on our next turn.
+    cleanup(&mut g);
+    assert_eq!(g.state.active, P);
     assert!(g.can_block_pair(first, attacker));
     assert!(g.can_block_pair(second, attacker));
 }

@@ -86,5 +86,8 @@
     "response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
     "oracle_text_sha256": "4d3b7de2a331c6eaf410f51db72c6d3a92a83af000f0ecfb612fca7a46519af1"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "jou_strive_groups_cards::hubris_and_silence_include_bestowed_and_opposing_auras_but_leave_equipment"
+  ]
 }
