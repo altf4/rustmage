@@ -204,3 +204,42 @@ fn opponent_sees_public_attacker_destinations_before_and_after_private_ordering(
     assert_eq!(other.public_library_top(p), None);
     distinguish(&game, &other);
 }
+
+#[test]
+fn attacker_placements_and_targeted_moves_keep_independent_public_records() {
+    let _rules = fixture_rules::activate(&[(Card::from_name("Opt").unwrap(), &RETURN)]);
+    let p = Player::P0;
+    let q = p.other();
+    let mut g = scenario(p);
+    let first = put(&mut g, q, "Bear Cub", Zone::Battlefield);
+    let before = g.object_ref(first);
+    let spell = put(&mut g, p, "Excommunicate", Zone::Hand);
+    cast(&mut g, spell, Some(Target::Card(first)));
+    settle(&mut g);
+    let attacker = put(&mut g, p, "Hill Giant", Zone::Battlefield);
+    attack(&mut g, attacker, q);
+    let source = g.object_ref(attacker);
+    start(&mut g, q);
+    act(&mut g, place(source, LibraryDestination::Bottom));
+    settle(&mut g);
+    let checkpoint = g.snapshot();
+    let second = put(&mut g, q, "Runeclaw Bear", Zone::Battlefield);
+    let next = g.object_ref(second);
+    let spell = put(&mut g, p, "Totally Lost", Zone::Hand);
+    cast(&mut g, spell, Some(Target::Card(second)));
+    settle(&mut g);
+    for expected in [next, before] {
+        for viewer in [p, q] {
+            let view = g.observe(viewer);
+            assert_eq!(
+                view.last_target_library_move.unwrap().target_before,
+                expected
+            );
+            assert_eq!(
+                view.last_attacker_placements,
+                [(source, LibraryDestination::Bottom)]
+            );
+        }
+        g.restore(&checkpoint).unwrap();
+    }
+}

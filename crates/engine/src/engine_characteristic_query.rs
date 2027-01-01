@@ -2649,6 +2649,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         let entry_controller_this_turn = self.entry_controller_this_turn(self.object_ref(id));
         let loyalty_usage = self.source_loyalty_usage(id, kinds);
         let reference = self.reference(id);
+        let loyalty_count = loyalty_usage.count(self.world.game(), reference);
         let (enchanted_or_equipped, modifying_attachment) = if obj.zone == Zone::Battlefield {
             let links = self.attachment_sources_for(self.contributor_providers.as_deref(), id);
             self.attachment_status_from(reference, links)
@@ -2718,7 +2719,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
             used_abilities: obj.used_abilities,
             loyalty_activated_this_turn: loyalty_usage.used(),
             loyalty_uses_with_two_allowed: loyalty_usage.uses_with_extra_permission(),
-            multiple_loyalty_uses: (loyalty_usage.count() > 1).then(|| loyalty_usage.count()),
+            multiple_loyalty_uses: (loyalty_count > 1).then_some(loyalty_count),
             loyalty_twice_allowed_for: loyalty_usage.twice_allowed_for(),
             class_level: (obj.zone == Zone::Battlefield
                 && (obj.class_level > 1 || self.granted_subtypes(id).has(definition, "Class")))

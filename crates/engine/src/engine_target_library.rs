@@ -13,6 +13,15 @@ fn destination_at(position: LibraryPosition) -> LibraryDestination {
     }
 }
 
+/// The two public records have independent lifetimes. Keep their storage
+/// outside the common state until a spell actually records a destination.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub(super) struct LibraryMovementHistory {
+    pub(super) target: Option<TargetLibraryMovement>,
+    pub(super) attackers: Option<SharedVec<(ObjectRef, LibraryDestination)>>,
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) enum LibraryChoiceSubject {
@@ -375,14 +384,14 @@ impl Game {
         };
         // Publish only this targeted public movement. Later private looks,
         // rearrangements and draws leave this record alone.
-        self.state.last_target_library_move = Some(Box::new(TargetLibraryMovement {
+        self.state.library_movements.get_or_insert_default().target = Some(TargetLibraryMovement {
             source,
             card,
             target_before: object,
             target_after: event.after,
             owner: event.before.owner,
             destination,
-        }));
+        });
         true
     }
 
@@ -648,7 +657,9 @@ impl Game {
         let Some(first) = group.next() else {
             return false;
         };
-        self.state.last_attacker_placements = None;
+        if let Some(history) = &mut self.state.library_movements {
+            history.attackers = None;
+        }
         self.state.active_resolution_mut().target_library = Some(Box::new(TargetLibraryChoice {
             source: source.object,
             controller: item.controller,
@@ -685,7 +696,9 @@ impl Game {
             let pile = usize::from(row.owner != self.state.active) * 2
                 + usize::from(destination == LibraryDestination::Bottom);
             self.state
-                .last_attacker_placements
+                .library_movements
+                .get_or_insert_default()
+                .attackers
                 .get_or_insert_default()
                 .push((object, destination));
             group.placed += 1;

@@ -1149,32 +1149,36 @@ enum DamageDealtThisTurn {
     CombatToCreature,
 }
 
-/// Exact permanent use count with separate two-use permissions for each seat.
+/// Keep the ordinary zero, one or two uses and both seats' permissions inline.
+/// The third use marks an exact count in the turn history for this incarnation.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-struct LoyaltyUsage(u64);
+struct LoyaltyUsage(u8);
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl LoyaltyUsage {
     const UNUSED: Self = Self(0);
     // The low two bits belong to nonadditive twice-per-turn permissions.
-    const PERMISSIONS: u64 = 0b11;
-    const USE: u64 = Self::PERMISSIONS + 1;
+    const PERMISSIONS: u8 = 0b11;
+    const USE: u8 = Self::PERMISSIONS + 1;
 
-    fn can_activate(self, player: Player, additional: u64) -> bool {
+    fn can_activate(self, game: &Game, source: ObjectRef, player: Player, additional: u64) -> bool {
         let second = u64::from(self.0 & Self::permission(player) != 0);
-        self.count().saturating_sub(additional) <= second
+        self.count(game, source).saturating_sub(additional) <= second
     }
 
-    fn count(self) -> u64 {
-        self.0 / Self::USE
+    fn count(self, game: &Game, source: ObjectRef) -> u64 {
+        match self.0 / Self::USE {
+            3 => game.repeated_loyalty_uses(source),
+            count => u64::from(count),
+        }
     }
 
     fn used(self) -> bool {
-        self.count() != 0
+        self.0 >= Self::USE
     }
 
-    fn permission(player: Player) -> u64 {
+    fn permission(player: Player) -> u8 {
         1 << player.index()
     }
 
@@ -1182,15 +1186,16 @@ impl LoyaltyUsage {
         self.0 |= Self::permission(player);
     }
 
-    fn record_use(&mut self) {
-        self.0 = self
-            .0
-            .checked_add(Self::USE)
-            .capacity("loyalty use count exhausted");
+    /// Returns true when the turn history also needs to record this use.
+    fn record_use(&mut self) -> bool {
+        if self.0 / Self::USE < 3 {
+            self.0 += Self::USE;
+        }
+        self.0 / Self::USE == 3
     }
 
     fn uses_with_extra_permission(self) -> Option<u8> {
-        (self.0 & Self::PERMISSIONS != 0).then(|| self.count().min(2) as u8)
+        (self.0 & Self::PERMISSIONS != 0).then(|| (self.0 / Self::USE).min(2))
     }
 
     fn twice_allowed_for(self) -> Option<[bool; 2]> {
@@ -3703,8 +3708,7 @@ struct State {
     copied_trigger_groups: Option<SharedVec<CopiedTriggersView>>,
     manifest: Option<Box<manifest::ManifestState>>,
     evidence_data: Option<Box<evidence::EvidenceState>>,
-    last_target_library_move: Option<Box<TargetLibraryMovement>>,
-    last_attacker_placements: Option<SharedVec<(ObjectRef, LibraryDestination)>>,
+    library_movements: Option<Box<target_library::LibraryMovementHistory>>,
     players: [PlayerState; 2],
     rng: Rng,
     search_chance: Option<Box<search_game::SearchChance>>,
@@ -5851,8 +5855,7 @@ impl Game {
                 saddle_history: Default::default(),
                 saddle_payment: None,
                 crew: None,
-                last_target_library_move: None,
-                last_attacker_placements: None,
+                library_movements: None,
                 players,
                 rng,
                 search_chance,
@@ -19325,10 +19328,14 @@ impl Game {
             entry_transform: self.entry_transform_choice_view(),
             equipment_attachment: self.equipment_attachment_view(detail_rows),
             target_library: self.target_library_view(viewer),
-            last_target_library_move: s.last_target_library_move.as_deref().copied(),
-            last_attacker_placements: s
-                .last_attacker_placements
+            last_target_library_move: s
+                .library_movements
                 .as_ref()
+                .and_then(|history| history.target),
+            last_attacker_placements: s
+                .library_movements
+                .as_ref()
+                .and_then(|history| history.attackers.as_ref())
                 .map_or_else(Vec::new, |rows| rows.to_vec()),
             optional_wheel_choices: s
                 .resolving
@@ -19909,14 +19916,12 @@ impl Game {
                 .as_ref()
                 .map(|batch| batch.bytes())
                 .unwrap_or(0)
-            + s.last_target_library_move
-                .as_ref()
-                .map_or(0, |_| std::mem::size_of::<TargetLibraryMovement>())
+            + s.library_movements.as_deref().map_or(0, |history| {
+                std::mem::size_of_val(history)
+                    + history.attackers.as_ref().map_or(0, SharedVec::len)
+                        * std::mem::size_of::<(ObjectRef, LibraryDestination)>()
+            })
             + s.known_hand.len() * std::mem::size_of::<ObjectRef>()
-            + s.last_attacker_placements
-                .as_ref()
-                .map_or(0, SharedVec::len)
-                * std::mem::size_of::<(ObjectRef, LibraryDestination)>()
             + s.explore_data.as_ref().map_or(0, |d| d.bytes())
             + s.manifest.as_ref().map_or(0, |d| d.bytes())
             + s.room_state

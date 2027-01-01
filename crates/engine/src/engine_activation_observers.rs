@@ -257,8 +257,9 @@ impl Game {
             if let Some(object) = self.state.objects.get_mut(identity.object.card as usize)
                 && object.generation == identity.object.generation
                 && object.zone == source_zone
+                && object.loyalty_usage.record_use()
             {
-                object.loyalty_usage.record_use();
+                self.record_repeated_loyalty_use(identity.object);
             }
         }
         if let StackKind::ActivatedAbility { ability } = item.kind

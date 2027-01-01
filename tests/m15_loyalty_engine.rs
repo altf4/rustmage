@@ -137,3 +137,65 @@ fn history_counts_committed_walker_activations_before_the_observer_arrives() {
         );
     }
 }
+
+#[test]
+fn repeated_loyalty_history_charges_only_ordered_lookup_work() {
+    let walker = Card::from_name("Ajani, Caller of the Pride").unwrap();
+    for n in [40, 171] {
+        let mut g = scenario(Player::P0);
+        let sources: Vec<_> = (0..n)
+            .map(|_| {
+                let id = spawn(&mut g, Player::P0, walker, Zone::Battlefield);
+                let source = g.object_ref(id);
+                for _ in 0..3 {
+                    if g.state.objects[id as usize].loyalty_usage.record_use() {
+                        g.record_repeated_loyalty_use(source);
+                    }
+                }
+                source
+            })
+            .collect();
+        Game::limit_next_legality_check(16 * n);
+        g.check_work(|| {
+            for &source in &sources {
+                assert_eq!(g.repeated_loyalty_uses(source), 3);
+            }
+        })
+        .expect("repeated uses must not scan the full history for every walker");
+    }
+}
+
+#[test]
+fn repeated_loyalty_counts_follow_exact_incarnations_and_split_at_checkpoint() {
+    let walker = Card::from_name("Ajani, Caller of the Pride").unwrap();
+    let _rules = fixture_rules::activate(&[(walker, &WALKER)]);
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let id = spawn(&mut g, p, walker, Zone::Battlefield);
+    g.add_counter(id, CounterKind::Loyalty, 4);
+    for _ in 0..65 {
+        g.add_planeswalker_loyalty_use(p);
+    }
+    for _ in 0..3 {
+        use_once(&mut g, id);
+    }
+    let checkpoint = g.snapshot();
+    for _ in 3..66 {
+        use_once(&mut g, id);
+    }
+    assert_eq!(g.object_view(id).multiple_loyalty_uses, Some(66));
+    reject(&mut g, activation(id));
+    g.restore(&checkpoint).unwrap();
+    assert_eq!(g.object_view(id).multiple_loyalty_uses, Some(3));
+    g.move_object(id, Zone::Exile);
+    g.move_object(id, Zone::Battlefield);
+    g.add_counter(id, CounterKind::Loyalty, 4);
+    assert!(!g.object_view(id).loyalty_activated_this_turn);
+    for _ in 0..4 {
+        use_once(&mut g, id);
+    }
+    assert_eq!(g.object_view(id).multiple_loyalty_uses, Some(4));
+    g.begin_step(Step::Cleanup);
+    g.finish_cleanup();
+    assert_eq!(g.object_view(id).multiple_loyalty_uses, None);
+}

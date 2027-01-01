@@ -676,6 +676,8 @@ impl Game {
                     && (world.game().state.players[actor.index()].planeswalker_loyalty_prohibited
                         || ability_evaluation::planeswalker_loyalty_blocked(world)))
                 || !world.source_loyalty_usage(card, kinds).can_activate(
+                    world.game(),
+                    world.reference(card),
                     actor,
                     if object.zone == Zone::Battlefield
                         && object.controller == actor

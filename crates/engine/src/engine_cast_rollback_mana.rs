@@ -1310,6 +1310,7 @@ impl Game {
             empty.attached_to = None;
             empty.attached_to_player = None;
             empty.counters = InitialCounters::default();
+            empty.loyalty_usage = LoyaltyUsage::UNUSED;
             let slot = self.state.objects.len() as CardId;
             self.state.objects.push(empty);
             self.state.free_tokens.push(slot);
