@@ -8245,6 +8245,11 @@ pub enum Instruction {
     ReturnRandomGraveyardCardToHand,
     /// Sample only eligible cards in the controller's graveyard.
     ReturnRandomMatchingGraveyardCardToHand(CastFilter),
+    /// Return a uniformly chosen creature card from your graveyard, optionally
+    /// exiling the resulting permanent instead of a move to another zone.
+    ReturnRandomGraveyardCreature {
+        exile_on_exit: bool,
+    },
     /// Choose one matching permanent card from each graveyard that has one;
     /// put all chosen cards onto the battlefield together under your control.
     ChooseGraveyardReturnFromEach {

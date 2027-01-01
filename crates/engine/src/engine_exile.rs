@@ -512,6 +512,22 @@ impl Game {
         self.finish_zone_events(&events, &[]);
     }
 
+    pub(super) fn return_random_graveyard_creature(&mut self, player: Player, exile_on_exit: bool) {
+        // Selection is part of resolution, after any payment. Entry restrictions
+        // apply to the sampled card even if it cannot enter.
+        let moves = self
+            .random_graveyard_cards(player, 1, Card::is_creature)
+            .into_iter()
+            .map(|card| {
+                let mut movement = self.entry_move(card, Zone::Battlefield, false);
+                movement.controller = player;
+                movement.exile_on_exit = exile_on_exit;
+                movement
+            })
+            .collect();
+        self.stage_entries(moves, None);
+    }
+
     pub(super) fn return_random_graveyard_card_to_hand(
         &mut self,
         player: Player,

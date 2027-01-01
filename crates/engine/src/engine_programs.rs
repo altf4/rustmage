@@ -11627,6 +11627,9 @@ impl Game {
                         return Ok(());
                     }
                 }
+                Instruction::ReturnRandomGraveyardCreature { exile_on_exit } => {
+                    self.return_random_graveyard_creature(item.controller, exile_on_exit);
+                }
                 Instruction::ReturnRandomGraveyardCardToHand => {
                     self.return_random_graveyard_card_to_hand(item.controller, CastFilter::Any)
                 }
