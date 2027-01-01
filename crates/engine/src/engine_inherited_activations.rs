@@ -424,9 +424,12 @@ pub(super) fn has_ability_other_than_flattened_mana<W: CharacteristicWorld + ?Si
         ability_evaluation::evaluate_abilities(world)
     };
     let state = &evaluation.result.objects[id as usize];
-    DonorInventory::new(world, id).visit(world, state, |template| {
-        !matches!(template.origin, DonorAbility::Mana { .. })
-    })
+    evaluation
+        .result
+        .has_shared_activation(id, world.object(id).controller)
+        || DonorInventory::new(world, id).visit(world, state, |template| {
+            !matches!(template.origin, DonorAbility::Mana { .. })
+        })
 }
 
 /// Inspect the final ordered ability layer without constructing donor inventories

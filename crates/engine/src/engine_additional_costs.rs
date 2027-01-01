@@ -207,23 +207,27 @@ pub(super) fn has_craft_activated_ability<W: ability_world::CharacteristicWorld 
     let layered_grant = object.zone == Zone::Battlefield
         && ability_evaluation::evaluate_if_needed(world).is_some_and(|evaluation| {
             let current = &evaluation.result.objects[id as usize];
-            current.grants.iter().any(|grant| {
-                matches!(
-                    grant.kind,
-                    ability_order::GrantedAbilityKind::ActivatedTemplate(_)
-                )
-            }) || world
-                .game()
-                .state
-                .self_granted_abilities
-                .as_ref()
-                .is_some_and(|rows| {
-                    rows.iter().any(|row| {
-                        row.recipient == world.reference(id)
-                            && row.kind.activation().is_some()
-                            && current.self_grants.contains(&row.timestamp)
-                    })
+            evaluation
+                .result
+                .has_shared_activation(id, object.controller)
+                || current.grants.iter().any(|grant| {
+                    matches!(
+                        grant.kind,
+                        ability_order::GrantedAbilityKind::ActivatedTemplate(_)
+                    )
                 })
+                || world
+                    .game()
+                    .state
+                    .self_granted_abilities
+                    .as_ref()
+                    .is_some_and(|rows| {
+                        rows.iter().any(|row| {
+                            row.recipient == world.reference(id)
+                                && row.kind.activation().is_some()
+                                && current.self_grants.contains(&row.timestamp)
+                        })
+                    })
         });
     !embalm::abilities(world, id).is_empty()
         || (printed

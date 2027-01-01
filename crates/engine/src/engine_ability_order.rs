@@ -293,6 +293,21 @@ pub(super) struct LayerSixResult {
     pub started: legality_work::Rows<bool>,
 }
 
+impl LayerSixResult {
+    /// Check possession without expanding the providers or testing whether
+    /// their nonmana activations can be paid for. The newest slot in each
+    /// group suffices because ability loss clears an entire prefix.
+    pub(super) fn has_shared_activation(&self, id: CardId, controller: Player) -> bool {
+        self.shared_activations.as_ref().is_some_and(|shared| {
+            let groups = &shared.groups[controller.index()];
+            legality_work::charge(groups.len());
+            groups
+                .values()
+                .any(|group| group.surviving(group.first_for(id)).next().is_some())
+        })
+    }
+}
+
 /// Keep one ordered list per printed nonmana template. An ability loss is
 /// one cutoff across all such lists. Ordinary grant rows retain their position
 /// between shared rows so a frozen view still has the exact layer-six order.
