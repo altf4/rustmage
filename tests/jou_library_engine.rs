@@ -256,3 +256,119 @@ fn empty_top_is_skipped_until_an_actual_draw_and_replacements_apply_only_to_draw
     assert_eq!(g.object_view(card).zone, Zone::Exile);
     assert_eq!(g.outcome(), Some(Outcome::Winner(p)));
 }
+
+#[test]
+fn library_depth_uses_current_subtypes_and_the_targets_owner_and_clamps_at_bottom() {
+    const DEPTH: AmountValue = AmountValue::Stat(StatValue::Count(CountFilter {
+        subtype: Some("Plains"),
+        ..CountFilter::controlled(LAND_KIND)
+    }));
+    const TUCK: CardRules = CardRules {
+        effect: Effect::Creature(5, 6),
+        triggers: &[TriggeredAbility {
+            condition: TriggerCondition::SelfEnters,
+            targets: one(TargetRule::CREATURE),
+            program: &[Instruction::PutTargetsBeneathTop(DEPTH)],
+        }],
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &TUCK)]);
+    let p = Player::P0;
+    let q = p.other();
+    for (depth, length) in [(0usize, 2usize), (1, 3), (2, 2), (3, 1), (2, 0)] {
+        let mut g = scenario(p);
+        empty_library(&mut g, q);
+        for _ in 0..length {
+            put(&mut g, q, "Island", Zone::Library);
+        }
+        let target = put(&mut g, q, "Bear Cub", Zone::Battlefield);
+        let original = g.object_ref(target);
+        g.change_controller(original, p);
+        let source = spawn(&mut g, p, Card::HillGiant, Zone::Hand);
+        cast(&mut g, source, None);
+        pass_pair(&mut g);
+        reject(&mut g, Action::FinishTargets);
+        assert!(g.legal_actions().contains(&Action::ChooseTarget {
+            target: Target::Card(source)
+        }));
+        act(
+            &mut g,
+            Action::ChooseTarget {
+                target: Target::Card(target),
+            },
+        );
+        for i in 0..depth {
+            put(
+                &mut g,
+                p,
+                if i == 0 { "Prairie Stream" } else { "Plains" },
+                Zone::Battlefield,
+            );
+        }
+        put(&mut g, q, "Plains", Zone::Battlefield);
+        let mut stale = g.clone();
+        stale.move_object(target, Zone::Exile);
+        stale.move_object(target, Zone::Battlefield);
+        settle(&mut stale);
+        assert!(stale.on_battlefield(target));
+        assert!(stale.observe(q).last_target_library_move.is_none());
+        settle(&mut g);
+        let library = &g.state.players[q.index()].library;
+        assert_eq!(library.len(), length + 1);
+        assert_eq!(library[length.saturating_sub(depth)], target);
+        for viewer in [p, q] {
+            let view = g.observe(viewer);
+            let movement = view.last_target_library_move.unwrap();
+            assert_eq!(movement.owner, q);
+            assert_eq!(movement.target_before, original);
+            assert_eq!(
+                movement.destination,
+                if depth == 0 {
+                    LibraryDestination::Top
+                } else {
+                    LibraryDestination::NthFromTop(u32::try_from(depth + 1).unwrap())
+                }
+            );
+            if depth == 0 || length == 0 {
+                assert_eq!(
+                    view.known_library_top[q.index()].unwrap().card,
+                    g.object_view(target).card
+                );
+            } else {
+                assert!(view.known_library_top[q.index()].is_none());
+            }
+        }
+    }
+}
+
+#[test]
+fn dynamic_library_destination_and_wire_format_cover_more_than_sixteen_bits() {
+    const DEEP: CardRules = CardRules {
+        effect: Effect::Spell(
+            one(TargetRule::CREATURE),
+            &[Instruction::PutTargetsBeneathTop(AmountValue::Fixed(
+                u16::MAX,
+            ))],
+        ),
+        ..CardRules::EMPTY
+    };
+    let spell = Card::from_name("Opt").unwrap();
+    let _rules = fixture_rules::activate(&[(spell, &DEEP)]);
+    let mut g = scenario(Player::P0);
+    let target = put(&mut g, Player::P1, "Bear Cub", Zone::Battlefield);
+    let source = spawn(&mut g, Player::P0, spell, Zone::Hand);
+    cast(&mut g, source, Some(Target::Card(target)));
+    settle(&mut g);
+    assert_eq!(g.state.players[1].library[0], target);
+    let destination = g
+        .observe(Player::P0)
+        .last_target_library_move
+        .unwrap()
+        .destination;
+    assert_eq!(destination, LibraryDestination::NthFromTop(65536));
+    let value = serde_json::to_value(destination).unwrap();
+    assert_eq!(
+        serde_json::from_value::<LibraryDestination>(value).unwrap(),
+        destination
+    );
+}

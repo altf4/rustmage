@@ -9362,6 +9362,9 @@ impl Game {
                         return Ok(());
                     }
                 }
+                Instruction::PutTargetsBeneathTop(amount) => {
+                    self.put_targets_beneath_top(&item, self.item_amount(amount, &item));
+                }
                 Instruction::PutTargetsInLibrary(position) => {
                     self.put_targets_in_library(&item, position);
                 }

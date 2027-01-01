@@ -10510,6 +10510,8 @@ pub enum Instruction {
     ReturnToHandDrawForSubtype(&'static str),
     /// A fixed position in the target's owner's library.
     PutTargetsInLibrary(LibraryPosition),
+    /// Put the target beneath this many cards, counted once during resolution.
+    PutTargetsBeneathTop(AmountValue),
     /// Choose for each surviving target before moving it.
     OwnerLibrary(OwnerLibraryChoice),
     /// Each owner puts every attacking creature on top or bottom in one batch.
@@ -12011,6 +12013,7 @@ impl Instruction {
             | Self::ReduceColoredSpellCostsThisTurn { amount: value, .. }
             | Self::ReduceNextInstantSorceryCostThisTurn(value)
             | Self::ReflexiveWithTargetLimit { limit: value, .. }
+            | Self::PutTargetsBeneathTop(value)
             | Self::RememberCount(value)
             | Self::RemoveAbilitiesThenDestroyCreaturesManaAtMost(value)
             | Self::RemoveCountersOfKind { amount: value, .. }
