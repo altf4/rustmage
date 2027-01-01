@@ -702,3 +702,52 @@ fn copied_strive_dispatches_granted_targets_in_one_metered_attachment_batch() {
         }
     }
 }
+
+#[test]
+fn exact_x_can_reserve_life_for_mana_instead_of_a_cheaper_tempting_target() {
+    const CONFLUENCE: CardRules = CardRules {
+        effect: Effect::Land,
+        activated: &[ActivatedAbility::untargeted(
+            ActivationCost {
+                life: 1,
+                ..ActivationCost::TAP
+            },
+            &[Instruction::AddMana(ManaProduction::Choice {
+                mask: 31,
+                amount: 1,
+            })],
+        )],
+        ..CardRules::EMPTY
+    };
+    let land = Card::from_name("Multiversal Passage").unwrap();
+    let _scope = fixture_rules::activate(&[(land, &CONFLUENCE)]);
+    for x in [1u32, 2] {
+        let mut game = scenario(P);
+        for _ in 0..x + 2 {
+            spawn(&mut game, P, land, Zone::Battlefield);
+        }
+        let crab = put(&mut game, Q, "Charix, the Raging Isle", Zone::Battlefield);
+        let dragon = put(&mut game, Q, "Terror of the Peaks", Zone::Battlefield);
+        let bear = (x == 2).then(|| put(&mut game, Q, "Bear Cub", Zone::Battlefield));
+        let card = put(&mut game, P, "Icy Blast", Zone::Hand);
+        game.state.players[P.index()].life = i128::from(x + 2);
+        game.state.players[P.index()].mana = U;
+        act(&mut game, Action::AnnounceCast { card });
+        // Paying the extra two mana for Charix saves the three life needed
+        // by Terror. Every generic mana here needs exactly one life.
+        assert_eq!(
+            game.x_choice().unwrap().intervals,
+            vec![XInterval {
+                minimum: 0,
+                maximum: x
+            }]
+        );
+        fork(&mut game, Action::ChooseX { value: x });
+        reject(&mut game, choose(dragon));
+        if let Some(bear) = bear {
+            act(&mut game, choose(bear));
+        }
+        act(&mut game, choose(crab));
+        assert_eq!(game.mana_payment_domain().unwrap().generic, x + 2);
+    }
+}

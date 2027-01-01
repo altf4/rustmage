@@ -131,7 +131,7 @@ fn activation_grants_preserve_order_layers_and_live_mana_providers() {
         seen.push(action);
         true
     }));
-    assert_eq!(seen, [second.clone()]);
+    assert_eq!(seen, std::slice::from_ref(&second));
     let tap = Action::TapGrantedMana {
         card: b,
         grantor: g.object_ref(provider),

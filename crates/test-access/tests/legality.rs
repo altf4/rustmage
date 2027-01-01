@@ -742,8 +742,18 @@ fn scan(root: &Path) -> BTreeSet<String> {
         ("engine_ability_evaluation.rs", "convoke_grants", "current"),
         (
             "engine_ability_evaluation.rs",
-            "static_attack_requirements",
+            "static_combat_requirements",
             "current",
+        ),
+        (
+            "engine_ability_evaluation.rs",
+            "static_block_rules",
+            "current",
+        ),
+        (
+            "engine_ability_evaluation.rs",
+            "activation_grants",
+            "current_owner",
         ),
         (
             "engine_ability_evaluation.rs",
