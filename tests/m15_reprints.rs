@@ -1,4 +1,5 @@
 use crate::support::*;
+use rustmage_core::cards::Card;
 use rustmage_core::engine::*;
 
 #[test]

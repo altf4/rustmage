@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "c7902d4ad10f3382a8684febf0486dd8d3157958334021274ec67c3d20b010ce",
+  "catalogue_version": "322a9dbc622e881247d3cab8923e3a57d548dd76abe318e4d7ee96bacbaf3868",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 18002,
+  "implemented_total": 18132,
   "token_definitions": 480,
   "emblem_definitions": 68,
   "adventure_definitions": 116,
@@ -144202,1040 +144202,1040 @@
     {
       "name": "Accursed Spirit",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/accursed_spirit.rs",
       "set": "m15"
     },
     {
       "name": "Act on Impulse",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/act_on_impulse.rs",
       "set": "m15"
     },
     {
       "name": "Aetherspouts",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/aetherspouts.rs",
       "set": "m15"
     },
     {
       "name": "Aggressive Mining",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/aggressive_mining.rs",
       "set": "m15"
     },
     {
       "name": "Ajani Steadfast",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/ajani_steadfast.rs",
       "set": "m15"
     },
     {
       "name": "Altac Bloodseeker",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/altac_bloodseeker.rs",
       "set": "m15"
     },
     {
       "name": "Ancient Silverback",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/ancient_silverback.rs",
       "set": "m15"
     },
     {
       "name": "Avacyn, Guardian Angel",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/avacyn_guardian_angel.rs",
       "set": "m15"
     },
     {
       "name": "Avarice Amulet",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/avarice_amulet.rs",
       "set": "m15"
     },
     {
       "name": "Back to Nature",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/back_to_nature.rs",
       "set": "m15"
     },
     {
       "name": "Belligerent Sliver",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/belligerent_sliver.rs",
       "set": "m15"
     },
     {
       "name": "Blood Host",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/blood_host.rs",
       "set": "m15"
     },
     {
       "name": "Boonweaver Giant",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/boonweaver_giant.rs",
       "set": "m15"
     },
     {
       "name": "Brood Keeper",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/brood_keeper.rs",
       "set": "m15"
     },
     {
       "name": "Burning Anger",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/burning_anger.rs",
       "set": "m15"
     },
     {
       "name": "Caustic Tar",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/caustic_tar.rs",
       "set": "m15"
     },
     {
       "name": "Chandra, Pyromaster",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/chandra_pyromaster.rs",
       "set": "m15"
     },
     {
       "name": "Chasm Skulker",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/chasm_skulker.rs",
       "set": "m15"
     },
     {
       "name": "Chief Engineer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/chief_engineer.rs",
       "set": "m15"
     },
     {
       "name": "Chord of Calling",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/chord_of_calling.rs",
       "set": "m15"
     },
     {
       "name": "Circle of Flame",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/circle_of_flame.rs",
       "set": "m15"
     },
     {
       "name": "Cone of Flame",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/cone_of_flame.rs",
       "set": "m15"
     },
     {
       "name": "Constricting Sliver",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/constricting_sliver.rs",
       "set": "m15"
     },
     {
       "name": "Crucible of Fire",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/crucible_of_fire.rs",
       "set": "m15"
     },
     {
       "name": "Cruel Sadist",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/cruel_sadist.rs",
       "set": "m15"
     },
     {
       "name": "Dauntless River Marshal",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/dauntless_river_marshal.rs",
       "set": "m15"
     },
     {
       "name": "Devouring Light",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/devouring_light.rs",
       "set": "m15"
     },
     {
       "name": "Diffusion Sliver",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/diffusion_sliver.rs",
       "set": "m15"
     },
     {
       "name": "Endless Obedience",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/endless_obedience.rs",
       "set": "m15"
     },
     {
       "name": "Ensoul Artifact",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/ensoul_artifact.rs",
       "set": "m15"
     },
     {
       "name": "Feast on the Fallen",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/feast_on_the_fallen.rs",
       "set": "m15"
     },
     {
       "name": "Feral Incarnation",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/feral_incarnation.rs",
       "set": "m15"
     },
     {
       "name": "First Response",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/first_response.rs",
       "set": "m15"
     },
     {
       "name": "Forge Devil",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/forge_devil.rs",
       "set": "m15"
     },
     {
       "name": "Garruk's Packleader",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/garruk_s_packleader.rs",
       "set": "m15"
     },
     {
       "name": "Garruk, Apex Predator",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/garruk_apex_predator.rs",
       "set": "m15"
     },
     {
       "name": "Generator Servant",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/generator_servant.rs",
       "set": "m15"
     },
     {
       "name": "Genesis Hydra",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/genesis_hydra.rs",
       "set": "m15"
     },
     {
       "name": "Glacial Crasher",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/glacial_crasher.rs",
       "set": "m15"
     },
     {
       "name": "Goblin Kaboomist",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/goblin_kaboomist.rs",
       "set": "m15"
     },
     {
       "name": "Goblin Rabblemaster",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/goblin_rabblemaster.rs",
       "set": "m15"
     },
     {
       "name": "Grindclock",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/grindclock.rs",
       "set": "m15"
     },
     {
       "name": "Haunted Plate Mail",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/haunted_plate_mail.rs",
       "set": "m15"
     },
     {
       "name": "Hornet Nest",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/hornet_nest.rs",
       "set": "m15"
     },
     {
       "name": "Hornet Queen",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/hornet_queen.rs",
       "set": "m15"
     },
     {
       "name": "Hot Soup",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/hot_soup.rs",
       "set": "m15"
     },
     {
       "name": "Hushwing Gryff",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/hushwing_gryff.rs",
       "set": "m15"
     },
     {
       "name": "Illusory Angel",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/illusory_angel.rs",
       "set": "m15"
     },
     {
       "name": "In Garruk's Wake",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/in_garruk_s_wake.rs",
       "set": "m15"
     },
     {
       "name": "Indulgent Tormentor",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/indulgent_tormentor.rs",
       "set": "m15"
     },
     {
       "name": "Jace's Ingenuity",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/jace_s_ingenuity.rs",
       "set": "m15"
     },
     {
       "name": "Jace, the Living Guildpact",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/jace_the_living_guildpact.rs",
       "set": "m15"
     },
     {
       "name": "Jalira, Master Polymorphist",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/jalira_master_polymorphist.rs",
       "set": "m15"
     },
     {
       "name": "Jorubai Murk Lurker",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/jorubai_murk_lurker.rs",
       "set": "m15"
     },
     {
       "name": "Kalonian Twingrove",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/kalonian_twingrove.rs",
       "set": "m15"
     },
     {
       "name": "Kapsho Kitefins",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/kapsho_kitefins.rs",
       "set": "m15"
     },
     {
       "name": "Kird Chieftain",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/kird_chieftain.rs",
       "set": "m15"
     },
     {
       "name": "Krenko's Enforcer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/krenko_s_enforcer.rs",
       "set": "m15"
     },
     {
       "name": "Kurkesh, Onakke Ancient",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/kurkesh_onakke_ancient.rs",
       "set": "m15"
     },
     {
       "name": "Leeching Sliver",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/leeching_sliver.rs",
       "set": "m15"
     },
     {
       "name": "Life's Legacy",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/life_s_legacy.rs",
       "set": "m15"
     },
     {
       "name": "Liliana Vess",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/liliana_vess.rs",
       "set": "m15"
     },
     {
       "name": "Mass Calcify",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/mass_calcify.rs",
       "set": "m15"
     },
     {
       "name": "Master of Predicaments",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/master_of_predicaments.rs",
       "set": "m15"
     },
     {
       "name": "Mercurial Pretender",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/mercurial_pretender.rs",
       "set": "m15"
     },
     {
       "name": "Might Makes Right",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/might_makes_right.rs",
       "set": "m15"
     },
     {
       "name": "Military Intelligence",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/military_intelligence.rs",
       "set": "m15"
     },
     {
       "name": "Necrobite",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/necrobite.rs",
       "set": "m15"
     },
     {
       "name": "Necrogen Scudder",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/necrogen_scudder.rs",
       "set": "m15"
     },
     {
       "name": "Necromancer's Stockpile",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/necromancer_s_stockpile.rs",
       "set": "m15"
     },
     {
       "name": "Nightfire Giant",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/nightfire_giant.rs",
       "set": "m15"
     },
     {
       "name": "Nissa's Expedition",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/nissa_s_expedition.rs",
       "set": "m15"
     },
     {
       "name": "Nissa, Worldwaker",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/nissa_worldwaker.rs",
       "set": "m15"
     },
     {
       "name": "Ob Nixilis, Unshackled",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/ob_nixilis_unshackled.rs",
       "set": "m15"
     },
     {
       "name": "Obelisk of Urd",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/obelisk_of_urd.rs",
       "set": "m15"
     },
     {
       "name": "Oppressive Rays",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/oppressive_rays.rs",
       "set": "m15"
     },
     {
       "name": "Overwhelm",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/overwhelm.rs",
       "set": "m15"
     },
     {
       "name": "Paragon of Eternal Wilds",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/paragon_of_eternal_wilds.rs",
       "set": "m15"
     },
     {
       "name": "Paragon of Fierce Defiance",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/paragon_of_fierce_defiance.rs",
       "set": "m15"
     },
     {
       "name": "Paragon of Gathering Mists",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/paragon_of_gathering_mists.rs",
       "set": "m15"
     },
     {
       "name": "Paragon of New Dawns",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/paragon_of_new_dawns.rs",
       "set": "m15"
     },
     {
       "name": "Paragon of Open Graves",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/paragon_of_open_graves.rs",
       "set": "m15"
     },
     {
       "name": "Perilous Vault",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/perilous_vault.rs",
       "set": "m15"
     },
     {
       "name": "Phyrexian Revoker",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/phyrexian_revoker.rs",
       "set": "m15"
     },
     {
       "name": "Phytotitan",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/phytotitan.rs",
       "set": "m15"
     },
     {
       "name": "Polymorphist's Jest",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/polymorphist_s_jest.rs",
       "set": "m15"
     },
     {
       "name": "Preeminent Captain",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/preeminent_captain.rs",
       "set": "m15"
     },
     {
       "name": "Profane Memento",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/profane_memento.rs",
       "set": "m15"
     },
     {
       "name": "Quickling",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/quickling.rs",
       "set": "m15"
     },
     {
       "name": "Resolute Archangel",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/resolute_archangel.rs",
       "set": "m15"
     },
     {
       "name": "Restock",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/restock.rs",
       "set": "m15"
     },
     {
       "name": "Return to the Ranks",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/return_to_the_ranks.rs",
       "set": "m15"
     },
     {
       "name": "Roaring Primadox",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/roaring_primadox.rs",
       "set": "m15"
     },
     {
       "name": "Rotfeaster Maggot",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/rotfeaster_maggot.rs",
       "set": "m15"
     },
     {
       "name": "Sacred Armory",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/sacred_armory.rs",
       "set": "m15"
     },
     {
       "name": "Scuttling Doom Engine",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/scuttling_doom_engine.rs",
       "set": "m15"
     },
     {
       "name": "Seraph of the Masses",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/seraph_of_the_masses.rs",
       "set": "m15"
     },
     {
       "name": "Shield of the Avatar",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/shield_of_the_avatar.rs",
       "set": "m15"
     },
     {
       "name": "Shrapnel Blast",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/shrapnel_blast.rs",
       "set": "m15"
     },
     {
       "name": "Siege Dragon",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/siege_dragon.rs",
       "set": "m15"
     },
     {
       "name": "Sliver Hive",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/sliver_hive.rs",
       "set": "m15"
     },
     {
       "name": "Sliver Hivelord",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/sliver_hivelord.rs",
       "set": "m15"
     },
     {
       "name": "Soul of Innistrad",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/soul_of_innistrad.rs",
       "set": "m15"
     },
     {
       "name": "Soul of New Phyrexia",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/soul_of_new_phyrexia.rs",
       "set": "m15"
     },
     {
       "name": "Soul of Ravnica",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/soul_of_ravnica.rs",
       "set": "m15"
     },
     {
       "name": "Soul of Shandalar",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/soul_of_shandalar.rs",
       "set": "m15"
     },
     {
       "name": "Soul of Theros",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/soul_of_theros.rs",
       "set": "m15"
     },
     {
       "name": "Soul of Zendikar",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/soul_of_zendikar.rs",
       "set": "m15"
     },
     {
       "name": "Spectra Ward",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/spectra_ward.rs",
       "set": "m15"
     },
     {
       "name": "Spirit Bonds",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/spirit_bonds.rs",
       "set": "m15"
     },
     {
       "name": "Staff of the Death Magus",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/staff_of_the_death_magus.rs",
       "set": "m15"
     },
     {
       "name": "Staff of the Flame Magus",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/staff_of_the_flame_magus.rs",
       "set": "m15"
     },
     {
       "name": "Staff of the Mind Magus",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/staff_of_the_mind_magus.rs",
       "set": "m15"
     },
     {
       "name": "Staff of the Sun Magus",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/staff_of_the_sun_magus.rs",
       "set": "m15"
     },
     {
       "name": "Staff of the Wild Magus",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/staff_of_the_wild_magus.rs",
       "set": "m15"
     },
     {
       "name": "Stain the Mind",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/stain_the_mind.rs",
       "set": "m15"
     },
     {
       "name": "Stormtide Leviathan",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/stormtide_leviathan.rs",
       "set": "m15"
     },
     {
       "name": "Sunblade Elf",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/sunblade_elf.rs",
       "set": "m15"
     },
     {
       "name": "The Chain Veil",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/the_chain_veil.rs",
       "set": "m15"
     },
     {
       "name": "Ulcerate",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/ulcerate.rs",
       "set": "m15"
     },
     {
       "name": "Urborg, Tomb of Yawgmoth",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/urborg_tomb_of_yawgmoth.rs",
       "set": "m15"
     },
     {
       "name": "Venom Sliver",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/venom_sliver.rs",
       "set": "m15"
     },
     {
       "name": "Wall of Essence",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/wall_of_essence.rs",
       "set": "m15"
     },
     {
       "name": "Wall of Frost",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/wall_of_frost.rs",
       "set": "m15"
     },
     {
       "name": "Wall of Limbs",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/wall_of_limbs.rs",
       "set": "m15"
     },
     {
       "name": "Wall of Mulch",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/wall_of_mulch.rs",
       "set": "m15"
     },
     {
       "name": "Warden of the Beyond",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/warden_of_the_beyond.rs",
       "set": "m15"
     },
     {
       "name": "Waste Not",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/waste_not.rs",
       "set": "m15"
     },
     {
       "name": "Xathrid Slyblade",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/xathrid_slyblade.rs",
       "set": "m15"
     },
     {
       "name": "Yisan, the Wanderer Bard",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/yisan_the_wanderer_bard.rs",
       "set": "m15"
     }
