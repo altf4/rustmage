@@ -116,6 +116,7 @@ struct Layers {
     crewed: Option<linear::IdSet>,
     plain_crew: [Option<Option<Rc<crew::PlainCrewPreflight>>>; 2],
     resolution_offers: Option<linear::IdSet>,
+    exile_permission_ranges: Option<Vec<std::ops::Range<usize>>>,
     graveyard_entries: Option<linear::IdSet>,
     ordinary_graveyard_plays: Option<Vec<usize>>,
     battlefield_graveyard_entries: Option<linear::IdSet>,
@@ -241,6 +242,7 @@ pub(super) fn during_visit<T>(
             crewed: None,
             plain_crew: [None, None],
             resolution_offers: None,
+            exile_permission_ranges: None,
             graveyard_entries: None,
             ordinary_graveyard_plays: None,
             battlefield_graveyard_entries: None,
@@ -2198,6 +2200,37 @@ fn exact_member<'a>(
             .contains(linear::identity(Some(object)))
     })
     .unwrap_or_else(|| fallback(legality_work::rows(read())))
+}
+
+/// Permissions stay sorted by card ID at insertion. Keep each card's complete
+/// range in order for one immutable visit. Each route still checks the exact
+/// incarnation, player, duration and the selected spell face independently.
+pub(super) fn exile_permissions_for(game: &Game, card: CardId) -> &[ExilePlayPermission] {
+    let rows = &game.state.exile_permissions;
+    if rows.is_empty() {
+        return &[];
+    }
+    let range = current(game, |layers| {
+        let ranges = layers.exile_permission_ranges.get_or_insert_with(|| {
+            let mut ranges = legality_work::table(0..0, game.state.objects.len());
+            for (slot, grant) in rows.iter().enumerate() {
+                let range = &mut ranges[grant.object.card as usize];
+                if range.is_empty() {
+                    range.start = slot;
+                }
+                range.end = slot + 1;
+            }
+            ranges
+        });
+        ranges[card as usize].clone()
+    })
+    .unwrap_or_else(|| {
+        // One-off reads outside the shared query need no board-sized table.
+        let first = rows.partition_point(|row| row.object.card < card);
+        let end = rows.partition_point(|row| row.object.card <= card);
+        first..end
+    });
+    &rows[range]
 }
 
 pub(super) fn exile_index(game: &Game) -> Option<Rc<linked_choices::ExileIndex>> {

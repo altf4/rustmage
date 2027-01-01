@@ -210,21 +210,23 @@ impl Game {
     }
     pub(super) fn has_printed_cost_exile_permission(&self, player: Player, card: CardId) -> bool {
         let object = self.object_ref(card);
-        self.state.exile_permissions.iter().any(|p| {
-            p.play_surcharge.is_none()
-                && !p.land_only
-                && !p.life_instead_of_mana
-                && !p.without_paying_mana_cost
-                && !p.airbend
-                && !p.waterbend
-                && p.spell_color_count.is_none()
-                && p.spell_color.is_none()
-                && p.spell_kinds.is_none()
-                && p.player == player
-                && p.object == object
-                && p.expiry.active(self.state.turn)
-                && self.exile_permission_guard(p)
-        })
+        ability_evaluation::exile_permissions_for(self, card)
+            .iter()
+            .any(|p| {
+                p.play_surcharge.is_none()
+                    && !p.land_only
+                    && !p.life_instead_of_mana
+                    && !p.without_paying_mana_cost
+                    && !p.airbend
+                    && !p.waterbend
+                    && p.spell_color_count.is_none()
+                    && p.spell_color.is_none()
+                    && p.spell_kinds.is_none()
+                    && p.player == player
+                    && p.object == object
+                    && p.expiry.active(self.state.turn)
+                    && self.exile_permission_guard(p)
+            })
     }
     /// A filtered permission grants only the selected face even when the
     /// physical card has other faces with different characteristics.
@@ -252,11 +254,8 @@ impl Game {
         definition: Option<Card>,
     ) -> bool {
         let object = self.object_ref(card);
-        let permissions = &self.state.exile_permissions;
-        let start = permissions.partition_point(|row| row.object.card < card);
-        permissions[start..]
+        ability_evaluation::exile_permissions_for(self, card)
             .iter()
-            .take_while(|row| row.object.card == card)
             .any(|permission| {
                 permission.player == player
                     && permission.object == object
@@ -287,16 +286,18 @@ impl Game {
         self.can_play_foreign_stash(player, card)
             || self.can_play_owned_countered_exile(player, card)
             || self.can_play_adventure(player, card)
-            || self.state.exile_permissions.iter().any(|p| {
-                p.play_surcharge.is_none()
-                    && !p.airbend
-                    && !p.waterbend
-                    && p.player == player
-                    && p.object == self.object_ref(card)
-                    && p.expiry.active(self.state.turn)
-                    && self.exile_permission_guard(p)
-                    && !p.cast_only
-            })
+            || ability_evaluation::exile_permissions_for(self, card)
+                .iter()
+                .any(|p| {
+                    p.play_surcharge.is_none()
+                        && !p.airbend
+                        && !p.waterbend
+                        && p.player == player
+                        && p.object == self.object_ref(card)
+                        && p.expiry.active(self.state.turn)
+                        && self.exile_permission_guard(p)
+                        && !p.cast_only
+                })
             || self.has_linked_life_play_permission(player, card)
             || self.has_linked_play_permission(player, card)
     }
@@ -315,8 +316,7 @@ impl Game {
         if self.state.objects[card as usize].zone != Zone::Exile {
             return ExileCastModifiers::default();
         }
-        self.state
-            .exile_permissions
+        ability_evaluation::exile_permissions_for(self, card)
             .iter()
             .filter(|row| {
                 row.player == player
@@ -1106,14 +1106,9 @@ impl Game {
             return false;
         }
         let object = self.object_ref(card);
-        let permissions = &self.state.exile_permissions;
-        let first = permissions.partition_point(|permission| permission.object.card < card);
         let mut offered = linear::IdSet::default();
         let mut offered_land = false;
-        for permission in &permissions[first..] {
-            if permission.object.card != card {
-                break;
-            }
+        for permission in ability_evaluation::exile_permissions_for(self, card) {
             let Some(surcharge) = permission.play_surcharge else {
                 continue;
             };
@@ -1921,14 +1916,16 @@ impl Game {
     ) -> impl Iterator<Item = &ExilePlayPermission> {
         let object = self.object_ref(card);
         let in_exile = self.state.objects[card as usize].zone == Zone::Exile;
-        self.state.exile_permissions.iter().filter(move |p| {
-            in_exile
-                && (p.without_paying_mana_cost || p.free_cast_subtype.is_some())
-                && p.player == player
-                && p.object == object
-                && p.expiry.active(self.state.turn)
-                && self.exile_permission_guard(p)
-        })
+        ability_evaluation::exile_permissions_for(self, card)
+            .iter()
+            .filter(move |p| {
+                in_exile
+                    && (p.without_paying_mana_cost || p.free_cast_subtype.is_some())
+                    && p.player == player
+                    && p.object == object
+                    && p.expiry.active(self.state.turn)
+                    && self.exile_permission_guard(p)
+            })
     }
     pub(super) fn grant_exile_free_permission(&mut self, player: Player, object: ObjectRef) {
         self.grant_exile_free_permission_with_expiry(
@@ -2275,13 +2272,15 @@ impl Game {
     }
     pub(super) fn has_airbend_permission(&self, player: Player, card: CardId) -> bool {
         self.state.objects[card as usize].zone == Zone::Exile
-            && self.state.exile_permissions.iter().any(|row| {
-                row.airbend
-                    && row.player == player
-                    && row.object == self.object_ref(card)
-                    && row.expiry.active(self.state.turn)
-                    && self.exile_permission_guard(row)
-            })
+            && ability_evaluation::exile_permissions_for(self, card)
+                .iter()
+                .any(|row| {
+                    row.airbend
+                        && row.player == player
+                        && row.object == self.object_ref(card)
+                        && row.expiry.active(self.state.turn)
+                        && self.exile_permission_guard(row)
+                })
     }
     pub(super) fn grant_linked_waterbend_cast(&mut self, item: &SpellView, object: ObjectRef) {
         let Some(source) = item.source else {
@@ -2321,13 +2320,15 @@ impl Game {
             || self.object_ref(object.card) != object
             || !card.is_card()
             || self.exiled_face_down(object)
-            || !self.state.exile_permissions.iter().any(|permission| {
-                permission.waterbend
-                    && permission.player == player
-                    && permission.object == object
-                    && permission.source == Some(source)
-                    && self.exile_permission_guard(permission)
-            })
+            || !ability_evaluation::exile_permissions_for(self, object.card)
+                .iter()
+                .any(|permission| {
+                    permission.waterbend
+                        && permission.player == player
+                        && permission.object == object
+                        && permission.source == Some(source)
+                        && self.exile_permission_guard(permission)
+                })
         {
             return None;
         }
@@ -2356,8 +2357,7 @@ impl Game {
         }
         let object = self.object_ref(card);
         let physical = self.state.objects[card as usize].card;
-        self.state
-            .exile_permissions
+        ability_evaluation::exile_permissions_for(self, card)
             .iter()
             .filter_map(|permission| {
                 (permission.waterbend && permission.object == object && permission.player == player)

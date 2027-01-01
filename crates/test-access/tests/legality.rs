@@ -1127,6 +1127,16 @@ fn scan(root: &Path) -> BTreeSet<String> {
         ),
         ("engine_ability_evaluation.rs", "has_self_grant", "contains"),
         (
+            "engine_ability_evaluation.rs",
+            "exile_permissions_for",
+            "table",
+        ),
+        (
+            "engine_exile.rs",
+            "exile_free_permissions",
+            "exile_permissions_for",
+        ),
+        (
             "engine_characteristic_query.rs",
             "build_stat_providers",
             "rows",
