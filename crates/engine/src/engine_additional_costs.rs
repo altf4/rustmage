@@ -1282,9 +1282,7 @@ impl Game {
         emit: &mut dyn FnMut(Action) -> bool,
     ) -> Option<bool> {
         let a = self.state.announcing.as_ref()?;
-        if !a.spell_sacrifice_count_x() {
-            return None;
-        }
+        a.sacrifice_count_x_filter()?;
         let source = a.item.source?.object;
         let spec = a.additional_cost()?;
         let EffectChoiceKind::SacrificePermanents(amount) = spec.kind else {

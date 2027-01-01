@@ -798,6 +798,10 @@ impl Announcement {
                             let count = std::num::NonZeroU32::new(self.item.x?)?;
                             cost.kind = EffectChoiceKind::DiscardXCards(Some(count));
                         }
+                        EffectChoiceKind::SacrificeXPermanents => {
+                            let amount = self.item.x.filter(|&amount| amount != 0)?;
+                            cost.kind = EffectChoiceKind::SacrificePermanents(amount);
+                        }
                         EffectChoiceKind::TapXPermanents => {
                             let amount = self.item.x.filter(|&amount| amount != 0)?;
                             cost.kind = EffectChoiceKind::TapPermanents(amount);

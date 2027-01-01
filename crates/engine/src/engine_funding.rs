@@ -5607,10 +5607,10 @@ impl Game {
         Some(u32::try_from(count).unwrap_or(u32::MAX))
     }
 
-    pub(super) fn stationary_sacrifice_spell_ceiling(&self, a: &Announcement) -> Option<u32> {
+    pub(super) fn stationary_sacrifice_count_ceiling(&self, a: &Announcement) -> Option<u32> {
         let source = a.item.source?;
-        let spec = source.card.additional_cost()?;
-        if spec.filter != SacrificeFilter::CREATURE
+        let filter = a.sacrifice_count_x_filter()?;
+        if (filter != SacrificeFilter::CREATURE && filter != SacrificeFilter::OTHER_CREATURE)
             || legality_work::rows(&self.state.static_sources).iter().any(|&id| {
                 // Cast limits qualify the announcement. They do not change
                 // creature membership or the mana inventory during payment.
@@ -5641,6 +5641,7 @@ impl Game {
             .enumerate()
             .filter(|(id, object)| {
                 object.zone == Zone::Battlefield
+                    && (!filter.other || *id != source.id as usize)
                     && object.controller == actor
                     && query.kinds(*id as CardId) & crate::cards::CREATURE_KIND != 0
             })
@@ -5651,7 +5652,7 @@ impl Game {
     /// A common payment witness covers every donor only when sacrificing any
     /// eligible creature leaves the stationary mana inventory untouched.
     pub(super) fn sacrifice_count_group_preserves_mana(&self, a: &Announcement) -> bool {
-        if self.stationary_sacrifice_spell_ceiling(a).is_none() {
+        if self.stationary_sacrifice_count_ceiling(a).is_none() {
             return false;
         }
         let query = self.characteristic_query();
@@ -6142,7 +6143,7 @@ impl Game {
         // be paid while the player's exact material choices are still open.
         let material_after_mana = matches!(self.state.pending, Pending::PayCosts { .. })
             && (a.exact_cast_material_group().is_some()
-                || a.spell_sacrifice_count_x()
+                || a.sacrifice_count_x_filter().is_some()
                     && additional.is_some_and(|spec| {
                         matches!(spec.kind, EffectChoiceKind::SacrificePermanents(_))
                     }))

@@ -277,3 +277,133 @@ fn finite_shield_can_hit_the_protected_creature_and_prevent_its_own_follow_up() 
     assert_eq!(game.object_view(friend).damage, 1);
     assert!(game.observe(P).prevention_damage_shields.is_empty());
 }
+
+#[path = "support/bng_choice.rs"]
+mod choices;
+
+fn activate(card: CardId) -> Action {
+    Action::AnnounceActivate {
+        card,
+        ability: 0,
+        counter_payment: Counters::default(),
+    }
+}
+
+#[test]
+fn sacrifice_x_activation_locks_graveyard_targets_before_its_distinct_payments() {
+    let _fixture = fixture_rules::activate(&[(Card::HillGiant, &choices::RETURN_X)]);
+    let mut game = scenario(P);
+    let source = spawn(&mut game, P, Card::HillGiant, Zone::Battlefield);
+    let cost_a = put(&mut game, P, "Bear Cub", Zone::Battlefield);
+    let cost_b = put(&mut game, P, "Grizzly Bears", Zone::Battlefield);
+    let target_a = put(&mut game, P, "Aegis Turtle", Zone::Graveyard);
+    let target_b = put(&mut game, P, "Serra Angel", Zone::Graveyard);
+    let foreign = put(&mut game, Q, "Bear Cub", Zone::Graveyard);
+    put(&mut game, P, "Bear Cub", Zone::Graveyard);
+    game.state.players[P.index()].mana = [0, 0, 2, 0, 0, 3];
+    let before = game.snapshot();
+    act(&mut game, activate(source));
+    assert_eq!(
+        game.x_choice().unwrap().intervals,
+        [XInterval {
+            minimum: 0,
+            maximum: 2
+        }]
+    );
+    reject(&mut game, Action::ChooseX { value: 3 });
+    act(&mut game, Action::ChooseX { value: 2 });
+    let target = |id| Action::ChooseTarget {
+        target: Target::Card(id),
+    };
+    reject(&mut game, target(foreign));
+    reject(&mut game, target(cost_a));
+    act(&mut game, target(target_a));
+    reject(&mut game, target(target_a));
+    reject(&mut game, Action::FinishTargets);
+    act(&mut game, target(target_b));
+    if game.legal_actions().contains(&Action::FinishTargets) {
+        act(&mut game, Action::FinishTargets);
+    }
+    pay(&mut game);
+    let cost = |id| Action::ChooseAdditionalCost {
+        object: game.object_ref(id),
+    };
+    let (self_cost, first, second) = (cost(source), cost(cost_a), cost(cost_b));
+    while matches!(game.state.pending, Pending::CastCosts { .. }) {
+        choose(&mut game, |a| matches!(a, Action::ChooseCastCost { .. }));
+    }
+    reject(&mut game, self_cost);
+    act(&mut game, first.clone());
+    reject(&mut game, first);
+    assert!(game.observe(Q).additional_cost.is_none());
+    assert_eq!(game.object_view(cost_a).zone, Zone::Battlefield);
+    act(&mut game, second);
+    assert_eq!(game.state.players[0].mana, [0; 6]);
+    assert_eq!(game.state.stack[0].x, Some(2));
+    assert!(game.object_view(source).tapped);
+    for id in [cost_a, cost_b] {
+        assert_eq!(game.object_view(id).zone, Zone::Graveyard);
+    }
+    game.move_object(target_b, Zone::Exile);
+    settle(&mut game);
+    assert_eq!(game.object_view(target_a).zone, Zone::Battlefield);
+    assert_eq!(game.object_view(target_b).zone, Zone::Exile);
+    game.restore(&before).unwrap();
+    assert_eq!(game.snapshot(), before);
+}
+
+#[test]
+fn sacrifice_x_activation_can_pay_zero_and_cannot_spend_a_required_donor_twice() {
+    let _fixture = fixture_rules::activate(&[(Card::HillGiant, &choices::RETURN_X)]);
+    let mut game = scenario(P);
+    let source = spawn(&mut game, P, Card::HillGiant, Zone::Battlefield);
+    game.state.players[0].mana = [0, 0, 2, 0, 0, 2];
+    reject(&mut game, activate(source));
+    put(&mut game, P, "Skirk Prospector", Zone::Battlefield);
+    put(&mut game, P, "Serra Angel", Zone::Graveyard);
+    act(&mut game, activate(source));
+    assert_eq!(
+        game.x_choice().unwrap().intervals,
+        [XInterval {
+            minimum: 0,
+            maximum: 0
+        }]
+    );
+    let mut zero = scenario(P);
+    let source = spawn(&mut zero, P, Card::HillGiant, Zone::Battlefield);
+    zero.state.players[0].mana = [0, 0, 2, 0, 0, 3];
+    act(&mut zero, activate(source));
+    act(&mut zero, Action::ChooseX { value: 0 });
+    if zero.legal_actions().contains(&Action::FinishTargets) {
+        act(&mut zero, Action::FinishTargets);
+    }
+    pay(&mut zero);
+    settle(&mut zero);
+    assert_eq!(zero.state.players[0].mana, [0; 6]);
+    assert!(zero.object_view(source).tapped);
+}
+
+#[test]
+fn sacrifice_activation_quantity_is_limited_by_the_smaller_group_on_wide_boards() {
+    let _fixture = fixture_rules::activate(&[(Card::HillGiant, &choices::RETURN_X)]);
+    for (costs, targets) in [(40, 171), (171, 40)] {
+        let mut game = scenario(P);
+        let source = spawn(&mut game, P, Card::HillGiant, Zone::Battlefield);
+        for _ in 0..costs {
+            put(&mut game, P, "Bear Cub", Zone::Battlefield);
+        }
+        for _ in 0..targets {
+            put(&mut game, P, "Grizzly Bears", Zone::Graveyard);
+        }
+        act(&mut game, activate(source));
+        assert_eq!(
+            game.x_choice().unwrap().intervals,
+            [XInterval {
+                minimum: 0,
+                maximum: 40
+            }]
+        );
+        check_numeric_proposal(&game, Action::ChooseX { value: 40 }, true);
+        check_numeric_proposal(&game, Action::ChooseX { value: 41 }, false);
+    }
+}
