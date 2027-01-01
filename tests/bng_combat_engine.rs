@@ -426,6 +426,7 @@ fn combat_shuffle_preserves_exact_last_known_opponents_and_each_owner() {
         game.state.players[Q.index()].library
     );
 
+    let islands = [(); 2].map(|_| put(&mut game, P, "Island", Zone::Battlefield));
     activate(&mut game, source, Some(stolen));
     settle(&mut game);
     combat(&mut game, &[source]);
@@ -434,6 +435,9 @@ fn combat_shuffle_preserves_exact_last_known_opponents_and_each_owner() {
         act(&mut game, block(blocker, source));
     }
     act(&mut game, Action::FinishBlockers);
+    for card in islands {
+        act(&mut game, Action::TapMana { card });
+    }
     activate(&mut game, source, None);
     for bounce in [Some(source), Some(stolen), None] {
         let mut branch_game = game.clone();
@@ -473,11 +477,13 @@ fn a_blocking_source_also_shuffles_the_creature_it_blocks() {
     let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &VORTEX)]);
     let mut game = scenario(P);
     let source = spawn(&mut game, Q, Card::GrizzlyBears, Zone::Battlefield);
+    let island = put(&mut game, Q, "Island", Zone::Battlefield);
     let attacker = put(&mut game, P, "Bear Cub", Zone::Battlefield);
     combat(&mut game, &[attacker]);
     act(&mut game, block(source, attacker));
     act(&mut game, Action::FinishBlockers);
     act(&mut game, Action::Pass);
+    act(&mut game, Action::TapMana { card: island });
     activate(&mut game, source, None);
     settle(&mut game);
     assert!(game.state.players[Q.index()].library.contains(&source));
