@@ -592,6 +592,8 @@ pub enum StaticAbilityFragment {
     },
     /// An unlimited permission has no numerical bonus.
     BlockAdditionalAttackers(Option<u16>),
+    /// Each creature its controller controls can block this many extra attackers.
+    ControlledAdditionalBlocks(u16),
     /// The permanent bearing this attachment can block additional attackers.
     AttachedAdditionalBlocks(u16),
     AdditionalTriggers {

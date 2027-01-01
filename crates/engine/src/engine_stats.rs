@@ -831,6 +831,7 @@ impl Game {
                 | F::ControlledAttacksRequireSubtype(_)
                 | F::BlocksEachCombat
                 | F::OpponentBlockersMustHaveOddManaValue
+                | F::ControlledAdditionalBlocks(_)
                 | F::MustBeBlockedByAll
                 | F::ControlledSubtypeAttacksEachCombat(_)
                 | F::ControlledCreaturesAttackEachCombat
