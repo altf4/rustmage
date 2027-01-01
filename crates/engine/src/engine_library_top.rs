@@ -1301,16 +1301,34 @@ impl Game {
         }
     }
 
-    pub(super) fn reveal_top_for_copy(&mut self, item: &SpellView) -> bool {
-        let reveal = self.reveal_top_for(item);
-        self.state.active_resolution_mut().remembered_objects = reveal
-            .as_ref()
-            .map(|event| vec![event.revealed.object].into());
-        let Some(reveal) = reveal else { return false };
-        let card = reveal.revealed.card;
-        self.record_zone_reveal(card, item.controller, Zone::Library);
-        self.state.library_top.get_or_insert_default().reveal = Some(reveal);
-        card.is_creature()
+    pub(super) fn reveal_and_remember_top(
+        &mut self,
+        item: &SpellView,
+    ) -> Option<RevealedLibraryCard> {
+        let top = self.reveal_exact_top_publicly(item);
+        self.state.active_resolution_mut().remembered_objects =
+            top.as_ref().map(|card| vec![card.object].into());
+        top
+    }
+
+    pub(super) fn deploy_revealed_top_with_characteristics(
+        &mut self,
+        item: &SpellView,
+        addition: crate::cards::CharacteristicAddition,
+        counter: CounterKind,
+    ) {
+        let Some(top) = self.remembered_library_top(item.controller) else {
+            return;
+        };
+        let Some(source) = item.source else { return };
+        let mut movement = self.entry_move(top.card, Zone::Battlefield, false);
+        movement.controller = item.controller;
+        movement.public_origin = true;
+        movement.effect_counter = Some((counter, 1));
+        // The type change begins with this incarnation and is independent
+        // of the fate of the marker (including replacement or removal).
+        movement.return_modification = Some((ReturnKind::Characteristics(addition), source.object));
+        self.stage_entries(vec![movement], None);
     }
 
     pub(super) fn remembered_library_top(&self, player: Player) -> Option<ObjectRef> {

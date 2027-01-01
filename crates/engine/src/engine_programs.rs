@@ -8591,9 +8591,20 @@ impl Game {
                     self.copy_entering_on_source_until_end_keeping_name(&item);
                 }
                 Instruction::RevealTopIfCreature { skip } => {
-                    if !self.reveal_top_for_copy(&item) {
+                    if !self.reveal_and_remember_top(&item).is_some_and(|top| top.card.is_creature()) {
                         self.state.active_resolution_mut().pc += skip;
                     }
+                }
+                Instruction::RevealTopIfDeployable { kinds, skip } => {
+                    if !self.reveal_and_remember_top(&item).is_some_and(|top| {
+                        self.current_kinds(top.object.card) & kinds != 0
+                            && self.can_offer_permanent_entry(top.object.card, item.controller)
+                    }) {
+                        self.state.active_resolution_mut().pc += skip;
+                    }
+                }
+                Instruction::DeployRevealedTopWithCharacteristics { addition, counter } => {
+                    self.deploy_revealed_top_with_characteristics(&item, addition, counter);
                 }
                 Instruction::CopyRevealedTopToOtherCreaturesUntilEnd => {
                     self.copy_revealed_top_to_others(&item);

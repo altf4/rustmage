@@ -6598,6 +6598,16 @@ pub enum Instruction {
     RevealTopIfCreature {
         skip: usize,
     },
+    /// Publicly reveal and remember the top card. Skip the optional
+    /// deployment if it does not match or cannot enter.
+    RevealTopIfDeployable {
+        kinds: u16,
+        skip: usize,
+    },
+    DeployRevealedTopWithCharacteristics {
+        addition: CharacteristicAddition,
+        counter: CounterKind,
+    },
     CopyRevealedTopToOtherCreaturesUntilEnd,
     MayBottomRevealedTop,
     /// Public reveal, optional eligible entry, otherwise move the revealed card to hand.
@@ -14224,11 +14234,12 @@ pub enum CounterKind {
     Storage,
     Gem,
     Verse,
+    Manifestation,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl CounterKind {
     /// Stable allocation order for mixed counter costs; existing kinds stay first.
-    pub const ALL: [Self; 122] = [
+    pub const ALL: [Self; 123] = [
         Self::PlusOne,
         Self::MinusOne,
         Self::Stun,
@@ -14351,6 +14362,7 @@ impl CounterKind {
         Self::Storage,
         Self::Gem,
         Self::Verse,
+        Self::Manifestation,
     ];
     #[doc(hidden)]
     pub const fn history_bit(self) -> u128 {
@@ -14478,6 +14490,7 @@ impl CounterKind {
                 | Self::Storage
                 | Self::Gem
                 | Self::Verse
+                | Self::Manifestation
         )
     }
 }
