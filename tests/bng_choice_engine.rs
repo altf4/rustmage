@@ -717,3 +717,45 @@ fn delayed_instant_damage_transforms_a_channeler_that_arrived_after_the_initial_
         Card::from_name("Embodiment of Flame").unwrap()
     );
 }
+
+#[test]
+fn delayed_spell_damage_keeps_lifelink_at_departure_even_if_the_grant_changes() {
+    let _fixture = fixture_rules::activate(&[(Card::Shock, &DELAYED)]);
+    for (at_cast, at_resolution) in [(true, false), (false, true), (true, true)] {
+        let mut game = scenario(P);
+        let victim = put(&mut game, Q, "Bear Cub", Zone::Battlefield);
+        let grant = put(
+            &mut game,
+            P,
+            "Soulfire Grand Master",
+            if at_cast {
+                Zone::Battlefield
+            } else {
+                Zone::Hand
+            },
+        );
+        let spell = spawn(&mut game, P, Card::Shock, Zone::Hand);
+        cast(&mut game, spell, Some(Target::Card(victim)));
+        if !at_resolution {
+            game.move_object(grant, Zone::Hand);
+        } else if !at_cast {
+            game.move_object(grant, Zone::Battlefield);
+        }
+        passes(&mut game);
+        assert_eq!(game.object_view(spell).zone, Zone::Graveyard);
+        assert_eq!(game.state.stack.len(), 1);
+        assert_eq!(
+            game.state.players[0].life,
+            if at_resolution { 22 } else { 20 }
+        );
+        if at_resolution {
+            game.move_object(grant, Zone::Hand);
+        }
+        settle(&mut game);
+        assert_eq!(game.state.players[1].life, 17);
+        assert_eq!(
+            game.state.players[0].life,
+            if at_resolution { 25 } else { 20 }
+        );
+    }
+}
