@@ -1032,6 +1032,7 @@ fn bring_low_checks_the_live_counter_and_rite_creates_just_one_plain_snake() {
         if count > 0 {
             let snake = g.controlled_token_ids(P).next().unwrap();
             assert_eq!(g.object_view(snake).card, Card::from_catalogue_id(19315));
+            assert!(!g.object_view(snake).card.has_rules_abilities());
             assert_eq!(g.object_view(snake).colors, colors::GREEN);
             assert_eq!(stats(&g, snake), (1, 1));
             assert!(g.has_subtype(snake, "Snake"));

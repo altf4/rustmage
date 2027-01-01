@@ -59,11 +59,15 @@ fn morph(g: &mut Game, name: &str) -> ObjectRef {
     let card = put(g, P, name, Zone::Hand);
     act(g, Action::AnnounceMorph { card });
     pay(g);
-    assert_eq!(g.observe(Q).face_down_spells[0].underlying, None);
+    let spell = g.observe(Q).face_down_spells[0];
+    assert_eq!(spell.underlying, None);
+    let card = spell.object.card;
     settle(g);
     assert_eq!(stats(g, card), (2, 2));
     assert_eq!(g.object_view(card).colors, 0);
-    g.object_ref(card)
+    let object = g.object_ref(card);
+    assert!(g.is_face_down(object));
+    object
 }
 fn turn_up(g: &mut Game, object: ObjectRef, cost: ManaCost) {
     act(g, Action::BeginMorphFaceUp { object, cost });
@@ -383,6 +387,7 @@ fn trail_of_mystery_tracks_face_down_entry_and_bonuses_the_creature_that_turns_u
     let id = put(&mut g, P, "Woolly Loxodon", Zone::Hand);
     act(&mut g, Action::AnnounceMorph { card: id });
     pay(&mut g);
+    let id = g.observe(Q).face_down_spells[0].object.card;
     pass_pair(&mut g);
     assert_eq!(g.state.stack.len(), 1);
     pass_pair(&mut g);
@@ -794,7 +799,7 @@ fn tomb_produces_colorless_or_counts_morphs_and_colorless_creatures_on_resolutio
     put(&mut g, Q, "Witness of the Ages", Zone::Battlefield);
     let hidden = morph(&mut g, "Kin-Tree Warden");
     g.state.players[0].mana = [0, 0, 0, 0, 1, 2];
-    use_ability(&mut g, tomb, 0, None);
+    use_ability(&mut g, tomb, 1, None);
     assert!(g.object_view(tomb).tapped);
     let mut revealed = g.clone();
     revealed.state.players[0].mana = [0, 0, 0, 0, 1, 0];

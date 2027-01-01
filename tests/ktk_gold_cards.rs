@@ -728,6 +728,7 @@ fn warrior_chiefs_exclude_themselves_and_kin_tree_invocation_preserves_its_sampl
     assert_eq!(spirits.len(), 1);
     let token = spirits[0];
     assert_eq!(g.object_view(token).card, Card::from_catalogue_id(19316));
+    assert!(!g.object_view(token).card.has_rules_abilities());
     assert_token(&g, token, (5, 5), colors::BLACK | colors::GREEN, "Warrior");
     g.move_object(edge, Zone::Hand);
     assert_eq!(stats(&g, token), (4, 5));
