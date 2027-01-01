@@ -167,6 +167,13 @@ fn land_type_setter_removes_a_copiable_ability_until_cleanup() {
     game.begin_step(Step::Cleanup);
     game.finish_cleanup();
     game.begin_step(Step::Main1);
+    game.state.pending = Pending::Priority;
+    game.state.priority = p;
+    game.state.players[p.index()].mana = [8; 6];
     assert!(game.printed_abilities_available(duplicate));
     assert_eq!(inherited(&game, duplicate), bounce);
+    act(&mut game, bounce[0].clone());
+    pay(&mut game);
+    settle(&mut game);
+    assert_eq!(game.object_view(duplicate).zone, Zone::Hand);
 }

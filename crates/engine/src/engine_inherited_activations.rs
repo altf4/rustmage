@@ -663,7 +663,7 @@ impl DonorInventory {
         }
     }
 
-    fn has_definition_activation(&self, state: &LayerSixObject, filter: AbilityFilter) -> bool {
+    fn has_printed_activation(&self, state: &LayerSixObject, filter: AbilityFilter) -> bool {
         self.printed.iter().any(|template| {
             filter.permits(*template)
                 && if template.is_mana() {
@@ -677,8 +677,8 @@ impl DonorInventory {
     // The set of enabled grants changes as effects start. Consult the
     // current layer for membership, never a cached answer from an earlier
     // layer. A removal can turn off every local link at once.
-    fn has_printed_activation(&self, state: &LayerSixObject, filter: AbilityFilter) -> bool {
-        self.has_definition_activation(state, filter)
+    fn has_copiable_activation(&self, state: &LayerSixObject, filter: AbilityFilter) -> bool {
+        self.has_printed_activation(state, filter)
             || state.inherited.iter().any(|ability| {
                 ability.inherited.is_some_and(Acquisition::is_copiable)
                     && filter.includes(ability.rules().cost.loyalty.is_some())
@@ -686,7 +686,7 @@ impl DonorInventory {
     }
 
     fn has_activation(&self, state: &LayerSixObject, filter: AbilityFilter) -> bool {
-        self.has_definition_activation(state, filter)
+        self.has_printed_activation(state, filter)
             || state
                 .grants
                 .iter()
@@ -928,7 +928,7 @@ impl DonorInventories {
             }
             LayerSixAction::RemovePrintedAndGrant(rows) => {
                 recipient
-                    && (inventory.has_printed_activation(state, filter)
+                    && (inventory.has_copiable_activation(state, filter)
                         || filter.includes(false)
                             && state.mana.iter().any(|mana| mana.subtype_derived))
                     || grants_abilities(rows)

@@ -572,6 +572,7 @@ impl<'ast> Visit<'ast> for Code {
                     "effect_changes_abilities"
                         | "has_activation"
                         | "has_printed_activation"
+                        | "has_copiable_activation"
                         | "grant_has_activation"
                         | "borrowed_activation"
                         | "self_activation"
@@ -1191,6 +1192,11 @@ fn scan(root: &Path) -> BTreeSet<String> {
             "engine_inherited_activations.rs",
             "has_printed_activation",
             "borrowed_activation",
+        ),
+        (
+            "engine_inherited_activations.rs",
+            "has_copiable_activation",
+            "has_printed_activation",
         ),
         (
             "engine_inherited_activations.rs",
