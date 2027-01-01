@@ -48,6 +48,7 @@ check_record!(
         damage_sources, discard_sources, draw_sources, cleanup_discards, triggered_this_turn,
         counted_resolutions, creature_type_casts, step_sources, life_sources, scry_sources, renown_sources,
         investigate_sources,
+        entry_observers,
         counter_sources, death_sources, ability_target_sources, attachment_sources, exile_links,
         exile_permissions, hand_play_bans, borrowed_links, graveyard_borrowing, borrowed_slots,
         borrowed_uses, granted_exhaust_uses, used_free_hand_permissions,

@@ -5,6 +5,46 @@ use rustmage_core::{cards::*, engine::*};
 
 const GNOME: Card = Card::from_catalogue_id(5267);
 
+#[test]
+fn only_an_unchanged_first_pass_reuses_the_settled_board() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let bear = put(&mut game, p, "Bear Cub", Zone::Battlefield);
+    put(&mut game, p, "Short Sword", Zone::Battlefield);
+    let card = put(&mut game, p, "Forest", Zone::Hand);
+    act(&mut game, Action::PlayLand { card });
+    let settled = game.snapshot();
+    let mut indexed = game.clone();
+    let mut damaged = game.clone();
+    let mut losing = game.clone();
+
+    Game::take_control_attachment_visits();
+    act(&mut game, Action::Pass);
+    assert_eq!(Game::take_control_attachment_visits(), 0);
+    assert_eq!(game.actor(), Some(p.other()));
+    let index = indexed
+        .legal_actions()
+        .iter()
+        .position(|a| *a == Action::Pass)
+        .unwrap();
+    indexed.apply_index(p, indexed.revision(), index).unwrap();
+    assert_eq!(indexed.snapshot(), game.snapshot());
+    indexed.restore(&settled).unwrap();
+    Game::take_control_attachment_visits();
+    act(&mut indexed, Action::Pass);
+    assert!(Game::take_control_attachment_visits() > 0);
+    assert_eq!(indexed.snapshot(), game.snapshot());
+    act(&mut game, Action::Pass);
+    assert_ne!(game.state.step, Step::Main1);
+
+    damaged.state.objects[bear as usize].damage = 2;
+    act(&mut damaged, Action::Pass);
+    assert_eq!(damaged.state.objects[bear as usize].zone, Zone::Graveyard);
+    losing.state.players[0].life = 0;
+    act(&mut losing, Action::Pass);
+    assert_eq!(losing.state.outcome, Some(Outcome::Winner(p.other())));
+}
+
 fn army(name: &str, size: usize) -> (Game, Vec<CardId>) {
     let p = Player::P0;
     let mut game = scenario(p);
@@ -161,6 +201,100 @@ fn stat_work_scales_with_the_army() {
             .unwrap_or_else(|| panic!("{name} exceeded the stat budget at {n}"));
         }
     }
+}
+
+#[test]
+fn layer_storage_is_reused_only_after_the_last_reader_leaves() {
+    let (game, ids) = army("Doubling Season", 16);
+    let mut other = game.clone();
+    let id = ids[0];
+    other.grant_keyword_effects(&[id], other.object_ref(id), Keywords::TRAMPLE);
+    let old = ability_evaluation::evaluate_abilities(&game);
+    let reader = old.clone();
+    drop(old);
+    let current = ability_evaluation::evaluate_abilities(&other);
+    let storage = current.result.objects.as_ptr();
+    assert_ne!(reader.result.objects.as_ptr(), storage);
+    assert!(
+        current.result.objects[id as usize]
+            .keywords
+            .contains(Keywords::TRAMPLE)
+    );
+    assert!(
+        !reader.result.objects[id as usize]
+            .keywords
+            .contains(Keywords::TRAMPLE)
+    );
+    drop(current);
+    let fresh = ability_evaluation::evaluate_abilities(&game);
+    assert_eq!(fresh.result.objects.as_ptr(), storage);
+    assert!(
+        !fresh.result.objects[id as usize]
+            .keywords
+            .contains(Keywords::TRAMPLE)
+    );
+}
+
+#[test]
+fn local_sba_candidates_keep_damage_and_counters_separate_on_identical_tokens() {
+    let (mut game, tokens) = army("Doubling Season", 40);
+    game.state.objects[tokens[1] as usize].damage = 1;
+    game.state.objects[tokens[2] as usize].deathtouch_since_sba = true;
+    game.state.objects[tokens[3] as usize].growth.toughness = -1;
+    game.state.objects[tokens[4] as usize].counters.minus_one = 1;
+    let paired = tokens[5];
+    game.state.objects[paired as usize].counters.plus_one = 1;
+    game.state.objects[paired as usize].counters.minus_one = 1;
+
+    // A single replacement provider makes full stat queries observable.
+    Game::take_layered_stat_work();
+    let batch = game.collect_sba_batch();
+    let (visits, _) = Game::take_layered_stat_work();
+    assert_eq!(
+        batch,
+        Game::with_full_sba_checks(|| game.collect_sba_batch())
+    );
+    assert_eq!(batch.destruction_deaths.as_slice(), &tokens[1..3]);
+    assert_eq!(batch.deaths.as_slice(), &tokens[3..5]);
+    assert_eq!(batch.pairs.as_slice(), &[(game.object_ref(paired), 1)]);
+    assert!(
+        visits <= 5,
+        "{visits} stat provider visits for five candidates"
+    );
+    game.state_based_actions();
+    for &id in &tokens[1..5] {
+        assert_eq!(game.state.objects[id as usize].zone, Zone::Outside);
+    }
+    assert_eq!(game.state.objects[paired as usize].zone, Zone::Battlefield);
+    assert_eq!(game.counter_count(paired, CounterKind::PlusOne), 0);
+    assert_eq!(game.counter_count(paired, CounterKind::MinusOne), 0);
+}
+
+#[test]
+fn a_dying_lord_exposes_undamaged_tokens_in_the_next_sba_batch() {
+    let (mut game, tokens) = army("Doubling Season", 8);
+    game.state_based_actions();
+    let before = game.snapshot();
+    let lord = put(&mut game, Player::P0, "Benalish Marshal", Zone::Battlefield);
+    put(
+        &mut game,
+        Player::P1,
+        "Kaervek, the Spiteful",
+        Zone::Battlefield,
+    );
+    game.state.objects[lord as usize].damage = 2;
+
+    let batch = game.collect_sba_batch();
+    assert!(batch.deaths.is_empty());
+    assert_eq!(batch.destruction_deaths.as_slice(), &[lord]);
+    game.state_based_actions();
+    assert_eq!(game.state.objects[lord as usize].zone, Zone::Graveyard);
+    for &id in &tokens {
+        assert_eq!(game.state.objects[id as usize].zone, Zone::Outside);
+    }
+    game.restore(&before).unwrap();
+    game.state_based_actions();
+    assert_eq!(game.snapshot(), before);
 }
 
 #[test]
@@ -506,6 +640,233 @@ fn boarded_window_distinguishes_player_and_battle_in_one_army() {
         })
         .expect("a defender lookup must not rescan the army");
     }
+}
+
+#[test]
+fn mass_grants_keep_each_instance_but_order_whole_cohorts() {
+    for n in [8, 64] {
+        let p = Player::P0;
+        let mut game = scenario(p);
+        let mut ids: Vec<_> = (0..n)
+            .map(|_| put(&mut game, p, "Grizzly Bears", Zone::Battlefield))
+            .collect();
+        let source = game.object_ref(ids[0]);
+        game.grant_keyword_effects(&ids, source, Keywords::DECAYED);
+        ids.push(ids[0]);
+        game.grant_keyword_effects(&ids, source, Keywords::DECAYED);
+        Game::take_layer_six_dependency_rows();
+        let layers = ability_evaluation::evaluate_abilities(&game);
+        let visits = Game::take_layer_six_dependency_rows();
+        for (i, &id) in ids[..n].iter().enumerate() {
+            assert_eq!(
+                layers.result.objects[id as usize].decayed_instances,
+                2 + usize::from(i == 0)
+            );
+        }
+        assert_eq!(
+            game.state.roles.as_ref().unwrap().keyword_effects.len(),
+            2 * n + 1
+        );
+        assert_eq!(visits, 4, "two passes over two team grants");
+    }
+}
+
+#[test]
+fn mass_grants_share_post_entry_layers_for_simultaneous_tokens() {
+    let measure = |n: usize| {
+        let p = Player::P0;
+        let mut game = scenario(p);
+        let bear = put(&mut game, p, "Grizzly Bears", Zone::Battlefield);
+        game.grant_keyword_effects(&[bear], game.object_ref(bear), Keywords::TRAMPLE);
+        let before = ability_evaluation::EVALUATION_COUNT.get();
+        let tokens = game.create_token_batch_capture(p, GNOME, n as u128, false, None, true);
+        let evaluations = ability_evaluation::EVALUATION_COUNT.get() - before;
+        assert_eq!(tokens.len(), n);
+        assert!(game.keywords(bear).contains(Keywords::TRAMPLE));
+        for token in tokens {
+            assert!(!game.keywords(token.card).contains(Keywords::TRAMPLE));
+        }
+        evaluations
+    };
+    let (small, large) = (measure(8), measure(40));
+    // The pre-entry object changes on each allocation. After entry, the
+    // whole batch observes the same board regardless of the token count.
+    assert!(large <= small + 32, "{small} / {large} layer evaluations");
+}
+
+#[test]
+fn a_graveyard_copy_observes_entries_until_it_ceases() {
+    let actor = Player::P0;
+    let mut game = scenario(actor);
+    let copy = game.allocate_card_copy_in_zone(
+        Card::from_name("Ovalchase Daredevil").unwrap(),
+        actor,
+        Zone::Graveyard,
+    );
+    game.create_token_batch_capture(actor, GNOME, 1, false, None, true);
+    assert_eq!(game.state.pending_triggers.len(), 1);
+    game.cease_card_copy(copy);
+    assert_eq!(game.state.entry_observers, Default::default());
+    game.create_token_batch_capture(actor, GNOME, 1, false, None, true);
+    assert_eq!(game.state.pending_triggers.len(), 1);
+}
+
+#[test]
+fn an_observer_refreshed_while_phased_out_only_watches_after_phasing_in() {
+    let actor = Player::P0;
+    let mut game = scenario(actor);
+    let observer = put(&mut game, actor, "Impassioned Orator", Zone::Battlefield);
+    game.apply_temporary_copy(
+        game.object_ref(observer),
+        CopyRecipe::new(Card::GrizzlyBears),
+        CopyDeadline::EndOfTurn,
+    );
+    game.phase_out_batch(&[observer]);
+    game.expire_temporary_copies(true);
+    game.create_token_batch_capture(actor, GNOME, 1, false, None, true);
+    assert!(game.state.pending_triggers.is_empty());
+    game.phase_in_for_untap(actor);
+    game.create_token_batch_capture(actor, GNOME, 1, false, None, true);
+    assert_eq!(game.state.pending_triggers.len(), 1);
+}
+
+#[test]
+fn paying_with_an_entry_observer_only_removes_it_from_the_projected_index() {
+    use rustmage_core::engine::funding::{FundingGoal, FundingState};
+    let actor = Player::P0;
+    let mut game = scenario(actor);
+    let observer = put(&mut game, actor, "Impassioned Orator", Zone::Battlefield);
+    let goal = FundingGoal {
+        actor,
+        required: [0; 6],
+        generic: 0,
+        reserve: None,
+        source: None,
+    };
+    let projected = FundingState::from_game(&game, &goal);
+    assert!(projected.cost_departures(
+        &[game.object_ref(observer)],
+        Zone::Graveyard,
+        &mut |next| {
+            let mut after = next.projected_event_game();
+            assert_eq!(after.state.entry_observers, Default::default());
+            after.create_token_batch_capture(actor, GNOME, 1, false, None, true);
+            assert!(after.state.pending_triggers.is_empty());
+            true
+        }
+    ));
+    game.create_token_batch_capture(actor, GNOME, 1, false, None, true);
+    assert_eq!(game.state.pending_triggers.len(), 1);
+}
+
+#[test]
+fn entry_observers_preserve_order_without_evaluating_unrelated_triggers() {
+    let measure = |bystander| {
+        let p = Player::P0;
+        let mut game = scenario(p);
+        let bear = put(&mut game, p, "Grizzly Bears", Zone::Battlefield);
+        game.grant_keyword_effects(&[bear], game.object_ref(bear), Keywords::TRAMPLE);
+        for _ in 0..32 {
+            put(&mut game, p, bystander, Zone::Battlefield);
+        }
+        // A single arrival with no relevant witnesses needs no source views.
+        let before = ability_evaluation::EVALUATION_COUNT.get();
+        game.create_token_batch_capture(p, GNOME, 1, false, None, true);
+        let single = ability_evaluation::EVALUATION_COUNT.get() - before;
+        assert!(game.state.pending_triggers.is_empty());
+
+        let orator = put(&mut game, p, "Impassioned Orator", Zone::Battlefield);
+        let elf = put(&mut game, p, "Elvish Visionary", Zone::Hand);
+        let warden = put(&mut game, p, "Soul Warden", Zone::Hand);
+        // Event order differs from source order. The Warden sees the Elf
+        // arrive with it and must trigger only once for that event.
+        let events = game.move_objects_raw(&[warden, elf], Zone::Battlefield);
+        let before = ability_evaluation::EVALUATION_COUNT.get();
+        game.finish_zone_events(&events, &[]);
+        let evaluations = ability_evaluation::EVALUATION_COUNT.get() - before;
+        let sources: Vec<_> = game
+            .state
+            .pending_triggers
+            .iter()
+            .map(|packet| packet.source.unwrap().id)
+            .collect();
+        assert_eq!(sources, [orator, orator, elf, warden]);
+        let registered = game.snapshot();
+        let mut branch = game.clone();
+        branch.move_object(warden, Zone::Graveyard);
+        branch.move_object(orator, Zone::Graveyard);
+        assert_eq!(branch.state.entry_observers, Default::default());
+        assert_ne!(game.state.entry_observers, branch.state.entry_observers);
+        branch.restore(&registered).unwrap();
+        assert_eq!(branch.snapshot(), game.snapshot());
+        (single, evaluations)
+    };
+    let quiet = measure("Grizzly Bears");
+    assert_eq!(measure("Elvish Visionary"), quiet);
+    assert_eq!(measure("Guttersnipe"), quiet);
+}
+
+#[test]
+fn mass_grants_share_artifact_counts_only_within_one_world_and_controller() {
+    use rustmage_core::engine::characteristic_query::CharacteristicQuery;
+    use rustmage_core::engine::funding::{FundingGoal, FundingState};
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let raiders: Vec<_> = (0..16)
+        .map(|_| put(&mut game, p, "Goblin Tomb Raider", Zone::Battlefield))
+        .collect();
+    let opposing = put(
+        &mut game,
+        p.other(),
+        "Goblin Tomb Raider",
+        Zone::Battlefield,
+    );
+    let artifact = put(&mut game, p, "Ornithopter", Zone::Battlefield);
+    Game::take_controlled_artifact_count_rows();
+    let query = game.characteristic_query();
+    for &id in &raiders {
+        assert!(query.keywords(id).contains(Keywords::HASTE));
+    }
+    assert!(!query.keywords(opposing).contains(Keywords::HASTE));
+    assert_eq!(
+        Game::take_controlled_artifact_count_rows(),
+        2 * game.state.objects.len()
+    );
+    let goal = FundingGoal {
+        actor: p,
+        required: [0; 6],
+        generic: 0,
+        reserve: None,
+        source: None,
+    };
+    let projected = FundingState::from_game(&game, &goal);
+    assert!(projected.cost_departures(
+        &[game.object_ref(artifact)],
+        Zone::Graveyard,
+        &mut |next| {
+            let absent = CharacteristicQuery::in_world(next);
+            assert!(!absent.keywords(raiders[0]).contains(Keywords::HASTE));
+            assert_eq!(absent.stats(raiders[0]).power, 1);
+            true
+        }
+    ));
+    assert!(query.keywords(raiders[0]).contains(Keywords::HASTE));
+    assert_eq!(query.stats(raiders[0]).power, 2);
+
+    game.state.step = Step::Attackers;
+    game.state.pending = Pending::Attackers;
+    for &id in &raiders {
+        game.state.objects[id as usize].summoning_sick = true;
+    }
+    Game::take_controlled_artifact_count_rows();
+    let menu = game.legal_actions();
+    for card in raiders {
+        assert!(menu.contains(&Action::Attack { card }));
+    }
+    assert_eq!(
+        Game::take_controlled_artifact_count_rows(),
+        game.state.objects.len()
+    );
 }
 
 #[test]

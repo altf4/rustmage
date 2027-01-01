@@ -123,7 +123,7 @@ fn manual_restricted_mana_conversion_preserves_paid_aurora_and_owned_actions() {
         let (mut g, aurora, _) = position(p, true);
         // Freeze the six unrestricted contributions in the pool; the positive
         // Spend one restricted mana on Wickermaw to supply the seventh.
-        for object in &mut g.state.objects {
+        for object in g.state.objects.iter_mut() {
             if object.zone == Zone::Battlefield
                 && object.controller == p
                 && object.card != Card::from_name("Flamebraider").unwrap()
@@ -264,7 +264,7 @@ fn restricted_color_bound_rejects_kinbinding_with_abundant_ineligible_white() {
 fn restricted_white_manual_conversion_keeps_actual_double_white_payment() {
     for p in [Player::P0, Player::P1] {
         let (mut g, _, _) = position(p, true);
-        for object in &mut g.state.objects {
+        for object in g.state.objects.iter_mut() {
             if object.zone == Zone::Battlefield
                 && object.controller == p
                 && object.card != Card::from_name("Flamebraider").unwrap()

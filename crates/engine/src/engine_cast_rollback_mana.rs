@@ -363,6 +363,7 @@ impl Game {
         let checkpoint = Game {
             state: current,
             revision: 0,
+            settled_handoff: None,
         };
         let current_bytes = checkpoint.state_bytes();
         rollback.replay = Some(Box::new(ManaReplay {
@@ -1303,7 +1304,7 @@ impl Game {
         // Preserve actual identities even if an earlier reversed event had created
         // an object. Inert copy slots represent those now unused allocations.
         while self.state.objects.len() < id as usize {
-            let mut empty = self.state.objects[0].clone();
+            let mut empty = self.state.objects[0];
             empty.zone = Zone::Outside;
             empty.copy_kind = CopyKind::Card;
             empty.generation = 0;

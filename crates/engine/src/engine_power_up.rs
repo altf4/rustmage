@@ -108,6 +108,7 @@ pub(super) fn reduced_totals(
 }
 /// Ordinary activations retain their allocation-free mana-options traversal.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone)]
 pub(super) struct ActivationManaCosts {
     bases: crate::cards::mana_symbols::ManaOptions,
     power_up: Option<Box<ActivationCostReductions>>,

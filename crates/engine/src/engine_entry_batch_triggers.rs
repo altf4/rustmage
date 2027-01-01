@@ -145,8 +145,105 @@ impl EventObjectView {
     }
 }
 
+/// Conditions that can observe a *different* object's entry or creation.
+/// Entrants retain every template. Keep this list in sync with the observer
+/// arms of `zone_triggers` and the batch consumers in `finish_zone_events_caused_by`.
+pub(super) fn observes_other_entry(condition: TriggerCondition) -> bool {
+    matches!(
+        condition.event(),
+        TriggerCondition::Enters { .. }
+            | TriggerCondition::FilteredEntersOrTurnsFaceUpYou { .. }
+            | TriggerCondition::ControlledSubtypeEntersIfCastByController(_)
+            | TriggerCondition::ControlledPermanentEntersFrom(_)
+            | TriggerCondition::ControlledPermanentTransformsOrEntersTransformed
+            | TriggerCondition::CreatureEntersFromYourGraveyard
+            | TriggerCondition::CreatureEntersFromOrCastFromYourGraveyard
+            | TriggerCondition::OwnedCommanderEntersOrAttacks
+            | TriggerCondition::NontokenCreatureEntersYouWithoutSameName
+            | TriggerCondition::OtherControlledCreatureEntersOrDiesIfGreaterPower
+            | TriggerCondition::OtherCreatureEntersYouIfGreaterStats
+            | TriggerCondition::CreatureEntersUnderEnchantedPlayer
+            | TriggerCondition::SubtypeEntersYouWithOthers { .. }
+            | TriggerCondition::Eerie
+            | TriggerCondition::FaceDownPermanentEntersOrTurnsUpYou
+            | TriggerCondition::CreatureEntersYouIfCast
+            | TriggerCondition::ControlledCreatureAttacksOrEntersAttacking
+            | TriggerCondition::OpponentLandEntersAfterAnother
+            // These consumers share the frozen sources with per-entrant triggers.
+            | TriggerCondition::YouCreateTokenWithSubtype(_)
+            | TriggerCondition::ControlledAuraAttachesToOpponentNonland
+            | TriggerCondition::ControlledAuraAttachesToControlledCreature
+            | TriggerCondition::CreaturesFromGraveyardEnterYou { .. }
+            | TriggerCondition::FilteredEntersBatchYou { .. }
+            | TriggerCondition::CreaturesEnterYouWithoutManaSpent
+            | TriggerCondition::TokensEnterYou
+            | TriggerCondition::TokensEnterOpponent
+            | TriggerCondition::NontokenCreaturesEnterFromExile
+            | TriggerCondition::PermanentEntryCausedAbilityToTrigger
+    )
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
+    /// Merge persistent observers with the entrants' own triggers. An
+    /// entrant may also observe another entrant. Freeze it exactly once,
+    /// in arena order, before any of the per-event triggers are queued.
+    pub(super) fn entry_trigger_sources(&self, events: &[ZoneChange]) -> Vec<ObjectView> {
+        if !events
+            .iter()
+            .any(|e| e.token_created || e.moved && e.destination == Zone::Battlefield)
+        {
+            return Vec::new();
+        }
+        let mut sources = Vec::new();
+        // A donor or copied template can change without a zone transition.
+        // Recheck these uncommon boards against the live trigger definitions.
+        if self.state.copied_trigger_groups.is_some() || self.state.borrowed_links.is_some() {
+            for (i, object) in self.state.objects.iter().enumerate() {
+                let id = i as CardId;
+                if (object.zone == Zone::Battlefield
+                    || object.zone == Zone::Command && object.card.is_emblem())
+                    && self.has_trigger(id, |a| observes_other_entry(a.condition))
+                {
+                    sources.push(id);
+                }
+            }
+        }
+        for &id in self.state.entry_observers.as_slice() {
+            let object = &self.state.objects[id as usize];
+            if matches!(object.zone, Zone::Battlefield | Zone::Graveyard)
+                || object.zone == Zone::Command && object.card.is_emblem()
+            {
+                sources.push(id);
+            }
+        }
+        for event in events {
+            if event.moved && event.destination == Zone::Battlefield {
+                let id = event.after.card;
+                if self.on_battlefield(id) && self.has_trigger(id, |_| true) {
+                    sources.push(id);
+                }
+            }
+        }
+        linear::order(&mut sources, |&id| u128::from(id));
+        sources.dedup();
+        let mut ids = sources.into_iter();
+        let Some(first) = ids.next() else {
+            return Vec::new();
+        };
+        let Some(second) = ids.next() else {
+            return vec![self.object_view(first)];
+        };
+        ability_evaluation::during_visit(self, || {
+            let query = self.characteristic_query().with_contributor_index();
+            [first, second]
+                .into_iter()
+                .chain(ids)
+                .map(|id| query.object_view(id))
+                .collect()
+        })
+    }
+
     pub(super) fn entry_trigger_rules(&self, events: &[ZoneChange]) -> EntryTriggerRules {
         ability_evaluation::during_visit(self, || self.freeze_entry_trigger_rules(events))
     }

@@ -57,10 +57,30 @@ impl Game {
                     && self.active_rule_fragment(source, applies)
             })
     }
+    /// Index printed observers. Copied and borrowed triggers are checked
+    /// against live templates when a game actually has those grants.
+    pub(super) fn register_entry_observer(&mut self, id: CardId) {
+        let object = &self.state.objects[id as usize];
+        // Restoring a temporary copy can rebuild providers while phased
+        // out. Phasing in does not register them again.
+        let in_play = matches!(object.zone, Zone::Battlefield | Zone::PhasedOut)
+            || object.zone == Zone::Command && object.card.is_emblem();
+        if (in_play || object.zone == Zone::Graveyard)
+            && object.card.triggers().iter().any(|a| {
+                (in_play || a.condition.origin() == Some(TargetZone::Graveyard))
+                    && !matches!(a.condition, TriggerCondition::CopiedTemplate(_))
+                    && entry_batch_triggers::observes_other_entry(a.condition)
+            })
+        {
+            self.state.entry_observers.register(id, false);
+        }
+    }
+
     // Reuse sparse event indexes for explicit graveyard observers.
     pub(super) fn register_graveyard_sources(&mut self, id: CardId) {
         self.register_activation_observer(id);
         self.register_ability_target_source(id);
+        self.register_entry_observer(id);
         let triggers = self.state.objects[id as usize].card.triggers();
         if triggers.iter().any(|ability| {
             ability.condition.origin() == Some(TargetZone::Graveyard)
@@ -193,6 +213,7 @@ impl Game {
     /// graveyard observer indexes before the reusable object slot is occupied.
     pub(super) fn unregister_graveyard_sources(&mut self, id: CardId) {
         self.unregister_graveyard_turn_up_source(id);
+        self.state.entry_observers.forget(id);
         self.forget_ability_target_source(id);
         if self.state.cast_sources.contains(&id) {
             self.state.cast_sources.retain(|&source| source != id);
@@ -235,6 +256,7 @@ impl Game {
         self.register_battlefield_providers(id);
     }
     pub(super) fn register_battlefield_providers(&mut self, id: CardId) {
+        self.register_entry_observer(id);
         self.register_bound_source(id);
         self.register_expend_source(id);
         self.register_bend_source(id);

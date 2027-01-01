@@ -55,7 +55,7 @@ impl Game {
             let mut readiness = self.activation_readiness(actor, rules);
             readiness.once_per_turn = false;
             readiness.exhaust = false;
-            let mut ready_object = self.state.objects[card as usize].clone();
+            let mut ready_object = self.state.objects[card as usize];
             ready_object.used_abilities = 0;
             if activations::pure_loyalty_placement_prohibited(
                 self,

@@ -546,10 +546,19 @@ impl Game {
         actor: Player,
         sorcery: bool,
     ) -> bool {
-        if self.enchanted_activation_prohibited(actor, ability) {
+        let object = &self.state.objects[card as usize];
+        if object.zone != ability.source_zone()
+            || (!sorcery && ability.sorcery && ability.cost.loyalty.is_none())
+        {
             return false;
         }
+        // A waived activation cost can remove the printed tap requirement.
         let readiness = self.activation_readiness(actor, ability);
+        if (object.tapped && readiness.cost.tap)
+            || self.enchanted_activation_prohibited(actor, ability)
+        {
+            return false;
+        }
         if ability.mana_production().is_some() {
             let additional_life =
                 ability_world::CharacteristicWorld::mana_activation_life_increase(self, card);
@@ -960,6 +969,11 @@ impl Game {
                 }
                 continue;
             }
+            // Both announcement and direct payment start from the same
+            // discounts and taxes. Keep a fresh cursor for each traversal.
+            let costs = std::cell::LazyCell::new(|| {
+                self.activation_mana_costs(actor, card, object.card, index as u16, 0)
+            });
             let variable_mana = ability.variable_counter_mana();
             let done = self.visit_printed_activation_counter_payments(
                 actor,
@@ -1004,29 +1018,28 @@ impl Game {
                                 &counter_payment,
                             );
                         }
-                        self.activation_mana_costs(actor, card, object.card, index as u16, 0)
-                            .any(|cost| {
-                                if just_tap && cost.colored == [0; 6] && cost.generic == 0 {
-                                    return true;
-                                }
-                                self.initial_activation_target_fundable(
-                                    FundingGoal {
-                                        reserve: None,
-                                        actor,
-                                        required: cost.colored,
-                                        generic: cost.generic,
-                                        source: Some((
-                                            self.object_ref(card),
-                                            index as u16,
-                                            counter_payment.clone(),
-                                            object.card,
-                                            None,
-                                            ActivationCostRoute::Printed,
-                                        )),
-                                    },
-                                    ability.targets,
-                                )
-                            })
+                        (*costs).clone().any(|cost| {
+                            if just_tap && cost.colored == [0; 6] && cost.generic == 0 {
+                                return true;
+                            }
+                            self.initial_activation_target_fundable(
+                                FundingGoal {
+                                    reserve: None,
+                                    actor,
+                                    required: cost.colored,
+                                    generic: cost.generic,
+                                    source: Some((
+                                        self.object_ref(card),
+                                        index as u16,
+                                        counter_payment.clone(),
+                                        object.card,
+                                        None,
+                                        ActivationCostRoute::Printed,
+                                    )),
+                                },
+                                ability.targets,
+                            )
+                        })
                     };
                     let modes = ability.modes();
                     let targets_available = just_tap
@@ -1189,9 +1202,7 @@ impl Game {
                     }
                     let mut rows =
                         PaymentRows::new(self.state.players[actor.index()].mana, requested);
-                    for cost in
-                        self.activation_mana_costs(actor, card, object.card, index as u16, 0)
-                    {
+                    for cost in (*costs).clone() {
                         let cost = cast_origins::activation_payment_cost(
                             self,
                             actor,

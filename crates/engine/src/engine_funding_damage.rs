@@ -103,7 +103,15 @@ impl FundingState<'_> {
             self.plus_one_counter_recipients,
         );
         for r in &self.resources {
-            game.state.objects[r.id as usize] = r.object.clone();
+            let old = &game.state.objects[r.id as usize];
+            let changed = (old.zone, old.card) != (r.object.zone, r.object.card);
+            game.state.objects[r.id as usize] = r.object;
+            // Projection installs resources directly, bypassing the normal
+            // zone and face transitions that maintain the observer list.
+            if changed {
+                game.state.entry_observers.forget(r.id);
+                game.register_entry_observer(r.id);
+            }
         }
         for player in [self.actor, self.actor.other()] {
             let state = &mut game.state.players[player.index()];
@@ -142,7 +150,7 @@ impl FundingState<'_> {
                     object.controller,
                 );
             }
-            r.object = object.clone();
+            r.object = *object;
         }
         next.citys_blessing = result
             .state
@@ -210,7 +218,7 @@ impl FundingState<'_> {
             }
             next.push_resource(Resource {
                 id: index as CardId,
-                object: object.clone(),
+                object: *object,
                 attacking: false,
             });
         }

@@ -51,10 +51,13 @@ const OUTSIDE_SELF_EFFECTS: &[SelfOutsideEntryTemplate] = &[
 ];
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn outside_self_spell(card: Card) -> Option<Effect> {
-    if Some(card) != Card::from_name("Extrapolate the Impossible") {
+    // Card::effect also supplies the base stats of every creature. Keep
+    // the ordinary path independent of catalogue name resolution.
+    let mode = OUTSIDE_SELF_ACTIVE.with(Cell::get);
+    if mode == 0 || Some(card) != Card::from_name("Extrapolate the Impossible") {
         return None;
     }
-    match OUTSIDE_SELF_ACTIVE.with(Cell::get) {
+    match mode {
         1 => Some(Effect::Spell(
             TargetPlan::NONE,
             &[Instruction::RevealTwoOutsideCardsWithSelf(
