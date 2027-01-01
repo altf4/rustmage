@@ -31,6 +31,15 @@ pub(super) struct Component {
     pub known_to: u8,
 }
 
+/// A face-up top leaves lower face-down components concealed. Preserve the
+/// full copiable values for a later turn-up of the whole permanent.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) struct CoveredMerge {
+    pub recipe: CopyRecipe,
+    pub timestamp: u64,
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct MergedPermanent {
@@ -42,6 +51,7 @@ pub(super) struct MergedPermanent {
     /// Face-up mutators added below a face-down top. They still contribute
     /// abilities if another mutator covers the mask without turning it up.
     pub masked_recipe: Option<Box<CopyRecipe>>,
+    pub covered: Option<Box<CoveredMerge>>,
     /// Top first. The original component keeps the battlefield object slot.
     pub components: legality_work::Rows<Component>,
 }
@@ -73,6 +83,7 @@ pub(super) fn owned_bytes(rows: &Option<SharedVec<MergedPermanent>>) -> usize {
                     std::mem::size_of_val(m.components.as_slice())
                         + m.anchor_recipe.as_deref().map_or(0, std::mem::size_of_val)
                         + m.masked_recipe.as_deref().map_or(0, std::mem::size_of_val)
+                        + m.covered.as_deref().map_or(0, std::mem::size_of_val)
                 })
                 .sum::<usize>()
     })
@@ -346,22 +357,36 @@ impl Game {
         *stored = row;
     }
 
-    pub(super) fn cover_merged_components(&mut self, object: ObjectRef) {
-        let Some(row) = self
+    pub(super) fn cover_merged_components(&mut self, object: ObjectRef) -> Option<CopyRecipe> {
+        let row = self
             .state
             .roles
             .as_mut()
             .and_then(|state| state.merged.as_mut())
-            .and_then(|rows| rows.iter_mut().find(|row| row.object == object))
-        else {
-            return;
-        };
+            .and_then(|rows| rows.iter_mut().find(|row| row.object == object))?;
         for part in &mut row.components {
             if !part.face_down {
                 part.face_down = true;
                 part.known_to = 0b11;
             }
         }
+        // The next turn-up now turns every component face up. Restore the
+        // layers masked at that merge without replacing any later copy.
+        let covered = *row.covered.take()?;
+        if let Some(copy) = self
+            .state
+            .temporary_copies
+            .as_mut()
+            .and_then(|rows| rows.iter_mut().find(|r| r.object == object))
+        {
+            copy.original_recipe = Some(covered.recipe);
+            for layer in &mut copy.layers {
+                if layer.value.origin < covered.timestamp {
+                    layer.value.recipe = covered.recipe;
+                }
+            }
+        }
+        Some(covered.recipe)
     }
 
     pub(super) fn uncover_merged_components(
@@ -440,6 +465,24 @@ impl Game {
             .or_else(|| self.copy_recipe(target))
             .unwrap_or_else(|| self.copiable_recipe(target));
         let recipe = self.mutation_recipe(previous, donor, on_top, cohort);
+        // Keep the same mutation cohort and donor identity in both recipes.
+        // The full recipe stays private until the whole merge turns up.
+        let covered = if on_top && let Some(card) = hidden {
+            Some(CoveredMerge {
+                recipe: concealed_copy.unwrap_or(CopyRecipe {
+                    definition: card,
+                    ..previous
+                }),
+                timestamp: cohort,
+            })
+        } else {
+            self.merged_permanent(target)
+                .and_then(|row| row.covered.as_deref().copied())
+        }
+        .map(|mut covered| {
+            covered.recipe = self.mutation_recipe(covered.recipe, donor, on_top, cohort);
+            Box::new(covered)
+        });
         // Turning up restores the copy and all lower mutators. Placing a
         // new top instead leaves the copy component face down (CR 731.2).
         if !on_top && let Some(copy) = concealed_copy {
@@ -498,6 +541,7 @@ impl Game {
                     original_kind,
                     anchor_recipe,
                     masked_recipe: None,
+                    covered: None,
                     components: vec![original].into(),
                 });
                 rows.len() - 1
@@ -505,6 +549,7 @@ impl Game {
         let row = &mut rows[index];
         let masked = hidden.is_some() && !on_top;
         row.masked_recipe = masked.then(|| Box::new(recipe));
+        row.covered = covered;
         if on_top {
             if hidden.is_some() {
                 // The manifest record belongs to the previous top. The

@@ -491,6 +491,15 @@ check_record!(
     ]
 );
 
+// Replaying mutation placement and concealment restores both the active
+// components and the private recipe for a later turn-up of the whole merge.
+check_record!(
+    mutate::MergedPermanent,
+    switch [],
+    replay [object, original_kind, anchor_recipe, masked_recipe, covered, components]
+);
+check_record!(mutate::CoveredMerge, switch [], replay [recipe, timestamp]);
+
 // The exact damage index is reconstructed when shields are granted, followed
 // through permanent spell entry, and removed on consumption or expiry.
 check_record!(

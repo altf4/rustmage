@@ -1027,7 +1027,9 @@ impl Game {
         self.forget_hand_size_source(object);
         self.remove_face_providers(object.card);
         self.clear_copy_recipe(object);
-        self.cover_merged_components(object);
+        // Both the turn-up cost preview and the actual turn-up must see the
+        // abilities of every component, including a previously hidden one.
+        let copied = self.cover_merged_components(object).or(copied);
         let body = &mut self.state.objects[object.card as usize];
         // CR 708.2 masks characteristics, not token status. Fixed tokens
         // normally get that status from the definition we are covering.
@@ -1079,7 +1081,7 @@ impl Game {
         if let Some(recipe) = copied.or(merged) {
             self.set_copy_recipe(object, recipe);
         }
-        if !self.reveal_temporary_copy(object, physical) {
+        if !self.reveal_temporary_copy(object, definition) {
             self.register_battlefield_providers(object.card);
         }
         self.retimestamp_self_granted_statics(object);
