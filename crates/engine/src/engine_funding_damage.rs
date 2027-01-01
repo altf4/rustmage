@@ -108,11 +108,16 @@ impl FundingState<'_> {
             let mut changed = Vec::new();
             let objects = &mut *game.state.objects;
             for r in &self.resources {
-                let old = &mut objects[r.id as usize];
+                // A mutable slot access detaches its page and invalidates
+                // the zone index, even when the value is identical.
+                let old = &objects[r.id as usize];
+                if *old == r.object {
+                    continue;
+                }
                 if (old.zone, old.card) != (r.object.zone, r.object.card) {
                     changed.push(r.id);
                 }
-                *old = r.object;
+                objects[r.id as usize] = r.object;
             }
             // Projection bypasses the normal zone and face transitions.
             // Refresh the observer list after releasing the arena borrow.
