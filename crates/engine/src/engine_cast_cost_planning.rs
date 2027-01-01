@@ -1855,6 +1855,41 @@ impl FundingState<'_> {
         .then(|| u128::from(cost.generic) + cost.colored.into_iter().map(u128::from).sum::<u128>())
     }
 
+    /// Plain life payments and a locked mana bill do not compete for
+    /// resources after mana activations. All fees remain separate choices
+    /// at commitment, but any order has the same affordability proof.
+    fn independent_life_completion(&self, c: &CostContext) -> Option<bool> {
+        if !matches!(self.purpose, mana_lots::Purpose::Spell(_))
+            || auto_tap::limits::active()
+            || c.clauses.len() > usize::from(u16::MAX) + 1
+        {
+            return None;
+        }
+        let mut life = 0i128;
+        let mut mana = false;
+        for row in &c.clauses {
+            if row.paid {
+                continue;
+            }
+            match row.clause {
+                CastCostClause::Mana => mana = true,
+                CastCostClause::Life(amount) | CastCostClause::AlternativeLife(amount) => {
+                    life += i128::from(amount);
+                }
+                _ => return None,
+            }
+        }
+        if life == 0 || self.has_contributions() || !ordinary_mana::life_costs_simple(self, c.actor)
+        {
+            return None;
+        }
+        Some(
+            self.life >= life
+                && life_loss::cost_payment_allowed(self, c.life_cost_kind, life)
+                && (!mana || self.mana_clause_payable(c)),
+        )
+    }
+
     pub(in crate::engine) fn cost_completion(&self) -> bool {
         // Completion may project this whole world, even for one named row.
         legality_work::charge(self.resource_by_id.len());
@@ -1869,6 +1904,9 @@ impl FundingState<'_> {
             .is_some_and(|needed| self.mana.into_iter().fold(0u128, u128::saturating_add) < needed)
         {
             return false;
+        }
+        if let Some(payable) = self.independent_life_completion(context) {
+            return payable;
         }
         self.complete_cost_rows(context, &context.unpaid())
     }
@@ -3925,29 +3963,34 @@ impl Game {
         let Some(a) = self.state.announcing.as_ref() else {
             return false;
         };
+        let Some(costs) = a.cast_costs.as_ref() else {
+            return false;
+        };
         let world = self.cast_cost_world(a);
-        for (index, row) in match a.cast_costs.as_ref() {
-            Some(value) => value,
-            None => return false,
+        let independent = world
+            .cast_costs
+            .as_ref()
+            .and_then(|c| world.independent_life_completion(c));
+        if independent == Some(false) {
+            return false;
         }
-        .clauses
-        .iter()
-        .enumerate()
-        {
+        for (index, row) in legality_work::rows(&costs.clauses).iter().enumerate() {
             if row.paid {
                 continue;
             }
-            let mut choice = world.clone();
-            match choice.cast_costs.as_mut() {
-                Some(value) => value,
-                None => return false,
+            if independent.is_none() {
+                let mut choice = world.clone();
+                let Some(context) = choice.cast_costs.as_mut() else {
+                    return false;
+                };
+                context.active = Some(index as u16);
+                if !choice.cost_completion() {
+                    continue;
+                }
             }
-            .active = Some(index as u16);
-            if choice.cost_completion()
-                && emit(Action::ChooseCastCost {
-                    clause: index as u16,
-                })
-            {
+            if emit(Action::ChooseCastCost {
+                clause: index as u16,
+            }) {
                 return true;
             }
         }
