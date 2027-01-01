@@ -61,5 +61,8 @@
     "response_sha256": "1ec52dba7d1a041e01185fb736204ae826b325f1fa88f7107fd31894df380cf5",
     "oracle_text_sha256": "bec49b7924ace180ec5d326421769c8df9974a4e0991f74f2c669a3824e21c8c"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m15_white_blue_cards::mass_calcify_destroys_nonwhite_creatures_on_both_sides_including_ensouled_artifacts"
+  ]
 }

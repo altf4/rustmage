@@ -313,6 +313,11 @@ fn steadfasts_emblem_remains_after_he_spends_his_last_loyalty_and_caps_each_sour
     activate(&mut g, ajani, 2, None);
     settle(&mut g);
     assert_eq!(g.object_view(ajani).zone, Zone::Graveyard);
+    assert!(g.observe(P).objects.iter().any(|object| {
+        object.card == Card::from_catalogue_id(19453)
+            && object.zone == Zone::Command
+            && object.controller == P
+    }));
     for recipient in [
         Target::Player(P),
         Target::Player(P),

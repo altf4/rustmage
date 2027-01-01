@@ -121,5 +121,8 @@
     "response_sha256": "1ec52dba7d1a041e01185fb736204ae826b325f1fa88f7107fd31894df380cf5",
     "oracle_text_sha256": "b025c398b369346cea5866d1712f74d7bc1cc367853df7b06232274591b60120"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m15_white_blue_cards::avacyn_shields_another_creature_or_a_player_or_walker_and_chooses_color_on_resolution"
+  ]
 }

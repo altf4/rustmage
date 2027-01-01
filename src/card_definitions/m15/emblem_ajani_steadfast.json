@@ -66,5 +66,8 @@
     "response_sha256": "efe5c2bd4c8a6e5cceea25846f16b70ba9d4abea1a499166703bd4ccc0e0c0d5",
     "oracle_text_sha256": "ec403db00e108b0db27f5b7ce3fd11222416d522a2b0102ae8799c1f7ca0d3b1"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m15_white_blue_cards::steadfasts_emblem_remains_after_he_spends_his_last_loyalty_and_caps_each_source"
+  ]
 }

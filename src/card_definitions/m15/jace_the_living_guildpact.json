@@ -96,5 +96,9 @@
     "response_sha256": "1ec52dba7d1a041e01185fb736204ae826b325f1fa88f7107fd31894df380cf5",
     "oracle_text_sha256": "05f057bd8e0add327226a5a0c9a335db415048efcc5dfdad6e3f315f5545b816"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m15_white_blue_cards::jace_privately_keeps_the_unchosen_top_card_and_puts_exactly_one_in_the_graveyard_if_available",
+    "m15_white_blue_cards::jace_returns_only_another_nonland_permanent_to_its_owner_or_reshuffles_both_players"
+  ]
 }

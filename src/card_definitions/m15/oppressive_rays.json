@@ -91,5 +91,8 @@
     "response_sha256": "1ec52dba7d1a041e01185fb736204ae826b325f1fa88f7107fd31894df380cf5",
     "oracle_text_sha256": "9d3f95e347f9ddc320bd723cd089420c4ede56f58d548fd5695a11962e6e3efc"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m15_white_blue_cards::oppressive_rays_taxes_attacks_blocks_and_activations_only_while_attached"
+  ]
 }

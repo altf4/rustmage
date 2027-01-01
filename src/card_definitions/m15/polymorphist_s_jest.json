@@ -71,5 +71,8 @@
     "response_sha256": "1ec52dba7d1a041e01185fb736204ae826b325f1fa88f7107fd31894df380cf5",
     "oracle_text_sha256": "6ac46833f54b4c2713f5c8ee6f2142b6fa036cadef960d8ed96d4104459ec154"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m15_white_blue_cards::ensoul_keeps_artifact_types_counters_and_flying_and_its_base_can_be_overwritten"
+  ]
 }
