@@ -281,14 +281,40 @@ fn entering_blocking_and_targets_lost_before_resolution_do_not_supply_a_declarat
 }
 
 #[test]
+fn choosing_zero_targets_still_creates_a_counterable_end_of_combat_trigger() {
+    let _fixture = fixture_rules::activate(&[(Card::Shock, &REMEMBER)]);
+    let mut g = scenario(P);
+    let body = put(&mut g, P, "Bear Cub", Zone::Battlefield);
+    remember(&mut g, &[]);
+    settle(&mut g);
+    let delayed = g
+        .observe(P)
+        .delayed_steps
+        .expect("the untargeted spell resolved");
+    assert_eq!(delayed.len(), 1);
+    assert!(delayed[0].item.event_object.is_none());
+    attack(&mut g, &[body]);
+    block(&mut g, &[]);
+    let mut resolved = g.clone();
+    trigger(&mut resolved);
+    assert!(resolved.observe(Q).next_controller_untap_locks.is_empty());
+
+    reach(&mut g, |g| g.state.step == Step::EndCombat);
+    let target = Target::Stack(g.state.stack[0].id);
+    let counter = put(&mut g, Q, "Disallow", Zone::Hand);
+    act(&mut g, Action::Pass);
+    cast(&mut g, counter, Some(target));
+    settle(&mut g);
+    assert!(g.state.stack.is_empty());
+    assert!(g.observe(Q).delayed_steps.is_none());
+    assert!(g.observe(P).next_controller_untap_locks.is_empty());
+}
+
+#[test]
 fn a_packet_created_after_the_last_combat_expires_and_does_not_wait_for_another_turn() {
     let _fixture = fixture_rules::activate(&[(Card::Shock, &REMEMBER)]);
     let mut g = scenario(P);
     let body = put(&mut g, Q, "Bear Cub", Zone::Battlefield);
-    let mut no_targets = g.clone();
-    remember(&mut no_targets, &[]);
-    settle(&mut no_targets);
-    assert!(no_targets.observe(P).delayed_steps.is_none());
     g.state.step = Step::Main2;
     remember(&mut g, &[body]);
     settle(&mut g);
