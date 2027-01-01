@@ -568,3 +568,118 @@ fn face_down_permanents_can_be_assigned_without_showing_their_underlying_card() 
     act(&mut game, assign(object, BattlefieldPile::First));
     assert_eq!(game.state.pending, Pending::Priority);
 }
+
+#[test]
+fn sacrifice_count_activation_can_auto_pay_mana_without_choosing_the_creature() {
+    let _fixture = fixture_rules::activate(&[(Card::HillGiant, &choices::RETURN_X)]);
+    let mut game = scenario(P);
+    game.state.players[0].mana = [0; 6];
+    let source = spawn(&mut game, P, Card::HillGiant, Zone::Battlefield);
+    let target = put(&mut game, P, "Grizzly Bears", Zone::Graveyard);
+    let donor = put(&mut game, P, "Bear Cub", Zone::Battlefield);
+    for _ in 0..5 {
+        put(&mut game, P, "Swamp", Zone::Battlefield);
+    }
+    act(&mut game, activate(source));
+    act(&mut game, Action::ChooseX { value: 1 });
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(target),
+        },
+    );
+    if game.legal_actions().contains(&Action::FinishTargets) {
+        act(&mut game, Action::FinishTargets);
+    }
+    let view = game.observe(P);
+    assert!(view.payment_request.is_some());
+    let result = game
+        .auto_pay_mana(
+            P,
+            game.revision(),
+            view.attempt.unwrap().attempt_id,
+            &AutoTapOptions::default(),
+        )
+        .unwrap();
+    assert!(
+        matches!(
+            result.status,
+            AutoTapStatus::Paid | AutoTapStatus::Completed
+        ),
+        "{result:?}"
+    );
+    assert_eq!(
+        result
+            .actions
+            .iter()
+            .filter(|action| matches!(action, Action::TapMana { .. }))
+            .count(),
+        5
+    );
+    assert_eq!(game.object_view(donor).zone, Zone::Battlefield);
+    while matches!(game.state.pending, Pending::CastCosts { .. }) {
+        choose(&mut game, |action| {
+            matches!(action, Action::ChooseCastCost { .. })
+        });
+    }
+    let object = game.object_ref(donor);
+    act(&mut game, Action::ChooseAdditionalCost { object });
+    settle(&mut game);
+    assert_eq!(game.object_view(donor).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(target).zone, Zone::Battlefield);
+}
+
+#[test]
+fn simultaneous_sources_share_one_limit_and_the_prevented_total_is_one_new_spell_hit() {
+    let _fixture = fixture_rules::activate(&[
+        (Card::from_name("Defiant Strike").unwrap(), &SHIELD),
+        (Card::GrizzlyBears, &FIRE),
+    ]);
+    let mut game = scenario(P);
+    let friend = put(&mut game, P, "Aegis Turtle", Zone::Battlefield);
+    let lifelink = put(&mut game, P, "Radiant Scrollwielder", Zone::Battlefield);
+    put(&mut game, P, "Savannah Lions", Zone::Battlefield);
+    let observer = spawn(&mut game, P, Card::GrizzlyBears, Zone::Battlefield);
+    let vampire = put(&mut game, Q, "Vampire Nighthawk", Zone::Battlefield);
+    let foe = put(&mut game, Q, "Hill Giant", Zone::Battlefield);
+    shield(&mut game, friend, Target::Player(Q));
+    settle(&mut game);
+    game.move_object(lifelink, Zone::Hand);
+    let events = [vampire, foe].map(|id| DamageEvent {
+        source: game.damage_source(id),
+        target: Target::Card(friend),
+        amount: 1,
+        combat: true,
+        preventable: true,
+    });
+    game.apply_damage_batch(&events);
+    game.advance_replacements(true);
+    let order = game
+        .observe(P)
+        .replacement_choice
+        .unwrap()
+        .damage_event_order;
+    let index = order
+        .iter()
+        .find(|row| row.event.source.object == vampire)
+        .unwrap()
+        .index;
+    act(&mut game, Action::ChooseDamageEvent { index });
+    assert_eq!(game.object_view(friend).damage, 0);
+    assert_eq!(
+        (game.state.players[0].life, game.state.players[1].life),
+        (22, 18)
+    );
+    assert!(game.observe(P).prevention_damage_shields.is_empty());
+    game.prepare_triggers();
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(foe),
+        },
+    );
+    assert_eq!(game.state.stack.len(), 1);
+    assert_eq!(game.state.stack[0].source.unwrap().id, observer);
+    settle(&mut game);
+    assert_eq!(game.object_view(foe).damage, 2);
+}

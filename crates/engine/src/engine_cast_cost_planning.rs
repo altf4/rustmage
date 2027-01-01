@@ -40,6 +40,8 @@ pub(super) struct CostContext {
     life_cost_kind: life_loss::CostKind,
     source: ObjectRef,
     source_tap_reserved: bool,
+    /// Preserve the declared sacrifice group after binding its X to a fixed count.
+    activation_sacrifice_x: bool,
     source_counter_reservation: Counters,
     clauses: legality_work::Rows<CastCostRow>,
     active: Option<u16>,
@@ -220,6 +222,8 @@ impl CostContext {
                 .as_ref()
                 .map_or(0, |frame| frame.substituted.len()),
             mana_closed: c.mana_closed,
+            activation_sacrifice_x: matches!(a.item.kind, StackKind::ActivatedAbility { .. })
+                && a.sacrifice_count_x_filter().is_some(),
             source_tap_reserved,
             source_counter_reservation,
             teammates: c.teammates.as_slice().into(),
@@ -2371,15 +2375,21 @@ impl FundingState<'_> {
             mana_lots::Purpose::Spell(spell) => Some(spell.card),
             _ => None,
         };
-        let sacrifice_count_x = spell_card.is_some_and(|card| {
-            card.additional_cost()
-                .is_some_and(|spec| spec.kind == EffectChoiceKind::SacrificeXPermanents)
-        });
+        let sacrifice_count_x = c.activation_sacrifice_x
+            || spell_card.is_some_and(|card| {
+                card.additional_cost()
+                    .is_some_and(|spec| spec.kind == EffectChoiceKind::SacrificeXPermanents)
+            });
         if auto_tap::limits::active() {
             auto_tap::limits::charge();
             if remaining.len() > 2
                 || remaining.iter().any(|&i| {
-                    !auto_tap::limits::simple_clause(c.clauses[i].clause, c.additional, spell_card)
+                    !auto_tap::limits::simple_clause(
+                        c.clauses[i].clause,
+                        c.additional,
+                        spell_card,
+                        sacrifice_count_x,
+                    )
                 })
             {
                 auto_tap::limits::hand_off();
@@ -3889,6 +3899,7 @@ impl Game {
             life_cost_kind: goal.activation_life_cost_kind(),
             source: *source,
             source_tap_reserved: goal.reserves_source_tap(*source),
+            activation_sacrifice_x: false,
             source_counter_reservation: Counters::default(),
             clauses: std::iter::once(CastCostClause::Mana)
                 .chain(craft.then_some(CastCostClause::CraftSource))
@@ -4858,6 +4869,7 @@ impl Game {
                     }),
                     source,
                     source_tap_reserved: false,
+                    activation_sacrifice_x: false,
                     source_counter_reservation: Counters::default(),
                     clauses: clauses.into(),
                     active: None,
@@ -4921,6 +4933,7 @@ impl Game {
             life_cost_kind: goal.life_cost_kind(purpose),
             source,
             source_tap_reserved: goal.reserves_source_tap(source),
+            activation_sacrifice_x: false,
             source_counter_reservation: Counters::default(),
             clauses: vec![
                 CastCostRow {
