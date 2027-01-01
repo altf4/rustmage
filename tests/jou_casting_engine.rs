@@ -953,6 +953,52 @@ fn strive_can_mix_one_life_fee_with_an_extra_mana_fee() {
 }
 
 #[test]
+fn exact_x_can_trade_life_fees_for_expensive_mana_sources() {
+    let land = Card::from_name("Multiversal Passage").unwrap();
+    let _scope = fixture_rules::activate(&[(land, &CONFLUENCE)]);
+    let mut game = scenario(P);
+    for _ in 0..5 {
+        spawn(&mut game, P, land, Zone::Battlefield);
+    }
+    for _ in 0..3 {
+        put(&mut game, P, "Staff of Compleation", Zone::Battlefield);
+    }
+    let dragons = [(); 3].map(|_| put(&mut game, Q, "Terror of the Peaks", Zone::Battlefield));
+    let whales = [(); 2].map(|_| put(&mut game, Q, "Pursued Whale", Zone::Battlefield));
+    let elemental = put(&mut game, Q, "Boreal Elemental", Zone::Battlefield);
+    let card = put(&mut game, P, "Icy Blast", Zone::Hand);
+    game.state.players[P.index()].life = 11;
+    game.state.players[P.index()].mana = U;
+
+    // At X=3 one Dragon and the two cheapest other creatures need eight
+    // generic mana. The lands and Staffs can produce it only by paying all
+    // eleven life. A second Dragon saves the six life spent on the Staffs.
+    // A third saves just two life in mana while adding a three-life fee.
+    act(&mut game, Action::AnnounceCast { card });
+    assert_eq!(
+        game.x_choice().unwrap().intervals,
+        vec![XInterval {
+            minimum: 0,
+            maximum: 3
+        }]
+    );
+    reject(&mut game, Action::ChooseX { value: 4 });
+    fork(&mut game, Action::ChooseX { value: 3 });
+    for whale in whales {
+        reject(&mut game, choose(whale));
+    }
+    fork(&mut game, choose(dragons[0]));
+    act(&mut game, choose(dragons[1]));
+    reject(&mut game, choose(dragons[2]));
+    act(&mut game, choose(elemental));
+    if game.legal_actions().contains(&Action::FinishTargets) {
+        act(&mut game, Action::FinishTargets);
+    }
+    let locked = game.observe(P).attempt.unwrap().locked_cost.unwrap();
+    assert_eq!((locked.generic, locked.colored), (5, U));
+}
+
+#[test]
 fn opposing_strive_dispatches_only_real_ward_grants_in_provider_order() {
     const WARD: TriggeredAbility = TriggeredAbility::untargeted(
         TriggerCondition::Granted(&TriggerCondition::Ward),
