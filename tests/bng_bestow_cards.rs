@@ -229,3 +229,35 @@ fn thunderous_might_counts_its_controllers_current_red_devotion_for_the_triggeri
     g.finish_cleanup();
     assert_eq!(stats(&g, host), (2, 2));
 }
+
+#[test]
+fn thunderous_might_follows_the_attacking_god_even_if_devotion_drops_before_resolution() {
+    let mut g = scenario(P);
+    let god = put(&mut g, P, "Mogis, God of Slaughter", Zone::Battlefield);
+    let attacker = g.object_ref(god);
+    let black = put(&mut g, P, "Phyrexian Obliterator", Zone::Battlefield);
+    put(&mut g, P, "Boggart Brute", Zone::Battlefield);
+    let aura = put(&mut g, P, "Thunderous Might", Zone::Hand);
+    cast(&mut g, aura, Some(Target::Card(god)));
+    settle(&mut g);
+    assert_eq!(stats(&g, god), (7, 5));
+    attack(&mut g, P, Action::Attack { card: god });
+    let mut blinked = g.clone();
+    blinked.move_object(god, Zone::Exile);
+    blinked.move_object(god, Zone::Battlefield);
+    settle(&mut blinked);
+    assert_eq!(stats(&blinked, god), (7, 5));
+
+    g.move_object(black, Zone::Graveyard);
+    g.state_based_actions();
+    assert!(!g.is_creature(god));
+    assert_eq!(g.object_view(aura).zone, Zone::Graveyard);
+    settle(&mut g);
+    // Only Mogis and the Brute contributed red symbols when the trigger resolved.
+    put(&mut g, P, "Phyrexian Obliterator", Zone::Battlefield);
+    assert_eq!(g.object_ref(god), attacker);
+    assert_eq!(stats(&g, god), (9, 5));
+    g.begin_step(Step::Cleanup);
+    g.finish_cleanup();
+    assert_eq!(stats(&g, god), (7, 5));
+}
