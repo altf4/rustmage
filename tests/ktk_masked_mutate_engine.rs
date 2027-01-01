@@ -131,6 +131,7 @@ fn turning_the_whole_merge_up_restores_the_previously_concealed_tokens_abilities
     assert!(!before.keywords.contains(Keywords::VIGILANCE));
     game.turn_permanent_face_down(host);
     assert!(game.is_face_down(host));
+    let mut special = game.clone();
     assert!(game.turn_manifest_face_up(host, P));
     let visible = game.object_view(host.card);
     assert_eq!(visible.reference, host);
@@ -145,6 +146,21 @@ fn turning_the_whole_merge_up_restores_the_previously_concealed_tokens_abilities
             .components
             .iter()
             .all(|part| !part.face_down)
+    );
+    let green = put(&mut special, P, "Llanowar Elves", Zone::Hand);
+    let action = Action::TurnFaceUpRevealing {
+        object: host,
+        reveal: special.object_ref(green),
+    };
+    assert!(special.legal_actions().contains(&action));
+    act(&mut special, action);
+    assert_eq!(special.copy_recipe(host), game.copy_recipe(host));
+    assert!(
+        special
+            .try_observe(P.other())
+            .unwrap()
+            .known_hand
+            .contains(&green)
     );
 }
 
