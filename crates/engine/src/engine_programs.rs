@@ -7887,6 +7887,7 @@ impl Game {
                     | Instruction::SacrificeTarget { .. }
                     | Instruction::ScheduleEndCombatWithTargets { .. }
                     | Instruction::ScheduleNextEndStepWithTargets { .. }
+                    | Instruction::ScheduleStepWithTargetsAndSacrifices { .. }
                     | Instruction::CreateCopyToken { players: PlayerSet::Targeted, .. }
                     | Instruction::BecomeCopy(..)
                     | Instruction::CopyTargetOntoSourceUntilEnd(_)
@@ -11278,6 +11279,11 @@ impl Game {
                         );
                     }
                 }
+                Instruction::ScheduleStepWithTargetsAndSacrifices { step, relation, ability } => {
+                    let objects = item.targets.iter().filter_map(|bound| bound.object)
+                        .chain(item.reflexive_action_objects());
+                    self.schedule_delayed_step(&item, step, relation, ability, objects, None);
+                }
                 Instruction::SacrificeDelayedBattlefieldObjectsAtMostManaValue(maximum) => {
                     self.sacrifice_delayed_battlefield_objects_at_most_mana_value(&item, maximum);
                 }
@@ -11378,7 +11384,10 @@ impl Game {
                     );
                 }
                 Instruction::ReturnDelayedObjectsTransformed => {
-                    self.return_delayed_objects_transformed(&item);
+                    self.return_delayed_objects(&item, true, None);
+                }
+                Instruction::ReturnDelayedObjectsUnderControl => {
+                    self.return_delayed_objects(&item, false, Some(item.controller));
                 }
                 Instruction::ScheduleNextEndStepWithEntryAndDepartedSource { ability } => {
                     self.schedule_next_end_step_with_entry_and_departed_source(&item, ability);

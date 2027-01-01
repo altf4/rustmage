@@ -246,8 +246,8 @@ impl Game {
                     .sacrifice_cost_outcome_and_power_caused_by(
                         &sacrifices,
                         captures_power.then_some(&mut total_power),
-                        additional_costs::records_sacrificed_creature_types(&a.item),
                         self.white_instant_or_sorcery(&a.item),
+                        Some(&mut a.item),
                     )
                     .or_rollback("legal ranged sacrifice cost");
                 if captures_power {

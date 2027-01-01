@@ -313,7 +313,12 @@ impl Game {
         }
     }
 
-    pub(super) fn return_delayed_objects_transformed(&mut self, item: &SpellView) {
+    pub(super) fn return_delayed_objects(
+        &mut self,
+        item: &SpellView,
+        transformed: bool,
+        controller: Option<Player>,
+    ) {
         let moves: Vec<_> = [Zone::Graveyard, Zone::Exile]
             .into_iter()
             .flat_map(|zone| {
@@ -321,7 +326,11 @@ impl Game {
                     .map(move |id| (zone, id))
             })
             .filter_map(|(zone, id)| {
-                self.source_return_entry(self.object_ref(id), zone, true, None)
+                let object = self.object_ref(id);
+                if zone == Zone::Exile && self.exiled_face_down(object) {
+                    return None;
+                }
+                self.source_return_entry(object, zone, transformed, controller)
             })
             .collect();
         if !moves.is_empty() {

@@ -13969,8 +13969,8 @@ impl Game {
         self.sacrifice_cost_outcome_and_power_caused_by(
             sacrifices,
             None,
-            false,
             self.resolving_white_spell_causes_life_gain(),
+            None,
         )
     }
 
@@ -13978,8 +13978,8 @@ impl Game {
         &mut self,
         sacrifices: &[(Player, CardId)],
         total_power: Option<&mut i128>,
-        creature_types: bool,
         from_white_spell: bool,
+        payment: Option<&mut SpellView>,
     ) -> Option<PaidAdditionalCostView> {
         let suspected: Vec<_> = if self.state.suspected.is_some() {
             sacrifices
@@ -13993,6 +13993,12 @@ impl Game {
             Vec::new()
         };
         let events = self.sacrifice_cost_batch_events_caused_by(sacrifices, from_white_spell)?;
+        let creature_types = payment
+            .as_deref()
+            .is_some_and(additional_costs::records_sacrificed_creature_types);
+        if let Some(item) = payment {
+            self.capture_sacrifice_cost_cards(item, &events);
+        }
         if let Some(total) = total_power {
             *total = events
                 .iter()

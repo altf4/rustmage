@@ -6459,6 +6459,13 @@ pub enum Instruction {
     ScheduleNextEndStepWithTargets {
         ability: u16,
     },
+    /// Remember legal target objects and the public card arrivals of the
+    /// additional sacrifice cost together for one delayed trigger.
+    ScheduleStepWithTargetsAndSacrifices {
+        step: TriggerStep,
+        relation: CastRelation,
+        ability: u16,
+    },
     /// Sacrifice exact delayed battlefield objects you still control, testing mana value now.
     SacrificeDelayedBattlefieldObjectsAtMostManaValue(u64),
     ScheduleNextEndStepWithDeathCards {
@@ -6492,6 +6499,8 @@ pub enum Instruction {
     ReturnDelayedExiledPermanentsToOwnersWithTypeCounters(&'static [TypeEntryCounter]),
     /// Return linked graveyard or exile objects transformed under their owners’ control.
     ReturnDelayedObjectsTransformed,
+    /// Return surviving public graveyard and exile cards together under your control.
+    ReturnDelayedObjectsUnderControl,
     /// Link the exact public-zone results of the movement that triggered this source ability.
     ScheduleNextEndStepWithDepartedSource {
         ability: u16,
