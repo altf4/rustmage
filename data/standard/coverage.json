@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "586f356a2c106422759960943328b5a28c0206415a938e636c3ddb120c728ec3",
+  "catalogue_version": "18ffc7aae42460c7d51a053392abc205d81c77effda409df77aad430d2faa87f",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 18285,
+  "implemented_total": 18305,
   "token_definitions": 490,
   "emblem_definitions": 69,
   "adventure_definitions": 116,
@@ -146298,8 +146298,8 @@
     {
       "name": "Eidolon of Countless Battles",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/eidolon_of_countless_battles.rs",
       "set": "bng"
     },
@@ -146322,8 +146322,8 @@
     {
       "name": "Everflame Eidolon",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/everflame_eidolon.rs",
       "set": "bng"
     },
@@ -146338,8 +146338,8 @@
     {
       "name": "Fate Unraveler",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/fate_unraveler.rs",
       "set": "bng"
     },
@@ -146402,8 +146402,8 @@
     {
       "name": "Felhide Spiritbinder",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/felhide_spiritbinder.rs",
       "set": "bng"
     },
@@ -146418,8 +146418,8 @@
     {
       "name": "Flitterstep Eidolon",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/flitterstep_eidolon.rs",
       "set": "bng"
     },
@@ -146442,16 +146442,16 @@
     {
       "name": "Forlorn Pseudamma",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/forlorn_pseudamma.rs",
       "set": "bng"
     },
     {
       "name": "Ghostblade Eidolon",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/ghostblade_eidolon.rs",
       "set": "bng"
     },
@@ -146506,16 +146506,16 @@
     {
       "name": "Herald of Torment",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/herald_of_torment.rs",
       "set": "bng"
     },
     {
       "name": "Hero of Iroas",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/hero_of_iroas.rs",
       "set": "bng"
     },
@@ -146642,32 +146642,32 @@
     {
       "name": "Nyxborn Eidolon",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/nyxborn_eidolon.rs",
       "set": "bng"
     },
     {
       "name": "Nyxborn Rollicker",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/nyxborn_rollicker.rs",
       "set": "bng"
     },
     {
       "name": "Nyxborn Shieldmate",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/nyxborn_shieldmate.rs",
       "set": "bng"
     },
     {
       "name": "Nyxborn Triton",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/nyxborn_triton.rs",
       "set": "bng"
     },
@@ -146714,8 +146714,8 @@
     {
       "name": "Pain Seer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/pain_seer.rs",
       "set": "bng"
     },
@@ -146810,8 +146810,8 @@
     {
       "name": "Sanguimancy",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/sanguimancy.rs",
       "set": "bng"
     },
@@ -146826,8 +146826,8 @@
     {
       "name": "Satyr Nyx-Smith",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/satyr_nyx_smith.rs",
       "set": "bng"
     },
@@ -146858,8 +146858,8 @@
     {
       "name": "Servant of Tymaret",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/servant_of_tymaret.rs",
       "set": "bng"
     },
@@ -146930,8 +146930,8 @@
     {
       "name": "Spiteful Returned",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/spiteful_returned.rs",
       "set": "bng"
     },
@@ -146970,8 +146970,8 @@
     {
       "name": "Thunderous Might",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/thunderous_might.rs",
       "set": "bng"
     },
@@ -147010,8 +147010,8 @@
     {
       "name": "Warchanter of Mogis",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/warchanter_of_mogis.rs",
       "set": "bng"
     },
