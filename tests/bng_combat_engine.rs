@@ -920,3 +920,41 @@ fn returning_a_control_aura_must_leave_enough_enchantments_for_later_attack_cost
     branch(&mut spare, Action::ChooseAttackReturn { object });
     assert_eq!(spare.state.attackers.len(), 2);
 }
+
+#[test]
+fn wide_control_return_menu_bounds_projections_and_accepts_an_exact_late_proposal() {
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &RETURN_COST)]);
+    let mut game = scenario(P);
+    let attackers = [(); 2].map(|_| spawn(&mut game, P, Card::GrizzlyBears, Zone::Battlefield));
+    let stolen = put(&mut game, Q, "Leyline of Anticipation", Zone::Battlefield);
+    let target = game.object_ref(stolen);
+    let auras = [(); 65].map(|_| {
+        let aura = put(&mut game, P, "Lay Claim", Zone::Battlefield);
+        game.state.objects[aura as usize].attached_to = Some(target);
+        game.object_ref(aura)
+    });
+    game.refresh_controllers_after(None);
+    assert_eq!(game.object_view(stolen).controller, P);
+    begin(&mut game);
+    for card in attackers {
+        act(&mut game, Action::Attack { card });
+    }
+    act(&mut game, Action::FinishAttackers);
+    Game::take_control_attachment_visits();
+    let menu = game.legal_action_space();
+    let visits = Game::take_control_attachment_visits();
+    assert!(visits > 0 && visits <= 64 * auras.len(), "{visits}");
+    assert!(menu.manual_actions);
+    let early = Action::ChooseAttackReturn { object: auras[0] };
+    let late = Action::ChooseAttackReturn { object: auras[64] };
+    assert!(menu.choices.contains(&early));
+    assert!(!menu.choices.contains(&late));
+    let before = game.snapshot();
+    act(&mut game, late);
+    assert_eq!(game.object_view(auras[64].card).zone, Zone::Hand);
+    assert_eq!(game.object_view(stolen).controller, P);
+    branch(&mut game, early);
+    assert_eq!(game.state.attackers.len(), 2);
+    game.restore(&before).unwrap();
+    assert_eq!(game.object_view(auras[64].card).attached_to, Some(target));
+}
