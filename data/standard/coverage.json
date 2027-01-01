@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "d9e4a2d57de70774096b04f6d5fb4a1047f38aabbaec0b83f56916fec4dcb4aa",
+  "catalogue_version": "586f356a2c106422759960943328b5a28c0206415a938e636c3ddb120c728ec3",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 18266,
+  "implemented_total": 18285,
   "token_definitions": 490,
   "emblem_definitions": 69,
   "adventure_definitions": 116,
@@ -146146,8 +146146,8 @@
     {
       "name": "Aerie Worshippers",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/aerie_worshippers.rs",
       "set": "bng"
     },
@@ -146162,8 +146162,8 @@
     {
       "name": "Akroan Phalanx",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/akroan_phalanx.rs",
       "set": "bng"
     },
@@ -146186,16 +146186,16 @@
     {
       "name": "Archetype of Courage",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/archetype_of_courage.rs",
       "set": "bng"
     },
     {
       "name": "Archetype of Endurance",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/archetype_of_endurance.rs",
       "set": "bng"
     },
@@ -146210,8 +146210,8 @@
     {
       "name": "Archetype of Imagination",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/archetype_of_imagination.rs",
       "set": "bng"
     },
@@ -146250,8 +146250,8 @@
     {
       "name": "Brimaz, King of Oreskos",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/brimaz_king_of_oreskos.rs",
       "set": "bng"
     },
@@ -146266,8 +146266,8 @@
     {
       "name": "Chromanticore",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/chromanticore.rs",
       "set": "bng"
     },
@@ -146306,8 +146306,8 @@
     {
       "name": "Ephara's Enlightenment",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/ephara_s_enlightenment.rs",
       "set": "bng"
     },
@@ -146426,8 +146426,8 @@
     {
       "name": "Floodtide Serpent",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/floodtide_serpent.rs",
       "set": "bng"
     },
@@ -146474,8 +146474,8 @@
     {
       "name": "God-Favored General",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/god_favored_general.rs",
       "set": "bng"
     },
@@ -146570,8 +146570,8 @@
     {
       "name": "Kraken of the Straits",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/kraken_of_the_straits.rs",
       "set": "bng"
     },
@@ -146634,8 +146634,8 @@
     {
       "name": "Noble Quarry",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/noble_quarry.rs",
       "set": "bng"
     },
@@ -146674,8 +146674,8 @@
     {
       "name": "Nyxborn Wolf",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/nyxborn_wolf.rs",
       "set": "bng"
     },
@@ -146730,8 +146730,8 @@
     {
       "name": "Perplexing Chimera",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/perplexing_chimera.rs",
       "set": "bng"
     },
@@ -146794,8 +146794,8 @@
     {
       "name": "Raised by Wolves",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/raised_by_wolves.rs",
       "set": "bng"
     },
@@ -146978,8 +146978,8 @@
     {
       "name": "Tromokratis",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/tromokratis.rs",
       "set": "bng"
     },
@@ -146994,16 +146994,16 @@
     {
       "name": "Vanguard of Brimaz",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/vanguard_of_brimaz.rs",
       "set": "bng"
     },
     {
       "name": "Vortex Elemental",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/vortex_elemental.rs",
       "set": "bng"
     },
@@ -147018,8 +147018,8 @@
     {
       "name": "Whelming Wave",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bng/whelming_wave.rs",
       "set": "bng"
     },
