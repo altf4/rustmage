@@ -15,6 +15,20 @@ macro_rules! check_record {
     };
 }
 
+// Extra turns are inserted from a committed effect. Taking or replacing a
+// turn, including one decision within a run, replays the remaining count.
+check_record!(TurnScheduleView, switch [], replay [pending, current, normal_successor]);
+check_record!(ExtraTurnView, switch [], replay [
+    player, count, power_up_prohibited, damage_prevention_prohibited, end_trigger
+]);
+
+// The cost is locked before mana abilities. Replay each return from the declaration.
+check_record!(
+    combat_restrictions::CombatPayment,
+    switch [],
+    replay [player, generic, declaration, return_enchantments]
+);
+
 // Resolving the earlier effect reconstructs combat_rules, including extra_blocks
 // (exact incarnation and cumulative permission through cleanup), frozen power
 // ceilings, live toughness checks, exact pair exclusions and player-wide unblockability. CastInfo's chosen creature
@@ -107,7 +121,7 @@ check_record!(
     turn_facts::TurnEventHistory,
     switch [],
     replay [
-        zone_changes, damage_sources, damage_to_players, pirate_combat_damage,
+        previous_creature_entries, zone_changes, damage_sources, damage_to_players, pirate_combat_damage,
         noncombat_damage_received, activated_permanents, repeated_loyalty, cast_names, declared_blockers,
         combat_blockers, combat_block_pairs,
         zombie_block_opponents,
@@ -260,7 +274,7 @@ check_record!(
     replay [
         frozen, temporary_copy, completion, captures_result, copying, offer, discard_context, moves, choices,
         next, counter_next, entry_bonuses_ready, counter_order, timestamp_order,
-        timestamps_ready, resume, shuffle_after, replacement_resume, tap_events, tap_next, riot
+        timestamps_ready, resume, shuffle_after, replacement_resume, tap_events, tap_next, keyword_choices
     ]
 );
 
@@ -281,7 +295,7 @@ check_record!(
     switch [],
     replay [
         token_creation, embalmed, establishes_day, entry_emblem, exile_preparation, devour_preparation,
-        riot, copy_preparation, delayed_return_exile, exile_on_exit,
+        riot, tribute, copy_preparation, delayed_return_exile, exile_on_exit,
         attach_to_controlled_creature, uses_next_enchantment_creature_counters, choice,
         attachment_copy, gift, before, zone_plan, source_before, meld, craft_materials,
         face_down, controller, opponent_controller_replaced, loses_printed_entry_abilities,
@@ -290,7 +304,7 @@ check_record!(
         effect_counter_kinds, type_entry_counters, effect_counters, post_entry_counters,
         keywords_after, keywords_after_permanent, attack_trigger_after, equipment_after,
         blank_with_haste_after, attach_equipment_to, return_modification, ghost_vacuum_after,
-        food_return, artifact_return, animation, enchantment_return, returned_aura, attacking,
+        food_return, artifact_return, animation, enchantment_return, returned_aura, attacking, blocking,
         sneak_paid, choose_attacking_defender, attacking_only_opponent_or_planeswalker,
         attacking_entry_creature, skipped, reveal_hand, exile_free_until_end, public_origin,
         played_land, life_paid, early_entry_choice, entry_replacement_selected, offspring_paid,
@@ -838,11 +852,18 @@ check_record!(
     replay [steps, active_player, wait_for_next_turn, expires_turn, item]
 );
 
+// Pile assignments use public permanent references. Both random indices are
+// consumed only after the final assignment on the current branch.
+check_record!(SacrificePilesView, switch [], replay [controller, remaining, piles]);
+check_record!(PreventionDamageShieldView, switch [], replay [
+    id, source, recipient, mandatory_target, from_white_spell
+]);
+
 check_record!(
     linked_choices::ChoiceState,
     switch [],
     replay [
-        hand, hand_library_search, zone_search, library_cast, deployment, piles, keep_types,
+        hand, hand_library_search, zone_search, library_cast, deployment, piles, sacrifice_piles, keep_types,
         sacrifice, links, ability_exile_links, card_names, entry_emblems, evidence_links, craft_links,
         free_cast_uses, free_cast_approvals, exile_zero_uses, graveyard_paid_permissions,
         ordinary_graveyard_plays,
@@ -980,7 +1001,7 @@ check_record!(
 );
 
 check_record!(exert::AttackExert, switch [], replay [slots, next]);
-check_record!(exert::AttackExertSlot, switch [], replay [source, line, trigger, paid]);
+check_record!(exert::AttackExertSlot, switch [], replay [source, line, trigger, due]);
 
 // The completed targeting and program history reconstruct the optional exclusion.
 check_record!(

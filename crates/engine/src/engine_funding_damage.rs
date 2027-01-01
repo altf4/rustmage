@@ -70,7 +70,7 @@ impl FundingState<'_> {
         death_exile::live_damage_exile(self, history, object)
     }
 
-    pub(super) fn projected_event_game(&self) -> Game {
+    pub(in crate::engine) fn projected_event_game(&self) -> Game {
         let mut game = self.game().clone();
         game.state.day_night = self.day_night;
         if let Some(history) = &self.damage_history {
@@ -102,15 +102,23 @@ impl FundingState<'_> {
             self.zone_change_turn_history.clone(),
             self.plus_one_counter_recipients,
         );
-        for r in &self.resources {
-            let old = &game.state.objects[r.id as usize];
-            let changed = (old.zone, old.card) != (r.object.zone, r.object.card);
-            game.state.objects[r.id as usize] = r.object;
-            // Projection installs resources directly, bypassing the normal
-            // zone and face transitions that maintain the observer list.
-            if changed {
-                game.state.entry_observers.forget(r.id);
-                game.register_entry_observer(r.id);
+        // Borrow the paged arena once. Indexing ObjectStore mutably per
+        // resource would charge the whole arena for each projected object.
+        if !self.resources.is_empty() {
+            let mut changed = Vec::new();
+            let objects = &mut *game.state.objects;
+            for r in &self.resources {
+                let old = &mut objects[r.id as usize];
+                if (old.zone, old.card) != (r.object.zone, r.object.card) {
+                    changed.push(r.id);
+                }
+                *old = r.object;
+            }
+            // Projection bypasses the normal zone and face transitions.
+            // Refresh the observer list after releasing the arena borrow.
+            for &id in legality_work::rows(&changed) {
+                game.state.entry_observers.forget(id);
+                game.register_entry_observer(id);
             }
         }
         for player in [self.actor, self.actor.other()] {

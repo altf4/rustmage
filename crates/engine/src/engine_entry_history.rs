@@ -52,8 +52,50 @@ pub struct CreatureEntryHistoryView {
     pub controller: Player,
 }
 
+/// The question "did another creature enter?" only needs to distinguish
+/// zero, one exact incarnation, and at least two separate incarnations.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize)]
+pub enum PreviousCreatureEntries {
+    #[default]
+    None,
+    Only(ObjectRef),
+    Multiple,
+}
+
+impl PreviousCreatureEntries {
+    pub(super) fn summarize(entries: &[CreatureEntryHistoryView]) -> [Self; 2] {
+        let mut summary = [Self::None; 2];
+        legality_work::charge(entries.len());
+        for &entry in entries {
+            let row = &mut summary[entry.controller.index()];
+            *row = match *row {
+                Self::None => Self::Only(entry.object),
+                Self::Only(object) if object == entry.object => *row,
+                _ => Self::Multiple,
+            };
+        }
+        summary
+    }
+
+    pub(super) fn includes_another(self, source: ObjectRef) -> bool {
+        match self {
+            Self::None => false,
+            Self::Only(object) => object != source,
+            Self::Multiple => true,
+        }
+    }
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
+    pub(super) fn previous_creature_entries(&self) -> [PreviousCreatureEntries; 2] {
+        self.state
+            .turn_event_history
+            .as_ref()
+            .map_or_else(Default::default, |events| events.previous_creature_entries)
+    }
+
     pub(super) fn another_permanent_of_subtype_entered(
         &self,
         player: Player,

@@ -1,0 +1,21 @@
+pub(in crate::cards) const RULES: CardRules = CardRules {
+    effect: Effect::Aura(one(TargetRule::CREATURE)),
+    aura: Some(AuraSpec::CREATURE),
+    static_groups: &[StaticAbilityGroup {
+        line: 1,
+        first_layer: AbilityLayer::Ability,
+        fragments: &[StaticAbilityFragment::AttachmentTrigger(0)],
+    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::Granted(&TriggerCondition::LifeGained {
+            first_only: false,
+            own_turn: false,
+        }),
+        &[Instruction::PutCounters {
+            subject: Subject::Source,
+            kind: CounterKind::PlusOne,
+            amount: AmountValue::LifeEventAmount,
+        }],
+    )],
+    ..CardRules::EMPTY
+};

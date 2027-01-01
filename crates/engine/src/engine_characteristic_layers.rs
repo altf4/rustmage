@@ -2282,16 +2282,11 @@ impl Game {
             return None;
         }
         let timestamp = self.next_role_timestamp();
-        self.state
-            .roles
-            .as_mut()
-            .or_rollback("active roles")
-            .animations
-            .push(AnimationView {
-                name: Some(name),
-                legendary: true,
-                ..animation_view(object, timestamp, spec, mode, None, self.state.turn)
-            });
+        self.apply_resolved_animation(AnimationView {
+            name: Some(name),
+            legendary: true,
+            ..animation_view(object, timestamp, spec, mode, None, self.state.turn)
+        });
         Some(timestamp)
     }
     pub(super) fn add_artifact_to_targets(&mut self, item: &SpellView) {
@@ -2675,6 +2670,7 @@ impl Game {
         let timestamp = self.next_role_timestamp();
         let turn = self.state.turn;
         let colors = Some(1 << color.index());
+        let count = recipients.len();
         self.state
             .roles
             .as_mut()
@@ -2690,6 +2686,7 @@ impl Game {
                     turn,
                 )
             }));
+        self.filter_animation_grants(count, spec.keywords);
     }
 
     pub(super) fn change_player_creature_form(
@@ -2756,13 +2753,45 @@ impl Game {
                 row.while_source_on_battlefield = Some(source)
             }
         }
+        Some(self.apply_resolved_animation(row))
+    }
+
+    pub(super) fn apply_resolved_animation(&mut self, row: AnimationView) -> AnimationView {
         self.state
             .roles
-            .get_or_insert_with(Default::default)
+            .get_or_insert_default()
             .animations
             .push(row);
-        Some(row)
+        self.filter_animation_grants(1, row.keywords);
+        *self
+            .state
+            .roles
+            .as_ref()
+            .or_rollback("animation roles")
+            .animations
+            .last()
+            .or_rollback("new animation")
     }
+
+    fn filter_animation_grants(&mut self, count: usize, keywords: Keywords) {
+        if keywords == Keywords::NONE {
+            return;
+        }
+        // A former land may now be a creature. Read the type change first,
+        // then freeze the allowed parts of this resolution's keyword grants.
+        let prohibitions = ability_evaluation::KeywordProhibitions::for_grant(self, keywords);
+        let rows = &mut self
+            .state
+            .roles
+            .as_mut()
+            .or_rollback("animation roles")
+            .animations;
+        for i in rows.len() - count..rows.len() {
+            let row = rows.get_mut(i).or_rollback("new animation");
+            row.keywords = prohibitions.allowed(row.object.card, row.keywords);
+        }
+    }
+
     pub(super) fn choose_source_color_and_hexproof(&mut self, color: crate::cards::ChoiceColor) {
         let Some(source) = self.state.resolving.as_ref().and_then(|r| r.item.source) else {
             return;

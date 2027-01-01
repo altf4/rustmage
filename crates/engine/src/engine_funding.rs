@@ -3630,7 +3630,7 @@ impl<'g> FundingState<'g> {
                             false
                         });
                     }
-                    BasicLandTapManaBonus(amount) => {
+                    BasicLandTapManaBonus(amount) | LandTapManaBonus(amount) => {
                         for total in &mut bonus {
                             *total = total.saturating_add(u128::from(amount));
                         }
@@ -4303,8 +4303,12 @@ impl<'g> FundingState<'g> {
                         | StaticAbilityFragment::CannotBeBlockedByCreaturesWithLessPower
                         | StaticAbilityFragment::CannotBlockAttackersWithPowerAtLeast(_)
                         | StaticAbilityFragment::SourceCombatDeclarationTax(_)
+                        | StaticAbilityFragment::AttackReturnControlledEnchantment
                         | StaticAbilityFragment::CannotBeBlockedByCreaturesWithPowerAtLeast(_)
                         | StaticAbilityFragment::CannotBeBlockedByCreaturesWithPowerAtMost(_)
+                        | StaticAbilityFragment::CannotBeBlockedByCreaturesWithPowerBelow(_)
+                        | StaticAbilityFragment::MustBeBlockedByEachDefenderOrNone
+                        | StaticAbilityFragment::AttachedAttackerMustBeBlockedByAll
                         | StaticAbilityFragment::AttachedCannotBeBlockedByPowerAtLeast(_)
                         | StaticAbilityFragment::CannotBeBlockedByCreaturesWithKeyword(_)
                         | StaticAbilityFragment::CannotBeBlockedByNamelessCreatures
@@ -5625,10 +5629,10 @@ impl Game {
         Some(u32::try_from(count).unwrap_or(u32::MAX))
     }
 
-    pub(super) fn stationary_sacrifice_spell_ceiling(&self, a: &Announcement) -> Option<u32> {
+    pub(super) fn stationary_sacrifice_count_ceiling(&self, a: &Announcement) -> Option<u32> {
         let source = a.item.source?;
-        let spec = source.card.additional_cost()?;
-        if spec.filter != SacrificeFilter::CREATURE
+        let filter = a.sacrifice_count_x_filter()?;
+        if (filter != SacrificeFilter::CREATURE && filter != SacrificeFilter::OTHER_CREATURE)
             || legality_work::rows(&self.state.static_sources).iter().any(|&id| {
                 // Cast limits qualify the announcement. They do not change
                 // creature membership or the mana inventory during payment.
@@ -5661,6 +5665,7 @@ impl Game {
             .enumerate()
             .filter(|(id, object)| {
                 object.zone == Zone::Battlefield
+                    && (!filter.other || *id != source.id as usize)
                     && object.controller == actor
                     && query.kinds(*id as CardId) & crate::cards::CREATURE_KIND != 0
             })
@@ -5671,7 +5676,7 @@ impl Game {
     /// A common payment witness covers every donor only when sacrificing any
     /// eligible creature leaves the stationary mana inventory untouched.
     pub(super) fn sacrifice_count_group_preserves_mana(&self, a: &Announcement) -> bool {
-        if self.stationary_sacrifice_spell_ceiling(a).is_none() {
+        if self.stationary_sacrifice_count_ceiling(a).is_none() {
             return false;
         }
         let query = self.characteristic_query();
@@ -6165,7 +6170,7 @@ impl Game {
         // be paid while the player's exact material choices are still open.
         let material_after_mana = matches!(self.state.pending, Pending::PayCosts { .. })
             && (a.exact_cast_material_group().is_some()
-                || a.spell_sacrifice_count_x()
+                || a.sacrifice_count_x_filter().is_some()
                     && additional.is_some_and(|spec| {
                         matches!(spec.kind, EffectChoiceKind::SacrificePermanents(_))
                     }))
@@ -7200,6 +7205,9 @@ impl Game {
             Pending::AttackPayment { .. } | Pending::BlockPayment { .. }
         ) {
             let request = self.state.combat_payment.as_ref()?;
+            if request.generic == 0 && request.return_enchantments != 0 {
+                return None;
+            }
             let mut available = self.available_mana(request.player, mana_lots::Purpose::Other);
             for lot in self.mana_lots(request.player) {
                 if lot.quality.restriction == ManaRestrictionView::Nongeneric {
@@ -7208,7 +7216,7 @@ impl Game {
                     }
                 }
             }
-            return (self.combat_costs_payable_in(self, request.player)
+            return (self.combat_costs_payable_in(self, request.player, &mut false)
                 && payable(
                     available.map(u128::from),
                     [0; 6],
@@ -8392,14 +8400,86 @@ impl Game {
     }
 }
 
+// A return can follow another cost. Reuse that payment's projected
+// battlefield so objects that have already left stay absent.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+pub(super) trait AttackReturnWorld: CharacteristicWorld {
+    fn attack_return_projection(&self, player: Player) -> FundingState<'_>;
+}
+
+impl AttackReturnWorld for Game {
+    fn attack_return_projection(&self, player: Player) -> FundingState<'_> {
+        FundingState::from_game(
+            self,
+            &FundingGoal {
+                actor: player,
+                required: [0; 6],
+                generic: 0,
+                reserve: None,
+                source: None,
+            },
+        )
+    }
+}
+
+impl AttackReturnWorld for FundingState<'_> {
+    fn attack_return_projection(&self, _: Player) -> FundingState<'_> {
+        self.clone()
+    }
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+impl FundingState<'_> {
+    // Evaluate the creature on the board where the releasing source is
+    // already gone. A different return may have removed the haste grant
+    // or the only available copy model since the contributor was chosen.
+    pub(super) fn can_release_contributor(
+        &self,
+        source: ObjectRef,
+        id: CardId,
+        player: Player,
+        preview: &mut enlist::EnlistPreview,
+    ) -> bool {
+        let mut check = |next: &FundingState<'_>| {
+            if next.reference(source.card) == source {
+                return false;
+            }
+            let board = next.projected_event_game();
+            ability_evaluation::during_visit(&board, || {
+                board.returning_enlist_candidate(
+                    source,
+                    id,
+                    player,
+                    enlist::EnlistUse::Tap,
+                    preview,
+                )
+            })
+        };
+        if self.reference(source.card) == source {
+            self.cost_departures(&[source], Zone::Hand, &mut check)
+        } else {
+            check(self)
+        }
+    }
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
     pub(super) fn combat_tax_fundable(&self, player: Player, generic: u32) -> bool {
+        self.combat_tax_menu_fundable(player, generic, &mut false)
+    }
+
+    pub(super) fn combat_tax_menu_fundable(
+        &self,
+        player: Player,
+        generic: u32,
+        partial: &mut bool,
+    ) -> bool {
         if generic == 0
             && self.enlist_contributors().next().is_none()
             && self.chosen_attack_exertions().next().is_none()
         {
-            return true;
+            return self.attack_returns_payable_in(self, player, partial);
         }
         self.choice_hint(|| {
             let goal = FundingGoal {
@@ -8410,29 +8490,467 @@ impl Game {
                 source: None,
             };
             let state = FundingState::from_game(self, &goal);
-            Self::combat_funding_reachable(&state, &goal)
+            Self::combat_funding_reachable(&state, &goal, partial)
         })
     }
-    fn combat_costs_payable_in<W: CharacteristicWorld + ?Sized>(
+    pub(super) fn attack_return_candidate<W: CharacteristicWorld + ?Sized>(
+        world: &W,
+        player: Player,
+        id: CardId,
+    ) -> bool {
+        // CR 118.11: replacements apply to the return event after the
+        // enchantment has been chosen as a legal payment.
+        let object = world.object(id);
+        object.zone == Zone::Battlefield
+            && object.controller == player
+            && world.kinds(id) & crate::cards::ENCHANTMENT_KIND != 0
+    }
+
+    pub(super) fn attack_return_candidates<W: CharacteristicWorld + ?Sized>(
+        world: &W,
+        player: Player,
+    ) -> impl Iterator<Item = CardId> + '_ {
+        (0..world.game().state.objects.len())
+            .map(|id| id as CardId)
+            .filter(move |&id| {
+                legality_work::charge(1);
+                Self::attack_return_candidate(world, player, id)
+            })
+    }
+
+    fn attack_returns_payable_in<W: AttackReturnWorld + ?Sized>(
         &self,
         world: &W,
         player: Player,
+        partial: &mut bool,
     ) -> bool {
-        self.attack_exertions_payable_in(world) && self.enlist_payable_in(world, player)
+        let needed = self.attack_returns_due();
+        needed == 0
+            || ability_evaluation::during_visit(world, || {
+                let mut preview = enlist::EnlistPreview::new();
+                let enough =
+                    Self::enough_attack_returns(world, player, needed, None, None, &mut preview);
+                *partial |= preview.limited();
+                enough
+            })
     }
 
-    fn combat_funding_reachable(state: &FundingState<'_>, goal: &FundingGoal) -> bool {
+    // A card normally returns under its owner's control. Defer exceptions
+    // to the post-departure entry preview, including a copied replacement.
+    pub(super) fn possible_attack_release(object: &Object, player: Player) -> bool {
+        if object.zone != Zone::Exile || !object.is_card() {
+            return false;
+        }
+        let card = object.card.front_face();
+        object.owner == player
+            || card.enters_under_opponent_control()
+            || card.entry_copy().is_some()
+    }
+
+    // CR 508.1j and 610.3. Each cost is paid separately. An enchantment
+    // returned for one cost can immediately release others for later costs.
+    // Count public links only for a shortfall, without simulating choices,
+    // granting mana or using any triggers that would have to resolve first.
+    pub(super) fn enough_attack_returns<W: AttackReturnWorld + ?Sized>(
+        world: &W,
+        player: Player,
+        needed: usize,
+        departing: Option<ObjectRef>,
+        proposed: Option<ObjectRef>,
+        preview: &mut enlist::EnlistPreview,
+    ) -> bool {
+        let links = &world.game().state.exile_links;
+        let mut sources = linear::IdSet::default();
+        let available = Self::attack_return_candidates(world, player)
+            .take(needed)
+            .inspect(|&id| {
+                if !links.is_empty() {
+                    sources.insert(linear::identity(Some(world.reference(id))));
+                }
+            })
+            .count();
+        if available == needed {
+            return true;
+        }
+        let missing = needed - available;
+        if missing > links.len() || available == 0 && departing.is_none() {
+            return false;
+        }
+        // A projected control source has already left this world, but its
+        // release belongs to the same cost and the links are still public.
+        if let Some(source) = departing
+            && world.reference(source.card) != source
+        {
+            sources.insert(linear::identity(Some(source)));
+        }
+        let hidden = world.game().face_down_exile_identities();
+        let exiles_creatures = std::cell::LazyCell::new(|| world.exiles_uncast_creature_entries());
+        let payment = std::cell::LazyCell::new(|| world.attack_return_projection(player));
+        let mut projected = Vec::new();
+        // Reserve only the announced exile incarnations. An unreserved copy
+        // of the same card in the same batch is a separate possible payment.
+        let mut reserved = linear::IdSet::default();
+        for object in world.game().enlist_contributors().chain(proposed) {
+            reserved.insert(linear::identity(Some(object)));
+        }
+        let mut counted = linear::IdSet::default();
+        let mut auras = Vec::new();
+        for link in legality_work::rows(links) {
+            let id = link.exiled.card;
+            let key = linear::identity(Some(link.exiled));
+            if link.return_zone != Zone::Battlefield
+                || !sources.contains(linear::identity(Some(link.source)))
+                || hidden.contains(key)
+                || world.reference(id) != link.exiled
+            {
+                continue;
+            }
+            let object = world.object(id);
+            if !Self::possible_attack_release(object, player) {
+                continue;
+            }
+            let card = object.card.front_face();
+            let kinds = card.kind_mask();
+            if kinds & crate::cards::ENCHANTMENT_KIND == 0 && card.entry_copy().is_none()
+                || world.battlefield_entry_prohibited(id, kinds, false)
+            {
+                continue;
+            }
+            if card.enters_under_opponent_control()
+                || card.entry_copy().is_some()
+                || kinds & crate::cards::CREATURE_KIND != 0 && *exiles_creatures
+            {
+                // Copies, control replacements and Gods below devotion can
+                // all change the answer after the source leaves.
+                let dual = card.entry_copy().is_some() && reserved.contains(key);
+                let key = (card, object.owner, link.source, dual);
+                let legal = if let Some((_, legal)) = legality_work::rows(&projected)
+                    .iter()
+                    .find(|(k, _)| *k == key)
+                {
+                    *legal
+                } else {
+                    if projected.len() == combat_menu::CLASSES {
+                        preview.mark_partial();
+                        continue;
+                    }
+                    let mut check = |next: &FundingState<'_>| {
+                        if next.reference(link.source.card) == link.source {
+                            return false;
+                        }
+                        let board = next.projected_event_game();
+                        ability_evaluation::during_visit(&board, || {
+                            if dual {
+                                board.returning_enlist_candidate(
+                                    link.source,
+                                    id,
+                                    player,
+                                    enlist::EnlistUse::TapThenReturn,
+                                    preview,
+                                )
+                            } else {
+                                board.released_enchantment_for_attack(
+                                    link,
+                                    player,
+                                    &mut preview.models,
+                                )
+                            }
+                        })
+                    };
+                    let legal = if departing == Some(link.source) {
+                        check(&payment)
+                    } else {
+                        payment.cost_departures(&[link.source], Zone::Hand, &mut check)
+                    };
+                    projected.push((key, legal));
+                    legal
+                };
+                if !legal {
+                    continue;
+                }
+            } else if card.aura().is_some() || card.enchants_player() {
+                // Auras entering together cannot attach to each other or
+                // to the departed source. Bound distinct host scans per
+                // world, sharing a witness for repeated identical Auras.
+                let key = (card, link.source);
+                let legal = if let Some((_, legal)) =
+                    legality_work::rows(&auras).iter().find(|(k, _)| *k == key)
+                {
+                    *legal
+                } else {
+                    if auras.len() == combat_menu::CLASSES {
+                        preview.mark_partial();
+                        continue;
+                    }
+                    let legal = Self::attack_return_aura_has_host(world, player, card, link.source);
+                    auras.push((key, legal));
+                    legal
+                };
+                if !legal {
+                    continue;
+                }
+            }
+            if counted.insert(key) && counted.len() == missing {
+                return true;
+            }
+        }
+        false
+    }
+
+    fn released_enchantment_for_attack(
+        &self,
+        link: &ExileLink,
+        player: Player,
+        models: &mut usize,
+    ) -> bool {
+        let exiles_creatures = self.exiles_uncast_creature_entries();
+        let payable = |entry: &entries::EntryMove| {
+            entry.controller == player
+                && entry.entry_kinds() & crate::cards::ENCHANTMENT_KIND != 0
+                && !(exiles_creatures && self.uncast_entry_is_projected_creature(entry))
+                && (!entry.needs_aura_attachment()
+                    || Self::attack_return_aura_has_host(
+                        self,
+                        player,
+                        entry.before.card,
+                        link.source,
+                    ))
+        };
+        self.released_attack_cost_form(
+            link.exiled.card,
+            crate::cards::ENCHANTMENT_KIND,
+            models,
+            payable,
+        )
+    }
+
+    // Bound new entry projections across the entire payment inventory.
+    // A matching model is only evidence of a possible payment. The actual
+    // non-targeted copy choice still belongs to the entering controller.
+    pub(super) fn released_attack_cost_form(
+        &self,
+        id: CardId,
+        kinds: u16,
+        models: &mut usize,
+        mut payable: impl FnMut(&entries::EntryMove) -> bool,
+    ) -> bool {
+        let mut movement = self.entry_move(id, Zone::Battlefield, false);
+        movement.refresh_printed_entry_abilities(self, &mut None, |entry| {
+            self.ghost_entry_preview(&entry.replacement_preview())
+        });
+        self.replace_entry_controller(&mut movement);
+        if payable(&movement) {
+            return true;
+        }
+        if !entry_copies::needs_copy(self, &movement) || *models == 0 {
+            return false;
+        }
+        // The released cards are still in exile, so no simultaneous
+        // entrant or departed source can serve as a battlefield model.
+        let entering = linear::IdSet::default();
+        for (index, object) in self.state.objects.rows().enumerate() {
+            let id = index as CardId;
+            if !matches!(object.zone, Zone::Battlefield | Zone::Graveyard)
+                || self.recipe(id).kinds() & kinds == 0
+                || !entry_copies::candidate(self, &movement, &entering, id)
+            {
+                continue;
+            }
+            *models -= 1;
+            let model = self.object_ref(id);
+            let choice = entry_copies::chosen_blueprint(
+                self,
+                &movement,
+                model,
+                || self.copiable_recipe(model),
+                |entry| self.ghost_entry_preview(entry),
+            );
+            let mut copy = movement.clone();
+            entry_copies::apply_choice(&mut copy, model, choice);
+            copy.refresh_printed_entry_abilities(self, &mut None, |entry| {
+                self.ghost_entry_preview(&entry.replacement_preview())
+            });
+            self.replace_entry_controller(&mut copy);
+            if payable(&copy) {
+                return true;
+            }
+            if *models == 0 {
+                break;
+            }
+        }
+        false
+    }
+
+    pub(super) fn attack_return_aura_has_host<W: CharacteristicWorld + ?Sized>(
+        world: &W,
+        player: Player,
+        card: Card,
+        source: ObjectRef,
+    ) -> bool {
+        if card.enchants_player() {
+            return [player, player.other()].into_iter().any(|target| {
+                ability_world::player_aura_can_enchant(world, card, card.name(), player, target)
+            });
+        }
+        let query = characteristic_query::CharacteristicQuery::in_world(world);
+        let kinds =
+            characteristic_layers::add_nonland_permanent_artifact(world, player, card.kind_mask());
+        (0..world.game().state.objects.len()).any(|index| {
+            legality_work::charge(1);
+            let target = world.reference(index as CardId);
+            target != source
+                && ability_world::aura_can_enchant_with_kinds(
+                    &query,
+                    card,
+                    player,
+                    card.colors(),
+                    kinds,
+                    || card.fixed_mana_value(),
+                    GrantedSubtypes::default,
+                    target,
+                )
+        })
+    }
+
+    fn combat_costs_payable_in<W: AttackReturnWorld + ?Sized>(
+        &self,
+        world: &W,
+        player: Player,
+        partial: &mut bool,
+    ) -> bool {
+        self.attack_exertions_payable_in(world)
+            && self.enlist_costs_payable(world, player, None, partial)
+            && self.attack_returns_payable_in(world, player, partial)
+    }
+
+    fn combat_funding_reachable(
+        state: &FundingState<'_>,
+        goal: &FundingGoal,
+        partial: &mut bool,
+    ) -> bool {
         let game = state.game;
-        if game.state.attack_enlist.is_none() && game.chosen_attack_exertions().next().is_none() {
+        if game.state.attack_enlist.is_none()
+            && game.chosen_attack_exertions().next().is_none()
+            && game.attack_returns_due() == 0
+        {
             return state.reachable(goal);
         }
         state.reachable_with_completion(goal, None, None, &mut |world| {
-            game.combat_costs_payable_in(world, goal.actor) && world.cost_completion()
+            game.combat_costs_payable_in(world, goal.actor, partial) && world.cost_completion()
         })
     }
+    /// Returning a control source can release other enchantments before
+    /// their costs are paid. Index those sources once per menu. Ordinary
+    /// returns retain all other candidates without a projected board scan.
+    fn attack_return_control_sources(&self, due: usize) -> Vec<bool> {
+        let Some(controls) = self.controls().filter(|_| due > 1) else {
+            return Vec::new();
+        };
+        let mut sources = legality_work::table(false, self.state.objects.len());
+        for &id in self.attachment_sources() {
+            if self.object(id).card.controls_attached() {
+                sources[id as usize] = true;
+            }
+        }
+        for row in &controls.effects {
+            if let Some(source) = row.attachment {
+                sources[source.card as usize] = true;
+            }
+        }
+        if let Some(roles) = self.roles() {
+            for row in &roles.source_linked_effects {
+                if row.kind.changes_control() {
+                    sources[row.source.card as usize] = true;
+                }
+            }
+        }
+        sources
+    }
+
+    fn visit_attack_returns(
+        &self,
+        goal: &FundingGoal,
+        due: usize,
+        proposed: Option<&Action>,
+        partial: &mut bool,
+        emit: &mut impl FnMut(Action) -> bool,
+    ) -> bool {
+        let only = match proposed {
+            Some(Action::ChooseAttackReturn { object }) => Some(*object),
+            Some(_) => return false,
+            None => None,
+        };
+        let controls = self.attack_return_control_sources(due);
+        // Returning a creature reserved for another cost must wait until
+        // that cost is paid. Enlist also depends on type, control and haste.
+        let mut reserved = Vec::new();
+        for object in self.chosen_attack_exertions() {
+            if reserved.is_empty() {
+                reserved = legality_work::table(false, self.state.objects.len());
+            }
+            reserved[object.card as usize] = true;
+        }
+        let enlist = self.enlist_contributors().next().is_some();
+        // When the declaration depends on a release, an apparently ordinary
+        // payment may remove the last Aura host or a legal model for a copy.
+        let requires_release = due > 1
+            && !self.state.exile_links.is_empty()
+            && Self::attack_return_candidates(self, goal.actor)
+                .take(due)
+                .count()
+                < due;
+        let state = OnceCell::new();
+        let mut projections = 0;
+        self.entry_candidate_ids(only).any(|index| {
+            legality_work::charge(1);
+            let id = index as CardId;
+            if reserved.get(index) == Some(&true)
+                || !Self::attack_return_candidate(self, goal.actor, id)
+            {
+                return false;
+            }
+            let object = self.object_ref(id);
+            if requires_release || enlist || controls.get(index) == Some(&true) {
+                // Each departure can read the whole board. Bound indexed
+                // suggestions as in the combat menu. An exact proposal
+                // always receives its own single projection.
+                if projections == combat_menu::CLASSES {
+                    *partial = true;
+                    return false;
+                }
+                projections += 1;
+                let world = state.get_or_init(|| FundingState::from_game(self, goal));
+                if !world.cost_departures(&[object], Zone::Hand, &mut |next| {
+                    ability_evaluation::during_visit(next, || {
+                        let mut preview = enlist::EnlistPreview::new();
+                        let enough = self.enlist_costs_payable(
+                            next,
+                            goal.actor,
+                            Some((due - 1, object)),
+                            partial,
+                        ) && Self::enough_attack_returns(
+                            next,
+                            goal.actor,
+                            due - 1,
+                            Some(object),
+                            None,
+                            &mut preview,
+                        );
+                        *partial |= preview.limited();
+                        enough
+                    })
+                }) {
+                    return false;
+                }
+            }
+            emit(Action::ChooseAttackReturn { object })
+        })
+    }
+
     pub(super) fn visit_combat_tax_payment(
         &self,
         proposed: Option<&Action>,
+        partial: &mut bool,
         emit: &mut impl FnMut(Action) -> bool,
     ) -> bool {
         // An abort is legal only when it has a declaration to restore.
@@ -8460,8 +8978,42 @@ impl Game {
             generic: payment.generic,
             source: None,
         };
+        if payment.generic == 0 {
+            if payment.return_enchantments == 0
+                || !self.attack_exertions_payable_in(self)
+                || !self.enlist_costs_payable(self, payment.player, None, partial)
+            {
+                return false;
+            }
+            // CR 508.1j. Each chosen cost may precede any return. After
+            // the final return, settle the remaining costs together.
+            for contributor in self.enlist_contributors() {
+                // A reservation can depend on a future type change or haste
+                // grant. Pay it only when it is actually eligible to tap.
+                if enlist::eligible_contributor(self, payment.player, contributor)
+                    && emit(Action::PayEnlist { contributor })
+                {
+                    return true;
+                }
+            }
+            for (attacker, ability_line) in self.unpaid_attack_exertions() {
+                if emit(Action::PayAttackExert {
+                    attacker,
+                    ability_line,
+                }) {
+                    return true;
+                }
+            }
+            return self.visit_attack_returns(
+                &goal,
+                payment.return_enchantments,
+                proposed,
+                partial,
+                emit,
+            );
+        }
         let state = FundingState::from_game(self, &goal);
-        if self.combat_costs_payable_in(self, payment.player)
+        if self.combat_costs_payable_in(self, payment.player, partial)
             && state.visit_available_payments(&goal, proposed, |mana| {
                 emit(payment.payment_action(concrete_payment(mana)))
             })
@@ -8473,7 +9025,7 @@ impl Game {
             proposed,
             |step| {
                 state.visit_applied(step, &mut |next| {
-                    Self::combat_funding_reachable(next, &goal)
+                    Self::combat_funding_reachable(next, &goal, partial)
                 })
             },
             emit,
@@ -8481,7 +9033,7 @@ impl Game {
             && state.visit_selected_sacrifice_mana(
                 &goal,
                 proposed,
-                &mut |next| Self::combat_funding_reachable(next, &goal),
+                &mut |next| Self::combat_funding_reachable(next, &goal, partial),
                 emit,
             )
     }

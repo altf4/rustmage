@@ -152,7 +152,7 @@ impl Game {
         Self::attachment_trigger_at(&world, provider, recipient, index)
     }
 
-    fn live_attachment_grants_trigger(
+    pub(super) fn live_attachment_grants_trigger(
         &self,
         world: &CharacteristicQuery<'_>,
         provider: &ObjectView,
@@ -239,6 +239,7 @@ impl Game {
                         a.condition.event(),
                         TriggerCondition::SelfCrewsOrSaddles
                             | TriggerCondition::SelfCrewsVehicle
+                            | TriggerCondition::Scried
                             | TriggerCondition::ScryOrSurveil
                             | TriggerCondition::Surveilled
                             | TriggerCondition::FirstSurveilThisTurn
@@ -305,6 +306,7 @@ impl Game {
                             | TriggerCondition::AttachedCreatureDamaged
                             | TriggerCondition::ControlledSpellDamagesSoleCreatureTarget
                             | TriggerCondition::ControlledSpellDealsDamage
+                            | TriggerCondition::ControlledInstantSorceryDamagesOpponent
                             | TriggerCondition::ControlledInstantSorceryDamagesOpponentOrBattle
                             | TriggerCondition::ControlledNoncombatDamageMatchesCreatureToughness
                             | TriggerCondition::LifeGained { .. }

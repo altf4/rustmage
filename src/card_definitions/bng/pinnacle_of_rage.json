@@ -1,0 +1,58 @@
+{
+  "name": "Pinnacle of Rage",
+  "catalogue_id": 19668,
+  "oracle_id": "6ca999d7-48c9-4517-8e63-82ddccdb430e",
+  "facts_sha256": "3d709954fd3346eb2375613819ee8394c57aed652f945655b60c43f664ddd474",
+  "physical_metadata_sha256": "4d6bb6d65354ab5ae76e5ef484756cca2fa7724b3072a3a99515f5389183cf80",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/p/PinnacleOfRage.java",
+  "java_sha256": "839cceba7dd7c52a9f55c730d76007df7d92841e1d0addc7afd6ea75306f7d78",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/Effect.java",
+      "sha256": "92f49363848fa1b18215e3a0d516923e10d917638a38e5bbad73f274f6a1e917"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageTargetEffect.java",
+      "sha256": "92a79e273683635fa00ad89fa36b3792b6ac1c6b050d879025d0b0dc97f20f25"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetAnyTarget.java",
+      "sha256": "94f28b8a4a9908ef9b7599805c0ac39faf0aae249231969cd51373db206ebf34"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/release-notes-2014-01-22",
+  "scryfall_reference": {
+    "scryfall_id": "b26ff2fa-82de-4831-9341-a446abf9ed03",
+    "set": "bng",
+    "collector_number": "105",
+    "uri": "https://scryfall.com/card/bng/105/pinnacle-of-rage?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/b26ff2fa-82de-4831-9341-a446abf9ed03",
+    "type_line": "Sorcery",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Abng+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "56b2c0be533223c346a29e12ef53aff4e6d31e37588e69783646ae456b2dabb1",
+    "oracle_text_sha256": "0277c49fdb71e2fe53ac69fd04983f510e9301353476e417d089c9edc75ce38c"
+  },
+  "complete": true,
+  "rules_tests": [
+    "bng_black_red_spells_cards::pinnacle_requires_two_distinct_targets_and_hits_each_surviving_one"
+  ]
+}

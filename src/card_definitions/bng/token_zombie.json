@@ -1,0 +1,44 @@
+{
+  "name": "@token/bng-zombie",
+  "catalogue_id": 19706,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "90b5b503fb92d725ecd15ed968a52cdc7eb88a26e32430ccf73f2c46b3d7ddd9",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage/src/main/java/mage/game/permanent/token/ForlornPseudammaZombieToken.java",
+  "java_sha256": "dae11dc96a57a52bfba12948d455ba19150df02e4c4eb9cea80bc9b8bc9c70c2",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/release-notes-2014-01-22",
+  "scryfall_reference": {
+    "scryfall_id": "aa525567-24f3-4ad4-b0b2-3b09d87cd106",
+    "set": "tbng",
+    "collector_number": "6",
+    "uri": "https://scryfall.com/card/tbng/6/zombie?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/aa525567-24f3-4ad4-b0b2-3b09d87cd106",
+    "type_line": "Token Enchantment Creature — Zombie",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Atbng+lang%3Aen+game%3Apaper&unique=prints&order=set&include_extras=true",
+    "response_sha256": "5a9e9120b7038609f375ddf62621aec7df8464470489693d1e0352de00dd334f",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "has_rules_abilities": false,
+  "complete": true,
+  "rules_tests": [
+    "bng_black_red_inspired_cards::pseudamma_and_nyx_smith_offer_payment_on_a_real_untap_and_make_copiable_tokens"
+  ]
+}

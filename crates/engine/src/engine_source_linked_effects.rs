@@ -470,9 +470,25 @@ impl Game {
                 self.ensure_control_base(recipient);
             }
         }
+        let keywords = match kind {
+            SourceLinkedEffectKind::GrantHexproof => Keywords::HEXPROOF,
+            SourceLinkedEffectKind::GrantKeywordsWhileSourceControlled(keys) => keys,
+            _ => Keywords::NONE,
+        };
+        let prohibitions = ability_evaluation::KeywordProhibitions::for_grant(self, keywords);
         let timestamp = self.next_role_timestamp();
         let roles = self.state.roles.as_mut().or_rollback("active roles");
         for recipient in recipients {
+            let mut kind = kind;
+            if keywords != Keywords::NONE {
+                let allowed = prohibitions.allowed(recipient.card, keywords);
+                if allowed == Keywords::NONE {
+                    continue;
+                }
+                if allowed != keywords {
+                    kind = SourceLinkedEffectKind::GrantKeywordsWhileSourceControlled(allowed);
+                }
+            }
             // Repeated goads by the same player do not add requirements,
             // even if they come from different sources.
             if kind == SourceLinkedEffectKind::Goad

@@ -37,6 +37,7 @@ pub(super) struct EntryMove {
     pub exile_preparation: Option<Box<entry_exiles::Preparation>>,
     pub devour_preparation: Option<Box<entry_devour::Preparation>>,
     pub riot: Option<riot::Preparation>,
+    pub tribute: Option<tribute::Outcome>,
     pub copy_preparation: Option<Box<entry_copies::Preparation>>,
     pub delayed_return_exile: Option<Box<SpellView>>,
     /// A resolved replacement effect on the exact entrant, independent of its abilities.
@@ -112,6 +113,7 @@ pub(super) struct EntryMove {
     pub enchantment_return: bool,
     pub returned_aura: Option<(Card, returned_auras::Spec)>,
     pub attacking: Option<CombatDefender>,
+    pub blocking: Option<ObjectRef>,
     pub sneak_paid: bool,
     pub choose_attacking_defender: bool,
     pub attacking_only_opponent_or_planeswalker: bool,
@@ -405,7 +407,8 @@ pub(super) struct EntryBatch {
     /// Allocated only for events with competing untapped-entry replacements.
     pub tap_events: legality_work::Rows<EntryTapEvent>,
     pub tap_next: usize,
-    pub riot: Option<Box<riot::ChoiceOrder>>,
+    /// APNAP order shared by Riot and Tribute after the entrant is known.
+    pub keyword_choices: Option<Box<riot::ChoiceOrder>>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl EntryMove {
@@ -799,6 +802,7 @@ impl EntryMove {
             exile_preparation: None,
             devour_preparation: None,
             riot: None,
+            tribute: None,
             copy_preparation: None,
             delayed_return_exile: None,
             exile_on_exit: false,
@@ -844,6 +848,7 @@ impl EntryMove {
             enchantment_return: false,
             returned_aura: None,
             attacking: None,
+            blocking: None,
             sneak_paid: false,
             choose_attacking_defender: false,
             attacking_only_opponent_or_planeswalker: false,
@@ -962,7 +967,7 @@ impl EntryBatch {
                 * std::mem::size_of::<CastPaymentEvent>()
             + self.moves.iter().filter(|m| m.gift.is_some()).count()
                 * std::mem::size_of::<GiftContext>()
-            + self.riot.as_ref().map_or(0, |riot| {
+            + self.keyword_choices.as_ref().map_or(0, |riot| {
                 std::mem::size_of::<riot::ChoiceOrder>()
                     + riot.order.len() * std::mem::size_of::<usize>()
             })
@@ -1131,7 +1136,7 @@ impl Game {
             );
         }
         ability_world::aura_can_enchant_with_kinds(
-            self,
+            &self.characteristic_query(),
             object.card,
             object.controller,
             ability_world::CharacteristicWorld::colors(self, aura),
@@ -1152,7 +1157,7 @@ impl Game {
                 .is_some_and(Card::enters_under_opponent_control)
     }
 
-    fn replace_entry_controller(&self, movement: &mut EntryMove) {
+    pub(super) fn replace_entry_controller(&self, movement: &mut EntryMove) {
         if Self::can_replace_entry_controller(movement)
             && self
                 .ghost_entry_preview(&movement.replacement_preview())
@@ -1519,7 +1524,7 @@ impl Game {
             resume_entry: None,
             tap_events: Default::default(),
             tap_next: 0,
-            riot: None,
+            keyword_choices: None,
         };
         let include_tokens = self.uncast_creature_token_entry_exile_source().is_some();
         if !next_entry_copies::rows(self).is_empty()
@@ -1559,7 +1564,7 @@ impl Game {
             match recipient {
                 EntryAttachmentTarget::Permanent(target)
                     if ability_world::aura_can_enchant_with_kinds(
-                        self,
+                        &self.characteristic_query(),
                         entrant.card,
                         movement.controller,
                         entrant.colors,
@@ -1824,17 +1829,21 @@ impl Game {
         } else {
             riot::grants_riot(self)
         };
-        let mut riot_order: Vec<_> = moves
+        let mut keyword_order: Vec<_> = moves
             .iter()
             .enumerate()
             .filter_map(|(i, movement)| {
-                (movement.riot.is_some() || riot::potential(movement, riot_grant)).then_some(i)
+                (movement.tribute_amount().is_some()
+                    || movement.riot.is_some()
+                    || riot::potential(movement, riot_grant))
+                .then_some(i)
             })
             .collect();
-        if !riot_order.is_empty() {
-            linear::order(&mut riot_order, controller_order);
-            batch.riot = Some(Box::new(riot::ChoiceOrder {
-                order: riot_order.into(),
+        if !keyword_order.is_empty() {
+            linear::order(&mut keyword_order, controller_order);
+            batch.keyword_choices = Some(Box::new(riot::ChoiceOrder {
+                order: keyword_order.into(),
+                tribute_first: None,
                 next: 0,
             }));
         }
@@ -1845,7 +1854,7 @@ impl Game {
         batch.tap_next = 0;
         batch.copying = false;
         if batch.choices.is_empty()
-            && batch.riot.is_none()
+            && batch.keyword_choices.is_none()
             && !batch.tap_events.iter().any(|event| {
                 matches!(
                     event.reveal,
@@ -1868,7 +1877,7 @@ impl Game {
         if batch.atomic_cost.is_none()
             && batch.resume.is_none()
             && batch.choices.is_empty()
-            && batch.riot.is_none()
+            && batch.keyword_choices.is_none()
             && !batch
                 .moves
                 .iter()
@@ -2383,6 +2392,7 @@ impl Game {
         let mut return_ability_results = Vec::new();
         let mut skeleton_results = Vec::new();
         let mut attack_trigger_results = Vec::new();
+        let mut blocking_entries = Vec::new();
         let mut food_results = Vec::new();
         let mut treasure_results = Vec::new();
         let mut artifact_results = Vec::new();
@@ -2431,6 +2441,7 @@ impl Game {
                 movement.tapped,
                 counters,
                 EntryIdentity {
+                    tribute: movement.tribute,
                     kicked: movement.kicker_count != 0,
                     controller: Some(movement.controller),
                     establishes_day: movement.establishes_day,
@@ -2691,6 +2702,11 @@ impl Game {
                     role_results.push((creator, token, event.after));
                 }
                 if event.destination == Zone::Battlefield
+                    && let Some(attacker) = movement.blocking
+                {
+                    blocking_entries.push((event.after, attacker));
+                }
+                if event.destination == Zone::Battlefield
                     && let Some(defender) = movement.attacking
                     && self.is_creature(event.after.card)
                     && self.current_kinds(event.after.card) & crate::cards::BATTLE_KIND == 0
@@ -2918,6 +2934,7 @@ impl Game {
                 .grant_riot_haste(recipient);
         }
         self.refresh_controllers_after(Some(control_watch));
+        self.bind_returned_enlist_contributors(&events);
         for (entrant, controller, exile) in copy_exile_results {
             self.queue_entry_copy_exile(entrant, controller, exile);
         }
@@ -3104,6 +3121,9 @@ impl Game {
         };
         for (equipment, recipient) in equipment_on_entry {
             self.attach_equipment_with_event(equipment, recipient, false);
+        }
+        if !blocking_entries.is_empty() {
+            self.enter_blocking(&blocking_entries);
         }
         if let Some(context) = batch.discard_context {
             self.finish_discard_events(&events, context);
@@ -3422,7 +3442,7 @@ impl Game {
                 batch.moves[index].reject_aura_entry();
                 batch.next += 1;
             }
-            if self.advance_entry_riot() {
+            if self.advance_entry_keyword_choices() {
                 return true;
             }
             if !self
@@ -3633,19 +3653,26 @@ impl Game {
     // One immutable traversal represents one prospective entrant. Its
     // characteristics are independent of the host being considered. Do not
     // project the battlefield until a potential recipient makes it necessary.
-    fn aura_hosts<'a>(
+    pub(super) fn aura_host_test<'a>(
+        &'a self,
+        movement: &'a EntryMove,
+    ) -> impl Fn(&ObjectRef) -> bool + 'a {
+        let preview = std::cell::LazyCell::new(move || {
+            self.ghost_entry_preview(&movement.replacement_preview())
+        });
+        move |&target| {
+            legality_work::charge(1);
+            movement.can_enter_attached_to(self, target, || preview.as_ref())
+        }
+    }
+    pub(super) fn aura_hosts<'a>(
         &'a self,
         movement: &'a EntryMove,
         only: Option<ObjectRef>,
     ) -> impl Iterator<Item = ObjectRef> + 'a {
-        let preview = std::cell::LazyCell::new(move || {
-            self.ghost_entry_preview(&movement.replacement_preview())
-        });
         self.entry_candidate_ids(only)
             .map(|id| self.object_ref(id as CardId))
-            .filter(move |&target| {
-                movement.can_enter_attached_to(self, target, || preview.as_ref())
-            })
+            .filter(self.aura_host_test(movement))
     }
     pub(super) fn aura_entry_candidates(
         &self,

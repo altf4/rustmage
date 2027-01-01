@@ -517,7 +517,7 @@ impl FundingState<'_> {
             || card.role().is_some()
             || card.has_layer6_provider()
     }
-    pub(super) fn commit_projected_entries(
+    pub(in crate::engine) fn commit_projected_entries(
         &self,
         moves: Vec<entries::EntryMove>,
         order: &[usize],
@@ -542,6 +542,7 @@ impl FundingState<'_> {
             return false;
         };
         let mut entries_at = projection.entered.len();
+        let mut granted = Keywords::NONE;
         let mut sources = EntrySources::new(projection);
         for m in &moves {
             if m.skipped {
@@ -710,6 +711,11 @@ impl FundingState<'_> {
                     .map(Box::new),
             );
             if m.destination == Zone::Battlefield {
+                // A plain entrant can receive a later grant without having
+                // an intrinsic effect in the timestamp order.
+                if let Some((_, keywords)) = m.keywords_after {
+                    granted = granted.union(keywords);
+                }
                 projection.entered.push(EntryTurnFact {
                     object: source,
                     controller: o.controller,
@@ -772,6 +778,11 @@ impl FundingState<'_> {
                 });
             }
         }
+        let Some(projection) = next.entry_projection.as_ref() else {
+            return false;
+        };
+        let first_animation = projection.roles.animations.len();
+        let first_grant = projection.roles.keyword_effects.len();
         for &i in order {
             let m = &moves[i];
             if m.skipped || m.destination != Zone::Battlefield {
@@ -812,6 +823,7 @@ impl FundingState<'_> {
                 Some(timestamp),
             );
             if let Some(animation) = m.animation {
+                granted = granted.union(animation.keywords);
                 let timestamp = p.roles.next_timestamp();
                 p.roles
                     .animations
@@ -860,6 +872,7 @@ impl FundingState<'_> {
             if m.return_modification
                 .is_some_and(|(kind, _)| kind == ReturnKind::FlyingRobot)
             {
+                granted = granted.union(Keywords::FLYING);
                 let timestamp = p.roles.next_timestamp();
                 p.roles
                     .animations
@@ -890,6 +903,7 @@ impl FundingState<'_> {
                         timestamp,
                     });
                 if keywords != Keywords::NONE {
+                    granted = granted.union(keywords);
                     p.roles.keyword_effects.push(KeywordEffectView {
                         recipient: source,
                         origin: KeywordEffectOrigin::Resolution { source: origin },
@@ -1012,12 +1026,33 @@ impl FundingState<'_> {
                 .grant_riot_haste(recipient);
             }
         }
+        // Resolve restrictions only after the entire projected batch has
+        // its layer-four types and providers. Keyword counters are independent.
+        let prohibitions = ability_evaluation::KeywordProhibitions::for_grant(&next, granted);
+        if granted != Keywords::NONE {
+            let Some(projection) = next.entry_projection.as_mut() else {
+                return false;
+            };
+            let roles = &mut projection.roles;
+            for row in &mut roles.animations[first_animation..] {
+                row.keywords = prohibitions.allowed(row.object.card, row.keywords);
+            }
+            for row in &mut roles.keyword_effects[first_grant..] {
+                if matches!(row.origin, KeywordEffectOrigin::Resolution { .. }) {
+                    row.keywords = prohibitions.allowed(row.recipient.card, row.keywords);
+                }
+            }
+        }
         for m in &moves {
             if !m.skipped
                 && m.destination == Zone::Battlefield
                 && let Some((origin, keywords)) = m.keywords_after
             {
                 let recipient = next.reference(m.before.id);
+                let keywords = prohibitions.allowed(recipient.card, keywords);
+                if keywords == Keywords::NONE {
+                    continue;
+                }
                 let turn = next.game.state.turn;
                 let Some(p) = next.entry_projection.as_mut() else {
                     return false;
@@ -1170,22 +1205,31 @@ impl FundingState<'_> {
         }
         next.refresh_control_projection();
         next.refresh_designation_projection();
-        for m in &moves {
-            if m.skipped || m.destination != Zone::Battlefield {
-                continue;
-            }
-            let source = next.reference(m.before.id);
-            let kinds = CharacteristicWorld::kinds(&next, source.card);
-            let controller = next.object(source.card).controller;
-            let creature_types = if kinds & (1 | 128) != 0 {
-                entry_history::EntryCreatureTypes::capture(
-                    next.definition(source.card),
-                    next.subtypes(source.card),
-                )
-                .0
-            } else {
-                Default::default()
-            };
+        // All simultaneous entrants see the same settled control and type
+        // layers. Share their subtype provider index before writing history.
+        let arrivals = ability_evaluation::during_visit(&next, || {
+            legality_work::rows(&moves)
+                .iter()
+                .filter(|m| !m.skipped && m.destination == Zone::Battlefield)
+                .map(|m| {
+                    let id = m.before.id;
+                    let source = next.reference(id);
+                    let kinds = CharacteristicWorld::kinds(&next, id);
+                    let controller = next.object(id).controller;
+                    let creature_types = if kinds & (1 | 128) != 0 {
+                        entry_history::EntryCreatureTypes::capture(
+                            next.definition(id),
+                            next.subtypes(id),
+                        )
+                        .0
+                    } else {
+                        Default::default()
+                    };
+                    (m, source, kinds, controller, creature_types)
+                })
+                .collect::<Vec<_>>()
+        });
+        for (m, source, kinds, controller, creature_types) in arrivals {
             let Some(projection) = next.entry_projection.as_mut() else {
                 return false;
             };
@@ -1212,12 +1256,12 @@ impl FundingState<'_> {
             }
             next.plus_one_counter_recipients[controller.index()] |= m.counters.plus_one > 0;
             let on_creature = kinds & 1 != 0;
-            counter_placement_history::record(
+            counter_placement_history::record_entry(
                 &mut next.counter_placement_history,
                 source,
                 m.controller,
-                m.counters.plus_one > 0,
-                m.counters.lore > 0,
+                &m.counters,
+                m.tribute,
                 on_creature,
             );
         }

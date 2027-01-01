@@ -56,6 +56,43 @@ impl BatchOrigins {
     }
 }
 
+/// Only newly used providers enter the shared snapshot rows. During one
+/// acquisition, defer the append until every observer has used the frozen
+/// grant cohort. Printed providers have no copy origin to expose in between.
+#[derive(Default)]
+pub(super) struct BatchProviders(std::cell::RefCell<Vec<ObjectRef>>);
+
+impl BatchProviders {
+    pub(super) fn remember(&self, source: ObjectRef) {
+        self.0.borrow_mut().push(source);
+    }
+
+    pub(super) fn finish(&self, game: &mut Game) {
+        let mut pending = self.0.borrow_mut();
+        if pending.is_empty() {
+            return;
+        }
+        let mut seen = linear::IdSet::default();
+        if let Some(rows) = &game.state.copy_grant_origins {
+            for row in rows {
+                seen.insert(linear::identity(Some(row.source)));
+            }
+        }
+        legality_work::charge(pending.len());
+        let new = pending.drain(..).filter_map(|source| {
+            seen.insert(linear::identity(Some(source)))
+                .then_some(GrantOrigin {
+                    source,
+                    ability: ProvidedAbility::Printed,
+                })
+        });
+        game.state
+            .copy_grant_origins
+            .get_or_insert_default()
+            .extend(new);
+    }
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn owned_bytes(rows: &Rows) -> usize {
     rows.as_ref().map_or(0, |rows| {

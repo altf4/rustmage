@@ -27,6 +27,7 @@ pub(super) struct StepTriggerFacts {
 pub(super) enum TriggerGuardBatch<'a> {
     Entries(&'a ObjectView, &'a mut EntrySubtypeCounts),
     Step(&'a mut StepTriggerFacts),
+    Targets(&'a copy_grant_origins::BatchProviders),
 }
 
 fn greatest_artifact_mana_values(world: &(impl CharacteristicWorld + ?Sized)) -> [Option<u64>; 2] {
@@ -1289,6 +1290,9 @@ impl Game {
             }
             StepGuard::GainedLife => p.life_gained_this_turn > 0,
             StepGuard::LostLifeLastTurn => p.lost_life_last_turn,
+            StepGuard::AnotherCreatureEnteredLastTurn => {
+                self.previous_creature_entries()[player.index()].includes_another(source)
+            }
             StepGuard::OpponentLostLifeLastTurn => {
                 self.state.players[player.other().index()].lost_life_last_turn
             }

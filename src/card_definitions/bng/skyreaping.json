@@ -1,0 +1,64 @@
+{
+  "name": "Skyreaping",
+  "catalogue_id": 19685,
+  "oracle_id": "dcdc60ae-1858-4b51-8b64-58a4942bc3d7",
+  "facts_sha256": "11a46238187c8762f8314e955d1d066124e47dec43a18174a2c39c76ba67e264",
+  "physical_metadata_sha256": "9ee984a20f47a7e33abcabfe2809a4cad03f782513af6eb4587a76a31edb891e",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/s/Skyreaping.java",
+  "java_sha256": "783ef824ae42189f265ce1b46411dea0b1ca27d0a0d8930faf9c9edaa3d9a051",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/dynamicvalue/common/DevotionCount.java",
+      "sha256": "ca78c34dcb78ad11b2fb19d776ea5f127e5f1a2ea4ba3bb8349ffb097f2b295f"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/Effect.java",
+      "sha256": "92f49363848fa1b18215e3a0d516923e10d917638a38e5bbad73f274f6a1e917"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageAllEffect.java",
+      "sha256": "0b4150468bb32f733a8cbc6485ae511b5141e87a1efc8b744911d62a7648c313"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "c37c0bf0ea99fe000c8262cedbb3375bd188ca48267e45eafd0eee2a34d3b105"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/release-notes-2014-01-22",
+  "scryfall_reference": {
+    "scryfall_id": "40eb76b3-b527-4ed8-8ce3-d3de48562b6e",
+    "set": "bng",
+    "collector_number": "140",
+    "uri": "https://scryfall.com/card/bng/140/skyreaping?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/40eb76b3-b527-4ed8-8ce3-d3de48562b6e",
+    "type_line": "Sorcery",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Abng+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "56b2c0be533223c346a29e12ef53aff4e6d31e37588e69783646ae456b2dabb1",
+    "oracle_text_sha256": "3f93f65d2b6108fd9eaca8016507385be84fe3bd6d25abd2a4b8bd67b9610393"
+  },
+  "complete": true,
+  "rules_tests": [
+    "bng_green_heroic_cards::skyreaping_samples_current_devotion_and_all_fliers_in_one_damage_batch",
+    "bng_green_heroic_cards::skyreaping_obeys_imaginations_grant_and_prohibition"
+  ]
+}

@@ -151,6 +151,9 @@ impl Game {
             let opponent = self.state.objects[id as usize].controller != player;
             self.active_draw_rule(id, |fragment| match *fragment {
                 StaticAbilityFragment::CantDrawCards => true,
+                StaticAbilityFragment::DrawLimit(limit) => {
+                    amount > u128::from(limit.saturating_sub(completed))
+                }
                 StaticAbilityFragment::OpponentDrawLimit(limit) => {
                     opponent && amount > u128::from(limit.saturating_sub(completed))
                 }

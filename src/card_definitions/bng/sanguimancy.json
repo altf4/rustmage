@@ -1,0 +1,64 @@
+{
+  "name": "Sanguimancy",
+  "catalogue_id": 19673,
+  "oracle_id": "f0a85525-b174-41d9-8871-870af29d3480",
+  "facts_sha256": "26fe02c577f6ba075fae6a9435f960001c9215bda8d6d42f1eff22b57f8fa6e0",
+  "physical_metadata_sha256": "df789f75bede19dedc9a1b8aa22a841b1939e39005f97bcb4b7e5b68b69a046d",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/s/Sanguimancy.java",
+  "java_sha256": "e1ca0559a441daf00de44c9447ba851fe5262802e846591ce3c65009494ab36c",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/dynamicvalue/common/DevotionCount.java",
+      "sha256": "ca78c34dcb78ad11b2fb19d776ea5f127e5f1a2ea4ba3bb8349ffb097f2b295f"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/Effect.java",
+      "sha256": "92f49363848fa1b18215e3a0d516923e10d917638a38e5bbad73f274f6a1e917"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/LoseLifeSourceControllerEffect.java",
+      "sha256": "d384378167b3ab4285c39d5bfba2281fa4481005d6a5e11f6ba81aa2c49c07be"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/release-notes-2014-01-22",
+  "scryfall_reference": {
+    "scryfall_id": "fb129def-4055-4b12-9944-39406b451553",
+    "set": "bng",
+    "collector_number": "81",
+    "uri": "https://scryfall.com/card/bng/81/sanguimancy?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/fb129def-4055-4b12-9944-39406b451553",
+    "type_line": "Sorcery",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Abng+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "56b2c0be533223c346a29e12ef53aff4e6d31e37588e69783646ae456b2dabb1",
+    "oracle_text_sha256": "57f8a27d1ea44f4a0c42a0dda37584f507a4f3ba97892eb0c10ca1b9ee2c823e"
+  },
+  "complete": true,
+  "rules_tests": [
+    "bng_black_red_inspired_cards::sanguimancy_samples_black_devotion_on_resolution_and_fate_unraveler_sees_each_draw",
+    "bng_black_red_inspired_cards::lich_replaces_sanguimancy_draw_without_preventing_life_loss_or_triggering_unraveler"
+  ]
+}

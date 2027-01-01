@@ -536,15 +536,9 @@ impl Game {
     }
 
     pub(super) fn exile_targets_remember_controllers(&mut self, item: &SpellView) {
-        let mut ids: Vec<_> = Self::destruction_targets(&item.targets)
-            .filter(|&object| {
-                self.on_battlefield(object.card) && self.object_ref(object.card) == object
-            })
-            .map(|object| object.card)
-            .collect();
+        let mut ids = self.distinct_battlefield_targets(item);
         let observers = self.death_trigger_sources();
-        ids.sort_unstable();
-        ids.dedup();
+        linear::order(&mut ids, |&id| u128::from(id));
         let events = self.move_objects_raw(&ids, Zone::Exile);
         let mut counts = [0; 2];
         for event in &events {

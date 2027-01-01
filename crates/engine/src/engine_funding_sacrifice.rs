@@ -284,7 +284,7 @@ impl Game {
                 Some(pending @ (Pending::AttackPayment { .. } | Pending::BlockPayment { .. })),
             ) => self
                 .guided_mana_goal(pending)
-                .is_some_and(|goal| Self::combat_funding_reachable(next, &goal)),
+                .is_some_and(|goal| Self::combat_funding_reachable(next, &goal, &mut false)),
             (_, _, Some(pending)) => next.guided_mana_resume_fundable(pending),
             _ => false,
         };

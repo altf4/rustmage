@@ -120,14 +120,15 @@ impl Announcement {
                 .is_some_and(|source| source.card.spell_card_count_x())
     }
 
-    pub(super) fn spell_sacrifice_count_x(&self) -> bool {
-        self.item.kind == StackKind::Spell
-            && self.item.source.is_some_and(|source| {
-                source
-                    .card
-                    .additional_cost()
-                    .is_some_and(|cost| cost.kind == EffectChoiceKind::SacrificeXPermanents)
-            })
+    /// Inspect the printed cost even after the choice is bound to a count.
+    pub(super) fn sacrifice_count_x_filter(&self) -> Option<SacrificeFilter> {
+        let card = self.item.source?.card;
+        let cost = match self.item.kind {
+            StackKind::Spell => card.additional_cost()?,
+            StackKind::ActivatedAbility { ability } => card.activation(ability).cost.additional?,
+            _ => return None,
+        };
+        (cost.kind == EffectChoiceKind::SacrificeXPermanents).then_some(cost.filter)
     }
 
     pub(super) fn spell_sacrifice_mana_value_x(&self) -> bool {
@@ -161,9 +162,9 @@ impl Game {
         }
         let mut maximum = 0u32;
         let mut high = u32::try_from(self.state.objects.len()).unwrap_or(u32::MAX);
-        if a.spell_sacrifice_count_x() {
+        if a.sacrifice_count_x_filter().is_some() {
             high = self.sacrifice_spell_target_ceiling(a).unwrap_or(high);
-            if let Some(stationary) = self.stationary_sacrifice_spell_ceiling(a) {
+            if let Some(stationary) = self.stationary_sacrifice_count_ceiling(a) {
                 high = high.min(stationary);
             }
             // The typical bound is attainable using ordinary taps. Verify

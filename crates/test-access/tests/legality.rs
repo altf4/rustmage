@@ -742,8 +742,28 @@ fn scan(root: &Path) -> BTreeSet<String> {
         ("engine_ability_evaluation.rs", "convoke_grants", "current"),
         (
             "engine_ability_evaluation.rs",
-            "static_attack_requirements",
+            "static_combat_requirements",
             "current",
+        ),
+        (
+            "engine_ability_evaluation.rs",
+            "static_block_rules",
+            "current",
+        ),
+        (
+            "engine_ability_evaluation.rs",
+            "activation_grants",
+            "recipient_grants",
+        ),
+        (
+            "engine_ability_evaluation.rs",
+            "combat_grants",
+            "recipient_grants",
+        ),
+        (
+            "engine_ability_evaluation.rs",
+            "recipient_grants",
+            "current_owner",
         ),
         (
             "engine_ability_evaluation.rs",
@@ -861,7 +881,16 @@ fn scan(root: &Path) -> BTreeSet<String> {
         ),
         ("engine_funding.rs", "can_fund_room_unlock", "choice_hint"),
         ("engine_funding.rs", "plot_payment_fundable", "choice_hint"),
-        ("engine_funding.rs", "combat_tax_fundable", "choice_hint"),
+        (
+            "engine_funding.rs",
+            "combat_tax_fundable",
+            "combat_tax_menu_fundable",
+        ),
+        (
+            "engine_funding.rs",
+            "combat_tax_menu_fundable",
+            "choice_hint",
+        ),
         (
             "engine_manifest.rs",
             "face_up_payment_fundable",
@@ -962,7 +991,23 @@ fn scan(root: &Path) -> BTreeSet<String> {
         (
             "engine_block_requirements.rs",
             "block_requirements_complete",
-            "submitted_block_score",
+            "declaration_block_score",
+        ),
+        (
+            "engine_block_requirements.rs",
+            "block_requirements_complete",
+            "best_lure_score",
+        ),
+        ("engine_block_requirements.rs", "best_lure_score", "order"),
+        (
+            "engine_block_requirements.rs",
+            "mixed_lure_score",
+            "from_pairs",
+        ),
+        (
+            "engine_block_requirements.rs",
+            "lure_assignment_score",
+            "declaration_block_score",
         ),
         (
             "engine_block_requirements.rs",
@@ -976,7 +1021,7 @@ fn scan(root: &Path) -> BTreeSet<String> {
         ),
         (
             "engine_block_requirements.rs",
-            "submitted_block_score",
+            "declaration_block_score",
             "table",
         ),
         (
@@ -1137,8 +1182,13 @@ fn scan(root: &Path) -> BTreeSet<String> {
             "independent_grants",
         ),
         ("engine_ability_order.rs", "independent_grants", "order"),
-        ("engine_ability_order.rs", "apply_counter_keywords", "rows"),
-        ("engine_ability_order.rs", "apply_counter_keywords", "table"),
+        (
+            "engine_ability_order.rs",
+            "apply_layer_six",
+            "apply_shared_keywords",
+        ),
+        ("engine_ability_order.rs", "apply_shared_keywords", "rows"),
+        ("engine_ability_order.rs", "apply_shared_keywords", "table"),
         (
             "engine_characteristic_query.rs",
             "self_grant_available",
@@ -1247,6 +1297,74 @@ fn scan(root: &Path) -> BTreeSet<String> {
             "check_work",
         ),
         ("engine_funding.rs", "attachment_sources", "as_slice"),
+        ("engine_enlist.rs", "payable", "cost_departures"),
+        ("engine_enlist.rs", "payable", "rows"),
+        ("engine_enlist.rs", "payable", "with_partner"),
+        ("engine_enlist.rs", "with_partner", "cost_departures"),
+        (
+            "engine_enlist.rs",
+            "with_partner",
+            "can_release_contributor",
+        ),
+        (
+            "engine_enlist.rs",
+            "returning_enlist_candidate",
+            "released_attack_cost_form",
+        ),
+        (
+            "engine_enlist.rs",
+            "returning_enlist_candidate",
+            "with_enlist_entries",
+        ),
+        ("engine_enlist.rs", "with_enlist_entries", "rows"),
+        ("engine_enlist.rs", "enlist_reservations", "rows"),
+        (
+            "engine_enlist.rs",
+            "visit_enlist_actions",
+            "enough_attack_returns",
+        ),
+        ("engine_enlist.rs", "returned_reservations", "get"),
+        ("engine_enlist.rs", "returned_reservations", "rows"),
+        (
+            "engine_enlist.rs",
+            "returned_reservations",
+            "untapped_enlist_entry",
+        ),
+        ("engine_enlist.rs", "visit_forms", "returned_reservations"),
+        ("engine_enlist.rs", "visit_forms", "charge"),
+        ("engine_enlist.rs", "project_enlist_companions", "rows"),
+        ("engine_enlist.rs", "visit_forms", "aura_host_test"),
+        ("engine_enlist.rs", "split_hosts", "aura_hosts"),
+        ("engine_enlist.rs", "split_hosts", "rows"),
+        ("engine_entries.rs", "aura_hosts", "aura_host_test"),
+        ("engine_entries.rs", "aura_host_test", "charge"),
+        ("engine_funding.rs", "attack_return_aura_has_host", "charge"),
+        ("engine_funding.rs", "enough_attack_returns", "rows"),
+        (
+            "engine_funding.rs",
+            "enough_attack_returns",
+            "enlist_contributors",
+        ),
+        (
+            "engine_funding.rs",
+            "enough_attack_returns",
+            "returning_enlist_candidate",
+        ),
+        (
+            "engine_funding.rs",
+            "released_attack_cost_form",
+            "replace_entry_controller",
+        ),
+        (
+            "engine_funding.rs",
+            "attack_return_aura_has_host",
+            "in_world",
+        ),
+        (
+            "engine_funding.rs",
+            "visit_attack_returns",
+            "cost_departures",
+        ),
         ("engine_funding.rs", "from_game_with_convoke", "charge"),
         (
             "engine_funding.rs",
@@ -1310,6 +1428,11 @@ fn scan(root: &Path) -> BTreeSet<String> {
             "engine_funding_entries.rs",
             "commit_projected_entries",
             "include",
+        ),
+        (
+            "engine_funding_entries.rs",
+            "commit_projected_entries",
+            "during_visit",
         ),
         ("engine_funding_entries.rs", "include", "insert"),
         ("engine_linear.rs", "order", "charge"),

@@ -72,6 +72,9 @@ pub use entry_devour::{EntryDevourChoiceView, EntryReplacementOrderView};
 #[path = "engine_riot.rs"]
 pub mod riot;
 pub use riot::EntryRiotChoiceView;
+#[path = "engine_tribute.rs"]
+pub mod tribute;
+pub use tribute::EntryTributeChoiceView;
 #[doc(hidden)]
 #[path = "engine_entry_copies.rs"]
 pub mod entry_copies;
@@ -189,7 +192,7 @@ pub mod zone_replacements;
 pub use emblems::EntryEmblemLink;
 pub use linked_choices::{
     AbilityExileLinkView, BattlefieldPile, BattlefieldPilesView, KeepTypesView, LibraryPile,
-    LibraryPilesView, LinkedCardName, LinkedExileView,
+    LibraryPilesView, LinkedCardName, LinkedExileView, SacrificePilesView,
 };
 pub use zone_replacements::GameLossReplacementChoice;
 pub use zone_replacements::{
@@ -452,7 +455,7 @@ pub mod declared_attack_history;
 pub use declared_attack_history::DeclaredAttackHistoryView;
 #[path = "engine_entry_history.rs"]
 pub mod entry_history;
-pub use entry_history::CreatureEntryHistoryView;
+pub use entry_history::{CreatureEntryHistoryView, PreviousCreatureEntries};
 #[path = "engine_delayed_target_events.rs"]
 pub mod delayed_target_events;
 pub use delayed_target_events::DelayedTargetTriggerView;
@@ -1115,6 +1118,7 @@ impl IncarnationHistory {
     const DEALT_DAMAGE: u8 = 1;
     const DEALT_COMBAT_DAMAGE: u8 = 1 << 1;
     const RENOWNED: u8 = 1 << 2;
+    const MONSTROUS: u8 = 1 << 3;
 
     fn dealt_damage(self) -> bool {
         self.0 & Self::DEALT_DAMAGE != 0
@@ -1133,6 +1137,14 @@ impl IncarnationHistory {
         if combat {
             self.0 |= Self::DEALT_COMBAT_DAMAGE;
         }
+    }
+
+    fn monstrous(self) -> bool {
+        self.0 & Self::MONSTROUS != 0
+    }
+
+    fn mark_monstrous(&mut self) {
+        self.0 |= Self::MONSTROUS;
     }
 
     fn mark_renowned(&mut self) {
@@ -1788,13 +1800,14 @@ impl SourceCombatOpponent {
 
 impl SpellView {
     fn needs_combat_opponents(&self) -> bool {
-        self.program().is_some_and(|(targets, _)| {
-            targets.visit_target_predicates(|predicate| {
-                matches!(
-                    predicate,
-                    TargetPredicate::CombatOpponentOfSource | TargetPredicate::BlockedBySource
-                )
-            })
+        self.program().is_some_and(|(targets, program)| {
+            program.contains(&Instruction::ShuffleSourceAndCombatOpponents)
+                || targets.visit_target_predicates(|predicate| {
+                    matches!(
+                        predicate,
+                        TargetPredicate::CombatOpponentOfSource | TargetPredicate::BlockedBySource
+                    )
+                })
         })
     }
 }
@@ -3304,6 +3317,12 @@ enum Pending {
     EntryRiot {
         player: Player,
     },
+    EntryTributeOrder {
+        player: Player,
+    },
+    EntryTribute {
+        player: Player,
+    },
     EntryValue {
         player: Player,
     },
@@ -3860,6 +3879,8 @@ pub struct ObjectView {
     pub dealt_combat_damage_this_incarnation: bool,
     #[serde(skip_serializing_if = "is_false")]
     pub renowned: bool,
+    #[serde(skip_serializing_if = "is_false")]
+    pub monstrous: bool,
     pub counters: Counters,
     pub used_abilities: u64,
     /// Loyalty use is shared by all of this exact permanent's abilities.
@@ -3956,6 +3977,7 @@ impl ObjectView {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Default)]
 struct EntryIdentity {
+    tribute: Option<tribute::Outcome>,
     kicked: bool,
     establishes_day: bool,
     entry_emblem: Option<Card>,
@@ -4029,6 +4051,7 @@ pub struct ZoneChange {
     pub(super) convokers: Option<SharedVec<ObjectRef>>,
     /// CR122.6a: intrinsic entry counters are put on by the incoming controller.
     pub(super) entry_counter_player: Option<Player>,
+    tribute: Option<tribute::Outcome>,
     pub(super) graveyard_observers: Option<std::sync::Arc<[ObjectView]>>,
     pub(super) returned_hand_observers: Option<std::sync::Arc<[ObjectView]>>,
     battlefield_departure_observers:
@@ -4724,6 +4747,8 @@ pub struct Observation {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub battlefield_piles: Option<BattlefieldPilesView>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    pub sacrifice_piles: Option<Box<SacrificePilesView>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub hand_choice: Option<HandChoiceView>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub mana_value_guess: Option<ManaValueGuessView>,
@@ -4961,6 +4986,7 @@ pub struct Observation {
     pub zombie_block_opponents_this_turn: Vec<ObjectRef>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub creature_entry_history: Option<Vec<CreatureEntryHistoryView>>,
+    pub previous_creature_entries: [PreviousCreatureEntries; 2],
     #[serde(skip_serializing_if = "Option::is_none")]
     pub delayed_target_events: Option<Vec<DelayedTargetTriggerView>>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -5243,6 +5269,10 @@ pub struct Observation {
     pub entry_devour: Option<EntryDevourChoiceView>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub entry_riot: Option<EntryRiotChoiceView>,
+    pub entry_tribute: Option<EntryTributeChoiceView>,
+    /// Public Tribute choices in the current entry event, in decision order.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub entry_tribute_answers: Vec<EntryTributeChoiceView>,
     pub additional_cost: Option<AdditionalCostView>,
     pub forage: Option<ForageView>,
     pub evidence: Option<EvidenceView>,
@@ -6054,6 +6084,8 @@ impl Game {
             | Pending::EntryDevour { player }
             | Pending::ProcessExile { player, .. }
             | Pending::EntryRiot { player }
+            | Pending::EntryTributeOrder { player }
+            | Pending::EntryTribute { player }
             | Pending::LandCardName { player }
             | Pending::CardName { player, .. }
             | Pending::EntryLife { player }
@@ -6189,9 +6221,10 @@ impl Game {
         if self.semantic_actor().is_none() {
             return false;
         }
+        let mut partial = false;
         match transaction::advisory(|| {
             self.check_work(|| {
-                self.visit_actions(|a| {
+                self.visit_actions_at(None, 0, &mut partial, |a| {
                     out.push(a);
                     false
                 })
@@ -6199,6 +6232,7 @@ impl Game {
         }) {
             Ok(visited) => {
                 visited.is_none()
+                    || partial
                     || self.manual_combat()
                     || matches!(
                         self.state.pending,
@@ -6498,6 +6532,28 @@ impl Game {
                 if self.advance_tap_production_replacement() || self.advance_mana_tap_bonus() {
                     break;
                 }
+                // A return cost can restore a permanent with as-entry
+                // choices. Only the settled board sees the attack event.
+                if let Pending::AttackPayment { player } = self.state.pending
+                    && self.state.combat_payment.as_ref().is_some_and(|payment| {
+                        payment.generic == 0 && payment.return_enchantments == 0
+                    })
+                {
+                    if self.state.entry_batch.is_some()
+                        || self.state.transform_choices.is_some()
+                        || self.state.replacements.is_some()
+                    {
+                        continue;
+                    }
+                    // An as-entry choice can invalidate a reserved contributor.
+                    // Keep the declaration reversible if a cost is now impossible.
+                    if !self.enlist_payable_in(self, player)
+                        || !self.attack_exertions_payable_in(self)
+                    {
+                        break;
+                    }
+                    self.finish_combat_payment(player);
+                }
                 // A cost can return a permanent whose trigger needs targets. Settle
                 // the payment before priority can reuse the announcement slot.
                 self.finish_cast_mana_action();
@@ -6567,7 +6623,7 @@ impl Game {
         let mut found = None;
         transaction::attempt(|| {
             self.check_work(|| {
-                self.visit_actions_at(None, index, |a| {
+                self.visit_actions_at(None, index, &mut false, |a| {
                     found = Some(a);
                     true
                 });
@@ -6854,12 +6910,13 @@ impl Game {
         proposed: Option<&Action>,
         emit: impl FnMut(Action) -> bool,
     ) -> bool {
-        self.visit_actions_at(proposed, 0, emit)
+        self.visit_actions_at(proposed, 0, &mut false, emit)
     }
     fn visit_actions_at(
         &self,
         proposed: Option<&Action>,
         index: usize,
+        partial: &mut bool,
         mut emit: impl FnMut(Action) -> bool,
     ) -> bool {
         let skip = std::cell::Cell::new(index);
@@ -6868,7 +6925,7 @@ impl Game {
         ability_evaluation::during_visit(self, || {
             // Entry choices use the current, concrete batch. Never play out
             // other choices to determine the outcome of a pending declaration.
-            self.visit_unfiltered_actions(&skip, proposed, &mut |action| {
+            self.visit_unfiltered_actions(&skip, proposed, partial, &mut |action| {
                 // Charge the same prefix for listing and indexed lookup.
                 // A whole combat or conspire row is skippable by index.
                 // Raw validation never gets credit for output.
@@ -6903,6 +6960,7 @@ impl Game {
         &self,
         skip: &std::cell::Cell<usize>,
         proposed: Option<&Action>,
+        partial: &mut bool,
         mut emit: &mut dyn FnMut(Action) -> bool,
     ) -> bool {
         let s = &self.state;
@@ -7277,6 +7335,20 @@ impl Game {
             Pending::LinkedChoice { .. } => {
                 if self.visit_linked_choices(proposed, &mut emit) {
                     return true;
+                }
+            }
+            Pending::EntryTributeOrder { .. } => {
+                for tribute_first in [true, false] {
+                    if emit(Action::ChooseEntryTributeOrder { tribute_first }) {
+                        return true;
+                    }
+                }
+            }
+            Pending::EntryTribute { .. } => {
+                for pay in [true, false] {
+                    if emit(Action::ChooseEntryTribute { pay }) {
+                        return true;
+                    }
                 }
             }
             Pending::EntryRiot { .. } => {
@@ -7710,6 +7782,7 @@ impl Game {
                         choice.kind,
                         EffectChoiceKind::ReturnToHand
                             | EffectChoiceKind::ReturnCombatDamageContributor
+                            | EffectChoiceKind::ExileBlockingOpponentLinked(_)
                             | EffectChoiceKind::MoveFaceUpExileToGraveyard { .. }
                             | EffectChoiceKind::MoveExiledAdventureToGraveyard { .. }
                             | EffectChoiceKind::DamageChosenPermanent(_)
@@ -7899,6 +7972,7 @@ impl Game {
                         | EffectChoiceKind::ExileCreatureAndGraveyard
                         | EffectChoiceKind::ExileControlled
                         | EffectChoiceKind::ExileControlledLinked
+                        | EffectChoiceKind::ExileBlockingOpponentLinked(_)
                         | EffectChoiceKind::CoverUpGraveyardCard
                         | EffectChoiceKind::CoverUpSearch { .. }
                         | EffectChoiceKind::NamedSearch { .. }
@@ -9490,12 +9564,12 @@ impl Game {
                     || emit(Action::ChooseAttackExert { exert: true });
             }
             Pending::Enlist { player } => {
-                if self.visit_enlist_actions(player, &mut emit) {
+                if self.visit_enlist_actions(player, proposed, partial, &mut emit) {
                     return true;
                 }
             }
             Pending::AttackPayment { .. } | Pending::BlockPayment { .. } => {
-                if self.visit_combat_tax_payment(proposed, &mut emit) {
+                if self.visit_combat_tax_payment(proposed, partial, &mut emit) {
                     return true;
                 }
             }
@@ -10285,7 +10359,10 @@ impl Game {
                 self.choose_discard_library_order(object)?
             }
             Action::ChooseManaExpiryReplacement { color } => {
-                self.choose_mana_expiry_replacement(color)?
+                self.choose_mana_expiry_replacement(color.index())?
+            }
+            Action::ChooseColorlessManaExpiryReplacement => {
+                self.choose_mana_expiry_replacement(ChoiceColor::ALL.len())?
             }
             Action::ChooseMeldOrder { first } => self.choose_meld_order(first)?,
             Action::ChooseMergeOrder { first } => self.choose_meld_order(first)?,
@@ -10588,6 +10665,10 @@ impl Game {
                 self.choose_processor_payment(Some(processor::Pick::Pile(pile)));
             }
             Action::DeclineProcessing => self.choose_processor_payment(None),
+            Action::ChooseEntryTributeOrder { tribute_first } => {
+                self.choose_entry_tribute_order(tribute_first)
+            }
+            Action::ChooseEntryTribute { pay } => self.choose_entry_tribute(pay),
             Action::ChooseEntryRiot { counter } => self.choose_entry_riot(counter),
             Action::ChooseEntryLife { pay } => self.choose_entry_life(pay),
             Action::ChooseEntryBehold { object } => self.choose_entry_behold(object),
@@ -11016,7 +11097,7 @@ impl Game {
                     || played_face.entry_copy().is_some()
                     || !next_entry_copies::rows(self).is_empty()
                     || self.has_entry_counter_replacements(played_face)
-                    || self.may_enter_with_riot(played_face, false)
+                    || self.may_have_entry_keyword_choice(played_face, false)
                 {
                     // A land play is public even while its pre-entry choice is pending.
                     let reference = self.object_ref(card);
@@ -12664,6 +12745,14 @@ impl Game {
             Action::FinishAttackers => self.begin_attack_declaration(actor),
             Action::ChooseEnlist { contributor } => self.choose_enlist(actor, contributor),
             Action::ChooseAttackExert { exert } => self.choose_attack_exert(actor, exert),
+            Action::PayAttackExert {
+                attacker,
+                ability_line,
+            } => self.pay_one_attack_exertion(actor, attacker, ability_line),
+            Action::PayEnlist { contributor } => {
+                self.pay_one_enlist_contributor(actor, contributor)
+            }
+            Action::ChooseAttackReturn { object } => self.pay_attack_return(object),
             Action::PayAttackCost { payment } | Action::PayBlockCost { payment } => {
                 self.pay_combat_tax(actor, payment)
             }
@@ -14683,7 +14772,11 @@ impl Game {
         };
         let update_delayed = |item: &mut SpellView| {
             if let Some(before) = source_view(item.source.map(|source| source.object)) {
-                item.remember_source_types_at_departure(before);
+                // Delayed spell damage uses the spell as it last existed
+                // on the stack, including grants that changed since casting.
+                if item.remember_source_types_at_departure(before) && before.zone == Zone::Stack {
+                    item.source_keywords = before.keywords;
+                }
                 item.remember_source_target_lki_at_departure(before);
             }
             if departures.is_some()
@@ -14925,6 +15018,7 @@ impl Game {
             tapped,
             counters,
             EntryIdentity {
+                tribute: None,
                 kicked: false,
                 establishes_day,
                 entry_emblem,
@@ -14960,6 +15054,7 @@ impl Game {
         observers: ZoneObservers,
     ) -> ZoneChange {
         let EntryIdentity {
+            tribute,
             kicked,
             controller: entry_controller,
             establishes_day,
@@ -15018,6 +15113,7 @@ impl Game {
                 revealed_by_move: false,
                 cast_event: None,
                 convokers: None,
+                tribute: None,
                 entry_counter_player: None,
                 graveyard_observers: None,
                 returned_hand_observers: None,
@@ -15086,6 +15182,7 @@ impl Game {
                 revealed_by_move: false,
                 cast_event: None,
                 convokers: None,
+                tribute: None,
                 entry_counter_player: None,
                 graveyard_observers: None,
                 returned_hand_observers: None,
@@ -15127,6 +15224,7 @@ impl Game {
                 revealed_by_move: shuffle == zone_replacements::ZoneShuffle::Reveal,
                 cast_event: None,
                 convokers: None,
+                tribute: None,
                 entry_counter_player: None,
                 graveyard_observers: None,
                 returned_hand_observers: None,
@@ -15761,27 +15859,24 @@ impl Game {
         {
             self.finish_meld_entry(self.object_ref(id), meld);
         }
-        let entered_with_counters = counters.has_any();
-        let entered_with_plus_one = counters.plus_one > 0;
-        let entered_with_lore = counters.lore > 0;
+        if destination == Zone::Battlefield && counters.has_any() {
+            // Simultaneous entries establish creature membership as a batch.
+            let reference = self.object_ref(id);
+            let controller = self.state.objects[id as usize].controller;
+            counter_placement_history::record_entry(
+                &mut self.state.counter_placement_history,
+                reference,
+                controller,
+                &counters,
+                tribute,
+                false,
+            );
+        }
         self.set_counters(id, counters);
         if destination == Zone::Battlefield {
             let (owner, _) = entry_identity;
             // Register the entrant before reading its continuous types.
             self.register_battlefield_sources(id);
-            if entered_with_counters {
-                // Simultaneous entry effects establish creature membership as a batch.
-                let reference = self.object_ref(id);
-                let placed_by = self.state.objects[id as usize].controller;
-                counter_placement_history::record(
-                    &mut self.state.counter_placement_history,
-                    reference,
-                    placed_by,
-                    entered_with_plus_one,
-                    entered_with_lore,
-                    false,
-                );
-            }
             self.record_nonland_entry(owner, id, self.current_kinds(id));
         } else if anchor_destination == Zone::Graveyard {
             self.register_graveyard_sources(id);
@@ -15941,6 +16036,7 @@ impl Game {
                     == Some(zone_replacements::ZoneMoveCompletion::RevealDiscardToLibraryTop),
             cast_event: None,
             convokers: None,
+            tribute,
             entry_counter_player: (destination == Zone::Battlefield).then_some(entry_identity.0),
             graveyard_observers,
             returned_hand_observers,
@@ -16171,7 +16267,7 @@ impl Game {
         self.prune_modal_history();
         self.state.entered_this_turn = None;
         self.state.entered_creature_types = None;
-        self.state.creature_entry_history = None;
+        let completed_entries = self.state.creature_entry_history.take();
         let objects = &self.state.objects;
         let active_player = self.state.active;
         self.state
@@ -16218,6 +16314,12 @@ impl Game {
             .map_or([false; 2], |history| {
                 history.noncombat_damage_received.map(|amount| amount != 0)
             });
+        // Only an actual turn boundary rotates this public history. Keep the
+        // exact entrant when it was alone, even if it died or changed sides.
+        if let Some(entries) = completed_entries {
+            self.turn_event_history_mut().previous_creature_entries =
+                PreviousCreatureEntries::summarize(&entries);
+        }
         self.state.tap_history = None;
         self.state.counter_placement_history = None;
         self.state.first_counter_kind_events = None;
@@ -16731,8 +16833,13 @@ impl Game {
             Target::Card(id) => Some(self.object_ref(id)),
             _ => None,
         };
-        self.live_attachments_with(event.source.reference, |fragment| {
-            matches!(fragment, StaticAbilityFragment::PreventDamageByAttached)
+        let dealer_kinds = event.source.facts.kinds;
+        self.live_attachments_with(event.source.reference, move |fragment| match *fragment {
+            StaticAbilityFragment::PreventDamageByAttached => true,
+            StaticAbilityFragment::PreventDamageByAttachedUnlessKinds(mask) => {
+                dealer_kinds & mask == 0
+            }
+            _ => false,
         })
         .chain(recipient.into_iter().flat_map(move |recipient| {
             self.live_attachments_with(recipient, |fragment| {
@@ -17664,6 +17771,7 @@ impl Game {
         let payment_view = |p: &combat_restrictions::CombatPayment| AttackPaymentView {
             player: p.player,
             generic: p.generic,
+            return_enchantments: p.return_enchantments,
         };
         let mut actions = Vec::new();
         let manual_actions = makes_decision && self.collect_actions(&mut actions);
@@ -17764,6 +17872,7 @@ impl Game {
                 .map_or_else(Vec::new, |rows| rows.to_vec()),
             library_piles: self.library_piles_view(viewer),
             battlefield_piles: self.battlefield_piles_view(),
+            sacrifice_piles: self.sacrifice_piles_view(),
             mana_rollback: self.mana_rollback_view(viewer),
             cast_costs: self
                 .state
@@ -18029,6 +18138,7 @@ impl Game {
                         )
                 })
                 .collect(),
+            previous_creature_entries: self.previous_creature_entries(),
             creature_entry_history: self
                 .state
                 .creature_entry_history
@@ -18634,6 +18744,8 @@ impl Game {
                     "entry_choice"
                 }
                 Pending::EntryRiot { .. } => "entry_riot",
+                Pending::EntryTributeOrder { .. } => "entry_tribute_order",
+                Pending::EntryTribute { .. } => "entry_tribute",
                 Pending::LandCardName { .. } => "land_card_name",
                 Pending::CardName { .. } => "card_name",
                 Pending::EntryLife { .. } => "entry_life",
@@ -18828,6 +18940,8 @@ impl Game {
             entry_exile: self.entry_exile_view(viewer),
             entry_devour: self.entry_devour_view(viewer),
             entry_riot: self.entry_riot_view(viewer),
+            entry_tribute: self.entry_tribute_view(viewer),
+            entry_tribute_answers: self.entry_tribute_answers(viewer),
             additional_cost: self.additional_cost_view(viewer, detail_rows),
             forage: self.forage_view(viewer, detail_rows),
             evidence: self.evidence_view(viewer, detail_rows),

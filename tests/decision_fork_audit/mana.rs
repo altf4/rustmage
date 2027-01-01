@@ -261,6 +261,7 @@ fn expiry(audit: &mut Audit) {
             fragments: &[
                 StaticAbilityFragment::ExpiringManaBecomesBlack,
                 StaticAbilityFragment::ExpiringManaBecomesRed,
+                StaticAbilityFragment::ExpiringManaBecomesColorless,
             ],
         }],
         ..opener(2, 2)
@@ -269,7 +270,8 @@ fn expiry(audit: &mut Audit) {
         .rules("Bear Cub", &PROVIDER)
         .start(audit);
     t.pass();
-    t.first(K::ManaExpiryReplacement);
+    assert_eq!(t.kind(), K::ManaExpiryReplacement);
+    t.act(Action::ChooseColorlessManaExpiryReplacement);
 }
 
 #[test]

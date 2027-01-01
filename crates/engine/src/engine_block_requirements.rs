@@ -68,6 +68,13 @@ enum BlockTargetCandidates {
     RemainingQualified,
 }
 
+struct LureGroup {
+    attacker: CardId,
+    minimum: usize,
+    maximum: usize,
+    eligible: Vec<(CardId, CardId)>,
+}
+
 struct TargetProgress<'a> {
     card: CardId,
     late: bool,
@@ -192,8 +199,10 @@ impl Game {
                             fragment,
                             StaticAbilityFragment::MustBeBlocked
                                 | StaticAbilityFragment::AttachedAttackerMustBeBlocked
+                                | StaticAbilityFragment::AttachedAttackerMustBeBlockedByAll
                                 | StaticAbilityFragment::AttachedAttackerMustBeBlockedByType(_)
                                 | StaticAbilityFragment::BlocksEachCombat
+                                | StaticAbilityFragment::AttachedCreatureBlocksEachCombat
                                 | StaticAbilityFragment::MustBeBlockedByAll
                         )
                     })
@@ -376,9 +385,12 @@ impl Game {
         // A requirement applies once to each blocker, including a late entrant
         // or one with no printed abilities. Multiple activations add weight.
         let global = if attacking {
-            0
+            ability_evaluation::static_combat_requirements(self)
+                .attached_lure_count(self.object_ref(id))
         } else {
             self.opposing_block_choices(object.controller)
+                + ability_evaluation::static_combat_requirements(self)
+                    .attached_block_count(self.object_ref(id))
         };
         global
             + object
@@ -593,7 +605,7 @@ impl Game {
                     break;
                 }
                 visited += 1;
-                let minimum = self.minimum_blockers(a.card);
+                let minimum = self.complete_block_minimum(a.card);
                 let one = self.attacker_at_most_one_blocker(a.card);
                 if one && (minimum > 1 || n > 1) {
                     if n > 0 {
@@ -785,8 +797,8 @@ impl Game {
 
     pub(in crate::engine) fn block_requirements_preserved(
         &self,
-        blocker: CardId,
-        attacker: CardId,
+        prefix: &[(CardId, CardId)],
+        proposed: Option<(CardId, CardId)>,
         taxes: &combat_restrictions::BlockTaxes,
         prefix_cost: u32,
         fundable: &mut dyn FnMut(u32) -> bool,
@@ -794,8 +806,8 @@ impl Game {
         if !self.any_block_requirement() || taxes.uniform != 0 && !taxes.has_source_tax() {
             return true;
         }
-        let mut selected = self.state.selected_blocks.clone();
-        selected.push((blocker, attacker));
+        let mut selected = legality_work::rows(prefix).to_vec();
+        selected.extend(proposed);
         let payers = taxes.any().then(|| BlockSelections::from_pairs(&selected));
         let allowed = payers.as_ref().map(|selected| AllowedPaidBlockers {
             taxes,
@@ -880,12 +892,14 @@ impl Game {
     // Each blocker has already been checked against its target, with no
     // priority between declarations. Count requirements against the actual
     // pairs, even if the optimizer only considered a prefix of the army.
-    fn submitted_block_score(&self, chosen: &[(CardId, CardId)]) -> usize {
+    // Favor the submission on uncertain static checks. An alternative
+    // earns points only for requirements proven active.
+    fn declaration_block_score(&self, chosen: &[(CardId, CardId)], upper: bool) -> usize {
         let mut counts = legality_work::table(0usize, self.state.objects.len());
         let selections = BlockSelections::from_pairs(chosen);
         let mut seen = linear::IdSet::default();
         let mut score = 0;
-        let mut checks = StaticChecks::new(true);
+        let mut checks = StaticChecks::new(upper);
         legality_work::relation_reads(chosen.len());
         for &(blocker, attacker) in chosen {
             counts[attacker as usize] += 1;
@@ -959,6 +973,176 @@ impl Game {
         score
     }
 
+    // The same blocker may cover several attackers. It still cannot be
+    // its own company when forbidden to block alone.
+    fn lure_assignment_score(&self, pairs: &[(CardId, CardId)]) -> usize {
+        let Some(&(first, _)) = pairs.first() else {
+            return 0;
+        };
+        if self.combat_requires_company(first)
+            && legality_work::rows(pairs)
+                .iter()
+                .all(|&(id, _)| id == first)
+        {
+            return 0;
+        }
+        self.declaration_block_score(pairs, false)
+    }
+
+    fn mixed_lure_score(
+        &self,
+        groups: &[LureGroup],
+        capacities: &[usize],
+        mut pairs: Vec<(CardId, CardId)>,
+    ) -> usize {
+        let mut remaining = legality_work::rows(capacities).to_vec();
+        let mut counts = legality_work::table(0usize, capacities.len());
+        for &(blocker, attacker) in legality_work::rows(&pairs) {
+            if remaining[blocker as usize] == 0 {
+                return 0;
+            }
+            remaining[blocker as usize] -= 1;
+            counts[attacker as usize] += 1;
+        }
+        // Reserve complete groups first, then fill additional slots. A
+        // failed minimum (menace, all defenders) consumes no capacity.
+        // Each group occurs once per pass, even for unlimited blockers.
+        for reserve in [true, false] {
+            let selected = BlockSelections::from_pairs(legality_work::rows(&pairs));
+            for group in groups {
+                let count = &mut counts[group.attacker as usize];
+                let limit = if reserve {
+                    group.minimum
+                } else {
+                    group.maximum
+                };
+                let begin = pairs.len();
+                for &(id, attacker) in legality_work::rows(&group.eligible) {
+                    if *count + (pairs.len() - begin) >= limit {
+                        break;
+                    }
+                    if remaining[id as usize] != 0 && !selected.contains(id, attacker) {
+                        pairs.push((id, attacker));
+                    }
+                }
+                let added = pairs.len() - begin;
+                if *count + added < group.minimum {
+                    pairs.truncate(begin);
+                    continue;
+                }
+                *count += added;
+                for &(id, _) in legality_work::rows(&pairs[begin..]) {
+                    remaining[id as usize] -= 1;
+                }
+            }
+        }
+        self.lure_assignment_score(&pairs)
+    }
+
+    /// Compare a fixed number of lures against the full defense. Prefer
+    /// started groups among ties, but keep disjoint evasion alternatives.
+    fn best_lure_score(&self, paid: Option<AllowedPaidBlockers<'_>>) -> usize {
+        let mut temporary = linear::IdMap::<usize>::default();
+        if let Some(rules) = &self.state.combat_rules {
+            for &object in legality_work::rows(&rules.all_blockers_required) {
+                *temporary.entry(linear::identity(Some(object))) += 1;
+            }
+        }
+        let mut assigned = legality_work::table(0usize, self.state.objects.len());
+        for &(_, attacker) in legality_work::rows(&self.state.selected_blocks) {
+            assigned[attacker as usize] += 1;
+        }
+        let mut checks = StaticChecks::new(false);
+        let mut retained = legality_work::table(false, assigned.len());
+        let mut candidates = Vec::with_capacity(MAX_TARGETS);
+        for a in legality_work::rows(&self.state.attackers) {
+            let weight = self.intrinsic_block_requirements(a.card, true, &mut checks)
+                + temporary
+                    .get(linear::identity(Some(self.object_ref(a.card))))
+                    .copied()
+                    .unwrap_or_default();
+            if weight == 0 {
+                continue;
+            }
+            retained[a.card as usize] = true;
+            let rank = (weight, assigned[a.card as usize]);
+            let position = candidates.partition_point(|&(key, _)| key >= rank);
+            if position < MAX_TARGETS {
+                if candidates.len() == MAX_TARGETS {
+                    candidates.pop();
+                }
+                candidates.insert(position, (rank, a.card));
+            }
+        }
+        let mut groups: Vec<_> = candidates
+            .into_iter()
+            .filter_map(|(_, attacker)| {
+                let minimum = self.complete_block_minimum(attacker);
+                let maximum = if self.attacker_at_most_one_blocker(attacker) {
+                    1
+                } else {
+                    usize::MAX
+                };
+                (minimum <= maximum).then_some(LureGroup {
+                    attacker,
+                    minimum,
+                    maximum,
+                    eligible: Vec::new(),
+                })
+            })
+            .collect();
+        if groups.is_empty() {
+            return 0;
+        }
+        let query = self.characteristic_query();
+        let mut capacities = legality_work::table(0usize, assigned.len());
+        let mut choices = legality_work::table(0usize, assigned.len());
+        for (index, object) in self.state.objects.rows().enumerate() {
+            let id = index as CardId;
+            if object.zone != Zone::Battlefield
+                || object.controller == self.state.active
+                || object.tapped
+                || paid.is_some_and(|allowed| !allowed.permits(id))
+                || !self.can_be_blocker_with(id, || query.stats(id))
+            {
+                continue;
+            }
+            capacities[index] = self.blocker_capacity(id);
+            legality_work::charge(groups.len());
+            for group in &mut groups {
+                if self.can_block_eligible_pair(id, group.attacker) {
+                    group.eligible.push((id, group.attacker));
+                    choices[index] += 1;
+                }
+            }
+        }
+        let mut best = 0;
+        for group in &mut groups {
+            // Prefer defenders with fewer alternatives when filling a
+            // minimum. A reach blocker may be needed by a flying lure.
+            linear::order(&mut group.eligible, |&(id, _)| choices[id as usize] as u128);
+            let n = group.maximum.min(group.eligible.len());
+            if n >= group.minimum {
+                best = best.max(self.lure_assignment_score(&group.eligible[..n]));
+            }
+        }
+        if groups.len() > 1 {
+            best = best.max(self.mixed_lure_score(&groups, &capacities, Vec::new()));
+            // The submission may already have formed profitable groups.
+            // Keep whole groups so their minima remain satisfied and use
+            // spare slots or blockers assigned to non-lures elsewhere.
+            let kept: Vec<_> = legality_work::rows(&self.state.selected_blocks)
+                .iter()
+                .copied()
+                .filter(|&(_, attacker)| retained[attacker as usize])
+                .collect();
+            if !kept.is_empty() {
+                best = best.max(self.mixed_lure_score(&groups, &capacities, kept));
+            }
+        }
+        best
+    }
+
     /// When a large combat exceeds the weighted table, an additional free
     /// block still witnesses a strictly better declaration. Check only unused
     /// blockers, so a complete prefix cannot hide the next required creature.
@@ -979,14 +1163,27 @@ impl Game {
         if available.is_empty() {
             return false;
         }
+        let every_creature = self.opposing_block_choices(self.state.active.other()) != 0;
+        let mut checks = StaticChecks::new(false);
         let mut remaining = MAX_PAIRS;
         for attacker in self.block_target_witnesses(&started) {
+            // Without a general requirement to block, only a lure proves
+            // that adding any free eligible blocker improves this score.
+            if !every_creature
+                && self.intrinsic_block_requirements(attacker, true, &mut checks) == 0
+                && !self.state.combat_rules.as_ref().is_some_and(|rules| {
+                    legality_work::rows(&rules.all_blockers_required)
+                        .contains(&self.object_ref(attacker))
+                })
+            {
+                continue;
+            }
             let one = self.attacker_at_most_one_blocker(attacker);
             let started = started[attacker as usize];
             let minimum = if started {
                 1
             } else {
-                self.minimum_blockers(attacker)
+                self.complete_block_minimum(attacker)
             };
             if one && (started || minimum > 1) {
                 continue;
@@ -1032,11 +1229,15 @@ impl Game {
         });
         let maximum = self.block_score(&[], allowed);
         let known = maximum.possible.unwrap_or(0);
-        if known != 0 && self.submitted_block_score(&self.state.selected_blocks) < known {
+        let submitted = std::cell::LazyCell::new(|| {
+            self.declaration_block_score(&self.state.selected_blocks, true)
+        });
+        if known != 0 && *submitted < known {
             return false;
         }
-        maximum.complete
-            || self.opposing_block_choices(self.state.active.other()) == 0
-            || !self.free_required_block_available(taxes)
+        maximum.complete || {
+            let lure = self.best_lure_score(allowed);
+            (lure == 0 || *submitted >= lure) && !self.free_required_block_available(taxes)
+        }
     }
 }

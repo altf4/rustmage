@@ -18,6 +18,7 @@ rustmage-cards-akh = { path = "../cards/akh", version = "=0.1.0" }
 rustmage-cards-bfz = { path = "../cards/bfz", version = "=0.1.0" }
 rustmage-cards-big = { path = "../cards/big", version = "=0.1.0" }
 rustmage-cards-blb = { path = "../cards/blb", version = "=0.1.0" }
+rustmage-cards-bng = { path = "../cards/bng", version = "=0.1.0" }
 rustmage-cards-bro = { path = "../cards/bro", version = "=0.1.0" }
 rustmage-cards-cmm = { path = "../cards/cmm", version = "=0.1.0" }
 rustmage-cards-ddg = { path = "../cards/ddg", version = "=0.1.0" }
@@ -44,6 +45,7 @@ rustmage-cards-hou = { path = "../cards/hou", version = "=0.1.0" }
 rustmage-cards-iko = { path = "../cards/iko", version = "=0.1.0" }
 rustmage-cards-inr = { path = "../cards/inr", version = "=0.1.0" }
 rustmage-cards-jmp = { path = "../cards/jmp", version = "=0.1.0" }
+rustmage-cards-jou = { path = "../cards/jou", version = "=0.1.0" }
 rustmage-cards-khm = { path = "../cards/khm", version = "=0.1.0" }
 rustmage-cards-kld = { path = "../cards/kld", version = "=0.1.0" }
 rustmage-cards-ktk = { path = "../cards/ktk", version = "=0.1.0" }

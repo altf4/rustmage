@@ -453,11 +453,22 @@ impl Game {
                     }
                     None
                 }
-                K::ReturnCombatDamageContributor => {
+                K::ReturnCombatDamageContributor | K::ExileBlockingOpponentLinked(_) => {
                     if let Some(event) = &item.event_object
-                        && matches!(event.facts, EventObjectFacts::CombatDamageCohort { .. })
+                        && matches!(
+                            (choice.kind, &event.facts),
+                            (
+                                K::ReturnCombatDamageContributor,
+                                EventObjectFacts::CombatDamageCohort { .. }
+                            ) | (
+                                K::ExileBlockingOpponentLinked(_),
+                                EventObjectFacts::BlockingOpponents
+                            )
+                        )
                     {
-                        picks.cohort.insert(linear::identity(Some(event.object)));
+                        if choice.kind == K::ReturnCombatDamageContributor {
+                            picks.cohort.insert(linear::identity(Some(event.object)));
+                        }
                         if let Some(sources) = &event.semantic_objects {
                             for &source in sources.iter() {
                                 if let DamageSourceRef::Object(object) = source {
@@ -777,7 +788,11 @@ impl Game {
         if choice.kind == EffectChoiceKind::KeepSharedCreatureTypes {
             return self.keep_shared_type_candidate(choice, object);
         }
-        if choice.kind == EffectChoiceKind::ReturnCombatDamageContributor {
+        if matches!(
+            choice.kind,
+            EffectChoiceKind::ReturnCombatDamageContributor
+                | EffectChoiceKind::ExileBlockingOpponentLinked(_)
+        ) {
             let item = &match self.state.resolving.as_ref() {
                 Some(value) => value,
                 None => return false,
@@ -5183,13 +5198,15 @@ impl Game {
         if matches!(
             choice.kind,
             EffectChoiceKind::ExileControlledLinked
+                | EffectChoiceKind::ExileBlockingOpponentLinked(_)
                 | EffectChoiceKind::ExileGraveyardLinked
                 | EffectChoiceKind::ExileFromHandLinked
                 | EffectChoiceKind::ExileFromHandLinkedFaceDownLook
         ) {
             let item = self.state.active_resolution().item.clone();
             let origin = match choice.kind {
-                EffectChoiceKind::ExileControlledLinked => Zone::Battlefield,
+                EffectChoiceKind::ExileControlledLinked
+                | EffectChoiceKind::ExileBlockingOpponentLinked(_) => Zone::Battlefield,
                 EffectChoiceKind::ExileGraveyardLinked => Zone::Graveyard,
                 EffectChoiceKind::ExileFromHandLinked
                 | EffectChoiceKind::ExileFromHandLinkedFaceDownLook => Zone::Hand,
@@ -5205,6 +5222,12 @@ impl Game {
                 })
                 .map(|object| object.card)
                 .collect::<Vec<_>>();
+            if let EffectChoiceKind::ExileBlockingOpponentLinked(link) = choice.kind {
+                let events = self.move_objects_raw(&ids, Zone::Exile);
+                self.remember_ability_linked_exile_events(&item, link, &events);
+                self.finish_zone_events(&events, &[]);
+                return false;
+            }
             let viewers = (choice.kind == EffectChoiceKind::ExileFromHandLinkedFaceDownLook)
                 .then_some(1 << item.controller.index());
             self.exile_objects_linked_with_visibility(&item, &ids, viewers);
@@ -6333,10 +6356,37 @@ impl Game {
         };
         let object = &self.state.objects[id as usize];
         let expected_zone = match instruction {
-            Instruction::ExileTargetAndSearchItsController { .. } => Zone::Battlefield,
+            Instruction::ExileTargetAndSearchItsController { .. }
+            | Instruction::ExileTargetAndSearchControllerIfExiledSubtype(_) => Zone::Battlefield,
             _ => Zone::Graveyard,
         };
         if !self.same_target_object(*bound) || object.zone != expected_zone {
+            return;
+        }
+        if let Instruction::ExileTargetAndSearchControllerIfExiledSubtype(subtype) = instruction {
+            // Only the controller comes from the battlefield. CR 400.7 and
+            // 608.2 track the physical card, including in a merged permanent.
+            let owner = object.controller;
+            let events = self.move_objects_raw(&[id], Zone::Exile);
+            let search = events
+                .iter()
+                .filter(|event| event.moved && event.destination == Zone::Exile)
+                .flat_map(ZoneChange::objects_after)
+                .find(|reference| {
+                    let card = &self.state.objects[reference.card as usize];
+                    card.is_card()
+                        && card.zone == Zone::Exile
+                        && self.object_ref(reference.card) == *reference
+                        && self.has_subtype(reference.card, subtype)
+                })
+                .map(|reference| ExileNameSearch::ExileMatches {
+                    owner,
+                    name: self.object_name(reference.card),
+                    remember_exiles: false,
+                    draw_for_hand: false,
+                });
+            self.state.active_resolution_mut().exile_name_search = search.map(Box::new);
+            self.finish_zone_events(&events, &[]);
             return;
         }
         let remember_exiles = matches!(

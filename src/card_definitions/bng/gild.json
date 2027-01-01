@@ -1,0 +1,68 @@
+{
+  "name": "Gild",
+  "catalogue_id": 19622,
+  "oracle_id": "a5530fac-0bae-451d-921d-0dd4865ec91d",
+  "facts_sha256": "fc3f89017fc51e0d4b93953ec17b66638ac39af0dad6fdc20a6639b0d93a17de",
+  "physical_metadata_sha256": "0f55f55bd2335210b6f04e1a6498cf9be5a2bf87dd2beac80a73133cad00e322",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/g/Gild.java",
+  "java_sha256": "10f81a963a4a72636ef77bcca1d54eac2c3f27d85191b7dd26c723932359ed9a",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/Effect.java",
+      "sha256": "92f49363848fa1b18215e3a0d516923e10d917638a38e5bbad73f274f6a1e917"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CreateTokenEffect.java",
+      "sha256": "3e8f27f61963a5e18ee548f257aebd310e6fd141c1a5798beb9f8c53f838ece3"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ExileTargetEffect.java",
+      "sha256": "de16f6773a323217ce61b5af02b0d191ff4f68a53102c88b9297d6096ccfa756"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/permanent/token/GoldToken.java",
+      "sha256": "fa3e18db95f8e68eb930200ab456a9e77d1c0f78b4954b753b5ecabd6f78baa2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/release-notes-2014-01-22",
+  "scryfall_reference": {
+    "scryfall_id": "8ce5e6c4-02c8-4602-96d6-19dad34f7804",
+    "set": "bng",
+    "collector_number": "73",
+    "uri": "https://scryfall.com/card/bng/73/gild?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/8ce5e6c4-02c8-4602-96d6-19dad34f7804",
+    "type_line": "Sorcery",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Abng+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "56b2c0be533223c346a29e12ef53aff4e6d31e37588e69783646ae456b2dabb1",
+    "oracle_text_sha256": "bdb33033e9a54870ee7587a80cffecd96067c39d52ceba86f400f70a33d7cc40"
+  },
+  "complete": true,
+  "rules_tests": [
+    "bng_black_red_graveyard_cards::gild_can_exile_a_token_and_its_tapped_gold_sacrifices_for_each_color"
+  ]
+}

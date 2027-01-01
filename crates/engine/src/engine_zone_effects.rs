@@ -50,6 +50,16 @@ impl Game {
         }
         // Surviving attackers remain blocked after their blockers leave combat.
     }
+    // These consequences apply to both a spell and the permanent it becomes.
+    // Knowledge of the face survives later changes (CR 708.5), while the
+    // haste from suspend ends on the first loss of control.
+    pub(super) fn begin_control_transfer(&mut self, object: ObjectRef, next: Player) {
+        let previous = self.state.objects[object.card as usize].controller;
+        self.end_suspend_haste(object);
+        self.remember_face_down_identity(object, previous);
+        self.remember_face_down_identity(object, next);
+    }
+
     pub(super) fn change_controller(&mut self, object: ObjectRef, controller: Player) {
         if !matches!(
             self.state.objects[object.card as usize].zone,
@@ -59,7 +69,7 @@ impl Game {
         {
             return;
         }
-        self.end_suspend_haste(object);
+        self.begin_control_transfer(object, controller);
         if self.state.objects[object.card as usize].zone == Zone::Stack {
             self.state.objects[object.card as usize].controller = controller;
             for spell in &mut self.state.stack {
@@ -69,9 +79,6 @@ impl Game {
             }
             return;
         }
-        let previous = self.state.objects[object.card as usize].controller;
-        self.remember_face_down_identity(object, previous);
-        self.remember_face_down_identity(object, controller);
         self.end_source_bound_exile_permissions(object);
         self.end_control_linked_effects(object);
         self.expire_source_control_grants(&[object]);
@@ -281,23 +288,35 @@ impl Game {
                 + v.len() * std::mem::size_of::<TemporaryControlView>()
         })
     }
-    pub(super) fn return_target_and_attached_auras_to_hand(&mut self, item: &SpellView) {
-        let Some(target) = self
-            .target_batch_cards(&item.targets)
-            .find(|&id| self.on_battlefield(id))
-        else {
+    pub(super) fn distinct_battlefield_targets(&self, item: &SpellView) -> Vec<CardId> {
+        let mut seen = linear::IdSet::default();
+        self.target_batch_cards(&item.targets)
+            .filter(|&id| self.on_battlefield(id) && seen.insert(id))
+            .collect()
+    }
+
+    pub(super) fn move_targets_and_attached_auras(&mut self, item: &SpellView, zone: Zone) {
+        let mut cards = self.distinct_battlefield_targets(item);
+        if cards.is_empty() {
             return;
-        };
-        let recipient = self.object_ref(target);
+        }
+        // Freeze the original recipients. Exclude Equipment and any Aura
+        // attached to an Aura instead of one of the targeted creatures.
+        let targets = linear::IdSet::cards(&cards);
         let query = self.characteristic_query();
-        let auras = self.state.attachment_sources.iter().copied().filter(|&id| {
+        for &id in legality_work::rows(&self.state.attachment_sources) {
             let attachment = &self.state.objects[id as usize];
-            attachment.zone == Zone::Battlefield
-                && attachment.attached_to == Some(recipient)
+            if attachment.zone == Zone::Battlefield
+                && let Some(recipient) = attachment.attached_to
+                && targets.contains(recipient.card)
+                && self.object_ref(recipient.card) == recipient
+                && !targets.contains(id)
                 && ability_world::CharacteristicWorld::is_aura(&query, id)
-        });
-        let cards: Vec<_> = std::iter::once(target).chain(auras).collect();
-        let events = self.move_objects_raw(&cards, Zone::Hand);
+            {
+                cards.push(id);
+            }
+        }
+        let events = self.move_objects_raw(&cards, zone);
         self.finish_zone_events(&events, &[]);
     }
 
@@ -643,6 +662,26 @@ impl Game {
         self.reveal_and_exile_matching_hand_and_graveyard(controller, |query, id| {
             crate::card_names::same_name(query.name(id), name)
         });
+    }
+    pub(super) fn grow_target_creature_name_group(
+        &mut self,
+        item: &SpellView,
+        power: i32,
+        toughness: i32,
+    ) {
+        use ability_world::CharacteristicWorld;
+        let Some((_, _, ids)) = self.target_name_group(item, |query, id, _, _| {
+            query.kinds(id) & crate::cards::CREATURE_KIND != 0
+        }) else {
+            return;
+        };
+        let stats = Stats {
+            power: power.into(),
+            toughness: toughness.into(),
+        };
+        for id in ids {
+            self.state.objects[id as usize].growth += stats;
+        }
     }
     pub(super) fn destroy_target_name_group(&mut self, item: &SpellView) {
         let Some((_, _, ids)) = self.target_name_group(item, |_, _, _, _| true) else {
