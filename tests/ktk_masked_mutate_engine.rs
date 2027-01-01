@@ -165,6 +165,30 @@ fn turning_the_whole_merge_up_restores_the_previously_concealed_tokens_abilities
 }
 
 #[test]
+fn a_copy_applied_after_the_covering_mutation_survives_turn_up_until_expiry() {
+    use rustmage_core::engine::temporary_copy::CopyDeadline;
+
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &HOST)]);
+    let (mut game, host, _, _) = merge(true);
+    game.apply_temporary_copy(
+        host,
+        CopyRecipe::new(Card::HillGiant),
+        CopyDeadline::EndOfTurn,
+    );
+    game.turn_permanent_face_down(host);
+    assert!(game.turn_manifest_face_up(host, P));
+    let copied = game.object_view(host.card);
+    assert_eq!(copied.name, "Hill Giant");
+    assert!(!copied.keywords.contains(Keywords::FLYING));
+    assert!(!copied.keywords.contains(Keywords::VIGILANCE));
+    assert!(game.expire_temporary_copies(true));
+    let restored = game.object_view(host.card);
+    assert_eq!(restored.name, "Dreamtail Heron");
+    assert!(restored.keywords.contains(Keywords::FLYING));
+    assert!(restored.keywords.contains(Keywords::VIGILANCE));
+}
+
+#[test]
 fn copy_expiry_under_a_new_top_retains_only_the_face_up_mutators_abilities() {
     use rustmage_core::engine::temporary_copy::CopyDeadline;
 
