@@ -16,12 +16,17 @@ use std::ops::RangeBounds;
 thread_local! {
     static LAYERED_STAT_WORK: std::cell::Cell<(usize, usize)> = const { std::cell::Cell::new((0, 0)) };
     static CONTRIBUTOR_KEYWORD_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+    static ATTACHMENT_EFFECT_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
 
 #[cfg(feature = "test-support")]
 impl Game {
     pub fn take_layered_stat_work() -> (usize, usize) {
         LAYERED_STAT_WORK.replace((0, 0))
+    }
+
+    pub fn take_attachment_effect_rows() -> usize {
+        ATTACHMENT_EFFECT_ROWS.replace(0)
     }
 
     pub fn take_contributor_keyword_rows() -> usize {
@@ -1540,6 +1545,8 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         }
         let contributors = self.contributor_providers();
         let sources = self.attachment_sources_for(contributors.as_deref(), id);
+        #[cfg(feature = "test-support")]
+        ATTACHMENT_EFFECT_ROWS.set(ATTACHMENT_EFFECT_ROWS.get().saturating_add(sources.len()));
         for &source in sources {
             let object = self.object(source);
             if object.zone != Zone::Battlefield {

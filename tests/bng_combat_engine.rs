@@ -1150,6 +1150,7 @@ fn whole_defense_lure_checks_share_one_attachment_pass_across_all_defenders() {
             game.record_block(id, lure);
         }
         Game::take_live_attachment_rule_rows();
+        Game::take_attachment_effect_rows();
         Game::take_static_block_rule_rows();
         Game::take_block_pair_checks();
         let finish = Action::FinishBlockers;
@@ -1158,6 +1159,13 @@ fn whole_defense_lure_checks_share_one_attachment_pass_across_all_defenders() {
             Some(true),
         );
         let rows = Game::take_static_block_rule_rows() + Game::take_live_attachment_rule_rows();
+        // The same attacker's keywords and stats can read its attachments
+        // at the fixed group checks, never once per opposing creature.
+        let effects = Game::take_attachment_effect_rows();
+        assert!(
+            effects <= 16 * attachments,
+            "{attachments} attachments, {defenders} defenders, {effects} effect rows"
+        );
         let pairs = Game::take_block_pair_checks();
         assert!(pairs >= defenders && pairs <= 192 + defenders, "{pairs}");
         assert_eq!(
