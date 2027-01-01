@@ -61,5 +61,8 @@
     "response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
     "oracle_text_sha256": "7f2361323a32c472456ba77fa19dde6054307c5743c1a71a37ba6ecec1f05124"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "jou_green_aura_cards::flashed_dictate_applies_to_both_players_lands_and_not_creature_mana"
+  ]
 }

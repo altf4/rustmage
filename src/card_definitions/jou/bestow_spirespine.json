@@ -96,5 +96,8 @@
     "response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
     "oracle_text_sha256": "dd281d6a024143fd089efd83df41fc8d0c858e8e5699d54c14dd4f7586625d1d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "jou_green_aura_cards::spirespine_must_block_as_a_creature_and_obliges_its_bearer_while_bestowed"
+  ]
 }

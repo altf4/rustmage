@@ -106,5 +106,8 @@
     "response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
     "oracle_text_sha256": "04d570ac64efb4655c0f1a649546d2591250aa106f64bca552f37629ea9042b3"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "jou_green_aura_cards::market_festival_gives_both_color_choices_to_the_enchanted_land_controller"
+  ]
 }
