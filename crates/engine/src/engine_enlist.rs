@@ -1,5 +1,6 @@
 //! Enlist is an optional attack cost and a linked, untargeted trigger.
 use super::ability_world::CharacteristicWorld;
+use super::funding::AttackReturnWorld;
 use super::*;
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -171,8 +172,9 @@ impl Game {
             if object.zone != Zone::Exile || object.owner != player || !object.is_card() {
                 continue;
             }
-            let kinds = object.card.front_face().kind_mask();
-            if kinds & crate::cards::CREATURE_KIND == 0
+            let card = object.card.front_face();
+            let kinds = card.kind_mask();
+            if kinds & crate::cards::CREATURE_KIND == 0 && card.entry_copy().is_none()
                 || world.battlefield_entry_prohibited(id, kinds, false)
             {
                 continue;
@@ -196,18 +198,40 @@ impl Game {
         releases
     }
 
-    fn returning_enlist_candidate(&self, id: CardId, player: Player) -> bool {
-        let movement = self.entry_move(id, Zone::Battlefield, false);
-        if self.raw_entry_controller(&movement.before, Zone::Battlefield, Some(player))
-            != Some(player)
-            || self.enters_tapped_for(id, player)
-        {
+    pub(super) fn returning_enlist_candidate(
+        &self,
+        id: CardId,
+        player: Player,
+        models: &mut usize,
+    ) -> bool {
+        if self.exiles_uncast_creature_entries() {
             return false;
         }
-        self.ghost_entry_preview(&movement).is_some_and(|view| {
-            view.is_creature()
-                && (view.keywords.contains(Keywords::HASTE)
-                    || self.preview_entry_riot(&movement).is_some())
+        self.released_attack_cost_form(id, crate::cards::CREATURE_KIND, models, |movement| {
+            // A printed noncreature may be entering as a creature copy.
+            // Check tap effects and haste against that same prospective form.
+            if self.raw_entry_controller(&movement.before, Zone::Battlefield, Some(player))
+                != Some(player)
+                || movement.intrinsic_entry_card().is_some_and(|card| {
+                    self.self_entry_definition_requires_tapped(card, id, player)
+                })
+            {
+                return false;
+            }
+            self.ghost_entry_preview(movement).is_some_and(|view| {
+                view.is_creature()
+                    && (view.keywords.contains(Keywords::HASTE)
+                        || self.preview_entry_riot(movement).is_some())
+                    && !self.external_entry_kinds_require_tapped(
+                        view.kinds,
+                        player,
+                        view.card.is_basic_land(),
+                        view.snow,
+                    )
+                    && !self.state.static_sources.iter().any(|&source| {
+                        entry_tap::subtype_entry_tap_provider(self, source, Some(&view))
+                    })
+            })
         })
     }
 
@@ -252,6 +276,8 @@ impl Game {
             }
         }
         let mut projections = 0;
+        let mut models = combat_menu::CLASSES;
+        let payment = std::cell::LazyCell::new(|| self.attack_return_projection(player));
         for index in self.entry_candidate_ids(only) {
             legality_work::charge(1);
             let reference = self.object_ref(index as CardId);
@@ -270,7 +296,7 @@ impl Game {
                     continue;
                 }
                 projections += 1;
-                if !self.returning_enlist_candidate(reference.card, player) {
+                if !payment.can_release_contributor(*source, reference.card, player, &mut models) {
                     continue;
                 }
             } else if !eligible_contributor(self, player, reference) {
@@ -334,7 +360,7 @@ impl Game {
             .flat_map(|enlist| enlist.slots.iter().filter_map(|slot| slot.contributor))
     }
 
-    pub(super) fn enlist_payable_in<W: CharacteristicWorld + ?Sized>(
+    pub(super) fn enlist_payable_in<W: AttackReturnWorld + ?Sized>(
         &self,
         world: &W,
         player: Player,
@@ -342,7 +368,7 @@ impl Game {
         self.enlist_costs_payable(world, player, None)
     }
 
-    pub(super) fn enlist_payable_after_return<W: CharacteristicWorld + ?Sized>(
+    pub(super) fn enlist_payable_after_return<W: AttackReturnWorld + ?Sized>(
         &self,
         world: &W,
         player: Player,
@@ -352,7 +378,7 @@ impl Game {
         self.enlist_costs_payable(world, player, Some((remaining, departing)))
     }
 
-    fn enlist_costs_payable<W: CharacteristicWorld + ?Sized>(
+    fn enlist_costs_payable<W: AttackReturnWorld + ?Sized>(
         &self,
         world: &W,
         player: Player,
@@ -361,6 +387,9 @@ impl Game {
         let departing = projection.map(|(_, source)| source);
         let releases =
             std::cell::LazyCell::new(|| self.enlist_release_sources(world, player, departing));
+        let payment = std::cell::LazyCell::new(|| world.attack_return_projection(player));
+        let mut models = combat_menu::CLASSES;
+        let mut checked = Vec::new();
         let mut required = linear::IdSet::default();
         for object in self.enlist_contributors() {
             if eligible_contributor(world, player, object) {
@@ -374,6 +403,15 @@ impl Game {
             let Some(Some(source)) = releases.get(object.card as usize) else {
                 return false;
             };
+            let key = (world.object(object.card).card, *source);
+            if !legality_work::rows(&checked).contains(&key) {
+                if checked.len() == combat_menu::CLASSES
+                    || !payment.can_release_contributor(*source, object.card, player, &mut models)
+                {
+                    return false;
+                }
+                checked.push(key);
+            }
             if Some(*source) != departing || world.reference(source.card) == *source {
                 required.insert(linear::identity(Some(*source)));
             }

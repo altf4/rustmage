@@ -8403,6 +8403,35 @@ impl AttackReturnWorld for FundingState<'_> {
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+impl FundingState<'_> {
+    // Evaluate the creature on the board where the releasing source is
+    // already gone. A different return may have removed the haste grant
+    // or the only available copy model since the contributor was chosen.
+    pub(super) fn can_release_contributor(
+        &self,
+        source: ObjectRef,
+        id: CardId,
+        player: Player,
+        models: &mut usize,
+    ) -> bool {
+        let mut check = |next: &FundingState<'_>| {
+            if next.reference(source.card) == source {
+                return false;
+            }
+            let board = next.projected_event_game();
+            ability_evaluation::during_visit(&board, || {
+                board.returning_enlist_candidate(id, player, models)
+            })
+        };
+        if self.reference(source.card) == source {
+            self.cost_departures(&[source], Zone::Hand, &mut check)
+        } else {
+            check(self)
+        }
+    }
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
     pub(super) fn combat_tax_fundable(&self, player: Player, generic: u32) -> bool {
         if generic == 0
@@ -8585,19 +8614,12 @@ impl Game {
         false
     }
 
-    // Bound new entry projections across the entire payment inventory.
-    // A matching model is only evidence of a possible payment. The actual
-    // non-targeted copy choice still belongs to the entering controller.
     fn released_enchantment_for_attack(
         &self,
         link: &ExileLink,
         player: Player,
         models: &mut usize,
     ) -> bool {
-        let mut movement = self.entry_move(link.exiled.card, Zone::Battlefield, false);
-        movement.refresh_printed_entry_abilities(self, &mut None, |entry| {
-            self.ghost_entry_preview(&entry.replacement_preview())
-        });
         let exiles_creatures = self.exiles_uncast_creature_entries();
         let payable = |entry: &entries::EntryMove| {
             entry.controller == player
@@ -8611,6 +8633,28 @@ impl Game {
                         link.source,
                     ))
         };
+        self.released_attack_cost_form(
+            link.exiled.card,
+            crate::cards::ENCHANTMENT_KIND,
+            models,
+            payable,
+        )
+    }
+
+    // Bound new entry projections across the entire payment inventory.
+    // A matching model is only evidence of a possible payment. The actual
+    // non-targeted copy choice still belongs to the entering controller.
+    pub(super) fn released_attack_cost_form(
+        &self,
+        id: CardId,
+        kinds: u16,
+        models: &mut usize,
+        payable: impl Fn(&entries::EntryMove) -> bool,
+    ) -> bool {
+        let mut movement = self.entry_move(id, Zone::Battlefield, false);
+        movement.refresh_printed_entry_abilities(self, &mut None, |entry| {
+            self.ghost_entry_preview(&entry.replacement_preview())
+        });
         if payable(&movement) {
             return true;
         }
@@ -8623,7 +8667,7 @@ impl Game {
         for (index, object) in legality_work::rows(&self.state.objects).iter().enumerate() {
             let id = index as CardId;
             if !matches!(object.zone, Zone::Battlefield | Zone::Graveyard)
-                || self.recipe(id).kinds() & crate::cards::ENCHANTMENT_KIND == 0
+                || self.recipe(id).kinds() & kinds == 0
                 || !entry_copies::candidate(self, &movement, &entering, id)
             {
                 continue;

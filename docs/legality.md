@@ -295,8 +295,16 @@ permanent, a contributor is reserved or the remaining costs require a
 linked return. The indexed menu checks up to 64 such departures. An exact
 raw return receives its own check. A projected board checks up to 64
 distinct Aura and source pairs, sharing the stat query across possible
-hosts. Finish the declaration after replacement choices and linked entries
-so that the right permanents observe each cost and the attack itself.
+hosts. The preview also bounds exceptional entrant forms and copy models
+to 64 each. These limits can omit a payment requiring a later witness.
+
+Enlist can reserve a public exiled card that would return untapped with
+haste. The menu previews up to 64 linked entrants and checks a raw proposal
+separately. A reservation follows the exact card into play. Only then may
+it tap. Recheck haste after each proposed departure, including removing a
+grant or a possible copy model. Finish the declaration after replacement
+choices and linked entries so that the right permanents observe each cost
+and the attack itself.
 
 The player supplies attacker and blocker pairs. Check each pair and
 declaration restrictions, including minimum numbers of blockers. For
