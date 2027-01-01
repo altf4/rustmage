@@ -407,6 +407,12 @@ fn a_released_opposing_enchantment_can_pay_enlist_after_control_replacement() {
     };
     let mut no_haste = g.clone();
     no_haste.move_object(support[1], Zone::Hand);
+    put(
+        &mut no_haste,
+        P,
+        "Leyline of Anticipation",
+        Zone::Battlefield,
+    );
     reject(&mut no_haste, choice.clone());
     branch(&mut g, choice);
     branch(&mut g, Action::ChooseAttackReturn { object });
@@ -1144,12 +1150,16 @@ fn a_released_copy_can_enlist_only_with_a_hasty_model() {
     }
 }
 
-// Impersonator has mana value two while copying Bear Cub, so the first
-// Lockdown exiles both. Only the other prison holds the haste provider.
-fn separate_copy_releases(
-    g: &mut Game,
-    provider: &str,
-) -> (ObjectRef, ObjectRef, ObjectRef, CardId) {
+fn lockdown(g: &mut Game) -> ObjectRef {
+    let prison = put(g, P, "Temporary Lockdown", Zone::Hand);
+    cast(g, prison, None);
+    settle(g);
+    g.object_ref(prison)
+}
+
+// Impersonator has mana value two while copying Bear Cub, so Lockdown
+// exiles both. It can choose a new model only after the prison leaves.
+fn locked_copy(g: &mut Game) -> (ObjectRef, ObjectRef) {
     let bear = put(g, P, "Bear Cub", Zone::Battlefield);
     let copy = put(g, P, "Clever Impersonator", Zone::Hand);
     cast(g, copy, None);
@@ -1159,18 +1169,158 @@ fn separate_copy_releases(
     act(g, Action::ChooseEntryCopy { object });
     settle(g);
     assert_eq!(g.object_view(copy).name, "Bear Cub");
-    let lock = |g: &mut Game| {
-        let prison = put(g, P, "Temporary Lockdown", Zone::Hand);
-        cast(g, prison, None);
-        settle(g);
-        g.object_ref(prison)
-    };
-    let first = lock(g);
+    let first = lockdown(g);
     assert_eq!(g.object_view(copy).zone, Zone::Exile);
+    (first, g.object_ref(copy))
+}
+
+fn separate_copy_releases(
+    g: &mut Game,
+    provider: &str,
+) -> (ObjectRef, ObjectRef, ObjectRef, CardId) {
+    let (first, copy) = locked_copy(g);
     let body = put(g, P, provider, Zone::Battlefield);
-    let second = lock(g);
+    let second = lockdown(g);
     assert_eq!(g.object_view(body).zone, Zone::Exile);
-    (first, second, g.object_ref(copy), body)
+    (first, second, copy, body)
+}
+
+#[test]
+fn a_released_copy_cannot_use_different_models_for_enlist_and_a_second_return() {
+    let mut g = scenario(P);
+    let (prison, copy) = locked_copy(&mut g);
+    let leyline = put(
+        &mut g,
+        P.other(),
+        "Leyline of Anticipation",
+        Zone::Battlefield,
+    );
+    let goblin = put(&mut g, P.other(), "Raging Goblin", Zone::Battlefield);
+    let [a, b] = [(); 2].map(|()| put(&mut g, P, "Floodtide Serpent", Zone::Battlefield));
+    let attacker = put(&mut g, P, "Benalish Faithbonder", Zone::Battlefield);
+    let enlist = Action::ChooseEnlist {
+        contributor: Some(copy),
+    };
+
+    // Either payment is possible on its own.
+    let mut one = g.clone();
+    select_attackers(&mut one, &[a, attacker]);
+    act(&mut one, Action::FinishAttackers);
+    branch(&mut one, enlist.clone());
+    branch(&mut one, Action::ChooseAttackReturn { object: prison });
+    let object = Some(one.object_ref(goblin));
+    branch(&mut one, Action::ChooseEntryCopy { object });
+    assert!(one.object_view(copy.card).tapped);
+
+    select_attackers(&mut g, &[a, b, attacker]);
+    act(&mut g, Action::FinishAttackers);
+    let mut two = g.clone();
+    act(&mut two, Action::ChooseEnlist { contributor: None });
+    branch(&mut two, Action::ChooseAttackReturn { object: prison });
+    let object = Some(two.object_ref(leyline));
+    branch(&mut two, Action::ChooseEntryCopy { object });
+    let object = two.object_ref(copy.card);
+    branch(&mut two, Action::ChooseAttackReturn { object });
+    assert_eq!(two.state.attackers.len(), 3);
+
+    // One Impersonator cannot be a Goblin and a Leyline at once.
+    assert!(!g.legal_actions().contains(&enlist));
+    reject(&mut g, enlist);
+}
+
+#[test]
+fn one_released_enchantment_creature_can_enlist_then_pay_the_second_return() {
+    let mut g = scenario(P);
+    let (prison, copy) = locked_copy(&mut g);
+    // The first hasty model is insufficient. The Courser can do both.
+    let goblin = put(&mut g, P.other(), "Raging Goblin", Zone::Battlefield);
+    let courser = put(&mut g, P.other(), "Nyxborn Courser", Zone::Battlefield);
+    let samut = put(&mut g, P, "Samut, Voice of Dissent", Zone::Battlefield);
+    put(&mut g, P.other(), "Archangel of Tithes", Zone::Battlefield);
+    let [a, b] = [(); 2].map(|()| put(&mut g, P, "Floodtide Serpent", Zone::Battlefield));
+    let attacker = put(&mut g, P, "Benalish Faithbonder", Zone::Battlefield);
+    g.state.players[P.index()].mana = [0, 0, 0, 0, 0, 3];
+    select_attackers(&mut g, &[a, b, attacker]);
+    let before = g.snapshot();
+    act(&mut g, Action::FinishAttackers);
+    let enlist = Action::ChooseEnlist {
+        contributor: Some(copy),
+    };
+    let mut sick = g.clone();
+    sick.move_object(samut, Zone::Hand);
+    reject(&mut sick, enlist.clone());
+    branch(&mut g, enlist);
+    reject(&mut g, Action::ChooseAttackReturn { object: prison });
+    branch(
+        &mut g,
+        Action::PayAttackCost {
+            payment: [0, 0, 0, 0, 0, 3],
+        },
+    );
+    branch(&mut g, Action::ChooseAttackReturn { object: prison });
+    let mut wrong = g.clone();
+    let object = Some(wrong.object_ref(goblin));
+    branch(&mut wrong, Action::ChooseEntryCopy { object });
+    branch(&mut wrong, Action::AbortAttackPayment);
+    assert_eq!(wrong.snapshot(), before);
+
+    let object = Some(g.object_ref(courser));
+    branch(&mut g, Action::ChooseEntryCopy { object });
+    let contributor = g.object_ref(copy.card);
+    assert_ne!(contributor, copy);
+    assert_eq!(g.object_view(copy.card).controller, P);
+    let payment = Action::ChooseAttackReturn {
+        object: contributor,
+    };
+    reject(&mut g, payment.clone());
+    branch(&mut g, Action::PayEnlist { contributor });
+    assert!(g.object_view(copy.card).tapped);
+    branch(&mut g, payment);
+    assert_eq!(g.object_view(copy.card).zone, Zone::Hand);
+    assert_eq!(g.object_view(copy.card).name, "Clever Impersonator");
+    assert!(!g.object_view(courser).tapped);
+    assert_eq!(g.state.attackers.len(), 3);
+    settle(&mut g);
+    assert_eq!(stats(&g, attacker), (3, 3));
+}
+
+#[test]
+fn a_return_cannot_remove_haste_if_the_copy_must_enlist_and_pay_another_return() {
+    let mut g = scenario(P);
+    let (prison, copy) = locked_copy(&mut g);
+    put(&mut g, P.other(), "Raging Goblin", Zone::Battlefield);
+    let courser = put(&mut g, P.other(), "Nyxborn Courser", Zone::Battlefield);
+    let haste = put(&mut g, P, "Temur Ascendancy", Zone::Battlefield);
+    let [a, b, c] = [(); 3].map(|()| put(&mut g, P, "Floodtide Serpent", Zone::Battlefield));
+    let attacker = put(&mut g, P, "Benalish Faithbonder", Zone::Battlefield);
+    select_attackers(&mut g, &[a, b, c, attacker]);
+    act(&mut g, Action::FinishAttackers);
+    branch(
+        &mut g,
+        Action::ChooseEnlist {
+            contributor: Some(copy),
+        },
+    );
+    let lose_haste = Action::ChooseAttackReturn {
+        object: g.object_ref(haste),
+    };
+    reject(&mut g, lose_haste.clone());
+    branch(&mut g, Action::ChooseAttackReturn { object: prison });
+    let object = Some(g.object_ref(courser));
+    branch(&mut g, Action::ChooseEntryCopy { object });
+    let contributor = g.object_ref(copy.card);
+    reject(&mut g, lose_haste.clone());
+    branch(&mut g, Action::PayEnlist { contributor });
+    branch(&mut g, lose_haste);
+    branch(
+        &mut g,
+        Action::ChooseAttackReturn {
+            object: contributor,
+        },
+    );
+    assert_eq!(g.state.attackers.len(), 4);
+    settle(&mut g);
+    assert_eq!(stats(&g, attacker), (3, 3));
 }
 
 #[test]
