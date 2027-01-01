@@ -704,7 +704,7 @@ fn unrelated_keyword_providers_cannot_hide_a_later_hasty_attacker() {
 #[test]
 fn mandatory_attack_uses_current_colors_for_multicolored_haste() {
     for name in ["Raging Goblin", "Deathcult Rogue", "Bear Cub"] {
-        let (mut g, last) = army_with_haste_source("Maze Rusher", name);
+        let (mut g, _, last) = army_with_haste_source("Maze Rusher", name);
         if name == "Bear Cub" {
             assert!(g.legal_actions().contains(&Action::FinishAttackers));
             g.set_color_effects(&[last], 3, AnimationDuration::EndOfTurn);
@@ -726,7 +726,7 @@ fn mandatory_attack_reserves_haste_for_the_equipped_creature() {
         "Blacksmith's Talent",
         "Dalakos, Crafter of Wonders",
     ] {
-        let (mut g, last) = army_with_haste_source(provider, "Bear Cub");
+        let (mut g, _, last) = army_with_haste_source(provider, "Bear Cub");
         assert!(g.legal_actions().contains(&Action::FinishAttackers));
         let sword = put(&mut g, P, "Short Sword", Zone::Battlefield);
         assert!(g.attach_equipment(g.object_ref(sword), g.object_ref(last)));
@@ -737,14 +737,14 @@ fn mandatory_attack_reserves_haste_for_the_equipped_creature() {
 #[test]
 fn mandatory_attack_reserves_haste_for_the_creature_with_a_counter() {
     for provider in ["Gallia, the Merrymaker", "Invigorating Hot Spring"] {
-        let (mut g, last) = army_with_haste_source(provider, "Bear Cub");
+        let (mut g, _, last) = army_with_haste_source(provider, "Bear Cub");
         assert!(g.legal_actions().contains(&Action::FinishAttackers));
         g.add_counter(last, CounterKind::PlusOne, 1);
         check_only_attacker(g, last);
     }
 }
 
-fn army_with_haste_source(provider: &str, name: &str) -> (Game, CardId) {
+fn army_with_haste_source(provider: &str, name: &str) -> (Game, CardId, CardId) {
     let mut g = scenario(P);
     let source = put(&mut g, P, provider, Zone::Battlefield);
     g.state.objects[source as usize].tapped = true;
@@ -763,7 +763,7 @@ fn army_with_haste_source(provider: &str, name: &str) -> (Game, CardId) {
     g.state.objects[last as usize].summoning_sick = true;
     g.state.pending = Pending::Attackers;
     g.state.step = Step::Attackers;
-    (g, last)
+    (g, source, last)
 }
 
 fn check_only_attacker(mut g: Game, last: CardId) {
@@ -1023,7 +1023,35 @@ fn modified_defender_permission_reserves_the_only_eligible_wall() {
 #[test]
 fn inactive_haste_conditions_do_not_make_sick_creatures_candidates() {
     for provider in ["Barbarian Class", "Keldon Strike Team"] {
-        let (g, last) = army_with_haste_source(provider, "Raging Goblin");
+        let (mut g, source, last) = army_with_haste_source(provider, "Raging Goblin");
+        let mut active = g.clone();
+        if provider == "Barbarian Class" {
+            active.state.objects[source as usize].class_level = 3;
+        } else {
+            // put records every battlefield entry this turn. Only the Team
+            // was already in play in the inactive case.
+            let team = g.object_ref(source);
+            g.state
+                .entered_this_turn
+                .as_mut()
+                .unwrap()
+                .retain(|entry| entry.object != team);
+        }
+        let bear = active
+            .legal_actions()
+            .into_iter()
+            .find_map(|action| match action {
+                Action::Attack { card } if card != last => Some(card),
+                _ => None,
+            })
+            .expect("an active grant lets a summoning-sick Bear Cub attack");
+        assert!(
+            active.keywords(bear).contains(Keywords::HASTE),
+            "{provider}"
+        );
+        assert!(!g.keywords(bear).contains(Keywords::HASTE), "{provider}");
+        reject(&mut active, Action::FinishAttackers);
+        reject(&mut g, Action::Attack { card: bear });
         check_only_attacker(g, last);
     }
 }
