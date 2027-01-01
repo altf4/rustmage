@@ -286,6 +286,13 @@ Combat menus consider at most 64 distinct rows on each side. Identical
 combatants can share a row when no external effect or existing declaration
 distinguishes them. A player can supply a raw pair beyond that menu.
 
+When an attack requires several enchantments to be returned, choosing a
+control source can release another permanent. Project that departure to
+check that enough controlled enchantments remain. The indexed menu checks
+up to 64 such sources. An exact raw return receives its own check. Finish
+the declaration after any replacement choices and linked entries from the
+last payment so that the right permanents observe the attack.
+
 The player supplies attacker and blocker pairs. Check each pair and
 declaration restrictions, including minimum numbers of blockers. For
 forced blocks, a bounded table tracks proven scores for the blocking
@@ -302,6 +309,14 @@ If too many static effects need a whole-board check, count uncertain points
 only for the submitted declaration. Reject it only if a known alternative
 scores more even under that assumption. Keep cancellation available if a
 declaration falls short.
+
+For requirements that every able creature block an attacker, compare the
+submitted score with complete assignments using up to eight such attackers
+and the entire defense. Check each eligible pair once per candidate in
+this pass. Compare both single-attacker and mixed assignments. Respect
+each blocker's capacity, minimum group sizes and the defender's choice
+of whether to pay a tax. Score alternatives with the same requirements
+as the submitted pairs, including obligations on individual blockers.
 
 On a large battlefield, identify recipients of global, player-specific and
 individual attack requirements. Check unassigned candidates for a free,
