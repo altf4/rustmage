@@ -86,5 +86,8 @@
     "response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
     "oracle_text_sha256": "8fa36fd31cffcabad0ec0dc6fe67a728e0bd33afabfb3c48c3c06c5b9dd1fb3d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "jou_white_blue_cards::stonewise_fortifier_prevents_only_the_chosen_sources_hits_for_one_turn"
+  ]
 }

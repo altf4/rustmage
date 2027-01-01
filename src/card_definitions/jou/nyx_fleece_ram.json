@@ -56,5 +56,8 @@
     "response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
     "oracle_text_sha256": "b7c386e113dd7d74d6b395aaed72434e8998b71a6b6231992af50e9d6f3e83df"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "jou_white_blue_cards::ram_gains_only_on_our_upkeep_and_kruphix_adds_a_draw_for_each_player"
+  ]
 }

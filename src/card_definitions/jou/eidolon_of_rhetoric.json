@@ -66,5 +66,8 @@
     "response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
     "oracle_text_sha256": "5c1e9c617adbeb4f428a0c6f5ebd2276d0ed082f0b3e5244a3cca07a4e35d379"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "jou_white_blue_cards::rhetoric_counts_both_players_casts_before_and_after_entry"
+  ]
 }

@@ -76,5 +76,8 @@
     "response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
     "oracle_text_sha256": "ec7df2b5bc4d755fc5cc986013c23c2d72927adebdce0b578ac9163074d89d96"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "jou_white_blue_cards::godhunter_checks_the_defender_only_when_attacks_are_declared"
+  ]
 }

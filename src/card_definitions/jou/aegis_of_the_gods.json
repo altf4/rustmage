@@ -71,5 +71,8 @@
     "response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
     "oracle_text_sha256": "7712a7ea87cf576ee2892b755fa8f36dbdbeb03aa260ecce37c9866e25ea17a6"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "jou_white_blue_cards::aegis_protects_its_controller_from_opposing_targets_only"
+  ]
 }

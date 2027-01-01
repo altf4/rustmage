@@ -66,5 +66,8 @@
     "response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
     "oracle_text_sha256": "38208077a969c9cec385ffa22cec11d3cb1690986f951e95a3e5d4099e1ab266"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "jou_white_blue_cards::thassas_ire_taps_untaps_or_leaves_the_target_as_it_is"
+  ]
 }
