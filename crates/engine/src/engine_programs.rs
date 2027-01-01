@@ -1451,6 +1451,7 @@ impl Game {
         sources: &[ObjectView],
         entry_rules: &entry_batch_triggers::EntryTriggerRules,
         mut entry_counts: Option<&mut steps::EntrySubtypeCounts>,
+        token_view: Option<ObjectView>,
     ) {
         if !event.moved {
             return;
@@ -1631,7 +1632,7 @@ impl Game {
             return;
         }
         // All entries in a simultaneous batch see the same post-event sources.
-        let entered = self.object_view(event.after.card);
+        let entered = token_view.unwrap_or_else(|| self.object_view(event.after.card));
         if event.token_created {
             // A token's creator is its owner. An entry replacement can give a different
             // player control, and a permanent spell copy becoming a token wasn't created.
@@ -20505,7 +20506,7 @@ impl Game {
                 }
                 Instruction::LoseLifeForOwnGraveyardSize(set) => {
                     let mut counts = [0i128; 2];
-                    for card in &self.state.objects {
+                    for card in self.state.objects.iter() {
                         if card.zone == Zone::Graveyard && card.is_card() {
                             counts[card.owner.index()] += 1;
                         }

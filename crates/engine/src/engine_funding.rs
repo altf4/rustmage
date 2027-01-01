@@ -36,12 +36,12 @@ use funding_entries::EntryProjection;
 #[path = "engine_funding_linked_copies.rs"]
 pub mod funding_linked_copies;
 
-/// Only the unpriced producers are common. SourceClasses uses a different
-/// grouping rule when there is an activation source, even for a non-tap cost.
+/// Activation discounts may depend on whether an artifact activation has
+/// already begun. Keep its projected turn history distinct on the same board.
 #[derive(Default)]
 pub(super) struct PrioritySources {
-    spells: OnceCell<Vec<FundingMove>>,
-    activations: OnceCell<Vec<FundingMove>>,
+    by_artifact_history: [OnceCell<Vec<FundingMove>>; 2],
+    wide_activations: OnceCell<Vec<FundingMove>>,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -961,7 +961,7 @@ fn source_obligations<W: CharacteristicWorld + ?Sized>(
         object.zone == ability.source_zone() && object.generation == source.generation
     });
     if let Some(object) = current {
-        let mut ready_object = object.clone();
+        let mut ready_object = *object;
         if slot.is_some() {
             ready_object.used_abilities = 0;
         }
@@ -1230,7 +1230,7 @@ impl<'g> FundingState<'g> {
             if !present && include(id, object) {
                 self.push_resource(Resource {
                     id,
-                    object: object.clone(),
+                    object: *object,
                     attacking,
                 });
             }
@@ -1400,10 +1400,7 @@ impl<'g> FundingState<'g> {
         // mana abilities. Looking up every grant, link, attachment or combat
         // participant for every candidate would multiply independent lists.
         let inheritance_possible = inherited_activations::has_provider(game);
-        let life_replacement_possible = game.state.objects.iter().any(|object| {
-            if !matches!(object.zone, Zone::Battlefield | Zone::Command) {
-                return false;
-            }
+        let life_replacement_possible = game.state.objects.providers().any(|(_, object)| {
             object.card.static_fragments().any(|fragment| {
                 matches!(
                     fragment,
@@ -1412,7 +1409,7 @@ impl<'g> FundingState<'g> {
                 )
             })
         });
-        let mut include = legality_work::table(false, game.state.objects.len());
+        let mut include = legality_work::object_store::ExtraRows::new(game.state.objects.len());
         for link in game
             .state
             .borrowed_links
@@ -1420,23 +1417,23 @@ impl<'g> FundingState<'g> {
             .flat_map(|links| links.iter())
         {
             if link.shared {
-                include[link.exiled.card as usize] = true;
+                include.insert(link.exiled.card as usize);
             }
         }
         for reference in game
             .enlist_contributors()
             .chain(game.chosen_attack_exertions())
         {
-            include[reference.card as usize] = true;
+            include.insert(reference.card as usize);
         }
         if let Some(request) = game.plot_payment() {
-            include[request.object.card as usize] = true;
+            include.insert(request.object.card as usize);
         }
         if let Some((r, _)) = goal.reserve {
-            include[r.card as usize] = true;
+            include.insert(r.card as usize);
         }
         if let Some((r, ..)) = &goal.source {
-            include[r.card as usize] = true;
+            include.insert(r.card as usize);
         }
         let mut attacking = legality_work::table(false, game.state.objects.len());
         let mut unblocked = legality_work::table(false, game.state.objects.len());
@@ -1448,10 +1445,9 @@ impl<'g> FundingState<'g> {
         let resources: Vec<_> = game
             .state
             .objects
-            .iter()
-            .enumerate()
+            .funding_rows(&include, life_replacement_possible)
             .filter(|(id, object)| {
-                include[*id]
+                include.contains(*id)
                     || object.zone == Zone::Battlefield
                     || object.zone == Zone::Command && object.card.is_emblem()
                     || object.zone == Zone::Library && life_replacement_possible && object.is_card()
@@ -1471,7 +1467,7 @@ impl<'g> FundingState<'g> {
                 Resource {
                     id: id as CardId,
                     attacking: attacking[id],
-                    object: object.clone(),
+                    object: *object,
                 }
             })
             .collect();
@@ -1796,7 +1792,7 @@ impl<'g> FundingState<'g> {
                                     attacking: ability_world::CharacteristicWorld::attacking(
                                         self, r.card,
                                     ),
-                                    object: o.clone(),
+                                    object: *o,
                                 })
                             },
                             ability_world::CharacteristicWorld::subtypes(self, r.card),
@@ -2263,6 +2259,29 @@ impl<'g> FundingState<'g> {
     fn moves(&self, goal: &FundingGoal) -> Vec<FundingMove> {
         self.mana_moves_for(goal, None, None).steps
     }
+    // SourceClasses bounds activations by physical permanents and spells by
+    // equivalent classes. Only combine them when both cover the whole board.
+    fn fits_source_window(&self) -> bool {
+        self.controlled_permanents[self.actor.index()] <= sources::MAX_CLASSES
+    }
+
+    fn priority_moves(&self, goal: &FundingGoal) -> ManaMoves {
+        if goal.source.is_some() && self.fits_source_window() {
+            // Discover every producer before reserving the source tap. Keep
+            // the mana goal and its goal_specific flag for variable amounts.
+            let unreserved = FundingGoal {
+                actor: goal.actor,
+                required: goal.required,
+                generic: goal.generic,
+                source: None,
+                reserve: None,
+            };
+            self.mana_moves_for(&unreserved, None, None)
+        } else {
+            self.mana_moves_for(goal, None, None)
+        }
+    }
+
     fn mana_moves_for(
         &self,
         goal: &FundingGoal,
@@ -5595,8 +5614,10 @@ impl Game {
         if !world.fixed_payment_inventory(FundingState::only_tap_mana) {
             return None;
         }
-        let count = legality_work::rows(&self.state.objects)
-            .iter()
+        let count = self
+            .state
+            .objects
+            .rows()
             .enumerate()
             .filter(|(id, object)| {
                 *id != source.id as usize
@@ -5637,8 +5658,10 @@ impl Game {
         }
         let query = self.characteristic_query();
         let actor = a.item.controller;
-        let count = legality_work::rows(&self.state.objects)
-            .iter()
+        let count = self
+            .state
+            .objects
+            .rows()
             .enumerate()
             .filter(|(id, object)| {
                 object.zone == Zone::Battlefield
@@ -5657,24 +5680,21 @@ impl Game {
             return false;
         }
         let query = self.characteristic_query();
-        legality_work::rows(&self.state.objects)
-            .iter()
-            .enumerate()
-            .all(|(id, object)| {
-                if object.zone != Zone::Battlefield || object.controller != a.item.controller {
-                    return true;
-                }
-                let kinds = query.kinds(id as CardId);
-                kinds & crate::cards::CREATURE_KIND == 0
-                    || (kinds & crate::cards::LAND_KIND == 0
-                        && object
-                            .card
-                            .activations()
-                            .iter()
-                            .all(|ability| ability.mana_production().is_none())
-                        && ability_world::CharacteristicWorld::granted_mana(self, id as CardId)
-                            .is_empty())
-            })
+        self.state.objects.rows().enumerate().all(|(id, object)| {
+            if object.zone != Zone::Battlefield || object.controller != a.item.controller {
+                return true;
+            }
+            let kinds = query.kinds(id as CardId);
+            kinds & crate::cards::CREATURE_KIND == 0
+                || (kinds & crate::cards::LAND_KIND == 0
+                    && object
+                        .card
+                        .activations()
+                        .iter()
+                        .all(|ability| ability.mana_production().is_none())
+                    && ability_world::CharacteristicWorld::granted_mana(self, id as CardId)
+                        .is_empty())
+        })
     }
 
     pub(super) fn can_fund_sacrifice_group(
@@ -6013,39 +6033,45 @@ impl Game {
         // moves refer to slots in the original resource list.
         let resource_count = state.resources.len();
         state.set_purpose(purpose);
-        // Only this fresh projection can use the priority menu's inventory.
-        // Successors and payments with material costs take the ordinary path.
+        // Only the fresh projection can use the priority menu's inventory.
+        // A reserved battlefield object is already in the resource layout.
         let sources = if self.state.pending == Pending::Priority
             && self.state.priority == goal.actor
             && self.state.announcing.is_none()
-            && goal.reserve.is_none()
             && !auto_tap::limits::active()
             && state.entry_projection.is_none()
             && state.hidden_library_tops == 0
             && state.contributors.is_none()
             && state.resources.len() == resource_count
-            && state.artifact_activated[goal.actor.index()]
-                == self.artifact_activated_this_turn(goal.actor)
-            && goal
-                .source
-                .as_ref()
-                .is_none_or(|(_, index, _, definition, ..)| {
-                    // Off-board sources add a resource. Taps reserve a producer
-                    // and a mana activation must exclude its own active instance.
+            && match &goal.source {
+                None => goal.reserve.is_none(),
+                Some((_, index, _, definition, ..)) => {
                     let ability = definition.activation(*index);
+                    // A possible producer must still exclude its own active
+                    // instance. Paid filters cannot occur in the ordinary list.
                     object.is_some_and(|o| o.zone == Zone::Battlefield)
-                        && !ability.cost.tap
-                        && ability.mana_production().is_none()
-                }) {
+                        && !ordinary_mana::activation(*definition, *index, ability)
+                        && if state.fits_source_window() {
+                            goal.reserve.is_none()
+                                || reserve.is_some_and(|o| o.zone == Zone::Battlefield)
+                        } else {
+                            !ability.cost.tap
+                                && goal.reserve.is_none()
+                                && state.artifact_activated[goal.actor.index()]
+                                    == self.artifact_activated_this_turn(goal.actor)
+                        }
+                }
+            } {
             ability_evaluation::priority_sources(self)
         } else {
             None
         };
         let modes = sources.as_ref().map(|cache| {
-            if goal.source.is_some() {
-                &cache.activations
+            if goal.source.is_some() && !state.fits_source_window() {
+                &cache.wide_activations
             } else {
-                &cache.spells
+                &cache.by_artifact_history
+                    [usize::from(state.artifact_activated[goal.actor.index()])]
             }
         });
         state.reachable_with_completion(&goal, None, modes, &mut |world| world.cost_completion())
@@ -8229,7 +8255,7 @@ impl FundingState<'_> {
         {
             return false;
         }
-        for object in &state.objects {
+        for object in state.objects.iter() {
             let card = object.card;
             // Include dormant definitions that could become available after
             // another source taps. Sacrifice grants and borrowed slots can

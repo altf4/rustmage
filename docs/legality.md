@@ -233,6 +233,21 @@ records at the point of use. For example, a paid offer indexes its remaining
 objects once and reuses that index for both cost reductions and permission
 to spend any color.
 
+The [object store](../crates/engine/src/engine_object_store.rs) shares
+a directory of 32-row blocks. Each block holds a pointer-free array of
+`Copy` rows. A point write detaches the directory and the affected block
+if shared. A mutable iterator can detach every block it visits. The
+directory can grow when new tokens need slots.
+
+Each block tracks changed slots and refreshes its zone and state-based
+action masks on demand. Index only facts local to one object. Keep
+visibility checks, library order, continuous effects and projected mana
+worlds in the caller. Scans visit slots in ascending card ID order and
+reserve the same full-table allowance even with warm masks. Use
+`rows()` for an additional explicit scan that previously took a
+metered slice. Mask contents and refresh history are absent from equality
+and debug output. Snapshots share the same immutable blocks.
+
 For a borrowed slice or a temporary list, charge the scan at the point
 of use with `legality_work::rows`. If checks for multiple candidates
 consult the same list, build a dense index or a fixed-width key set once

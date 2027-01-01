@@ -34,6 +34,7 @@ impl CastRollback {
         let checkpoint = Game {
             state: before,
             revision: 0,
+            settled_handoff: None,
         };
         let bytes =
             checkpoint.state_bytes() + std::mem::size_of::<Self>() - std::mem::size_of::<State>();
@@ -725,7 +726,7 @@ impl Game {
                         && self.state.objects.get(id).is_some_and(|old| {
                             old.zone != o.zone || old.generation != o.generation
                         }))
-                    .then_some((id as CardId, o.clone()))
+                    .then_some((id as CardId, *o))
                 })
                 .collect::<Vec<_>>();
         let restored_spell = self

@@ -72,7 +72,7 @@ impl ExileCapacity {
         assert!(amount > 0);
         let counts = self.0.get_or_init(|| {
             let mut counts = [0; 2];
-            for object in legality_work::rows(&game.state.objects) {
+            for object in game.state.objects.rows() {
                 if object.zone == Zone::Exile && object.is_card() {
                     counts[object.owner.index()] += 1;
                 }
@@ -134,8 +134,9 @@ pub(super) fn add_entry_counters(movement: &mut entries::EntryMove) {
 
 impl Game {
     fn processor_cards(&self, player: Player) -> impl Iterator<Item = ObjectRef> + '_ {
-        legality_work::rows(&self.state.objects)
-            .iter()
+        self.state
+            .objects
+            .rows()
             .enumerate()
             .filter(move |(_, card)| {
                 card.zone == Zone::Exile && card.owner == player.other() && card.is_card()

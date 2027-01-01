@@ -1065,7 +1065,7 @@ enum CastMarker {
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 struct Object {
     card: Card,
     copy_kind: CopyKind,
@@ -1774,7 +1774,7 @@ impl SourceCombatOpponent {
     fn capture(
         source: CardId,
         blocks: &legality_work::Rows<(CardId, CardId)>,
-        objects: &[Object],
+        objects: &legality_work::object_store::Table,
     ) -> SharedVec<Self> {
         let mut rows = Vec::new();
         for &(blocker, attacker) in blocks {
@@ -2154,7 +2154,10 @@ impl SpellView {
         }
     }
 
-    fn attachment_reference(&self, objects: &[Object]) -> Option<ObjectRef> {
+    fn attachment_reference(
+        &self,
+        objects: &legality_work::object_store::Table,
+    ) -> Option<ObjectRef> {
         equipment::current_or_last_attachment(objects, self.source?.object, self.source_attachment)
     }
 
@@ -3594,7 +3597,7 @@ struct State {
     saddle_history: legality_work::Rows<saddle::SaddleHistory>,
     saddle_payment: Option<Box<saddle::SaddlePayment>>,
     crew: Option<Box<crew::CrewState>>,
-    objects: SharedVec<Object>,
+    objects: legality_work::object_store::ObjectStore,
     named_counters: Option<SharedVec<live_counters::NamedCounterRow>>,
     battle_protectors: Option<SharedVec<(ObjectRef, Player)>>,
     battle_combat_types: Option<SharedVec<(ObjectRef, bool)>>,
@@ -3678,6 +3681,7 @@ struct State {
     scry_sources: stats::SparseSources,
     renown_sources: stats::SparseSources,
     investigate_sources: stats::SparseSources,
+    entry_observers: stats::SparseSources,
     counter_sources: legality_work::Rows<CardId>,
     death_sources: legality_work::Rows<CardId>,
     ability_target_sources: ability_target_events::Sources,
@@ -3740,7 +3744,9 @@ struct State {
     sba_batch: Option<Box<sba::SbaBatch>>,
     entry_batch: Option<Box<entries::EntryBatch>>,
     mulligan_round: [bool; 2],
-    stack: legality_work::Rows<SpellView>,
+    // Priority checks, branches and rollback checkpoints can share the
+    // complete stack until an action actually mutates it.
+    stack: SharedVec<SpellView>,
     resolving: Option<Resolution>,
     announcing: Option<Announcement>,
     #[allow(
@@ -3782,6 +3788,8 @@ pub struct Snapshot(State);
 pub struct Game {
     state: State,
     revision: u64,
+    // One-shot proof for the next priority handoff. Never part of a snapshot.
+    settled_handoff: Option<std::sync::Arc<State>>,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -5726,6 +5734,7 @@ impl Game {
         }
         let mut game = Self {
             revision: 0,
+            settled_handoff: None,
             state: State {
                 outside_game: outside.map(|value| {
                     Box::new(OutsideGameState {
@@ -5835,6 +5844,7 @@ impl Game {
                 scry_sources: Default::default(),
                 renown_sources: Default::default(),
                 investigate_sources: Default::default(),
+                entry_observers: Default::default(),
                 counter_sources: Default::default(),
                 death_sources: Default::default(),
                 ability_target_sources: None,
@@ -5968,6 +5978,7 @@ impl Game {
             },
         ))?;
         self.state.clone_from(&snapshot.0);
+        self.settled_handoff = None;
         self.revision = revision;
         Ok(())
     }
@@ -6273,6 +6284,7 @@ impl Game {
         if !matches!(result, Ok(Ok(()))) {
             // Restore before classifying an unwind, even if it belongs to the caller.
             self.state = checkpoint;
+            self.settled_handoff = None;
             self.revision = revision;
         }
         result.map_err(transaction::recover)?
@@ -6342,10 +6354,8 @@ impl Game {
             {
                 ability_evaluation::during_visit(self, || {
                     let query = self.characteristic_query().with_stat_provider_index();
-                    for (id, object) in self.state.objects.iter().enumerate() {
-                        if object.zone == Zone::Battlefield {
-                            let _ = query.stats(id as CardId);
-                        }
+                    for (id, _) in self.state.objects.battlefield() {
+                        let _ = query.stats(id as CardId);
                     }
                 });
             }
@@ -6405,6 +6415,13 @@ impl Game {
         taps: Option<&funding::TapTrace<'_>>,
         before: &mut dyn FnMut(&Game, &Action),
     ) -> Result<(), Error> {
+        let mut handoff = self.settled_handoff.take().filter(|_| {
+            action == Action::Pass
+                && self.state.pending == Pending::Priority
+                && self.state.passes == 0
+                && !legality_work::metered()
+                && !auto_tap::limits::active()
+        });
         if self.state.outcome.is_some() {
             return Err(Error::GameOver);
         }
@@ -6565,7 +6582,7 @@ impl Game {
                     // No player would receive priority between retained payments.
                     && !matches!(self.state.pending, Pending::ManaRollback { .. })
                 {
-                    self.state_based_actions();
+                    self.check_priority_boundary(handoff.take().as_deref());
                     if self.state.entry_batch.is_some()
                         || self.state.transform_choices.is_some()
                         || self.state.replacements.is_some()
@@ -13608,11 +13625,7 @@ impl Game {
             .find(|&id| self.state.objects[id as usize].is_card())
     }
     fn hand_count(&self, p: Player) -> usize {
-        self.state
-            .objects
-            .iter()
-            .filter(|o| o.owner == p && o.zone == Zone::Hand && o.is_card())
-            .count()
+        self.state.objects.hand_count(p)
     }
 
     fn draw(&mut self, p: Player) {
@@ -14640,8 +14653,9 @@ impl Game {
                     EntryTapped::UnlessControlsBasicLands(minimum) => usize::from(minimum),
                     _ => 1,
                 };
-                legality_work::rows(&self.state.objects)
-                    .iter()
+                self.state
+                    .objects
+                    .rows()
                     .enumerate()
                     .filter(|&(other, object)| {
                         let other = other as CardId;
@@ -15605,6 +15619,7 @@ impl Game {
             self.state.scry_sources.forget(id);
             self.state.renown_sources.forget(id);
             self.state.investigate_sources.forget(id);
+            self.state.entry_observers.forget(id);
             self.state.counter_sources.retain(|&source| source != id);
             self.state.death_sources.retain(|&source| source != id);
             self.forget_ability_target_source(id);
@@ -16379,7 +16394,7 @@ impl Game {
                 self.state.borrowed_uses = None;
             }
         }
-        for obj in &mut self.state.objects {
+        for obj in self.state.objects.iter_mut() {
             obj.loyalty_usage = LoyaltyUsage::UNUSED;
             if obj.used_abilities != 0 {
                 obj.used_abilities = obj.card.retain_lifetime_activation_uses(obj.used_abilities);
@@ -17679,11 +17694,10 @@ impl Game {
         };
         // Keep observation indexes separate from the menu. The amount of work
         // available to a candidate must not depend on the viewer's knowledge.
-        // Borrow the table once. Count physical cards in both hands as we
-        // filter visibility. Each library's ordered IDs drive one separate
-        // pass of point lookups in this same slice.
-        let rows = s.objects.as_slice();
-        let mut hand_counts = [0; 2];
+        // Borrow once. The index excludes library and outside rows only.
+        // Visibility, hand knowledge and ordered library lookups remain live.
+        let rows = &*s.objects;
+        let hand_counts = [rows.hand_count(Player::P0), rows.hand_count(Player::P1)];
         let mut exerted_this_turn = Vec::new();
         let mut show_turn_facts = self.turn_facts_public();
         let (query, visible, planeswalker_loyalty_blocked) =
@@ -17693,12 +17707,8 @@ impl Game {
                     (!s.known_hand.is_empty()).then(|| linear::IdSet::objects(&s.known_hand));
                 let viewers = self.information_mask(viewer);
                 let objects = rows
-                    .iter()
-                    .enumerate()
+                    .projected()
                     .filter(|(i, o)| {
-                        if matches!(o.zone, Zone::Library | Zone::Outside) {
-                            return false;
-                        }
                         if !show_turn_facts && o.zone == Zone::Battlefield {
                             show_turn_facts = self.observes_turn_facts(*i as CardId, o.card);
                         }
@@ -17708,7 +17718,6 @@ impl Game {
                         };
                         if o.zone == Zone::Hand {
                             let owner = o.owner.index();
-                            hand_counts[owner] += usize::from(o.is_card());
                             if viewers & (1 << owner) == 0
                                 && known_hand.as_ref().is_none_or(|known| {
                                     !known.contains(linear::identity(Some(reference)))
@@ -17720,7 +17729,7 @@ impl Game {
                         self.can_view_hideaway(viewer, reference)
                     })
                     .map(|(i, row)| {
-                        let mut object = query.object_view(i as CardId);
+                        let mut object = query.observed_object_view(i as CardId);
                         if row.exerted_this_turn
                             && matches!(row.zone, Zone::Battlefield | Zone::PhasedOut)
                         {
@@ -19812,7 +19821,6 @@ impl Game {
             + self.mobilize_bytes()
             + self.earthbend_bytes()
             + self.return_links_bytes()
-            + std::mem::size_of::<Vec<Object>>()
             + std::mem::size_of::<Vec<ObjectRef>>()
             + s.combat_rules.as_ref().map_or(0, |r| r.owned_bytes())
             + s.attacked_this_turn.len() * std::mem::size_of::<ObjectRef>()
@@ -19825,7 +19833,7 @@ impl Game {
                     + f.selected.len() * std::mem::size_of::<ObjectRef>()
             })
             + 2 * std::mem::size_of::<Vec<CardId>>()
-            + s.objects.len() * std::mem::size_of::<Object>()
+            + s.objects.owned_bytes()
             + s.linked_choices.as_ref().map_or(0, |c| c.bytes())
             + cast_entry_counters::owned_bytes(&s.cast_entry_counters)
             + s.adapt_counter_overrides.as_ref().map_or(0, |objects| {
@@ -20047,6 +20055,7 @@ impl Game {
             + s.scry_sources.owned_bytes()
             + s.renown_sources.owned_bytes()
             + s.investigate_sources.owned_bytes()
+            + s.entry_observers.owned_bytes()
             + (s.free_tokens.len()
                 + s.static_sources.len()
                 + s.cast_sources.len()
@@ -20068,6 +20077,7 @@ impl Game {
             + s.activation_observers.as_ref().map_or(0, |rows| {
                 std::mem::size_of::<Vec<CardId>>() + rows.len() * std::mem::size_of::<CardId>()
             })
+            + std::mem::size_of::<Vec<SpellView>>()
             + (s.stack.len() + s.pending_triggers.len() + s.ordering_triggers.len())
                 * std::mem::size_of::<SpellView>()
             + s.resolving

@@ -651,8 +651,10 @@ fn captured_groves_bounty_negative_probe_expands_no_states() {
     let mut game =
         Game::new(serde_json::from_value(rows.next().unwrap()["arguments"].clone()).unwrap())
             .unwrap();
+    let mut visible = 0;
+    let mut recomputed = 0;
     for row in rows.take(725) {
-        match serde_json::from_value(row["request"].clone()).unwrap() {
+        let viewer = match serde_json::from_value(row["request"].clone()).unwrap() {
             Request::Step {
                 actor,
                 revision,
@@ -660,7 +662,7 @@ fn captured_groves_bounty_negative_probe_expands_no_states() {
                 viewer,
             } => {
                 game.apply_index(actor, revision, index).unwrap();
-                game.observe(viewer);
+                viewer
             }
             Request::Act {
                 actor,
@@ -669,14 +671,23 @@ fn captured_groves_bounty_negative_probe_expands_no_states() {
                 ..
             } => {
                 game.apply(actor, action).unwrap();
-                game.observe(viewer);
+                viewer
             }
-            Request::Observe { viewer } => {
-                game.observe(viewer);
-            }
+            Request::Observe { viewer } => viewer,
             _ => panic!("unexpected request"),
+        };
+        Game::take_observed_characteristic_work();
+        let view = game.observe(viewer);
+        visible += view.objects.len();
+        recomputed += Game::take_observed_characteristic_work();
+        // No merged or phased objects in this trace. A direct view is the
+        // uncached reference, including the non-serialized witnesses.
+        for object in &view.objects {
+            assert_eq!(object, &game.object_view(object.id));
         }
     }
+    eprintln!("Recomputed characteristics for {recomputed} of {visible} visible rows");
+    assert!(recomputed < visible);
     let goal = FundingGoal {
         actor: Player::P1,
         required: [0, 0, 0, 0, 1, 0],
@@ -3272,8 +3283,8 @@ fn priority_activations_share_only_the_unmodified_characteristics() {
     let reads = ability_evaluation::EVALUATION_COUNT.get() - before;
     assert_eq!(
         TEST_SOURCE_PROBES.get(),
-        7,
-        "one pass over the seven permanents"
+        4,
+        "check the four identical Foundries as one class and the other three permanents separately"
     );
     for card in lands {
         assert!(
@@ -3284,4 +3295,431 @@ fn priority_activations_share_only_the_unmodified_characteristics() {
     }
     assert!(actions.contains(&Action::TapMana { card: forest }));
     assert!(reads <= 2, "{reads} full evaluations for four activations");
+}
+
+fn priority_activation(card: CardId, ability: u16) -> Action {
+    Action::AnnounceActivate {
+        card,
+        ability,
+        counter_payment: Counters::default(),
+    }
+}
+
+#[test]
+fn priority_source_taps_are_excluded_per_proposal() {
+    use funding::TEST_SOURCE_PROBES;
+    let p = Player::P0;
+    for spell_first in [true, false] {
+        let mut g = scenario(p);
+        g.state.players[p.index()].mana = [0; 6];
+        let spell = spell_first.then(|| put(&mut g, p, "Solemn Simulacrum", Zone::Hand));
+        let ports = [(); 4].map(|_| put(&mut g, p, "Fountainport", Zone::Battlefield));
+        let card = spell.unwrap_or_else(|| put(&mut g, p, "Solemn Simulacrum", Zone::Hand));
+        let before = g.snapshot();
+        TEST_SOURCE_PROBES.set(0);
+        let menu = g.legal_action_space();
+        let probes = TEST_SOURCE_PROBES.get();
+        assert!(!menu.manual_actions);
+        assert!(menu.choices.contains(&Action::AnnounceCast { card }));
+        for port in ports {
+            // Pay three using the other ports. The fourth mana would require
+            // tapping the same permanent twice, even on a copied mode.
+            let fish = priority_activation(port, 2);
+            let treasure = priority_activation(port, 3);
+            assert!(menu.choices.contains(&fish));
+            assert!(!menu.choices.contains(&treasure));
+            iko::branch(&mut g.clone(), fish);
+            reject(&mut g, treasure);
+        }
+        assert_eq!(g.snapshot(), before);
+        assert_eq!(
+            probes, 1,
+            "one equivalent producer class, spell first = {spell_first}"
+        );
+    }
+}
+
+#[test]
+fn priority_artifact_activations_reuse_their_own_producers() {
+    use funding::TEST_SOURCE_PROBES;
+    let p = Player::P0;
+    let mut g = scenario(p);
+    g.state.players[p.index()].mana = [0; 6];
+    let cards = [(); 3].map(|_| put(&mut g, p, "Candy Trail", Zone::Battlefield));
+    for _ in 0..2 {
+        put(&mut g, p, "Forest", Zone::Battlefield);
+    }
+    let bear = put(&mut g, p, "Grizzly Bears", Zone::Hand);
+    TEST_SOURCE_PROBES.set(0);
+    let menu = g.legal_action_space();
+    assert!(!menu.manual_actions);
+    assert!(menu.choices.contains(&Action::AnnounceCast { card: bear }));
+    for card in cards {
+        assert!(menu.choices.contains(&priority_activation(card, 0)));
+    }
+    assert_eq!(
+        TEST_SOURCE_PROBES.get(),
+        2,
+        "one Forest class per projected artifact history"
+    );
+}
+
+#[test]
+fn priority_activation_respects_the_physical_source_window() {
+    let p = Player::P0;
+    let mut g = scenario(p);
+    g.state.players[p.index()].mana = [0; 6];
+    let card = put(&mut g, p, "Solemn Simulacrum", Zone::Hand);
+    for _ in 0..64 {
+        let id = put(&mut g, p, "Forest", Zone::Battlefield);
+        g.state.objects[id as usize].tapped = true;
+    }
+    let ports = [(); 4].map(|_| put(&mut g, p, "Fountainport", Zone::Battlefield));
+    let menu = g.legal_action_space();
+    assert!(!menu.manual_actions);
+    assert!(menu.choices.contains(&Action::AnnounceCast { card }));
+    for port in ports {
+        assert!(!menu.choices.contains(&priority_activation(port, 2)));
+        reject(&mut g, priority_activation(port, 2));
+    }
+}
+
+#[test]
+fn priority_prices_the_announced_and_direct_activation_once() {
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let card = put(&mut g, p, "Candy Trail", Zone::Battlefield);
+    tax_activations(&mut g, p, "Candy Trail");
+    g.state.players[p.index()].mana = [0, 0, 0, 0, 0, 4];
+    Game::take_activation_tax_provider_rows();
+    let actions = g.legal_actions();
+    let rows = Game::take_activation_tax_provider_rows();
+    assert!(actions.contains(&priority_activation(card, 0)));
+    let direct = |amount| Action::Activate {
+        card,
+        ability: 0,
+        target: None,
+        payment: [0, 0, 0, 0, 0, amount],
+        counter_payment: Counters::default(),
+    };
+    assert!(actions.contains(&direct(4)));
+    reject(&mut g, direct(2));
+    iko::branch(&mut g, direct(4));
+    assert_eq!(rows, 1, "one scan of the named activation tax");
+}
+
+#[test]
+fn priority_tap_keeps_the_reserved_sacrifice() {
+    use funding::TEST_SOURCE_PROBES;
+    let p = Player::P0;
+    let mut g = scenario(p);
+    g.state.players[p.index()].mana = [0; 6];
+    let ports = [(); 2].map(|_| put(&mut g, p, "Fountainport", Zone::Battlefield));
+    g.create_tokens(p, Card::from_catalogue_id(5302), 1, false); // Treasure
+    let draw = priority_activation(ports[0], 1);
+    let actions = g.legal_actions();
+    // The one Treasure cannot pay for the mana and the sacrifice.
+    assert!(!actions.contains(&draw));
+    reject(&mut g, draw.clone());
+    put(&mut g, p, "Forest", Zone::Battlefield);
+    TEST_SOURCE_PROBES.set(0);
+    let actions = g.legal_actions();
+    let probes = TEST_SOURCE_PROBES.get();
+    for port in ports {
+        assert!(actions.contains(&priority_activation(port, 1)));
+        assert!(actions.contains(&priority_activation(port, 2)));
+        assert!(!actions.contains(&priority_activation(port, 3)));
+    }
+    iko::branch(&mut g, draw);
+    assert!(probes <= 4, "{probes} probes for the same four permanents");
+}
+
+#[test]
+fn observation_reuses_unchanged_characteristics_across_decisions() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let bear = put(&mut game, p, "Grizzly Bears", Zone::Battlefield);
+    let forest = put(&mut game, p, "Forest", Zone::Battlefield);
+    let hidden = put(&mut game, p, "Island", Zone::Hand);
+
+    let first = game.observe(p);
+    assert_eq!(first.objects.len(), 3);
+    act(&mut game, Action::Pass);
+    Game::take_observed_characteristic_work();
+    let second = game.observe(p.other());
+    assert_eq!(second.objects.len(), 2);
+    assert!(second.objects.iter().all(|row| row.id != hidden));
+    assert_eq!(Game::take_observed_characteristic_work(), 0);
+    for id in [bear, forest] {
+        assert_eq!(
+            second.objects.iter().find(|row| row.id == id),
+            first.objects.iter().find(|row| row.id == id)
+        );
+    }
+}
+
+#[test]
+fn observation_invalidates_only_the_animated_incarnation() {
+    use rustmage_core::cards::{
+        AnimationCreatureTypes, AnimationDuration, AnimationSpec, Keywords,
+    };
+    use rustmage_core::engine::characteristic_layers::AnimationTypeMode;
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let first = put(&mut game, p, "Forest", Zone::Battlefield);
+    let second = put(&mut game, p, "Forest", Zone::Battlefield);
+    let before = game.observe(p).objects;
+    let saved = game.snapshot();
+    let mut branch = game.clone();
+    branch.change_object_form(
+        branch.object_ref(first),
+        AnimationSpec {
+            artifact: false,
+            creature_types: AnimationCreatureTypes::Named(&["Elemental"]),
+            base: Some((3, 3)),
+            keywords: Keywords::FLYING,
+            duration: AnimationDuration::Permanent,
+        },
+        AnimationTypeMode::AddCreature,
+    );
+    assert_eq!(branch.revision(), game.revision());
+    Game::take_observed_characteristic_work();
+    let changed = branch.observe(p).objects;
+    assert_eq!(Game::take_observed_characteristic_work(), 1);
+    assert_eq!(
+        changed,
+        [branch.object_view(first), branch.object_view(second)]
+    );
+    assert_eq!(changed[0].kinds & 3, 3);
+    assert_eq!(changed[0].power, 3);
+    assert!(changed[0].keywords.contains(Keywords::FLYING));
+    // An animation can expose an ability witness even on the other Forest.
+    // Its types stay fixed. Both complete rows above must match a fresh query.
+    assert_eq!(changed[1].kinds, before[1].kinds);
+    assert_eq!(changed[1].granted_subtypes, before[1].granted_subtypes);
+    assert_eq!(game.observe(p).objects, before);
+    branch.restore(&saved).unwrap();
+    assert_eq!(branch.observe(p).objects, before);
+    iko::branch(&mut branch, Action::TapMana { card: second });
+    let tapped = branch.observe(p).objects;
+    assert_eq!(tapped[0], before[0]);
+    assert!(tapped[1].tapped);
+    assert_eq!(tapped[1], branch.object_view(second));
+    reject(&mut branch, Action::TapMana { card: second });
+    assert_eq!(branch.observe(p).objects, tapped);
+}
+
+#[test]
+fn observation_rechecks_cross_zone_grants_and_live_stats() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let bear = put(&mut game, p, "Grizzly Bears", Zone::Battlefield);
+    let hand = put(&mut game, p, "Grizzly Bears", Zone::Hand);
+    let grave = put(&mut game, p.other(), "Grizzly Bears", Zone::Graveyard);
+    let before = game.observe(p).objects;
+    let saved = game.snapshot();
+    let nexus = put(&mut game, p, "Maskwood Nexus", Zone::Battlefield);
+    let affected = game.observe(p).objects;
+    for row in &affected {
+        assert_eq!(row, &game.object_view(row.id));
+        if row.id != nexus {
+            assert_eq!(row.has_subtype("Dragon"), row.id != grave);
+        }
+    }
+    assert!(game.observe(p.other()).objects.iter().all(|o| o.id != hand));
+    game.restore(&saved).unwrap();
+    assert_eq!(game.observe(p).objects, before);
+    game.state.objects[bear as usize].counters.plus_one = 2;
+    game.state.objects[grave as usize].counters.plus_one = 1;
+    let modified = game.observe(p).objects;
+    assert_eq!(modified[0].power, 4);
+    assert!(modified[0].power_above_base);
+    assert_eq!(modified[1], before[1]);
+    assert_eq!(modified[2].power, 3);
+    for row in &modified {
+        assert_eq!(row, &game.object_view(row.id));
+    }
+}
+
+#[test]
+fn observation_skips_copy_and_face_down_characteristics() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let original = put(&mut game, p, "Forest", Zone::Battlefield);
+    let before = game.observe(p).objects;
+    let mut branch = game.clone();
+    let mut recipe = CopyRecipe::new(Card::Forest);
+    recipe.overrides = Some(CopyOverrides {
+        kinds: Some(2 | 16),
+        ..CopyOverrides::NONE
+    });
+    branch.set_copy_recipe(branch.object_ref(original), recipe);
+    let copy = branch.observe(p).objects;
+    assert_eq!(copy[0], branch.object_view(original));
+    assert_ne!(copy[0].kinds, before[0].kinds);
+
+    let hidden = put(&mut game, p, "Forest", Zone::Library);
+    let entry = game.manifest_entry(game.object_ref(hidden), p).unwrap();
+    game.stage_entries(vec![entry], None);
+    assert!(!game.advance_entries());
+    let visible = game.observe(p.other()).objects;
+    assert_eq!(visible[0], before[0]);
+    assert_eq!(visible[1], game.object_view(hidden));
+    assert_eq!(visible[1].kinds, 1);
+    assert_ne!(visible[1].name, before[0].name);
+}
+
+#[test]
+fn object_store_keeps_clean_blocks_shared_on_point_writes() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let land = put(&mut game, p, "Forest", Zone::Battlefield);
+    for _ in 0..96 {
+        put(&mut game, p, "Forest", Zone::Library);
+    }
+    let far = put(&mut game, p, "Grizzly Bears", Zone::Battlefield);
+    let original = game.observe(p).objects;
+    let saved = game.snapshot();
+    let mut child = game.clone();
+    let shared = |other: &Game, id: CardId| {
+        std::ptr::eq(
+            &other.state.objects[id as usize],
+            &game.state.objects[id as usize],
+        )
+    };
+    assert!(shared(&child, land) && shared(&child, far));
+    child.state.objects[land as usize].tapped = true;
+    assert!(!shared(&child, land));
+    assert!(shared(&child, far), "a point write copied unrelated rows");
+    assert!(child.observe(p).objects[0].tapped);
+    assert_eq!(game.observe(p).objects, original);
+    child.restore(&saved).unwrap();
+    assert_eq!(child.observe(p).objects, original);
+    assert!(shared(&child, land) && shared(&child, far));
+}
+
+#[test]
+fn object_indexes_refresh_changed_rows_across_forks_and_zone_moves() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    for _ in 0..14 {
+        put(&mut game, p, "Forest", Zone::Library);
+    }
+    let neighbor = put(&mut game, p.other(), "Forest", Zone::Hand);
+    let left = put(&mut game, p, "Forest", Zone::Battlefield);
+    let right = put(&mut game, p.other(), "Island", Zone::Hand);
+    assert_eq!([left, right], [31, 32]);
+    let saved = game.snapshot();
+    let parent = game.observe(p).objects;
+    assert_eq!(parent.len(), 1);
+    assert_eq!(game.snapshot(), saved);
+    let mut child = game.clone();
+    Game::take_indexed_object_work();
+    child.state.objects[neighbor as usize].owner = p;
+    child.state.objects[left as usize].zone = Zone::Hand;
+    child.state.objects[left as usize].tapped = true;
+    child.state.objects.get_mut(right as usize).unwrap().zone = Zone::Graveyard;
+    assert_eq!(child.hand_count(p), 2);
+    assert_eq!(child.hand_count(p.other()), 0);
+    assert_eq!(Game::take_indexed_object_work(), 3);
+    let visible = child.observe(p.other());
+    assert_eq!(visible.objects, [child.object_view(right)]);
+    assert_eq!(visible.players[p.index()].hand_count, 2);
+    assert_eq!(
+        child.observe(p).objects,
+        [
+            child.object_view(neighbor),
+            child.object_view(left),
+            child.object_view(right)
+        ]
+    );
+    assert_eq!(game.observe(p).objects, parent);
+    assert_eq!(Game::take_indexed_object_work(), 0);
+    child.restore(&saved).unwrap();
+    assert_eq!(child.observe(p).objects, parent);
+    assert_eq!(child.observe(p.other()).objects.len(), 3);
+    assert_eq!(child.snapshot(), saved);
+}
+
+#[test]
+fn object_indexes_track_partial_blocks_pop_reuse_and_bulk_edits() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    for i in 16..161 {
+        let card = put(&mut game, p, "Forest", Zone::Hand);
+        assert_eq!(card as usize, i);
+    }
+    let saved = game.snapshot();
+    let view = game.observe(p);
+    assert_eq!(view.objects.len(), 145);
+    assert_eq!(view.players[0].hand_count, 145);
+    for expected in (126..161).rev() {
+        game.state.objects.pop().unwrap();
+        assert_eq!(game.hand_count(p), expected - 16);
+    }
+    for slot in 126..=128 {
+        assert_eq!(
+            put(&mut game, p.other(), "Island", Zone::Graveyard) as usize,
+            slot
+        );
+    }
+    for row in game.state.objects.iter_mut().skip(16).take(110) {
+        row.zone = Zone::Graveyard;
+    }
+    let after = game.observe(p.other());
+    assert_eq!(after.objects.len(), 113);
+    assert_eq!(after.players[0].hand_count, 0);
+    for (i, row) in after.objects.iter().enumerate() {
+        assert_eq!(row.id as usize, i + 16);
+        assert_eq!(row, &game.object_view(row.id));
+    }
+    game.restore(&saved).unwrap();
+    assert_eq!(game.observe(p).objects, view.objects);
+    assert!(game.observe(p.other()).objects.is_empty());
+    assert_eq!(game.snapshot(), saved);
+}
+
+#[test]
+fn indexed_hand_counts_charge_the_same_pass_on_cold_and_warm_reads() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    put(&mut game, p, "Forest", Zone::Hand);
+    let rows = game.state.objects.len();
+    for _ in 0..2 {
+        Game::limit_next_legality_check(rows - 1);
+        assert_eq!(game.check_work(|| game.hand_count(p)), None);
+        Game::limit_next_legality_check(rows);
+        assert_eq!(game.check_work(|| game.hand_count(p)), Some(1));
+    }
+}
+
+#[test]
+fn indexed_funding_merges_a_reserved_library_card_in_slot_order() {
+    use rustmage_core::cards::{AdditionalCost, EffectChoiceKind, SacrificeFilter};
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let before = put(&mut game, p, "Forest", Zone::Battlefield);
+    for _ in 0..15 {
+        put(&mut game, p, "Island", Zone::Library);
+    }
+    let top = put(&mut game, p, "Grizzly Bears", Zone::Library);
+    let after = put(&mut game, p, "Forest", Zone::Battlefield);
+    let mut goal = spell_goal(p, [0; 6], 0);
+    let ids = |goal: &FundingGoal| {
+        FundingState::from_game(&game, goal)
+            .resources
+            .iter()
+            .map(|r| r.id)
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(ids(&goal), [before, after]);
+    goal.reserve = Some((
+        game.object_ref(top),
+        AdditionalCost {
+            kind: EffectChoiceKind::Sacrifice,
+            filter: SacrificeFilter::ANY,
+        },
+    ));
+    assert_eq!(ids(&goal), [before, top, after]);
+    assert_eq!(game.observe(p.other()).objects.len(), 2);
 }

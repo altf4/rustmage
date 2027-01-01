@@ -542,7 +542,11 @@ fn failed_resolution_restores_the_game_and_both_views() {
     let mut game = scenario(P0);
     let spell = put(&mut game, P0, "Shock", Zone::Hand);
     cast(&mut game, spell, None);
+    let mut sibling = game.clone();
+    assert!(sibling.state.stack.ptr_eq(&game.state.stack));
     act(&mut game, Action::Pass);
+    assert!(sibling.state.stack.ptr_eq(&game.state.stack));
+    let stacked = game.snapshot();
     let actor = game.actor().unwrap();
     let revision = game.revision();
     let menu = game.legal_actions();
@@ -561,12 +565,18 @@ fn failed_resolution_restores_the_game_and_both_views() {
             game.apply(actor, Action::Pass)
         };
         assert_eq!(result, Err(Error::InvalidState("saved life event")));
+        assert_eq!(game.snapshot(), stacked);
+        assert!(sibling.state.stack.ptr_eq(&game.state.stack));
         assert_eq!(game.revision(), revision);
         assert_eq!(game.legal_actions(), menu);
         assert_eq!(views(&game), before);
     }
     game.apply(actor, Action::Concede).unwrap();
     assert!(game.outcome().is_some());
+    sibling.state.stack.clear();
+    assert!(sibling.state.stack.is_empty());
+    sibling.restore(&stacked).unwrap();
+    assert_eq!(sibling.snapshot(), stacked);
 }
 
 #[test]

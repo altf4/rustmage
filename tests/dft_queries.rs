@@ -398,7 +398,7 @@ fn reveal_until_second_land_preserves_lower_library_and_handles_shortage() {
     let _scope = fixture_rules::activate(&[(Card::from_name("Opt").unwrap(), &REVEAL_LANDS)]);
     for lands in [1, 2] {
         let mut g = scenario(Player::P0);
-        for object in &mut g.state.objects {
+        for object in g.state.objects.iter_mut() {
             if object.zone == Zone::Library && object.owner == Player::P0 {
                 object.zone = Zone::Exile;
             }
@@ -470,7 +470,7 @@ fn target_third_from_top_uses_owner_and_short_library_bottom() {
     let _scope = fixture_rules::activate(&[(Card::from_name("Opt").unwrap(), &THIRD_FROM_TOP)]);
     for library_len in [0, 1, 3] {
         let mut g = scenario(Player::P0);
-        for object in &mut g.state.objects {
+        for object in g.state.objects.iter_mut() {
             if object.zone == Zone::Library && object.owner == Player::P1 {
                 object.zone = Zone::Exile;
             }

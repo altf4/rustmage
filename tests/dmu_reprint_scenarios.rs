@@ -211,6 +211,22 @@ fn balmor_buffs_the_resolution_cohort_even_when_its_spell_is_countered() {
     assert!(!game.keywords(late).contains(Keywords::TRAMPLE));
     let sorcery = put(&mut game, player, "Divination", Zone::Hand);
     cast(&mut game, sorcery, None);
+    // Trample is already active. Resolving the next team boost must not
+    // rebuild the ability layer once per candidate, including library cards.
+    let resolve_boost = |mut branch: Game| {
+        let before = ability_evaluation::EVALUATION_COUNT.with(std::cell::Cell::get);
+        branch.resolve_top();
+        let count = ability_evaluation::EVALUATION_COUNT.with(std::cell::Cell::get) - before;
+        assert_eq!(stats(&branch, late), (3, 2));
+        assert!(branch.keywords(late).contains(Keywords::TRAMPLE));
+        count
+    };
+    let mut larger = game.clone();
+    for _ in 0..16 {
+        put(&mut larger, player, "Grizzly Bears", Zone::Battlefield);
+        put(&mut larger, opponent, "Forest", Zone::Library);
+    }
+    assert_eq!(resolve_boost(game.clone()), resolve_boost(larger));
     settle(&mut game);
     assert_eq!(stats(&game, late), (3, 2));
     assert_eq!(stats(&game, ally), (4, 2));
