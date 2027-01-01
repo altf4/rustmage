@@ -133,6 +133,13 @@ fn entry_counter_replacement_does_not_identify_the_revealed_library_slot() {
     forks::branch(&mut g, Action::ChooseEntryTribute { pay: true });
     assert!(g.observe(P0).replacement_choice.is_some());
     assert!(g.observe(P1).replacement_choice.is_none());
+    let opponent = g.observe(P1);
+    let [answer] = opponent.entry_tribute_answers.as_slice() else {
+        panic!("the public answer must persist during a replacement");
+    };
+    assert_eq!(answer.entrant, None);
+    assert_eq!(answer.paid, Some(true));
+    assert_eq!(answer.card, Card::GrizzlyBears);
     let answer = g
         .legal_actions()
         .into_iter()

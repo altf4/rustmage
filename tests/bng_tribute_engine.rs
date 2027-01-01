@@ -217,11 +217,19 @@ fn simultaneous_entrants_keep_independent_answers_and_hidden_zone_references() {
     let mut paid = g.clone();
     forks::branch(&mut paid, Action::ChooseEntryTribute { pay: true });
     forks::branch(&mut g, Action::ChooseEntryTribute { pay: false });
-    assert_ne!(
-        serde_json::to_value(paid.observe(P0)).unwrap(),
-        serde_json::to_value(g.observe(P0)).unwrap(),
-        "the second chooser needs the first player's public answer"
-    );
+    for (trial, answer) in [(&paid, true), (&g, false)] {
+        for viewer in [P0, P1] {
+            let observation = trial.observe(viewer);
+            let [row] = observation.entry_tribute_answers.as_slice() else {
+                panic!("expected only the first entrant's answer");
+            };
+            assert_eq!(row.card, Card::GrizzlyBears);
+            assert_eq!(row.entrant, (viewer == P0).then_some(g.object_ref(first)));
+            assert_eq!(row.paid, Some(answer));
+            assert_eq!(row.pending_plus_one, 2 + u64::from(answer));
+            assert!(!row.riot_haste);
+        }
+    }
     assert_eq!(g.object_view(first).zone, Zone::Hand);
     assert_eq!(g.actor(), Some(P0));
     assert_eq!(
@@ -231,6 +239,7 @@ fn simultaneous_entrants_keep_independent_answers_and_hidden_zone_references() {
     forks::branch(&mut g, Action::ChooseEntryTribute { pay: true });
     assert_eq!(g.counter_count(first, CounterKind::PlusOne), 2);
     assert_eq!(g.counter_count(second, CounterKind::PlusOne), 1);
+    assert!(g.observe(P0).entry_tribute_answers.is_empty());
     assert_eq!(g.state.stack.len(), 1);
 }
 
