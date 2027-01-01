@@ -6,8 +6,7 @@ use rustmage_core::cards::authored::CardRules;
 use rustmage_core::cards::*;
 use rustmage_core::engine::*;
 
-#[path = "support/iko.rs"]
-mod forks;
+use crate::forks;
 
 const DEPLOY: CardRules = CardRules {
     effect: Effect::Spell(

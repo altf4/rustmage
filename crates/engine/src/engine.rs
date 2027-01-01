@@ -14950,6 +14950,7 @@ impl Game {
             tapped,
             counters,
             EntryIdentity {
+                tribute: None,
                 kicked: false,
                 establishes_day,
                 entry_emblem,

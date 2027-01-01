@@ -6,8 +6,7 @@ use rustmage_core::cards::authored::{CardExtras, CardRules};
 use rustmage_core::cards::*;
 use rustmage_core::engine::*;
 
-#[path = "support/iko.rs"]
-mod forks;
+use crate::forks;
 
 const BEAR: CardRules = CardRules {
     effect: Effect::Creature(2, 2),

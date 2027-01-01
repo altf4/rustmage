@@ -801,5 +801,5 @@ fn bng_cost_and_pile_choices() {
 fn bng_exchanged_spell_targets() {
     let mut audit = Audit::default();
     bng_combat::exercise(&mut audit);
-    audit.check(&[K::EffectOptional, K::Retarget]);
+    audit.check(&[K::EffectOptional, K::Retarget, K::AttackPayment]);
 }
