@@ -96,5 +96,8 @@
     "response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
     "oracle_text_sha256": "161f17cf9257ddd2626310c691a11396bf4c372adda7076b3cfe48a07e4c51a0"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "jou_black_red_bestow_cards::scarhide_prevents_blocks_by_the_opposing_bearer_and_by_its_own_creature_form"
+  ]
 }

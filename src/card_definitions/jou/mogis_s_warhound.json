@@ -96,5 +96,8 @@
     "response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
     "oracle_text_sha256": "5ca97f6031014b60c7f558fec84f820eff1fa0a675068ecd0fd15db79119acd0"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "jou_black_red_bestow_cards::warhound_demands_attacks_by_the_bearer_then_by_the_detached_or_normally_cast_dog"
+  ]
 }
