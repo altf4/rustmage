@@ -289,6 +289,25 @@ impl Game {
                     })
                 };
                 match *fragment {
+                    StaticAbilityFragment::Landwalk(kind) => {
+                        active()
+                            && self.count_filter_in_world(
+                                self,
+                                crate::cards::CountFilter {
+                                    subtype: Some(kind.name()),
+                                    ..crate::cards::CountFilter::controlled(crate::cards::LAND_KIND)
+                                },
+                                self.object_ref(attacker),
+                                self.state.objects[blocker as usize].controller,
+                            ) > 0
+                    }
+                    StaticAbilityFragment::Intimidate => {
+                        active()
+                            && self.current_kinds(blocker) & crate::cards::ARTIFACT_KIND == 0
+                            && ability_world::CharacteristicWorld::colors(self, attacker)
+                                & ability_world::CharacteristicWorld::colors(self, blocker)
+                                == 0
+                    }
                     StaticAbilityFragment::CannotBeBlockedAfterHistoricCast => {
                         let controller = self.state.objects[attacker as usize].controller;
                         self.state.players[controller.index()]

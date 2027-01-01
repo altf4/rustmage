@@ -71,27 +71,6 @@ impl Game {
         self.grant_keyword_effects(&ids, source.object, keywords);
     }
 
-    fn flying_combat_rule(&self, source: CardId) -> bool {
-        #[cfg(feature = "test-support")]
-        legality_work::flying_attack_provider_row();
-        self.on_battlefield(source)
-            && self.state.objects[source as usize]
-                .card
-                .static_fragments()
-                .any(|fragment| {
-                    matches!(
-                        fragment,
-                        crate::cards::StaticAbilityFragment::FlyingCombatRestriction
-                    )
-                })
-            && self.continuous_fragment_available(source, |fragment| {
-                matches!(
-                    fragment,
-                    crate::cards::StaticAbilityFragment::FlyingCombatRestriction
-                )
-            })
-    }
-
     pub(super) fn player_or_planeswalker_defender(
         &self,
         defender: CombatDefender,
@@ -202,10 +181,8 @@ impl Game {
 
     pub(super) fn flying_block_forbidden(&self, blocker: CardId, attacker: CardId) -> bool {
         self.keywords(blocker).contains(Keywords::FLYING)
-            && self.state.static_sources.iter().any(|&source| {
-                self.state.objects[source as usize].controller
-                    == self.state.objects[attacker as usize].controller
-                    && self.flying_combat_rule(source)
-            })
+            && ability_evaluation::flying_attack_restrictions(self).forbid_flying_blockers
+                & (1 << self.state.objects[attacker as usize].controller.index())
+                != 0
     }
 }

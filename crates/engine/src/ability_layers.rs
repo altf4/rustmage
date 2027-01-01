@@ -1518,6 +1518,12 @@ pub enum StaticAbilityFragment {
     FlyingCombatRestriction,
     /// Flying creatures cannot attack this controller or their planeswalkers.
     FlyingCannotAttackControllerOrPlaneswalkers,
+    /// Every attacking creature must have flying or islandwalk.
+    AttackersRequireFlyingOrIslandwalk,
+    /// Landwalk checks the defending player's current lands on declaration of blockers.
+    Landwalk(BasicLandType),
+    /// This creature can be blocked only by artifact creatures or creatures sharing a color.
+    Intimidate,
     /// Creatures enchanted by an Aura you control cannot attack you or your planeswalkers.
     AuraEnchantedCantAttackController,
     /// The source's evasion ability excludes blockers with an effective subtype.

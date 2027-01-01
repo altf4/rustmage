@@ -615,6 +615,12 @@ impl Game {
         }
         let keywords = self.keywords(id);
         (!object.summoning_sick || keywords.contains(Keywords::HASTE))
+            && (keywords.contains(Keywords::FLYING)
+                || !ability_evaluation::flying_attack_restrictions(self).require_flying_or_islandwalk
+                || self.active_rule_fragment(id, |fragment| matches!(
+                    fragment,
+                    crate::cards::StaticAbilityFragment::Landwalk(crate::cards::BasicLandType::Island)
+                )))
             && (!keywords.contains(Keywords::DEFENDER)
                 || ability_evaluation::ignores_defender(self,id)
                 || self.state.static_sources.iter().copied().any(|source| {

@@ -846,6 +846,7 @@ impl Game {
                 | F::CantBlockAlone
                 | F::FlyingCombatRestriction
                 | F::FlyingCannotAttackControllerOrPlaneswalkers
+                | F::AttackersRequireFlyingOrIslandwalk
                 | F::AuraEnchantedCantAttackController
                 | F::CannotBeBlockedBySubtype(_)
                 | F::CannotBeBlockedByCreaturesOfColor(_)

@@ -360,6 +360,8 @@ fn current_owner<T>(owner: LayerOwner, use_layers: impl FnOnce(&mut Layers) -> T
 pub(super) struct FlyingAttackRestrictions {
     pub players: u8,
     pub planeswalkers: u8,
+    pub forbid_flying_blockers: u8,
+    pub require_flying_or_islandwalk: bool,
 }
 
 pub(super) fn flying_attack_restrictions(game: &Game) -> FlyingAttackRestrictions {
@@ -392,11 +394,20 @@ pub(super) fn flying_attack_restrictions(game: &Game) -> FlyingAttackRestriction
         if rules.planeswalkers & seat == 0 && has_printed_fragment(player_or_planeswalker) {
             rules.players |= seat;
             rules.planeswalkers |= seat;
-            if rules.planeswalkers == 0b11 {
-                break;
-            }
-        } else if rules.players & seat == 0 && has_printed_fragment(player_only) {
+        }
+        if rules.forbid_flying_blockers & seat == 0 && has_printed_fragment(player_only) {
             rules.players |= seat;
+            rules.forbid_flying_blockers |= seat;
+        }
+        if !rules.require_flying_or_islandwalk
+            && has_printed_fragment(|fragment| {
+                matches!(
+                    fragment,
+                    StaticAbilityFragment::AttackersRequireFlyingOrIslandwalk
+                )
+            })
+        {
+            rules.require_flying_or_islandwalk = true;
         }
     }
     current(game, |layers| {
