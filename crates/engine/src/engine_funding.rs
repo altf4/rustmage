@@ -8455,6 +8455,78 @@ impl Game {
             game.combat_costs_payable_in(world, goal.actor) && world.cost_completion()
         })
     }
+    /// Returning a control source can release other enchantments before
+    /// their costs are paid. Index those sources once per menu. Ordinary
+    /// returns retain all other candidates without a projected board scan.
+    fn attack_return_control_sources(&self, due: usize) -> Vec<bool> {
+        let Some(controls) = self.controls().filter(|_| due > 1) else {
+            return Vec::new();
+        };
+        let mut sources = legality_work::table(false, self.state.objects.len());
+        for &id in self.attachment_sources() {
+            if self.object(id).card.controls_attached() {
+                sources[id as usize] = true;
+            }
+        }
+        for row in &controls.effects {
+            if let Some(source) = row.attachment {
+                sources[source.card as usize] = true;
+            }
+        }
+        if let Some(roles) = self.roles() {
+            for row in &roles.source_linked_effects {
+                if row.kind.changes_control() {
+                    sources[row.source.card as usize] = true;
+                }
+            }
+        }
+        sources
+    }
+
+    fn visit_attack_returns(
+        &self,
+        goal: &FundingGoal,
+        due: usize,
+        proposed: Option<&Action>,
+        emit: &mut impl FnMut(Action) -> bool,
+    ) -> bool {
+        let only = match proposed {
+            Some(Action::ChooseAttackReturn { object }) => Some(*object),
+            Some(_) => return false,
+            None => None,
+        };
+        let controls = self.attack_return_control_sources(due);
+        let state = OnceCell::new();
+        let mut projections = 0;
+        self.entry_candidate_ids(only).any(|index| {
+            legality_work::charge(1);
+            let id = index as CardId;
+            if !Self::attack_return_candidate(self, goal.actor, id) {
+                return false;
+            }
+            let object = self.object_ref(id);
+            if controls.get(index) == Some(&true) {
+                // Each departure can read the whole board. Bound indexed
+                // suggestions as in the combat menu. An exact proposal
+                // always receives its own single projection.
+                if projections == combat_menu::CLASSES {
+                    return false;
+                }
+                projections += 1;
+                let world = state.get_or_init(|| FundingState::from_game(self, goal));
+                if !world.cost_departures(&[object], Zone::Hand, &mut |next| {
+                    Self::attack_return_candidates(next, goal.actor)
+                        .take(due - 1)
+                        .count()
+                        == due - 1
+                }) {
+                    return false;
+                }
+            }
+            emit(Action::ChooseAttackReturn { object })
+        })
+    }
+
     pub(super) fn visit_combat_tax_payment(
         &self,
         proposed: Option<&Action>,
@@ -8478,20 +8550,6 @@ impl Game {
         if emit(cancel) {
             return true;
         }
-        if payment.generic == 0 && payment.return_enchantments != 0 {
-            if let Some(action) = proposed {
-                return matches!(action, Action::ChooseAttackReturn { object }
-                if self.state.objects.get(object.card as usize).is_some_and(|card| {
-                    card.generation == object.generation
-                        && Self::attack_return_candidate(self, payment.player, object.card)
-                })) && emit(action.clone());
-            }
-            return Self::attack_return_candidates(self, payment.player).any(|id| {
-                emit(Action::ChooseAttackReturn {
-                    object: self.object_ref(id),
-                })
-            });
-        }
         let goal = FundingGoal {
             reserve: None,
             actor: payment.player,
@@ -8499,6 +8557,9 @@ impl Game {
             generic: payment.generic,
             source: None,
         };
+        if payment.generic == 0 && payment.return_enchantments != 0 {
+            return self.visit_attack_returns(&goal, payment.return_enchantments, proposed, emit);
+        }
         let state = FundingState::from_game(self, &goal);
         if self.combat_costs_payable_in(self, payment.player)
             && state.visit_available_payments(&goal, proposed, |mana| {

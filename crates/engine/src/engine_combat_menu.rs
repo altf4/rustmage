@@ -6,7 +6,7 @@ use std::cell::Cell;
 
 // A check can itself read the whole board. In particular an army of fliers
 // facing only ground blockers has *no* output to pay for a product of scans.
-const CLASSES: usize = 64;
+pub(super) const CLASSES: usize = 64;
 
 #[derive(Default)]
 struct Groups {
@@ -78,9 +78,16 @@ impl Game {
     }
 
     /// In large combats, indices identify a bounded set of suggestions.
-    /// The caller can still name any exact pair using a raw action.
+    /// The caller can still name an exact pair or return using a raw action.
     pub(super) fn manual_combat(&self) -> bool {
-        matches!(self.state.pending, Pending::Attackers | Pending::Blockers)
+        let payment = matches!(self.state.pending, Pending::AttackPayment { .. })
+            && self.state.controls.is_some()
+            && self
+                .state
+                .combat_payment
+                .as_deref()
+                .is_some_and(|p| p.generic == 0 && p.return_enchantments > 1);
+        (payment || matches!(self.state.pending, Pending::Attackers | Pending::Blockers))
             && self
                 .state
                 .objects
