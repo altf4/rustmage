@@ -5140,6 +5140,8 @@ pub struct Observation {
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub regeneration_shields: Vec<shield_harness::RegenerationShieldView>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub regeneration_prohibited_this_turn: Vec<ObjectRef>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
     pub player_damage_shields: Vec<return_links::PlayerDamageShieldView>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub creature_damage_shields: Vec<CreatureDamageShieldView>,
@@ -15309,6 +15311,14 @@ impl Game {
             state
                 .regeneration_shields
                 .retain(|shield| shield.recipient != before.reference);
+            if let Some(rows) = &mut state.regeneration_prohibited_this_turn
+                && let Ok(index) = rows.search_ordered_key(&before.reference, |&object| object)
+            {
+                rows.remove(index);
+                if rows.is_empty() {
+                    state.regeneration_prohibited_this_turn = None;
+                }
+            }
             state
                 .chosen_creature_links
                 .retain(|link| link.source != before.reference);
@@ -16656,6 +16666,7 @@ impl Game {
         if let Some(roles) = &mut self.state.roles {
             roles.toughness_combat_damage = [false; 2];
             roles.regeneration_shields.clear();
+            roles.regeneration_prohibited_this_turn = None;
             roles.land_entry_tap_sources = None;
             roles.uncast_creature_entry_exile = None;
             roles.uncast_creature_token_entry_exile = None;
@@ -19163,6 +19174,11 @@ impl Game {
                 .roles
                 .as_ref()
                 .map_or_else(Vec::new, |roles| roles.regeneration_shields.to_vec()),
+            regeneration_prohibited_this_turn: s
+                .roles
+                .as_ref()
+                .and_then(|roles| roles.regeneration_prohibited_this_turn.as_ref())
+                .map_or_else(Vec::new, |rows| rows.to_vec()),
             damage_life_floors: s
                 .roles
                 .as_ref()

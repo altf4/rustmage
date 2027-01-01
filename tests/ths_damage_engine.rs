@@ -17,6 +17,19 @@ const SHIELD: CardRules = CardRules {
     )],
     ..CardRules::EMPTY
 };
+const REDIRECT: CardRules = CardRules {
+    effect: Effect::Creature(3, 7),
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::Replacement(
+            0,
+            ReplacementSpec::RedirectControlledDamageToSource,
+        )],
+    }],
+    ..CardRules::EMPTY
+};
+
 fn event(g: &Game, dealer: CardId, target: Target, amount: i128, combat: bool) -> DamageEvent {
     DamageEvent {
         source: g.damage_source(dealer),
@@ -45,18 +58,6 @@ fn activate(g: &mut Game, card: CardId) {
 
 #[test]
 fn finite_combat_shields_survive_other_events_departure_and_redirection() {
-    const REDIRECT: CardRules = CardRules {
-        effect: Effect::Creature(3, 7),
-        static_groups: &[StaticAbilityGroup {
-            line: 0,
-            first_layer: AbilityLayer::Rule,
-            fragments: &[StaticAbilityFragment::Replacement(
-                0,
-                ReplacementSpec::RedirectControlledDamageToSource,
-            )],
-        }],
-        ..CardRules::EMPTY
-    };
     let _fixture =
         fixture_rules::activate(&[(Card::GrizzlyBears, &SHIELD), (Card::HillGiant, &REDIRECT)]);
     for p in [P, Q] {
@@ -186,4 +187,169 @@ fn simultaneous_prevention_splits_only_across_other_preventable_combat_hits() {
     assert_eq!(g.state.players[P.index()].life, 15);
     assert_eq!(g.state.players[Q.index()].life, 21);
     assert!(g.observe(P).creature_damage_shields.is_empty());
+}
+
+const REGENERATING: CardRules = CardRules {
+    effect: Effect::Creature(2, 3),
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost::mana(ManaCost::GREEN),
+        &[Instruction::Regenerate(Subject::Source)],
+    )],
+    ..CardRules::EMPTY
+};
+const BURN: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
+        &[
+            Instruction::damage(4),
+            Instruction::ProhibitRegenerationThisTurn(Subject::Targets),
+            Instruction::scry(1),
+        ],
+    ),
+    ..CardRules::EMPTY
+};
+const DESTROY: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
+        &[Instruction::all_targets(TargetMove::Destroy {
+            regenerate: true,
+        })],
+    ),
+    ..CardRules::EMPTY
+};
+fn burn(g: &mut Game, target: CardId) {
+    let card = put(g, P, "Divination", Zone::Hand);
+    cast(g, card, Some(Target::Card(target)));
+}
+fn finish_burn(g: &mut Game, target: CardId) {
+    act(g, Action::Pass);
+    branch(g, Action::Pass);
+    assert_eq!(g.observe(P).library_choice.unwrap().remaining.len(), 1);
+    assert!(g.observe(Q).library_choice.is_none());
+    for p in [P, Q] {
+        assert_eq!(
+            g.observe(p).regeneration_prohibited_this_turn,
+            [g.object_ref(target)]
+        );
+    }
+    let top = g.top_library_card(P).unwrap();
+    branch(
+        g,
+        Action::ArrangeLibrary {
+            card: top,
+            destination: LibraryDestination::Top,
+        },
+    );
+    settle(g);
+}
+fn destroy(g: &mut Game, target: CardId) {
+    let card = put(g, P, "Shock", Zone::Hand);
+    cast(g, card, Some(Target::Card(target)));
+    settle(g);
+}
+
+#[test]
+fn regeneration_ban_follows_the_legal_target_even_through_prevention_or_redirection() {
+    let _fixture = fixture_rules::activate(&[
+        (Card::GrizzlyBears, &REGENERATING),
+        (Card::Divination, &BURN),
+        (Card::Shock, &DESTROY),
+        (Card::HillGiant, &REDIRECT),
+    ]);
+    for redirect in [false, true] {
+        let mut g = scenario(P);
+        let victim = put(&mut g, P, "Grizzly Bears", Zone::Battlefield);
+        let protector = if redirect {
+            Some(put(&mut g, P, "Hill Giant", Zone::Battlefield))
+        } else {
+            g.add_counter(victim, CounterKind::Shield, 1);
+            None
+        };
+        activate(&mut g, victim);
+        burn(&mut g, victim);
+        finish_burn(&mut g, victim);
+        assert_eq!(g.object_view(victim).damage, 0);
+        assert_eq!(g.counter_count(victim, CounterKind::Shield), 0);
+        if let Some(protector) = protector {
+            assert_eq!(g.object_view(protector).damage, 4);
+        }
+        // The prohibition never disables the activation or counter replacements.
+        activate(&mut g, victim);
+        assert_eq!(g.observe(P).regeneration_shields.len(), 2);
+        let mut indestructible = g.clone();
+        indestructible.state.objects[victim as usize].gained_keywords = Keywords::INDESTRUCTIBLE;
+        destroy(&mut indestructible, victim);
+        assert!(indestructible.on_battlefield(victim));
+        g.add_counter(victim, CounterKind::Shield, 1);
+        destroy(&mut g, victim);
+        assert_eq!(g.counter_count(victim, CounterKind::Shield), 0);
+        assert!(g.on_battlefield(victim));
+        destroy(&mut g, victim);
+        assert_eq!(g.object_view(victim).zone, Zone::Graveyard);
+        assert!(g.observe(P).regeneration_prohibited_this_turn.is_empty());
+        assert!(g.observe(P).regeneration_shields.is_empty());
+    }
+}
+
+#[test]
+fn lethal_damage_ignores_regeneration_but_a_stale_target_skips_the_remaining_instructions() {
+    let _fixture = fixture_rules::activate(&[
+        (Card::GrizzlyBears, &REGENERATING),
+        (Card::Divination, &BURN),
+        (Card::Shock, &DESTROY),
+    ]);
+    let mut g = scenario(P);
+    let victim = put(&mut g, P, "Grizzly Bears", Zone::Battlefield);
+    activate(&mut g, victim);
+    burn(&mut g, victim);
+    let mut stale = g.clone();
+    stale.move_object(victim, Zone::Exile);
+    stale.move_object(victim, Zone::Battlefield);
+    settle(&mut stale);
+    assert!(stale.observe(P).library_choice.is_none());
+    assert!(
+        stale
+            .observe(P)
+            .regeneration_prohibited_this_turn
+            .is_empty()
+    );
+    assert_eq!(stale.object_view(victim).damage, 0);
+    finish_burn(&mut g, victim);
+    assert_eq!(g.object_view(victim).zone, Zone::Graveyard);
+    assert!(g.observe(P).regeneration_prohibited_this_turn.is_empty());
+}
+
+#[test]
+fn a_new_incarnation_or_cleanup_restores_regeneration() {
+    let _fixture = fixture_rules::activate(&[
+        (Card::GrizzlyBears, &REGENERATING),
+        (Card::Divination, &BURN),
+        (Card::Shock, &DESTROY),
+    ]);
+    for blink in [true, false] {
+        let mut g = scenario(P);
+        let victim = put(&mut g, P, "Grizzly Bears", Zone::Battlefield);
+        g.add_counter(victim, CounterKind::Shield, 1);
+        burn(&mut g, victim);
+        finish_burn(&mut g, victim);
+        if blink {
+            g.move_object(victim, Zone::Exile);
+            g.move_object(victim, Zone::Battlefield);
+        } else {
+            g.begin_step(Step::Cleanup);
+            g.finish_cleanup();
+            assert_eq!(g.state.active, Q);
+            g.state.players[P.index()].mana = [8; 6];
+            act(&mut g, Action::Pass);
+        }
+        assert!(g.observe(P).regeneration_prohibited_this_turn.is_empty());
+        activate(&mut g, victim);
+        if !blink {
+            act(&mut g, Action::Pass);
+        }
+        destroy(&mut g, victim);
+        assert!(g.on_battlefield(victim));
+        assert!(g.object_view(victim).tapped);
+        assert!(g.observe(P).regeneration_shields.is_empty());
+    }
 }

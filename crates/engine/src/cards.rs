@@ -10685,6 +10685,8 @@ pub enum Instruction {
     ReturnTargetAttackingWithCounter(CounterKind),
     /// Create one regeneration shield per exact permanent until cleanup.
     Regenerate(Subject),
+    /// Prevent regeneration of the exact subjects through cleanup, including later shields.
+    ProhibitRegenerationThisTurn(Subject),
     /// Attempt to destroy a live target and gain life from its pre-destruction toughness.
     DestroyTargetGainLifeEqualToughness,
     /// Destroy the legal target and gain life equal to its last toughness if destroyed.

@@ -22781,6 +22781,9 @@ impl Game {
                 Instruction::Regenerate(subject) => {
                     self.grant_regeneration(&item, subject);
                 }
+                Instruction::ProhibitRegenerationThisTurn(subject) => {
+                    self.prohibit_regeneration_this_turn(&item, subject);
+                }
                 Instruction::DestroyTargetGainLifeEqualToughness
                 | Instruction::DestroyTargetGainLifeIfDestroyed => {
                     if let Some(target) = Self::destruction_targets(&item.targets).find(|object| {
