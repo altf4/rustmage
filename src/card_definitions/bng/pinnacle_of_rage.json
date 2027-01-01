@@ -51,5 +51,8 @@
     "response_sha256": "56b2c0be533223c346a29e12ef53aff4e6d31e37588e69783646ae456b2dabb1",
     "oracle_text_sha256": "0277c49fdb71e2fe53ac69fd04983f510e9301353476e417d089c9edc75ce38c"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "bng_black_red_spells_cards::pinnacle_requires_two_distinct_targets_and_hits_each_surviving_one"
+  ]
 }

@@ -61,5 +61,9 @@
     "response_sha256": "56b2c0be533223c346a29e12ef53aff4e6d31e37588e69783646ae456b2dabb1",
     "oracle_text_sha256": "5542ccd6a374ef15f08eb41830dd11fd792d1c99b8e2aa40d4d9bcbdee7f7283"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "bng_black_red_spells_cards::searing_blood_and_firedancer_use_different_damage_sources",
+    "bng_black_red_spells_cards::blood_tracks_the_exact_victim_even_after_prevention_and_checks_its_last_controller"
+  ]
 }

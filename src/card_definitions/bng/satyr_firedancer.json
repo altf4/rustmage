@@ -101,5 +101,8 @@
     "response_sha256": "56b2c0be533223c346a29e12ef53aff4e6d31e37588e69783646ae456b2dabb1",
     "oracle_text_sha256": "82803c76170385eb0042d0253e6ee1ecf8a2b57579d6cd0808fa6cf74bc033a7"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "bng_black_red_spells_cards::searing_blood_and_firedancer_use_different_damage_sources"
+  ]
 }
