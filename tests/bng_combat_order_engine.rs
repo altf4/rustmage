@@ -1257,24 +1257,33 @@ fn one_released_enchantment_creature_can_enlist_then_pay_the_second_return() {
             payment: [0, 0, 0, 0, 0, 3],
         },
     );
+    assert_eq!(g.state.players[P.index()].mana, [0; 6]);
     branch(&mut g, Action::ChooseAttackReturn { object: prison });
+    // One return is still due. Choosing the Goblin leaves no enchantment,
+    // so resuming payment immediately restores the declaration checkpoint.
     let mut wrong = g.clone();
     let object = Some(wrong.object_ref(goblin));
     branch(&mut wrong, Action::ChooseEntryCopy { object });
-    branch(&mut wrong, Action::AbortAttackPayment);
     assert_eq!(wrong.snapshot(), before);
+    reject(&mut wrong, Action::AbortAttackPayment);
 
     let object = Some(g.object_ref(courser));
     branch(&mut g, Action::ChooseEntryCopy { object });
     let contributor = g.object_ref(copy.card);
     assert_ne!(contributor, copy);
     assert_eq!(g.object_view(copy.card).controller, P);
+    assert_eq!(g.object_view(copy.card).name, "Nyxborn Courser");
     let payment = Action::ChooseAttackReturn {
         object: contributor,
     };
     reject(&mut g, payment.clone());
     branch(&mut g, Action::PayEnlist { contributor });
     assert!(g.object_view(copy.card).tapped);
+    // The Courser can still pay the final return. Explicitly aborting here
+    // must also undo the enlist tap, its trigger and the three mana spent.
+    let mut cancel = g.clone();
+    branch(&mut cancel, Action::AbortAttackPayment);
+    assert_eq!(cancel.snapshot(), before);
     branch(&mut g, payment);
     assert_eq!(g.object_view(copy.card).zone, Zone::Hand);
     assert_eq!(g.object_view(copy.card).name, "Clever Impersonator");
