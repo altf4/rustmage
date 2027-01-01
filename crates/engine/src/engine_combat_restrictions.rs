@@ -207,6 +207,16 @@ impl StaticCombatRequirements {
             .then_some(&self.defending_creatures)
     }
 
+    fn permits_defender(&self, id: CardId, defender: Player) -> bool {
+        let seat = defender.index();
+        !self.cannot_attack_now.contains(id)
+            && self
+                .required_land_types
+                .get(u128::from(id))
+                .is_none_or(|&types| types & !self.defender_land_types[seat] == 0)
+            && (!self.needs_enchantment.contains(id) || self.defender_qualifies[seat])
+    }
+
     pub(super) fn attached_lure_count(&self, attacker: ObjectRef) -> usize {
         self.attached_lures
             .get(linear::identity(Some(attacker)))
@@ -949,12 +959,7 @@ impl Game {
                 let rules = ability_evaluation::static_combat_requirements(self);
                 let required = &rules.required_types[actor.index()];
                 legality_work::charge(required.len());
-                let defender = actor.other().index();
-                !rules.cannot_attack_now.contains(id)
-                    && rules.required_land_types.get(u128::from(id)).is_none_or(|&types| {
-                        types & !rules.defender_land_types[defender] == 0
-                    })
-                    && (!rules.needs_enchantment.contains(id) || rules.defender_qualifies[defender])
+                rules.permits_defender(id, actor.other())
                     && required.iter().all(|&kind| self.has_subtype(id, kind))
             }
     }
@@ -1201,6 +1206,17 @@ impl Game {
     }
     fn attack_requirement_sources(&self, mut all: bool) -> impl Iterator<Item = CardId> + '_ {
         use crate::cards::StaticAbilityFragment as F;
+        // A prior declaration only satisfies the turn-wide rule. Keep
+        // independent requirements in the all-player or named inventory
+        // so a vigilant creature can still owe another attack.
+        let actor = self.state.active;
+        let turn_only =
+            all && self.state.combat_rules.as_ref().is_some_and(|rules| {
+                rules.require_attack_until_cleanup[actor.index()] != 0
+                    && rules.require_all_attack_until_next_turn == [0; 2]
+                    && rules.require_opposing_attack_until_next_turn[actor.other().index()] == 0
+            }) && self.attached_controller_attack_requirements(actor) == 0;
+        all &= !turn_only;
         // Collect possible recipients only. The exact checks below still
         // decide whether each effect applies. An unrelated static provider
         // cannot consume the bounded set of attacker checks.
@@ -1258,16 +1274,26 @@ impl Game {
         for row in self.active_planeswalker_attack_requirements() {
             named[row.attacker.card as usize] |= self.object_ref(row.attacker.card) == row.attacker;
         }
+        // A subtype-wide rule may apply to just a few prior attackers.
+        // Reuse the same indexed provider counts as the exact score.
+        let groups =
+            (turn_only && all).then(|| ability_evaluation::static_combat_requirements(self));
         named
             .into_iter()
             .enumerate()
             .filter_map(move |(i, listed)| {
                 let object = &self.state.objects[i];
-                ((all || listed)
-                    && object.zone == Zone::Battlefield
-                    && object.controller == self.state.active
-                    && !object.tapped)
-                    .then_some(i as CardId)
+                (object.zone == Zone::Battlefield
+                    && object.controller == actor
+                    && !object.tapped
+                    && (listed
+                        || all && !turn_only
+                        || turn_only
+                            && (!ability_evaluation::attacked(self, self.object_ref(i as CardId))
+                                || groups.as_ref().is_some_and(|rules| {
+                                    rules.count(self, self.object_ref(i as CardId)) != 0
+                                }))))
+                .then_some(i as CardId)
             })
     }
 
@@ -2457,11 +2483,15 @@ impl Game {
             }
             let all = player_required || self.has_global_attack_requirement(actor);
             let others = std::cell::OnceCell::new();
+            let restrictions = ability_evaluation::static_combat_requirements(self);
             let mut extra = 0;
             return self
                 .attack_requirement_sources(all)
                 .filter(|&id| {
-                    !selected[id as usize] && self.combat_candidate(id, 1, false, &mut extra)
+                    // An indexed rejection doesn't consume a full attacker probe.
+                    !selected[id as usize]
+                        && restrictions.permits_defender(id, actor.other())
+                        && self.combat_candidate(id, 1, false, &mut extra)
                 })
                 .take(COMBATANTS)
                 .all(|id| {
