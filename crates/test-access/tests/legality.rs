@@ -725,7 +725,23 @@ fn scan(root: &Path) -> BTreeSet<String> {
         ),
         (
             "engine_ability_evaluation.rs",
-            "continuous_land_plays",
+            "land_play_available",
+            "current",
+        ),
+        (
+            "engine_ability_evaluation.rs",
+            "activation_locks",
+            "current",
+        ),
+        (
+            "engine_ability_evaluation.rs",
+            "attachment_costs",
+            "current",
+        ),
+        ("engine_ability_evaluation.rs", "convoke_grants", "current"),
+        (
+            "engine_ability_evaluation.rs",
+            "static_attack_requirements",
             "current",
         ),
         (
@@ -1464,7 +1480,11 @@ fn scan(root: &Path) -> BTreeSet<String> {
             "exact_reference_row",
             "insert",
         ),
-        ("engine_characteristic_layers.rs", "all_basic", "rows"),
+        (
+            "engine_characteristic_layers.rs",
+            "land_type_grants",
+            "rows",
+        ),
         (
             "engine_characteristic_layers.rs",
             "nonland_color_time",

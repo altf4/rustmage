@@ -46,6 +46,15 @@ pub(super) struct Acquisition {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Acquisition {
+    // These instances are part of the permanent's copiable text before layer six.
+    // A different permanent inheriting one of them gains an independent ability.
+    pub(super) fn is_copiable(self) -> bool {
+        matches!(
+            self.ability,
+            DonorAbility::Merged(_) | DonorAbility::CopyException(_)
+        )
+    }
+
     pub(super) fn slot_identity(self) -> Self {
         let ability = match self.ability {
             DonorAbility::Borrowed { slot, .. } => DonorAbility::Borrowed {
@@ -654,7 +663,7 @@ impl DonorInventory {
         }
     }
 
-    fn has_printed_activation(&self, state: &LayerSixObject, filter: AbilityFilter) -> bool {
+    fn has_definition_activation(&self, state: &LayerSixObject, filter: AbilityFilter) -> bool {
         self.printed.iter().any(|template| {
             filter.permits(*template)
                 && if template.is_mana() {
@@ -668,8 +677,16 @@ impl DonorInventory {
     // The set of enabled grants changes as effects start. Consult the
     // current layer for membership, never a cached answer from an earlier
     // layer. A removal can turn off every local link at once.
+    fn has_printed_activation(&self, state: &LayerSixObject, filter: AbilityFilter) -> bool {
+        self.has_definition_activation(state, filter)
+            || state.inherited.iter().any(|ability| {
+                ability.inherited.is_some_and(Acquisition::is_copiable)
+                    && filter.includes(ability.rules().cost.loyalty.is_some())
+            })
+    }
+
     fn has_activation(&self, state: &LayerSixObject, filter: AbilityFilter) -> bool {
-        self.has_printed_activation(state, filter)
+        self.has_definition_activation(state, filter)
             || state
                 .grants
                 .iter()

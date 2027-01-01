@@ -998,6 +998,11 @@ pub(super) fn apply_layer_six<W: ability_world::CharacteristicWorld + ?Sized>(
                 object.decayed_instances = object.granted_decayed_instances;
                 object.riot_instances = object.granted_riot_instances;
                 object.mana.retain(|ability| !ability.subtype_derived);
+                object.inherited.retain(|ability| {
+                    !ability
+                        .inherited
+                        .is_some_and(inherited_activations::Acquisition::is_copiable)
+                });
             }
         }
         if let LayerSixAction::RemoveAndGrant(_) = &effect.action {
