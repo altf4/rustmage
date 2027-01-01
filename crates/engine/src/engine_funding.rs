@@ -4286,6 +4286,9 @@ impl<'g> FundingState<'g> {
                         | StaticAbilityFragment::SourceCombatDeclarationTax(_)
                         | StaticAbilityFragment::CannotBeBlockedByCreaturesWithPowerAtLeast(_)
                         | StaticAbilityFragment::CannotBeBlockedByCreaturesWithPowerAtMost(_)
+                        | StaticAbilityFragment::CannotBeBlockedByCreaturesWithPowerBelow(_)
+                        | StaticAbilityFragment::MustBeBlockedByEachDefenderOrNone
+                        | StaticAbilityFragment::AttachedAttackerMustBeBlockedByAll
                         | StaticAbilityFragment::AttachedCannotBeBlockedByPowerAtLeast(_)
                         | StaticAbilityFragment::CannotBeBlockedByCreaturesWithKeyword(_)
                         | StaticAbilityFragment::CannotBeBlockedByNamelessCreatures

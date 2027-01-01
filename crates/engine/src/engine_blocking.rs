@@ -735,6 +735,9 @@ impl Game {
                 StaticAbilityFragment::CannotBeBlockedByCreaturesWithPowerAtLeast(minimum) => {
                     self.stats(blocker).power >= minimum
                 }
+                StaticAbilityFragment::CannotBeBlockedByCreaturesWithPowerBelow(value) => {
+                    self.stats(blocker).power < self.stat_value(value, self.object_ref(attacker), self.state.objects[attacker as usize].controller)
+                }
                 StaticAbilityFragment::CannotBeBlockedByCreaturesWithPowerAtMost(maximum) => {
                     self.stats(blocker).power <= maximum
                 }
@@ -820,6 +823,102 @@ impl Game {
         }
     }
 
+    pub(super) fn complete_block_minimum(&self, attacker: CardId) -> usize {
+        let minimum = self.minimum_blockers(attacker);
+        ability_evaluation::static_combat_requirements(self)
+            .all_defenders(attacker)
+            .map_or(minimum, |defenders| minimum.max(defenders.len()))
+    }
+
+    // All-or-none groups can be much larger than the fixed menace table.
+    // During a menu visit, reserve the unselected pairs of each started group
+    // so ordinary blocks cannot spend those defenders' last slots or mana.
+    pub(super) fn reserved_block_pairs(&self, selected: &BlockSelections) -> Vec<(CardId, CardId)> {
+        let rules = ability_evaluation::static_combat_requirements(self);
+        let mut started = linear::IdSet::default();
+        let mut reserved = Vec::new();
+        for &(_, attacker) in &self.state.selected_blocks {
+            if let Some(defenders) = rules.all_defenders(attacker)
+                && started.insert(attacker)
+            {
+                for &id in legality_work::rows(defenders) {
+                    if !selected.contains(id, attacker) {
+                        reserved.push((id, attacker));
+                    }
+                }
+            }
+        }
+        reserved
+    }
+
+    fn all_blocks_complete(&self) -> bool {
+        let rules = ability_evaluation::static_combat_requirements(self);
+        let mut counts = linear::IdMap::<usize>::default();
+        let mut missing = 0;
+        for &(_, attacker) in &self.state.selected_blocks {
+            if let Some(defenders) = rules.all_defenders(attacker) {
+                let count = counts.entry(u128::from(attacker));
+                if *count == 0 {
+                    missing += defenders.len();
+                }
+                *count += 1;
+                missing -= 1;
+            }
+        }
+        missing == 0
+    }
+
+    /// All first pairs for this attacker have the same completion proof.
+    pub(super) fn can_start_all_blocks(
+        &self,
+        attacker: CardId,
+        defenders: &[CardId],
+        prefix: &[(CardId, CardId)],
+        selected: &BlockSelections,
+        taxes: &BlockTaxes,
+        mut cost: u32,
+        fundable: &mut dyn FnMut(u32) -> bool,
+    ) -> bool {
+        if defenders.len() < self.minimum_blockers(attacker)
+            || defenders.len() > 1 && self.attacker_at_most_one_blocker(attacker)
+            || defenders.len() == 1 && self.combat_requires_company(defenders[0])
+        {
+            return false;
+        }
+        let mut pairs = legality_work::rows(prefix).to_vec();
+        let mut available = Vec::new();
+        for &id in legality_work::rows(defenders) {
+            let used = selected.used(id);
+            let capacity = self.blocker_capacity(id);
+            if used >= capacity || !self.can_block_pair(id, attacker) {
+                return false;
+            }
+            if used == 0 {
+                cost = cost
+                    .checked_add(taxes.for_blocker(id))
+                    .capacity("block tax exhausted");
+            }
+            pairs.push((id, attacker));
+            if used + 1 < capacity {
+                available.push(BlockCandidate {
+                    id,
+                    capacity: capacity - used - 1,
+                    cost: 0,
+                });
+            }
+        }
+        let needs: Vec<_> = self.open_slots().collect();
+        if !needs.is_empty()
+            && cover_block_slots(&needs, &available, |id, target| {
+                !selected.contains(id, target) && self.can_block_pair(id, target)
+            })
+            .is_none()
+        {
+            return false;
+        }
+        fundable(cost) && self.block_requirements_preserved(&pairs, None, taxes, cost, fundable)
+    }
+
     fn open_slots(&self) -> impl Iterator<Item = CardId> + '_ {
         self.state
             .combat_rules
@@ -834,6 +933,12 @@ impl Game {
             .combat_rules
             .as_ref()
             .map_or([None; OPEN_SLOTS], |r| r.unfilled_blocks);
+        if ability_evaluation::static_combat_requirements(self)
+            .all_defenders(attacker)
+            .is_some()
+        {
+            return Some(slots);
+        }
         let occupied = self
             .state
             .selected_blocks
@@ -903,6 +1008,7 @@ impl Game {
 
     pub(super) fn blocks_complete(&self, taxes: &BlockTaxes) -> bool {
         self.open_slots().next().is_none()
+            && self.all_blocks_complete()
             && !self.sole_blocker_needs_company()
             && self.block_requirements_complete(taxes)
     }
@@ -911,6 +1017,7 @@ impl Game {
         !self.state.selected_blocks.is_empty()
             && (taxes.any()
                 || self.open_slots().next().is_some()
+                || !self.all_blocks_complete()
                 || self.sole_blocker_needs_company()
                 || !self.block_requirements_complete(taxes))
     }
@@ -938,6 +1045,25 @@ impl Game {
             // when no blocker could fill the bundle and we skip every pair.
             if i == PAIR_PROBES {
                 return Some(lower_bound);
+            }
+            // The prospective lone blocker must be able to join every
+            // all-defenders group that might supply its company.
+            if let Some(defenders) =
+                ability_evaluation::static_combat_requirements(self).all_defenders(attack.card)
+            {
+                if defenders.len() > 1
+                    && self.blocker_capacity(blocker) > 1
+                    && self.can_block_pair(blocker, attack.card)
+                    && !self.attacker_at_most_one_blocker(attack.card)
+                    && defenders.len() >= self.minimum_blockers(attack.card)
+                    && defenders
+                        .iter()
+                        .all(|&id| self.can_block_pair(id, attack.card))
+                {
+                    let cost = other.clone().map(|candidate| candidate.cost).sum();
+                    best = Some(best.map_or(cost, |previous: usize| previous.min(cost)));
+                }
+                continue;
             }
             let one = self.attacker_at_most_one_blocker(attack.card);
             let needed = if attack.card == attacker
@@ -997,6 +1123,7 @@ impl Game {
         &self,
         blocker: CardId,
         attacker: CardId,
+        prefix: &[(CardId, CardId)],
         selected: &BlockSelections,
         taxes: &BlockTaxes,
         selected_cost: u32,
@@ -1020,7 +1147,13 @@ impl Game {
             selected_count == 1 && needs.is_empty() && self.combat_requires_company(blocker);
         if needs.is_empty() && !company {
             return self
-                .block_requirements_preserved(blocker, attacker, taxes, selected_cost, fundable)
+                .block_requirements_preserved(
+                    prefix,
+                    Some((blocker, attacker)),
+                    taxes,
+                    selected_cost,
+                    fundable,
+                )
                 .then_some(selected_cost);
         }
         legality_work::charge(self.state.objects.len());
@@ -1059,12 +1192,18 @@ impl Game {
                     && self.can_block_pair(id, target)
             })?
         };
-        self.block_requirements_preserved(blocker, attacker, taxes, selected_cost, fundable)
-            .then(|| {
-                selected_cost
-                    .checked_add(u32::try_from(extra).capacity("block tax exhausted"))
-                    .capacity("block tax exhausted")
-            })
+        self.block_requirements_preserved(
+            prefix,
+            Some((blocker, attacker)),
+            taxes,
+            selected_cost,
+            fundable,
+        )
+        .then(|| {
+            selected_cost
+                .checked_add(u32::try_from(extra).capacity("block tax exhausted"))
+                .capacity("block tax exhausted")
+        })
     }
 }
 

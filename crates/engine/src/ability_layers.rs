@@ -1247,6 +1247,8 @@ pub enum StaticAbilityFragment {
     AttachmentEntryTurnKeywords(Keywords),
     AttachmentAttackingKeywords(Keywords),
     AttachedAttackerMustBeBlocked,
+    /// Each creature able to block the bearer must do so.
+    AttachedAttackerMustBeBlockedByAll,
     /// At least one blocker must have this creature type if able.
     AttachedAttackerMustBeBlockedByType(CreatureType),
     /// The attached creature cannot be blocked while it is the only attacker.
@@ -1545,6 +1547,8 @@ pub enum StaticAbilityFragment {
     BlocksEachCombat,
     /// Each creature able to block this source has a separate requirement to do so.
     MustBeBlockedByAll,
+    /// Blocking is optional, but the whole defending army must participate.
+    MustBeBlockedByEachDefenderOrNone,
     ControlledSubtypeAttacksEachCombat(&'static str),
     OtherControlledSubtypeAttacksEachCombat(&'static str),
     /// Creatures controlled by this permanent's controller attack each combat if able.
@@ -1590,6 +1594,7 @@ pub enum StaticAbilityFragment {
     CannotBeBlockedByEnchantedOrEnchantmentCreatures,
     CannotBeBlockedByCreaturesWithPowerAtLeast(i128),
     CannotBeBlockedByCreaturesWithPowerAtMost(i128),
+    CannotBeBlockedByCreaturesWithPowerBelow(StatValue),
     /// Block restriction supplied by this attachment; the bearer need not retain abilities.
     AttachedCannotBeBlockedByPowerAtLeast(i128),
     /// This attachment prevents all combat damage dealt by its bearer.

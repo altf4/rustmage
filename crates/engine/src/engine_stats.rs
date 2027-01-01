@@ -876,6 +876,9 @@ impl Game {
                 | F::CannotBlockAttackersWithPowerAtLeast(_)
                 | F::CannotBeBlockedByCreaturesWithPowerAtLeast(_)
                 | F::CannotBeBlockedByCreaturesWithPowerAtMost(_)
+                | F::CannotBeBlockedByCreaturesWithPowerBelow(_)
+                | F::MustBeBlockedByEachDefenderOrNone
+                | F::AttachedAttackerMustBeBlockedByAll
                 | F::CannotBeBlockedByCreaturesWithKeyword(_)
                 | F::ControlledCreaturesCannotBeBlockedIfPowerOrToughnessAtMost(_)
                 | F::ControlledCreaturesWithPlusOneCountersCannotBeBlocked

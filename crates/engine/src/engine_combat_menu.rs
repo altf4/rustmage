@@ -309,7 +309,28 @@ impl Game {
     ) -> bool {
         let s = &self.state;
         let plain = pair.is_none() && self.plain_armies();
-        let selected = blocking::BlockSelections::from_pairs(&s.selected_blocks);
+        let actual = blocking::BlockSelections::from_pairs(&s.selected_blocks);
+        let mut reserved = self.reserved_block_pairs(&actual);
+        let mut selected_cost = selected_cost;
+        let mut reserved_index = None;
+        let prefix = if reserved.is_empty() {
+            s.selected_blocks.as_slice()
+        } else {
+            let mut payers = linear::IdSet::default();
+            for &(id, _) in &reserved {
+                if actual.used(id) == 0 && payers.insert(id) {
+                    selected_cost = selected_cost
+                        .checked_add(taxes.for_blocker(id))
+                        .capacity("block tax exhausted");
+                }
+            }
+            reserved.extend(s.selected_blocks.iter().copied());
+            reserved_index = Some(blocking::BlockSelections::from_pairs(&reserved));
+            &reserved[..]
+        };
+        let selected = reserved_index.as_ref().unwrap_or(&actual);
+        let rules = ability_evaluation::static_combat_requirements(self);
+        let mut all_allowed = [None; CLASSES];
         let mut started = legality_work::table(false, s.objects.len());
         for &(_, a) in &s.selected_blocks {
             started[a as usize] = true;
@@ -375,7 +396,7 @@ impl Game {
             } else if pair.is_none() && !self.combat_candidate(blocker, 1, plain, &mut extra) {
                 continue;
             }
-            let used = selected.used(blocker);
+            let used = actual.used(blocker);
             if used != 0 && used >= self.blocker_capacity(blocker) {
                 continue;
             }
@@ -388,13 +409,34 @@ impl Game {
                 let mut allowed = [false; CLASSES];
                 if self.can_be_blocker_with(blocker, || query.stats(blocker)) {
                     for (j, &attacker) in attackers.first.iter().enumerate() {
-                        allowed[j] = (used == 0 || !selected.contains(blocker, attacker))
+                        if let Some(defenders) = rules.all_defenders(attacker) {
+                            allowed[j] = if started[attacker as usize] {
+                                !actual.contains(blocker, attacker)
+                            } else {
+                                *all_allowed[j].get_or_insert_with(|| {
+                                    self.can_start_all_blocks(
+                                        attacker,
+                                        defenders,
+                                        prefix,
+                                        selected,
+                                        taxes,
+                                        selected_cost,
+                                        fundable,
+                                    )
+                                })
+                            };
+                            continue;
+                        }
+                        allowed[j] = (reserved_index.is_none()
+                            || selected.used(blocker) < self.blocker_capacity(blocker))
+                            && (used == 0 || !selected.contains(blocker, attacker))
                             && self.can_block_eligible_pair(blocker, attacker)
                             && self
                                 .minimum_block_declaration_with(
                                     blocker,
                                     attacker,
-                                    &selected,
+                                    prefix,
+                                    selected,
                                     taxes,
                                     selected_cost,
                                     fundable,

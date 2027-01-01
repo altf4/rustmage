@@ -1374,6 +1374,14 @@ impl Game {
                     })
                     .count() as i128
             }
+            StatValue::SourceAttackingOrBlocking => i128::from(
+                case::is_live(world, source)
+                    && (world.attacking(source.card)
+                        || (world.object(source.card).controller
+                            == self.state.objects[source.card as usize].controller
+                            && ability_evaluation::blocking(self, source.card)
+                            && kinds(source.card, world.object(source.card)) & CREATURE_KIND != 0)),
+            ),
             StatValue::SourceAttacking => i128::from(
                 self.state.attack_declared
                     && world.attacking(source.card)

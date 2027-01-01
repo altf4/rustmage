@@ -14,6 +14,9 @@ pub(super) struct StaticCombatRequirements {
     controlled: [usize; 2],
     attached: linear::IdMap<usize>,
     attached_blocks: linear::IdMap<usize>,
+    attached_lures: linear::IdMap<usize>,
+    all_defenders: linear::IdSet,
+    defending_creatures: Vec<CardId>,
     company: linear::IdSet,
     needs_company: [bool; 2],
     required_types: [std::collections::BTreeSet<&'static str>; 2],
@@ -43,7 +46,12 @@ impl StaticCombatRequirements {
             let object = &game.state.objects[provider as usize];
             let controller = object.controller.index();
             let source = game.object_ref(provider);
-            for (index, group) in object.card.static_ability_groups().iter().enumerate() {
+            for (index, group) in query
+                .definition(provider)
+                .static_ability_groups()
+                .iter()
+                .enumerate()
+            {
                 for fragment in group.fragments.iter().filter(|f| {
                     matches!(
                         f,
@@ -52,6 +60,8 @@ impl StaticCombatRequirements {
                             | F::OtherControlledSubtypeAttacksEachCombat(_)
                             | F::AttachedCreatureAttacksEachCombat
                             | F::AttachedCreatureBlocksEachCombat
+                            | F::AttachedAttackerMustBeBlockedByAll
+                            | F::MustBeBlockedByEachDefenderOrNone
                             | F::AttachedCreatureCantAttackAlone
                             | F::CantAttackAlone
                             | F::AttackRequiresDefenderEnchantment
@@ -73,7 +83,13 @@ impl StaticCombatRequirements {
                             rules.company.insert(provider);
                             rules.needs_company[controller] = true;
                         }
+                        F::MustBeBlockedByEachDefenderOrNone => {
+                            if game.state.active == object.controller {
+                                rules.all_defenders.insert(provider);
+                            }
+                        }
                         F::AttachedCreatureCantAttackAlone
+                        | F::AttachedAttackerMustBeBlockedByAll
                         | F::AttachedCreatureBlocksEachCombat => {
                             if let Some(bearer) = object.attached_to
                                 && game.object_ref(bearer.card) == bearer
@@ -83,6 +99,10 @@ impl StaticCombatRequirements {
                                     rules.company.insert(bearer.card);
                                     rules.needs_company
                                         [game.object(bearer.card).controller.index()] = true;
+                                } else if matches!(fragment, F::AttachedAttackerMustBeBlockedByAll)
+                                {
+                                    *rules.attached_lures.entry(linear::identity(Some(bearer))) +=
+                                        1;
                                 } else {
                                     *rules.attached_blocks.entry(linear::identity(Some(bearer))) +=
                                         1;
@@ -126,7 +146,31 @@ impl StaticCombatRequirements {
                 }
             }
         }
+        if rules.all_defenders.len() != 0 {
+            for (index, object) in legality_work::rows(&game.state.objects).iter().enumerate() {
+                let id = index as CardId;
+                if object.zone == Zone::Battlefield
+                    && object.controller != game.state.active
+                    && query.kinds(id) & CREATURE_KIND != 0
+                {
+                    rules.defending_creatures.push(id);
+                }
+            }
+        }
         rules
+    }
+
+    pub(super) fn all_defenders(&self, attacker: CardId) -> Option<&[CardId]> {
+        self.all_defenders
+            .contains(attacker)
+            .then_some(&self.defending_creatures)
+    }
+
+    pub(super) fn attached_lure_count(&self, attacker: ObjectRef) -> usize {
+        self.attached_lures
+            .get(linear::identity(Some(attacker)))
+            .copied()
+            .unwrap_or(0)
     }
 
     pub(super) fn attached_block_count(&self, blocker: ObjectRef) -> usize {

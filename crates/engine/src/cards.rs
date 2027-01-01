@@ -12847,6 +12847,8 @@ pub enum StatValue {
     LandsEnteredThisTurn,
     MountOrVehicleEntriesThisTurn,
     SourceAttacking,
+    /// Includes creatures entering combat and blockers whose attackers have left.
+    SourceAttackingOrBlocking,
     /// The exact battlefield source currently lacks the creature card type.
     SourceNoncreature,
     /// Exact battlefield source is untapped in the actual or projected world.

@@ -192,6 +192,7 @@ impl Game {
                             fragment,
                             StaticAbilityFragment::MustBeBlocked
                                 | StaticAbilityFragment::AttachedAttackerMustBeBlocked
+                                | StaticAbilityFragment::AttachedAttackerMustBeBlockedByAll
                                 | StaticAbilityFragment::AttachedAttackerMustBeBlockedByType(_)
                                 | StaticAbilityFragment::BlocksEachCombat
                                 | StaticAbilityFragment::AttachedCreatureBlocksEachCombat
@@ -377,7 +378,8 @@ impl Game {
         // A requirement applies once to each blocker, including a late entrant
         // or one with no printed abilities. Multiple activations add weight.
         let global = if attacking {
-            0
+            ability_evaluation::static_combat_requirements(self)
+                .attached_lure_count(self.object_ref(id))
         } else {
             self.opposing_block_choices(object.controller)
                 + ability_evaluation::static_combat_requirements(self)
@@ -596,7 +598,7 @@ impl Game {
                     break;
                 }
                 visited += 1;
-                let minimum = self.minimum_blockers(a.card);
+                let minimum = self.complete_block_minimum(a.card);
                 let one = self.attacker_at_most_one_blocker(a.card);
                 if one && (minimum > 1 || n > 1) {
                     if n > 0 {
@@ -788,8 +790,8 @@ impl Game {
 
     pub(in crate::engine) fn block_requirements_preserved(
         &self,
-        blocker: CardId,
-        attacker: CardId,
+        prefix: &[(CardId, CardId)],
+        proposed: Option<(CardId, CardId)>,
         taxes: &combat_restrictions::BlockTaxes,
         prefix_cost: u32,
         fundable: &mut dyn FnMut(u32) -> bool,
@@ -797,8 +799,8 @@ impl Game {
         if !self.any_block_requirement() || taxes.uniform != 0 && !taxes.has_source_tax() {
             return true;
         }
-        let mut selected = self.state.selected_blocks.clone();
-        selected.push((blocker, attacker));
+        let mut selected = legality_work::rows(prefix).to_vec();
+        selected.extend(proposed);
         let payers = taxes.any().then(|| BlockSelections::from_pairs(&selected));
         let allowed = payers.as_ref().map(|selected| AllowedPaidBlockers {
             taxes,
@@ -989,7 +991,7 @@ impl Game {
             let minimum = if started {
                 1
             } else {
-                self.minimum_blockers(attacker)
+                self.complete_block_minimum(attacker)
             };
             if one && (started || minimum > 1) {
                 continue;
