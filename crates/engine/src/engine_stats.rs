@@ -148,6 +148,7 @@ impl Game {
                     TriggerCondition::PlayerDamaged { .. }
                         | TriggerCondition::CombatDamageToController
                         | TriggerCondition::ControlledSpellDealsDamage
+                        | TriggerCondition::ControlledInstantSorceryDamagesOpponent
                         | TriggerCondition::ControlledInstantSorceryDamagesOpponentOrBattle
                 )
         }) {
@@ -519,6 +520,7 @@ impl Game {
                     | TriggerCondition::AttachedCreatureDamaged
                     | TriggerCondition::ControlledSpellDamagesSoleCreatureTarget
                     | TriggerCondition::ControlledSpellDealsDamage
+                    | TriggerCondition::ControlledInstantSorceryDamagesOpponent
                     | TriggerCondition::ControlledInstantSorceryDamagesOpponentOrBattle
                     | TriggerCondition::ControlledCombatDamageCohort(_)
                     | TriggerCondition::ControlledCreatureCombatDamagesPlaneswalker
@@ -1045,6 +1047,7 @@ impl Game {
                 | F::EquipTargetReduction(_)
                 | F::CantDrawCards
                 | F::OpponentDrawLimit(_)
+                | F::DrawLimit(_)
                 | F::SkipEmptyLibraryDraws
                 | F::WinInsteadOfEmptyLibraryDraw
                 | F::ReplaceDrawWithTopExilePlay(_)

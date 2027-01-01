@@ -7086,6 +7086,8 @@ pub enum Instruction {
     PreventNextDamageToTarget {
         amount: AmountValue,
     },
+    /// Shield the first target. This spell deals the amount prevented to the second target.
+    PreventNextDamageToFirstAndDealToSecond(AmountValue),
     PreventNextDamageToSource(AmountValue),
     PreventNextDamageToController(AmountValue),
     PreventDamageToTargetsThisTurn,
@@ -8505,6 +8507,8 @@ pub enum Instruction {
     ExileSameNamedCreaturesRememberNontokens,
     RevealTargetHandExileHandAndGraveyardExceptKinds(u16),
     DestroyTargetNameGroup,
+    /// Target creature and each other creature with its name, through cleanup.
+    GrowTargetCreatureNameGroup(i32, i32),
     ExileTargetAndItsControllersSameNameTokens,
     /// Return all permanents with none of these live card types simultaneously.
     ReturnPermanentsWithoutKinds(u16),
@@ -12002,6 +12006,7 @@ impl Instruction {
             }
             | Self::PhaseOutChosenControlled { maximum: value, .. }
             | Self::PreventNextDamageToController(value)
+            | Self::PreventNextDamageToFirstAndDealToSecond(value)
             | Self::PreventNextDamageToSource(value)
             | Self::PreventNextDamageToTarget { amount: value }
             | Self::ProhibitBlocksByPowerThisTurn { maximum: value, .. }
@@ -16233,6 +16238,8 @@ pub enum TriggerCondition {
     ControlledSpellDamagesSoleCreatureTarget,
     /// An instant or sorcery spell you control dealt actual damage to an opponent or Battle.
     ControlledInstantSorceryDamagesOpponentOrBattle,
+    /// One event per damaged opponent, with the post-prevention amount.
+    ControlledInstantSorceryDamagesOpponent,
     /// Once per controlled spell that deals positive damage in a simultaneous event.
     ControlledSpellDealsDamage,
     /// Per damaged creature. An empty slice accepts all creatures, otherwise at least one subtype must match.

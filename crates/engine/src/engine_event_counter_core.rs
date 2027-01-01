@@ -171,34 +171,28 @@ impl Game {
         if self.state.damage_sources.is_empty() {
             return;
         }
-        let Some(spell) = self
-            .state
-            .resolving
-            .as_ref()
-            .map(|resolution| &resolution.item)
-            .filter(|item| item.kind == StackKind::Spell)
-        else {
-            return;
-        };
-        let Some(source) = spell
-            .source
-            .filter(|source| source.facts.kinds & (4 | 8) != 0)
-        else {
-            return;
-        };
-        let spell_id = spell.id;
-        let controller = spell.controller;
+        // A prevention effect or a delayed trigger can deal damage using
+        // a spell that resolved earlier (CR 615.5, 603.7d). Use the actual
+        // damage dealer, even when a different spell is resolving.
         let mut hits = std::collections::BTreeMap::<_, u128>::new();
         for event in events.iter().filter(|event| {
-            !event.combat && event.amount > 0 && event.source.reference == source.object
+            !event.combat
+                && event.amount > 0
+                && event.source.facts.spell
+                && event.source.facts.kinds
+                    & (crate::cards::INSTANT_KIND | crate::cards::SORCERY_KIND)
+                    != 0
         }) {
             let Some(recipient) = self.damage_recipient(event.target, BATTLE_KIND) else {
                 continue;
             };
+            let controller = event.source.controller;
             if recipient == DamageRecipient::Player(controller) {
                 continue;
             }
-            let amount = hits.entry(recipient).or_default();
+            let amount = hits
+                .entry((controller, event.source.reference, recipient))
+                .or_default();
             *amount = amount
                 .checked_add(event.amount as u128)
                 .capacity("spell damage amount exhausted");
@@ -206,28 +200,41 @@ impl Game {
         if hits.is_empty() {
             return;
         }
-        let condition = TriggerCondition::ControlledInstantSorceryDamagesOpponentOrBattle;
         for (observer, grant) in self.indexed_trigger_sources(&self.state.damage_sources) {
-            if observer.controller != controller {
-                continue;
-            }
             for (index, ability) in observer.trigger_templates_from(grant.as_ref()) {
-                if ability.condition.event() != condition {
-                    continue;
-                }
-                for (&recipient, &amount) in &hits {
-                    if !self.queue_trigger_from(&observer, index, grant.map(Box::new)) {
+                let opponents_only = match ability.condition.event() {
+                    TriggerCondition::ControlledInstantSorceryDamagesOpponentOrBattle => false,
+                    TriggerCondition::ControlledInstantSorceryDamagesOpponent => true,
+                    _ => continue,
+                };
+                for (&(controller, dealer, recipient), &amount) in &hits {
+                    if observer.controller != controller
+                        || opponents_only && matches!(recipient, DamageRecipient::Permanent(_))
+                        || !self.queue_trigger_from(&observer, index, grant.map(Box::new))
+                    {
                         continue;
                     }
+                    let reference = self
+                        .state
+                        .resolving
+                        .as_ref()
+                        .map(|resolution| &resolution.item)
+                        .filter(|item| {
+                            item.kind == StackKind::Spell
+                                && item.source.is_some_and(|source| source.object == dealer)
+                        })
+                        .map_or(DamageSourceRef::Object(dealer), |item| {
+                            DamageSourceRef::StackObject {
+                                stack_object: item.id,
+                            }
+                        });
                     let packet = self.state.pending_trigger_mut();
-                    packet.refer_sources([DamageSourceRef::StackObject {
-                        stack_object: spell_id,
-                    }]);
+                    packet.refer_sources([reference]);
                     match recipient {
                         DamageRecipient::Player(player) => {
                             packet.event_player = Some(player);
                             packet.damage_event = Some(DamageTriggerView {
-                                dealer: Some(source.object),
+                                dealer: Some(dealer),
                                 player,
                                 amount,
                                 combat: false,

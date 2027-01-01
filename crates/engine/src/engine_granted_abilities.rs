@@ -306,6 +306,7 @@ impl Game {
                             | TriggerCondition::AttachedCreatureDamaged
                             | TriggerCondition::ControlledSpellDamagesSoleCreatureTarget
                             | TriggerCondition::ControlledSpellDealsDamage
+                            | TriggerCondition::ControlledInstantSorceryDamagesOpponent
                             | TriggerCondition::ControlledInstantSorceryDamagesOpponentOrBattle
                             | TriggerCondition::ControlledNoncombatDamageMatchesCreatureToughness
                             | TriggerCondition::LifeGained { .. }

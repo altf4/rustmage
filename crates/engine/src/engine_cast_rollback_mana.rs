@@ -629,6 +629,8 @@ impl Game {
                 if !self.consume_recipient_prevention(*id, event, *prevented) {
                     return false;
                 }
+                // The fresh damage event has its own subsequent receipt.
+                self.remove_spent_damage_follow_up(*id);
             }
             ManaDamageStep::ConsumePrevention {
                 id,

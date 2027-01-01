@@ -2023,6 +2023,7 @@ impl Game {
                     | TriggerCondition::AttachedCreatureDamaged
                     | TriggerCondition::ControlledSpellDamagesSoleCreatureTarget
                     | TriggerCondition::ControlledSpellDealsDamage
+                    | TriggerCondition::ControlledInstantSorceryDamagesOpponent
                     | TriggerCondition::ControlledInstantSorceryDamagesOpponentOrBattle
                     | TriggerCondition::ControlledNoncombatDamageMatchesCreatureToughness
                     | TriggerCondition::SelfDies
@@ -10867,6 +10868,11 @@ impl Game {
                 Instruction::DoubleControlledTokenCreationThisTurn => {
                     self.double_controlled_token_creation_this_turn(&item)
                 }
+                Instruction::PreventNextDamageToFirstAndDealToSecond(amount) => {
+                    let remaining = u64::try_from(self.item_amount(amount, &item))
+                        .capacity("prevention limit");
+                    self.prevent_and_deal_to_second_target(&item, remaining);
+                }
                 Instruction::PreventNextDamageToTarget { amount }
                 | Instruction::PreventNextDamageToSource(amount)
                 | Instruction::PreventNextDamageToController(amount) => {
@@ -12260,6 +12266,9 @@ impl Game {
                     }
                 }
                 Instruction::DestroyTargetNameGroup => self.destroy_target_name_group(&item),
+                Instruction::GrowTargetCreatureNameGroup(power, toughness) => {
+                    self.grow_target_creature_name_group(&item, power, toughness);
+                }
                 Instruction::ReturnPermanentsWithoutKinds(excluded)
                 | Instruction::ReturnPermanentsWithoutKindsCountControlledNontokens(excluded) => {
                     let count_for = matches!(

@@ -182,6 +182,8 @@ pub enum StaticAbilityFragment {
     CantDrawCards,
     /// Each opponent may complete at most this many draws each turn.
     OpponentDrawLimit(u64),
+    /// Applies to every player, including the controller.
+    DrawLimit(u64),
     /// Add one die to each numerical roll by the controller and ignore one lowest result.
     RollExtraDieIgnoreLowest,
     /// Phased-out permanents cannot return while this permanent's rule is active.

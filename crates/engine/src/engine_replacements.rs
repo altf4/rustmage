@@ -363,6 +363,10 @@ pub struct PreventionDamageShieldView {
     pub id: u64,
     pub source: DamageSource,
     pub recipient: ObjectRef,
+    /// For a finite recipient shield the follow-up is mandatory and has
+    /// its own endpoint, independent of the protected permanent.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub mandatory_target: Option<BoundTarget>,
     pub from_white_spell: bool,
 }
 /// A resolved effect preventing damage to its controller or their current creatures this turn.
@@ -3117,28 +3121,93 @@ impl Game {
                 id,
                 source,
                 recipient,
+                mandatory_target: None,
                 from_white_spell,
             });
     }
 
-    fn prevention_damage_offer(&self, id: u64, amount: i128) -> DamageBatch {
+    pub(super) fn prevent_and_deal_to_second_target(&mut self, item: &SpellView, remaining: u64) {
+        let Some(&recipient) = item.targets.iter().find(|bound| bound.group == 0) else {
+            return;
+        };
+        if remaining == 0 {
+            return;
+        }
+        let scope = CreatureDamageShieldScope::NextDamage {
+            recipient,
+            remaining,
+        };
+        let id = self.install_creature_damage_shield(item, scope);
+        // Losing only the second target still creates the prevention shield.
+        let Some(&target) = item.targets.iter().find(|bound| bound.group == 1) else {
+            return;
+        };
+        let row = PreventionDamageShieldView {
+            id,
+            source: self.program_damage_source(item),
+            recipient: recipient.object.or_rollback("protected creature"),
+            mandatory_target: Some(target),
+            from_white_spell: self.white_instant_or_sorcery(item),
+        };
+        self.state
+            .roles
+            .get_or_insert_default()
+            .prevention_damage_shields
+            .get_or_insert_with(Default::default)
+            .push(row);
+    }
+
+    pub(super) fn remove_spent_damage_follow_up(&mut self, id: u64) {
+        if let Some(roles) = self.state.roles.as_mut()
+            && let Some(rows) = roles.prevention_damage_shields.as_mut()
+            && !roles
+                .creature_damage_shields
+                .iter()
+                .any(|shield| shield.id == id)
+        {
+            rows.retain(|row| row.id != id);
+            if rows.is_empty() {
+                roles.prevention_damage_shields = None;
+            }
+        }
+    }
+
+    fn prevention_damage_follow_up(&mut self, id: u64, amount: i128) -> Option<DamageBatch> {
         let shield = self
             .state
             .roles
             .as_ref()
             .and_then(|roles| roles.prevention_damage_shields.as_ref())
             .and_then(|shields| shields.iter().find(|shield| shield.id == id))
+            .copied()
             .or_rollback("applied prevention shield");
+        let target = if let Some(target) = shield.mandatory_target {
+            self.remove_spent_damage_follow_up(id);
+            // No new target check: gaining hexproof cannot break the effect.
+            let eligible = crate::cards::CREATURE_KIND
+                | crate::cards::PLANESWALKER_KIND
+                | crate::cards::BATTLE_KIND;
+            if !self.same_target_object(target)
+                || self.damage_recipient(target.target, eligible).is_none()
+            {
+                return None;
+            }
+            target.target
+        } else {
+            Target::Card(shield.recipient.card)
+        };
         let event = DamageEvent {
             source: shield.source,
-            target: Target::Card(shield.recipient.card),
+            target,
             amount,
             combat: false,
             preventable: true,
         };
         let mut batch = DamageBatch::ordered(vec![event], None, shield.from_white_spell);
-        batch.optional_damage_recipient = Some(shield.recipient);
-        batch
+        if shield.mandatory_target.is_none() {
+            batch.optional_damage_recipient = Some(shield.recipient);
+        }
+        Some(batch)
     }
 
     pub(super) fn prevent_creature_damage_this_turn(
@@ -3146,6 +3215,14 @@ impl Game {
         item: &SpellView,
         scope: CreatureDamageShieldScope,
     ) {
+        self.install_creature_damage_shield(item, scope);
+    }
+
+    fn install_creature_damage_shield(
+        &mut self,
+        item: &SpellView,
+        scope: CreatureDamageShieldScope,
+    ) -> u64 {
         let source = item.source.or_rollback("prevention source");
         let roles = self.state.roles.get_or_insert_default();
         let id = roles.next_acquisition();
@@ -3161,6 +3238,7 @@ impl Game {
             controller: item.controller,
             scope,
         });
+        id
     }
     fn damage_recipient_controller(&self, event: &DamageEvent) -> Player {
         match event.target {
@@ -3823,7 +3901,8 @@ impl Game {
                 if event.source.controller != recipient {
                     out.extend(legality_work::rows(shields).iter().filter_map(|shield| {
                         let kind = DamagePreventionKind::OpposingDamageWithFollowUp(shield.id);
-                        (shield.source.controller == recipient
+                        (shield.mandatory_target.is_none()
+                            && shield.source.controller == recipient
                             && !applied(shield.source.reference, kind))
                         .then_some(DamagePreventionView {
                             source: shield.source.reference,
@@ -7298,14 +7377,13 @@ impl Game {
                                 "whole-event shields have no follow-up"
                             );
                         }
-                        // Queue one optional damage event per shield. Each offer
-                        // is consumed independently, including opposing shields
+                        // One fresh event per shield, including opposing shields
                         // preventing each other's new damage.
                         if let Some(receipts) = batch.prevented_for_damage {
                             for (id, amount) in receipts.into_iter().rev() {
-                                state.work.push_front(Work::Damage(
-                                    self.prevention_damage_offer(id, amount),
-                                ));
+                                if let Some(hit) = self.prevention_damage_follow_up(id, amount) {
+                                    state.work.push_front(Work::Damage(hit));
+                                }
                             }
                         }
                         if let Some(receipts) = batch.prevented_for_tokens {
@@ -8309,6 +8387,20 @@ impl Game {
     }
 
     fn apply_damage_prevention(&mut self, choice: DamagePreventionView, batch: &mut DamageBatch) {
+        fn record_prevented_damage(
+            receipts: &mut Option<SharedVec<(u64, i128)>>,
+            id: u64,
+            amount: i128,
+        ) {
+            let receipts = receipts.get_or_insert_with(Default::default);
+            if let Some((_, total)) = receipts.iter_mut().find(|(shield, _)| *shield == id) {
+                *total = total
+                    .checked_add(amount)
+                    .capacity("prevented damage total exhausted");
+            } else {
+                receipts.push((id, amount));
+            }
+        }
         let key = (choice.source, choice.kind);
         if choice.kind == DamagePreventionKind::ShieldCounter {
             // CR 122.1c: one effect covers all simultaneous damage to the
@@ -8338,6 +8430,19 @@ impl Game {
                             },
                         );
                         assert!(self.consume_recipient_prevention(id, event, amount));
+                        if self
+                            .state
+                            .roles
+                            .as_ref()
+                            .and_then(|roles| roles.prevention_damage_shields.as_ref())
+                            .is_some_and(|rows| rows.iter().any(|row| row.id == id))
+                        {
+                            record_prevented_damage(
+                                &mut batch.prevented_for_damage,
+                                id,
+                                i128::from(amount),
+                            );
+                        }
                         event.amount -= i128::from(amount);
                     }
                     DamagePreventionKind::ChosenSource(id) => {
@@ -8363,18 +8468,7 @@ impl Game {
                     }
                     DamagePreventionKind::OpposingDamageWithFollowUp(id) => {
                         let amount = std::mem::take(&mut event.amount);
-                        let receipts = batch
-                            .prevented_for_damage
-                            .get_or_insert_with(Default::default);
-                        if let Some((_, total)) =
-                            receipts.iter_mut().find(|(shield, _)| *shield == id)
-                        {
-                            *total = total
-                                .checked_add(amount)
-                                .capacity("prevented damage total exhausted");
-                        } else {
-                            receipts.push((id, amount));
-                        }
+                        record_prevented_damage(&mut batch.prevented_for_damage, id, amount);
                     }
                     DamagePreventionKind::CombatSourceForTokens(id) => {
                         let amount =

@@ -656,6 +656,26 @@ impl Game {
             crate::card_names::same_name(query.name(id), name)
         });
     }
+    pub(super) fn grow_target_creature_name_group(
+        &mut self,
+        item: &SpellView,
+        power: i32,
+        toughness: i32,
+    ) {
+        use ability_world::CharacteristicWorld;
+        let Some((_, _, ids)) = self.target_name_group(item, |query, id, _, _| {
+            query.kinds(id) & crate::cards::CREATURE_KIND != 0
+        }) else {
+            return;
+        };
+        let stats = Stats {
+            power: power.into(),
+            toughness: toughness.into(),
+        };
+        for id in ids {
+            self.state.objects[id as usize].growth += stats;
+        }
+    }
     pub(super) fn destroy_target_name_group(&mut self, item: &SpellView) {
         let Some((_, _, ids)) = self.target_name_group(item, |_, _, _, _| true) else {
             return;
