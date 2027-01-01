@@ -102,12 +102,23 @@ impl FundingState<'_> {
             self.zone_change_turn_history.clone(),
             self.plus_one_counter_recipients,
         );
-        // Materialize the shared arena once for the whole projection.
-        // Indexing SharedVec mutably per resource reserves a full copy each time.
+        // Borrow the paged arena once. Indexing ObjectStore mutably per
+        // resource would charge the whole arena for each projected object.
         if !self.resources.is_empty() {
-            let objects = game.state.objects.as_mut_slice();
+            let mut changed = Vec::new();
+            let objects = &mut *game.state.objects;
             for r in &self.resources {
-                objects[r.id as usize] = r.object.clone();
+                let old = &mut objects[r.id as usize];
+                if (old.zone, old.card) != (r.object.zone, r.object.card) {
+                    changed.push(r.id);
+                }
+                *old = r.object;
+            }
+            // Projection bypasses the normal zone and face transitions.
+            // Refresh the observer list after releasing the arena borrow.
+            for &id in legality_work::rows(&changed) {
+                game.state.entry_observers.forget(id);
+                game.register_entry_observer(id);
             }
         }
         for player in [self.actor, self.actor.other()] {
@@ -147,7 +158,7 @@ impl FundingState<'_> {
                     object.controller,
                 );
             }
-            r.object = object.clone();
+            r.object = *object;
         }
         next.citys_blessing = result
             .state
@@ -215,7 +226,7 @@ impl FundingState<'_> {
             }
             next.push_resource(Resource {
                 id: index as CardId,
-                object: object.clone(),
+                object: *object,
                 attacking: false,
             });
         }

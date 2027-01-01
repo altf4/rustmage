@@ -174,7 +174,7 @@ impl StaticCombatRequirements {
             // rows and attachment indexes that the action menu already holds.
             ability_evaluation::during_visit(game, || {
                 let keyword_bounds = query.attack_keyword_bounds();
-                for (i, object) in legality_work::rows(&game.state.objects).iter().enumerate() {
+                for (i, object) in game.state.objects.rows().enumerate() {
                     if object.zone != Zone::Battlefield
                         || object.controller != game.state.active
                         || object.tapped
@@ -209,7 +209,7 @@ impl StaticCombatRequirements {
         if wanted_lands != 0 {
             // At most five live subtype checks per land, independent of the
             // number of attackers, planeswalkers or protected battles.
-            for (index, object) in legality_work::rows(&game.state.objects).iter().enumerate() {
+            for (index, object) in game.state.objects.rows().enumerate() {
                 let found = &mut rules.defender_land_types[object.controller.index()];
                 let id = index as CardId;
                 if object.zone != Zone::Battlefield
@@ -229,7 +229,7 @@ impl StaticCombatRequirements {
         if rules.needs_enchantment.len() != 0 {
             // Each Aura can witness a different player's qualification through its
             // bearer. Check each attachment edge once, including noncreature lands.
-            for (index, object) in legality_work::rows(&game.state.objects).iter().enumerate() {
+            for (index, object) in game.state.objects.rows().enumerate() {
                 if object.zone != Zone::Battlefield {
                     continue;
                 }
@@ -246,7 +246,7 @@ impl StaticCombatRequirements {
             }
         }
         if rules.all_defenders.len() != 0 {
-            for (index, object) in legality_work::rows(&game.state.objects).iter().enumerate() {
+            for (index, object) in game.state.objects.rows().enumerate() {
                 let id = index as CardId;
                 if object.zone == Zone::Battlefield
                     && object.controller != game.state.active

@@ -57,6 +57,7 @@ impl Game {
         let checkpoint = Game {
             state: self.state.clone(),
             revision: 0,
+            settled_handoff: None,
         };
         let before_bytes = checkpoint.state_bytes();
         let event = ManaEvent {

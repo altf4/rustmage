@@ -87,8 +87,9 @@ impl Game {
         }
         let query = self.characteristic_query();
         let donors: Rc<Vec<Donor>> = Rc::new(
-            legality_work::rows(&self.state.objects)
-                .iter()
+            self.state
+                .objects
+                .rows()
                 .enumerate()
                 .filter_map(|(id, permanent)| {
                     let id = id as CardId;
