@@ -8498,6 +8498,18 @@ impl Game {
             })
     }
 
+    // A card normally returns under its owner's control. Defer exceptions
+    // to the post-departure entry preview, including a copied replacement.
+    pub(super) fn possible_attack_release(object: &Object, player: Player) -> bool {
+        if object.zone != Zone::Exile || !object.is_card() {
+            return false;
+        }
+        let card = object.card.front_face();
+        object.owner == player
+            || card.enters_under_opponent_control()
+            || card.entry_copy().is_some()
+    }
+
     // CR 508.1j and 610.3. Each cost is paid separately. An enchantment
     // returned for one cost can immediately release others for later costs.
     // Count public links only for a shortfall, without simulating choices,
@@ -8550,7 +8562,7 @@ impl Game {
                 continue;
             }
             let object = world.object(id);
-            if object.zone != Zone::Exile || object.owner != player || !object.is_card() {
+            if !Self::possible_attack_release(object, player) {
                 continue;
             }
             let card = object.card.front_face();
@@ -8560,12 +8572,13 @@ impl Game {
             {
                 continue;
             }
-            if card.entry_copy().is_some()
+            if card.enters_under_opponent_control()
+                || card.entry_copy().is_some()
                 || kinds & crate::cards::CREATURE_KIND != 0 && *exiles_creatures
             {
-                // A copy may enter as an enchantment. A God may enter as a
-                // noncreature. Check those forms after the source leaves.
-                let key = (card, link.source);
+                // Copies, control replacements and Gods below devotion can
+                // all change the answer after the source leaves.
+                let key = (card, object.owner, link.source);
                 let legal = if let Some((_, legal)) = legality_work::rows(&projected)
                     .iter()
                     .find(|(k, _)| *k == key)
@@ -8664,6 +8677,7 @@ impl Game {
         movement.refresh_printed_entry_abilities(self, &mut None, |entry| {
             self.ghost_entry_preview(&entry.replacement_preview())
         });
+        self.replace_entry_controller(&mut movement);
         if payable(&movement) {
             return true;
         }
@@ -8692,6 +8706,10 @@ impl Game {
             );
             let mut copy = movement.clone();
             entry_copies::apply_choice(&mut copy, model, choice);
+            copy.refresh_printed_entry_abilities(self, &mut None, |entry| {
+                self.ghost_entry_preview(&entry.replacement_preview())
+            });
+            self.replace_entry_controller(&mut copy);
             if payable(&copy) {
                 return true;
             }

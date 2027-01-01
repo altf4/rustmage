@@ -1300,6 +1300,15 @@ fn scan(root: &Path) -> BTreeSet<String> {
         ("engine_enlist.rs", "payable", "cost_departures"),
         ("engine_enlist.rs", "payable", "rows"),
         ("engine_enlist.rs", "with_enlist_entries", "rows"),
+        ("engine_enlist.rs", "enlist_reservations", "rows"),
+        ("engine_enlist.rs", "returned_reservations", "get"),
+        ("engine_enlist.rs", "returned_reservations", "rows"),
+        (
+            "engine_enlist.rs",
+            "returned_reservations",
+            "untapped_enlist_entry",
+        ),
+        ("engine_enlist.rs", "visit_forms", "returned_reservations"),
         ("engine_enlist.rs", "visit_forms", "charge"),
         ("engine_enlist.rs", "project_enlist_companions", "rows"),
         ("engine_enlist.rs", "visit_forms", "aura_host_test"),
@@ -1308,6 +1317,12 @@ fn scan(root: &Path) -> BTreeSet<String> {
         ("engine_entries.rs", "aura_hosts", "aura_host_test"),
         ("engine_entries.rs", "aura_host_test", "charge"),
         ("engine_funding.rs", "attack_return_aura_has_host", "charge"),
+        ("engine_funding.rs", "enough_attack_returns", "rows"),
+        (
+            "engine_funding.rs",
+            "released_attack_cost_form",
+            "replace_entry_controller",
+        ),
         (
             "engine_funding.rs",
             "attack_return_aura_has_host",

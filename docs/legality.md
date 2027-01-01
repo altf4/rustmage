@@ -288,9 +288,11 @@ distinguishes them. A player can supply a raw pair beyond that menu.
 
 After paying mana, players can pay announced enlist and exert costs before,
 between or after enchantment returns. A return can release an exiled
-permanent immediately. Check public links for additional payments and
-preserve the exact contributors, Aura hosts and copy choices that a payment
-depends on. Project departures when an enchantment controls another
+permanent immediately. Check public links for additional payments. Evaluate
+entry control replacements on the board after the source leaves, including
+replacements acquired by copying. Keep the owner in each form's cache key.
+Preserve the exact contributors, Aura hosts and copy choices that each
+payment depends on. Project departures when an enchantment controls another
 permanent, a contributor is reserved or the remaining costs require a
 linked return. The indexed menu checks up to 64 such departures. An exact
 raw return receives its own check. A projected board checks up to 64
@@ -306,15 +308,22 @@ menus, reaching the copy limit or skipping a candidate or departure sets
 `manual_actions` for the deciding player. This includes checks made while
 paying the attack tax.
 
-An exact proposal gets its own preview budget. A reservation follows the
-exact card into play. A permanent already in play may also qualify if
-returning an Aura restores its creature type or a released permanent
-grants haste. Check for deferred taps between successive departures.
+An exact proposal gets its own preview budget. A permanent already in play
+may also qualify if returning an Aura restores its creature type or a
+released permanent grants haste. Check for deferred taps between
+successive departures.
+When a public exiled creature needs a second release to gain haste, the
+preview follows its exact exile object into play. Index waiting objects
+once per batch and check up to 64 distinct entry forms for untapped entry.
+Carry their new battlefield identities forward even if neither departure
+alone could enable the tap. This combined preview uses natural entry forms.
+It can miss a line requiring both a specific copy choice and another release.
 The preview budgets 64 departures and 64 alternate host assignments.
 First check whether one departure enables all remaining taps.
 Otherwise retain the departure with the most proven taps, breaking ties
-in menu order. After a failed tap, score only the first 64 contributors
-and carry unchecked obligations forward. Never backtrack.
+in menu order, even when the best score is zero. Each step spends one of
+the remaining returns. After a failed tap, score only the first 64
+contributors and carry unchecked obligations forward. Never backtrack.
 
 A batch shares host and replacement checks across equivalent public
 entrants and bounds expensive forms to 64. Prefer the waiting creature

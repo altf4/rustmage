@@ -79,8 +79,8 @@ struct EnlistReturns {
     waiting: Vec<ObjectRef>,
 }
 
-// Keep one witness, never a tree of alternative payment orders. Each
-// additional step must make at least one more reserved tap possible.
+// Keep one witness, never a tree of alternative payment orders. Removing
+// two independent effects may take two departures before the first tap.
 struct EnlistProgress {
     board: Game,
     waiting: Vec<ObjectRef>,
@@ -130,50 +130,55 @@ impl EnlistReturns {
             // Prefer a direct proof. Otherwise retain just the departure
             // enabling the most taps, breaking ties in ordinary menu order.
             let mut deferred = false;
-            let mut consider = |board: &funding::FundingState<'_>, left: usize| {
-                if due == 0 {
-                    return ability_evaluation::during_visit(board, || {
-                        legality_work::rows(waiting)
-                            .iter()
-                            .all(|&r| eligible_contributor(board, player, r))
-                    });
-                }
-                let remaining = ability_evaluation::during_visit(board, || {
-                    let mut left = Vec::new();
-                    // Always check a possible direct witness in full. After a
-                    // failure, only score the bounded prefix. Keep unchecked
-                    // contributors as obligations on the next board.
-                    for (i, &object) in legality_work::rows(waiting).iter().enumerate() {
-                        if i >= combat_menu::CLASSES && !left.is_empty() {
-                            deferred = true;
-                            left.push(object);
-                        } else if !eligible_contributor(board, player, object) {
-                            left.push(object);
-                        }
+            let mut consider =
+                |board: &funding::FundingState<'_>, waiting: &[ObjectRef], left: usize| {
+                    if due == 0 {
+                        return ability_evaluation::during_visit(board, || {
+                            legality_work::rows(waiting)
+                                .iter()
+                                .all(|&r| eligible_contributor(board, player, r))
+                        });
                     }
-                    left
-                });
-                if remaining.is_empty() {
-                    return true;
-                }
-                if (forced.is_some() || remaining.len() < waiting.len())
-                    && best
+                    let remaining = ability_evaluation::during_visit(board, || {
+                        let mut left = Vec::new();
+                        // Always check a possible direct witness in full. After a
+                        // failure, only score the bounded prefix. Keep unchecked
+                        // contributors as obligations on the next board.
+                        for (i, &object) in legality_work::rows(waiting).iter().enumerate() {
+                            if i >= combat_menu::CLASSES && !left.is_empty() {
+                                deferred = true;
+                                left.push(object);
+                            } else if !eligible_contributor(board, player, object) {
+                                left.push(object);
+                            }
+                        }
+                        left
+                    });
+                    if remaining.is_empty() {
+                        return true;
+                    }
+                    if best
                         .as_ref()
                         .is_none_or(|b| remaining.len() < b.waiting.len())
-                {
-                    best = Some(EnlistProgress {
-                        board: board.projected_event_game(),
-                        waiting: remaining,
-                        reserved: left,
-                    });
-                }
-                false
-            };
+                    {
+                        best = Some(EnlistProgress {
+                            board: board.projected_event_game(),
+                            waiting: remaining,
+                            reserved: left,
+                        });
+                    }
+                    false
+                };
             let paid = if let Some(source) = forced {
                 limits.departures -= 1;
-                Self::with_enlist_entries(&payment, player, source, waiting, limits, &mut |after| {
-                    consider(after, reserved)
-                })
+                Self::with_enlist_entries(
+                    &payment,
+                    player,
+                    source,
+                    waiting,
+                    limits,
+                    &mut |after, next| consider(after, next, reserved),
+                )
             } else {
                 ability_evaluation::during_visit(&payment, || {
                     for card in Game::attack_return_candidates(&payment, player) {
@@ -196,7 +201,7 @@ impl EnlistReturns {
                                     source,
                                     waiting,
                                     limits,
-                                    &mut |board| consider(board, left),
+                                    &mut |board, next| consider(board, next, left),
                                 )
                         }) {
                             return true;
@@ -223,13 +228,13 @@ impl EnlistReturns {
         source: ObjectRef,
         waiting: &[ObjectRef],
         limits: &mut EnlistLimits,
-        visit: &mut dyn FnMut(&funding::FundingState<'_>) -> bool,
+        visit: &mut dyn FnMut(&funding::FundingState<'_>, &[ObjectRef]) -> bool,
     ) -> bool {
         if !legality_work::rows(&after.game().state.exile_links)
             .iter()
             .any(|link| link.source == source && link.return_zone == Zone::Battlefield)
         {
-            return visit(after);
+            return visit(after, waiting);
         }
         let board = after.projected_event_game();
         EnlistBatch {
@@ -238,7 +243,9 @@ impl EnlistReturns {
             source,
             candidate: None,
         }
-        .visit_forms(waiting, limits, &mut |world, _, _| visit(world))
+        .visit_forms(waiting, limits, &mut |world, batch| {
+            visit(world, batch.waiting)
+        })
     }
 }
 
@@ -249,6 +256,12 @@ struct EnlistBatch<'a> {
     player: Player,
     source: ObjectRef,
     candidate: Option<&'a entries::EntryMove>,
+}
+
+struct EnlistArrivals<'a> {
+    exiled: &'a [ObjectRef],
+    waiting: &'a [ObjectRef],
+    cacheable: bool,
 }
 
 impl EnlistBatch<'_> {
@@ -301,11 +314,60 @@ impl EnlistBatch<'_> {
         split
     }
 
+    // An exiled reservation follows only its exact move into play. Check
+    // entry restrictions before the batch, then check haste after each
+    // departure. Repeated natural forms share the pre-entry lookup.
+    fn returned_reservations(
+        &self,
+        moves: &[entries::EntryMove],
+        waiting: &[ObjectRef],
+        limits: &mut EnlistLimits,
+    ) -> Option<Vec<usize>> {
+        let mut slots = linear::IdIndex::default();
+        let mut linked = false;
+        for (i, &object) in legality_work::rows(waiting).iter().enumerate() {
+            if self.board.object(object.card).zone == Zone::Exile {
+                slots.insert(linear::identity(Some(object)), i);
+                linked = true;
+            }
+        }
+        let mut arriving = Vec::new();
+        if !linked {
+            return Some(arriving);
+        }
+        let mut checked = Vec::new();
+        for entry in legality_work::rows(moves) {
+            let before = &entry.before;
+            let Some(slot) = slots.get(linear::identity(Some(before.reference))) else {
+                continue;
+            };
+            let key = (
+                before.card,
+                entry.controller,
+                before.owner,
+                before.kinds,
+                before.copy_recipe.is_some().then_some(before.id),
+            );
+            if !legality_work::rows(&checked).contains(&key) {
+                if checked.len() == combat_menu::CLASSES {
+                    limits.partial = true;
+                    return None;
+                }
+                if !self.board.untapped_enlist_entry(entry, self.player) {
+                    return None;
+                }
+                checked.push(key);
+            }
+            arriving.push(slot);
+        }
+        Some(arriving)
+    }
+
     fn visit_forms(
         &self,
         waiting: &[ObjectRef],
         limits: &mut EnlistLimits,
-        emit: &mut dyn FnMut(&funding::FundingState<'_>, &[ObjectRef], bool) -> bool,
+        emit: &mut dyn FnMut(&funding::FundingState<'_>, EnlistArrivals<'_>) -> bool,
     ) -> bool {
         let mut auras = Vec::new();
         // Resolve a single waiting contributor's exact attachment first.
@@ -318,13 +380,39 @@ impl EnlistBatch<'_> {
         };
         let payment = self.board.attack_return_projection(self.player);
         if moves.is_empty() {
-            return emit(&payment, &[], true);
+            return emit(
+                &payment,
+                EnlistArrivals {
+                    exiled: &[],
+                    waiting,
+                    cacheable: true,
+                },
+            );
         }
+        let Some(arriving) = ability_evaluation::during_visit(self.board, || {
+            self.returned_reservations(&moves, waiting, limits)
+        }) else {
+            return false;
+        };
         let cacheable = auras.is_empty() && self.candidate.is_none_or(|m| m.attachment.is_none());
         let objects: Vec<_> = legality_work::rows(&moves)
             .iter()
             .map(|m| m.before.reference)
             .collect();
+        let mut send = |world: &funding::FundingState<'_>, cacheable| {
+            let mut next = std::borrow::Cow::Borrowed(legality_work::rows(waiting));
+            for &slot in legality_work::rows(&arriving) {
+                next.to_mut()[slot] = world.reference(waiting[slot].card);
+            }
+            emit(
+                world,
+                EnlistArrivals {
+                    exiled: &objects,
+                    waiting: &next,
+                    cacheable,
+                },
+            )
+        };
         let order: Vec<_> = (0..moves.len()).collect();
         if waiting.len() > 1
             && !auras.is_empty()
@@ -332,15 +420,11 @@ impl EnlistBatch<'_> {
             && let Some(split) = self.split_hosts(&moves, waiting)
         {
             limits.hosts -= 1;
-            if payment
-                .commit_projected_entries(split, &order, &mut |state| emit(state, &objects, false))
-            {
+            if payment.commit_projected_entries(split, &order, &mut |state| send(state, false)) {
                 return true;
             }
         }
-        if payment
-            .commit_projected_entries(moves, &order, &mut |state| emit(state, &objects, cacheable))
-        {
+        if payment.commit_projected_entries(moves, &order, &mut |state| send(state, cacheable)) {
             return true;
         }
         if auras.is_empty() {
@@ -351,9 +435,7 @@ impl EnlistBatch<'_> {
         if preferred.is_some()
             && auras.len() > 1
             && let Some(ordinary) = self.moves(None, &mut Vec::new())
-            && payment.commit_projected_entries(ordinary, &order, &mut |state| {
-                emit(state, &objects, false)
-            })
+            && payment.commit_projected_entries(ordinary, &order, &mut |state| send(state, false))
         {
             return true;
         }
@@ -395,9 +477,8 @@ impl EnlistBatch<'_> {
                     limits.partial = true;
                     return false;
                 };
-                if payment.commit_projected_entries(moves, &order, &mut |state| {
-                    emit(state, &objects, false)
-                }) {
+                if payment.commit_projected_entries(moves, &order, &mut |state| send(state, false))
+                {
                     return true;
                 }
             }
@@ -544,7 +625,7 @@ impl Game {
                 continue;
             }
             let object = world.object(id);
-            if object.zone != Zone::Exile || object.owner != player || !object.is_card() {
+            if !Self::possible_attack_release(object, player) {
                 continue;
             }
             // A printed noncreature can be animated after the batch enters.
@@ -703,6 +784,30 @@ impl Game {
         entry.attachment.is_some()
     }
 
+    fn untapped_enlist_entry(&self, candidate: &entries::EntryMove, player: Player) -> bool {
+        if candidate.controller != player
+            || candidate.tapped
+            || candidate.intrinsic_entry_card().is_some_and(|card| {
+                self.self_entry_definition_requires_tapped(card, candidate.before.id, player)
+            })
+        {
+            return false;
+        }
+        let Some(view) = self.ghost_entry_preview(candidate) else {
+            return false;
+        };
+        !self.external_entry_kinds_require_tapped(
+            view.kinds,
+            player,
+            view.card.is_basic_land(),
+            view.snow,
+        ) && !self
+            .state
+            .static_sources
+            .iter()
+            .any(|&source| entry_tap::subtype_entry_tap_provider(self, source, Some(&view)))
+    }
+
     pub(super) fn returning_enlist_candidate(
         &self,
         source: ObjectRef,
@@ -715,29 +820,9 @@ impl Game {
         // CR 610.3's simultaneous return, their static abilities all apply.
         self.released_attack_cost_form(id, u16::MAX, &mut preview.models, |movement| {
             let mut candidate = movement.clone();
-            self.replace_entry_controller(&mut candidate);
-            if candidate.controller != player
-                || exiles && self.uncast_entry_is_projected_creature(&candidate)
+            if exiles && self.uncast_entry_is_projected_creature(&candidate)
                 || !self.stage_projected_enlist_attachment(&mut candidate, None)
-                || candidate.intrinsic_entry_card().is_some_and(|card| {
-                    self.self_entry_definition_requires_tapped(card, id, player)
-                })
-            {
-                return false;
-            }
-            let Some(view) = self.ghost_entry_preview(&candidate) else {
-                return false;
-            };
-            if self.external_entry_kinds_require_tapped(
-                view.kinds,
-                player,
-                view.card.is_basic_land(),
-                view.snow,
-            ) || self
-                .state
-                .static_sources
-                .iter()
-                .any(|&source| entry_tap::subtype_entry_tap_provider(self, source, Some(&view)))
+                || !self.untapped_enlist_entry(&candidate, player)
             {
                 return false;
             }
@@ -759,33 +844,29 @@ impl Game {
                 source,
                 candidate: Some(&candidate),
             }
-            .visit_forms(
-                &[],
-                &mut preview.limits,
-                &mut |world, objects, cacheable| {
-                    ability_evaluation::during_visit(world, || {
-                        let query = characteristic_query::CharacteristicQuery::in_world(world);
-                        let form = |card| {
-                            let creature = world.object(card).controller == player
-                                && CharacteristicWorld::kinds(world, card)
-                                    & crate::cards::CREATURE_KIND
-                                    != 0;
-                            ReleasedForm {
-                                source,
-                                creature,
-                                haste: creature && query.keywords(card).contains(Keywords::HASTE),
-                            }
-                        };
-                        if natural && cacheable {
-                            for &object in objects.iter().take(combat_menu::CLASSES) {
-                                *preview.natural.entry(linear::identity(Some(object))) =
-                                    Some(form(object.card));
-                            }
+            .visit_forms(&[], &mut preview.limits, &mut |world, batch| {
+                ability_evaluation::during_visit(world, || {
+                    let query = characteristic_query::CharacteristicQuery::in_world(world);
+                    let form = |card| {
+                        let creature = world.object(card).controller == player
+                            && CharacteristicWorld::kinds(world, card)
+                                & crate::cards::CREATURE_KIND
+                                != 0;
+                        ReleasedForm {
+                            source,
+                            creature,
+                            haste: creature && query.keywords(card).contains(Keywords::HASTE),
                         }
-                        usable(form(id))
-                    })
-                },
-            )
+                    };
+                    if natural && batch.cacheable {
+                        for &object in batch.exiled.iter().take(combat_menu::CLASSES) {
+                            *preview.natural.entry(linear::identity(Some(object))) =
+                                Some(form(object.card));
+                        }
+                    }
+                    usable(form(id))
+                })
+            })
         })
     }
 
@@ -820,20 +901,25 @@ impl Game {
             self.enlist_release_sources(self, player, None)
         };
         let mut reserved = linear::IdSet::default();
-        let mut returns = EnlistReturns::default();
         for attack in &self.state.selected_attackers {
             reserved.insert(attack.card);
         }
         for contributor in enlist.slots.iter().filter_map(|slot| slot.contributor) {
             reserved.insert(contributor.card);
-            if let Some(Some(source)) = releases.get(contributor.card as usize) {
-                returns.required.insert(linear::identity(Some(*source)));
-            } else if !eligible_contributor(self, player, contributor) {
-                returns.waiting.push(contributor);
-            }
         }
         let mut projections = 0;
         let mut preview = EnlistPreview::new();
+        let returns = self.enlist_reservations(
+            self,
+            player,
+            None,
+            |id| releases.get(id as usize).copied().flatten(),
+            &mut preview,
+        );
+        *partial |= preview.models == 0 || preview.limits.partial;
+        let Some(mut returns) = returns else {
+            return false;
+        };
         let payment = std::cell::LazyCell::new(|| self.attack_return_projection(player));
         for index in self.entry_candidate_ids(only) {
             legality_work::charge(1);
@@ -856,12 +942,17 @@ impl Game {
                     continue;
                 }
                 projections += 1;
-                let legal =
+                let direct =
                     payment.can_release_contributor(*source, reference.card, player, &mut preview);
                 // Raw proposals start with their own copy-model allowance.
                 *partial |= preview.models == 0 || preview.limits.partial;
-                if !legal {
+                if !direct && due == 1 {
                     continue;
+                }
+                // The same creature can gain haste from another release,
+                // either before its entry or while it waits on the battlefield.
+                if !direct {
+                    returns.waiting.push(reference);
                 }
                 if !returns.waiting.is_empty() {
                     let legal = returns.payable(
@@ -872,6 +963,9 @@ impl Game {
                         Some(*source),
                         &mut preview.limits,
                     );
+                    if !direct {
+                        returns.waiting.pop();
+                    }
                     *partial |= preview.limits.partial;
                     if !legal {
                         continue;
@@ -974,46 +1068,16 @@ impl Game {
         let departing = projection.map(|(_, source)| source);
         let releases =
             std::cell::LazyCell::new(|| self.enlist_release_sources(world, player, departing));
-        let payment = std::cell::LazyCell::new(|| world.attack_return_projection(player));
         let mut preview = EnlistPreview::new();
-        let mut checked = Vec::new();
-        let mut returns = EnlistReturns::default();
-        for object in self.enlist_contributors() {
-            if eligible_contributor(world, player, object) {
-                continue;
-            }
-            if world.reference(object.card) != object {
-                return false;
-            }
-            let body = world.object(object.card);
-            if body.zone == Zone::Battlefield && body.controller == player && !body.tapped {
-                returns.waiting.push(object);
-                continue;
-            }
-            if body.zone != Zone::Exile {
-                return false;
-            }
-            let Some(Some(source)) = releases.get(object.card as usize) else {
-                return false;
-            };
-            let key = (world.object(object.card).card, *source);
-            if !legality_work::rows(&checked).contains(&key) {
-                if checked.len() == combat_menu::CLASSES {
-                    *partial = true;
-                    return false;
-                }
-                let legal =
-                    payment.can_release_contributor(*source, object.card, player, &mut preview);
-                *partial |= preview.models == 0 || preview.limits.partial;
-                if !legal {
-                    return false;
-                }
-                checked.push(key);
-            }
-            if Some(*source) != departing || world.reference(source.card) == *source {
-                returns.required.insert(linear::identity(Some(*source)));
-            }
-        }
+        let returns = self.enlist_reservations(
+            world,
+            player,
+            departing,
+            |id| releases.get(id as usize).copied().flatten(),
+            &mut preview,
+        );
+        *partial |= preview.models == 0 || preview.limits.partial;
+        let Some(returns) = returns else { return false };
         if returns.waiting.is_empty() && returns.required.len() == 0 {
             return true;
         }
@@ -1021,6 +1085,64 @@ impl Game {
         let legal = returns.payable(world, player, due, departing, None, &mut preview.limits);
         *partial |= preview.limits.partial;
         legal
+    }
+
+    // The next enlist choice and every payment preview must retain the
+    // same earlier reservations, including those requiring several returns.
+    fn enlist_reservations<W: AttackReturnWorld + ?Sized>(
+        &self,
+        world: &W,
+        player: Player,
+        departing: Option<ObjectRef>,
+        release: impl Fn(CardId) -> Option<ObjectRef>,
+        preview: &mut EnlistPreview,
+    ) -> Option<EnlistReturns> {
+        let payment = std::cell::LazyCell::new(|| world.attack_return_projection(player));
+        let several = std::cell::LazyCell::new(|| self.attack_returns_due() > 1);
+        let mut checked = Vec::new();
+        let mut returns = EnlistReturns::default();
+        for object in self.enlist_contributors() {
+            if eligible_contributor(world, player, object) {
+                continue;
+            }
+            if world.reference(object.card) != object {
+                return None;
+            }
+            let body = world.object(object.card);
+            if body.zone == Zone::Battlefield && body.controller == player && !body.tapped {
+                returns.waiting.push(object);
+                continue;
+            }
+            if body.zone != Zone::Exile {
+                return None;
+            }
+            let source = release(object.card)?;
+            let key = (body.card, body.owner, source);
+            let direct = if let Some((_, direct)) = legality_work::rows(&checked)
+                .iter()
+                .find(|(prior, _)| *prior == key)
+            {
+                *direct
+            } else {
+                if checked.len() == combat_menu::CLASSES {
+                    preview.limits.partial = true;
+                    return None;
+                }
+                let direct = payment.can_release_contributor(source, object.card, player, preview);
+                checked.push((key, direct));
+                direct
+            };
+            if !direct {
+                if !*several {
+                    return None;
+                }
+                returns.waiting.push(object);
+            }
+            if Some(source) != departing || world.reference(source.card) == source {
+                returns.required.insert(linear::identity(Some(source)));
+            }
+        }
+        Some(returns)
     }
 
     // Follow only the reserved exile incarnation through a committed return.
