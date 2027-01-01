@@ -3992,7 +3992,7 @@ pub(super) fn evaluate_if_needed<W: CharacteristicWorld + ?Sized>(
     let needed = current(world, |view| view.needed)
         .flatten()
         .unwrap_or_else(|| {
-            // Repeated +1/+1 grants share the recipient walk in layer six.
+            // Repeated grants share the recipient walk in layer six.
             // This lookup optimization does not change auto-tap admission.
             let needed = world.has_ability_removal() || other_ability_effects(world, true);
             current(world, |view| view.needed = Some(needed));
@@ -4280,11 +4280,38 @@ pub(super) fn has_other_ability_effects<W: CharacteristicWorld + ?Sized>(world: 
     other_ability_effects(world, false)
 }
 
-fn other_ability_effects<W: CharacteristicWorld + ?Sized>(
-    world: &W,
-    share_counter_grants: bool,
-) -> bool {
+// A fixed stat bonus can be part of the same printed ability. In that
+// case the shared grant still records whether the group started in layer
+// six, which governs its later stat fragment.
+fn shared_creature_keywords(fragments: &[StaticAbilityFragment]) -> Option<(Keywords, bool)> {
+    use crate::cards::{CREATURE_KIND, KeywordGrant, KeywordRecipients};
+    let mut grant = None;
+    for fragment in fragments {
+        match *fragment {
+            StaticAbilityFragment::KeywordGrant(KeywordGrant {
+                recipients:
+                    KeywordRecipients::ControlledPermanents {
+                        kinds: CREATURE_KIND,
+                        other,
+                    },
+                condition: None,
+                own_turn: false,
+                keywords,
+            }) if grant.is_none()
+                && !keywords.intersects(Keywords::DECAYED.union(Keywords::RIOT)) =>
+            {
+                grant = Some((keywords, other));
+            }
+            StaticAbilityFragment::CreatureGroupBonus { .. } => {}
+            _ => return None,
+        }
+    }
+    grant
+}
+
+fn other_ability_effects<W: CharacteristicWorld + ?Sized>(world: &W, share_grants: bool) -> bool {
     let mut seen_counter_grant = false;
+    let mut seen_creature_grant = false;
     returned_auras::has_rows(world)
         || world.game().state.linked_choices.as_ref().is_some_and(|state| {
             state.links.iter().any(|link| {
@@ -4323,7 +4350,7 @@ fn other_ability_effects<W: CharacteristicWorld + ?Sized>(
             let source = world.object(id);
             (source.zone == Zone::Battlefield
                 || source.zone == Zone::Command && source.card.is_emblem())
-                && source.card.static_fragments().any(|fragment| matches!(
+                && (source.card.static_fragments().any(|fragment| matches!(
                         fragment,
                         StaticAbilityFragment::SourceEntryModeActivation { .. }
                             | StaticAbilityFragment::AttachedIntimidate
@@ -4363,7 +4390,7 @@ fn other_ability_effects<W: CharacteristicWorld + ?Sized>(
                             | StaticAbilityFragment::ControlledPermanentTargetTax { .. }
                         | StaticAbilityFragment::ControlledPlaneswalkerAttackLimit
                             | StaticAbilityFragment::OpponentPlayerAttackerKeywords(_) | StaticAbilityFragment::EnchantedPlayerAttackerKeywords(_)
-                    ) || (share_counter_grants && matches!(
+                    ) || (share_grants && matches!(
                         fragment, StaticAbilityFragment::CounterKeywords(grant)
                         if grant.kind == Some(CounterKind::PlusOne)
                     ) && std::mem::replace(&mut seen_counter_grant, true))
@@ -4372,6 +4399,10 @@ fn other_ability_effects<W: CharacteristicWorld + ?Sized>(
                             && borrowed_activations::has_shared_links(world))
                         || (matches!(fragment, StaticAbilityFragment::SourceCelebrationCreatureForm { .. })
                             && world.celebrating(source.controller)))
+                || share_grants && source.card.static_ability_groups().iter().any(|group| {
+                    shared_creature_keywords(group.fragments).is_some()
+                        && std::mem::replace(&mut seen_creature_grant, true)
+                }))
         })
         || world.static_sources().iter().any(|&id| {
             let source = world.object(id);
@@ -4743,7 +4774,7 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
             } else {
                 None
             };
-            // Standalone, redundant grants and prohibitions share the same
+            // Redundant grants and prohibitions share the same
             // layer-four creature cohort. Keep their timestamps independent.
             let creature_keywords = match origin.fragments {
                 [StaticAbilityFragment::OpposingCreatureKeywordProhibition(keywords)] => {
@@ -4751,26 +4782,17 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                         player: object.controller.other(),
                         keywords: *keywords,
                         prohibit: true,
+                        exclude: None,
                     })
                 }
-                [StaticAbilityFragment::KeywordGrant(grant)]
-                    if *grant
-                        == crate::cards::KeywordGrant::controlled(
-                            crate::cards::CREATURE_KIND,
-                            false,
-                            grant.keywords,
-                        )
-                        && !grant
-                            .keywords
-                            .intersects(Keywords::DECAYED.union(Keywords::RIOT)) =>
-                {
-                    Some(LayerSixAction::CreatureKeywords {
+                fragments => shared_creature_keywords(fragments).map(|(keywords, other)| {
+                    LayerSixAction::CreatureKeywords {
                         player: object.controller,
-                        keywords: grant.keywords,
+                        keywords,
                         prohibit: false,
-                    })
-                }
-                _ => None,
+                        exclude: other.then_some(id),
+                    }
+                }),
             };
             let effect = if let Some(action) = creature_keywords.filter(|_| enabled) {
                 let index = effects.len();

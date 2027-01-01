@@ -261,6 +261,7 @@ pub(super) enum LayerSixAction {
         player: Player,
         keywords: Keywords,
         prohibit: bool,
+        exclude: Option<CardId>,
     },
     GrantEach(Vec<LayerSixGrant>),
     Grant {
@@ -346,7 +347,9 @@ impl LayerSixEffect {
             player,
             keywords,
             prohibit,
+            exclude,
         } = self.action
+            && exclude != Some(id)
             && world.object(id).zone == Zone::Battlefield
             && world.object(id).controller == player
             && world.kinds(id) & 1 != 0
@@ -994,6 +997,7 @@ pub(super) fn apply_layer_six<W: ability_world::CharacteristicWorld + ?Sized>(
             player,
             keywords,
             prohibit,
+            exclude,
         } = effect.action
         {
             if keyword_readers {
@@ -1001,7 +1005,8 @@ pub(super) fn apply_layer_six<W: ability_world::CharacteristicWorld + ?Sized>(
                 for (i, object) in objects.iter_mut().enumerate() {
                     let id = i as CardId;
                     let target = world.object(id);
-                    if target.zone == Zone::Battlefield
+                    if exclude != Some(id)
+                        && target.zone == Zone::Battlefield
                         && target.controller == player
                         && world.kinds(id) & 1 != 0
                     {
@@ -1229,6 +1234,48 @@ pub(super) fn removed_keywords(keywords: Keywords) -> Keywords {
     }
 }
 
+// For a given keyword a single "other" source misses only itself. Two
+// distinct sources cover one another. Track these facts independently for
+// unconditional grants and grants requiring a +1/+1 counter.
+struct CreatureGrants {
+    seen: [Keywords; 2],
+    all: [Keywords; 2],
+    excluded: Vec<Keywords>,
+}
+
+impl CreatureGrants {
+    fn new() -> Self {
+        Self {
+            seen: [Keywords::NONE; 2],
+            all: [Keywords::NONE; 2],
+            excluded: Vec::new(),
+        }
+    }
+
+    fn add(&mut self, player: Player, keywords: Keywords, exclude: Option<CardId>) {
+        let seat = player.index();
+        if let Some(source) = exclude {
+            legality_work::grow_with(&mut self.excluded, source as usize + 1, || Keywords::NONE);
+            let own = &mut self.excluded[source as usize];
+            self.all[seat] =
+                self.all[seat].union(self.seen[seat].intersection(keywords).without(*own));
+            *own = own.union(keywords);
+        } else {
+            self.all[seat] = self.all[seat].union(keywords);
+        }
+        self.seen[seat] = self.seen[seat].union(keywords);
+    }
+
+    fn for_recipient(&self, seat: usize, id: CardId) -> Keywords {
+        let excluded = self
+            .excluded
+            .get(id as usize)
+            .copied()
+            .unwrap_or(Keywords::NONE);
+        self.seen[seat].without(excluded).union(self.all[seat])
+    }
+}
+
 /// If no effect reads the granted keywords, walk the selected effects in
 /// reverse order. At each removal only the later grants survive.
 /// The final pass visits each potential recipient once. No provider/recipient
@@ -1239,30 +1286,24 @@ fn apply_shared_keywords<W: ability_world::CharacteristicWorld + ?Sized>(
     effects: &[LayerSixEffect],
     order: Vec<usize>,
 ) {
-    // A keyword granted to "other" creatures excludes at most one source.
-    // A second distinct source granting it covers the first as well.
-    let mut grants = [Keywords::NONE; 2];
+    let mut grants = CreatureGrants::new();
     let mut prohibited = [Keywords::NONE; 2];
-    let mut seen = [Keywords::NONE; 2];
-    let mut all = [Keywords::NONE; 2];
-    let mut excluded = legality_work::table(Keywords::NONE, objects.len());
+    let mut counters = CreatureGrants::new();
     // None closes this recipient to all earlier grants. A partial loss
     // closes only the named keywords, even across several removals.
     let mut blocked = legality_work::table(Some(Keywords::NONE), objects.len());
     let apply = |id: CardId,
                  object: &mut LayerSixObject,
                  mask: Keywords,
-                 grants: [Keywords; 2],
-                 seen: [Keywords; 2],
-                 all: [Keywords; 2],
-                 excluded: Keywords| {
+                 grants: &CreatureGrants,
+                 counters: &CreatureGrants| {
         let row = world.object(id);
         let seat = row.controller.index();
         if row.zone != Zone::Battlefield {
             return;
         }
-        let counter_bonus = seen[seat].without(excluded).union(all[seat]);
-        let mut keywords = grants[seat];
+        let counter_bonus = counters.for_recipient(seat, id);
+        let mut keywords = grants.for_recipient(seat, id);
         if counter_bonus != Keywords::NONE && world.counter_count(id, CounterKind::PlusOne) != 0 {
             keywords = keywords.union(counter_bonus);
         }
@@ -1293,13 +1334,13 @@ fn apply_shared_keywords<W: ability_world::CharacteristicWorld + ?Sized>(
                 player,
                 keywords,
                 prohibit,
+                exclude,
             } => {
-                let masks = if prohibit {
-                    &mut prohibited
+                if prohibit {
+                    prohibited[player.index()] = prohibited[player.index()].union(keywords);
                 } else {
-                    &mut grants
-                };
-                masks[player.index()] = masks[player.index()].union(keywords);
+                    grants.add(player, keywords, exclude);
+                }
                 continue;
             }
             LayerSixAction::PlusOneKeywords(grant) => {
@@ -1308,16 +1349,7 @@ fn apply_shared_keywords<W: ability_world::CharacteristicWorld + ?Sized>(
                 if grant.own_turn && world.game().state.active != controller {
                     continue;
                 }
-                let seat = controller.index();
-                if grant.other {
-                    let own = &mut excluded[source as usize];
-                    all[seat] =
-                        all[seat].union(seen[seat].intersection(grant.keywords).without(*own));
-                    *own = own.union(grant.keywords);
-                } else {
-                    all[seat] = all[seat].union(grant.keywords);
-                }
-                seen[seat] = seen[seat].union(grant.keywords);
+                counters.add(controller, grant.keywords, grant.other.then_some(source));
                 continue;
             }
             LayerSixAction::Remove
@@ -1333,7 +1365,7 @@ fn apply_shared_keywords<W: ability_world::CharacteristicWorld + ?Sized>(
         for &id in legality_work::rows(effect.recipients()) {
             let i = id as usize;
             if let Some(mask) = blocked[i] {
-                apply(id, &mut objects[i], mask, grants, seen, all, excluded[i]);
+                apply(id, &mut objects[i], mask, &grants, &counters);
                 blocked[i] = removal.map(|removed| mask.union(removed));
             }
         }
@@ -1341,7 +1373,7 @@ fn apply_shared_keywords<W: ability_world::CharacteristicWorld + ?Sized>(
     legality_work::charge(objects.len());
     for (i, object) in objects.iter_mut().enumerate() {
         if let Some(mask) = blocked[i] {
-            apply(i as CardId, object, mask, grants, seen, all, excluded[i]);
+            apply(i as CardId, object, mask, &grants, &counters);
         }
         // A prohibition overrides every grant, regardless of timestamp.
         if prohibited != [Keywords::NONE; 2] {

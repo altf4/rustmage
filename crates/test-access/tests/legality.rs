@@ -1194,6 +1194,12 @@ fn scan(root: &Path) -> BTreeSet<String> {
         ("engine_ability_order.rs", "apply_shared_keywords", "rows"),
         ("engine_ability_order.rs", "apply_shared_keywords", "table"),
         (
+            "engine_ability_order.rs",
+            "apply_shared_keywords",
+            "for_recipient",
+        ),
+        ("engine_ability_order.rs", "add", "grow_with"),
+        (
             "engine_characteristic_query.rs",
             "self_grant_available",
             "has_self_grant",
@@ -1213,6 +1219,11 @@ fn scan(root: &Path) -> BTreeSet<String> {
             "engine_characteristic_query.rs",
             "build_stat_providers",
             "rows",
+        ),
+        (
+            "engine_characteristic_query.rs",
+            "build_stat_providers",
+            "controlled_subtype_bonus",
         ),
         (
             "engine_ability_evaluation.rs",

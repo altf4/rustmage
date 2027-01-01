@@ -146,3 +146,88 @@ fn other_creature_keywords_exclude_only_the_source() {
 fn inclusive_subtype_bonuses_group_by_side_and_type() {
     check_army(&ELEMENTALS, Keywords::NONE, 1);
 }
+
+#[test]
+fn other_keywords_follow_controller_and_surviving_grant_order() {
+    let p = Player::P0;
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &OTHERS)]);
+    let mut g = scenario(p);
+    let first = spawn(&mut g, p, Card::HillGiant, Zone::Battlefield);
+    let ally = put(&mut g, p, "Bear Cub", Zone::Battlefield);
+    let enemy = put(&mut g, p.other(), "Bear Cub", Zone::Battlefield);
+    let vigilant = |g: &Game, card| g.keywords(card).contains(Keywords::VIGILANCE);
+    assert!(!vigilant(&g, first));
+    assert!(vigilant(&g, ally));
+    let second = spawn(&mut g, p, Card::HillGiant, Zone::Battlefield);
+    assert!(vigilant(&g, first) && vigilant(&g, second));
+    g.change_controller(g.object_ref(first), p.other());
+    assert!(!vigilant(&g, first) && !vigilant(&g, second));
+    assert!(vigilant(&g, enemy) && vigilant(&g, ally));
+    g.remove_abilities_exact(
+        &[g.object_ref(ally), g.object_ref(first)],
+        g.object_ref(enemy),
+        p.other(),
+        AnimationDuration::EndOfTurn,
+    );
+    assert!(!vigilant(&g, enemy) && !vigilant(&g, ally));
+    let later = spawn(&mut g, p, Card::HillGiant, Zone::Battlefield);
+    assert!(vigilant(&g, ally) && vigilant(&g, later) && vigilant(&g, second));
+}
+
+#[test]
+fn keyword_prohibition_leaves_emblem_bonuses_in_force() {
+    let p = Player::P0;
+    let _rules = fixture_rules::activate(&[(FACTORY, &EMBLEM)]);
+    let mut g = scenario(p);
+    let ally = put(&mut g, p, "Bear Cub", Zone::Battlefield);
+    g.create_emblem(p, FACTORY);
+    let enemy = put(
+        &mut g,
+        p.other(),
+        "Archetype of Imagination",
+        Zone::Battlefield,
+    );
+    g.create_emblem(p, FACTORY);
+    assert!(!g.keywords(ally).contains(Keywords::FLYING));
+    assert_eq!(stats(&g, ally), (6, 6));
+    g.remove_abilities_exact(
+        &[g.object_ref(enemy)],
+        g.object_ref(ally),
+        p,
+        AnimationDuration::EndOfTurn,
+    );
+    assert!(g.keywords(ally).contains(Keywords::FLYING));
+    assert_eq!(stats(&g, ally), (6, 6));
+}
+
+#[test]
+fn inclusive_bonus_checks_live_subtype_of_the_provider_and_changelings() {
+    let p = Player::P0;
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &ELEMENTALS)]);
+    let mut g = scenario(p);
+    let source = spawn(&mut g, p, Card::HillGiant, Zone::Battlefield);
+    let ally = put(&mut g, p, "Universal Automaton", Zone::Battlefield);
+    spawn(&mut g, p.other(), Card::HillGiant, Zone::Battlefield);
+    let enemy = put(&mut g, p.other(), "Air Elemental", Zone::Battlefield);
+    let initial = stats(&g, source);
+    let item = g.activation_packet(p, source, 0);
+    g.add_creature_types(&item, Subject::Source, &["Elemental"]);
+    let verify = |g: &Game, receives: bool| {
+        let bonus = i128::from(receives);
+        let indexed = g.characteristic_query().with_stat_provider_index();
+        assert_eq!(stats(g, source), (initial.0 + bonus, initial.1 + bonus));
+        assert_eq!(stats(g, ally), (1 + bonus, 1 + bonus));
+        assert_eq!(stats(g, enemy), (5, 5));
+        for id in [source, ally, enemy] {
+            assert_eq!(indexed.stats(id), g.stats(id));
+        }
+    };
+    verify(&g, true);
+    g.remove_abilities_exact(
+        &[g.object_ref(source)],
+        g.object_ref(enemy),
+        p.other(),
+        AnimationDuration::EndOfTurn,
+    );
+    verify(&g, false);
+}

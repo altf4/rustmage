@@ -47,7 +47,7 @@ struct StatProviderIndex {
     // Fixed modifiers shared by the face-down creatures of each controller.
     face_down: Option<Box<[FixedBonuses; 2]>>,
     legendary: Option<Box<[FixedBonuses; 2]>>,
-    other_subtypes: Option<Box<[SubtypeBonuses; 2]>>,
+    controlled_subtypes: Option<Box<[SubtypeBonuses; 2]>>,
     // Each local source keeps its position relative to the shared providers.
     local_positions: linear::IdMap<Vec<(usize, CardId)>>,
     battlefield_counts: [RefCell<Vec<(CountFilter, i128)>>; 2],
@@ -156,16 +156,21 @@ fn controlled_bonus(fragment: &StaticAbilityFragment) -> Option<(Stats, bool)> {
 
 // Only a single exact subtype predicate can be grouped this way. Unions
 // apply once even when multiple types match, so keep them in the normal loop.
-fn other_subtype_bonus(fragment: &StaticAbilityFragment) -> Option<(CreatureType, Stats)> {
+fn controlled_subtype_bonus(
+    fragment: &StaticAbilityFragment,
+) -> Option<(CreatureType, Stats, bool)> {
     let StaticAbilityFragment::CreatureGroupBonus { filters, stats } = *fragment else {
         return None;
     };
     let [filter] = filters else { return None };
     let name = filter.subtype?;
-    if *filter != CreatureFilter::OTHER_YOURS.with_subtype(name) || !can_sum_fixed(stats) {
+    if !can_sum_fixed(stats)
+        || (*filter != CreatureFilter::YOURS.with_subtype(name)
+            && *filter != CreatureFilter::OTHER_YOURS.with_subtype(name))
+    {
         return None;
     }
-    Some((CreatureType::from_name(name)?, stats))
+    Some((CreatureType::from_name(name)?, stats, filter.other))
 }
 
 #[derive(Clone, Copy)]
@@ -368,7 +373,8 @@ pub(super) struct CharacteristicQuery<'a, W: CharacteristicWorld + ?Sized = Game
     read_stat_sources: std::cell::Cell<bool>,
     stat_providers: OnceCell<Option<StatProviderIndex>>,
     chosen_stat_sources: OnceCell<Box<[entry_choices::ChoiceRow]>>,
-    contributor_providers: Option<std::rc::Rc<ContributorProviders>>,
+    read_keyword_sources: std::cell::Cell<bool>,
+    contributor_providers: OnceCell<std::rc::Rc<ContributorProviders>>,
     live_stat_index: OnceCell<LiveStatIndex>,
     recipient_grants: OnceCell<Option<std::rc::Rc<ability_evaluation::RecipientGrants>>>,
     attachment_index: OnceCell<Box<linear::IdMap<Vec<CardId>>>>,
@@ -418,7 +424,8 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
             read_stat_sources: std::cell::Cell::new(false),
             stat_providers: OnceCell::new(),
             chosen_stat_sources: OnceCell::new(),
-            contributor_providers: None,
+            read_keyword_sources: std::cell::Cell::new(false),
+            contributor_providers: OnceCell::new(),
             live_stat_index: OnceCell::new(),
             recipient_grants: OnceCell::new(),
             attachment_index: OnceCell::new(),
@@ -553,7 +560,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                 if matches!(
                     fragment,
                     StaticAbilityFragment::ControlledFaceDownCreatureBonus(bonus) if can_sum_fixed(*bonus)
-                ) || other_subtype_bonus(fragment).is_some()
+                ) || controlled_subtype_bonus(fragment).is_some()
                     || controlled_bonus(fragment).is_some()
                     || legendary_scale(fragment).is_some_and(|(stats, _)| can_sum_fixed(stats))
                 {
@@ -613,13 +620,16 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                                 bonus,
                                 other.then_some(reference),
                             );
-                        } else if let Some((kind, bonus)) = other_subtype_bonus(fragment)
+                        } else if let Some((kind, bonus, other)) =
+                            controlled_subtype_bonus(fragment)
                             && (object.zone == Zone::Command
                                 || self.continuous_group_available(reference, i, group))
                         {
-                            let totals = index.other_subtypes.get_or_insert_with(Default::default);
+                            let totals = index
+                                .controlled_subtypes
+                                .get_or_insert_with(Default::default);
                             let group = totals[object.controller.index()].entry(kind).or_default();
-                            group.add(slot, bonus, Some(reference));
+                            group.add(slot, bonus, other.then_some(reference));
                         } else if let Some((stats, other)) = legendary_scale(fragment)
                             && (object.zone == Zone::Command
                                 || self.continuous_group_available(reference, i, group))
@@ -644,14 +654,17 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
 
     /// Crew, saddle and trigger cohorts read many objects from the same immutable world.
     pub(super) fn with_contributor_index(self) -> Self {
-        let mut query = self.with_stat_provider_index();
-        query.contributor_providers = Some(
-            query
-                .world
-                .contributor_providers()
-                .unwrap_or_else(|| ContributorProviders::new(query.world)),
-        );
+        let query = self.with_stat_provider_index();
+        query.index_contributors();
         query
+    }
+
+    fn index_contributors(&self) {
+        self.contributor_providers.get_or_init(|| {
+            self.world
+                .contributor_providers()
+                .unwrap_or_else(|| ContributorProviders::new(self.world))
+        });
     }
 
     fn stat_providers_for(&self, id: CardId) -> impl Iterator<Item = (usize, CardId)> + '_ {
@@ -1230,7 +1243,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                 {
                     *stats += bonuses[seat].between(start, end, self.reference(id));
                 }
-                if let Some(bonuses) = &index.other_subtypes
+                if let Some(bonuses) = &index.controlled_subtypes
                     && !bonuses[seat].is_empty()
                 {
                     let types = self.shared_creature_types().by_object[id as usize];
@@ -1374,9 +1387,9 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                         stats += bonus;
                     }
                     // The first unindexed read still needs only one layer-four lookup.
-                    if let Some((kind, bonus)) = other_subtype_bonus(fragment) {
+                    if let Some((kind, bonus, other)) = controlled_subtype_bonus(fragment) {
                         let recipient = self.object(id);
-                        if source != id
+                        if (!other || source != id)
                             && object.controller == recipient.controller
                             && recipient_subtypes.has(recipient.card, kind.name())
                         {
@@ -1809,6 +1822,11 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         let target_kinds = LazyCell::new(|| self.current_kinds(id));
         let attacking = LazyCell::new(|| CharacteristicWorld::attacking(self, id));
         let subtypes = LazyCell::new(|| self.granted_subtypes(id));
+        // A standalone query can visit the whole battlefield outside a menu.
+        // Never rescan stat-only providers for each recipient's keywords.
+        if self.read_keyword_sources.replace(true) {
+            self.index_contributors();
+        }
         let contributors = self.contributor_providers();
         let sources = contributors.as_deref().map_or_else(
             || std::borrow::Cow::Owned(CharacteristicWorld::static_source_candidates(self)),
@@ -2843,7 +2861,8 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         let reference = self.reference(id);
         let loyalty_count = loyalty_usage.count(self.world.game(), reference);
         let (enchanted_or_equipped, modifying_attachment) = if obj.zone == Zone::Battlefield {
-            let links = self.attachment_sources_for(self.contributor_providers.as_deref(), id);
+            let links = self
+                .attachment_sources_for(self.contributor_providers.get().map(AsRef::as_ref), id);
             self.attachment_status_from(reference, links)
         } else {
             (false, false)
@@ -2990,7 +3009,7 @@ impl<W: CharacteristicWorld + ?Sized> CharacteristicWorld for CharacteristicQuer
             .stat_providers
             .get()
             .and_then(Option::as_ref)
-            .is_some_and(|index| index.other_subtypes.is_some())
+            .is_some_and(|index| index.controlled_subtypes.is_some())
             && let Some(grants) = self.shared_creature_types().grants[id as usize]
         {
             return grants;
@@ -3141,7 +3160,8 @@ impl<W: CharacteristicWorld + ?Sized> CharacteristicWorld for CharacteristicQuer
     }
     fn contributor_providers(&self) -> Option<std::rc::Rc<ContributorProviders>> {
         self.contributor_providers
-            .clone()
+            .get()
+            .cloned()
             .or_else(|| self.world.contributor_providers())
     }
     fn trigger_multiplier_sources(&self) -> &[CardId] {
