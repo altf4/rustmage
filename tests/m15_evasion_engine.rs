@@ -236,3 +236,28 @@ fn multiple_attack_restrictions_and_walkers_share_land_and_provider_checks() {
         }
     }
 }
+
+#[test]
+fn printed_islandwalkers_can_attack_through_the_leviathan_without_a_defending_land() {
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &LEVIATHAN)]);
+    let mut game = scenario(Player::P0);
+    put(&mut game, Player::P1, "Hill Giant", Zone::Battlefield);
+    let squid = spawn(
+        &mut game,
+        Player::P0,
+        Card::from_catalogue_id(15991),
+        Zone::Battlefield,
+    );
+    let turtle = put(
+        &mut game,
+        Player::P0,
+        "Meandering Towershell",
+        Zone::Battlefield,
+    );
+    attackers(&mut game);
+    let actions = game.legal_actions();
+    for card in [squid, turtle] {
+        assert!(actions.contains(&Action::Attack { card }), "{card:?}");
+        act(&mut game, Action::Attack { card });
+    }
+}

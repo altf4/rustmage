@@ -42,3 +42,16 @@ fn peel_returns_both_creatures_before_the_wardens_prisoner_enters() {
     }
     assert_eq!(game.state.players[other.index()].life, before);
 }
+
+#[test]
+fn ordinary_tokens_have_no_abilities_even_when_the_set_also_uses_a_hasty_goblin() {
+    let vanilla = [5295, 5318, 5258, 5324, 5271];
+    let incorrectly_marked: Vec<_> = vanilla
+        .into_iter()
+        .filter(|&id| Card::from_catalogue_id(id).has_rules_abilities())
+        .collect();
+    assert!(incorrectly_marked.is_empty(), "{incorrectly_marked:?}");
+    for id in [5342, 15991, 11894, 19314] {
+        assert!(Card::from_catalogue_id(id).has_rules_abilities());
+    }
+}
