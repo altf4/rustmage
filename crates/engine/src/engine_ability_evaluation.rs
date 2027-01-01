@@ -2801,7 +2801,8 @@ pub(super) fn grant_recipients(fragment: &StaticAbilityFragment) -> Option<Layer
         | AttachmentManaActivation(_)
         | AttachmentMana { .. }
         | AttachmentToxic(_)
-        | AttachmentProtectionFromSubtype(_) => LayerSixRecipients::Attached,
+        | AttachmentProtectionFromSubtype(_)
+        | AttachmentColorProtectionPreservingAuras => LayerSixRecipients::Attached,
         PlusOnePlacedKeywords { .. }
         | ConditionalWard { .. }
         | CounterBearingPermanentWard { .. }
@@ -3051,26 +3052,29 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
         StaticAbilityFragment::AttachmentProtectionFromSubtype(subtype)
             if world.attached(source, id) =>
         {
-            Some(subtype)
+            Some(ability_order::SourceProtection::Any(subtype))
+        }
+        StaticAbilityFragment::AttachmentColorProtectionPreservingAuras
+            if world.attached(source, id) =>
+        {
+            Some(ability_order::SourceProtection::EachColorPreservingAuras)
         }
         StaticAbilityFragment::OtherControlledSubtypeProtection { subtype, from }
             if own
                 && world.reference(id) != source
                 && world.subtypes(id).has(world.definition(id), subtype) =>
         {
-            Some(from)
+            Some(ability_order::SourceProtection::Any(from))
         }
         _ => None,
     };
-    if let Some(subtype) = protected_from {
+    if let Some(rule) = protected_from {
         return Some(LayerSixGrant {
             recipient: id,
             toxic: 0,
             condition: GrantCondition::Always,
             keywords: Keywords::NONE,
-            abilities: vec![key(GrantedAbilityKind::ProtectionFrom(
-                ability_order::SourceProtection::Any(subtype),
-            ))],
+            abilities: vec![key(GrantedAbilityKind::ProtectionFrom(rule))],
             mana: Vec::new(),
         });
     }
@@ -4047,7 +4051,7 @@ fn other_ability_effects<W: CharacteristicWorld + ?Sized>(
                 || source.zone == Zone::Command && source.card.is_emblem())
                 && source.card.static_fragments().any(|fragment| {
                         (matches!(fragment, StaticAbilityFragment::ChosenTypeKeywordsWithCitysBlessing(_))
-                            && world.has_citys_blessing(source.controller)) || matches!(fragment, StaticAbilityFragment::ChosenTypeKeywords(_) | StaticAbilityFragment::EntryChosenPermanentKeywords(_) | StaticAbilityFragment::ProtectionFromChosenManaValueParity | StaticAbilityFragment::OtherControlledSubtypeToxic { .. } | StaticAbilityFragment::AttachmentToxic(_) | StaticAbilityFragment::AttachmentProtectionFromSubtype(_) | StaticAbilityFragment::OtherControlledSubtypeProtection { .. } | StaticAbilityFragment::ControlledToxicCreatureKeywords { .. })
+                            && world.has_citys_blessing(source.controller)) || matches!(fragment, StaticAbilityFragment::ChosenTypeKeywords(_) | StaticAbilityFragment::EntryChosenPermanentKeywords(_) | StaticAbilityFragment::ProtectionFromChosenManaValueParity | StaticAbilityFragment::OtherControlledSubtypeToxic { .. } | StaticAbilityFragment::AttachmentToxic(_) | StaticAbilityFragment::AttachmentProtectionFromSubtype(_) | StaticAbilityFragment::AttachmentColorProtectionPreservingAuras | StaticAbilityFragment::OtherControlledSubtypeProtection { .. } | StaticAbilityFragment::ControlledToxicCreatureKeywords { .. })
                     })
         })
         || world.static_sources().iter().any(|&id| {
@@ -5081,6 +5085,7 @@ pub enum GrantedStaticRule {
     ProtectionFromSubtype(&'static str),
     ProtectionFromCreatureSubtype(&'static str),
     ProtectionFrom(crate::cards::ProtectionQuality),
+    ProtectionFromEachColorPreservingAuras,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]

@@ -83,19 +83,25 @@ fn has_loyalty_activation_grant<W: CharacteristicWorld + ?Sized>(
 #[derive(Default)]
 pub(super) struct ProtectionMatches {
     pub(super) subtype: bool,
+    pub(super) each_color_preserving_auras: bool,
     qualities: u8,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl ProtectionMatches {
     fn add(&mut self, rule: ability_order::SourceProtection) {
-        if let ability_order::SourceProtection::Quality(quality) = rule {
-            self.qualities |= 1 << quality as u8;
-        } else {
-            self.subtype = true;
+        use ability_order::SourceProtection;
+        match rule {
+            SourceProtection::Quality(quality) => self.qualities |= 1 << quality as u8,
+            SourceProtection::EachColorPreservingAuras => self.each_color_preserving_auras = true,
+            SourceProtection::Any(_) | SourceProtection::Creature(_) => self.subtype = true,
         }
     }
     pub(super) fn any(&self) -> bool {
+        self.each_color_preserving_auras || self.prevents_enchanting()
+    }
+    // CR 702.16. The exception belongs only to the particular grant that supplies it.
+    pub(super) fn prevents_enchanting(&self) -> bool {
         self.subtype || self.qualities != 0
     }
     pub(super) fn qualities(&self) -> impl Iterator<Item = crate::cards::ProtectionQuality> {
@@ -1955,6 +1961,9 @@ pub(super) trait CharacteristicWorld {
         use ability_order::SourceProtection;
         let source = std::cell::LazyCell::new(source);
         let mut matches_source_rule = |rule| match rule {
+            SourceProtection::EachColorPreservingAuras => {
+                source.is_some_and(|(colors, _, _)| colors != 0)
+            }
             SourceProtection::Any(subtype) => source_has_subtype(subtype),
             SourceProtection::Creature(subtype) => {
                 source_has_subtype(subtype) && source.is_some_and(|(_, kinds, _)| kinds & 1 != 0)
@@ -2003,9 +2012,16 @@ pub(super) trait CharacteristicWorld {
                 found.add(SourceProtection::Quality(quality));
             }
         }
-        // Avoid a layer-six query when no indexed source could grant
-        // protection against this source's subtype.
-        let possible_grant = self.protection_sources().any(|id| {
+        // Avoid visiting every unrelated protection Aura for each candidate target.
+        let providers = self.contributor_providers();
+        let (global, attachments) = match &providers {
+            Some(index) => (
+                legality_work::rows(&index.protections),
+                index.protection_attachments_for(recipient),
+            ),
+            None => (self.static_sources(), &[][..]),
+        };
+        let possible_grant = global.iter().chain(attachments).any(|&id| {
             let object = self.object(id);
             object.zone == Zone::Battlefield
                 && self
@@ -2013,8 +2029,12 @@ pub(super) trait CharacteristicWorld {
                     .static_fragments()
                     .any(|fragment| match fragment {
                         StaticAbilityFragment::AttachmentProtectionFromSubtype(subtype) => {
-                            object.attached_to == Some(self.reference(target))
+                            object.attached_to == Some(recipient)
                                 && matches_source_rule(SourceProtection::Any(subtype))
+                        }
+                        StaticAbilityFragment::AttachmentColorProtectionPreservingAuras => {
+                            object.attached_to == Some(recipient)
+                                && matches_source_rule(SourceProtection::EachColorPreservingAuras)
                         }
                         StaticAbilityFragment::OtherControlledSubtypeProtection {
                             subtype,
@@ -3194,7 +3214,7 @@ pub(super) fn aura_can_enchant_with_kinds<W: CharacteristicWorld + ?Sized>(
                 || Some((colors, kinds, controller)),
                 |subtype| source_subtypes.get_or_init(&subtypes).has(aura, subtype),
             )
-            .any()
+            .prevents_enchanting()
         && aura_kind_matches(world, aura, recipient)
         && spec.relation.matches_controller(same_controller)
 }

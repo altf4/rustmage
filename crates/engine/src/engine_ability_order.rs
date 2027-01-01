@@ -8,6 +8,7 @@ pub(super) enum SourceProtection {
     Any(&'static str),
     Creature(&'static str),
     Quality(crate::cards::ProtectionQuality),
+    EachColorPreservingAuras,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]

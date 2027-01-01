@@ -162,11 +162,18 @@ pub(super) struct ContributorProviders {
     attachments: linear::IdMap<Vec<CardId>>,
     keywords: Vec<CardId>,
     pub(super) protections: Vec<CardId>,
+    protection_attachments: linear::IdMap<Vec<CardId>>,
 }
 
 impl ContributorProviders {
     pub(super) fn attachments_for(&self, target: ObjectRef) -> &[CardId] {
         self.attachments
+            .get(linear::identity(Some(target)))
+            .map_or(&[], |sources| legality_work::rows(sources))
+    }
+
+    pub(super) fn protection_attachments_for(&self, target: ObjectRef) -> &[CardId] {
+        self.protection_attachments
             .get(linear::identity(Some(target)))
             .map_or(&[], |sources| legality_work::rows(sources))
     }
@@ -198,26 +205,38 @@ impl ContributorProviders {
                     .any(supplies_battlefield_keywords)
             })
             .collect();
-        let protections = world
-            .static_sources()
-            .iter()
-            .copied()
-            .filter(|&source| {
-                world.definition(source).static_fragments().any(|fragment| {
-                    matches!(
-                        fragment,
-                        StaticAbilityFragment::PlayerProtectionFromOpponents
-                            | StaticAbilityFragment::PlayerProtectionFromChosenName
-                            | StaticAbilityFragment::AttachmentProtectionFromSubtype(_)
-                            | StaticAbilityFragment::OtherControlledSubtypeProtection { .. }
-                    )
-                })
-            })
-            .collect();
+        let mut protections = Vec::new();
+        let mut protection_attachments: linear::IdMap<Vec<CardId>> = linear::IdMap::default();
+        for &source in world.static_sources() {
+            let mut global = false;
+            let mut attached = false;
+            for fragment in world.definition(source).static_fragments() {
+                match fragment {
+                    StaticAbilityFragment::PlayerProtectionFromOpponents
+                    | StaticAbilityFragment::PlayerProtectionFromChosenName
+                    | StaticAbilityFragment::OtherControlledSubtypeProtection { .. } => {
+                        global = true
+                    }
+                    StaticAbilityFragment::AttachmentProtectionFromSubtype(_)
+                    | StaticAbilityFragment::AttachmentColorProtectionPreservingAuras => {
+                        attached = true
+                    }
+                    _ => {}
+                }
+            }
+            if global {
+                protections.push(source);
+            } else if attached && let Some(target) = world.object(source).attached_to {
+                protection_attachments
+                    .entry(linear::identity(Some(target)))
+                    .push(source);
+            }
+        }
         std::rc::Rc::new(Self {
             attachments,
             keywords,
             protections,
+            protection_attachments,
         })
     }
 }
@@ -2583,6 +2602,8 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                                 ability_evaluation::GrantedStaticRule::ProtectionFromCreatureSubtype(subtype),
                             ability_order::SourceProtection::Quality(quality) =>
                                 ability_evaluation::GrantedStaticRule::ProtectionFrom(quality),
+                            ability_order::SourceProtection::EachColorPreservingAuras =>
+                                ability_evaluation::GrantedStaticRule::ProtectionFromEachColorPreservingAuras,
                         }),
                         _ => None,
                     },

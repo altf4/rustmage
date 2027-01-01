@@ -4100,7 +4100,11 @@ impl Game {
             for quality in protections.qualities() {
                 add(DamagePreventionKind::ProtectionFrom(quality));
             }
-            let protected_colors = keywords.protection_colors() & event.source.facts.colors;
+            let protected_colors = if protections.each_color_preserving_auras {
+                event.source.facts.colors
+            } else {
+                keywords.protection_colors() & event.source.facts.colors
+            };
             for color in crate::cards::ChoiceColor::ALL {
                 if protected_colors & (1 << color.index()) != 0 {
                     add(DamagePreventionKind::ProtectionColor(color));

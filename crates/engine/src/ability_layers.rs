@@ -957,6 +957,8 @@ pub enum StaticAbilityFragment {
     ProtectionFrom(ProtectionQuality),
     /// Grant a separate instance to the exact enchanted or equipped permanent.
     AttachmentProtectionFromSubtype(&'static str),
+    /// Protection from each color with an exception for enchanting, but not Aura spell targets.
+    AttachmentColorProtectionPreservingAuras,
     /// Other controlled permanents of this subtype have protection from the source subtype.
     OtherControlledSubtypeProtection {
         subtype: &'static str,

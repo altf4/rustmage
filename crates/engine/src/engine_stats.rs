@@ -1003,6 +1003,7 @@ impl Game {
                 | F::OtherControlledSubtypeToxic { .. }
                 | F::AttachmentToxic(_)
                 | F::AttachmentProtectionFromSubtype(_)
+                | F::AttachmentColorProtectionPreservingAuras
                 | F::OtherControlledSubtypeProtection { .. }
                 | F::EnchantedEquipmentGrantsBonus(_)
                 | F::EquippedCreatureGrantsSelfKeywordsWhileUntapped(_)

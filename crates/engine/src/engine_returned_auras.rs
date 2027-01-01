@@ -171,7 +171,7 @@ pub(super) fn can_enchant<W: CharacteristicWorld + ?Sized>(
                 || Some((colors, kinds, controller)),
                 |subtype| subtypes.has(definition, subtype),
             )
-            .any()
+            .prevents_enchanting()
         && (matches!(spec, Spec::ControlledCreature { .. })
             || (!definition.enchants_player()
                 && definition.aura().is_none_or(|printed| {
