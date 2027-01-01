@@ -456,7 +456,7 @@ impl Game {
     }
 }
 
-fn current_incarnation(objects: &[Object], source: ObjectRef) -> bool {
+fn current_incarnation(objects: &legality_work::object_store::Table, source: ObjectRef) -> bool {
     objects
         .get(source.card as usize)
         .is_some_and(|object| object.generation == source.generation)

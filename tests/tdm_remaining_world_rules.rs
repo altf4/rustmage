@@ -2052,7 +2052,7 @@ fn source_world_completion_mass_copy_never_awards_a_story_from_a_transient_recip
         // Gingerbrute's ordinary definition is gated in this base. Construct its
         // real physical metadata with a complete typed artifact-creature fixture;
         // no production admission or catalogue entry is altered.
-        let mut artifact = g.state.objects[bears as usize].clone();
+        let mut artifact = g.state.objects[bears as usize];
         artifact.card = card("Gingerbrute");
         let blueprint = g.state.objects.len() as CardId;
         g.state.objects.push(artifact);

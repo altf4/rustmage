@@ -1,0 +1,50 @@
+{
+  "name": "Defend the Hearth",
+  "catalogue_id": 19746,
+  "oracle_id": "1dd64972-5713-4c25-b7a5-a35a56886ef4",
+  "facts_sha256": "1eb4c57992cf9363d877f9b540bfa250e442f393d76d8c7617785014cd0af978",
+  "physical_metadata_sha256": "c2224a4dc4152a622152cc4bd62bbc5a98d760fcf1092860c5934e8d87e0e9bc",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/d/DefendTheHearth.java",
+  "java_sha256": "a178ffc3c8ddc5ce55b78e44aa688d0725cf5ddf8cb5aca32df1ce66421f4a5c",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/PreventAllDamageToPlayersEffect.java",
+      "sha256": "a9386a8286811301358500d52c89a4d44e749c3506c14024c1c58ba0df498f1e"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/release-notes-2013-09-16",
+  "scryfall_reference": {
+    "scryfall_id": "c3e4c4c3-db3c-49d4-8080-1c93470f8b4d",
+    "set": "ths",
+    "collector_number": "156",
+    "uri": "https://scryfall.com/card/ths/156/defend-the-hearth?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/c3e4c4c3-db3c-49d4-8080-1c93470f8b4d",
+    "type_line": "Instant",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Aths+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "de0cabc8d2c49cedd1b9ccc25f75e02f507df2d28ab14815a44f08400dc1db03",
+    "oracle_text_sha256": "39f1b2789c75c3cd94f467c96ef7be586747fc23e81488631d7d909160829df7"
+  },
+  "complete": false
+}

@@ -1248,7 +1248,7 @@ impl Game {
         // Commit the new bits in a single mutable borrow of the shared arena.
         if !history_updates.is_empty() {
             let bit = 1 << item.controller.index();
-            let objects = self.state.objects.as_mut_slice();
+            let objects = &mut *self.state.objects;
             for &id in legality_work::rows(&history_updates) {
                 objects[id as usize].targeted_this_turn_by |= bit;
             }
