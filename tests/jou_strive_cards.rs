@@ -193,3 +193,51 @@ pub(super) fn verify_cost(
         reject(&mut g, target(second));
     }
 }
+
+#[test]
+fn omniscience_waives_only_the_base_mana_cost_and_strive_keeps_the_printed_mana_value() {
+    let mut g = scenario(P);
+    put(&mut g, P, "Omniscience", Zone::Battlefield);
+    let first = put(&mut g, P, "Bear Cub", Zone::Battlefield);
+    let second = put(&mut g, Q, "Hill Giant", Zone::Battlefield);
+    let spell = put(&mut g, P, "Ajani's Presence", Zone::Hand);
+    for (mana, can_add) in [
+        ([0; 6], false),
+        ([0, 0, 0, 0, 0, 3], false),
+        ([1, 0, 0, 0, 0, 2], true),
+    ] {
+        let mut branch = g.clone();
+        branch.state.players[P.index()].mana = mana;
+        act(
+            &mut branch,
+            Action::AnnounceFree {
+                card: spell,
+                face: CastFace::Normal,
+                flash_surcharge: false,
+            },
+        );
+        act(&mut branch, target(first));
+        if can_add {
+            act(&mut branch, target(second));
+        } else {
+            reject(&mut branch, target(second));
+        }
+        act(&mut branch, Action::FinishTargets);
+        pay(&mut branch);
+        assert_eq!(branch.state.stack.last().unwrap().mana_value(), 1);
+        assert_eq!(
+            branch.state.players[P.index()].mana,
+            if can_add { [0; 6] } else { mana }
+        );
+        settle(&mut branch);
+        assert_eq!(stats(&branch, first), (3, 3));
+        assert_eq!(
+            stats(&branch, second),
+            if can_add { (4, 4) } else { (3, 3) }
+        );
+        assert_eq!(
+            branch.keywords(second).contains(Keywords::INDESTRUCTIBLE),
+            can_add
+        );
+    }
+}

@@ -73,6 +73,7 @@
   },
   "complete": true,
   "rules_tests": [
+    "jou_strive_cards::omniscience_waives_only_the_base_mana_cost_and_strive_keeps_the_printed_mana_value",
     "jou_strive_cards::each_combat_trick_charges_for_each_extra_target_and_expires_separately"
   ]
 }
