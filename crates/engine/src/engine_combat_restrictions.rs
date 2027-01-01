@@ -183,6 +183,8 @@ impl AttachmentCosts {
             {
                 continue;
             }
+            let attached =
+                std::cell::LazyCell::new(|| world.attached(world.reference(source), bearer.card));
             for fragment in provider.card.static_fragments() {
                 let (amount, declaration) = match *fragment {
                     AttachedCombatDeclarationTax(amount) => {
@@ -193,9 +195,7 @@ impl AttachmentCosts {
                     AttachedActivationGenericIncrease(amount) => (amount, false),
                     _ => continue,
                 };
-                if !world.attached(world.reference(source), bearer.card)
-                    || !world.fragment_available(source, |f| std::ptr::eq(f, fragment))
-                {
+                if !*attached || !world.fragment_available(source, |f| std::ptr::eq(f, fragment)) {
                     continue;
                 }
                 let row = costs.by_bearer.entry(u128::from(bearer.card));

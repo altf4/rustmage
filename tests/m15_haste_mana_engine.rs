@@ -102,11 +102,14 @@ fn split_mana_hastens_two_non_dragons_and_expires_at_cleanup() {
         let lot = view
             .mana_lots
             .iter()
-            .find(|lot| lot.producer == Some(source))
+            .find(|lot| lot.spell_bonus == ManaSpellBonusView::CreatureHaste)
             .unwrap();
         assert_eq!(lot.amounts, TWO);
-        assert_eq!(lot.spell_bonus, ManaSpellBonusView::CreatureHaste);
-        assert!(lot.creature_source);
+        // The public spending group omits a departed producer when no ability
+        // distinguishes it. The engine still retains the exact original lot.
+        let receipt = &game.mana_lots(p)[lot.lot];
+        assert_eq!(receipt.quality.producer, Some(source));
+        assert!(receipt.quality.creature_source);
         for (remaining, card) in [(1, first), (0, second)] {
             pay_bear(&mut game, card);
             assert_eq!(game.state.players[p.index()].mana[5], remaining);
