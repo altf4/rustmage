@@ -246,6 +246,49 @@ fn summoning_sick_recipients_share_activation_permission_candidates() {
 }
 
 #[test]
+fn standalone_activation_queries_ignore_unrelated_grantors() {
+    use rustmage_core::engine::ability_world::CharacteristicWorld;
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &HUMAN_PING)]);
+    let p = Player::P0;
+    for (sources, recipients) in [(40, 40), (171, 40), (40, 171), (171, 171)] {
+        let mut g = scenario(p);
+        for _ in 0..sources {
+            put(&mut g, p, "Hill Giant", Zone::Battlefield);
+        }
+        let army: Vec<_> = (0..recipients)
+            .map(|_| put(&mut g, p, "Youthful Knight", Zone::Battlefield))
+            .collect();
+        // No outer menu to supply the index. The borrowed query must share
+        // its own candidate lists without changing any recipient's price.
+        Game::limit_next_legality_check(240 * g.state.objects.len());
+        g.check_work(|| {
+            let query = g.characteristic_query().with_contributor_index();
+            for &id in &army {
+                assert!(!query.activation_prohibited(p, id));
+                assert!(query.granted_mana_templates(id).is_empty());
+                assert_eq!(
+                    query.activation_generic_increase_for(p, id, false, false),
+                    0
+                );
+                let discount = query.controlled_activation_discounts(
+                    p,
+                    id,
+                    Some(Card::HillGiant.activation(0)),
+                );
+                assert_eq!((discount.ordinary, discount.leave_one), (0, 0));
+                assert!(!cast_origins::activation_spends_any_color(
+                    &query,
+                    p,
+                    g.object_ref(id),
+                    None
+                ));
+            }
+        })
+        .unwrap_or_else(|| panic!("rescanned {sources} sources for {recipients} recipients"));
+    }
+}
+
+#[test]
 fn static_subtype_grants_only_expand_payable_actions() {
     let _rules = fixture_rules::activate(&[(Card::HillGiant, &HUMAN_PING)]);
     let p = Player::P0;
