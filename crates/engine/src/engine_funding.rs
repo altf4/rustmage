@@ -1189,7 +1189,7 @@ impl<'g> FundingState<'g> {
                 self.hidden_library_tops |= 1 << owner.index();
             }
         }
-        let needs_convoke_resources = matches!(purpose, mana_lots::Purpose::Spell(spell) if convoke::potential(self, spell.card, spell.cast_from_exile));
+        let needs_convoke_resources = matches!(purpose, mana_lots::Purpose::Spell(spell) if convoke::spell_potential(self, &spell));
         self.convoke |= needs_convoke_resources;
         let needs_improvise_resources = matches!(purpose, mana_lots::Purpose::Spell(spell) if improvise::potential(self, spell.card));
         let needs_delve_resources = matches!(purpose, mana_lots::Purpose::Spell(spell) if delve::potential(self, spell.card));
@@ -1241,9 +1241,7 @@ impl<'g> FundingState<'g> {
     }
     fn convoke_available(&self) -> bool {
         match self.purpose {
-            mana_lots::Purpose::Spell(spell) => {
-                convoke::available(self, self.actor, spell.card, spell.cast_from_exile)
-            }
+            mana_lots::Purpose::Spell(spell) => convoke::spell_available(self, self.actor, &spell),
             _ => self.convoke,
         }
     }
@@ -6077,7 +6075,7 @@ impl Game {
                 goal.actor,
                 match purpose {
                     mana_lots::Purpose::Spell(spell) => {
-                        convoke::available(self, goal.actor, spell.card, spell.cast_from_exile)
+                        convoke::spell_available(self, goal.actor, &spell)
                     }
                     _ => convoke,
                 },

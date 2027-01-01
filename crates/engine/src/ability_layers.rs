@@ -1037,6 +1037,7 @@ pub enum StaticAbilityFragment {
     /// Each instance grants a distinct optional paired-tap copy cost.
     NoncreatureConspire,
     ConvokeCreatureSpells,
+    ConvokeArtifactSpells,
     ConvokeNoncreatureSpells,
     ConvokeSpellsFromExile,
     ControlledSpellsCasualty {

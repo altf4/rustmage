@@ -935,7 +935,7 @@ impl Game {
         ) {
             return result;
         }
-        if matches!(purpose, mana_lots::Purpose::Spell(spell) if convoke::potential(self, spell.card, spell.cast_from_exile))
+        if matches!(purpose, mana_lots::Purpose::Spell(spell) if convoke::spell_potential(self, &spell))
         {
             return self.can_fund_convoke_for(base, purpose);
         }

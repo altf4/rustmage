@@ -912,6 +912,7 @@ impl Game {
                 | F::ControlledSpellsCasualty { .. }
                 | F::NoncreatureConspire
                 | F::ConvokeCreatureSpells
+                | F::ConvokeArtifactSpells
                 | F::ConvokeNoncreatureSpells
                 | F::ConvokeSpellsFromExile
                 | F::SelfUntap(_)

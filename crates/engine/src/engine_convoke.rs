@@ -1,6 +1,6 @@
 //! Convoke: exact matching, a closed mana window, and atomic tap costs.
 use super::*;
-use crate::cards::StaticAbilityFragment;
+use crate::cards::{ARTIFACT_KIND, CREATURE_KIND, StaticAbilityFragment, nonland_permanent};
 
 pub use rustmage_actions::ConvokeContribution;
 
@@ -180,70 +180,172 @@ pub(super) fn payable_in<W: ability_world::CharacteristicWorld + ?Sized>(
     true
 }
 
-fn grants_convoke(fragment: &StaticAbilityFragment, spell: Card, from_exile: bool) -> bool {
-    match fragment {
-        StaticAbilityFragment::ConvokeCreatureSpells => spell.is_creature(),
-        StaticAbilityFragment::ConvokeNoncreatureSpells => !spell.is_creature(),
-        StaticAbilityFragment::ConvokeSpellsFromExile => from_exile,
-        _ => false,
+/// Candidate and live grants have different meanings during a payment. A
+/// public, suppressed provider may reactivate; only a live grant pays costs.
+#[derive(Clone, Copy, Default)]
+pub(super) struct Grants {
+    creature: bool,
+    noncreature: bool,
+    artifact: bool,
+    from_exile: bool,
+    may_gain_artifact: bool,
+}
+
+impl Grants {
+    fn record(
+        &mut self,
+        fragment: &StaticAbilityFragment,
+        potential: bool,
+        active: impl FnOnce() -> bool,
+    ) {
+        use StaticAbilityFragment::*;
+        let slot = match fragment {
+            ConvokeCreatureSpells => &mut self.creature,
+            ConvokeNoncreatureSpells => &mut self.noncreature,
+            ConvokeArtifactSpells => &mut self.artifact,
+            ConvokeSpellsFromExile => &mut self.from_exile,
+            ControlledNonlandPermanentsAreArtifacts if potential => &mut self.may_gain_artifact,
+            _ => return,
+        };
+        if !*slot && (potential || active()) {
+            *slot = true;
+        }
+    }
+
+    fn covers(self, kinds: u16, from_exile: bool) -> bool {
+        (self.creature && kinds & CREATURE_KIND != 0)
+            || (self.noncreature && kinds & CREATURE_KIND == 0)
+            || (self.artifact
+                && (kinds & ARTIFACT_KIND != 0
+                    || self.may_gain_artifact && nonland_permanent(kinds)))
+            || (self.from_exile && from_exile)
+    }
+
+    pub(super) fn collect<W: ability_world::CharacteristicWorld + ?Sized>(
+        world: &W,
+        player: Option<Player>,
+    ) -> Self {
+        let mut grants = Self::default();
+        for &id in world.static_sources() {
+            let object = world.object(id);
+            if object.zone != Zone::Battlefield
+                || world.face_down(id)
+                || player.is_some_and(|p| p != object.controller)
+            {
+                continue;
+            }
+            for fragment in world.definition(id).static_fragments() {
+                grants.record(fragment, player.is_none(), || {
+                    world.fragment_available(id, |candidate| std::ptr::eq(fragment, candidate))
+                });
+            }
+        }
+        if player.is_none() {
+            for link in &world.game().state.exile_links {
+                let id = link.exiled.card;
+                if link.return_zone == Zone::Battlefield
+                    && world.object(id).zone == Zone::Exile
+                    && world.reference(id) == link.exiled
+                    && !world.game().exiled_face_down(link.exiled)
+                {
+                    for fragment in world.definition(id).static_fragments() {
+                        grants.record(fragment, true, || true);
+                    }
+                }
+            }
+        }
+        grants
     }
 }
 
-pub(super) fn provides_convoke(provider: Card, spell: Card, from_exile: bool) -> bool {
-    provider
-        .static_fragments()
-        .any(|fragment| grants_convoke(fragment, spell, from_exile))
+/// Conservative for the escape bound and sacrifice ordering. Retain a provider
+/// that can grant convoke if the spell gains artifact during payment.
+pub(super) fn provides_convoke(provider: Card, spell: &mana_lots::Source) -> bool {
+    let mut grants = Grants {
+        may_gain_artifact: true,
+        ..Grants::default()
+    };
+    for fragment in provider.static_fragments() {
+        grants.record(fragment, true, || true);
+    }
+    grants.covers(spell.kinds, spell.cast_from_exile)
 }
 
-/// Public battlefield providers can regain abilities during payment; a public
-/// linked exile can return one. Hidden cards without such a route must not alter
-/// either speculative funding or the observable announcement/payment phases.
-/// Actual eligibility is always evaluated again in that world's current state.
+/// Include public returning providers. Hidden cards never affect the observable
+/// payment phases. The actual grant is evaluated again in the payment world.
+fn potential_for<W: ability_world::CharacteristicWorld + ?Sized>(
+    world: &W,
+    card: Card,
+    kinds: u16,
+    from_exile: bool,
+) -> bool {
+    card.has_convoke() || ability_evaluation::convoke_grants(world, None).covers(kinds, from_exile)
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn potential<W: ability_world::CharacteristicWorld + ?Sized>(
     world: &W,
     card: Card,
     from_exile: bool,
 ) -> bool {
-    card.has_convoke()
-        || world.static_sources().iter().any(|&id| {
-            world.object(id).zone == Zone::Battlefield
-                && !world.face_down(id)
-                && provides_convoke(world.definition(id), card, from_exile)
-        })
-        || world.game().state.exile_links.iter().any(|link| {
-            let id = link.exiled.card;
-            link.return_zone == Zone::Battlefield
-                && world.object(id).zone == Zone::Exile
-                && world.reference(id) == link.exiled
-                && !world.game().exiled_face_down(link.exiled)
-                && provides_convoke(world.definition(id), card, from_exile)
-        })
+    potential_for(world, card, card.kind_mask(), from_exile)
 }
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-pub(super) fn available<W: ability_world::CharacteristicWorld + ?Sized>(
+
+pub(super) fn spell_potential<W: ability_world::CharacteristicWorld + ?Sized>(
+    world: &W,
+    spell: &mana_lots::Source,
+) -> bool {
+    potential_for(world, spell.card, spell.kinds, spell.cast_from_exile)
+}
+
+fn available_for<W: ability_world::CharacteristicWorld + ?Sized>(
+    world: &W,
+    player: Player,
+    card: Card,
+    kinds: u16,
+    from_exile: bool,
+) -> bool {
+    if card.has_convoke() {
+        return true;
+    }
+    let grants = ability_evaluation::convoke_grants(world, Some(player));
+    let effective = if grants.artifact {
+        characteristic_layers::add_nonland_permanent_artifact(world, player, kinds)
+    } else {
+        kinds
+    };
+    grants.covers(effective, from_exile)
+}
+
+#[cfg(feature = "test-support")]
+pub fn available<W: ability_world::CharacteristicWorld + ?Sized>(
     world: &W,
     player: Player,
     card: Card,
     from_exile: bool,
 ) -> bool {
-    card.has_convoke()
-        || world.static_sources().iter().any(|&id| {
-            let object = world.object(id);
-            object.zone == Zone::Battlefield
-                && object.controller == player
-                && provides_convoke(world.definition(id), card, from_exile)
-                && world
-                    .fragment_available(id, |fragment| grants_convoke(fragment, card, from_exile))
-        })
+    available_for(world, player, card, card.kind_mask(), from_exile)
 }
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+
+pub(super) fn spell_available<W: ability_world::CharacteristicWorld + ?Sized>(
+    world: &W,
+    player: Player,
+    spell: &mana_lots::Source,
+) -> bool {
+    available_for(
+        world,
+        player,
+        spell.card,
+        spell.kinds,
+        spell.cast_from_exile,
+    )
+}
+
 pub(super) fn cost_potential<W: ability_world::CharacteristicWorld + ?Sized>(
     world: &W,
-    card: Card,
-    from_exile: bool,
+    spell: &mana_lots::Source,
 ) -> bool {
-    potential(world, card, from_exile) || improvise::potential(world, card)
+    spell_potential(world, spell) || improvise::potential(world, spell.card)
 }
 fn from_exile(item: &SpellView) -> bool {
     item.cast.is_some_and(|cast| cast.origin == Zone::Exile)
@@ -253,24 +355,29 @@ pub(super) fn item_potential<W: ability_world::CharacteristicWorld + ?Sized>(
     world: &W,
     item: &SpellView,
 ) -> bool {
-    item.source
-        .is_some_and(|source| potential(world, source.card, from_exile(item)))
+    item.source.is_some_and(|source| {
+        let kinds = world.game().spell_face_kinds(source.object, source.card);
+        potential_for(world, source.card, kinds, from_exile(item))
+    })
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn item_cost_potential<W: ability_world::CharacteristicWorld + ?Sized>(
     world: &W,
     item: &SpellView,
 ) -> bool {
-    item.source
-        .is_some_and(|source| cost_potential(world, source.card, from_exile(item)))
+    item_potential(world, item)
+        || item
+            .source
+            .is_some_and(|source| improvise::potential(world, source.card))
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
     pub(super) fn item_convoke(&self, item: &SpellView) -> bool {
         item.kind == StackKind::Spell
-            && item
-                .source
-                .is_some_and(|s| available(self, item.controller, s.card, from_exile(item)))
+            && item.source.is_some_and(|source| {
+                let kinds = self.spell_face_kinds(source.object, source.card);
+                available_for(self, item.controller, source.card, kinds, from_exile(item))
+            })
     }
 }
 
