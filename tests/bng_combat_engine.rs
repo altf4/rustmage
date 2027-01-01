@@ -885,6 +885,57 @@ fn attack_observers_include_a_copy_returned_while_paying_the_final_cost() {
 }
 
 #[test]
+fn a_serpent_can_return_an_enchantment_freed_by_the_previous_attack_payment() {
+    let mut game = scenario(P);
+    let [first, second] =
+        [(); 2].map(|_| put(&mut game, P, "Floodtide Serpent", Zone::Battlefield));
+    let [own, enemy] =
+        [P, Q].map(|player| put(&mut game, player, "Spiteful Returned", Zone::Battlefield));
+    let prison = put(&mut game, P, "Temporary Lockdown", Zone::Hand);
+    cast(&mut game, prison, None);
+    settle(&mut game);
+    for id in [own, enemy] {
+        assert_eq!(game.object_view(id).zone, Zone::Exile);
+    }
+    let stale = game.object_ref(own);
+    begin(&mut game);
+    act(&mut game, Action::Attack { card: first });
+    let mut short = game.clone();
+    short.move_object(own, Zone::Hand);
+    short.move_object(own, Zone::Exile);
+    // Neither an unrelated exile object nor an opponent's return can pay.
+    reject(&mut short, Action::Attack { card: second });
+
+    // CR 508.1j, 610.3. Lockdown's return releases the other enchantment
+    // immediately, between the two attack costs.
+    branch(&mut game, Action::Attack { card: second });
+    let before = game.snapshot();
+    branch(&mut game, Action::FinishAttackers);
+    let object = game.object_ref(prison);
+    branch(&mut game, Action::ChooseAttackReturn { object });
+    assert_eq!(game.object_view(prison).zone, Zone::Hand);
+    assert_eq!(game.object_view(own).zone, Zone::Battlefield);
+    assert_ne!(game.object_ref(own), stale);
+    assert_eq!(
+        game.observe(P).attack_payment.unwrap().return_enchantments,
+        1
+    );
+    assert!(game.state.attackers.is_empty());
+    let mut cancel = game.clone();
+    act(&mut cancel, Action::AbortAttackPayment);
+    assert_eq!(cancel.snapshot(), before);
+    reject(&mut game, Action::ChooseAttackReturn { object: stale });
+    let object = game.object_ref(enemy);
+    reject(&mut game, Action::ChooseAttackReturn { object });
+    let object = game.object_ref(own);
+    branch(&mut game, Action::ChooseAttackReturn { object });
+    assert_eq!(game.object_view(own).zone, Zone::Hand);
+    assert_eq!(game.object_view(enemy).zone, Zone::Battlefield);
+    assert_eq!(game.state.attackers.len(), 2);
+    assert!(game.observe(P).attack_payment.is_none());
+}
+
+#[test]
 fn returning_a_control_aura_must_leave_enough_enchantments_for_later_attack_costs() {
     let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &RETURN_COST)]);
     let mut game = scenario(P);
