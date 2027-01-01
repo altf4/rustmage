@@ -1,0 +1,65 @@
+{
+  "name": "Whelming Wave",
+  "catalogue_id": 19700,
+  "oracle_id": "e510eaaf-6497-480f-baa8-f4796b5f1086",
+  "facts_sha256": "e5640286ebdb9de8f88088d43e45d34c3cf176cf2bdae8172c421f52acdef15c",
+  "physical_metadata_sha256": "1b7a69d0168a3f0b9fc68961c6556b1061d95e3ef111b195ad4fa2314204a7f2",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/w/WhelmingWave.java",
+  "java_sha256": "00935b98a09dc4762f3d4430aeeebb72093fd9619d0817d196bbae401dfb62d5",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/Effect.java",
+      "sha256": "92f49363848fa1b18215e3a0d516923e10d917638a38e5bbad73f274f6a1e917"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ReturnToHandFromBattlefieldAllEffect.java",
+      "sha256": "f8ea6d746634b1c78d29e989867a33b2f66c883130595784f62fb04f8e447d5f"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/common/FilterCreaturePermanent.java",
+      "sha256": "ebef79caab4f0b7d08462e2b0d78b942871d82dfe547d22ba9851b4a744c6952"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/predicate/Predicates.java",
+      "sha256": "c5c8eea6d0ee1fb4d563abdf5045dce2dc779f9170cb8a476e07e0abdd9b8f98"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/release-notes-2014-01-22",
+  "scryfall_reference": {
+    "scryfall_id": "fcabd4c7-093f-4ef6-8b89-b08565c48e3c",
+    "set": "bng",
+    "collector_number": "57",
+    "uri": "https://scryfall.com/card/bng/57/whelming-wave?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/fcabd4c7-093f-4ef6-8b89-b08565c48e3c",
+    "type_line": "Sorcery",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Abng+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "56b2c0be533223c346a29e12ef53aff4e6d31e37588e69783646ae456b2dabb1",
+    "oracle_text_sha256": "33e6b9c8b6488d5c3c53cbd327354e40335b004b18446179f2190f2c258479f9"
+  },
+  "complete": false
+}

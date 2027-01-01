@@ -1,0 +1,55 @@
+{
+  "name": "Thassa's Rebuff",
+  "catalogue_id": 19692,
+  "oracle_id": "bc5d9899-1a1c-4779-b9f0-b00f2c233699",
+  "facts_sha256": "e2cf5d460872b13e3eaa0793487b42fb1ed29e9d15559873e4ec36489d7efa25",
+  "physical_metadata_sha256": "1816dcb2e7b87a6e6222279407fd6c40e28f28f24e0d4a8eadcdb2eb23917abd",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/t/ThassasRebuff.java",
+  "java_sha256": "501a6f2578e181561df98492031cd23934959aaf414e12e1bac0d74d6c67c2aa",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/dynamicvalue/common/DevotionCount.java",
+      "sha256": "ca78c34dcb78ad11b2fb19d776ea5f127e5f1a2ea4ba3bb8349ffb097f2b295f"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CounterUnlessPaysEffect.java",
+      "sha256": "5ffa921304ee0b483a705a1348d308bcfcbfd5f6093ab59e679b0d8f858a34e4"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/TargetSpell.java",
+      "sha256": "349d67f29235bc2e3ad846c3b177f18dc1097e87e80327a77c852667289f94cc"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/release-notes-2014-01-22",
+  "scryfall_reference": {
+    "scryfall_id": "816a6ff7-cede-4346-b3e6-aee33aefac3a",
+    "set": "bng",
+    "collector_number": "54",
+    "uri": "https://scryfall.com/card/bng/54/thassas-rebuff?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/816a6ff7-cede-4346-b3e6-aee33aefac3a",
+    "type_line": "Instant",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Abng+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "56b2c0be533223c346a29e12ef53aff4e6d31e37588e69783646ae456b2dabb1",
+    "oracle_text_sha256": "4162a3f2a0ccd419046ebfedae1dbeabaa5eed9eea2dc06defa67393cd0251ca"
+  },
+  "complete": false
+}

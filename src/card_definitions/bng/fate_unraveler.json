@@ -1,0 +1,60 @@
+{
+  "name": "Fate Unraveler",
+  "catalogue_id": 19605,
+  "oracle_id": "7d66f67d-3148-4636-ac5a-2cf8a51d5e50",
+  "facts_sha256": "1201b5978f6eebc2abd773f8baf99ef8dc4ceef6f55e08d2ef038e2be675f123",
+  "physical_metadata_sha256": "c3648931f3ef4ab771b5306a6e7dfe905a027181cfdf10368f61346d28929de1",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/f/FateUnraveler.java",
+  "java_sha256": "b021260166e1da9c66f8badca7fb6eb3ce11601ed951fab06532be48f6f58d83",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/DrawCardOpponentTriggeredAbility.java",
+      "sha256": "eb0ca52ed46ffbb3d89b5755dd8c2f8e1537da2bf4c26cbb2cabca57468a0586"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageTargetEffect.java",
+      "sha256": "92a79e273683635fa00ad89fa36b3792b6ac1c6b050d879025d0b0dc97f20f25"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/release-notes-2014-01-22",
+  "scryfall_reference": {
+    "scryfall_id": "f15cd233-e27b-4cfd-aa4e-18040d1de22f",
+    "set": "bng",
+    "collector_number": "68",
+    "uri": "https://scryfall.com/card/bng/68/fate-unraveler?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/f15cd233-e27b-4cfd-aa4e-18040d1de22f",
+    "type_line": "Enchantment Creature — Hag",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Abng+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "56b2c0be533223c346a29e12ef53aff4e6d31e37588e69783646ae456b2dabb1",
+    "oracle_text_sha256": "088256382db8d05078aa3ee2e27cdf9e23a4c417fddb97060954912a3a80bacc"
+  },
+  "complete": false
+}

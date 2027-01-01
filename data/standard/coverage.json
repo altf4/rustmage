@@ -1,11 +1,11 @@
 {
   "schema": 1,
-  "catalogue_version": "ffe1aa20ed22f3683c9ef8c9724e6e27753af9effd7bd96d8a13073c2fd50514",
+  "catalogue_version": "1b60185ee138dad629f92e84cf5255f517d013b635a602b5d158f750b7898d02",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
   "implemented_total": 18244,
-  "token_definitions": 484,
-  "emblem_definitions": 68,
+  "token_definitions": 490,
+  "emblem_definitions": 69,
   "adventure_definitions": 116,
   "omen_definitions": 13,
   "definition_ownership": {
@@ -146134,6 +146134,910 @@
       "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/worst_fears.rs",
       "set": "jou"
+    },
+    {
+      "name": "Acolyte's Reward",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/acolyte_s_reward.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Aerie Worshippers",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/aerie_worshippers.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Akroan Conscriptor",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/akroan_conscriptor.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Akroan Phalanx",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/akroan_phalanx.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Arbiter of the Ideal",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/arbiter_of_the_ideal.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Archetype of Aggression",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/archetype_of_aggression.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Archetype of Courage",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/archetype_of_courage.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Archetype of Endurance",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/archetype_of_endurance.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Archetype of Finality",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/archetype_of_finality.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Archetype of Imagination",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/archetype_of_imagination.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Ashiok's Adept",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/ashiok_s_adept.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Astral Cornucopia",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/astral_cornucopia.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Bile Blight",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/bile_blight.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Black Oak of Odunos",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/black_oak_of_odunos.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Brimaz, King of Oreskos",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/brimaz_king_of_oreskos.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Champion of Stray Souls",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/champion_of_stray_souls.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Chromanticore",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/chromanticore.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Courser of Kruphix",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/courser_of_kruphix.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Dawn to Dusk",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/dawn_to_dusk.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Eater of Hope",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/eater_of_hope.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Eidolon of Countless Battles",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/eidolon_of_countless_battles.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Ephara's Enlightenment",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/ephara_s_enlightenment.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Ephara, God of the Polis",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/ephara_god_of_the_polis.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Everflame Eidolon",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/everflame_eidolon.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Fanatic of Xenagos",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/fanatic_of_xenagos.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Fate Unraveler",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/fate_unraveler.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Fated Conflagration",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/fated_conflagration.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Fated Infatuation",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/fated_infatuation.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Fated Intervention",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/fated_intervention.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Fated Retribution",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/fated_retribution.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Fated Return",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/fated_return.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Fearsome Temper",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/fearsome_temper.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Felhide Brawler",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/felhide_brawler.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Felhide Spiritbinder",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/felhide_spiritbinder.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Flame-Wreathed Phoenix",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/flame_wreathed_phoenix.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Flitterstep Eidolon",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/flitterstep_eidolon.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Floodtide Serpent",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/floodtide_serpent.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Forgestoker Dragon",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/forgestoker_dragon.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Forlorn Pseudamma",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/forlorn_pseudamma.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Ghostblade Eidolon",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/ghostblade_eidolon.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Gild",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/gild.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Glimpse the Sun God",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/glimpse_the_sun_god.rs",
+      "set": "bng"
+    },
+    {
+      "name": "God-Favored General",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/god_favored_general.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Gorgon's Head",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/gorgon_s_head.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Graverobber Spider",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/graverobber_spider.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Grisly Transformation",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/grisly_transformation.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Herald of Torment",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/herald_of_torment.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Hero of Iroas",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/hero_of_iroas.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Hero of Leina Tower",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/hero_of_leina_tower.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Heroes' Podium",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/heroes_podium.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Hunter's Prowess",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/hunter_s_prowess.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Karametra, God of Harvests",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/karametra_god_of_harvests.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Kiora's Follower",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/kiora_s_follower.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Kiora, the Crashing Wave",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/kiora_the_crashing_wave.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Kraken of the Straits",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/kraken_of_the_straits.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Lightning Volley",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/lightning_volley.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Meletis Astronomer",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/meletis_astronomer.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Mindreaver",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/mindreaver.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Mischief and Mayhem",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/mischief_and_mayhem.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Mogis, God of Slaughter",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/mogis_god_of_slaughter.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Nessian Demolok",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/nessian_demolok.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Nessian Wilds Ravager",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/nessian_wilds_ravager.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Noble Quarry",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/noble_quarry.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Nyxborn Eidolon",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/nyxborn_eidolon.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Nyxborn Rollicker",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/nyxborn_rollicker.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Nyxborn Shieldmate",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/nyxborn_shieldmate.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Nyxborn Triton",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/nyxborn_triton.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Nyxborn Wolf",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/nyxborn_wolf.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Odunos River Trawler",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/odunos_river_trawler.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Oracle of Bones",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/oracle_of_bones.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Oracle's Insight",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/oracle_s_insight.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Ornitharch",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/ornitharch.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Pain Seer",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/pain_seer.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Peregrination",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/peregrination.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Perplexing Chimera",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/perplexing_chimera.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Pharagax Giant",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/pharagax_giant.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Phenax, God of Deception",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/phenax_god_of_deception.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Pheres-Band Raiders",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/pheres_band_raiders.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Pillar of War",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/pillar_of_war.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Pinnacle of Rage",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/pinnacle_of_rage.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Plea for Guidance",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/plea_for_guidance.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Ragemonger",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/ragemonger.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Raised by Wolves",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/raised_by_wolves.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Reap What Is Sown",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/reap_what_is_sown.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Sanguimancy",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/sanguimancy.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Satyr Firedancer",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/satyr_firedancer.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Satyr Nyx-Smith",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/satyr_nyx_smith.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Scourge of Skola Vale",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/scourge_of_skola_vale.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Scouring Sands",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/scouring_sands.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Searing Blood",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/searing_blood.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Servant of Tymaret",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/servant_of_tymaret.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Shrike Harpy",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/shrike_harpy.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Silent Sentinel",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/silent_sentinel.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Siren Song Lyre",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/siren_song_lyre.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Siren of the Fanged Coast",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/siren_of_the_fanged_coast.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Siren of the Silent Song",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/siren_of_the_silent_song.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Skyreaping",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/skyreaping.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Snake of the Golden Grove",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/snake_of_the_golden_grove.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Spirit of the Labyrinth",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/spirit_of_the_labyrinth.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Spiteful Returned",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/spiteful_returned.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Stormcaller of Keranos",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/stormcaller_of_keranos.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Sunbond",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/sunbond.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Thassa's Rebuff",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/thassa_s_rebuff.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Thunder Brute",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/thunder_brute.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Thunderous Might",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/thunderous_might.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Tromokratis",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/tromokratis.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Unravel the Aether",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/unravel_the_aether.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Vanguard of Brimaz",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/vanguard_of_brimaz.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Vortex Elemental",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/vortex_elemental.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Warchanter of Mogis",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/warchanter_of_mogis.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Whelming Wave",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/whelming_wave.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Whims of the Fates",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/whims_of_the_fates.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Xenagos, God of Revels",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/bng/xenagos_god_of_revels.rs",
+      "set": "bng"
     }
   ]
 }

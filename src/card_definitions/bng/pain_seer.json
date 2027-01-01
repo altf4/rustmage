@@ -1,0 +1,60 @@
+{
+  "name": "Pain Seer",
+  "catalogue_id": 19661,
+  "oracle_id": "910036e7-ae27-4adb-a314-d9760bce1eb0",
+  "facts_sha256": "e932f27f123bb3d985004bbcb07a2b3d0d2372f397f935a6e5e453b4fc9cd5c8",
+  "physical_metadata_sha256": "6339db8d82e3c74ab0d9346f6a6b4f8f4f8786443226b83ea190abf92001004a",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/p/PainSeer.java",
+  "java_sha256": "03b8f5a21c121df51fb32f138152d59e3eb95fc9c7c5d53a932d888b0e741528",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/RevealPutInHandLoseLifeEffect.java",
+      "sha256": "173bd84073e72de72fe9c4807517a2a6c08b54869407420de6b37027eb754159"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/InspiredAbility.java",
+      "sha256": "99fcd76492da3ded51c38c41fbe10ea4ce8a7c2b9a210f05247f63a5087e4a48"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/release-notes-2014-01-22",
+  "scryfall_reference": {
+    "scryfall_id": "8ce8891f-b44c-4be4-878e-9fc45a9dc9cb",
+    "set": "bng",
+    "collector_number": "80",
+    "uri": "https://scryfall.com/card/bng/80/pain-seer?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/8ce8891f-b44c-4be4-878e-9fc45a9dc9cb",
+    "type_line": "Creature — Human Wizard",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Abng+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "56b2c0be533223c346a29e12ef53aff4e6d31e37588e69783646ae456b2dabb1",
+    "oracle_text_sha256": "ef6d7a1dfe8cb2faa100ad1a87dc743c74c9c81394f7bf1b8b6ba5c0572f443b"
+  },
+  "complete": false
+}

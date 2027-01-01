@@ -1,0 +1,45 @@
+{
+  "name": "@token/bng-cat-soldier",
+  "catalogue_id": 19703,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "52d553fb3eca5fa8b48fa470430dadc2ff98a4da678332a3956b6236e0ef17f8",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage/src/main/java/mage/game/permanent/token/CatSoldierCreatureToken.java",
+  "java_sha256": "e7537e85abe7e38a6b92a8126a23b663bd237dfb87c26432d38774beffd693e2",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/VigilanceAbility.java",
+      "sha256": "b13667e57e722e4e7d363513465e99b399fd04b268ec6ec4039edc1142420a7a"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/release-notes-2014-01-22",
+  "scryfall_reference": {
+    "scryfall_id": "921d6192-6b6d-4aa1-be80-bc0b9f503e33",
+    "set": "tbng",
+    "collector_number": "2",
+    "uri": "https://scryfall.com/card/tbng/2/cat-soldier?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/921d6192-6b6d-4aa1-be80-bc0b9f503e33",
+    "type_line": "Token Creature — Cat Soldier",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Atbng+lang%3Aen+game%3Apaper&unique=prints&order=set&include_extras=true",
+    "response_sha256": "5a9e9120b7038609f375ddf62621aec7df8464470489693d1e0352de00dd334f",
+    "oracle_text_sha256": "7b186aaf815451ab3e721bb76dd8520e11c31a6f4b35688c8ffdf1a560625a06"
+  },
+  "complete": false
+}

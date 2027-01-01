@@ -1,0 +1,40 @@
+{
+  "name": "@token/bng-soldier",
+  "catalogue_id": 19704,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "1f8fcae4569139650caa488df79ff8c7508c0a5454773915391f9d6e551eb7f5",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage/src/main/java/mage/game/permanent/token/GodFavoredGeneralSoldierToken.java",
+  "java_sha256": "591f32cc440757914688de51ee41d6a031d7f2fd3ed75dacc3feeaac1595dcfc",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/release-notes-2014-01-22",
+  "scryfall_reference": {
+    "scryfall_id": "66f90245-fa63-48b2-a20a-8a6f00dd5853",
+    "set": "tbng",
+    "collector_number": "3",
+    "uri": "https://scryfall.com/card/tbng/3/soldier?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/66f90245-fa63-48b2-a20a-8a6f00dd5853",
+    "type_line": "Token Enchantment Creature — Soldier",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Atbng+lang%3Aen+game%3Apaper&unique=prints&order=set&include_extras=true",
+    "response_sha256": "5a9e9120b7038609f375ddf62621aec7df8464470489693d1e0352de00dd334f",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "complete": false
+}
