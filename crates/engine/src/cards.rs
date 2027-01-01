@@ -5787,6 +5787,12 @@ pub enum Instruction {
     RevealTopLandToBattlefieldElseHand,
     /// Reveal the exact top card and capture its characteristics if it is a creature.
     RevealTopRememberCreatureStats,
+    /// Reveal in place and save the card's mana value as MovedCount, or zero if empty.
+    RevealTopRememberManaValue,
+    /// Publicly reveal and remember each player's current library top in APNAP order.
+    RevealEachLibraryTop,
+    /// Move the exact revealed cards still in their libraries as a single batch.
+    PutRememberedLibraryCardsIntoGraveyards,
     /// Publicly reveal the top card and move it to hand if it matches.
     RevealTopMoveIf(LibrarySelectionFilter),
     /// Publicly reveal the top card. Put a match into hand; otherwise offer to bottom it.

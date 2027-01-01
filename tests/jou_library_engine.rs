@@ -1,0 +1,258 @@
+//! Exact public library reveals, sampled amounts, destinations and name searches.
+
+use crate::support::*;
+use rustmage as _;
+use rustmage_core::cards::authored::{CardRules, one};
+use rustmage_core::{cards::*, engine::*};
+
+fn pass_pair(g: &mut Game) {
+    act(g, Action::Pass);
+    act(g, Action::Pass);
+}
+
+fn empty_library(g: &mut Game, p: Player) {
+    for &id in &g.state.players[p.index()].library.clone() {
+        g.move_object(id, Zone::Exile);
+    }
+}
+
+#[test]
+fn revealed_mana_value_after_scry_drives_draw_damage_and_zero_without_moving_the_card() {
+    const DRAW: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::NONE,
+            &[
+                Instruction::scry(3),
+                Instruction::RevealTopRememberManaValue,
+                Instruction::Draw(PlayerSet::Controller, AmountValue::MovedCount),
+            ],
+        ),
+        ..CardRules::EMPTY
+    };
+    const DAMAGE: CardRules = CardRules {
+        effect: Effect::Spell(
+            one(TargetRule::Any),
+            &[
+                Instruction::scry(3),
+                Instruction::RevealTopRememberManaValue,
+                Instruction::damage_amount(AmountValue::MovedCount),
+            ],
+        ),
+        ..CardRules::EMPTY
+    };
+    let draw = Card::from_name("Opt").unwrap();
+    let damage = Card::from_name("Shock").unwrap();
+    let _rules = fixture_rules::activate(&[(draw, &DRAW), (damage, &DAMAGE)]);
+    let p = Player::P0;
+    let q = p.other();
+    for (spell, top, value) in [
+        (draw, "Fire // Ice", 4),
+        (draw, "Stonecoil Serpent", 0),
+        (draw, "Island", 0),
+        (damage, "Silver Scrutiny", 2),
+    ] {
+        let mut g = scenario(p);
+        let source = spawn(&mut g, p, spell, Zone::Hand);
+        let low = put(&mut g, p, "Forest", Zone::Library);
+        let chosen = put(&mut g, p, top, Zone::Library);
+        let high = put(&mut g, p, "Mountain", Zone::Library);
+        cast(
+            &mut g,
+            source,
+            (spell == damage).then_some(Target::Player(q)),
+        );
+        pass_pair(&mut g);
+        assert!(g.observe(q).last_library_reveal.is_none());
+        assert!(g.observe(q).zone_reveals.is_empty());
+        for (card, destination) in [
+            (chosen, LibraryDestination::Top),
+            (high, LibraryDestination::Bottom),
+            (low, LibraryDestination::Bottom),
+        ] {
+            act(&mut g, Action::ArrangeLibrary { card, destination });
+        }
+        let expected = Card::from_name(top).unwrap();
+        let view = g.observe(q);
+        assert_eq!(view.last_library_reveal.unwrap().revealed.card, expected);
+        assert!(
+            view.zone_reveals
+                .iter()
+                .any(|r| r.card == expected && r.from == Zone::Library)
+        );
+        assert_eq!(
+            g.state.players[0].cards_drawn_this_turn,
+            if spell == draw { value } else { 0 }
+        );
+        assert_eq!(
+            g.state.players[1].life,
+            if spell == damage {
+                20 - i128::from(value)
+            } else {
+                20
+            }
+        );
+        if spell == draw && value > 0 {
+            assert!(view.known_hand.contains(&g.object_ref(chosen)));
+            assert_eq!(g.object_view(chosen).zone, Zone::Hand);
+        } else {
+            assert_eq!(view.known_library_top[0].unwrap().card, expected);
+            assert_eq!(g.object_view(chosen).zone, Zone::Library);
+        }
+    }
+    let mut g = scenario(p);
+    empty_library(&mut g, p);
+    let source = spawn(&mut g, p, draw, Zone::Hand);
+    cast(&mut g, source, None);
+    settle(&mut g);
+    assert!(g.outcome().is_none());
+    assert_eq!(g.state.players[0].cards_drawn_this_turn, 0);
+}
+
+#[test]
+fn in_place_reveal_supplies_the_source_boost_only_to_the_original_incarnation() {
+    const BOOST: CardRules = CardRules {
+        effect: Effect::Creature(2, 3),
+        activated: &[ActivatedAbility::untargeted(
+            ActivationCost::ZERO,
+            &[
+                Instruction::scry(1),
+                Instruction::RevealTopRememberManaValue,
+                Instruction::Grow {
+                    subject: Subject::Source,
+                    amount: AmountValue::MovedCount,
+                    power: 1,
+                    toughness: 0,
+                },
+            ],
+        )],
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &BOOST)]);
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let source = spawn(&mut g, p, Card::HillGiant, Zone::Battlefield);
+    let chosen = put(&mut g, p, "Divination", Zone::Library);
+    let top = put(&mut g, p, "Forest", Zone::Library);
+    act(
+        &mut g,
+        Action::Activate {
+            card: source,
+            ability: 0,
+            target: None,
+            payment: [0; 6],
+            counter_payment: Counters::default(),
+        },
+    );
+    for blink in [false, true] {
+        let mut trial = g.clone();
+        if blink {
+            trial.move_object(source, Zone::Exile);
+            trial.move_object(source, Zone::Battlefield);
+        }
+        pass_pair(&mut trial);
+        act(
+            &mut trial,
+            Action::ArrangeLibrary {
+                card: top,
+                destination: LibraryDestination::Bottom,
+            },
+        );
+        assert_eq!(trial.stats(source).power, if blink { 2 } else { 5 });
+        assert_eq!(trial.stats(source).toughness, 3);
+        assert_eq!(trial.state.players[0].library.last(), Some(&chosen));
+        assert_eq!(
+            trial.observe(p.other()).known_library_top[0].unwrap().card,
+            trial.object_view(chosen).card
+        );
+    }
+}
+
+const BOTH_TOPS: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[
+            Instruction::RevealEachLibraryTop,
+            Instruction::may(2),
+            Instruction::PutRememberedLibraryCardsIntoGraveyards,
+            Instruction::Skip(1),
+            Instruction::Draw(PlayerSet::Each, AmountValue::Fixed(1)),
+        ],
+    ),
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn both_tops_are_public_before_one_choice_between_a_batch_and_normal_draws() {
+    let spell = Card::from_name("Opt").unwrap();
+    let _rules = fixture_rules::activate(&[(spell, &BOTH_TOPS)]);
+    for p in [Player::P0, Player::P1] {
+        let q = p.other();
+        let mut g = scenario(q);
+        let source = spawn(&mut g, p, spell, Zone::Hand);
+        let mine = put(&mut g, p, "Island", Zone::Library);
+        let theirs = put(&mut g, q, "Mountain", Zone::Library);
+        act(&mut g, Action::Pass);
+        cast(&mut g, source, None);
+        pass_pair(&mut g);
+        assert_eq!(g.actor(), Some(p));
+        for viewer in [p, q] {
+            let v = g.observe(viewer);
+            assert_eq!(v.known_library_top[p.index()].unwrap().card, Card::Island);
+            assert_eq!(v.known_library_top[q.index()].unwrap().card, Card::Mountain);
+            assert_eq!(
+                v.zone_reveals.iter().map(|r| r.owner).collect::<Vec<_>>(),
+                [q, p]
+            );
+        }
+        let checkpoint = g.snapshot();
+        for accept in [true, false] {
+            let choice = Action::ChooseOptional { accept };
+            let index = g.legal_actions().iter().position(|a| *a == choice).unwrap();
+            let mut indexed = g.clone();
+            indexed.apply_index(p, g.revision(), index).unwrap();
+            act(&mut g, choice);
+            assert_eq!(g.snapshot(), indexed.snapshot());
+            for (card, owner) in [(mine, p), (theirs, q)] {
+                assert_eq!(
+                    g.object_view(card).zone,
+                    if accept { Zone::Graveyard } else { Zone::Hand }
+                );
+                assert_eq!(
+                    g.state.players[owner.index()].cards_drawn_this_turn,
+                    u64::from(!accept)
+                );
+                if !accept {
+                    assert!(
+                        g.observe(owner.other())
+                            .known_hand
+                            .contains(&g.object_ref(card))
+                    );
+                }
+            }
+            g.restore(&checkpoint).unwrap();
+        }
+    }
+}
+
+#[test]
+fn empty_top_is_skipped_until_an_actual_draw_and_replacements_apply_only_to_draws() {
+    let spell = Card::from_name("Opt").unwrap();
+    let _rules = fixture_rules::activate(&[(spell, &BOTH_TOPS)]);
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let source = spawn(&mut g, p, spell, Zone::Hand);
+    empty_library(&mut g, p.other());
+    let card = put(&mut g, p, "Island", Zone::Library);
+    let provider = put(&mut g, p, "Bear Cub", Zone::Battlefield);
+    g.replace_next_draw_with_top_exile_play(p, g.object_ref(provider));
+    cast(&mut g, source, None);
+    pass_pair(&mut g);
+    assert!(g.observe(p).known_library_top[1].is_none());
+    let mut move_top = g.clone();
+    act(&mut move_top, Action::ChooseOptional { accept: true });
+    assert!(move_top.outcome().is_none());
+    assert_eq!(move_top.object_view(card).zone, Zone::Graveyard);
+    act(&mut g, Action::ChooseOptional { accept: false });
+    assert_eq!(g.object_view(card).zone, Zone::Exile);
+    assert_eq!(g.outcome(), Some(Outcome::Winner(p)));
+}

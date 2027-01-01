@@ -17617,6 +17617,13 @@ impl Game {
                 Instruction::RevealTopLandToBattlefieldElseHand => {
                     self.reveal_top_land_to_battlefield_else_hand(&item);
                 }
+                Instruction::RevealTopRememberManaValue => {
+                    self.reveal_top_remember_mana_value(&item);
+                }
+                Instruction::RevealEachLibraryTop => self.reveal_each_library_top(),
+                Instruction::PutRememberedLibraryCardsIntoGraveyards => {
+                    self.put_remembered_library_cards_into_graveyards();
+                }
                 Instruction::RevealTopRememberCreatureStats => {
                     self.reveal_top_remember_creature_stats(&item);
                 }
