@@ -325,7 +325,7 @@ fn worst_fears_shares_hidden_information_and_decisions_for_one_turn_using_the_vi
         },
         OutsideGameConfig {
             mode: OutsideGameMode::ConstructedSideboard,
-            pools: [vec![Card::Shock], vec![Card::HillGiant]],
+            pools: [vec![Card::Mountain], vec![Card::Island]],
         },
     )
     .unwrap();
@@ -351,10 +351,10 @@ fn worst_fears_shares_hidden_information_and_decisions_for_one_turn_using_the_vi
     assert_eq!(g.semantic_actor(), Some(Q));
     let view = g.observe(P);
     assert!(view.objects.iter().any(|o| o.id == hidden));
-    assert_eq!(view.owned_outside, Some([Some(vec![Card::Shock]), None]));
+    assert_eq!(view.owned_outside, Some([Some(vec![Card::Mountain]), None]));
     assert_eq!(
         g.observe(Q).owned_outside,
-        Some([None, Some(vec![Card::HillGiant])])
+        Some([None, Some(vec![Card::Island])])
     );
     g.state.players[P.index()].mana = [8; 6];
     g.state.players[Q.index()].mana = [0; 6];

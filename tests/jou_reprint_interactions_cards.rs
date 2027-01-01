@@ -73,18 +73,23 @@ fn a_combat_trigger_cannot_sacrifice_a_departed_aura_or_another_copy_of_it() {
         passes(&mut g);
         assert_eq!(g.state.players[Q.index()].life, 17);
         target(&mut g, victim);
-        let offer = Action::ChooseAdditionalCost {
-            object: g.object_ref(aura),
+        let sacrifice = |object| {
+            if name == "Mortal Obstinacy" {
+                Action::Sacrifice { object }
+            } else {
+                Action::ChooseAdditionalCost { object }
+            }
         };
-        let wrong = Action::ChooseAdditionalCost {
-            object: g.object_ref(copy),
-        };
+        let offer = sacrifice(g.object_ref(aura));
+        let wrong = sacrifice(g.object_ref(copy));
 
         let mut paid = g.clone();
         passes(&mut paid);
         reject(&mut paid, wrong.clone());
         act(&mut paid, offer.clone());
-        act(&mut paid, Action::PayResolutionMana { payment: [0; 6] });
+        if name == "Flamespeaker's Will" {
+            act(&mut paid, Action::PayResolutionMana { payment: [0; 6] });
+        }
         settle(&mut paid);
         for id in [aura, victim] {
             assert_eq!(paid.object_view(id).zone, Zone::Graveyard);
