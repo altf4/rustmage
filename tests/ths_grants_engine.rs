@@ -37,6 +37,99 @@ fn grant(game: &Game, card: CardId, provider: CardId) -> Action {
 }
 
 #[test]
+fn subtype_activation_unlocks_conditional_mana_and_pays_for_tazri() {
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &HUMAN_PING)]);
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let tazri = put(&mut g, p, "Tazri, Stalwart Survivor", Zone::Battlefield);
+    let knight = put(&mut g, p, "Youthful Knight", Zone::Battlefield);
+    let tap = Action::TapGrantedMana {
+        card: knight,
+        grantor: g.object_ref(tazri),
+        production: [1, 0, 0, 0, 0, 0],
+    };
+    let mill = Action::AnnounceActivate {
+        card: tazri,
+        ability: 0,
+        counter_payment: Counters::default(),
+    };
+    g.state.players[p.index()].mana = [0, 1, 1, 1, 1, 0];
+    reject(&mut g, tap.clone());
+    reject(&mut g, mill.clone());
+    let provider = put(&mut g, p, "Hill Giant", Zone::Battlefield);
+    assert!(g.legal_actions().contains(&tap));
+    let mut paying = g.clone();
+    branch(&mut paying, mill);
+    branch(&mut paying, tap.clone());
+    assert_eq!(
+        paying.observe(p).mana_lots[0].restriction,
+        ManaRestrictionView::BattlefieldCreatureActivation
+    );
+    pay(&mut paying);
+    settle(&mut paying);
+    assert!(paying.object_view(tazri).tapped);
+    assert!(paying.object_view(knight).tapped);
+
+    g.remove_abilities_exact(
+        &[g.object_ref(provider)],
+        g.object_ref(tazri),
+        p,
+        AnimationDuration::EndOfTurn,
+    );
+    reject(&mut g, tap.clone());
+    let later = put(&mut g, p, "Hill Giant", Zone::Battlefield);
+    assert!(g.legal_actions().contains(&tap));
+    g.change_controller(g.object_ref(later), p.other());
+    reject(&mut g, tap);
+}
+
+#[test]
+fn craft_counts_an_unusable_grant_but_respects_ability_loss() {
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &HUMAN_PING)]);
+    let p = Player::P1;
+    let mut g = scenario(p);
+    let jewel = put(&mut g, p, "The Enigma Jewel", Zone::Battlefield);
+    let knight = put(&mut g, p, "Youthful Knight", Zone::Battlefield);
+    g.state.objects[knight as usize].tapped = true;
+    for _ in 0..3 {
+        put(&mut g, p, "Llanowar Elves", Zone::Graveyard);
+    }
+    let craft = Action::AnnounceActivate {
+        card: jewel,
+        ability: 1,
+        counter_payment: Counters::default(),
+    };
+    reject(&mut g, craft.clone());
+    let first = put(&mut g, p, "Hill Giant", Zone::Battlefield);
+    assert!(additional_costs::has_craft_activated_ability(&g, knight));
+    let grant_for_tapped = grant(&g, knight, first);
+    reject(&mut g, grant_for_tapped);
+    g.remove_abilities_exact(
+        &[g.object_ref(knight)],
+        g.object_ref(first),
+        p,
+        AnimationDuration::EndOfTurn,
+    );
+    assert!(!additional_costs::has_craft_activated_ability(&g, knight));
+    reject(&mut g, craft.clone());
+    put(&mut g, p, "Hill Giant", Zone::Battlefield);
+    assert!(additional_costs::has_craft_activated_ability(&g, knight));
+    branch(&mut g, craft);
+    act(&mut g, Action::BeginOrderedCosts);
+    let clause = g
+        .observe(p)
+        .cast_costs
+        .unwrap()
+        .clauses
+        .iter()
+        .position(|row| row.clause == CastCostClause::Additional && !row.paid)
+        .unwrap() as u16;
+    act(&mut g, Action::ChooseCastCost { clause });
+    let object = g.object_ref(knight);
+    branch(&mut g, Action::ChooseAdditionalCost { object });
+}
+
+#[test]
 fn static_subtype_grants_only_expand_payable_actions() {
     let _rules = fixture_rules::activate(&[(Card::HillGiant, &HUMAN_PING)]);
     let p = Player::P0;
