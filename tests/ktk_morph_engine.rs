@@ -28,8 +28,8 @@ const MANA_MORPH: CardRules = CardRules {
 
 fn reveal_rules(color: ChoiceColor) -> &'static CardRules {
     macro_rules! reveal {
-        ($color:expr) => {
-            &CardRules {
+        ($color:expr) => {{
+            const RULES: CardRules = CardRules {
                 effect: Effect::Creature(3, 1),
                 triggers: &[TriggeredAbility::untargeted(
                     TriggerCondition::SelfTurnedFaceUp,
@@ -40,8 +40,9 @@ fn reveal_rules(color: ChoiceColor) -> &'static CardRules {
                     ..CardExtras::EMPTY
                 },
                 ..CardRules::EMPTY
-            }
-        };
+            };
+            &RULES
+        }};
     }
     match color {
         ChoiceColor::White => reveal!(ChoiceColor::White),
