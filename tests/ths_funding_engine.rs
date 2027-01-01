@@ -117,6 +117,11 @@ fn empty_pool_does_not_rule_out_a_free_printed_alternative() {
     };
     assert!(game.legal_actions().contains(&action));
     act(&mut game, action);
+    let choices = game.legal_actions();
+    assert!(!choices.contains(&Action::ChooseActivationCost { cost: 0 }));
+    let free = Action::ChooseActivationCost { cost: 1 };
+    assert!(choices.contains(&free));
+    act(&mut game, free);
     pay(&mut game);
     assert!(game.object_view(card).tapped);
     assert_eq!(game.state.players[P.index()].mana, [0; 6]);
