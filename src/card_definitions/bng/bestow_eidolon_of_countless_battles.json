@@ -101,5 +101,10 @@
     "response_sha256": "56b2c0be533223c346a29e12ef53aff4e6d31e37588e69783646ae456b2dabb1",
     "oracle_text_sha256": "455f8b3bed819358b3e1434e0b934d8817a856977cd7b730375e0c2752e19e00"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "bng_white_blue_bestow_cards::eidolons_cast_normally_or_as_auras_and_survive_illegal_and_lost_hosts",
+    "bng_white_blue_bestow_cards::battles_counts_its_controllers_creatures_and_auras_once_in_either_form",
+    "bng_white_blue_bestow_cards::hero_stacks_generic_reductions_for_bestow_but_not_creature_casts"
+  ]
 }

@@ -91,5 +91,9 @@
     "response_sha256": "56b2c0be533223c346a29e12ef53aff4e6d31e37588e69783646ae456b2dabb1",
     "oracle_text_sha256": "f9385b0a37dcbed1869dda7e2488f925bdeb4439fdebccd27f71925f1edba2b1"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "bng_white_blue_bestow_cards::eidolons_cast_normally_or_as_auras_and_survive_illegal_and_lost_hosts",
+    "bng_white_blue_bestow_cards::ghostblade_hits_twice_and_flitterstep_evades_blocks_before_and_after_detachment"
+  ]
 }
