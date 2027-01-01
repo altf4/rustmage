@@ -169,3 +169,60 @@ fn counter_keyword_grants_follow_the_live_source_and_recipient_timestamps() {
         assert!(reach(&branch));
     }
 }
+
+#[test]
+fn two_counter_lords_exclude_themselves_and_grant_only_on_their_controllers_turn() {
+    const OTHER: CardRules = CardRules {
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Ability,
+            fragments: &[StaticAbilityFragment::CounterKeywords(CounterGrant {
+                other: true,
+                own_turn: true,
+                ..CounterGrant::plus_one(Keywords::REACH)
+            })],
+        }],
+        ..GRANT
+    };
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &OTHER)]);
+    for p in [Player::P0, Player::P1] {
+        let mut g = scenario(p);
+        let first = spawn(&mut g, p, Card::GrizzlyBears, Zone::Battlefield);
+        let cub = put(&mut g, p, "Bear Cub", Zone::Battlefield);
+        g.add_counter(first, PLUS, 1);
+        g.add_counter(cub, PLUS, 1);
+        let check = |game: &Game, id: CardId, expected: bool| {
+            assert_eq!(game.keywords(id).contains(Keywords::REACH), expected);
+            let layers = ability_evaluation::evaluate_abilities(game);
+            assert_eq!(
+                layers.result.objects[id as usize]
+                    .keywords
+                    .contains(Keywords::REACH),
+                expected
+            );
+        };
+        check(&g, first, false);
+        check(&g, cub, true);
+        let protection = put(&mut g, p, "Witness Protection", Zone::Hand);
+        cast(&mut g, protection, Some(Target::Card(cub)));
+        settle(&mut g);
+        check(&g, cub, false);
+        let second = spawn(&mut g, p, Card::GrizzlyBears, Zone::Battlefield);
+        g.add_counter(second, PLUS, 1);
+        for id in [first, second, cub] {
+            check(&g, id, true);
+        }
+        let mut other_turn = g.clone();
+        other_turn.state.active = p.other();
+        for id in [first, second, cub] {
+            check(&other_turn, id, false);
+        }
+        g.move_object(second, Zone::Graveyard);
+        check(&g, first, false);
+        check(&g, cub, false);
+        g.move_object(protection, Zone::Graveyard);
+        check(&g, cub, true);
+        g.set_counters(cub, Counters::default());
+        check(&g, cub, false);
+    }
+}
