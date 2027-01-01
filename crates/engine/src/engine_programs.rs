@@ -1148,23 +1148,47 @@ impl Game {
         amount: u64,
         placed_by: Player,
     ) {
+        self.observe_counter_kind(object, kind, amount, placed_by, 0);
+    }
+
+    /// One placement event for trigger multiplicity, even when two players
+    /// contributed the same kind of counter to an entering creature.
+    pub(super) fn observe_counter_kind(
+        &mut self,
+        object: ObjectRef,
+        kind: CounterKind,
+        amount: u64,
+        placed_by: Player,
+        by_opponent: u64,
+    ) {
         if amount == 0
             || !self.on_battlefield(object.card)
             || self.object_ref(object.card) != object
         {
             return;
         }
-        let first_kind_this_turn = self.record_counter_kind_placement(object, kind);
-        self.record_committed_counter_placement(
-            object,
-            placed_by,
-            if kind == CounterKind::PlusOne {
-                amount
+        let placed = |player| {
+            if player == placed_by {
+                amount - by_opponent
             } else {
-                0
-            },
-            kind == CounterKind::Lore,
-        );
+                by_opponent
+            }
+        };
+        let first_kind_this_turn = self.record_counter_kind_placement(object, kind);
+        for player in [placed_by, placed_by.other()] {
+            if placed(player) != 0 {
+                self.record_committed_counter_placement(
+                    object,
+                    player,
+                    if kind == CounterKind::PlusOne {
+                        placed(player)
+                    } else {
+                        0
+                    },
+                    kind == CounterKind::Lore,
+                );
+            }
+        }
         if self.has_trigger(object.card, |a| {
             matches!(a.condition.event(), TriggerCondition::CounterThresholdCrossed { kind: expected, .. } if expected == kind)
         }) {
@@ -1196,6 +1220,7 @@ impl Game {
                 .collect();
             for source in observers {
                 for (index, ability) in source.trigger_templates() {
+                    let mut amount = amount;
                     let qualifies = match ability.condition.event() {
                         TriggerCondition::OtherCreatureCountersAdded {
                             kind: expected,
@@ -1208,9 +1233,10 @@ impl Game {
                                 && !recipient.has_subtype(excluded_subtype)
                         }
                         TriggerCondition::OtherCreatureCounterPlacedByYou { kind: expected } => {
+                            amount = placed(source.controller);
                             expected == kind
                                 && source.reference != object
-                                && placed_by == source.controller
+                                && amount > 0
                                 && recipient.is_creature()
                         }
                         TriggerCondition::FirstOtherControlledPermanentCountersAddedThisTurn {
@@ -1225,8 +1251,9 @@ impl Game {
                             kind: expected,
                             filter,
                         } => {
+                            amount = placed(source.controller);
                             expected == kind
-                                && placed_by == source.controller
+                                && amount > 0
                                 && Self::count_object_matches(
                                     filter,
                                     source.reference,
@@ -1280,7 +1307,7 @@ impl Game {
                 TriggerCondition::SelfCountersAdded {
                     kind: expected,
                     controller_only,
-                } => kind == expected && (!controller_only || source.controller == placed_by),
+                } => kind == expected && (!controller_only || placed(source.controller) > 0),
                 TriggerCondition::FirstSelfCountersAddedThisTurn { kind: expected } => {
                     kind == expected && first_kind_this_turn
                 }
@@ -1779,6 +1806,9 @@ impl Game {
                                         cast.object == event.before.reference
                                             && cast.controller == source.controller
                                     })))
+                    }
+                    TriggerCondition::SelfEntersTributeUnpaid => {
+                        same && event.tribute == Some(tribute::Outcome::Declined)
                     }
                     TriggerCondition::SelfEntersWithWebSlinging => {
                         same && event
@@ -6551,7 +6581,7 @@ impl Game {
                             )
                             || self.has_entry_counter_replacements(source.card)
                             || item.source_keywords.contains(Keywords::RIOT)
-                            || self.may_enter_with_riot(source.card, false)
+                            || self.may_have_entry_keyword_choice(source.card, false)
                             || source.card.kind_mask() & crate::cards::BATTLE_KIND != 0
                         {
                             let mut movement = self.entry_move(

@@ -139,6 +139,7 @@ decision_kinds! {
     EntryDevour(player),
     ProcessExile(player, selection),
     EntryRiot(player),
+    EntryTribute(player),
     EntryValue(player),
     EntryAttackingDefender(player),
     LandCardName(player),

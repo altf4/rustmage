@@ -878,6 +878,7 @@ fn choose(observation: &Observation, actions: &[Action], attempts: &AttackAttemp
             Action::ChooseEntryDevour { .. } => -1,
             Action::FinishEntryDevour => 0,
             Action::ChooseEntryRiot { counter } => i128::from(*counter),
+            Action::ChooseEntryTribute { pay } => i128::from(*pay),
             Action::ChooseNextEntryCopy { .. } => 60,
             Action::ChooseEntryCopy { object } => {
                 // Copying an unchanged as-entry copier grants a fresh choice.

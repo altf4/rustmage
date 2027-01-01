@@ -37,6 +37,7 @@ pub(super) struct EntryMove {
     pub exile_preparation: Option<Box<entry_exiles::Preparation>>,
     pub devour_preparation: Option<Box<entry_devour::Preparation>>,
     pub riot: Option<riot::Preparation>,
+    pub tribute: Option<tribute::Outcome>,
     pub copy_preparation: Option<Box<entry_copies::Preparation>>,
     pub delayed_return_exile: Option<Box<SpellView>>,
     /// A resolved replacement effect on the exact entrant, independent of its abilities.
@@ -406,7 +407,8 @@ pub(super) struct EntryBatch {
     /// Allocated only for events with competing untapped-entry replacements.
     pub tap_events: legality_work::Rows<EntryTapEvent>,
     pub tap_next: usize,
-    pub riot: Option<Box<riot::ChoiceOrder>>,
+    /// APNAP order shared by Riot and Tribute after the entrant is known.
+    pub keyword_choices: Option<Box<riot::ChoiceOrder>>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl EntryMove {
@@ -800,6 +802,7 @@ impl EntryMove {
             exile_preparation: None,
             devour_preparation: None,
             riot: None,
+            tribute: None,
             copy_preparation: None,
             delayed_return_exile: None,
             exile_on_exit: false,
@@ -964,7 +967,7 @@ impl EntryBatch {
                 * std::mem::size_of::<CastPaymentEvent>()
             + self.moves.iter().filter(|m| m.gift.is_some()).count()
                 * std::mem::size_of::<GiftContext>()
-            + self.riot.as_ref().map_or(0, |riot| {
+            + self.keyword_choices.as_ref().map_or(0, |riot| {
                 std::mem::size_of::<riot::ChoiceOrder>()
                     + riot.order.len() * std::mem::size_of::<usize>()
             })
@@ -1521,7 +1524,7 @@ impl Game {
             resume_entry: None,
             tap_events: Default::default(),
             tap_next: 0,
-            riot: None,
+            keyword_choices: None,
         };
         let include_tokens = self.uncast_creature_token_entry_exile_source().is_some();
         if !next_entry_copies::rows(self).is_empty()
@@ -1826,17 +1829,20 @@ impl Game {
         } else {
             riot::grants_riot(self)
         };
-        let mut riot_order: Vec<_> = moves
+        let mut keyword_order: Vec<_> = moves
             .iter()
             .enumerate()
             .filter_map(|(i, movement)| {
-                (movement.riot.is_some() || riot::potential(movement, riot_grant)).then_some(i)
+                (movement.tribute_amount().is_some()
+                    || movement.riot.is_some()
+                    || riot::potential(movement, riot_grant))
+                .then_some(i)
             })
             .collect();
-        if !riot_order.is_empty() {
-            linear::order(&mut riot_order, controller_order);
-            batch.riot = Some(Box::new(riot::ChoiceOrder {
-                order: riot_order.into(),
+        if !keyword_order.is_empty() {
+            linear::order(&mut keyword_order, controller_order);
+            batch.keyword_choices = Some(Box::new(riot::ChoiceOrder {
+                order: keyword_order.into(),
                 next: 0,
             }));
         }
@@ -1847,7 +1853,7 @@ impl Game {
         batch.tap_next = 0;
         batch.copying = false;
         if batch.choices.is_empty()
-            && batch.riot.is_none()
+            && batch.keyword_choices.is_none()
             && !batch.tap_events.iter().any(|event| {
                 matches!(
                     event.reveal,
@@ -1870,7 +1876,7 @@ impl Game {
         if batch.atomic_cost.is_none()
             && batch.resume.is_none()
             && batch.choices.is_empty()
-            && batch.riot.is_none()
+            && batch.keyword_choices.is_none()
             && !batch
                 .moves
                 .iter()
@@ -2598,6 +2604,7 @@ impl Game {
             {
                 ghost_results.push((event.after, source));
             }
+            event.tribute = movement.tribute;
             event.cast_event = movement.cast_event;
             event.cast_with_revealed_or_controlled_subtype =
                 movement.cast_with_revealed_or_controlled_subtype;
@@ -3433,7 +3440,7 @@ impl Game {
                 batch.moves[index].reject_aura_entry();
                 batch.next += 1;
             }
-            if self.advance_entry_riot() {
+            if self.advance_entry_keyword_choices() {
                 return true;
             }
             if !self
@@ -3520,7 +3527,10 @@ impl Game {
                         .entries
                         .apply_types(p.controller, &mut p.kind, &mut p.subtypes);
                 }
-                self.stage_counter_placements(vec![p], replacements::ResumeMode::Entry);
+                self.stage_counter_placements(
+                    m.split_entry_counters(p),
+                    replacements::ResumeMode::Entry,
+                );
                 if self.advance_replacements(false) {
                     return true;
                 }

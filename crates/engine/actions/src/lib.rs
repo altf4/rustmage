@@ -839,6 +839,7 @@ define_actions! {
     ChooseEntryDevour { object: ObjectRef },
     FinishEntryDevour,
     ChooseEntryRiot { counter: bool },
+    ChooseEntryTribute { pay: bool },
     ChooseCreatureType { creature_type: crate::cards::CreatureType },
     ChooseEntryLife {
         pay: bool,

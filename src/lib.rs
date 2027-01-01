@@ -64,7 +64,7 @@ pub use rustmage_core::engine::{
     EmbalmAbilityView, EndureChoiceView, EnlistChoiceView, EntryBatchCopyView, EntryChoiceView,
     EntryCopyChoiceView, EntryDevourChoiceView, EntryExileChoiceView, EntryLifeSelection,
     EntryLifeView, EntryRiotChoiceView, EntryTapEffect, EntryTapKind, EntryTapView,
-    EntryTimestampObjectView, EntryTimestampView, EntryTransformChoiceView,
+    EntryTimestampObjectView, EntryTimestampView, EntryTransformChoiceView, EntryTributeChoiceView,
     EquipmentAttachmentView, Error, EventObjectFacts, EventObjectView, EvidenceEventView,
     EvidenceView, ExertionView, ExileDeathReplacementView, ExileLink, ExilePlayExpiry,
     ExilePlayPermission, ExploreChoiceView, ExploreEventView, ExplorerView, ExtraTurnView,

@@ -16137,6 +16137,8 @@ pub enum TriggerCondition {
     /// Each creature entering from your graveyard or resolving after you cast it from there.
     CreatureEntersFromOrCastFromYourGraveyard,
     SelfEntersWithWebSlinging,
+    /// The opponent declined Tribute for this exact entry (CR 702.104).
+    SelfEntersTributeUnpaid,
     SelfEntersIfCastWithRevealedOrControlledSubtype,
     SelfEvokedEnters,
     /// The selected alternative cost belongs to this exact spell or spell copy.
@@ -19217,6 +19219,10 @@ impl Card {
         authored::rules(self).and_then(|rules| rules.extras.entry_processor)
     }
     #[doc(hidden)]
+    pub fn tribute(self) -> Option<u8> {
+        authored::rules(self).and_then(|rules| rules.extras.tribute)
+    }
+
     pub fn devour(self) -> Option<DevourSpec> {
         authored::rules(self).and_then(|rules| rules.extras.devour)
     }

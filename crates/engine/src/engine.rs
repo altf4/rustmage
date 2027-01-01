@@ -72,6 +72,9 @@ pub use entry_devour::{EntryDevourChoiceView, EntryReplacementOrderView};
 #[path = "engine_riot.rs"]
 pub mod riot;
 pub use riot::EntryRiotChoiceView;
+#[path = "engine_tribute.rs"]
+pub mod tribute;
+pub use tribute::EntryTributeChoiceView;
 #[doc(hidden)]
 #[path = "engine_entry_copies.rs"]
 pub mod entry_copies;
@@ -3311,6 +3314,9 @@ enum Pending {
     EntryRiot {
         player: Player,
     },
+    EntryTribute {
+        player: Player,
+    },
     EntryValue {
         player: Player,
     },
@@ -4033,6 +4039,7 @@ pub struct ZoneChange {
     pub(super) convokers: Option<SharedVec<ObjectRef>>,
     /// CR122.6a: intrinsic entry counters are put on by the incoming controller.
     pub(super) entry_counter_player: Option<Player>,
+    pub(super) tribute: Option<tribute::Outcome>,
     pub(super) graveyard_observers: Option<std::sync::Arc<[ObjectView]>>,
     pub(super) returned_hand_observers: Option<std::sync::Arc<[ObjectView]>>,
     battlefield_departure_observers:
@@ -5250,6 +5257,7 @@ pub struct Observation {
     pub entry_devour: Option<EntryDevourChoiceView>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub entry_riot: Option<EntryRiotChoiceView>,
+    pub entry_tribute: Option<EntryTributeChoiceView>,
     pub additional_cost: Option<AdditionalCostView>,
     pub forage: Option<ForageView>,
     pub evidence: Option<EvidenceView>,
@@ -6058,6 +6066,7 @@ impl Game {
             | Pending::EntryDevour { player }
             | Pending::ProcessExile { player, .. }
             | Pending::EntryRiot { player }
+            | Pending::EntryTribute { player }
             | Pending::LandCardName { player }
             | Pending::CardName { player, .. }
             | Pending::EntryLife { player }
@@ -7275,6 +7284,13 @@ impl Game {
             Pending::LinkedChoice { .. } => {
                 if self.visit_linked_choices(proposed, &mut emit) {
                     return true;
+                }
+            }
+            Pending::EntryTribute { .. } => {
+                for pay in [true, false] {
+                    if emit(Action::ChooseEntryTribute { pay }) {
+                        return true;
+                    }
                 }
             }
             Pending::EntryRiot { .. } => {
@@ -10591,6 +10607,7 @@ impl Game {
                 self.choose_processor_payment(Some(processor::Pick::Pile(pile)));
             }
             Action::DeclineProcessing => self.choose_processor_payment(None),
+            Action::ChooseEntryTribute { pay } => self.choose_entry_tribute(pay),
             Action::ChooseEntryRiot { counter } => self.choose_entry_riot(counter),
             Action::ChooseEntryLife { pay } => self.choose_entry_life(pay),
             Action::ChooseEntryBehold { object } => self.choose_entry_behold(object),
@@ -11019,7 +11036,7 @@ impl Game {
                     || played_face.entry_copy().is_some()
                     || !next_entry_copies::rows(self).is_empty()
                     || self.has_entry_counter_replacements(played_face)
-                    || self.may_enter_with_riot(played_face, false)
+                    || self.may_have_entry_keyword_choice(played_face, false)
                 {
                     // A land play is public even while its pre-entry choice is pending.
                     let reference = self.object_ref(card);
@@ -15024,6 +15041,7 @@ impl Game {
                 revealed_by_move: false,
                 cast_event: None,
                 convokers: None,
+                tribute: None,
                 entry_counter_player: None,
                 graveyard_observers: None,
                 returned_hand_observers: None,
@@ -15092,6 +15110,7 @@ impl Game {
                 revealed_by_move: false,
                 cast_event: None,
                 convokers: None,
+                tribute: None,
                 entry_counter_player: None,
                 graveyard_observers: None,
                 returned_hand_observers: None,
@@ -15133,6 +15152,7 @@ impl Game {
                 revealed_by_move: shuffle == zone_replacements::ZoneShuffle::Reveal,
                 cast_event: None,
                 convokers: None,
+                tribute: None,
                 entry_counter_player: None,
                 graveyard_observers: None,
                 returned_hand_observers: None,
@@ -15946,6 +15966,7 @@ impl Game {
                     == Some(zone_replacements::ZoneMoveCompletion::RevealDiscardToLibraryTop),
             cast_event: None,
             convokers: None,
+            tribute: None,
             entry_counter_player: (destination == Zone::Battlefield).then_some(entry_identity.0),
             graveyard_observers,
             returned_hand_observers,
@@ -18658,6 +18679,7 @@ impl Game {
                     "entry_choice"
                 }
                 Pending::EntryRiot { .. } => "entry_riot",
+                Pending::EntryTribute { .. } => "entry_tribute",
                 Pending::LandCardName { .. } => "land_card_name",
                 Pending::CardName { .. } => "card_name",
                 Pending::EntryLife { .. } => "entry_life",
@@ -18852,6 +18874,7 @@ impl Game {
             entry_exile: self.entry_exile_view(viewer),
             entry_devour: self.entry_devour_view(viewer),
             entry_riot: self.entry_riot_view(viewer),
+            entry_tribute: self.entry_tribute_view(viewer),
             additional_cost: self.additional_cost_view(viewer, detail_rows),
             forage: self.forage_view(viewer, detail_rows),
             evidence: self.evidence_view(viewer, detail_rows),

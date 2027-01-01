@@ -704,6 +704,7 @@ pub struct CardExtras {
     pub entry_link_graveyard_exile: Option<SearchFilter>,
     pub entry_processor: Option<EntryProcessorSpec>,
     pub devour: Option<DevourSpec>,
+    pub tribute: Option<u8>,
     pub chosen_entry_counters: Option<CounterKind>,
     pub live_static_effects: &'static [LiveStaticEffect],
     /// Cast-time conditions for specified modal options.
@@ -957,6 +958,7 @@ impl CardExtras {
         entry_link_graveyard_exile: None,
         entry_processor: None,
         devour: None,
+        tribute: None,
         chosen_entry_counters: None,
         live_static_effects: &[],
         cast_mode_requirements: &[],

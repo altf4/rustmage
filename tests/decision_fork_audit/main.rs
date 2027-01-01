@@ -38,6 +38,7 @@ mod bfz_exile_lands;
 mod bfz_isolation;
 mod bfz_prevention;
 mod bfz_processor;
+mod bng_tribute;
 mod combat;
 mod components;
 mod counters;
@@ -231,6 +232,7 @@ macro_rules! families {
 }
 families! {
     bfz_processor: [ProcessExile],
+    bng_tribute: [EntryTribute],
     ktk_turns: [SpendTurnSkip],
     hands: [HandCardChoice],
     m15_predicaments: [GuessManaValue],

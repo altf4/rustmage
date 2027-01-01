@@ -4921,12 +4921,23 @@ impl Game {
         }
         for p in &placements {
             if let Some(index) = p.entry_index {
-                self.state
+                let movement = &mut self
+                    .state
                     .entry_batch
                     .as_mut()
                     .or_rollback("owned entry counter batch")
-                    .moves[index]
-                    .counters = p.amount.clone();
+                    .moves[index];
+                if p.placed_by == movement.controller {
+                    movement.counters = p.amount.clone();
+                } else {
+                    // The stable placement order keeps the controller's row
+                    // first even if it was reduced to zero counters.
+                    debug_assert!(matches!(movement.tribute, Some(tribute::Outcome::Paid(_))));
+                    movement.tribute = Some(tribute::Outcome::Paid(p.amount.plus_one));
+                    movement
+                        .counters
+                        .add(CounterKind::PlusOne, p.amount.plus_one);
+                }
             } else if self.on_battlefield(p.object.card)
                 && self.object_ref(p.object.card) == p.object
             {
@@ -6369,6 +6380,7 @@ impl Game {
                 passes -= 1;
                 match self.state.pending {
                     Pending::EntryRiot { .. } => self.choose_entry_riot(false),
+                    Pending::EntryTribute { .. } => self.choose_entry_tribute(false),
                     Pending::EntryAttackingDefender { player } => {
                         self.choose_entry_attacking_defender(CombatDefender::Player(
                             player.other(),
