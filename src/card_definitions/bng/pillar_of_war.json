@@ -86,5 +86,8 @@
     "response_sha256": "56b2c0be533223c346a29e12ef53aff4e6d31e37588e69783646ae456b2dabb1",
     "oracle_text_sha256": "bcd870371bdfc54a0fa8f4166f98b7500aee4c163678ed92478519ae827a06c8"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "bng_artifact_cards::pillar_attacks_only_while_enchanted_and_keeps_defender_after_declaration"
+  ]
 }

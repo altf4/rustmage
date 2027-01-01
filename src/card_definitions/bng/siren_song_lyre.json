@@ -106,5 +106,8 @@
     "response_sha256": "56b2c0be533223c346a29e12ef53aff4e6d31e37588e69783646ae456b2dabb1",
     "oracle_text_sha256": "a4d28fff952c334cb7d58ac3ed2fc096a02a9d8debc4371e3364c46e25ff8598"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "bng_artifact_cards::lyre_charges_and_taps_the_bearer_then_inspired_fires_even_after_it_moves"
+  ]
 }

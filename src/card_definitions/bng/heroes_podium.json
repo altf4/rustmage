@@ -121,5 +121,12 @@
     "response_sha256": "56b2c0be533223c346a29e12ef53aff4e6d31e37588e69783646ae456b2dabb1",
     "oracle_text_sha256": "70c4a8b5444e97beb4ca4f589f43107f39183b5fa26e7ad2f85787409a29d116"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "bng_artifact_cards::podium_counts_other_legendary_creatures_even_when_animated_or_changing_control",
+    "bng_artifact_cards::podium_counts_only_creatures_while_a_god_gains_and_loses_devotion",
+    "bng_artifact_cards::podium_reuses_the_same_legendary_count_across_a_wide_pre_legend_rule_board",
+    "bng_artifact_cards::podium_looks_privately_for_a_legendary_creature_with_optional_random_bottom",
+    "bng_artifact_cards::podium_can_look_past_the_end_and_reveal_an_expensive_creature"
+  ]
 }

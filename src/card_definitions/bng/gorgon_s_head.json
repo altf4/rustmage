@@ -91,5 +91,8 @@
     "response_sha256": "56b2c0be533223c346a29e12ef53aff4e6d31e37588e69783646ae456b2dabb1",
     "oracle_text_sha256": "a46e90a8a0408c38f6591d31e1fd1f04bcfc3569c8467d83ec9f3996ccf06888"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "bng_artifact_cards::gorgons_head_moves_deathtouch_without_lifelink_and_applies_to_noncombat_damage"
+  ]
 }

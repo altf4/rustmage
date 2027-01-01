@@ -106,5 +106,9 @@
     "response_sha256": "56b2c0be533223c346a29e12ef53aff4e6d31e37588e69783646ae456b2dabb1",
     "oracle_text_sha256": "8f71b740be4fd6449108773d4db1ce3c0c3245908501e9125caa1df2f07674b5"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "bng_artifact_cards::cornucopia_charges_once_per_triple_and_uses_one_color_at_the_current_count",
+    "bng_artifact_cards::a_zero_charge_cornucopia_can_tap_while_two_charges_can_fund_double_blue"
+  ]
 }
