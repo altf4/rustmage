@@ -611,3 +611,42 @@ fn mixed_target_prices_keep_interior_x_and_stop_at_the_last_affordable_creature(
         assert!(bears[..85].iter().all(|&id| game.object_view(id).tapped));
     }
 }
+
+#[test]
+fn exact_x_can_be_affordable_only_in_the_middle_of_a_large_mixed_board() {
+    const TAX: CardRules = CardRules {
+        effect: Effect::Permanent,
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[StaticAbilityFragment::NoncreatureSpellTax(40)],
+        }],
+        ..CardRules::EMPTY
+    };
+    let sword = Card::from_name("Short Sword").unwrap();
+    let _scope = fixture_rules::activate(&[(Card::HillGiant, &DISCOUNT), (sword, &TAX)]);
+    let mut game = scenario(P);
+    spawn(&mut game, P, Card::HillGiant, Zone::Battlefield);
+    spawn(&mut game, Q, sword, Zone::Battlefield);
+    // Each Witch saves one additional mana after offsetting the X symbol.
+    // The Giant breaks even. At most 20 Elementals fit the remaining savings.
+    for _ in 0..80 {
+        put(&mut game, Q, "Accursed Witch", Zone::Battlefield);
+    }
+    for _ in 0..90 {
+        put(&mut game, Q, "Boreal Elemental", Zone::Battlefield);
+    }
+    let card = put(&mut game, P, "Icy Blast", Zone::Hand);
+    game.state.players[P.index()].mana = U;
+    act(&mut game, Action::AnnounceCast { card });
+    assert_eq!(
+        game.x_choice().unwrap().intervals,
+        vec![XInterval {
+            minimum: 40,
+            maximum: 101
+        }]
+    );
+    reject(&mut game, Action::ChooseX { value: 39 });
+    reject(&mut game, Action::ChooseX { value: 102 });
+    fork(&mut game, Action::ChooseX { value: 70 });
+}
