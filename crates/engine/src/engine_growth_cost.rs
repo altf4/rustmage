@@ -491,12 +491,10 @@ impl Game {
         sorcery: bool,
         emit: &mut impl FnMut(Action) -> bool,
     ) -> bool {
-        let grantor = self.object_ref(card);
         let giver = &self.state.objects[card as usize];
-        let Some(recipient) = self.attachment_recipient(card) else {
+        if giver.attached_to.is_none() {
             return false;
-        };
-        let source = self.object_view(recipient.card);
+        }
         let granted = giver
             .card
             .activations()
@@ -513,7 +511,18 @@ impl Game {
                     Some(row.effect_timestamp(self)),
                 )
             });
-        for (definition, slot, acquired_at) in granted.chain(acquired) {
+        // A non-granting Aura cannot supply an activation. Check the templates
+        // before testing its enchant restriction or reading the bearer’s view.
+        let mut grants = granted.chain(acquired).peekable();
+        if grants.peek().is_none() {
+            return false;
+        }
+        let Some(recipient) = self.attachment_recipient(card) else {
+            return false;
+        };
+        let grantor = self.object_ref(card);
+        let source = self.object_view(recipient.card);
+        for (definition, slot, acquired_at) in grants {
             let index = usize::from(slot);
             let ability = definition.activation(slot);
             if self.enchanted_activation_prohibited(actor, ability) {
