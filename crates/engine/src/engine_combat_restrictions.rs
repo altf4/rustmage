@@ -216,13 +216,21 @@ pub(super) struct CombatPayment {
     pub player: Player,
     pub generic: u32,
     pub declaration: CombatDeclaration,
+    pub return_enchantments: usize,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, Serialize)]
 pub struct AttackPaymentView {
     pub player: Player,
     pub generic: u32,
+    /// Number of controlled enchantments still due after spending mana.
+    #[serde(skip_serializing_if = "is_zero_count")]
+    pub return_enchantments: usize,
 }
+fn is_zero_count(count: &usize) -> bool {
+    *count == 0
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl CombatPayment {
     pub(super) fn bytes(&self) -> usize {
@@ -580,9 +588,36 @@ impl Game {
                             matches!(
                                 fragment,
                                 crate::cards::StaticAbilityFragment::SourceCombatDeclarationTax(_)
+                                | crate::cards::StaticAbilityFragment::AttackReturnControlledEnchantment
                             )
                         })
                 })
+    }
+
+    fn has_attack_return_cost(&self, card: CardId) -> bool {
+        self.active_rule_fragment(card, |fragment| {
+            matches!(
+                fragment,
+                crate::cards::StaticAbilityFragment::AttackReturnControlledEnchantment
+            )
+        })
+    }
+
+    fn has_source_attack_cost(&self, card: CardId) -> bool {
+        self.source_declaration_tax(card) != 0 || self.has_attack_return_cost(card)
+    }
+
+    /// Costs become locked after declarations and taps. Funding worlds must
+    /// retain the same obligation even if a mana ability removes its provider.
+    pub(super) fn attack_returns_due(&self) -> usize {
+        if let Some(payment) = &self.state.combat_payment {
+            return payment.return_enchantments;
+        }
+        self.state
+            .selected_attackers
+            .iter()
+            .filter(|attack| self.has_attack_return_cost(attack.card))
+            .count()
     }
 
     pub(super) fn selected_attack_tax(&self) -> u32 {
@@ -690,6 +725,11 @@ impl Game {
         let payment = CombatPayment {
             player,
             generic,
+            return_enchantments: if matches!(declaration, CombatDeclaration::Attack(_)) {
+                self.attack_returns_due()
+            } else {
+                0
+            },
             declaration,
         };
         self.state.pending = payment.pending();
@@ -698,6 +738,34 @@ impl Game {
 
     pub(super) fn pay_combat_tax(&mut self, actor: Player, payment: Mana) {
         self.spend_mana_for(actor, payment, mana_lots::Purpose::Other);
+        if let Some(request) = &mut self.state.combat_payment
+            && request.return_enchantments != 0
+        {
+            request.generic = 0;
+            return;
+        }
+        self.finish_combat_payment(actor);
+    }
+
+    pub(super) fn pay_attack_return(&mut self, actor: Player, object: ObjectRef) {
+        // An enlisted or exerted enchantment creature can also be returned.
+        // No priority or SBA occurs between individual costs of a declaration.
+        self.pay_enlist_contributors(actor);
+        self.pay_attack_exertions(actor);
+        let events = self.move_objects_raw(&[object.card], Zone::Hand);
+        self.finish_zone_events(&events, &[]);
+        let request = self
+            .state
+            .combat_payment
+            .as_mut()
+            .or_rollback("attack return");
+        request.return_enchantments -= 1;
+        if request.return_enchantments == 0 {
+            self.finish_combat_payment(actor);
+        }
+    }
+
+    fn finish_combat_payment(&mut self, actor: Player) {
         let context = self
             .state
             .combat_payment
@@ -773,6 +841,13 @@ impl Game {
         preview.refresh_continuous_designations();
         f(&preview)
     }
+    pub(super) fn attack_payment_required(&self) -> bool {
+        self.has_attack_tax_provider()
+            && self.after_attacker_taps(&self.state.selected_attackers, |preview| {
+                preview.selected_attack_tax() != 0 || preview.attack_returns_due() != 0
+            })
+    }
+
     pub(super) fn projected_attack_tax(&self) -> u32 {
         if !self.has_attack_tax_provider() {
             return 0;
@@ -1420,7 +1495,7 @@ impl Game {
                     let (_, walker_cost) = preview.attack_controller_taxes(actor.other());
                     let tax = preview.selected_attack_tax();
                     walker_cost == 0
-                        && (position.is_some() || preview.source_declaration_tax(card) == 0)
+                        && (position.is_some() || !preview.has_source_attack_cost(card))
                         && tax <= *chosen_tax.get_or_init(|| self.projected_attack_tax())
                         && preview.combat_tax_fundable(actor, tax)
                 });
@@ -1536,8 +1611,7 @@ impl Game {
                     || company
                     || defender_requirements != 0)
                     && (!extending || declarations[id as usize].is_none())
-                    && (declarations[id as usize].is_some()
-                        || self.source_declaration_tax(id) == 0)
+                    && (declarations[id as usize].is_some() || !self.has_source_attack_cost(id))
                     && self.can_declare_attacker(actor, id))
                 .then_some((id, count, player_count))
             })
@@ -1813,7 +1887,7 @@ impl Game {
         let company = self.attack_declaration_has_company(&chosen);
         let source_tax = legality_work::rows(&chosen)
             .iter()
-            .any(|attack| self.source_declaration_tax(attack.card) != 0);
+            .any(|attack| self.has_source_attack_cost(attack.card));
         let specific = self
             .active_planeswalker_attack_requirements()
             .next()
@@ -1927,7 +2001,7 @@ impl Game {
                                     blocked: false,
                                 },
                             ];
-                            let free = self.source_declaration_tax(other) == 0
+                            let free = !self.has_source_attack_cost(other)
                                 && match route {
                                     CombatDefender::Player(_) => player_cost == 0,
                                     CombatDefender::Planeswalker(_) => walker_cost == 0,
@@ -2037,7 +2111,7 @@ impl Game {
             })
             .take(COMBATANTS)
         {
-            if !self.can_declare_attacker(actor, id) || self.source_declaration_tax(id) != 0 {
+            if !self.can_declare_attacker(actor, id) || self.has_source_attack_cost(id) {
                 continue;
             }
             let (battles, walkers) = defenders.get_or_init(|| {
@@ -2176,12 +2250,12 @@ impl Game {
         let mut allowing_omissions = 1usize;
         for &card in &inventory.attackers {
             let position = positions[card as usize];
-            let source_price = self.source_declaration_tax(card);
-            if position.is_none() && source_price != 0 || !self.can_declare_attacker(actor, card) {
+            let paid_source = self.has_source_attack_cost(card);
+            if position.is_none() && paid_source || !self.can_declare_attacker(actor, card) {
                 continue;
             }
             let already_paying = position.is_some_and(|index| {
-                source_price != 0
+                paid_source
                     || chosen[index]
                         .defender
                         .is_some_and(|defender| destination_price(defender) != 0)
@@ -2289,7 +2363,7 @@ impl Game {
         }
         if legality_work::rows(chosen)
             .iter()
-            .any(|attack| self.source_declaration_tax(attack.card) != 0)
+            .any(|attack| self.has_source_attack_cost(attack.card))
         {
             return self.paid_source_attack_requirements_complete(actor, chosen);
         }
@@ -2347,7 +2421,7 @@ impl Game {
                         && !player_required
                         && self.player_attack_requirement_count(id) == 0)
                         || !self.can_declare_attacker(actor, id)
-                        || self.source_declaration_tax(id) != 0
+                        || self.has_source_attack_cost(id)
                         || chosen.is_empty() && self.attack_requires_company(id)
                     {
                         return true;

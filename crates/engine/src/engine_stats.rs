@@ -715,6 +715,7 @@ impl Game {
                 | F::AttackControllerOrPlaneswalkerTax { .. }
                 | F::BlockTaxWhileAttacking(_)
                 | F::SourceCombatDeclarationTax(_)
+                | F::AttackReturnControlledEnchantment
                 | F::OpponentNoncreatureSpellTax(_)
                 | F::OpponentNoncreatureSpellTaxAtManaValue { .. }
                 | F::OpponentSpellTaxDuringOwnTurn(_)

@@ -598,6 +598,8 @@ pub enum StaticAbilityFragment {
     BlockTaxWhileAttacking(u32),
     /// Generic cost charged once when declaring this permanent as an attacker or blocker.
     SourceCombatDeclarationTax(u32),
+    /// An additional declaration cost, only when attacking.
+    AttackReturnControlledEnchantment,
     /// The bearer pays once per declaration, even when blocking several creatures.
     AttachedCombatDeclarationTax(u32),
     /// Optional attack cost linked only to this static ability’s own trigger.

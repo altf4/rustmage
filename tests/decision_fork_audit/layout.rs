@@ -22,6 +22,13 @@ check_record!(ExtraTurnView, switch [], replay [
     player, count, power_up_prohibited, damage_prevention_prohibited, end_trigger
 ]);
 
+// The cost is locked before mana abilities. Replay each return from the declaration.
+check_record!(
+    combat_restrictions::CombatPayment,
+    switch [],
+    replay [player, generic, declaration, return_enchantments]
+);
+
 // Resolving the earlier effect reconstructs combat_rules, including extra_blocks
 // (exact incarnation and cumulative permission through cleanup), frozen power
 // ceilings, live toughness checks, exact pair exclusions and player-wide unblockability. CastInfo's chosen creature

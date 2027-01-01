@@ -60,7 +60,7 @@ impl Game {
             .selected_attackers
             .iter()
             .any(|attack| self.has_attack_exert(attack.card));
-        if !may_enlist && !may_exert && self.projected_attack_tax() == 0 {
+        if !may_enlist && !may_exert && !self.attack_payment_required() {
             self.finish_attack_declaration(player, false);
             return;
         }
@@ -210,7 +210,7 @@ impl Game {
 
     fn begin_attack_payment_or_commit(&mut self, player: Player) {
         let generic = self.selected_attack_tax();
-        if generic == 0 {
+        if generic == 0 && self.attack_returns_due() == 0 {
             self.pay_enlist_contributors(player);
             self.state.cast_rollback = None;
             self.finish_attack_declaration(player, true);

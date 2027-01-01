@@ -483,3 +483,123 @@ fn a_blocking_source_also_shuffles_the_creature_it_blocks() {
     assert!(game.state.players[Q.index()].library.contains(&source));
     assert!(game.state.players[P.index()].library.contains(&attacker));
 }
+
+const RETURN_COST: CardRules = CardRules {
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[
+            StaticAbilityFragment::AttackReturnControlledEnchantment,
+            StaticAbilityFragment::AttacksEachCombat,
+        ],
+    }],
+    ..BODY
+};
+
+#[test]
+fn each_attacker_returns_a_distinct_controlled_enchantment_and_partial_payment_rolls_back() {
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &RETURN_COST)]);
+    let mut game = scenario(P);
+    let [first, second] =
+        [(); 2].map(|()| spawn(&mut game, P, Card::GrizzlyBears, Zone::Battlefield));
+    let opposing = put(&mut game, Q, "Leyline of Anticipation", Zone::Battlefield);
+    begin(&mut game);
+    let attack = |card| Action::Attack { card };
+    reject(&mut game, attack(first));
+    let aura = put(&mut game, P, "Evanescent Intellect", Zone::Battlefield);
+    game.state.objects[aura as usize].attached_to = Some(game.object_ref(first));
+    // A requirement cannot oblige the active player to pay an attack cost.
+    assert!(game.legal_actions().contains(&Action::FinishAttackers));
+    act(&mut game, attack(first));
+    reject(&mut game, attack(second));
+    let borrowed = put(&mut game, Q, "Leyline of the Void", Zone::Battlefield);
+    game.state.objects[borrowed as usize].controller = P;
+    branch(&mut game, attack(second));
+    let before = game.snapshot();
+    branch(&mut game, Action::FinishAttackers);
+    assert_eq!(
+        game.observe(P).attack_payment.unwrap().return_enchantments,
+        2
+    );
+    assert!(game.object_view(first).tapped);
+    assert!(game.mana_payment_domain().is_none());
+    reject(&mut game, Action::PayAttackCost { payment: [0; 6] });
+    let choose = |id| Action::ChooseAttackReturn {
+        object: game.object_ref(id),
+    };
+    let (mine, theirs, wrong) = (choose(aura), choose(borrowed), choose(opposing));
+    reject(&mut game, wrong);
+    branch(&mut game, mine.clone());
+    assert_eq!(game.object_view(aura).zone, Zone::Hand);
+    assert_eq!(
+        game.observe(P).attack_payment.unwrap().return_enchantments,
+        1
+    );
+    reject(&mut game, mine);
+    let mut cancel = game.clone();
+    act(&mut cancel, Action::AbortAttackPayment);
+    assert_eq!(cancel.snapshot(), before);
+    branch(&mut game, theirs);
+    assert_eq!(game.object_view(borrowed).zone, Zone::Hand);
+    assert_eq!(game.object_view(borrowed).owner, Q);
+    assert!(game.object_view(aura).attached_to.is_none());
+    assert_eq!(game.state.attackers.len(), 2);
+    assert!(game.observe(P).attack_payment.is_none());
+}
+
+#[test]
+fn attack_mana_may_tap_the_returned_enchantment_but_may_not_consume_the_only_one() {
+    const TAXED: CardRules = CardRules {
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[
+                StaticAbilityFragment::AttackReturnControlledEnchantment,
+                StaticAbilityFragment::SourceCombatDeclarationTax(1),
+            ],
+        }],
+        ..BODY
+    };
+    const GREEN: Mana = [0, 0, 0, 0, 1, 0];
+    const FUEL: CardRules = CardRules {
+        effect: Effect::Permanent,
+        activated: &[
+            ActivatedAbility::untargeted(
+                ActivationCost {
+                    sacrifice: true,
+                    ..ActivationCost::ZERO
+                },
+                &[Instruction::AddMana(ManaProduction::Fixed(GREEN))],
+            ),
+            ActivatedAbility::tap(&[Instruction::AddMana(ManaProduction::Fixed(GREEN))]),
+        ],
+        ..CardRules::EMPTY
+    };
+    let fuel = Card::from_name("Leyline of Anticipation").unwrap();
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &TAXED), (fuel, &FUEL)]);
+    let mut game = scenario(P);
+    let attacker = spawn(&mut game, P, Card::GrizzlyBears, Zone::Battlefield);
+    let card = spawn(&mut game, P, fuel, Zone::Battlefield);
+    game.state.players[P.index()].mana = [0; 6];
+    begin(&mut game);
+    act(&mut game, Action::Attack { card: attacker });
+    act(&mut game, Action::FinishAttackers);
+    let bounce = Action::ChooseAttackReturn {
+        object: game.object_ref(card),
+    };
+    reject(&mut game, bounce.clone());
+    let mana = |ability| Action::ActivateMana {
+        card,
+        ability,
+        payment: [0; 6],
+        counter_payment: Counters::default(),
+        production: GREEN,
+    };
+    reject(&mut game, mana(0));
+    branch(&mut game, mana(1));
+    act(&mut game, Action::PayAttackCost { payment: GREEN });
+    branch(&mut game, bounce);
+    assert_eq!(game.object_view(card).zone, Zone::Hand);
+    assert_eq!(game.state.players[P.index()].mana, [0; 6]);
+    assert_eq!(game.state.attackers[0].card, attacker);
+}

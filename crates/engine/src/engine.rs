@@ -12685,6 +12685,7 @@ impl Game {
             Action::FinishAttackers => self.begin_attack_declaration(actor),
             Action::ChooseEnlist { contributor } => self.choose_enlist(actor, contributor),
             Action::ChooseAttackExert { exert } => self.choose_attack_exert(actor, exert),
+            Action::ChooseAttackReturn { object } => self.pay_attack_return(actor, object),
             Action::PayAttackCost { payment } | Action::PayBlockCost { payment } => {
                 self.pay_combat_tax(actor, payment)
             }
@@ -17706,6 +17707,7 @@ impl Game {
         let payment_view = |p: &combat_restrictions::CombatPayment| AttackPaymentView {
             player: p.player,
             generic: p.generic,
+            return_enchantments: p.return_enchantments,
         };
         let mut actions = Vec::new();
         let manual_actions = makes_decision && self.collect_actions(&mut actions);

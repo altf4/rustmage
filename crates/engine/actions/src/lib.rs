@@ -1156,6 +1156,7 @@ define_actions! {
     ChooseAttackExert { exert: bool },
     CancelAttackDeclaration,
     PayAttackCost { payment: Mana },
+    ChooseAttackReturn { object: ObjectRef },
     AbortAttackPayment,
     CancelBlockDeclaration,
     PayBlockCost { payment: Mana },

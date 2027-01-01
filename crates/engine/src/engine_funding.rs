@@ -4284,6 +4284,7 @@ impl<'g> FundingState<'g> {
                         | StaticAbilityFragment::CannotBeBlockedByCreaturesWithLessPower
                         | StaticAbilityFragment::CannotBlockAttackersWithPowerAtLeast(_)
                         | StaticAbilityFragment::SourceCombatDeclarationTax(_)
+                        | StaticAbilityFragment::AttackReturnControlledEnchantment
                         | StaticAbilityFragment::CannotBeBlockedByCreaturesWithPowerAtLeast(_)
                         | StaticAbilityFragment::CannotBeBlockedByCreaturesWithPowerAtMost(_)
                         | StaticAbilityFragment::CannotBeBlockedByCreaturesWithPowerBelow(_)
@@ -7178,6 +7179,9 @@ impl Game {
             Pending::AttackPayment { .. } | Pending::BlockPayment { .. }
         ) {
             let request = self.state.combat_payment.as_ref()?;
+            if request.generic == 0 && request.return_enchantments != 0 {
+                return None;
+            }
             let mut available = self.available_mana(request.player, mana_lots::Purpose::Other);
             for lot in self.mana_lots(request.player) {
                 if lot.quality.restriction == ManaRestrictionView::Nongeneric {
@@ -8377,7 +8381,7 @@ impl Game {
             && self.enlist_contributors().next().is_none()
             && self.chosen_attack_exertions().next().is_none()
         {
-            return true;
+            return self.attack_returns_payable_in(self, player);
         }
         self.choice_hint(|| {
             let goal = FundingGoal {
@@ -8391,17 +8395,51 @@ impl Game {
             Self::combat_funding_reachable(&state, &goal)
         })
     }
+    fn attack_return_candidate<W: CharacteristicWorld + ?Sized>(
+        world: &W,
+        player: Player,
+        id: CardId,
+    ) -> bool {
+        let object = world.object(id);
+        object.zone == Zone::Battlefield
+            && object.controller == player
+            && world.kinds(id) & crate::cards::ENCHANTMENT_KIND != 0
+            && !world.zone_move_prevented(world.reference(id), Zone::Hand)
+    }
+
+    fn attack_returns_payable_in<W: CharacteristicWorld + ?Sized>(
+        &self,
+        world: &W,
+        player: Player,
+    ) -> bool {
+        let needed = self.attack_returns_due();
+        needed == 0
+            || (0..world.game().state.objects.len())
+                .filter(|&id| {
+                    legality_work::charge(1);
+                    Self::attack_return_candidate(world, player, id as CardId)
+                })
+                .take(needed)
+                .count()
+                == needed
+    }
+
     fn combat_costs_payable_in<W: CharacteristicWorld + ?Sized>(
         &self,
         world: &W,
         player: Player,
     ) -> bool {
-        self.attack_exertions_payable_in(world) && self.enlist_payable_in(world, player)
+        self.attack_exertions_payable_in(world)
+            && self.enlist_payable_in(world, player)
+            && self.attack_returns_payable_in(world, player)
     }
 
     fn combat_funding_reachable(state: &FundingState<'_>, goal: &FundingGoal) -> bool {
         let game = state.game;
-        if game.state.attack_enlist.is_none() && game.chosen_attack_exertions().next().is_none() {
+        if game.state.attack_enlist.is_none()
+            && game.chosen_attack_exertions().next().is_none()
+            && game.attack_returns_due() == 0
+        {
             return state.reachable(goal);
         }
         state.reachable_with_completion(goal, None, None, &mut |world| {
@@ -8430,6 +8468,17 @@ impl Game {
         };
         if emit(cancel) {
             return true;
+        }
+        if payment.generic == 0 && payment.return_enchantments != 0 {
+            let offer = |id: CardId| {
+                Self::attack_return_candidate(self, payment.player, id)
+                    && emit(Action::ChooseAttackReturn {
+                        object: self.object_ref(id),
+                    })
+            };
+            return (0..self.state.objects.len())
+                .map(|id| id as CardId)
+                .any(offer);
         }
         let goal = FundingGoal {
             reserve: None,

@@ -756,6 +756,7 @@ fn choose(observation: &Observation, actions: &[Action], attempts: &AttackAttemp
             | Action::PayRoomUnlock { .. }
             | Action::PayCompanion { .. }
             | Action::PayAttackCost { .. }
+            | Action::ChooseAttackReturn { .. }
             | Action::PayBlockCost { .. } => 100,
             Action::ChooseSpellCost { .. } | Action::ChooseActivationCost { .. } => 50,
             Action::ChooseSpellReductionOrder { generic } => 50 - i128::from(*generic),
