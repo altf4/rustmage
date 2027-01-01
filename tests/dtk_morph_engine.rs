@@ -541,3 +541,61 @@ fn a_merged_token_anchor_keeps_its_own_face_structure() {
         }
     }
 }
+
+#[test]
+fn an_earlier_copy_layer_preserves_a_concealed_components_privacy_until_reveal() {
+    let physical = Card::HillGiant;
+    let top = Card::GrizzlyBears;
+    let earlier = Card::from_name("Bear Cub").unwrap();
+    let _fixture = fixture_rules::activate(&[
+        (top, &MUTATOR),
+        (physical, &MEGAMORPH),
+        (earlier, &MEGAMORPH),
+    ]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let lower = manifest(&mut game, physical, FaceDownCause::Manifest);
+    game.apply_temporary_copy(lower, CopyRecipe::new(earlier), CopyDeadline::EndOfTurn);
+    mutate_on_top(&mut game, lower, top);
+    game.turn_permanent_face_down(lower);
+    let public = game.observe(player.other());
+    assert_eq!(public.merged_permanents[0].components[1].card, None);
+    let host = public
+        .objects
+        .iter()
+        .find(|object| object.reference == lower)
+        .unwrap();
+    let copy = host.temporary_copy.as_ref().unwrap();
+    assert_ne!(copy.physical_card, physical);
+    assert_eq!(copy.layers.len(), 1);
+    assert_ne!(copy.layers[0].recipe.definition, physical);
+
+    let action = Action::BeginMorphFaceUp {
+        object: lower,
+        cost: MEGAMORPH_COST,
+    };
+    assert!(game.legal_actions().contains(&action));
+    act(&mut game, action);
+    pay(&mut game);
+    settle(&mut game);
+    assert!(!game.is_face_down(lower));
+    let public = game.observe(player.other());
+    assert_eq!(
+        public.merged_permanents[0].components[1].card,
+        Some(physical)
+    );
+    let host = public
+        .objects
+        .iter()
+        .find(|object| object.reference == lower)
+        .unwrap();
+    assert_eq!(
+        host.temporary_copy.as_ref().unwrap().layers[0]
+            .recipe
+            .definition,
+        earlier
+    );
+    assert_eq!(host.card, top);
+    assert!(game.expire_temporary_copies(true));
+    assert_eq!(game.object_view(lower.card).name, "Grizzly Bears");
+}

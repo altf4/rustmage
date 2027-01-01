@@ -243,6 +243,18 @@ fn earlier_copy_layers_do_not_uncover_a_fixed_token_beneath_a_mutator() {
     };
     game.expire_next_end_step_copies();
     check(&game);
+    let mut revealed = game.clone();
+    revealed.turn_permanent_face_down(host);
+    assert!(revealed.turn_manifest_face_up(host, P));
+    let visible = revealed.object_view(id);
+    assert_eq!(visible.name, "Sea-Dasher Octopus");
+    assert!(visible.keywords.contains(Keywords::VIGILANCE));
+    assert!(visible.keywords.contains(Keywords::FLYING));
+    assert!(revealed.expire_temporary_copies(true));
+    let expired = revealed.object_view(id);
+    assert_eq!(expired.name, "Sea-Dasher Octopus");
+    assert!(!expired.keywords.contains(Keywords::VIGILANCE));
+    assert!(!expired.keywords.contains(Keywords::FLYING));
     assert!(game.expire_temporary_copies(true));
     check(&game);
     game.move_object(id, Zone::Graveyard);
