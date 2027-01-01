@@ -1477,6 +1477,11 @@ fn carnival_damages_its_permanent_and_controller_and_carnage_discards_two() {
     begin_split(&mut game, one, SplitHalf::Left);
     target(&mut game, Target::Card(victim));
     pay_open(&mut game);
+    let mut unchanged = game.clone();
+    settle(&mut unchanged);
+    assert_eq!(unchanged.object_view(victim).damage, 1);
+    assert_eq!(unchanged.state.players[0].life, 20);
+    assert_eq!(unchanged.state.players[1].life, 19);
     game.change_controller(game.object_ref(victim), P);
     settle(&mut game);
     assert_eq!(game.object_view(victim).damage, 1);
