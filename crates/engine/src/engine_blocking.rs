@@ -310,7 +310,9 @@ impl StaticBlockRules {
                             && checked_intimidate.insert(linear::identity(Some(bearer)))
                             && query.has_attached_intimidate(bearer)
                         {
-                            rules.granted_intimidate.insert(linear::identity(Some(bearer)));
+                            rules
+                                .granted_intimidate
+                                .insert(linear::identity(Some(bearer)));
                         }
                     }
                 }
