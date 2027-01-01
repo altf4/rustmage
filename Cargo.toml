@@ -653,6 +653,10 @@ name = "ori_complete_games"
 path = "tests/ori_complete_games.rs"
 
 [[test]]
+name = "ths_scenarios"
+path = "tests/suite_ths_scenarios.rs"
+
+[[test]]
 name = "bng_scenarios"
 path = "tests/suite_bng_scenarios.rs"
 
