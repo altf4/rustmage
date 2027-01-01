@@ -465,3 +465,42 @@ fn subtype_entry_dispatch_charges_each_frozen_grant_once() {
         }
     }
 }
+
+#[test]
+fn copied_entry_grant_origins_are_indexed_once_for_the_batch() {
+    let provider = Card::HillGiant;
+    let _rules = fixture_rules::activate(&[(provider, &ENTRY)]);
+    let p = Player::P1;
+    let mut g = scenario(p);
+    let printed = spawn(&mut g, p, provider, Zone::Battlefield);
+    for _ in 0..40 {
+        spawn(&mut g, p, Card::GrizzlyBears, Zone::Battlefield);
+    }
+    g.copy_to_controlled_subtype(
+        p,
+        "Bear",
+        CopyRecipe::new(provider),
+        CopyDeadline::EndOfTurn,
+    );
+    let ids = [(); 4].map(|_| put(&mut g, p, "Goblin Assailant", Zone::Hand));
+    let events = g.move_objects_raw(&ids, Zone::Battlefield);
+    let rules = g.entry_trigger_rules(&events);
+    let query = g.characteristic_query();
+    let views = ids.map(|id| query.object_view(id));
+    let mut branch = g.clone();
+    let expected = 41 * events.len();
+    Game::limit_next_legality_check(32 * expected);
+    g.check_work(|| {
+        for (source, event) in views.iter().zip(&events) {
+            branch.granted_creature_zone_triggers(source, event, Some(&rules));
+        }
+    })
+    .expect("each grant must not rescan the copied ability origins");
+    assert_eq!(branch.state.pending_triggers.len(), expected);
+    for packet in &branch.state.pending_triggers {
+        let grant = packet.attachment_trigger.as_ref().unwrap();
+        assert_eq!(grant.origin.is_none(), grant.grantor.card == printed);
+        assert_eq!(grant.origin, g.copied_grant_origin(grant.grantor));
+        assert_eq!(packet.source_ability_origin, grant.origin);
+    }
+}
