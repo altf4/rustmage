@@ -825,9 +825,9 @@ fn ordinary_lands_cannot_hide_a_stationed_ship_or_animated_land() {
                 .combat_rules
                 .get_or_insert_default()
                 .require_attack_until_cleanup = [1, 0];
-            for _ in 0..count {
-                put(&mut g, P, "Forest", Zone::Battlefield);
-            }
+            let lands: Vec<_> = (0..count)
+                .map(|_| put(&mut g, P, "Forest", Zone::Battlefield))
+                .collect();
             let last = put(&mut g, P, name, Zone::Battlefield);
             g.state.pending = Pending::Attackers;
             g.state.step = Step::Attackers;
@@ -857,6 +857,14 @@ fn ordinary_lands_cannot_hide_a_stationed_ship_or_animated_land() {
                 menu.contains(&Action::Attack { card: last }),
                 "{count} lands, {name}"
             );
+            // A color change on each earlier land must not cause a
+            // scan of every animation for every candidate.
+            let mut colored = g.clone();
+            colored.set_color_effects(&lands, 2, AnimationDuration::EndOfTurn);
+            Game::take_animation_reads();
+            Game::limit_next_legality_check(320 * colored.state.objects.len());
+            assert_eq!(colored.legal_actions(), menu);
+            assert!(Game::take_animation_reads() <= 32 * count);
             check_only_attacker(g, last);
         }
     }

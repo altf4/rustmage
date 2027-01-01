@@ -182,6 +182,15 @@ impl StaticCombatRequirements {
                         continue;
                     }
                     let id = i as CardId;
+                    // Reserve the extra type-change probes for actual creatures.
+                    // The creature-only query shares the visit's animation,
+                    // attachment and provider indexes across all recipients.
+                    if object.card.kind_mask() & CREATURE_KIND == 0
+                        && !characteristic_layers::creature_kind(game, id)
+                    {
+                        rules.cannot_attack_now.insert(id);
+                        continue;
+                    }
                     let (defender, possible_haste) = keyword_bounds(id);
                     if object.summoning_sick && !possible_haste
                         || defender

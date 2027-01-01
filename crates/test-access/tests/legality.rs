@@ -857,6 +857,7 @@ fn scan(root: &Path) -> BTreeSet<String> {
             "rows",
         ),
         ("engine_combat_restrictions.rs", "new", "during_visit"),
+        ("engine_combat_restrictions.rs", "new", "creature_kind"),
         (
             "engine_characteristic_query.rs",
             "possible_attached_haste",
