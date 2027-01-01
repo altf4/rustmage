@@ -50,6 +50,7 @@ pub(super) fn exercise(audit: &mut Audit) {
     assert_eq!(choice.card, Card::GrizzlyBears);
     assert!(choice.entrant.is_none());
     t.act(Action::ChooseEntryTribute { pay: true });
+    drop(t);
     for tribute_first in [true, false] {
         let mut t = Deal::new(&["Rhythm of the Wild", "Grizzly Bears"])
             .rules("Grizzly Bears", &OFFER)

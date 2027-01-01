@@ -87,6 +87,22 @@ fn opponent_places_tribute_separately_and_payment_survives_rounding_to_zero() {
         g.stage_entries(vec![movement], None);
         assert!(g.advance_entries());
         forks::branch(&mut g, Action::ChooseEntryTribute { pay: true });
+        if extra != 0 {
+            // The two Vorinclex abilities apply to disjoint portions of one
+            // event. Their controller can put either replacement first.
+            let choices: Vec<_> = g
+                .legal_actions()
+                .into_iter()
+                .filter(|a| matches!(a, Action::ChooseReplacement { .. }))
+                .collect();
+            assert_eq!(choices.len(), 2);
+            for answer in &choices {
+                let mut trial = g.clone();
+                forks::branch(&mut trial, answer.clone());
+                assert_eq!(trial.counter_count(id, CounterKind::PlusOne), own + other);
+            }
+            act(&mut g, choices[0].clone());
+        }
         assert_eq!(g.counter_count(id, CounterKind::PlusOne), own + other);
         assert!(g.state.stack.is_empty());
         assert!(g.state.pending_triggers.is_empty());
