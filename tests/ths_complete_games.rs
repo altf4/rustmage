@@ -160,9 +160,13 @@ impl<'a> Resolution<'a> {
         }
         let old = exact(self.before, self.source)?;
         let new = exact(self.after, self.source)?;
+        let triggering_spell = self.packet.event_object.as_ref()?.object;
         let spell = self.after.stack.iter().find(|item| {
             item.kind == StackKind::Spell
                 && !item.is_copy
+                && item
+                    .source_identity()
+                    .is_some_and(|(id, _)| id == triggering_spell)
                 && item
                     .cast
                     .is_some_and(|cast| cast.caster == self.packet.controller)
@@ -189,24 +193,30 @@ impl<'a> Resolution<'a> {
         let host = aura.attached_to?;
         let old = exact(self.before, host)?;
         let new = exact(self.after, host)?;
-        if !matches!(self.before.step, Step::Attackers) {
+        if self.before.step != Step::Attackers || !self.before.attackers.contains(&host.card) {
             return None;
         }
         let counters = new.counters.plus_one;
         assert_eq!(counters, old.counters.plus_one + 1);
         let result = object(self.after, self.source.card)?;
+        let seat = aura.controller.index();
+        let previous = self.before.players[seat].permanents_sacrificed_this_turn;
+        let current = self.after.players[seat].permanents_sacrificed_this_turn;
         let event = if counters >= 3 {
             assert_eq!(result.zone, Zone::Graveyard);
             assert_ne!(result.reference, self.source);
+            assert_eq!(current, previous + 1);
             COMPLETE
         } else {
             assert_eq!(result.zone, Zone::Battlefield);
+            assert_eq!(result.reference, self.source);
             assert_eq!(result.attached_to, Some(host));
+            assert_eq!(current, previous);
             ORDEAL
         };
         Some((
             event,
-            json!({"bearer":host,"aura":self.source,"before":old.counters.plus_one,"after":counters,"zone":result.zone}),
+            json!({"bearer":host,"aura":self.source,"before":old.counters.plus_one,"after":counters,"zone":result.zone,"sacrifices":current-previous}),
         ))
     }
 
@@ -377,6 +387,7 @@ impl Theros {
             if !self.seen.contains(EIDOLON)
                 && let Some(host) = old.attached_to
                 && old.has_subtype("Aura")
+                && new.card.bestow().is_some()
                 && new.is_creature()
                 && exact(after, host).is_none()
             {
@@ -512,9 +523,13 @@ impl Mechanics for Theros {
                 Action::ChooseX { value } if value > 0 && value <= 4 => {
                     return Some(70 + u64::from(value));
                 }
+                // Let the staged announcement reach the target scoring above.
+                // Direct casts with pooled mana already encode a target.
                 Action::AnnounceCast { card }
                 | Action::BeginCast { card, .. }
-                | Action::Cast { card, .. } => card,
+                | Action::Cast {
+                    card, target: None, ..
+                } => card,
                 _ => return None,
             };
             let row = object(view, id)?;
@@ -567,6 +582,22 @@ impl Mechanics for Theros {
     ) {
         if *action == Action::Mulligan {
             self.mulligans[before.viewer.index()] += 1;
+        }
+        if let Some(outcome) = after.outcome {
+            assert!(after.actor.is_none() && after.actions.is_empty());
+            // These decks can win by life loss or an empty-library draw.
+            // No concessions, poison or alternate win conditions are used.
+            let can_lose = |player: Player| {
+                let state = &after.players[player.index()];
+                state.life <= 0 || state.library_count == 0
+            };
+            match outcome {
+                Outcome::Winner(winner) => {
+                    assert!(after.players[winner.index()].life > 0);
+                    assert!(can_lose(winner.other()));
+                }
+                Outcome::Draw => assert!(can_lose(Player::P0) && can_lose(Player::P1)),
+            }
         }
         self.scry(coverage, before, after, action);
         self.changing_types(coverage, before, after);
