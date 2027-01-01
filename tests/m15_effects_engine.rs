@@ -840,3 +840,63 @@ fn repeated_exile_copies_keep_mandatory_costs_and_force_zero_for_x() {
     act(&mut base, Action::FinishResolutionCasts);
     assert_eq!(base.object_view(answer).zone, Zone::Exile);
 }
+
+#[test]
+fn distinct_damage_slots_mix_players_walkers_and_battles_and_keep_original_amounts() {
+    const SLOT: TargetSpec = TargetSpec::one(TargetRule::Grouped {
+        base: &TargetRule::Any,
+        constraint: TargetGroupConstraint::DistinctOccurrences,
+    });
+    const CONE: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Groups(&[SLOT; 3]),
+            &[Instruction::DamageByGroupAmounts {
+                amounts: &[1, 2, 3],
+                exile_if_dies: None,
+            }],
+        ),
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[(Card::Divination, &CONE)]);
+    let mut game = scenario(P);
+    let spell = spawn(&mut game, P, Card::Divination, Zone::Hand);
+    reject(&mut game, Action::AnnounceCast { card: spell });
+    let walker = put(
+        &mut game,
+        Q,
+        "Ajani, Adversary of Tyrants",
+        Zone::Battlefield,
+    );
+    let battle = put(&mut game, P, "@fixture/siege-front", Zone::Battlefield);
+    game.set_battle_protector(game.object_ref(battle), Q);
+    game.add_counter(battle, CounterKind::Defense, 6);
+    game.add_counter(walker, CounterKind::Loyalty, 5);
+    act(&mut game, Action::AnnounceCast { card: spell });
+    let player = Action::ChooseTarget {
+        target: Target::Player(Q),
+    };
+    let second = Action::ChooseTarget {
+        target: Target::Card(walker),
+    };
+    act(&mut game, player.clone());
+    reject(&mut game, player.clone());
+    act(&mut game, second.clone());
+    reject(&mut game, player);
+    reject(&mut game, second);
+    choose_and_restore(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(battle),
+        },
+    );
+    pay(&mut game);
+    let mut stale = game.clone();
+    stale.move_object(walker, Zone::Exile);
+    settle(&mut stale);
+    settle(&mut game);
+    assert_eq!(game.counter_count(walker, CounterKind::Loyalty), 3);
+    for branch in [&game, &stale] {
+        assert_eq!(branch.state.players[Q.index()].life, 19);
+        assert_eq!(branch.counter_count(battle, CounterKind::Defense), 3);
+    }
+}
