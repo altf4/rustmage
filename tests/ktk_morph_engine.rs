@@ -422,6 +422,33 @@ fn entry_and_turn_up_watchers_use_the_current_creature_and_exact_incarnation() {
     assert!(!game.entry_predicate_matches(EntryPredicate::FaceDownCreature, &source, &entered));
 }
 
+fn mixed_morphs(width: usize) -> (Game, Vec<ObjectRef>) {
+    let mut game = scenario(Q);
+    game.state.players[P.index()].mana = [0; 6];
+    let ids: Vec<_> = (0..width)
+        .map(|i| {
+            let card = if i % 2 == 0 {
+                Card::HillGiant
+            } else {
+                Card::GrizzlyBears
+            };
+            spawn(&mut game, P, card, Zone::Library)
+        })
+        .collect();
+    let entries = ids
+        .iter()
+        .map(|&id| {
+            game.face_down_entry(game.object_ref(id), P, FaceDownCause::Morph, false)
+                .unwrap()
+        })
+        .collect();
+    game.stage_entries(entries, None);
+    assert!(!game.advance_entries());
+    let objects: Vec<_> = ids.into_iter().map(|id| game.object_ref(id)).collect();
+    game.state.priority = P;
+    (game, objects)
+}
+
 #[test]
 fn mixed_reveal_morphs_share_removal_and_attachment_checks_within_the_visit() {
     let _rules = fixture_rules::activate(&[
@@ -429,29 +456,8 @@ fn mixed_reveal_morphs_share_removal_and_attachment_checks_within_the_visit() {
         (Card::GrizzlyBears, reveal_rules(ChoiceColor::White)),
     ]);
     for width in [40, 171] {
-        let mut game = scenario(Q);
-        game.state.players[P.index()].mana = [0; 6];
+        let (mut game, objects) = mixed_morphs(width);
         let bear = put(&mut game, Q, "Bear Cub", Zone::Battlefield);
-        let ids: Vec<_> = (0..width)
-            .map(|i| {
-                let card = if i % 2 == 0 {
-                    Card::HillGiant
-                } else {
-                    Card::GrizzlyBears
-                };
-                spawn(&mut game, P, card, Zone::Library)
-            })
-            .collect();
-        let entries = ids
-            .iter()
-            .map(|&id| {
-                game.face_down_entry(game.object_ref(id), P, FaceDownCause::Morph, false)
-                    .unwrap()
-            })
-            .collect();
-        game.stage_entries(entries, None);
-        assert!(!game.advance_entries());
-        let objects: Vec<_> = ids.into_iter().map(|id| game.object_ref(id)).collect();
         let unrelated = game.object_ref(bear);
         for i in 0..width {
             let aura = put(&mut game, Q, "Ray of Frost", Zone::Battlefield);
@@ -461,7 +467,6 @@ fn mixed_reveal_morphs_share_removal_and_attachment_checks_within_the_visit() {
             game.state.objects[aura as usize].attached_to = Some(target);
         }
         let reveal = hand(&mut game, P, "Lightning Helix");
-        game.state.priority = P;
         let action = |object| Action::TurnFaceUpRevealing { object, reveal };
         let budget = 512 * game.state.objects.len();
         Game::limit_next_legality_check(budget);
@@ -489,5 +494,142 @@ fn mixed_reveal_morphs_share_removal_and_attachment_checks_within_the_visit() {
         Game::limit_next_legality_check(budget);
         act(&mut game, chosen);
         assert_eq!(game.snapshot(), indexed.snapshot());
+    }
+}
+
+#[test]
+fn reveal_morph_shares_masked_recipes_and_uses_the_top_temporary_copy() {
+    let _rules = fixture_rules::activate(&[
+        (Card::HillGiant, reveal_rules(ChoiceColor::Red)),
+        (Card::GrizzlyBears, reveal_rules(ChoiceColor::Green)),
+    ]);
+    for width in [40, 171] {
+        let mut game = scenario(P);
+        let start = game.state.objects.len();
+        game.stage_copy_creation(P, CopyRecipe::new(Card::GrizzlyBears), width as u128);
+        game.advance_replacements(true);
+        game.advance_entries();
+        let objects: Vec<_> = (start..start + width)
+            .map(|i| game.object_ref(i as CardId))
+            .collect();
+        for (i, &object) in objects.iter().enumerate() {
+            if i % 2 == 0 {
+                game.apply_temporary_copy(
+                    object,
+                    CopyRecipe::new(Card::HillGiant),
+                    CopyDeadline::EndOfTurn,
+                );
+            }
+            game.turn_permanent_face_down(object);
+        }
+        let green = hand(&mut game, P, "Llanowar Elves");
+        let red = hand(&mut game, P, "Shock");
+        let mut actions = Vec::new();
+        let mut reveals = None;
+        Game::take_relation_reads();
+        Game::limit_next_legality_check(64 * game.state.objects.len());
+        game.check_work(|| {
+            ability_evaluation::during_visit(&game, || {
+                for &object in &objects {
+                    game.visit_face_up_actions(P, object, None, &mut reveals, &mut |action| {
+                        actions.push(action);
+                        false
+                    });
+                }
+            })
+        })
+        .expect("bounded face-down and copy lookup work");
+        let reads = Game::take_relation_reads();
+        assert!(
+            reads <= 3 * width,
+            "{reads} relation reads for {width} copies"
+        );
+        assert_eq!(actions.len(), width);
+        for (i, &object) in objects.iter().enumerate() {
+            let reveal = if i % 2 == 0 { red } else { green };
+            assert_eq!(actions[i], Action::TurnFaceUpRevealing { object, reveal });
+        }
+        reject(
+            &mut game,
+            Action::TurnFaceUpRevealing {
+                object: objects[0],
+                reveal: green,
+            },
+        );
+        act(&mut game, actions[0].clone());
+        assert_eq!(game.object_view(objects[0].card).card, Card::HillGiant);
+    }
+}
+
+fn check_morph_board(mut game: Game, eligible: &[ObjectRef], label: &str) {
+    let reveal = hand(&mut game, P, "Lightning Helix");
+    let action = |object| Action::TurnFaceUpRevealing { object, reveal };
+    let size = game.state.objects.len();
+    let budget = 512 * size;
+    let before = ability_evaluation::EVALUATION_COUNT.get();
+    Game::limit_next_legality_check(budget);
+    let menu = game.legal_action_space();
+    let evaluations = ability_evaluation::EVALUATION_COUNT.get() - before;
+    assert!(
+        !menu.manual_actions,
+        "partial {label} menu for {size} objects"
+    );
+    assert!(
+        evaluations <= 4,
+        "{evaluations} evaluations for {size} objects with {label}"
+    );
+    assert_eq!(
+        menu.choices
+            .iter()
+            .filter(|a| matches!(a, Action::TurnFaceUpRevealing { .. }))
+            .cloned()
+            .collect::<Vec<_>>(),
+        eligible.iter().copied().map(action).collect::<Vec<_>>(),
+        "{label} menu for {size} objects"
+    );
+    let chosen = action(*eligible.last().unwrap());
+    let index = menu.choices.iter().position(|a| *a == chosen).unwrap();
+    let mut indexed = game.clone();
+    Game::limit_next_legality_check(budget);
+    indexed.apply_index(P, indexed.revision(), index).unwrap();
+    Game::limit_next_legality_check(budget);
+    act(&mut game, chosen);
+    assert_eq!(game.snapshot(), indexed.snapshot());
+}
+
+#[test]
+fn reveal_morph_checks_each_attached_ray_once_using_the_prospective_color() {
+    let _rules = fixture_rules::activate(&[
+        (Card::HillGiant, reveal_rules(ChoiceColor::Red)),
+        (Card::GrizzlyBears, reveal_rules(ChoiceColor::White)),
+    ]);
+    for width in [40, 171] {
+        let (mut game, objects) = mixed_morphs(width);
+        for &object in &objects {
+            let aura = put(&mut game, Q, "Ray of Frost", Zone::Battlefield);
+            game.state.objects[aura as usize].attached_to = Some(object);
+        }
+        let eligible = objects
+            .iter()
+            .copied()
+            .skip(1)
+            .step_by(2)
+            .collect::<Vec<_>>();
+        check_morph_board(game, &eligible, "Ray of Frost");
+    }
+}
+
+#[test]
+fn reveal_morph_excludes_unrelated_land_token_and_counter_effects_once() {
+    let _rules = fixture_rules::activate(&[
+        (Card::HillGiant, reveal_rules(ChoiceColor::Red)),
+        (Card::GrizzlyBears, reveal_rules(ChoiceColor::White)),
+    ]);
+    for provider in ["Blood Sun", "Poppet Factory", "Sludge Monster"] {
+        for width in [40, 171] {
+            let (mut game, objects) = mixed_morphs(width);
+            put(&mut game, P, provider, Zone::Battlefield);
+            check_morph_board(game, &objects, provider);
+        }
     }
 }
