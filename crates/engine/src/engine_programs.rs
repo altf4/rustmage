@@ -5993,7 +5993,17 @@ impl Game {
         index: usize,
         grant: Option<Box<AttachmentTriggerView>>,
     ) -> bool {
-        if !self.queue_trigger_from(source, index, grant) {
+        self.queue_attack_trigger_with_grant(source, index, grant, None, None)
+    }
+    pub(super) fn queue_attack_trigger_with_grant(
+        &mut self,
+        source: &ObjectView,
+        index: usize,
+        grant: Option<Box<AttachmentTriggerView>>,
+        grant_slot: Option<usize>,
+        extra: Option<usize>,
+    ) -> bool {
+        if !self.queue_trigger_with_batch_guards(source, index, grant, grant_slot, None) {
             return false;
         }
         // A printed trigger limit caps all additional instances too.
@@ -6010,10 +6020,12 @@ impl Game {
         {
             return true;
         }
-        let extra = trigger_multiplicity::additional_attack_triggers(
-            &self.characteristic_query(),
-            source.id,
-        );
+        let extra = extra.unwrap_or_else(|| {
+            trigger_multiplicity::additional_attack_triggers(
+                &self.characteristic_query(),
+                source.id,
+            )
+        });
         let item = self.state.pending_trigger_mut();
         item.additional_triggers = item
             .additional_triggers

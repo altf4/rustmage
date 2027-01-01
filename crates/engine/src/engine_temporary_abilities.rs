@@ -561,10 +561,11 @@ impl Game {
                         }
                     }
                     recipients.insert(u128::from(id), index);
-                    views.push((view, slots));
+                    let extra = trigger_multiplicity::additional_attack_triggers(&query, id);
+                    views.push((view, slots, extra));
                     index
                 });
-                let (source, slots) = &views[index];
+                let (source, slots, _) = &views[index];
                 let slot = slots.get(key(grant.timestamp, grant.ability));
                 if (slot.is_some() || source.abilities.is_none())
                     && source.grant_available_at(
@@ -579,14 +580,15 @@ impl Game {
                         grant,
                         self.defending_player_for_attack(attack.defender),
                         index,
+                        slot,
                     ));
                 }
             }
             (views, pending)
         });
-        for (grant, defender, index) in pending {
-            let source = &views[index].0;
-            self.queue_attack_trigger_from(
+        for (grant, defender, index, slot) in pending {
+            let (source, _, extra) = &views[index];
+            self.queue_attack_trigger_with_grant(
                 source,
                 usize::from(grant.ability),
                 Some(Box::new(AttachmentTriggerView {
@@ -598,6 +600,8 @@ impl Game {
                     granted: true,
                     origin: grant.origin,
                 })),
+                slot,
+                Some(*extra),
             );
         }
     }
