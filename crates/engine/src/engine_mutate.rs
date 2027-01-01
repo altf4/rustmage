@@ -312,16 +312,28 @@ impl Game {
         donor: CopyRecipe,
         on_top: bool,
         cohort: u64,
+        covered: Option<&CopyRecipe>,
     ) {
         let Some(mut row) = self.temporary_copy_row(object).cloned() else {
             return;
         };
-        let initial = row
-            .original_recipe
-            .unwrap_or_else(|| CopyRecipe::new(row.physical_card));
-        row.original_recipe = Some(self.mutation_recipe(initial, donor, on_top, cohort));
-        for layer in &mut row.layers {
-            layer.value.recipe = self.mutation_recipe(layer.value.recipe, donor, on_top, cohort);
+        if let Some(&recipe) = covered {
+            // The former top remains face down through every copy expiry.
+            // Its physical identity for splitting lives in the merged anchor.
+            row.physical_card = recipe.definition;
+            row.original_recipe = Some(recipe);
+            for layer in &mut row.layers {
+                layer.value.recipe = recipe;
+            }
+        } else {
+            let initial = row
+                .original_recipe
+                .unwrap_or_else(|| CopyRecipe::new(row.physical_card));
+            row.original_recipe = Some(self.mutation_recipe(initial, donor, on_top, cohort));
+            for layer in &mut row.layers {
+                layer.value.recipe =
+                    self.mutation_recipe(layer.value.recipe, donor, on_top, cohort);
+            }
         }
         let stored = self
             .state
@@ -440,7 +452,13 @@ impl Game {
                 .or_rollback("concealed copy");
             *stored = revealed;
         }
-        self.mutate_earlier_copy_layers(target, donor, on_top, cohort);
+        self.mutate_earlier_copy_layers(
+            target,
+            donor,
+            on_top,
+            cohort,
+            (on_top && hidden.is_some()).then_some(&recipe),
+        );
         // Continue effects on the spell onto the *same* permanent. No entry,
         // controller change, new control timestamp or target departure occurs.
         self.continue_stack_characteristics(&before, target, Zone::Battlefield);
