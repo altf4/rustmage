@@ -81,5 +81,8 @@
     "response_sha256": "56b2c0be533223c346a29e12ef53aff4e6d31e37588e69783646ae456b2dabb1",
     "oracle_text_sha256": "0129ed8da79ea5c83bd585916cbd6f3a33b7a82529a51e18688c0aa21e4d842a"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "bng_black_red_combat_cards::grisly_transformation_grants_a_hostile_bearer_intimidate_and_draws_for_the_aura_controller"
+  ]
 }

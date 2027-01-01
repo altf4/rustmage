@@ -495,3 +495,57 @@ fn archetype_keyword_queries_share_work_independently_of_attackers_and_provider_
         assert!(!g.keywords(own).intersects(both));
     }
 }
+
+#[test]
+fn grisly_transformation_grants_a_hostile_bearer_intimidate_and_draws_for_the_aura_controller() {
+    let mut g = scenario(P);
+    let bearer = put(&mut g, Q, "Bear Cub", Zone::Battlefield);
+    let red = put(&mut g, P, "Hill Giant", Zone::Battlefield);
+    let green = put(&mut g, P, "Grizzly Bears", Zone::Battlefield);
+    let artifact = put(&mut g, P, "Ornithopter", Zone::Battlefield);
+    let top = g.top_library_card(P).unwrap();
+    let aura = play(&mut g, "Grisly Transformation", Some(bearer));
+    let mut illegal = g.clone();
+    illegal.move_object(bearer, Zone::Hand);
+    settle(&mut illegal);
+    assert_eq!(illegal.object_view(aura).zone, Zone::Graveyard);
+    assert_eq!(illegal.top_library_card(P), Some(top));
+
+    passes(&mut g);
+    let grantor = g.object_ref(aura);
+    let granted = |game: &Game| {
+        game.object_view(bearer).static_grant_available(
+            grantor,
+            Card::from_name("Grisly Transformation").unwrap(),
+            GrantedStaticRule::Intimidate,
+        )
+    };
+    assert_eq!(g.object_view(aura).attached_to, Some(g.object_ref(bearer)));
+    assert!(granted(&g));
+    assert_eq!(g.top_library_card(P), Some(top));
+    for removed in [false, true] {
+        let mut line = g.clone();
+        if removed {
+            play(&mut line, "Disenchant", Some(aura));
+            passes(&mut line);
+            assert_eq!(line.object_view(aura).zone, Zone::Graveyard);
+            assert!(!granted(&line));
+            assert_eq!(line.top_library_card(P), Some(top));
+        }
+        settle(&mut line);
+        assert_eq!(line.object_view(top).zone, Zone::Hand);
+        assert_eq!(line.state.players[P.index()].cards_drawn_this_turn, 1);
+        assert_eq!(line.state.players[Q.index()].cards_drawn_this_turn, 0);
+        expire(&mut line);
+        attack(&mut line, &[bearer]);
+        passes(&mut line);
+        assert_eq!(granted(&line), !removed);
+        if removed {
+            branch(&mut line, block(red, bearer));
+        } else {
+            reject(&mut line, block(red, bearer));
+            branch(&mut line.clone(), block(green, bearer));
+            branch(&mut line, block(artifact, bearer));
+        }
+    }
+}
