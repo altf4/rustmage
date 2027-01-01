@@ -430,3 +430,36 @@ fn untap_exchange_requires_a_targetable_partner_and_both_targets_at_resolution()
         );
     }
 }
+
+#[test]
+fn a_life_fee_target_can_be_the_only_way_to_afford_an_optional_strive_cast() {
+    const PROVIDER: CardRules = CardRules {
+        effect: Effect::Permanent,
+        ..DISCOUNT
+    };
+    let equipment = Card::from_name("Short Sword").unwrap();
+    let _scope = fixture_rules::activate(&[(equipment, &PROVIDER), (Card::Divination, &STRIVE)]);
+    let mut game = scenario(P);
+    for _ in 0..2 {
+        spawn(&mut game, P, equipment, Zone::Battlefield);
+    }
+    let dragon = put(&mut game, Q, "Terror of the Peaks", Zone::Battlefield);
+    let card = spawn(&mut game, P, Card::Divination, Zone::Hand);
+    game.state.players[P.index()].mana = U;
+    let mut short = game.clone();
+    short.state.players[P.index()].life = 2;
+    reject(&mut short, Action::AnnounceCast { card });
+    act(&mut game, Action::AnnounceCast { card });
+    reject(&mut game, Action::FinishTargets);
+    fork(&mut game, choose(dragon));
+    act(&mut game, Action::FinishTargets);
+    pay(&mut game);
+    assert_eq!(game.state.pending, Pending::CastCosts { player: P });
+    crate::support::choose(&mut game, |action| {
+        matches!(action, Action::ChooseCastCost { .. })
+    });
+    settle(&mut game);
+    assert_eq!(game.state.players[P.index()].life, 17);
+    assert_eq!(game.state.players[P.index()].mana, [0; 6]);
+    assert!(game.object_view(dragon).tapped);
+}
