@@ -19963,6 +19963,7 @@ impl Game {
             + s.activation_observers.as_ref().map_or(0, |rows| {
                 std::mem::size_of::<Vec<CardId>>() + rows.len() * std::mem::size_of::<CardId>()
             })
+            + std::mem::size_of::<Vec<SpellView>>()
             + (s.stack.len() + s.pending_triggers.len() + s.ordering_triggers.len())
                 * std::mem::size_of::<SpellView>()
             + s.resolving

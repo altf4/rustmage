@@ -114,10 +114,11 @@ fn replacing_an_embalmed_tokens_color_preserves_its_copiable_absent_mana_cost() 
     pay(&mut g);
     settle(&mut g);
     let latest_token = |game: &Game| {
-        game.state
-            .objects
-            .iter()
-            .rposition(|o| o.zone == Zone::Battlefield && o.is_token())
+        (0..game.state.objects.len())
+            .rfind(|&id| {
+                let object = &game.state.objects[id];
+                object.zone == Zone::Battlefield && object.is_token()
+            })
             .unwrap() as CardId
     };
     let mut target = latest_token(&g);
