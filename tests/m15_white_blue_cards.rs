@@ -41,7 +41,9 @@ fn activate(g: &mut Game, card: CardId, ability: u16, recipient: Option<Target>)
         act(g, Action::ChooseTarget { target });
     }
     finish_targets(g);
-    pay(g);
+    if matches!(g.state.pending, Pending::PayCosts { .. }) {
+        pay(g);
+    }
 }
 
 fn attack(g: &mut Game, attackers: &[CardId]) {
@@ -589,4 +591,312 @@ fn spectra_ward_keeps_prior_auras_but_prevents_colored_targeting_and_blocking() 
             blocker: other,
         },
     );
+}
+
+fn convoke(g: &mut Game, donors: &[(CardId, ConvokeContribution)]) {
+    act(g, Action::BeginConvoke);
+    for &(card, contribution) in donors {
+        let object = g.object_ref(card);
+        act(
+            g,
+            Action::ChooseConvoker {
+                object,
+                contribution,
+            },
+        );
+    }
+    pay(g);
+    assert!(donors.iter().all(|(id, _)| g.object_view(*id).tapped));
+}
+
+#[test]
+fn devouring_light_can_use_a_blocking_convoker_and_rechecks_combat_status() {
+    let mut g = scenario(Q);
+    let attacker = put(&mut g, Q, "Hill Giant", Zone::Battlefield);
+    g.grant_keyword_effects(
+        &[attacker],
+        g.object_ref(attacker),
+        Keywords::INDESTRUCTIBLE,
+    );
+    let blocker = put(&mut g, P, "Silvercoat Lion", Zone::Battlefield);
+    let other = put(&mut g, P, "Silvercoat Lion", Zone::Battlefield);
+    let green = put(&mut g, P, "Bear Cub", Zone::Battlefield);
+    let card = put(&mut g, P, "Devouring Light", Zone::Hand);
+    block(&mut g, attacker, blocker);
+    act(&mut g, Action::Pass);
+    g.state.players[P.index()].mana = [0; 6];
+    act(&mut g, Action::AnnounceCast { card });
+    reject(&mut g, target(other));
+    for id in [attacker, blocker] {
+        let mut branch = g.clone();
+        act(&mut branch, target(id));
+        finish_targets(&mut branch);
+        convoke(
+            &mut branch,
+            &[
+                (blocker, ConvokeContribution::White),
+                (other, ConvokeContribution::White),
+                (green, ConvokeContribution::Generic),
+            ],
+        );
+        assert_eq!(branch.state.blocks.as_slice(), &[(blocker, attacker)]);
+        let mut removed = branch.clone();
+        removed.remove_from_combat(id, removed.object_ref(id));
+        settle(&mut removed);
+        assert!(removed.on_battlefield(id));
+        settle(&mut branch);
+        assert_eq!(branch.object_view(id).zone, Zone::Exile);
+    }
+}
+
+#[test]
+fn return_to_the_ranks_requires_exactly_x_distinct_small_creatures_and_returns_remaining_targets() {
+    let mut g = scenario(P);
+    let first = put(&mut g, P, "Silvercoat Lion", Zone::Battlefield);
+    let second = put(&mut g, P, "Silvercoat Lion", Zone::Battlefield);
+    let card = put(&mut g, P, "Return to the Ranks", Zone::Hand);
+    let bear = put(&mut g, P, "Bear Cub", Zone::Graveyard);
+    let elf = put(&mut g, P, "Llanowar Elves", Zone::Graveyard);
+    let large = put(&mut g, P, "Hill Giant", Zone::Graveyard);
+    let land = put(&mut g, P, "Forest", Zone::Graveyard);
+    let enemy = put(&mut g, Q, "Bear Cub", Zone::Graveyard);
+    let mut zero = g.clone();
+    act(&mut zero, Action::AnnounceCast { card });
+    act(&mut zero, Action::ChooseX { value: 0 });
+    finish_targets(&mut zero);
+    pay(&mut zero);
+    settle(&mut zero);
+    assert_eq!(zero.object_view(bear).zone, Zone::Graveyard);
+
+    g.state.players[P.index()].mana = [0, 0, 0, 0, 0, 2];
+    act(&mut g, Action::AnnounceCast { card });
+    reject(&mut g, Action::ChooseX { value: 3 });
+    act(&mut g, Action::ChooseX { value: 2 });
+    act(&mut g, target(bear));
+    reject(&mut g, Action::FinishTargets);
+    for id in [large, land, enemy, bear] {
+        reject(&mut g, target(id));
+    }
+    act(&mut g, target(elf));
+    finish_targets(&mut g);
+    convoke(
+        &mut g,
+        &[
+            (first, ConvokeContribution::White),
+            (second, ConvokeContribution::White),
+        ],
+    );
+    assert_eq!(g.state.players[P.index()].mana, [0; 6]);
+    assert_eq!(g.state.stack.last().unwrap().mana_value(), 4);
+    for lost in [0, 1, 2] {
+        let mut branch = g.clone();
+        for id in [bear, elf].into_iter().take(lost) {
+            branch.move_object(id, Zone::Exile);
+            branch.move_object(id, Zone::Graveyard);
+        }
+        settle(&mut branch);
+        assert_eq!(branch.on_battlefield(bear), lost == 0);
+        assert_eq!(branch.on_battlefield(elf), lost <= 1);
+        assert_eq!(branch.object_view(card).zone, Zone::Graveyard);
+    }
+}
+
+#[test]
+fn seraph_counts_current_creatures_including_itself_only_on_the_battlefield() {
+    let mut g = scenario(P);
+    let lion = put(&mut g, P, "Silvercoat Lion", Zone::Battlefield);
+    let bear = put(&mut g, P, "Bear Cub", Zone::Battlefield);
+    let enemy = put(&mut g, Q, "Bear Cub", Zone::Battlefield);
+    let card = put(&mut g, P, "Seraph of the Masses", Zone::Hand);
+    g.state.players[P.index()].mana = [1, 0, 0, 0, 0, 4];
+    act(&mut g, Action::AnnounceCast { card });
+    convoke(
+        &mut g,
+        &[
+            (lion, ConvokeContribution::White),
+            (bear, ConvokeContribution::Generic),
+        ],
+    );
+    settle(&mut g);
+    assert_eq!(stats(&g, card), (3, 3));
+    assert!(g.keywords(card).contains(Keywords::FLYING));
+    g.change_controller(g.object_ref(card), Q);
+    assert_eq!(stats(&g, card), (2, 2));
+    g.move_object(enemy, Zone::Graveyard);
+    assert_eq!(stats(&g, card), (1, 1));
+    g.move_object(card, Zone::Graveyard);
+    let view = g.object_view(card);
+    assert_eq!((view.power, view.toughness), (2, 2));
+}
+
+#[test]
+fn first_response_counts_last_turns_gross_loss_once_on_either_upkeep() {
+    let mut g = scenario(P);
+    shock(&mut g, Target::Player(P));
+    shock(&mut g, Target::Player(P));
+    g.gain_life(P, 8);
+    play(&mut g, "First Response");
+    put(&mut g, Q, "First Response", Zone::Battlefield);
+    for (active, expected) in [(Q, 1), (P, 2), (Q, 2)] {
+        g.begin_step(Step::End);
+        g.give_priority();
+        passes(&mut g);
+        assert_eq!(g.state.step, Step::Upkeep);
+        assert_eq!(g.state.active, active);
+        settle(&mut g);
+        let tokens: Vec<_> = g.controlled_token_ids(P).collect();
+        assert_eq!(tokens.len(), expected);
+        assert_eq!(g.controlled_token_ids(Q).count(), 0);
+        for token in tokens {
+            assert_eq!(stats(&g, token), (1, 1));
+            let view = g.object_view(token);
+            assert!(view.has_subtype("Soldier"));
+            assert_eq!(view.colors, colors::WHITE);
+        }
+        if expected == 1 {
+            let spell = put(&mut g, Q, "Shock", Zone::Hand);
+            g.state.players[Q.index()].mana[3] = 1;
+            cast(&mut g, spell, Some(Target::Player(P)));
+            settle(&mut g);
+        }
+    }
+}
+
+#[test]
+fn archangel_checks_life_both_on_entry_and_on_resolution_and_causes_a_real_life_gain() {
+    let mut g = scenario(P);
+    let cat = put(&mut g, P, "Ajani's Pridemate", Zone::Battlefield);
+    let angel = put(&mut g, P, "Resolute Archangel", Zone::Hand);
+    let mut healthy = g.clone();
+    cast(&mut healthy, angel, None);
+    passes(&mut healthy);
+    assert!(healthy.state.stack.is_empty());
+    g.state.players[P.index()].life = 12;
+    cast(&mut g, angel, None);
+    passes(&mut g);
+    assert_eq!(g.state.stack.len(), 1);
+    let mut above = g.clone();
+    above.gain_life(P, 10);
+    settle(&mut above);
+    assert_eq!(above.state.players[P.index()].life, 22);
+    settle(&mut g);
+    assert_eq!(stats(&g, angel), (4, 4));
+    assert!(g.keywords(angel).contains(Keywords::FLYING));
+    assert_eq!(g.state.players[P.index()].life, 20);
+    assert_eq!(g.counter_count(cat, CounterKind::PlusOne), 1);
+}
+
+#[test]
+fn flashing_in_the_gryff_suppresses_its_own_entry_and_the_opponents_but_leaves_older_triggers() {
+    let mut g = scenario(Q);
+    let angel = put(&mut g, Q, "Resolute Archangel", Zone::Hand);
+    let gryff = put(&mut g, P, "Hushwing Gryff", Zone::Hand);
+    put(&mut g, P, "Spirit Bonds", Zone::Battlefield);
+    g.state.players[Q.index()].life = 10;
+    cast(&mut g, angel, None);
+    for before_entry in [true, false] {
+        let mut branch = g.clone();
+        if !before_entry {
+            passes(&mut branch);
+        }
+        act(&mut branch, Action::Pass);
+        cast(&mut branch, gryff, None);
+        passes(&mut branch);
+        assert_eq!(branch.state.stack.len(), 1);
+        assert_eq!(stats(&branch, gryff), (2, 1));
+        assert!(branch.keywords(gryff).contains(Keywords::FLYING));
+        settle(&mut branch);
+        assert!(branch.on_battlefield(angel));
+        assert_eq!(
+            branch.state.players[Q.index()].life,
+            if before_entry { 10 } else { 20 }
+        );
+        assert_eq!(branch.controlled_token_ids(P).count(), 0);
+    }
+}
+
+#[test]
+fn kitefins_tap_an_opposing_target_for_self_and_each_friendly_token() {
+    let mut g = scenario(P);
+    let card = put(&mut g, P, "Kapsho Kitefins", Zone::Hand);
+    let targets = [0; 3].map(|_| put(&mut g, Q, "Hill Giant", Zone::Battlefield));
+    cast(&mut g, card, None);
+    passes(&mut g);
+    reject(&mut g, target(card));
+    act(&mut g, target(targets[0]));
+    finish_targets(&mut g);
+    settle(&mut g);
+    assert!(g.object_view(targets[0]).tapped);
+    assert!(g.keywords(card).contains(Keywords::FLYING));
+    let alarm = put(&mut g, P, "Raise the Alarm", Zone::Hand);
+    cast(&mut g, alarm, None);
+    passes(&mut g);
+    for &recipient in &targets[1..] {
+        if matches!(g.state.pending, Pending::OrderTriggers { .. }) {
+            choose(&mut g, |a| matches!(a, Action::PutTrigger { .. }));
+        }
+        act(&mut g, target(recipient));
+        finish_targets(&mut g);
+    }
+    assert_eq!(g.state.stack.len(), 2);
+    settle(&mut g);
+    assert!(targets.iter().all(|&id| g.object_view(id).tapped));
+    let enemy = put(&mut g, Q, "Raise the Alarm", Zone::Hand);
+    act(&mut g, Action::Pass);
+    cast(&mut g, enemy, None);
+    passes(&mut g);
+    assert!(g.state.stack.is_empty());
+    assert_eq!(g.controlled_token_ids(Q).count(), 2);
+}
+
+#[test]
+fn spirit_bonds_may_pay_once_per_nontoken_entry_then_sacrifice_a_spirit_for_another_creature() {
+    let mut g = scenario(P);
+    let bonds = play(&mut g, "Spirit Bonds");
+    let creature = put(&mut g, P, "Bear Cub", Zone::Hand);
+    let enemy = put(&mut g, Q, "Hill Giant", Zone::Battlefield);
+    cast(&mut g, creature, None);
+    passes(&mut g);
+    passes(&mut g);
+    let mut skipped = g.clone();
+    act(&mut skipped, Action::DeclineResolutionMana);
+    settle(&mut skipped);
+    assert_eq!(skipped.controlled_token_ids(P).count(), 0);
+    reject(&mut skipped, activation(bonds, 0));
+    act(
+        &mut g,
+        Action::PayResolutionMana {
+            payment: [1, 0, 0, 0, 0, 0],
+        },
+    );
+    settle(&mut g);
+    assert_eq!(g.controlled_token_ids(P).count(), 1);
+    let token = g.controlled_token_ids(P).next().unwrap();
+    let view = g.object_view(token);
+    assert_eq!(stats(&g, token), (1, 1));
+    assert!(view.has_subtype("Spirit") && view.keywords.contains(Keywords::FLYING));
+    assert_eq!(view.colors, colors::WHITE);
+    let other = put(&mut g, P, "Taurean Mauler", Zone::Battlefield);
+    for sacrifice in [token, other] {
+        let mut branch = g.clone();
+        branch.state.players[P.index()].mana = [1, 0, 0, 0, 0, 1];
+        act(&mut branch, activation(bonds, 0));
+        for illegal in [token, other] {
+            reject(&mut branch, target(illegal));
+        }
+        act(&mut branch, target(enemy));
+        finish_targets(&mut branch);
+        let object = branch.object_ref(creature);
+        reject(&mut branch, Action::ChooseAdditionalCost { object });
+        let object = branch.object_ref(sacrifice);
+        act(&mut branch, Action::ChooseAdditionalCost { object });
+        pay(&mut branch);
+        assert_eq!(branch.state.players[P.index()].mana, [0; 6]);
+        assert!(!branch.on_battlefield(sacrifice));
+        assert!(!branch.keywords(enemy).contains(Keywords::INDESTRUCTIBLE));
+        settle(&mut branch);
+        assert!(branch.keywords(enemy).contains(Keywords::INDESTRUCTIBLE));
+        branch.finish_cleanup();
+        assert!(!branch.keywords(enemy).contains(Keywords::INDESTRUCTIBLE));
+    }
 }
