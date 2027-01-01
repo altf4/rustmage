@@ -183,7 +183,7 @@ pub(super) fn payable_in<W: ability_world::CharacteristicWorld + ?Sized>(
 /// Candidate and live grants have different meanings during a payment. A
 /// public, suppressed provider may reactivate; only a live grant pays costs.
 #[derive(Clone, Copy, Default)]
-pub(super) struct Grants {
+struct Grants {
     creature: bool,
     noncreature: bool,
     artifact: bool,
@@ -220,41 +220,45 @@ impl Grants {
                     || self.may_gain_artifact && nonland_permanent(kinds)))
             || (self.from_exile && from_exile)
     }
+}
 
-    pub(super) fn collect<W: ability_world::CharacteristicWorld + ?Sized>(
-        world: &W,
-        player: Option<Player>,
-    ) -> Self {
-        let mut grants = Self::default();
+/// Classify each visible provider once for an immutable board or payment
+/// projection. A grant can be a candidate even when its current controller
+/// differs, or when the ability is suppressed in the current world.
+#[derive(Clone, Copy, Default)]
+pub(super) struct GrantIndex {
+    potential: Grants,
+    active: [Grants; 2],
+}
+
+impl GrantIndex {
+    pub(super) fn collect<W: ability_world::CharacteristicWorld + ?Sized>(world: &W) -> Self {
+        let mut index = Self::default();
         for &id in world.static_sources() {
             let object = world.object(id);
-            if object.zone != Zone::Battlefield
-                || world.face_down(id)
-                || player.is_some_and(|p| p != object.controller)
-            {
+            if object.zone != Zone::Battlefield || world.face_down(id) {
                 continue;
             }
-            for fragment in world.definition(id).static_fragments() {
-                grants.record(fragment, player.is_none(), || {
+            for fragment in object.card.static_fragments() {
+                index.potential.record(fragment, true, || true);
+                index.active[object.controller.index()].record(fragment, false, || {
                     world.fragment_available(id, |candidate| std::ptr::eq(fragment, candidate))
                 });
             }
         }
-        if player.is_none() {
-            for link in &world.game().state.exile_links {
-                let id = link.exiled.card;
-                if link.return_zone == Zone::Battlefield
-                    && world.object(id).zone == Zone::Exile
-                    && world.reference(id) == link.exiled
-                    && !world.game().exiled_face_down(link.exiled)
-                {
-                    for fragment in world.definition(id).static_fragments() {
-                        grants.record(fragment, true, || true);
-                    }
+        for link in &world.game().state.exile_links {
+            let id = link.exiled.card;
+            if link.return_zone == Zone::Battlefield
+                && world.object(id).zone == Zone::Exile
+                && world.reference(id) == link.exiled
+                && !world.game().exiled_face_down(link.exiled)
+            {
+                for fragment in world.definition(id).static_fragments() {
+                    index.potential.record(fragment, true, || true);
                 }
             }
         }
-        grants
+        index
     }
 }
 
@@ -279,7 +283,10 @@ fn potential_for<W: ability_world::CharacteristicWorld + ?Sized>(
     kinds: u16,
     from_exile: bool,
 ) -> bool {
-    card.has_convoke() || ability_evaluation::convoke_grants(world, None).covers(kinds, from_exile)
+    card.has_convoke()
+        || ability_evaluation::convoke_grants(world)
+            .potential
+            .covers(kinds, from_exile)
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -308,7 +315,7 @@ fn available_for<W: ability_world::CharacteristicWorld + ?Sized>(
     if card.has_convoke() {
         return true;
     }
-    let grants = ability_evaluation::convoke_grants(world, Some(player));
+    let grants = ability_evaluation::convoke_grants(world).active[player.index()];
     let effective = if grants.artifact {
         characteristic_layers::add_nonland_permanent_artifact(world, player, kinds)
     } else {

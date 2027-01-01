@@ -70,7 +70,7 @@ struct Layers {
     named_land_effects: Option<Rc<subtypes::NamedLandEffects>>,
     activation_locks: Option<Rc<entry_choices::ActivationLocks>>,
     attachment_costs: Option<Rc<combat_restrictions::AttachmentCosts>>,
-    convoke_grants: [Option<convoke::Grants>; 3],
+    convoke_grants: Option<convoke::GrantIndex>,
     filtered_counts: Vec<FilteredCount>,
     devotion: Vec<(Player, u8, u64)>,
     noncreature_artifact_mana_values: Option<[i128; 2]>,
@@ -203,7 +203,7 @@ pub(super) fn during_visit<T>(
             named_land_effects: None,
             activation_locks: None,
             attachment_costs: None,
-            convoke_grants: [None; 3],
+            convoke_grants: None,
             filtered_counts: Vec::new(),
             devotion: Vec::new(),
             noncreature_artifact_mana_values: None,
@@ -988,17 +988,12 @@ pub(super) fn creature_type_rows<W: CharacteristicWorld + ?Sized>(
     )
 }
 
-pub(super) fn convoke_grants<W: CharacteristicWorld + ?Sized>(
-    world: &W,
-    player: Option<Player>,
-) -> convoke::Grants {
-    // The last slot records potential grants across both seats.
-    let slot = player.map_or(2, |p| p.index());
-    if let Some(found) = current(world, |layers| layers.convoke_grants[slot]).flatten() {
+pub(super) fn convoke_grants<W: CharacteristicWorld + ?Sized>(world: &W) -> convoke::GrantIndex {
+    if let Some(found) = current(world, |layers| layers.convoke_grants).flatten() {
         return found;
     }
-    let found = convoke::Grants::collect(world, player);
-    current(world, |layers| layers.convoke_grants[slot] = Some(found));
+    let found = during_visit(world, || convoke::GrantIndex::collect(world));
+    current(world, |layers| layers.convoke_grants = Some(found));
     found
 }
 
