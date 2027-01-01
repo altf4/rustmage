@@ -234,3 +234,82 @@ fn emblem_counts_only_player_attacks_and_ground_defense_includes_walkers() {
         assert!(!g.keywords(other).contains(Keywords::TRAMPLE));
     }
 }
+
+const RALLY: CardRules = CardRules {
+    effect: Effect::Creature(2, 2),
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::OtherControlledSubtypeAttacksEachCombat("Goblin")],
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn other_subtype_attack_requirements_exclude_each_provider_only_from_its_own_rule() {
+    let provider = Card::from_name("Goblin Piker").unwrap();
+    let _rules = fixture_rules::activate(&[(provider, &RALLY)]);
+    for p in [Player::P0, Player::P1] {
+        let mut g = scenario(p);
+        let first = spawn(&mut g, p, provider, Zone::Battlefield);
+        let ally = put(&mut g, p, "Goblin Assailant", Zone::Battlefield);
+        let other = put(&mut g, p.other(), "Goblin Assailant", Zone::Battlefield);
+        put(&mut g, p, "Hill Giant", Zone::Battlefield);
+        assert!(!g.attacks_each_combat(first));
+        assert!(g.attacks_each_combat(ally));
+        assert!(!g.attacks_each_combat(other));
+        let mut moved = g.clone();
+        moved.record_control(moved.object_ref(first), p.other(), None);
+        assert!(moved.attacks_each_combat(other));
+        assert!(!moved.attacks_each_combat(ally));
+        let mut single = g.clone();
+        start_attack(&mut single);
+        reject(&mut single, Action::FinishAttackers);
+        act(&mut single, Action::Attack { card: ally });
+        act(&mut single, Action::FinishAttackers);
+
+        let second = spawn(&mut g, p, provider, Zone::Battlefield);
+        let mut blanked = g.clone();
+        let object = blanked.object_ref(first);
+        blanked.remove_abilities_exact(&[object], object, p, AnimationDuration::EndOfTurn);
+        assert!(blanked.attacks_each_combat(first));
+        assert!(!blanked.attacks_each_combat(second));
+        start_attack(&mut g);
+        for card in [ally, first, second] {
+            reject(&mut g, Action::FinishAttackers);
+            act(&mut g, Action::Attack { card });
+        }
+        act(&mut g, Action::FinishAttackers);
+    }
+}
+
+#[test]
+fn subtype_attack_requirements_share_providers_across_the_declaration() {
+    let provider = Card::from_name("Goblin Piker").unwrap();
+    let _rules = fixture_rules::activate(&[(provider, &RALLY)]);
+    let p = Player::P0;
+    for n in [40, 171] {
+        for copies in [1, n] {
+            let mut g = scenario(p);
+            let attackers: Vec<_> = (0..n)
+                .map(|i| {
+                    if i < copies {
+                        spawn(&mut g, p, provider, Zone::Battlefield)
+                    } else {
+                        put(&mut g, p, "Goblin Assailant", Zone::Battlefield)
+                    }
+                })
+                .collect();
+            start_attack(&mut g);
+            Game::limit_next_legality_check(200 * g.state.objects.len());
+            g.check_work(|| {
+                ability_evaluation::during_visit(&g, || {
+                    for (i, &id) in attackers.iter().enumerate() {
+                        assert_eq!(g.attacks_each_combat(id), copies > 1 || i > 0);
+                    }
+                })
+            })
+            .expect("bounded activation of static requirement groups");
+        }
+    }
+}

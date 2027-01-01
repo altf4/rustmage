@@ -1511,6 +1511,7 @@ pub enum StaticAbilityFragment {
     /// Each creature able to block this source has a separate requirement to do so.
     MustBeBlockedByAll,
     ControlledSubtypeAttacksEachCombat(&'static str),
+    OtherControlledSubtypeAttacksEachCombat(&'static str),
     /// Creatures controlled by this permanent's controller attack each combat if able.
     ControlledCreaturesAttackEachCombat,
     /// Flying creatures cannot attack this controller or block their creatures.

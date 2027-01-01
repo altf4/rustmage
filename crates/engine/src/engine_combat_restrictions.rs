@@ -6,6 +6,98 @@ use crate::cards::{BATTLE_KIND, CREATURE_KIND, PLANESWALKER_KIND};
 mod defender_requirements;
 use defender_requirements::{SpecificAttackRoutes, maximum_specific_attack_matching};
 
+/// An immutable attacker visit can query every creature repeatedly. Pool
+/// active requirement groups by controller, subtype and exact attachment
+/// once, retaining an exclusion for each "other" provider.
+#[derive(Default)]
+pub(super) struct StaticAttackRequirements {
+    controlled: [usize; 2],
+    attached: linear::IdMap<usize>,
+    subtypes: Vec<SubtypeRequirements>,
+}
+
+#[derive(Default)]
+struct SubtypeRequirements {
+    subtype: &'static str,
+    counts: [usize; 2],
+    exceptions: linear::IdMap<usize>,
+}
+
+impl StaticAttackRequirements {
+    pub(super) fn new(game: &Game) -> Self {
+        use crate::cards::StaticAbilityFragment as F;
+        let mut rules = Self::default();
+        let query = std::cell::LazyCell::new(|| game.characteristic_query());
+        for &provider in legality_work::rows(&game.state.static_sources) {
+            if !game.on_battlefield(provider) {
+                continue;
+            }
+            let object = &game.state.objects[provider as usize];
+            let controller = object.controller.index();
+            let source = game.object_ref(provider);
+            for (index, group) in object.card.static_ability_groups().iter().enumerate() {
+                let Some(fragment) = group.fragments.iter().find(|f| {
+                    matches!(
+                        f,
+                        F::ControlledCreaturesAttackEachCombat
+                            | F::ControlledSubtypeAttacksEachCombat(_)
+                            | F::OtherControlledSubtypeAttacksEachCombat(_)
+                            | F::AttachedCreatureAttacksEachCombat
+                    )
+                }) else {
+                    continue;
+                };
+                if !query.continuous_group_available(source, index, group) {
+                    continue;
+                }
+                match *fragment {
+                    F::ControlledCreaturesAttackEachCombat => rules.controlled[controller] += 1,
+                    F::AttachedCreatureAttacksEachCombat => {
+                        if let Some(bearer) = object.attached_to {
+                            *rules.attached.entry(linear::identity(Some(bearer))) += 1;
+                        }
+                    }
+                    F::ControlledSubtypeAttacksEachCombat(subtype)
+                    | F::OtherControlledSubtypeAttacksEachCombat(subtype) => {
+                        let row = match rules.subtypes.iter_mut().find(|row| row.subtype == subtype)
+                        {
+                            Some(row) => row,
+                            None => {
+                                rules.subtypes.push(SubtypeRequirements {
+                                    subtype,
+                                    ..Default::default()
+                                });
+                                rules.subtypes.last_mut().unwrap()
+                            }
+                        };
+                        row.counts[controller] += 1;
+                        if matches!(fragment, F::OtherControlledSubtypeAttacksEachCombat(_)) {
+                            *row.exceptions.entry(linear::identity(Some(source))) += 1;
+                        }
+                    }
+                    _ => unreachable!(),
+                }
+            }
+        }
+        rules
+    }
+
+    fn count(&self, game: &Game, recipient: ObjectRef) -> usize {
+        let seat = game.state.objects[recipient.card as usize]
+            .controller
+            .index();
+        let key = linear::identity(Some(recipient));
+        let mut count = self.controlled[seat] + self.attached.get(key).copied().unwrap_or(0);
+        for row in &self.subtypes {
+            let matching = row.counts[seat] - row.exceptions.get(key).copied().unwrap_or(0);
+            if matching != 0 && game.has_subtype(recipient.card, row.subtype) {
+                count += matching;
+            }
+        }
+        count
+    }
+}
+
 fn requires_attack_against_player(row: &SourceLinkedEffectView, actor: Player) -> bool {
     // Only a goad by this creature's current controller prefers the sole
     // opposing player to a planeswalker or battle.
@@ -721,43 +813,11 @@ impl Game {
         if found == LIMIT {
             return found;
         }
-        use crate::cards::StaticAbilityFragment;
-        let controller = self.state.objects[id as usize].controller;
-        let mut count = found;
-        for &provider in &self.state.static_sources {
-            let object = &self.state.objects[provider as usize];
-            let controls_recipient = object.controller == controller;
-            let attached_to_recipient = object.attached_to == Some(recipient);
-            if !self.on_battlefield(provider) || !(controls_recipient || attached_to_recipient) {
-                continue;
-            }
-            let source = self.object_ref(provider);
-            for (index, group) in object.card.static_ability_groups().iter().enumerate() {
-                let applies = group.fragments.iter().any(|fragment| match fragment {
-                    StaticAbilityFragment::ControlledCreaturesAttackEachCombat => {
-                        controls_recipient
-                    }
-                    StaticAbilityFragment::ControlledSubtypeAttacksEachCombat(subtype) => {
-                        controls_recipient && self.has_subtype(id, subtype)
-                    }
-                    StaticAbilityFragment::AttachedCreatureAttacksEachCombat => {
-                        attached_to_recipient
-                    }
-                    _ => false,
-                });
-                if applies
-                    && query
-                        .get_or_init(|| self.characteristic_query())
-                        .continuous_group_available(source, index, group)
-                {
-                    count += 1;
-                    if count == LIMIT {
-                        return count;
-                    }
-                }
-            }
+        if self.state.static_sources.is_empty() {
+            return found;
         }
-        count
+        let rules = ability_evaluation::static_attack_requirements(self);
+        found + rules.count(self, recipient).min(LIMIT - found)
     }
 
     /// A partial declaration may need to be revised after consuming a limited slot.
@@ -831,7 +891,8 @@ impl Game {
                         named[id as usize] = true
                     }
                     F::ControlledCreaturesAttackEachCombat
-                    | F::ControlledSubtypeAttacksEachCombat(_) => {
+                    | F::ControlledSubtypeAttacksEachCombat(_)
+                    | F::OtherControlledSubtypeAttacksEachCombat(_) => {
                         all |= object.controller == self.state.active;
                     }
                     F::AttachedCreatureAttacksEachCombat => {

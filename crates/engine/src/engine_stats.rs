@@ -840,6 +840,7 @@ impl Game {
                 | F::ControlledAdditionalBlocks(_)
                 | F::MustBeBlockedByAll
                 | F::ControlledSubtypeAttacksEachCombat(_)
+                | F::OtherControlledSubtypeAttacksEachCombat(_)
                 | F::ControlledCreaturesAttackEachCombat
                 | F::CantAttackAlone
                 | F::CantBlockAlone
