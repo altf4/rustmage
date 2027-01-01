@@ -27,6 +27,7 @@ fn a_creature_entering_attacking_after_no_declarations_still_gets_blockers() {
     g.state.step = Step::BeginCombat;
     pass_pair(&mut g);
     act(&mut g, Action::FinishAttackers);
+    g.state.players[p.index()].mana = [0, 1, 0, 0, 0, 0];
     cast(&mut g, spell, Some(Target::Card(creature)));
     settle(&mut g);
     assert_eq!(g.state.attackers.len(), 1);
