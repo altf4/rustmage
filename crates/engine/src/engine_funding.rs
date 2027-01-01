@@ -8605,6 +8605,7 @@ impl Game {
                     *legal
                 } else {
                     if projected.len() == combat_menu::CLASSES {
+                        preview.mark_partial();
                         continue;
                     }
                     let mut check = |next: &FundingState<'_>| {
@@ -8652,6 +8653,7 @@ impl Game {
                     *legal
                 } else {
                     if auras.len() == combat_menu::CLASSES {
+                        preview.mark_partial();
                         continue;
                     }
                     let legal = Self::attack_return_aura_has_host(world, player, card, link.source);
