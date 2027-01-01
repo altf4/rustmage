@@ -10,12 +10,18 @@ use std::ops::RangeBounds;
 
 #[cfg(feature = "test-support")]
 thread_local! {
+    static OBSERVED_CHARACTERISTICS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
     static LAYERED_STAT_WORK: std::cell::Cell<(usize, usize)> = const { std::cell::Cell::new((0, 0)) };
     static CONTRIBUTOR_KEYWORD_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
 
 #[cfg(feature = "test-support")]
 impl Game {
+    /// Visible rows requiring a full evaluation since the last read.
+    pub fn take_observed_characteristic_work() -> usize {
+        OBSERVED_CHARACTERISTICS.replace(0)
+    }
+
     pub fn take_layered_stat_work() -> (usize, usize) {
         LAYERED_STAT_WORK.replace((0, 0))
     }
@@ -177,6 +183,173 @@ fn supplies_battlefield_keywords(fragment: &StaticAbilityFragment) -> bool {
             | StaticAbilityFragment::CounterKeywords(_)
             | StaticAbilityFragment::CounterRule(_)
     )
+}
+
+/// When no relevant effects apply, the early layers depend only on the
+/// definition and zone class. Never retain an object, player view or choice.
+/// A slot collision costs a miss. Every hit checks the full key.
+#[derive(Clone, Copy, PartialEq, Eq)]
+struct LayerKey {
+    card: Card,
+    battlefield: bool,
+    // Tests may temporarily install different rules for the same Card.
+    #[cfg(feature = "test-support")]
+    rules: Option<*const crate::cards::authored::CardRules>,
+}
+
+#[derive(Clone, Copy)]
+struct ObservedLayers {
+    key: LayerKey,
+    name: &'static str,
+    kinds: u16,
+    subtypes: GrantedSubtypes,
+    colors: u8,
+    snow: bool,
+    effective_legendary: Option<bool>,
+    // Battlefield stats and keywords are always live.
+    keywords: Keywords,
+    stats: Stats,
+}
+
+const OBSERVATION_SLOTS: usize = 128;
+thread_local! {
+    static OBSERVED: [std::cell::Cell<Option<ObservedLayers>>; OBSERVATION_SLOTS] =
+        const { [const { std::cell::Cell::new(None) }; OBSERVATION_SLOTS] };
+}
+
+/// Dirty dependencies are checked against the borrowed world, never against
+/// revision numbers. Siblings, rewinds and in-progress transactions can all
+/// have the same revision. A dirty row takes the ordinary layered path.
+impl CharacteristicQuery<'_> {
+    fn reusable_layers(&self, id: CardId) -> Option<LayerKey> {
+        let object = self.object(id);
+        let card = object.card;
+        let battlefield = object.zone == Zone::Battlefield;
+        if !matches!(
+            object.zone,
+            Zone::Battlefield | Zone::Hand | Zone::Graveyard | Zone::Exile
+        ) || self.stored_recipe(id).is_some()
+            || self.face_down(id)
+            || (object.zone == Zone::Exile && self.game.exiled_face_down(self.reference(id)))
+            || card.room().is_some()
+            || !card.static_ability_groups().is_empty()
+        {
+            return None;
+        }
+
+        let roles = self.roles();
+        // Global type/color providers affect permanents and can also
+        // change the types of cards in other zones.
+        if roles.is_some_and(|r| !r.characteristic_sources.is_empty()) {
+            return None;
+        }
+        if battlefield {
+            // Effects outside the type provider index. Local animations and
+            // subtype replacements invalidate just the affected incarnation.
+            if self.has_attachment_sources()
+                || self.game.state.crew.is_some()
+                || object.cast_marker == Some(CastMarker::Impending)
+                || roles.is_some_and(|r| {
+                    !r.source_linked_effects.is_empty()
+                        || !r.basic_land_types.is_empty()
+                        || !r.ability_removal_sources.is_empty()
+                        || r.returned_auras.is_some()
+                        || (!r.animations.is_empty()
+                            && ability_evaluation::animation_rows(self, self.reference(id))
+                                .next()
+                                .is_some())
+                        || (!r.creature_types.is_empty()
+                            && ability_evaluation::creature_type_rows(self, self.reference(id))
+                                .next()
+                                .is_some())
+                })
+                || (card.is_creature()
+                    && !self.game.state.static_sources.is_empty()
+                    && ability_evaluation::creature_subtype_sources(
+                        self.world,
+                        object.controller,
+                        || 0,
+                    )
+                    .next()
+                    .is_some())
+            {
+                return None;
+            }
+        } else {
+            // Outside play, the remaining dependencies after excluding static
+            // fragments (including dynamic stats) are local modifiers, counters
+            // and cross-zone grants from the owner's permanents.
+            if object.growth != Stats::default()
+                || object.gained_keywords != Keywords::NONE
+                || self.counter_amounts(id).has_any()
+            {
+                return None;
+            }
+            if card.is_creature()
+                && object.is_card()
+                && (roles.is_some() || !self.entry_values().is_empty())
+            {
+                let grants = ability_evaluation::cross_zone_creature_subtypes(
+                    self.world,
+                    object.owner,
+                    || subtypes::collect_cross_zone_creature_subtypes(self.world, object.owner),
+                );
+                if grants != Default::default() {
+                    return None;
+                }
+            }
+        }
+        Some(LayerKey {
+            card,
+            battlefield,
+            #[cfg(feature = "test-support")]
+            rules: crate::cards::authored::rules(card).map(std::ptr::from_ref),
+        })
+    }
+
+    pub(super) fn observed_object_view(&self, id: CardId) -> ObjectView {
+        if legality_work::metered() {
+            return self.object_view(id);
+        }
+        let key = self.reusable_layers(id);
+        let slot = key
+            .map(|key| (2 * key.card.index() + usize::from(key.battlefield)) % OBSERVATION_SLOTS);
+        if let Some(slot) = slot
+            && let Some(layers) = OBSERVED.with(|rows| rows[slot].get())
+            && Some(layers.key) == key
+        {
+            return self.object_view_with::<true>(id, Some(&layers));
+        }
+        #[cfg(feature = "test-support")]
+        OBSERVED_CHARACTERISTICS.set(OBSERVED_CHARACTERISTICS.get() + 1);
+        let view = self.object_view_with::<true>(id, None);
+        if let (Some(key), Some(slot)) = (key, slot) {
+            let layers = ObservedLayers {
+                key,
+                name: view.name,
+                kinds: view.kinds,
+                subtypes: view.granted_subtypes,
+                colors: view.colors,
+                snow: view.snow,
+                effective_legendary: view.effective_legendary,
+                keywords: if key.battlefield {
+                    Keywords::NONE
+                } else {
+                    view.keywords
+                },
+                stats: if key.battlefield {
+                    Stats::default()
+                } else {
+                    Stats {
+                        power: view.power,
+                        toughness: view.toughness,
+                    }
+                },
+            };
+            OBSERVED.with(|rows| rows[slot].set(Some(layers)));
+        }
+        view
+    }
 }
 
 /// Count identical effective creature type sets together. Multiple matching
@@ -2265,6 +2438,18 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         }))
     }
     pub(super) fn object_view(&self, id: CardId) -> ObjectView {
+        self.object_view_with::<false>(id, None)
+    }
+}
+
+impl<W: CharacteristicWorld + ?Sized> CharacteristicQuery<'_, W> {
+    // Keep both the read order and the duplicate work charges in metered
+    // queries. Only the observation pass may reuse intermediate results.
+    fn object_view_with<const OBSERVE: bool>(
+        &self,
+        id: CardId,
+        cached: Option<&ObservedLayers>,
+    ) -> ObjectView {
         let obj = self.object(id);
         let definition = if obj.zone == Zone::Stack {
             self.effective_spell_card(id)
@@ -2272,12 +2457,32 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
             obj.card
         };
         let inset = definition.inset_parent().is_some();
-        let (base, stats) = if inset {
+        let off_board = cached.filter(|layers| !layers.key.battlefield);
+        let (base, stats) = if let Some(layers) = off_board {
+            (layers.stats, layers.stats)
+        } else if inset {
             (Stats::default(), Stats::default())
         } else {
             self.layered_stats(id)
         };
-        let kinds = self.current_kinds(id);
+        let kinds = cached.map_or_else(|| self.current_kinds(id), |layers| layers.kinds);
+        let subtypes = OnceCell::new();
+        let granted_subtypes = || {
+            if OBSERVE {
+                *subtypes.get_or_init(|| {
+                    cached.map_or_else(|| self.granted_subtypes(id), |layers| layers.subtypes)
+                })
+            } else {
+                self.granted_subtypes(id)
+            }
+        };
+        let creature = || {
+            if OBSERVE {
+                kinds & 1 != 0
+            } else {
+                self.is_creature(id)
+            }
+        };
         let entry_controller_this_turn = self.entry_controller_this_turn(self.object_ref(id));
         let loyalty_usage = self.source_loyalty_usage(id, kinds);
         let reference = self.reference(id);
@@ -2308,8 +2513,13 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                 .filter(|_| self.printed_abilities_available(id))
                 .map(Box::new),
             kinds,
-            colors: CharacteristicWorld::colors(self, id),
-            effective_legendary: {
+            colors: cached.map_or_else(
+                || CharacteristicWorld::colors(self, id),
+                |layers| layers.colors,
+            ),
+            effective_legendary: if let Some(layers) = cached {
+                layers.effective_legendary
+            } else {
                 let intrinsic = self
                     .recipe(id)
                     .overrides
@@ -2318,14 +2528,14 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                 let effective = CharacteristicWorld::legendary(self, id);
                 (effective != intrinsic).then_some(effective)
             },
-            snow: CharacteristicWorld::snow(self, id),
-            granted_subtypes: self.granted_subtypes(id),
+            snow: cached.map_or_else(|| CharacteristicWorld::snow(self, id), |layers| layers.snow),
+            granted_subtypes: granted_subtypes(),
             entry_choice: self.raw_entry_value(self.object_ref(id)),
             saddled: self.is_saddled(self.object_ref(id)),
             id,
             reference: self.object_ref(id),
             card: definition,
-            name: CharacteristicWorld::name(self, id),
+            name: cached.map_or_else(|| CharacteristicWorld::name(self, id), |layers| layers.name),
             owner: obj.owner,
             controller: obj.controller,
             battle_protector: self.world.battle_protector(self.object_ref(id)),
@@ -2352,7 +2562,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
             loyalty_uses_with_two_allowed: loyalty_usage.uses_with_extra_permission(),
             loyalty_twice_allowed_for: loyalty_usage.twice_allowed_for(),
             class_level: (obj.zone == Zone::Battlefield
-                && (obj.class_level > 1 || self.granted_subtypes(id).has(definition, "Class")))
+                && (obj.class_level > 1 || granted_subtypes().has(definition, "Class")))
             .then_some(obj.class_level),
             exhausted_abilities: obj.used_abilities & obj.card.exhaust_mask(),
             entered_this_turn: entry_controller_this_turn.is_some(),
@@ -2371,9 +2581,9 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
             power: stats.power,
             toughness: stats.toughness,
             power_above_base: obj.zone == Zone::Battlefield
-                && self.is_creature(id)
+                && creature()
                 && stats.power > base.power,
-            keywords: self.keywords(id),
+            keywords: off_board.map_or_else(|| self.keywords(id), |layers| layers.keywords),
             toxic: self.toxic_value(id),
             // Last-known values describe the whole permanent, not the
             // transformable faces of an individual component (CR 731.2i).

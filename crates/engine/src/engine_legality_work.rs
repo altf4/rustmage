@@ -21,6 +21,11 @@ thread_local! {
     static LEFT: Cell<Option<usize>> = const { Cell::new(None) };
 }
 
+/// Cross-decision memoization must never affect a deterministic work allowance.
+pub(super) fn metered() -> bool {
+    LEFT.get().is_some()
+}
+
 /// Plain vectors in state can be reached through many layers of borrowed
 /// queries. Debit a scan when the vector escapes as a slice, including
 /// `iter`, `contains`, a borrowed `for` loop, or a helper taking `&[T]`.

@@ -651,8 +651,10 @@ fn captured_groves_bounty_negative_probe_expands_no_states() {
     let mut game =
         Game::new(serde_json::from_value(rows.next().unwrap()["arguments"].clone()).unwrap())
             .unwrap();
+    let mut visible = 0;
+    let mut recomputed = 0;
     for row in rows.take(725) {
-        match serde_json::from_value(row["request"].clone()).unwrap() {
+        let viewer = match serde_json::from_value(row["request"].clone()).unwrap() {
             Request::Step {
                 actor,
                 revision,
@@ -660,7 +662,7 @@ fn captured_groves_bounty_negative_probe_expands_no_states() {
                 viewer,
             } => {
                 game.apply_index(actor, revision, index).unwrap();
-                game.observe(viewer);
+                viewer
             }
             Request::Act {
                 actor,
@@ -669,14 +671,23 @@ fn captured_groves_bounty_negative_probe_expands_no_states() {
                 ..
             } => {
                 game.apply(actor, action).unwrap();
-                game.observe(viewer);
+                viewer
             }
-            Request::Observe { viewer } => {
-                game.observe(viewer);
-            }
+            Request::Observe { viewer } => viewer,
             _ => panic!("unexpected request"),
+        };
+        Game::take_observed_characteristic_work();
+        let view = game.observe(viewer);
+        visible += view.objects.len();
+        recomputed += Game::take_observed_characteristic_work();
+        // No merged or phased objects in this trace. A direct view is the
+        // uncached reference, including the non-serialized witnesses.
+        for object in &view.objects {
+            assert_eq!(object, &game.object_view(object.id));
         }
     }
+    eprintln!("Recomputed characteristics for {recomputed} of {visible} visible rows");
+    assert!(recomputed < visible);
     let goal = FundingGoal {
         actor: Player::P1,
         required: [0, 0, 0, 0, 1, 0],
@@ -3283,4 +3294,139 @@ fn priority_activations_share_only_the_unmodified_characteristics() {
     }
     assert!(actions.contains(&Action::TapMana { card: forest }));
     assert!(reads <= 2, "{reads} full evaluations for four activations");
+}
+
+#[test]
+fn observation_reuses_unchanged_characteristics_across_decisions() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let bear = put(&mut game, p, "Grizzly Bears", Zone::Battlefield);
+    let forest = put(&mut game, p, "Forest", Zone::Battlefield);
+    let hidden = put(&mut game, p, "Island", Zone::Hand);
+
+    let first = game.observe(p);
+    assert_eq!(first.objects.len(), 3);
+    act(&mut game, Action::Pass);
+    Game::take_observed_characteristic_work();
+    let second = game.observe(p.other());
+    assert_eq!(second.objects.len(), 2);
+    assert!(second.objects.iter().all(|row| row.id != hidden));
+    assert_eq!(Game::take_observed_characteristic_work(), 0);
+    for id in [bear, forest] {
+        assert_eq!(
+            second.objects.iter().find(|row| row.id == id),
+            first.objects.iter().find(|row| row.id == id)
+        );
+    }
+}
+
+#[test]
+fn observation_invalidates_only_the_animated_incarnation() {
+    use rustmage_core::cards::{
+        AnimationCreatureTypes, AnimationDuration, AnimationSpec, Keywords,
+    };
+    use rustmage_core::engine::characteristic_layers::AnimationTypeMode;
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let first = put(&mut game, p, "Forest", Zone::Battlefield);
+    let second = put(&mut game, p, "Forest", Zone::Battlefield);
+    let before = game.observe(p).objects;
+    let saved = game.snapshot();
+    let mut branch = game.clone();
+    branch.change_object_form(
+        branch.object_ref(first),
+        AnimationSpec {
+            artifact: false,
+            creature_types: AnimationCreatureTypes::Named(&["Elemental"]),
+            base: Some((3, 3)),
+            keywords: Keywords::FLYING,
+            duration: AnimationDuration::Permanent,
+        },
+        AnimationTypeMode::AddCreature,
+    );
+    assert_eq!(branch.revision(), game.revision());
+    Game::take_observed_characteristic_work();
+    let changed = branch.observe(p).objects;
+    assert_eq!(Game::take_observed_characteristic_work(), 1);
+    assert_eq!(
+        changed,
+        [branch.object_view(first), branch.object_view(second)]
+    );
+    assert_eq!(changed[0].kinds & 3, 3);
+    assert_eq!(changed[0].power, 3);
+    assert!(changed[0].keywords.contains(Keywords::FLYING));
+    // An animation can expose an ability witness even on the other Forest.
+    // Its types stay fixed. Both complete rows above must match a fresh query.
+    assert_eq!(changed[1].kinds, before[1].kinds);
+    assert_eq!(changed[1].granted_subtypes, before[1].granted_subtypes);
+    assert_eq!(game.observe(p).objects, before);
+    branch.restore(&saved).unwrap();
+    assert_eq!(branch.observe(p).objects, before);
+    iko::branch(&mut branch, Action::TapMana { card: second });
+    let tapped = branch.observe(p).objects;
+    assert_eq!(tapped[0], before[0]);
+    assert!(tapped[1].tapped);
+    assert_eq!(tapped[1], branch.object_view(second));
+    reject(&mut branch, Action::TapMana { card: second });
+    assert_eq!(branch.observe(p).objects, tapped);
+}
+
+#[test]
+fn observation_rechecks_cross_zone_grants_and_live_stats() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let bear = put(&mut game, p, "Grizzly Bears", Zone::Battlefield);
+    let hand = put(&mut game, p, "Grizzly Bears", Zone::Hand);
+    let grave = put(&mut game, p.other(), "Grizzly Bears", Zone::Graveyard);
+    let before = game.observe(p).objects;
+    let saved = game.snapshot();
+    let nexus = put(&mut game, p, "Maskwood Nexus", Zone::Battlefield);
+    let affected = game.observe(p).objects;
+    for row in &affected {
+        assert_eq!(row, &game.object_view(row.id));
+        if row.id != nexus {
+            assert_eq!(row.has_subtype("Dragon"), row.id != grave);
+        }
+    }
+    assert!(game.observe(p.other()).objects.iter().all(|o| o.id != hand));
+    game.restore(&saved).unwrap();
+    assert_eq!(game.observe(p).objects, before);
+    game.state.objects[bear as usize].counters.plus_one = 2;
+    game.state.objects[grave as usize].counters.plus_one = 1;
+    let modified = game.observe(p).objects;
+    assert_eq!(modified[0].power, 4);
+    assert!(modified[0].power_above_base);
+    assert_eq!(modified[1], before[1]);
+    assert_eq!(modified[2].power, 3);
+    for row in &modified {
+        assert_eq!(row, &game.object_view(row.id));
+    }
+}
+
+#[test]
+fn observation_skips_copy_and_face_down_characteristics() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let original = put(&mut game, p, "Forest", Zone::Battlefield);
+    let before = game.observe(p).objects;
+    let mut branch = game.clone();
+    let mut recipe = CopyRecipe::new(Card::Forest);
+    recipe.overrides = Some(CopyOverrides {
+        kinds: Some(2 | 16),
+        ..CopyOverrides::NONE
+    });
+    branch.set_copy_recipe(branch.object_ref(original), recipe);
+    let copy = branch.observe(p).objects;
+    assert_eq!(copy[0], branch.object_view(original));
+    assert_ne!(copy[0].kinds, before[0].kinds);
+
+    let hidden = put(&mut game, p, "Forest", Zone::Library);
+    let entry = game.manifest_entry(game.object_ref(hidden), p).unwrap();
+    game.stage_entries(vec![entry], None);
+    assert!(!game.advance_entries());
+    let visible = game.observe(p.other()).objects;
+    assert_eq!(visible[0], before[0]);
+    assert_eq!(visible[1], game.object_view(hidden));
+    assert_eq!(visible[1].kinds, 1);
+    assert_ne!(visible[1].name, before[0].name);
 }

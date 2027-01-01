@@ -17500,7 +17500,7 @@ impl Game {
                         self.can_view_hideaway(viewer, reference)
                     })
                     .map(|(i, row)| {
-                        let mut object = query.object_view(i as CardId);
+                        let mut object = query.observed_object_view(i as CardId);
                         if row.exerted_this_turn
                             && matches!(row.zone, Zone::Battlefield | Zone::PhasedOut)
                         {
