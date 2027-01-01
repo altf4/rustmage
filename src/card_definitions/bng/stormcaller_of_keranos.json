@@ -71,5 +71,8 @@
     "response_sha256": "56b2c0be533223c346a29e12ef53aff4e6d31e37588e69783646ae456b2dabb1",
     "oracle_text_sha256": "05cffa6bef5486c6e325c62c40527f97ccd98cb4e3258f96e7c042a01778ccf5"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "bng_black_red_combat_cards::stormcaller_attacks_at_once_and_scries_privately_for_blue_mana"
+  ]
 }

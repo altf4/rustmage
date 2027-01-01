@@ -76,5 +76,9 @@
     "response_sha256": "56b2c0be533223c346a29e12ef53aff4e6d31e37588e69783646ae456b2dabb1",
     "oracle_text_sha256": "c8dee647d6e058808c225c4286b401ccd9e13b60af77c6ece09e3cb030c5985c"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "bng_black_red_combat_cards::aggression_and_finality_allow_one_lethal_damage_then_trample_through",
+    "bng_black_red_combat_cards::finality_prevents_only_necrobites_keyword_and_does_not_erase_printed_abilities"
+  ]
 }

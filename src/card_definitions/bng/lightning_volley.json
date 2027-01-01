@@ -86,5 +86,8 @@
     "response_sha256": "56b2c0be533223c346a29e12ef53aff4e6d31e37588e69783646ae456b2dabb1",
     "oracle_text_sha256": "2be36a3b850dea2cf46ced47102e25420d7911d409d1d4bdd388ff25204d039c"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "bng_black_red_combat_cards::volley_grants_the_present_cohort_one_turn_of_tap_damage_from_each_bearer"
+  ]
 }

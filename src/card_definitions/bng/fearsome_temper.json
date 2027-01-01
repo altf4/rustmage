@@ -91,5 +91,8 @@
     "response_sha256": "56b2c0be533223c346a29e12ef53aff4e6d31e37588e69783646ae456b2dabb1",
     "oracle_text_sha256": "ab32af787d1027ce6ed6ede2c638cfad79fcda43cc555f6d3d399620105a2179"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "bng_black_red_combat_cards::temper_allows_other_blocks_and_does_not_undo_a_declared_block"
+  ]
 }
