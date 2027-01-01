@@ -295,7 +295,7 @@ fn opposing_search_costs_a_creature_and_ten_life_even_on_a_failed_find() {
     let demon = put(&mut g, Q, "Ob Nixilis, Unshackled", Battlefield);
     assert!(
         g.keywords(demon)
-            .contains(Keywords::FLYING | Keywords::TRAMPLE)
+            .contains(Keywords::FLYING.union(Keywords::TRAMPLE))
     );
     let chosen = field(&mut g, "Bear Cub");
     let other = field(&mut g, "Hill Giant");
@@ -377,7 +377,7 @@ fn hornets_count_the_lethal_damage_and_queen_contributes_four_matching_insects()
         assert!(g.has_subtype(id, "Insect"));
         assert!(
             g.keywords(id)
-                .contains(Keywords::FLYING | Keywords::DEATHTOUCH)
+                .contains(Keywords::FLYING.union(Keywords::DEATHTOUCH))
         );
         if id != queen {
             assert_eq!(stats(&g, id), (1, 1));

@@ -265,7 +265,7 @@ fn evidence(
                 assert!(
                     insect
                         .keywords
-                        .contains(Keywords::FLYING | Keywords::DEATHTOUCH)
+                        .contains(Keywords::FLYING.union(Keywords::DEATHTOUCH))
                 );
                 swarm.push(insect.reference);
             }
