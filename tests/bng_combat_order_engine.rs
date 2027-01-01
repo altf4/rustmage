@@ -315,3 +315,91 @@ fn linked_enlist_needs_the_right_release_and_can_pay_between_returns() {
         assert_eq!(stats(&two, attacker), (2, 3));
     }
 }
+
+#[test]
+fn a_linked_enlist_must_keep_its_haste_source_until_the_tap() {
+    let mut g = scenario(P);
+    let bear = put(&mut g, P, "Bear Cub", Zone::Battlefield);
+    let prison = put(&mut g, P, "Temporary Lockdown", Zone::Hand);
+    cast(&mut g, prison, None);
+    settle(&mut g);
+    assert_eq!(g.object_view(bear).zone, Zone::Exile);
+    let ascendancy = put(&mut g, P, "Temur Ascendancy", Zone::Battlefield);
+    let [first, second] = [(); 2].map(|()| put(&mut g, P, "Floodtide Serpent", Zone::Battlefield));
+    let attacker = put(&mut g, P, "Benalish Faithbonder", Zone::Battlefield);
+    select_attackers(&mut g, &[first, second, attacker]);
+    act(&mut g, Action::FinishAttackers);
+    let contributor = Some(g.object_ref(bear));
+    branch(&mut g, Action::ChooseEnlist { contributor });
+    let remove_haste = Action::ChooseAttackReturn {
+        object: g.object_ref(ascendancy),
+    };
+
+    // Check the proposed departure while the creature is still in exile.
+    reject(&mut g, remove_haste.clone());
+    let object = g.object_ref(prison);
+    branch(&mut g, Action::ChooseAttackReturn { object });
+    assert!(g.on_battlefield(bear));
+    assert!(g.keywords(bear).contains(Keywords::HASTE));
+    assert!(!g.object_view(bear).tapped);
+    // The returned creature is still reserved until enlist has been paid.
+    reject(&mut g, remove_haste.clone());
+    let contributor = g.object_ref(bear);
+    branch(&mut g, Action::PayEnlist { contributor });
+    assert!(g.object_view(bear).tapped);
+    branch(&mut g, remove_haste);
+    assert!(!g.keywords(bear).contains(Keywords::HASTE));
+    assert_eq!(g.state.attackers.len(), 3);
+    assert_eq!(g.state.stack.len(), 1);
+    settle(&mut g);
+    assert_eq!(stats(&g, attacker), (3, 3));
+}
+
+#[test]
+fn a_released_copy_can_enlist_only_with_a_hasty_model() {
+    let mut g = scenario(P);
+    let bear = put(&mut g, P, "Bear Cub", Zone::Battlefield);
+    let copy = put(&mut g, P, "Clever Impersonator", Zone::Hand);
+    cast(&mut g, copy, None);
+    act(&mut g, Action::Pass);
+    act(&mut g, Action::Pass);
+    let object = Some(g.object_ref(bear));
+    act(&mut g, Action::ChooseEntryCopy { object });
+    settle(&mut g);
+    assert_eq!(g.object_view(copy).name, "Bear Cub");
+    let prison = put(&mut g, P, "Temporary Lockdown", Zone::Hand);
+    cast(&mut g, prison, None);
+    settle(&mut g);
+    for card in [bear, copy] {
+        assert_eq!(g.object_view(card).zone, Zone::Exile);
+    }
+    let serpent = put(&mut g, P, "Floodtide Serpent", Zone::Battlefield);
+    let attacker = put(&mut g, P, "Benalish Faithbonder", Zone::Battlefield);
+    let enlist = Action::ChooseEnlist {
+        contributor: Some(g.object_ref(copy)),
+    };
+    let mut no_model = g.clone();
+    select_attackers(&mut no_model, &[serpent, attacker]);
+    act(&mut no_model, Action::FinishAttackers);
+    reject(&mut no_model, enlist.clone());
+
+    let model = put(&mut g, P.other(), "Monastery Swiftspear", Zone::Battlefield);
+    select_attackers(&mut g, &[serpent, attacker]);
+    act(&mut g, Action::FinishAttackers);
+    branch(&mut g, enlist);
+    let object = g.object_ref(prison);
+    branch(&mut g, Action::ChooseAttackReturn { object });
+    assert!(g.state.attackers.is_empty());
+    let object = Some(g.object_ref(model));
+    branch(&mut g, Action::ChooseEntryCopy { object });
+    let entrant = g.object_view(copy);
+    assert_eq!(entrant.name, "Monastery Swiftspear");
+    assert_eq!(entrant.controller, P);
+    assert!(entrant.tapped);
+    assert!(!g.object_view(model).tapped);
+    assert!(!g.object_view(bear).tapped);
+    assert_eq!(g.state.attackers.len(), 2);
+    assert_eq!(g.state.stack.len(), 1);
+    settle(&mut g);
+    assert_eq!(stats(&g, attacker), (2, 3));
+}
