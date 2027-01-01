@@ -264,6 +264,62 @@ fn zero_loyalty_payment_compares_against_zero_and_has_no_prompt_without_a_match(
     }
 }
 
+#[test]
+fn a_copied_loyalty_ability_keeps_paid_x_and_rechecks_survivors_after_tribute() {
+    let _rules = fixture_rules::activate(&[(Card::from_name(WALKER).unwrap(), &LINK)]);
+    let mut g = scenario(P);
+    let source = put(&mut g, P, WALKER, Battlefield);
+    g.add_counter(source, CounterKind::Loyalty, 6);
+    let camera = put(&mut g, P, "Peter Parker's Camera", Battlefield);
+    g.add_counter(camera, CounterKind::Film, 1);
+    let giant = put(&mut g, Q, "Pharagax Giant", Hand);
+    let beast = put(&mut g, Q, "Nessian Demolok", Graveyard);
+    let bear = put(&mut g, Q, "Bear Cub", Graveyard);
+    activate(&mut g, source, 1);
+    settle(&mut g);
+    announce_activation(&mut g, source, 2);
+    act(&mut g, Action::ChooseSourceCounterAmount { amount: 5 });
+    if matches!(g.state.pending, Pending::PayCosts { .. }) {
+        pay(&mut g);
+    }
+    let original = g.state.stack.last().unwrap().id;
+    act(
+        &mut g,
+        Action::AnnounceActivate {
+            card: camera,
+            ability: 0,
+            counter_payment: Counters::of(CounterKind::Film, 1),
+        },
+    );
+    aim(&mut g, Target::Stack(original));
+    pay(&mut g);
+    passes(&mut g);
+    if g.legal_actions().contains(&Action::FinishStackTargets) {
+        branch(&mut g, Action::FinishStackTargets);
+    }
+    assert!(g.state.stack.last().unwrap().is_copy);
+    assert_eq!(g.state.stack.last().unwrap().loyalty_x, Some(5));
+    let first = g.object_ref(giant);
+    let invalid = g.object_ref(bear);
+    for (id, amount) in [(giant, 2), (beast, 3)] {
+        passes(&mut g);
+        reject(&mut g, Action::ChooseLinkedExile { object: invalid });
+        if id == beast {
+            reject(&mut g, Action::ChooseLinkedExile { object: first });
+        }
+        let object = g.object_ref(id);
+        branch(&mut g, Action::ChooseLinkedExile { object });
+        assert_eq!(g.actor(), Some(Q));
+        assert_eq!(g.observe(Q).entry_tribute.unwrap().entrant, Some(object));
+        branch(&mut g, Action::ChooseEntryTribute { pay: true });
+        assert_eq!(g.object_view(id).controller, P);
+        assert!(g.has_subtype(id, "Nightmare"));
+        assert_eq!(g.counter_count(id, CounterKind::PlusOne), amount);
+    }
+    settle(&mut g);
+    assert_eq!(g.counter_count(source, CounterKind::Loyalty), 1);
+}
+
 const BATCH: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
@@ -355,5 +411,43 @@ fn an_empty_or_ineligible_exile_batch_offers_no_choice() {
         settle(&mut g);
         assert!(g.state.players[0].library.is_empty());
         assert!(g.state.resolving.is_none());
+    }
+}
+
+#[test]
+fn simultaneous_selected_cards_wait_for_the_opponents_entry_replacement() {
+    let _rules = fixture_rules::activate(&[(Card::Shock, &BATCH)]);
+    let mut g = scenario(P);
+    let spell = put(&mut g, P, "Shock", Hand);
+    let [land, giant, other, _] = ["Swamp", "Pharagax Giant", "Grizzly Bears", "Opt"]
+        .map(|name| put(&mut g, P, name, Library));
+    cast(&mut g, spell, None);
+    passes(&mut g);
+    for id in [giant, land] {
+        let object = g.object_ref(id);
+        branch(&mut g, Action::ChooseEffectObject { object });
+    }
+    branch(&mut g, Action::FinishEffectChoice);
+    assert_eq!(g.actor(), Some(Q));
+    assert_eq!(
+        g.observe(Q).entry_tribute.unwrap().entrant,
+        Some(g.object_ref(giant))
+    );
+    for id in [giant, land, other] {
+        assert_eq!(g.object_view(id).zone, Exile);
+    }
+    for pay in [false, true] {
+        let mut trial = g.clone();
+        branch(&mut trial, Action::ChooseEntryTribute { pay });
+        settle(&mut trial);
+        for id in [giant, land] {
+            assert_eq!(trial.object_view(id).zone, Battlefield);
+        }
+        assert_eq!(trial.object_view(other).zone, Exile);
+        assert_eq!(
+            trial.counter_count(giant, CounterKind::PlusOne),
+            if pay { 2 } else { 0 }
+        );
+        assert_eq!(trial.state.players[1].life, if pay { 20 } else { 15 });
     }
 }

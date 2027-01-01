@@ -169,3 +169,31 @@ fn untargeted_copy_draws_for_the_live_spell_controller() {
     assert_eq!(g.state.players[0].cards_drawn_this_turn, 4);
     assert_eq!(g.state.players[1].cards_drawn_this_turn, 0);
 }
+
+#[test]
+fn exchanging_the_original_spell_in_response_changes_the_retargeting_player() {
+    let _rules = fixture_rules::activate(&[(Card::from_name("Opt").unwrap(), &COPY)]);
+    let mut g = scenario(P);
+    let original = put(&mut g, P, "Shock", Hand);
+    let copy = put(&mut g, P, "Opt", Hand);
+    cast(&mut g, original, Some(Target::Player(Q)));
+    cast(&mut g, copy, Some(Target::Spell(original)));
+    g.change_controller(g.object_ref(original), Q);
+    pass_pair(&mut g);
+    assert_eq!(g.actor(), Some(Q));
+    branch(
+        &mut g,
+        Action::SetStackTarget {
+            index: 0,
+            target: Target::Player(P),
+        },
+    );
+    branch(&mut g, Action::FinishStackTargets);
+    assert_eq!(g.state.stack.len(), 2);
+    assert!(g.state.stack.iter().all(|spell| spell.controller == Q));
+    settle(&mut g);
+    assert_eq!(g.state.players[0].life, 18);
+    assert_eq!(g.state.players[1].life, 18);
+    assert_eq!(g.state.players[0].spells_cast_this_turn, 2);
+    assert_eq!(g.state.players[1].spells_cast_this_turn, 0);
+}
