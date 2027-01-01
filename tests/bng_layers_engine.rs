@@ -505,8 +505,9 @@ fn projected_and_committed_entries_agree_after_the_prohibition_source_is_sacrifi
             assert!(keys.contains(Keywords::VIGILANCE));
             assert!(!keys.contains(Keywords::FLYING));
         };
+        let order: &[usize] = if animated { &[0] } else { &[] };
         assert!(
-            world.commit_projected_entries(vec![movement.clone()], &[0], &mut |entered| {
+            world.commit_projected_entries(vec![movement.clone()], order, &mut |entered| {
                 verify(CharacteristicQuery::in_world(entered).keywords(recipient));
                 entered.cost_departures(&[g.object_ref(source)], Zone::Graveyard, &mut |after| {
                     verify(CharacteristicQuery::in_world(after).keywords(recipient));

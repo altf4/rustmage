@@ -542,6 +542,7 @@ impl FundingState<'_> {
             return false;
         };
         let mut entries_at = projection.entered.len();
+        let mut granted = Keywords::NONE;
         let mut sources = EntrySources::new(projection);
         for m in &moves {
             if m.skipped {
@@ -710,6 +711,11 @@ impl FundingState<'_> {
                     .map(Box::new),
             );
             if m.destination == Zone::Battlefield {
+                // A plain entrant can receive a later grant without having
+                // an intrinsic effect in the timestamp order.
+                if let Some((_, keywords)) = m.keywords_after {
+                    granted = granted.union(keywords);
+                }
                 projection.entered.push(EntryTurnFact {
                     object: source,
                     controller: o.controller,
@@ -777,7 +783,6 @@ impl FundingState<'_> {
         };
         let first_animation = projection.roles.animations.len();
         let first_grant = projection.roles.keyword_effects.len();
-        let mut granted = Keywords::NONE;
         for &i in order {
             let m = &moves[i];
             if m.skipped || m.destination != Zone::Battlefield {
@@ -787,9 +792,6 @@ impl FundingState<'_> {
             let Some(p) = next.entry_projection.as_mut() else {
                 return false;
             };
-            if let Some((_, keywords)) = m.keywords_after {
-                granted = granted.union(keywords);
-            }
             if !Self::entry_has_timestamp(m) {
                 continue;
             }
