@@ -900,3 +900,379 @@ fn spirit_bonds_may_pay_once_per_nontoken_entry_then_sacrifice_a_spirit_for_anot
         assert!(!branch.keywords(enemy).contains(Keywords::INDESTRUCTIBLE));
     }
 }
+
+#[test]
+fn captain_can_send_a_soldier_at_a_different_defender_without_a_second_declared_attacker() {
+    let mut g = scenario(P);
+    play(&mut g, "Military Intelligence");
+    let captain = put(&mut g, P, "Preeminent Captain", Zone::Battlefield);
+    let soldier = put(&mut g, P, "Preeminent Captain", Zone::Hand);
+    let wrong = put(&mut g, P, "Bear Cub", Zone::Hand);
+    let walker = put(&mut g, Q, "Ajani Steadfast", Zone::Battlefield);
+    g.set_counters(walker, Counters::of(CounterKind::Loyalty, 4));
+    assert!(g.keywords(captain).contains(Keywords::FIRST_STRIKE));
+    attack(&mut g, &[captain]);
+    passes(&mut g);
+    let object = g.object_ref(wrong);
+    reject(&mut g, Action::PutHandCreature { object });
+    assert!(!g.observe(Q).objects.iter().any(|row| row.id == soldier));
+    let mut decline = g.clone();
+    act(&mut decline, Action::DeclineHandEntry);
+    assert_eq!(decline.object_view(soldier).zone, Zone::Hand);
+    let object = g.object_ref(soldier);
+    act(&mut g, Action::PutHandCreature { object });
+    let defender = CombatDefender::Planeswalker(g.object_ref(walker));
+    act(&mut g, Action::ChooseHandDefender { defender });
+    assert!(
+        g.state
+            .attackers
+            .iter()
+            .any(|row| row.card == soldier && row.defender == Some(defender))
+    );
+    assert!(g.object_view(soldier).tapped);
+    assert!(!g.state.attacked_this_turn.contains(&g.object_ref(soldier)));
+    assert!(g.state.stack.is_empty());
+    assert_eq!(g.state.players[P.index()].cards_drawn_this_turn, 0);
+}
+
+#[test]
+fn military_intelligence_draws_once_for_two_or_more_declared_attackers_only_on_our_side() {
+    for number in 1..=3 {
+        let mut g = scenario(P);
+        play(&mut g, "Military Intelligence");
+        put(&mut g, Q, "Military Intelligence", Zone::Battlefield);
+        let creatures = [0; 3].map(|_| put(&mut g, P, "Bear Cub", Zone::Battlefield));
+        attack(&mut g, &creatures[..number]);
+        for &id in &creatures[..number] {
+            g.move_object(id, Zone::Graveyard);
+        }
+        settle(&mut g);
+        assert_eq!(
+            g.state.players[P.index()].cards_drawn_this_turn,
+            u64::from(number >= 2)
+        );
+        assert_eq!(g.state.players[Q.index()].cards_drawn_this_turn, 0);
+    }
+}
+
+fn soul_activation(g: &mut Game, id: CardId, graveyard: bool, mana: Mana) {
+    if graveyard {
+        g.move_object(id, Zone::Graveyard);
+    }
+    g.state.players[P.index()].mana = mana;
+    reject(g, activation(id, u16::from(!graveyard)));
+    activate(g, id, u16::from(graveyard), None);
+    assert_eq!(g.state.players[P.index()].mana, [0; 6]);
+    assert_eq!(
+        g.object_view(id).zone,
+        if graveyard {
+            Zone::Exile
+        } else {
+            Zone::Battlefield
+        }
+    );
+}
+
+#[test]
+fn soul_of_theros_buffs_the_team_present_on_resolution_from_both_zones() {
+    let mut g = scenario(P);
+    let soul = play(&mut g, "Soul of Theros");
+    assert!(g.keywords(soul).contains(Keywords::VIGILANCE));
+    assert_eq!(stats(&g, soul), (6, 6));
+    let enemy = put(&mut g, Q, "Bear Cub", Zone::Battlefield);
+    for graveyard in [false, true] {
+        let mut branch = g.clone();
+        soul_activation(&mut branch, soul, graveyard, [2, 0, 0, 0, 0, 4]);
+        let ally = put(&mut branch, P, "Bear Cub", Zone::Battlefield);
+        settle(&mut branch);
+        let late = put(&mut branch, P, "Bear Cub", Zone::Battlefield);
+        assert_eq!(stats(&branch, ally), (4, 4));
+        assert!(branch.keywords(ally).contains(Keywords::FIRST_STRIKE));
+        assert!(branch.keywords(ally).contains(Keywords::LIFELINK));
+        assert_eq!(stats(&branch, enemy), (2, 2));
+        assert_eq!(stats(&branch, late), (2, 2));
+        if !graveyard {
+            assert_eq!(stats(&branch, soul), (8, 8));
+            soul_activation(&mut branch, soul, true, [2, 0, 0, 0, 0, 4]);
+            settle(&mut branch);
+            assert_eq!(stats(&branch, ally), (6, 6));
+            assert_eq!(stats(&branch, late), (4, 4));
+        }
+        branch.finish_cleanup();
+        assert_eq!(stats(&branch, ally), (2, 2));
+        assert_eq!(branch.keywords(ally), Keywords::NONE);
+    }
+}
+
+#[test]
+fn soul_of_ravnica_counts_distinct_colors_of_all_controlled_permanents_on_resolution() {
+    let mut g = scenario(P);
+    let soul = play(&mut g, "Soul of Ravnica");
+    assert_eq!(stats(&g, soul), (6, 6));
+    assert!(g.keywords(soul).contains(Keywords::FLYING));
+    put(&mut g, P, "Island", Zone::Battlefield);
+    let gold = put(&mut g, Q, "Skyknight Legionnaire", Zone::Battlefield);
+    for graveyard in [false, true] {
+        let mut branch = g.clone();
+        soul_activation(&mut branch, soul, graveyard, [0, 2, 0, 0, 0, 5]);
+        let mut empty = branch.clone();
+        settle(&mut empty);
+        assert_eq!(
+            empty.state.players[P.index()].cards_drawn_this_turn,
+            u64::from(!graveyard)
+        );
+        branch.change_controller(branch.object_ref(gold), P);
+        put(&mut branch, P, "Spirit Bonds", Zone::Battlefield);
+        put(&mut branch, P, "Phyrexian Arena", Zone::Battlefield);
+        put(&mut branch, P, "Bear Cub", Zone::Battlefield);
+        settle(&mut branch);
+        assert_eq!(
+            branch.state.players[P.index()].cards_drawn_this_turn,
+            if graveyard { 4 } else { 5 }
+        );
+    }
+}
+
+fn keep_top(g: &mut Game, owner: Player, count: usize) {
+    let library = g.state.players[owner.index()].library.to_vec();
+    for id in library.iter().rev().skip(count) {
+        g.move_object(*id, Zone::Exile);
+    }
+}
+
+#[test]
+fn jace_privately_keeps_the_unchosen_top_card_and_puts_exactly_one_in_the_graveyard_if_available() {
+    for size in 0..=3 {
+        let mut g = scenario(P);
+        let jace = play(&mut g, "Jace, the Living Guildpact");
+        assert_eq!(g.counter_count(jace, CounterKind::Loyalty), 5);
+        let outside = put(&mut g, P, "Hill Giant", Zone::Library);
+        let next = put(&mut g, P, "Bear Cub", Zone::Library);
+        let top = put(&mut g, P, "Serra Angel", Zone::Library);
+        keep_top(&mut g, P, size);
+        activate(&mut g, jace, 0, None);
+        passes(&mut g);
+        assert_eq!(g.counter_count(jace, CounterKind::Loyalty), 6);
+        if size >= 2 {
+            let private = g.observe(P).library_selection.unwrap();
+            assert_eq!((private.minimum, private.maximum), (1, 1));
+            assert!(g.observe(Q).library_selection.is_none());
+            reject(&mut g, Action::FinishLibrarySelection);
+            reject(&mut g, Action::SelectLibrary { card: outside });
+        }
+        let chosen = if size >= 2 { next } else { top };
+        if g.observe(P).library_selection.is_some() {
+            act(&mut g, Action::SelectLibrary { card: chosen });
+            if g.legal_actions().contains(&Action::FinishLibrarySelection) {
+                act(&mut g, Action::FinishLibrarySelection);
+            }
+        }
+        settle(&mut g);
+        assert_eq!(
+            g.state.players[P.index()].library.len(),
+            size.saturating_sub(1)
+        );
+        if size > 0 {
+            assert_eq!(g.object_view(chosen).zone, Zone::Graveyard);
+        }
+        if size >= 2 {
+            assert_eq!(g.state.players[P.index()].library.last(), Some(&top));
+        }
+    }
+}
+
+#[test]
+fn jace_returns_only_another_nonland_permanent_to_its_owner_or_reshuffles_both_players() {
+    let mut g = scenario(P);
+    let jace = play(&mut g, "Jace, the Living Guildpact");
+    let land = put(&mut g, Q, "Island", Zone::Battlefield);
+    let stolen = put(&mut g, Q, "Bear Cub", Zone::Battlefield);
+    g.change_controller(g.object_ref(stolen), P);
+    let mut bounce = g.clone();
+    act(&mut bounce, activation(jace, 1));
+    for illegal in [land, jace] {
+        reject(&mut bounce, target(illegal));
+    }
+    act(&mut bounce, target(stolen));
+    finish_targets(&mut bounce);
+    if matches!(bounce.state.pending, Pending::PayCosts { .. }) {
+        pay(&mut bounce);
+    }
+    settle(&mut bounce);
+    assert_eq!(bounce.object_view(stolen).zone, Zone::Hand);
+    assert_eq!(bounce.hand_count(Q), 1);
+    assert_eq!(bounce.counter_count(jace, CounterKind::Loyalty), 2);
+    let foreign = [Zone::Hand, Zone::Graveyard].map(|zone| put(&mut g, Q, "Serra Angel", zone));
+    let own = [Zone::Hand, Zone::Graveyard].map(|zone| put(&mut g, P, "Shock", zone));
+    g.add_counter(jace, CounterKind::Loyalty, 3);
+    activate(&mut g, jace, 2, None);
+    let before = g.snapshot();
+    settle(&mut g);
+    let after = g.snapshot();
+    g.restore(&before).unwrap();
+    settle(&mut g);
+    assert_eq!(after, g.snapshot());
+    assert_eq!(g.hand_count(P), 7);
+    assert_eq!(g.hand_count(Q), 0);
+    assert_eq!(g.state.players[P.index()].cards_drawn_this_turn, 7);
+    assert_eq!(g.state.players[Q.index()].cards_drawn_this_turn, 0);
+    for card in foreign {
+        assert!(g.state.players[Q.index()].library.contains(&card));
+    }
+    for card in [own[0], own[1], jace] {
+        assert!(matches!(
+            g.object_view(card).zone,
+            Zone::Library | Zone::Hand
+        ));
+    }
+    assert!(g.on_battlefield(land) && g.on_battlefield(stolen));
+}
+
+#[test]
+fn illusory_angel_requires_its_controller_to_have_cast_even_a_countered_spell() {
+    let mut g = scenario(P);
+    let card = put(&mut g, P, "Illusory Angel", Zone::Hand);
+    let land = put(&mut g, P, "Island", Zone::Hand);
+    act(&mut g, Action::PlayLand { card: land });
+    reject(&mut g, Action::AnnounceCast { card });
+    let enemy = put(&mut g, Q, "Shock", Zone::Hand);
+    act(&mut g, Action::Pass);
+    cast(&mut g, enemy, Some(Target::Player(P)));
+    settle(&mut g);
+    reject(&mut g, Action::AnnounceCast { card });
+    let first = put(&mut g, P, "Bear Cub", Zone::Hand);
+    let counter = put(&mut g, Q, "Cancel", Zone::Hand);
+    cast(&mut g, first, None);
+    act(&mut g, Action::Pass);
+    cast(&mut g, counter, Some(Target::Spell(first)));
+    settle(&mut g);
+    assert_eq!(g.object_view(first).zone, Zone::Graveyard);
+    cast(&mut g, card, None);
+    settle(&mut g);
+    assert_eq!(stats(&g, card), (4, 4));
+    assert!(g.keywords(card).contains(Keywords::FLYING));
+}
+
+#[test]
+fn master_keeps_the_choice_secret_and_only_offers_an_eligible_wrongly_guessed_card() {
+    let mut g = scenario(P);
+    let sphinx = put(&mut g, P, "Master of Predicaments", Zone::Battlefield);
+    assert!(g.keywords(sphinx).contains(Keywords::FLYING));
+    let four = put(&mut g, P, "Hill Giant", Zone::Hand);
+    let five = put(&mut g, P, "Jace's Ingenuity", Zone::Hand);
+    let restricted = put(&mut g, P, "Illusory Angel", Zone::Hand);
+    attack(&mut g, &[sphinx]);
+    passes(&mut g);
+    act(&mut g, Action::FinishBlockers);
+    passes(&mut g);
+    assert_eq!(g.state.players[Q.index()].life, 16);
+    passes(&mut g);
+    assert!(g.observe(Q).hand_choice.is_none());
+    let mut public = None;
+    for (card, larger) in [(four, false), (five, true), (restricted, false)] {
+        let mut branch = g.clone();
+        let object = branch.object_ref(card);
+        act(
+            &mut branch,
+            Action::ChooseHandCard {
+                object: Some(object),
+            },
+        );
+        let question = branch.observe(Q).mana_value_guess.unwrap();
+        assert_eq!(question.greater_than, 4);
+        assert_eq!(question.chosen, None);
+        let view = serde_json::to_value(branch.observe(Q)).unwrap();
+        assert_eq!(public.get_or_insert_with(|| view.clone()), &view);
+        let action = Action::CastFreeDuringResolution {
+            object,
+            face: CastFace::Normal,
+        };
+        let mut correct = branch.clone();
+        act(&mut correct, Action::ChooseOptional { accept: larger });
+        reject(&mut correct, action.clone());
+        act(&mut correct, Action::FinishResolutionCasts);
+        act(&mut branch, Action::ChooseOptional { accept: !larger });
+        assert!(branch.observe(Q).resolution_free_casts.is_none());
+        let mut declined = branch.clone();
+        act(&mut declined, Action::FinishResolutionCasts);
+        assert_eq!(
+            serde_json::to_value(correct.observe(Q)).unwrap(),
+            serde_json::to_value(declined.observe(Q)).unwrap()
+        );
+        if card == restricted {
+            reject(&mut branch, action);
+            continue;
+        }
+        act(&mut branch, action);
+        pay(&mut branch);
+        let receipt = branch.state.stack.last().unwrap().cast.unwrap();
+        assert_eq!(receipt.method, CastMethod::Free);
+        assert_eq!(receipt.payment, [0; 6]);
+        act(&mut branch, Action::FinishResolutionCasts);
+        settle(&mut branch);
+        if card == five {
+            assert_eq!(branch.state.players[P.index()].cards_drawn_this_turn, 3);
+        } else {
+            assert!(branch.on_battlefield(card));
+        }
+    }
+}
+
+#[test]
+fn ingenuity_draws_three_privately_on_the_opponents_turn_or_loses_on_the_first_missing_card() {
+    let mut g = scenario(Q);
+    let spell = put(&mut g, P, "Jace's Ingenuity", Zone::Hand);
+    let fresh = ["Bear Cub", "Hill Giant", "Shock"].map(|name| put(&mut g, P, name, Zone::Library));
+    act(&mut g, Action::Pass);
+    cast(&mut g, spell, None);
+    let mut short = g.clone();
+    keep_top(&mut short, P, 2);
+    settle(&mut short);
+    assert_eq!(short.state.players[P.index()].cards_drawn_this_turn, 2);
+    assert!(short.outcome().is_some());
+    settle(&mut g);
+    assert_eq!(g.state.players[P.index()].cards_drawn_this_turn, 3);
+    assert_eq!(g.hand_count(P), 3);
+    assert!(
+        !g.observe(Q)
+            .objects
+            .iter()
+            .any(|row| fresh.contains(&row.id))
+    );
+    for id in fresh {
+        assert_eq!(g.object_view(id).zone, Zone::Hand);
+    }
+}
+
+#[test]
+fn quickling_flashes_in_and_must_sacrifice_itself_unless_another_controlled_creature_returns() {
+    let mut g = scenario(Q);
+    let quickling = put(&mut g, P, "Quickling", Zone::Hand);
+    let other = put(&mut g, Q, "Hill Giant", Zone::Battlefield);
+    act(&mut g, Action::Pass);
+    cast(&mut g, quickling, None);
+    passes(&mut g);
+    assert!(g.keywords(quickling).contains(Keywords::FLYING));
+    assert!(g.state.stack.last().unwrap().targets.is_empty());
+    let mut alone = g.clone();
+    settle(&mut alone);
+    assert_eq!(alone.object_view(quickling).zone, Zone::Graveyard);
+    let stolen = put(&mut g, Q, "Bear Cub", Zone::Battlefield);
+    g.change_controller(g.object_ref(stolen), P);
+    passes(&mut g);
+    for illegal in [quickling, other] {
+        let object = g.object_ref(illegal);
+        reject(&mut g, Action::ChooseEffectObject { object });
+    }
+    let mut skip = g.clone();
+    act(&mut skip, Action::ChooseOptional { accept: false });
+    settle(&mut skip);
+    assert_eq!(skip.object_view(quickling).zone, Zone::Graveyard);
+    assert!(skip.on_battlefield(stolen));
+    let object = g.object_ref(stolen);
+    act(&mut g, Action::ChooseEffectObject { object });
+    settle(&mut g);
+    assert_eq!(g.object_view(stolen).zone, Zone::Hand);
+    assert_eq!(g.hand_count(Q), 1);
+    assert!(g.on_battlefield(quickling));
+}
