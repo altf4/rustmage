@@ -306,8 +306,110 @@ fn attacking_keywords_share_recipients_on_idle_and_attacking_boards() {
             .unwrap_or_else(|| {
                 panic!("repeated attacking grants from {sources} sources across {width} recipients")
             });
+            Game::limit_next_legality_check(150 * g.state.objects.len());
+            g.check_work(|| {
+                let query = g.characteristic_query();
+                assert!(!query.keywords(idle).contains(Keywords::DEATHTOUCH));
+                for &card in &army {
+                    assert_eq!(
+                        query.keywords(card).contains(Keywords::DEATHTOUCH),
+                        attacking && !stolen
+                    );
+                }
+            })
+            .expect("a standalone query should share the attack and grant indexes");
         }
     }
+}
+
+#[test]
+fn subtype_grants_track_effective_types_including_noncreature_kindred() {
+    let p = Player::P0;
+    let lord = Card::from_name("Felhide Petrifier").unwrap();
+    let caller = Card::from_name("Ragemonger").unwrap();
+    let _rules = fixture_rules::activate(&[
+        (lord, &TRAMPLE),
+        (caller, &HASTE),
+        (Card::HillGiant, &OTHERS),
+    ]);
+    let mut g = scenario(p);
+    let source = spawn(&mut g, p, lord, Zone::Battlefield);
+    let inclusive = spawn(&mut g, p, caller, Zone::Battlefield);
+    spawn(&mut g, p, Card::HillGiant, Zone::Battlefield);
+    let changeling = put(&mut g, p, "Universal Automaton", Zone::Battlefield);
+    let unrelated = put(&mut g, p, "Bear Cub", Zone::Battlefield);
+    let kindred = put(&mut g, p, "Boggart Mischief", Zone::Battlefield);
+    let enemy = put(&mut g, p.other(), "Borderland Minotaur", Zone::Battlefield);
+    let pair = Keywords::HASTE.union(Keywords::TRAMPLE);
+    assert!(g.keywords(inclusive).contains(pair));
+    assert!(g.keywords(source).contains(Keywords::HASTE));
+    assert!(!g.keywords(source).contains(Keywords::TRAMPLE));
+    assert!(g.keywords(changeling).contains(pair));
+    for id in [unrelated, kindred, enemy] {
+        assert!(!g.keywords(id).intersects(pair));
+    }
+    let id = g.object_ref(kindred);
+    let mut recipe = CopyRecipe::new(g.object_view(kindred).card);
+    recipe.replacement_subtype = Some(CreatureType::printed("Minotaur"));
+    g.set_copy_recipe(id, recipe);
+    assert!(!g.is_creature(kindred));
+    assert!(g.keywords(kindred).contains(pair));
+    assert!(!g.keywords(kindred).contains(Keywords::VIGILANCE));
+    g.clear_copy_recipe(id);
+    assert!(!g.keywords(kindred).intersects(pair));
+    let item = g.activation_packet(p, unrelated, 0);
+    g.add_creature_types(&item, Subject::Source, &["Minotaur"]);
+    assert!(g.keywords(unrelated).contains(pair));
+    assert_eq!(stats(&g, unrelated), (3, 3));
+}
+
+#[test]
+fn subtype_grants_keep_source_exclusions_and_ability_loss_in_timestamp_order() {
+    let p = Player::P1;
+    let lord = Card::from_name("Felhide Petrifier").unwrap();
+    let caller = Card::from_name("Ragemonger").unwrap();
+    let _rules = fixture_rules::activate(&[(lord, &TRAMPLE), (caller, &HASTE)]);
+    let mut g = scenario(p);
+    let first = spawn(&mut g, p, lord, Zone::Battlefield);
+    let second = spawn(&mut g, p, lord, Zone::Battlefield);
+    let haste = spawn(&mut g, p, caller, Zone::Battlefield);
+    let ally = put(&mut g, p, "Borderland Minotaur", Zone::Battlefield);
+    let enemy = put(&mut g, p.other(), "Borderland Minotaur", Zone::Battlefield);
+    let trample = |g: &Game, card| g.keywords(card).contains(Keywords::TRAMPLE);
+    assert!(trample(&g, first) && trample(&g, second));
+    assert_eq!(stats(&g, ally), (6, 5));
+    g.change_controller(g.object_ref(first), p.other());
+    assert!(!trample(&g, first) && !trample(&g, second));
+    assert!(trample(&g, ally) && trample(&g, enemy));
+    assert_eq!(stats(&g, ally), (5, 4));
+    g.remove_abilities_exact(
+        &[g.object_ref(ally), g.object_ref(haste)],
+        g.object_ref(enemy),
+        p.other(),
+        AnimationDuration::EndOfTurn,
+    );
+    assert!(!trample(&g, ally));
+    assert!(!g.keywords(second).contains(Keywords::HASTE));
+    assert_eq!(stats(&g, ally), (5, 4));
+    spawn(&mut g, p, caller, Zone::Battlefield);
+    assert!(g.keywords(ally).contains(Keywords::HASTE));
+    assert!(!trample(&g, ally));
+    let prohibition = put(
+        &mut g,
+        p.other(),
+        "Archetype of Aggression",
+        Zone::Battlefield,
+    );
+    spawn(&mut g, p, lord, Zone::Battlefield);
+    assert!(!trample(&g, ally) && !trample(&g, second));
+    assert_eq!(stats(&g, ally), (6, 5));
+    g.remove_abilities_exact(
+        &[g.object_ref(prohibition)],
+        g.object_ref(second),
+        p,
+        AnimationDuration::EndOfTurn,
+    );
+    assert!(trample(&g, ally) && trample(&g, second));
 }
 
 #[test]
@@ -481,6 +583,95 @@ fn a_keyword_reader_waits_only_for_providers_that_change_membership() {
                 .collect::<Vec<_>>(),
             expected
         );
+    }
+}
+
+#[test]
+fn keyword_readers_wait_for_the_first_new_member_of_each_subtype() {
+    const MINOTAURS: CardRules = CardRules {
+        effect: Effect::Creature(2, 3),
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Ability,
+            fragments: &[StaticAbilityFragment::KeywordGrant(KeywordGrant::matching(
+                OTHER_MINOTAURS,
+                Keywords::VIGILANCE,
+            ))],
+        }],
+        ..CardRules::EMPTY
+    };
+    const BEARS: CardRules = CardRules {
+        effect: Effect::Creature(3, 3),
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Ability,
+            fragments: &[StaticAbilityFragment::KeywordGrant(KeywordGrant::matching(
+                CreatureFilter::YOURS.with_subtype("Bear"),
+                Keywords::VIGILANCE,
+            ))],
+        }],
+        ..CardRules::EMPTY
+    };
+    let p = Player::P0;
+    let source = Card::from_name("Ragemonger").unwrap();
+    let _rules = fixture_rules::activate(&[(source, &MINOTAURS), (Card::HillGiant, &BEARS)]);
+    for (early, distinct, prohibition) in [
+        (1, false, false),
+        (2, false, false),
+        (2, true, false),
+        (2, false, true),
+        (2, true, true),
+    ] {
+        let mut g = scenario(p);
+        let reader = put(&mut g, p, "Frondland Felidar", Zone::Battlefield);
+        let ally = put(&mut g, p, "Universal Automaton", Zone::Battlefield);
+        let bear = distinct.then(|| put(&mut g, p, "Bear Cub", Zone::Battlefield));
+        for _ in 0..early {
+            spawn(&mut g, p, source, Zone::Battlefield);
+        }
+        let other = put(&mut g, p, "Phenax, God of Deception", Zone::Battlefield);
+        // Prohibitions require the full ordering path. On the additive path
+        // many later copies must not cause repeated dependency scans.
+        let total = if prohibition {
+            put(
+                &mut g,
+                p.other(),
+                "Archetype of Aggression",
+                Zone::Battlefield,
+            );
+            3
+        } else {
+            171
+        };
+        for _ in early..total {
+            spawn(&mut g, p, source, Zone::Battlefield);
+        }
+        let unrelated = spawn(&mut g, p, Card::HillGiant, Zone::Battlefield);
+        let n = g.state.objects.len();
+        Game::limit_next_legality_check(360 * n);
+        let grants = g
+            .check_work(|| g.object_view(ally).abilities.unwrap().grants)
+            .expect("watch each distinct subtype, not every provider");
+        // The overlapping changeling qualifies early. A second lord is
+        // needed to cover the first, and only a separate Bear can make
+        // the later Bear grant change membership.
+        let expected = if early == 1 || distinct {
+            [other, reader]
+        } else {
+            [reader, other]
+        };
+        assert_eq!(
+            grants
+                .iter()
+                .map(|row| row.grantor.card)
+                .collect::<Vec<_>>(),
+            expected,
+            "early={early}, distinct={distinct}, prohibition={prohibition}"
+        );
+        if let Some(id) = bear {
+            assert!(g.keywords(id).contains(Keywords::VIGILANCE));
+        }
+        assert!(!g.keywords(unrelated).contains(Keywords::VIGILANCE));
     }
 }
 
