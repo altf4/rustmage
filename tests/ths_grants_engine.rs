@@ -188,3 +188,135 @@ fn subtype_grant_uses_the_tapped_creature_as_the_damage_source() {
     g.restore(&saved).unwrap();
     assert_eq!(g.snapshot(), saved);
 }
+
+const KNIGHT_PING: CardRules = CardRules {
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Ability,
+        fragments: &[StaticAbilityFragment::SubtypeActivation {
+            subtype: "Knight",
+            creatures_only: true,
+            controlled_only: true,
+            condition: StatValue::Fixed(1),
+            ability: 0,
+        }],
+    }],
+    ..HUMAN_PING
+};
+
+#[test]
+fn unrelated_or_interleaved_grants_do_not_expand_unpayable_subtype_actions() {
+    let _rules = fixture_rules::activate(&[
+        (Card::HillGiant, &HUMAN_PING),
+        (Card::from_name("Bear Cub").unwrap(), &HUMAN_PING),
+        (Card::from_name("Runeclaw Bear").unwrap(), &KNIGHT_PING),
+    ]);
+    let p = Player::P0;
+    for other in [
+        "Satoru Umezawa",
+        "Phenax, God of Deception",
+        "Bear Cub",
+        "Runeclaw Bear",
+    ] {
+        for (sources, recipients) in [(40, 171), (171, 40), (171, 171)] {
+            let mut g = scenario(p);
+            let mut last = 0;
+            for i in 0..sources {
+                let provider = put(&mut g, p, "Hill Giant", Zone::Battlefield);
+                g.state.objects[provider as usize].tapped = true;
+                last = provider;
+                if i == sources / 2 || (matches!(other, "Bear Cub" | "Runeclaw Bear") && i % 2 == 0)
+                {
+                    let extra = put(&mut g, p, other, Zone::Battlefield);
+                    g.state.objects[extra as usize].tapped = true;
+                }
+            }
+            let mut human = 0;
+            for _ in 0..recipients {
+                human = put(&mut g, p, "Youthful Knight", Zone::Battlefield);
+                g.state.objects[human as usize].tapped = true;
+            }
+            let n = g.state.objects.len();
+            Game::limit_next_legality_check(360 * n);
+            let menu = g.legal_action_space();
+            assert!(
+                !menu.manual_actions,
+                "{other} caused repeated work for {sources} grantors and {recipients} tapped creatures"
+            );
+            assert!(
+                !menu
+                    .choices
+                    .iter()
+                    .any(|a| matches!(a, Action::AnnounceSubtypeGrant { .. }))
+            );
+            let request = grant(&g, human, last);
+            for untapped in [false, true] {
+                g.state.objects[human as usize].tapped = !untapped;
+                Game::limit_next_legality_check(360 * n);
+                assert_eq!(
+                    g.check_work(|| g.visit_requested_actions(Some(&request), |a| a == request)),
+                    Some(untapped),
+                    "{other} affected a single subtype activation request"
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn interleaved_grants_preserve_layer_order_and_source_action_order() {
+    let _rules = fixture_rules::activate(&[
+        (Card::HillGiant, &HUMAN_PING),
+        (Card::from_name("Runeclaw Bear").unwrap(), &KNIGHT_PING),
+    ]);
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let human = put(&mut g, p, "Youthful Knight", Zone::Battlefield);
+    let first = put(&mut g, p, "Hill Giant", Zone::Battlefield);
+    let god = put(&mut g, p, "Phenax, God of Deception", Zone::Battlefield);
+    let knight = put(&mut g, p, "Runeclaw Bear", Zone::Battlefield);
+    let last = put(&mut g, p, "Hill Giant", Zone::Battlefield);
+    let offered = |g: &Game| {
+        g.legal_actions()
+            .into_iter()
+            .filter(|a| {
+                matches!(a, Action::AnnounceSubtypeGrant { source, .. }
+                | Action::AnnounceCreatureGrant { source, .. } if source.card == human)
+            })
+            .collect::<Vec<_>>()
+    };
+    let sources = |g: &Game| {
+        g.object_view(human)
+            .abilities
+            .unwrap()
+            .grants
+            .into_iter()
+            .map(|row| row.grantor.card)
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(sources(&g), [first, god, knight, last]);
+    assert_eq!(
+        offered(&g),
+        [
+            grant(&g, human, first),
+            Action::AnnounceCreatureGrant {
+                source: g.object_ref(human),
+                grantor: g.object_ref(god),
+                ability: 0,
+            },
+            grant(&g, human, knight),
+            grant(&g, human, last),
+        ]
+    );
+    g.remove_abilities_exact(
+        &[g.object_ref(human)],
+        g.object_ref(god),
+        p,
+        AnimationDuration::EndOfTurn,
+    );
+    let late = put(&mut g, p, "Runeclaw Bear", Zone::Battlefield);
+    assert_eq!(sources(&g), [late]);
+    assert_eq!(offered(&g), [grant(&g, human, late)]);
+    let stale = grant(&g, human, knight);
+    reject(&mut g, stale);
+}
