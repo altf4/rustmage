@@ -6510,6 +6510,21 @@ impl Game {
                 if self.advance_tap_production_replacement() || self.advance_mana_tap_bonus() {
                     break;
                 }
+                // A return cost can restore a permanent with as-entry
+                // choices. Only the settled board sees the attack event.
+                if let Pending::AttackPayment { player } = self.state.pending
+                    && self.state.combat_payment.as_ref().is_some_and(|payment| {
+                        payment.generic == 0 && payment.return_enchantments == 0
+                    })
+                {
+                    if self.state.entry_batch.is_some()
+                        || self.state.transform_choices.is_some()
+                        || self.state.replacements.is_some()
+                    {
+                        continue;
+                    }
+                    self.finish_combat_payment(player);
+                }
                 // A cost can return a permanent whose trigger needs targets. Settle
                 // the payment before priority can reuse the announcement slot.
                 self.finish_cast_mana_action();

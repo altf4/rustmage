@@ -759,13 +759,12 @@ impl Game {
             .combat_payment
             .as_mut()
             .or_rollback("attack return");
+        // Keep ownership of the declaration until every replacement and
+        // linked return caused by this payment has finished.
         request.return_enchantments -= 1;
-        if request.return_enchantments == 0 {
-            self.finish_combat_payment(actor);
-        }
     }
 
-    fn finish_combat_payment(&mut self, actor: Player) {
+    pub(super) fn finish_combat_payment(&mut self, actor: Player) {
         let context = self
             .state
             .combat_payment

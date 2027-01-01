@@ -826,6 +826,8 @@ fn attack_observers_include_a_copy_returned_while_paying_the_final_cost() {
     let object = game.object_ref(prison);
     branch(&mut game, Action::ChooseAttackReturn { object });
     assert_eq!(game.actor(), Some(Q));
+    assert!(game.state.attackers.is_empty());
+    assert!(game.state.pending_triggers.is_empty());
     reject(&mut game, Action::FinishAttackers);
     let entry = game.snapshot();
     let model = game.object_ref(ravens);
@@ -847,6 +849,36 @@ fn attack_observers_include_a_copy_returned_while_paying_the_final_cost() {
     assert_eq!(game.object_view(copy).zone, Zone::Exile);
     assert_eq!(game.object_view(prison).zone, Zone::Battlefield);
     assert!(!game.object_view(attacker).tapped);
+
+    // A nonfinal return resumes the same declaration after the foreign
+    // entry decision. Both restored observers must then see both attackers.
+    let second = spawn(&mut game, P, Card::GrizzlyBears, Zone::Battlefield);
+    let extra = put(&mut game, P, "Nyxborn Courser", Zone::Battlefield);
+    act(&mut game, Action::Attack { card: second });
+    act(&mut game, Action::FinishAttackers);
+    branch(&mut game, Action::ChooseAttackReturn { object });
+    branch(
+        &mut game,
+        Action::ChooseEntryCopy {
+            object: Some(model),
+        },
+    );
+    assert_eq!(game.actor(), Some(P));
+    assert_eq!(
+        game.observe(P).attack_payment.unwrap().return_enchantments,
+        1
+    );
+    assert!(game.state.attackers.is_empty());
+    reject(&mut game, Action::ChooseAttackReturn { object });
+    let remaining = game.object_ref(extra);
+    branch(&mut game, Action::ChooseAttackReturn { object: remaining });
+    while matches!(game.state.pending, Pending::OrderTriggers { .. }) {
+        choose(&mut game, |a| matches!(a, Action::PutTrigger { .. }));
+    }
+    assert_eq!(game.state.stack.len(), 4);
+    settle(&mut game);
+    assert_eq!(game.state.players[P.index()].life, 16);
+    assert_eq!(game.state.players[Q.index()].life, 24);
 }
 
 #[test]
