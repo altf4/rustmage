@@ -76,5 +76,9 @@
     "response_sha256": "de0cabc8d2c49cedd1b9ccc25f75e02f507df2d28ab14815a44f08400dc1db03",
     "oracle_text_sha256": "a9ec3e6a27b54808572d6e06c05372c55ffbfd3c666833ff6b56683e1b51450d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ths_auras_bestow_cards::bestow_costs_bodies_and_grants_survive_stale_targets_and_detachment",
+    "ths_auras_bestow_cards::boon_satyr_has_flash_in_either_form_and_only_the_aura_gets_the_reduction"
+  ]
 }

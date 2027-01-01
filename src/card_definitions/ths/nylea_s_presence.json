@@ -86,5 +86,8 @@
     "response_sha256": "de0cabc8d2c49cedd1b9ccc25f75e02f507df2d28ab14815a44f08400dc1db03",
     "oracle_text_sha256": "135598761bdce729ac37fca4b8ab119288ca2da5b48b66a2e702b27adef95cdc"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ths_auras_green_cards::nyleas_presence_draws_on_entry_and_gives_the_land_controller_all_five_mana_types"
+  ]
 }

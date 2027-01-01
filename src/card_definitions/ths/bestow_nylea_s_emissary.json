@@ -91,5 +91,9 @@
     "response_sha256": "de0cabc8d2c49cedd1b9ccc25f75e02f507df2d28ab14815a44f08400dc1db03",
     "oracle_text_sha256": "07f6d7ee223ac89ebadf256bbf8001c1633ce94240dcbe437fd0e33aa296ce6d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ths_auras_bestow_cards::bestow_costs_bodies_and_grants_survive_stale_targets_and_detachment",
+    "ths_auras_combat_cards::nyleas_emissary_assigns_one_lethal_with_baleful_eidolon_or_the_bow"
+  ]
 }

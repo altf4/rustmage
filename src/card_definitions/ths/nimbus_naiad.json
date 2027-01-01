@@ -91,5 +91,9 @@
     "response_sha256": "de0cabc8d2c49cedd1b9ccc25f75e02f507df2d28ab14815a44f08400dc1db03",
     "oracle_text_sha256": "f77983162887c5bc925b16a595ddf6c4d35b039fffa3ec8ecb6ba3f8b305587f"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ths_auras_bestow_cards::bestow_costs_bodies_and_grants_survive_stale_targets_and_detachment",
+    "ths_auras_combat_cards::naiad_and_dryad_modify_flying_blocks_until_detachment_or_prohibition"
+  ]
 }

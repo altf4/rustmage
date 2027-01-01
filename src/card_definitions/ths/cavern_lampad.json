@@ -91,5 +91,9 @@
     "response_sha256": "de0cabc8d2c49cedd1b9ccc25f75e02f507df2d28ab14815a44f08400dc1db03",
     "oracle_text_sha256": "c0af08def9d658223873aefc312b4d99bc0f905b33097e2a1f71efd5da9a6a88"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ths_auras_bestow_cards::bestow_costs_bodies_and_grants_survive_stale_targets_and_detachment",
+    "ths_auras_combat_cards::cavern_lampad_uses_the_attackers_own_colors_for_intimidate"
+  ]
 }
