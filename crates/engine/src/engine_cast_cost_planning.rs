@@ -1897,10 +1897,13 @@ impl FundingState<'_> {
             }
             let fee = i128::from(fee?);
             let count = (self.life - 1) / fee;
-            let mut remaining = c.unpaid();
-            if remaining.len() <= MAX_COST_CLAUSES || count == 0 {
+            // Keep the same proof after each committed fee. Replaying
+            // every loss for every next slot would duplicate projected
+            // worlds once the unpaid list drops below the planner limit.
+            if count == 0 {
                 return None;
             }
+            let mut remaining = c.unpaid();
             let prefix = fee * count;
             if !life_loss::cost_payment_allowed(self, c.life_cost_kind, prefix) {
                 return Some(false);
