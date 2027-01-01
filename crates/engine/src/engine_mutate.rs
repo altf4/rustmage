@@ -382,10 +382,17 @@ impl Game {
         debug_assert_eq!(self.object_ref(spell.card), spell);
         let control_watch = self.freeze_control_watch();
         let temporary = self.temporary_copy_row(target);
-        let original_kind = temporary.map_or(object.copy_kind, |row| row.physical_kind);
         let hidden = self.face_down_physical(target);
         let concealed_copy =
             hidden.and_then(|_| ability_evaluation::masked_copy_recipe(self, target).copied());
+        // A fixed token's temporary mask marker is not a creation recipe.
+        let original_kind = if hidden
+            .is_some_and(|card| self.is_masked_fixed_token(target, card, concealed_copy.as_ref()))
+        {
+            CopyKind::None
+        } else {
+            temporary.map_or(object.copy_kind, |row| row.physical_kind)
+        };
         let original = Component {
             object: target,
             card: hidden.unwrap_or_else(|| self.physical_definition(id)),
