@@ -1327,6 +1327,20 @@ impl<'g> FundingState<'g> {
         // Restore the component's own identity, as in commit_planned_zone_move.
         let retained = if let Some(merged) = merge {
             merged.anchor_recipe.as_deref().copied()
+        } else if from == Zone::Battlefield
+            && recipe.is_none()
+            && self.object(after.card).is_copy_token()
+        {
+            // A face-down token's creation recipe stays with the old incarnation
+            // even if its last temporary copy layer has expired under the mask.
+            let masked = ability_evaluation::masked_copy_recipe(self.game, before).copied();
+            if masked.is_none() && self.object(after.card).card.is_token() {
+                // A fixed token needed the token marker only while face down.
+                self.resources[self.resource_by_id[after.card as usize]]
+                    .object
+                    .copy_kind = CopyKind::None;
+            }
+            masked
         } else {
             recipe.filter(|_| !self.object(after.card).loses_copy_recipe_on_move(from))
         };
