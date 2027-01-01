@@ -106,5 +106,9 @@
     "response_sha256": "56b2c0be533223c346a29e12ef53aff4e6d31e37588e69783646ae456b2dabb1",
     "oracle_text_sha256": "f38830d33bbcd6f8ffbd0a5ad4e2412e6e4097234858b6b4182f7cfd46145264"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "bng_green_gods_cards::each_god_needs_seven_symbols_in_its_pair_and_keeps_indestructible",
+    "bng_green_gods_cards::mogis_demands_a_real_sacrifice_only_on_the_opponents_upkeep"
+  ]
 }

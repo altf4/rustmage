@@ -116,5 +116,9 @@
     "response_sha256": "56b2c0be533223c346a29e12ef53aff4e6d31e37588e69783646ae456b2dabb1",
     "oracle_text_sha256": "298d57db8814210c536084835c691484ff2077caa7b9a09e3ca455fd2083931a"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "bng_green_gods_cards::each_god_needs_seven_symbols_in_its_pair_and_keeps_indestructible",
+    "bng_green_gods_cards::phenax_uses_the_tapping_creatures_current_or_last_toughness"
+  ]
 }

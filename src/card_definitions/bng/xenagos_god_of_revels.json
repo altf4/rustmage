@@ -106,5 +106,9 @@
     "response_sha256": "56b2c0be533223c346a29e12ef53aff4e6d31e37588e69783646ae456b2dabb1",
     "oracle_text_sha256": "37e48bd072aa9222c7538aa1943faf1cba89c5fdf577cbd196bb853935bc9941"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "bng_green_gods_cards::each_god_needs_seven_symbols_in_its_pair_and_keeps_indestructible",
+    "bng_green_gods_cards::xenagos_checks_another_controlled_target_and_snapshots_signed_power_each_combat"
+  ]
 }

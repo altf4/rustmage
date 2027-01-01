@@ -101,5 +101,9 @@
     "response_sha256": "56b2c0be533223c346a29e12ef53aff4e6d31e37588e69783646ae456b2dabb1",
     "oracle_text_sha256": "f33983611a8902a517fb3f490ae489ae1d9585b92bdb31c1ece6cc73b569b6d5"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "bng_green_gods_cards::each_god_needs_seven_symbols_in_its_pair_and_keeps_indestructible",
+    "bng_green_gods_cards::karametra_ignores_bestow_but_searches_even_after_a_counterspell"
+  ]
 }

@@ -111,5 +111,10 @@
     "response_sha256": "56b2c0be533223c346a29e12ef53aff4e6d31e37588e69783646ae456b2dabb1",
     "oracle_text_sha256": "69232e83c7a5c0cdc4a8ab63876cff21c372bf08c2715322988a2738ce27ab1a"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "bng_green_gods_cards::each_god_needs_seven_symbols_in_its_pair_and_keeps_indestructible",
+    "bng_green_gods_cards::ephara_distinguishes_previous_incarnations_and_detachment_from_entry",
+    "bng_green_gods_cards::ephara_draws_once_each_upkeep_for_departed_tokens_or_changed_controllers"
+  ]
 }
