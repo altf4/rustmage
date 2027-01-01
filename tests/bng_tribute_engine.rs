@@ -102,6 +102,23 @@ fn opponent_places_tribute_separately_and_payment_survives_rounding_to_zero() {
 }
 
 #[test]
+fn scales_changes_one_entry_even_when_both_players_place_plus_one_counters() {
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &BEAR)]);
+    let mut g = scenario(P0);
+    put(&mut g, P0, "Hardened Scales", Zone::Battlefield);
+    let id = put(&mut g, P0, "Grizzly Bears", Zone::Graveyard);
+    let mut movement = g.entry_move(id, Zone::Battlefield, false);
+    movement.effect_counter = Some((CounterKind::PlusOne, 1));
+    g.stage_entries(vec![movement], None);
+    assert!(g.advance_entries());
+    forks::branch(&mut g, Action::ChooseEntryTribute { pay: true });
+    assert_eq!(g.counter_count(id, CounterKind::PlusOne), 3);
+    for player in [P0, P1] {
+        assert!(g.put_counter_on_source_this_turn(g.object_ref(id), player));
+    }
+}
+
+#[test]
 fn copying_a_tribute_card_offers_payment_after_copy_unless_prohibited() {
     const COPY: CardRules = CardRules {
         effect: Effect::Creature(0, 0),

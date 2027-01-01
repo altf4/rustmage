@@ -109,3 +109,31 @@ fn enchantment_addition_precedes_constellation_and_outlives_the_manifestation_co
         assert_eq!(g.object_view(top).kinds & ENCHANTMENT_KIND, 0);
     }
 }
+
+#[test]
+fn a_revealed_tribute_face_does_not_disclose_a_private_library_slot() {
+    const OFFER: CardRules = CardRules {
+        effect: Effect::Creature(2, 2),
+        extras: &rustmage_core::cards::authored::CardExtras {
+            tribute: Some(1),
+            ..rustmage_core::cards::authored::CardExtras::EMPTY
+        },
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[
+        (Card::from_name("Opt").unwrap(), &DEPLOY),
+        (Card::GrizzlyBears, &OFFER),
+    ]);
+    let mut g = scenario(P0);
+    let id = put(&mut g, P0, "Grizzly Bears", Zone::Library);
+    reveal(&mut g);
+    forks::branch(&mut g, Action::ChooseOptional { accept: true });
+    let opponent = g.observe(P1);
+    let top = opponent.known_library_top[0].unwrap();
+    assert_eq!(top.card, Card::GrizzlyBears);
+    assert_ne!(top.object, g.object_ref(id));
+    assert_eq!(opponent.entry_tribute.unwrap().entrant, None);
+    forks::branch(&mut g, Action::ChooseEntryTribute { pay: true });
+    assert_eq!(g.counter_count(id, CounterKind::Manifestation), 1);
+    assert_eq!(g.counter_count(id, CounterKind::PlusOne), 1);
+}
