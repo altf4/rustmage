@@ -51,5 +51,8 @@
     "response_sha256": "56b2c0be533223c346a29e12ef53aff4e6d31e37588e69783646ae456b2dabb1",
     "oracle_text_sha256": "36d6633252b9f5bc11d3beceddaf79e7d1fc47341ecb45722ea9683d5bc8aa61"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "bng_green_library_cards::peregrination_reveals_both_basics_and_scries_after_the_shuffle_at_every_count"
+  ]
 }

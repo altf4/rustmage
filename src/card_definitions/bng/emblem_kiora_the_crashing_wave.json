@@ -56,5 +56,8 @@
     "response_sha256": "5a9e9120b7038609f375ddf62621aec7df8464470489693d1e0352de00dd334f",
     "oracle_text_sha256": "6cc10a55a130179966964c3175186ab41395b2bbaf1b4c9e887d3e10bc762c4a"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "bng_green_library_cards::kioras_emblem_outlives_her_and_makes_a_kraken_each_friendly_end_step"
+  ]
 }

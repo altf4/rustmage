@@ -86,5 +86,10 @@
     "response_sha256": "56b2c0be533223c346a29e12ef53aff4e6d31e37588e69783646ae456b2dabb1",
     "oracle_text_sha256": "2cdfff15811b3e10ba084d199efe71605ec30b7cf79f2eb899a4a2b0785c7eac"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "bng_green_library_cards::courser_hides_the_next_top_until_the_land_entry_choice_and_reveals_each_draw",
+    "bng_green_library_cards::kiora_and_explore_add_land_plays_even_if_kiora_leaves_before_the_draw",
+    "bng_green_library_cards::courser_rewards_fetched_lands_without_consuming_the_land_play"
+  ]
 }

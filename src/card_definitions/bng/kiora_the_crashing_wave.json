@@ -126,5 +126,10 @@
     "response_sha256": "56b2c0be533223c346a29e12ef53aff4e6d31e37588e69783646ae456b2dabb1",
     "oracle_text_sha256": "8d75de1f8788c19129f69b60b090def12156ce43e4b7abb0f40c6bf4c2a538ad"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "bng_green_library_cards::kiora_and_explore_add_land_plays_even_if_kiora_leaves_before_the_draw",
+    "bng_green_library_cards::kiora_protects_both_directions_across_control_change_until_the_next_turn",
+    "bng_green_library_cards::kioras_emblem_outlives_her_and_makes_a_kraken_each_friendly_end_step"
+  ]
 }
