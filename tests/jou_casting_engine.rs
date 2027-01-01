@@ -507,14 +507,20 @@ fn uniform_creature_discounts_preserve_the_whole_exact_x_domain() {
 fn strive_shares_a_bundle_tax_and_reserves_life_before_ranking_mana_savings() {
     const PROVIDER: CardRules = CardRules {
         effect: Effect::Permanent,
-        ..DISCOUNT
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[
+                StaticAbilityFragment::ControlledInstantSorceryReductionPerTargetCreature(4),
+                StaticAbilityFragment::NoncreatureSpellTax(2),
+            ],
+        }],
+        ..CardRules::EMPTY
     };
     let equipment = Card::from_name("Short Sword").unwrap();
     let _scope = fixture_rules::activate(&[(equipment, &PROVIDER), (Card::Divination, &STRIVE)]);
     let mut game = scenario(P);
-    for _ in 0..3 {
-        spawn(&mut game, P, equipment, Zone::Battlefield);
-    }
+    spawn(&mut game, P, equipment, Zone::Battlefield);
     let tax = put(&mut game, Q, "Kasmina, Enigmatic Mentor", Zone::Battlefield);
     game.add_counter(tax, CounterKind::Loyalty, 5);
     let crab = put(&mut game, Q, "Charix, the Raging Isle", Zone::Battlefield);
@@ -525,8 +531,9 @@ fn strive_shares_a_bundle_tax_and_reserves_life_before_ranking_mana_savings() {
     let card = spawn(&mut game, P, Card::Divination, Zone::Hand);
     game.state.players[P.index()].mana = [0, 2, 0, 0, 0, 0];
     game.state.players[P.index()].life = 4;
-    // The first creature costs one generic mana after the shared tax.
-    // Exactly two can fit by sharing that increase and paying three life once.
+    // One creature costs {2}{U} (two base + two fixed + two shared - four).
+    // A second reduces the remaining generic to zero and adds the other {U}.
+    // Only a Bear and a Dragon fit without a second life fee or Charix's tax.
     let mut short = game.clone();
     short.state.players[P.index()].life = 2;
     reject(&mut short, Action::AnnounceCast { card });
