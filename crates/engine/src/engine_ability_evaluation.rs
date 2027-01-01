@@ -2,8 +2,8 @@
 //! Static candidates stay registered while blank, so leaving the removal source
 //! restores them without a zone change or mutable derived cache.
 use super::ability_order::{
-    GrantCondition, GrantedAbilityKey, GrantedAbilityKind, GrantedManaAbility, LayerSixAction,
-    LayerSixEffect, LayerSixGrant, LayerSixObject, LayerSixResult, ManaGrantOrigin,
+    GrantCondition, GrantedAbilityKey, GrantedAbilityKind, GrantedManaAbility, KeywordCohort,
+    LayerSixAction, LayerSixEffect, LayerSixGrant, LayerSixObject, LayerSixResult, ManaGrantOrigin,
     SharedAbilityRecipients, apply_layer_six,
 };
 use super::ability_world::CharacteristicWorld;
@@ -4324,27 +4324,69 @@ pub(super) fn has_other_ability_effects<W: CharacteristicWorld + ?Sized>(world: 
     other_ability_effects(world, false)
 }
 
+// Only an exact controlled subtype predicate can share the layer-six
+// keyword and layer-seven bonus indexes. Preserve the creature requirement.
+pub(super) fn controlled_subtype_filter(
+    filter: CreatureFilter,
+) -> Option<(crate::cards::CreatureType, bool)> {
+    let name = filter.subtype?;
+    let expected = CreatureFilter {
+        other: filter.other,
+        required_kinds: filter.required_kinds,
+        ..CreatureFilter::YOURS.with_subtype(name)
+    };
+    if filter != expected || !matches!(filter.required_kinds, 0 | crate::cards::CREATURE_KIND) {
+        return None;
+    }
+    Some((
+        crate::cards::CreatureType::from_name(name)?,
+        filter.required_kinds != 0,
+    ))
+}
+
 // A fixed stat bonus can be part of the same printed ability. In that
 // case the shared grant still records whether the group started in layer
 // six, which governs its later stat fragment.
-fn shared_creature_keywords(fragments: &[StaticAbilityFragment]) -> Option<(Keywords, bool)> {
+fn shared_creature_keywords(
+    fragments: &[StaticAbilityFragment],
+) -> Option<(Keywords, bool, KeywordCohort)> {
     use crate::cards::{CREATURE_KIND, KeywordGrant, KeywordRecipients};
     let mut grant = None;
     for fragment in fragments {
         match *fragment {
             StaticAbilityFragment::KeywordGrant(KeywordGrant {
-                recipients:
-                    KeywordRecipients::ControlledPermanents {
-                        kinds: CREATURE_KIND,
-                        other,
-                    },
+                recipients,
                 condition: None,
                 own_turn: false,
                 keywords,
             }) if grant.is_none()
                 && !keywords.intersects(Keywords::DECAYED.union(Keywords::RIOT)) =>
             {
-                grant = Some((keywords, other));
+                let (other, cohort) = match recipients {
+                    KeywordRecipients::ControlledPermanents {
+                        kinds: CREATURE_KIND,
+                        other,
+                    } => (other, KeywordCohort::Creatures),
+                    KeywordRecipients::Matching(filter) => {
+                        let attackers = CreatureFilter {
+                            other: filter.other,
+                            attacking: true,
+                            ..CreatureFilter::YOURS
+                        };
+                        let cohort = if filter == attackers {
+                            KeywordCohort::Attacking
+                        } else {
+                            let (kind, creature_only) = controlled_subtype_filter(filter)?;
+                            KeywordCohort::Subtype {
+                                kind,
+                                creature_only,
+                            }
+                        };
+                        (filter.other, cohort)
+                    }
+                    _ => return None,
+                };
+                grant = Some((keywords, other, cohort));
             }
             StaticAbilityFragment::CreatureGroupBonus { .. } => {}
             _ => return None,
@@ -4858,19 +4900,23 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                 [StaticAbilityFragment::OpposingCreatureKeywordProhibition(keywords)] => {
                     Some(LayerSixAction::CreatureKeywords {
                         player: object.controller.other(),
+                        cohort: KeywordCohort::Creatures,
                         keywords: *keywords,
                         prohibit: true,
                         exclude: None,
                     })
                 }
-                fragments => shared_creature_keywords(fragments).map(|(keywords, other)| {
-                    LayerSixAction::CreatureKeywords {
-                        player: object.controller,
-                        keywords,
-                        prohibit: false,
-                        exclude: other.then_some(id),
-                    }
-                }),
+                fragments => {
+                    shared_creature_keywords(fragments).map(|(keywords, other, cohort)| {
+                        LayerSixAction::CreatureKeywords {
+                            player: object.controller,
+                            cohort,
+                            keywords,
+                            prohibit: false,
+                            exclude: other.then_some(id),
+                        }
+                    })
+                }
             };
             let effect = if let Some(action) = shared_action.filter(|_| enabled) {
                 let index = effects.len();
