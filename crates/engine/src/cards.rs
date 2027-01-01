@@ -13632,7 +13632,7 @@ pub enum ReplacementSpec {
     /// Prevent damage on the exact bearer up to the provider controller's live creature count.
     PreventEquippedDamageByControlledCreatureCount,
     /// Prevent damage above this amount to the controller or each planeswalker they control.
-    CapDamageToControllerOrPlaneswalker(u32),
+    CapDamageToControllerOrPlaneswalker(u16),
     /// Prevent this much of each event to any planeswalker controlled by the provider.
     PreventDamageToControlledPlaneswalkers(u32),
     ConditionalNoncombatDamageToOpponentPlus {
