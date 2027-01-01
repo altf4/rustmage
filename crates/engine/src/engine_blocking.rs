@@ -187,6 +187,7 @@ pub(super) struct StaticBlockRules {
     odd_blockers_only: [bool; 2],
     additional_blocks: [usize; 2],
     attached_flying_only: linear::IdSet,
+    granted_intimidate: linear::IdSet,
     pair_sources: Vec<CardId>,
 }
 
@@ -198,9 +199,28 @@ impl StaticBlockRules {
             odd_blockers_only: [false; 2],
             additional_blocks: [0; 2],
             attached_flying_only: linear::IdSet::default(),
+            granted_intimidate: linear::IdSet::default(),
             pair_sources: Vec::new(),
         };
         let query = std::cell::LazyCell::new(|| game.characteristic_query());
+        // A single spell can grant an ability to the entire battlefield. Read
+        // the metered grant rows once for this visit, regardless of pair count.
+        if let Some(grants) = &game.state.self_granted_abilities {
+            #[cfg(feature = "test-support")]
+            STATIC_BLOCK_RULE_ROWS.set(STATIC_BLOCK_RULE_ROWS.get().saturating_add(grants.len()));
+            for grant in grants.iter() {
+                if grant.kind == SelfGrantedAbilityKind::Intimidate
+                    && grant
+                        .expires_turn
+                        .is_none_or(|turn| turn == game.state.turn)
+                    && query.self_grant_available(grant.recipient, grant.timestamp)
+                {
+                    rules
+                        .granted_intimidate
+                        .insert(linear::identity(Some(grant.recipient)));
+                }
+            }
+        }
         for &source in legality_work::rows(&game.state.static_sources) {
             #[cfg(feature = "test-support")]
             STATIC_BLOCK_RULE_ROWS.set(STATIC_BLOCK_RULE_ROWS.get().saturating_add(1));
@@ -267,6 +287,13 @@ impl StaticBlockRules {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
+    fn intimidate_forbids_block(&self, attacker: CardId, blocker: CardId) -> bool {
+        self.current_kinds(blocker) & crate::cards::ARTIFACT_KIND == 0
+            && ability_world::CharacteristicWorld::colors(self, attacker)
+                & ability_world::CharacteristicWorld::colors(self, blocker)
+                == 0
+    }
+
     fn source_forbids_block(&self, attacker: CardId, blocker: CardId) -> bool {
         if self.active_rule_fragment(blocker, |fragment| match *fragment {
             StaticAbilityFragment::CannotBlockArtifactCreatures => {
@@ -277,15 +304,6 @@ impl Game {
             }
             _ => false,
         }) {
-            return true;
-        }
-        let intimidated = || {
-            self.current_kinds(blocker) & crate::cards::ARTIFACT_KIND == 0
-                && ability_world::CharacteristicWorld::colors(self, attacker)
-                    & ability_world::CharacteristicWorld::colors(self, blocker)
-                    == 0
-        };
-        if self.has_recipient_grant(attacker, SelfGrantedAbilityKind::Intimidate) && intimidated() {
             return true;
         }
         self.state.objects[attacker as usize]
@@ -310,7 +328,9 @@ impl Game {
                                 self.state.objects[blocker as usize].controller,
                             ) > 0
                     }
-                    StaticAbilityFragment::Intimidate => active() && intimidated(),
+                    StaticAbilityFragment::Intimidate => {
+                        active() && self.intimidate_forbids_block(attacker, blocker)
+                    }
                     StaticAbilityFragment::CannotBeBlockedAfterHistoricCast => {
                         let controller = self.state.objects[attacker as usize].controller;
                         self.state.players[controller.index()]
@@ -360,6 +380,10 @@ impl Game {
         let rules = ability_evaluation::static_block_rules(self);
         if (rules.counter_evasion[controller.index()]
             && self.counter_count(attacker, CounterKind::PlusOne) != 0)
+            || (rules
+                .granted_intimidate
+                .contains(linear::identity(Some(self.object_ref(attacker))))
+                && self.intimidate_forbids_block(attacker, blocker))
             || (!attacker_keywords.contains(Keywords::FLYING)
                 && rules
                     .attached_flying_only

@@ -3,7 +3,7 @@ use crate::support::*;
 use rustmage as _;
 use rustmage_core::{
     cards::{
-        authored::{CardRules, one},
+        authored::{CardExtras, CardRules, one},
         *,
     },
     engine::*,
@@ -110,6 +110,97 @@ fn temporary_intimidate_uses_live_colors_and_is_removed_by_ability_loss_or_clean
             AnimationDuration::EndOfTurn,
         );
         act(&mut game, block(green));
+    }
+}
+
+#[test]
+fn intimidate_and_unrelated_fight_grants_share_one_pass_for_all_block_pairs() {
+    const FIGHT: CardRules = CardRules {
+        effect: Effect::Permanent,
+        activated: &[ActivatedAbility::battlefield(
+            ActivationCost::TAP,
+            one(TargetRule::CREATURE),
+            &[Instruction::FightSource],
+        )],
+        extras: &CardExtras {
+            self_granted_activation_templates: &[0],
+            ..CardExtras::EMPTY
+        },
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[(Card::Shock, &FIGHT)]);
+    let p = Player::P0;
+    for (grants, width) in [(40usize, 40usize), (171, 40), (40, 171), (171, 171)] {
+        let mut game = scenario(p);
+        let red = put(&mut game, p.other(), "Hill Giant", Zone::Battlefield);
+        let green = put(&mut game, p.other(), "Bear Cub", Zone::Battlefield);
+        let attackers: Vec<_> = (0..width)
+            .map(|_| put(&mut game, p, "Grizzly Bears", Zone::Battlefield))
+            .collect();
+        let fight_time = game.next_role_timestamp();
+        for _ in 0..grants {
+            let id = put(&mut game, p, "Bear Cub", Zone::Battlefield);
+            game.grant_recipient_ability(
+                game.object_ref(id),
+                Card::Shock,
+                SelfGrantedAbilityKind::Activated { ability: 0 },
+                fight_time,
+                Some(game.state.turn),
+            );
+        }
+        let timestamp = game.next_role_timestamp();
+        for &attacker in attackers.iter().step_by(2) {
+            game.grant_recipient_ability(
+                game.object_ref(attacker),
+                Card::Shock,
+                SelfGrantedAbilityKind::Intimidate,
+                timestamp,
+                Some(game.state.turn),
+            );
+        }
+        // A later ability loss suppresses the old grant. Reacquiring the
+        // ability after that loss creates a new, effective instance.
+        for phase in 0..3 {
+            Game::take_static_block_rule_rows();
+            Game::take_block_pair_checks();
+            Game::limit_next_legality_check(300 * game.state.objects.len());
+            game.check_work(|| {
+                ability_evaluation::during_visit(&game, || {
+                    for (index, &attacker) in attackers.iter().enumerate() {
+                        let intimidated = index % 2 == 0 && !(index == 0 && phase == 1);
+                        assert_eq!(game.can_block_pair(red, attacker), !intimidated);
+                        assert!(game.can_block_pair(green, attacker));
+                    }
+                });
+            })
+            .expect("block pairs share one metered grant pass");
+            assert_eq!(Game::take_block_pair_checks(), 2 * width);
+            assert_eq!(
+                Game::take_static_block_rule_rows(),
+                game.state.static_sources.len()
+                    + grants
+                    + width.div_ceil(2)
+                    + usize::from(phase == 2)
+            );
+            let first = game.object_ref(attackers[0]);
+            if phase == 0 {
+                game.remove_abilities_exact(
+                    &[first],
+                    game.object_ref(red),
+                    p.other(),
+                    AnimationDuration::EndOfTurn,
+                );
+            } else if phase == 1 {
+                let later = game.next_role_timestamp();
+                game.grant_recipient_ability(
+                    first,
+                    Card::Shock,
+                    SelfGrantedAbilityKind::Intimidate,
+                    later,
+                    Some(game.state.turn),
+                );
+            }
+        }
     }
 }
 
