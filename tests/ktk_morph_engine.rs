@@ -421,3 +421,73 @@ fn entry_and_turn_up_watchers_use_the_current_creature_and_exact_incarnation() {
     assert!(game.entry_predicate_matches(EntryPredicate::FaceDown, &source, &entered));
     assert!(!game.entry_predicate_matches(EntryPredicate::FaceDownCreature, &source, &entered));
 }
+
+#[test]
+fn mixed_reveal_morphs_share_removal_and_attachment_checks_within_the_visit() {
+    let _rules = fixture_rules::activate(&[
+        (Card::HillGiant, reveal_rules(ChoiceColor::Red)),
+        (Card::GrizzlyBears, reveal_rules(ChoiceColor::White)),
+    ]);
+    for width in [40, 171] {
+        let mut game = scenario(Q);
+        game.state.players[P.index()].mana = [0; 6];
+        let bear = put(&mut game, Q, "Bear Cub", Zone::Battlefield);
+        let ids: Vec<_> = (0..width)
+            .map(|i| {
+                let card = if i % 2 == 0 {
+                    Card::HillGiant
+                } else {
+                    Card::GrizzlyBears
+                };
+                spawn(&mut game, P, card, Zone::Library)
+            })
+            .collect();
+        let entries = ids
+            .iter()
+            .map(|&id| {
+                game.face_down_entry(game.object_ref(id), P, FaceDownCause::Morph, false)
+                    .unwrap()
+            })
+            .collect();
+        game.stage_entries(entries, None);
+        assert!(!game.advance_entries());
+        let objects: Vec<_> = ids.into_iter().map(|id| game.object_ref(id)).collect();
+        let unrelated = game.object_ref(bear);
+        for i in 0..width {
+            let aura = put(&mut game, Q, "Ray of Frost", Zone::Battlefield);
+            // Both concealed objects start out colorless. Only the first
+            // would be red after turning face up and lose its morph ability.
+            let target = if i < 2 { objects[i] } else { unrelated };
+            game.state.objects[aura as usize].attached_to = Some(target);
+        }
+        let reveal = hand(&mut game, P, "Lightning Helix");
+        game.state.priority = P;
+        let action = |object| Action::TurnFaceUpRevealing { object, reveal };
+        let budget = 512 * game.state.objects.len();
+        Game::limit_next_legality_check(budget);
+        let menu = game.legal_action_space();
+        assert!(
+            !menu.manual_actions,
+            "incomplete morph menu at width {width}"
+        );
+        let offered = menu
+            .choices
+            .iter()
+            .filter(|a| matches!(a, Action::TurnFaceUpRevealing { .. }))
+            .cloned()
+            .collect::<Vec<_>>();
+        assert_eq!(
+            offered,
+            objects[1..].iter().copied().map(action).collect::<Vec<_>>()
+        );
+        reject(&mut game, action(objects[0]));
+        let chosen = action(*objects.last().unwrap());
+        let index = menu.choices.iter().position(|a| *a == chosen).unwrap();
+        let mut indexed = game.clone();
+        Game::limit_next_legality_check(budget);
+        indexed.apply_index(P, indexed.revision(), index).unwrap();
+        Game::limit_next_legality_check(budget);
+        act(&mut game, chosen);
+        assert_eq!(game.snapshot(), indexed.snapshot());
+    }
+}
