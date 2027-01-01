@@ -207,20 +207,7 @@ impl Game {
         let Some((original, origin)) = self.exile_exact_target_for_copy(item, false) else {
             return false;
         };
-        if count == 0 {
-            return false;
-        }
-        let recipe = self.copiable_recipe(original);
-        let remaining = (0..count)
-            .map(|_| {
-                let copy =
-                    self.allocate_card_copy_in_zone(recipe.definition, item.controller, origin);
-                self.set_copy_recipe(copy, recipe);
-                copy
-            })
-            .collect();
-        self.offer_repeated_exact_free_casts(item.controller, remaining, origin);
-        true
+        self.offer_card_copies_free(item.controller, original, origin, count)
     }
 
     pub(super) fn graveyard_symbol_total(&self, cards: &[ObjectRef], color: ChoiceColor) -> u128 {

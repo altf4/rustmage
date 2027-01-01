@@ -3325,6 +3325,12 @@ pub enum EffectChoiceKind {
     CopyRememberedExileCastFree {
         excluded_kinds: u16,
     },
+    /// Choose one exact remembered face-up exile matching any specified type,
+    /// then offer the indicated number of free card-copy casts.
+    CopyRememberedExileCastFreeRepeated {
+        kinds: u16,
+        copies: u16,
+    },
     /// Optionally suspect a creature named by the entry batch and clear this source's designation.
     TransferSuspectToEventCreature,
     /// Select any number of face-up controlled creatures with disguise to exile face down.
@@ -6737,6 +6743,12 @@ pub enum Instruction {
     /// Choose and copy one remembered exile, then offer the copy as a free cast now.
     CopyRememberedExileCastFree {
         excluded_kinds: u16,
+    },
+    /// Choose one exact remembered face-up exile matching any specified type,
+    /// then offer the indicated number of free card-copy casts.
+    CopyRememberedExileCastFreeRepeated {
+        kinds: u16,
+        copies: u16,
     },
     /// Exile a uniform random hand card of the specified player, retaining its exact arrival.
     ExileRandomHandCardRemember(PlayerSet),

@@ -665,3 +665,178 @@ fn linked_damage_rechecks_copied_slots_and_combines_a_creature_walkers_hits() {
     assert_eq!(game.counter_count(walker, CounterKind::Loyalty), 3);
     assert_eq!(game.object_view(walker).damage, 2);
 }
+
+const REPEATED_COPIES: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[
+            Instruction::ExileTopLibrary {
+                players: PlayerSet::Controller,
+                amount: AmountValue::Fixed(10),
+                result: LibraryExile::Remember,
+            },
+            Instruction::CopyRememberedExileCastFreeRepeated {
+                kinds: INSTANT_OR_SORCERY,
+                copies: 3,
+            },
+        ],
+    ),
+    ..CardRules::EMPTY
+};
+
+fn offer_copies(game: &mut Game, card: Card) {
+    let spell = spawn(game, P, card, Zone::Hand);
+    cast(game, spell, None);
+    game.state.players[P.index()].mana = [0; 6];
+    act(game, Action::Pass);
+    act(game, Action::Pass);
+}
+
+fn cast_copy(object: ObjectRef) -> Action {
+    Action::CastExiledDuringResolution {
+        object,
+        face: CastFace::Normal,
+    }
+}
+
+#[test]
+fn copied_exile_choice_is_mandatory_and_only_current_batch_copies_can_be_cast() {
+    let opt = Card::from_name("Opt").unwrap();
+    let _rules = fixture_rules::activate(&[(opt, &REPEATED_COPIES)]);
+    let mut game = scenario(P);
+    let outside = put(&mut game, P, "Shock", Zone::Exile);
+    let private = put(&mut game, P, "Shock", Zone::Library);
+    for _ in 0..7 {
+        put(&mut game, P, "Island", Zone::Library);
+    }
+    let artifact = put(&mut game, P, "Short Bow", Zone::Library);
+    let original = put(&mut game, P, "Shock", Zone::Library);
+    let other = put(&mut game, P, "Divination", Zone::Library);
+    let stale = game.object_ref(original);
+    offer_copies(&mut game, opt);
+    assert_eq!(game.object_view(private).zone, Zone::Library);
+    let physical = game.object_ref(original);
+    let alternate = game.object_ref(other);
+    for viewer in [P, Q] {
+        let seen = game.observe(viewer);
+        assert!(!seen.objects.iter().any(|row| row.id == private));
+        let choice = seen.effect_choice.unwrap();
+        assert!(!choice.optional);
+        assert_eq!(choice.required[P.index()], 1);
+        assert_eq!(choice.candidates.len(), 2);
+        assert!(choice.candidates.contains(&physical));
+        assert!(choice.candidates.contains(&alternate));
+    }
+    for object in [stale, game.object_ref(outside), game.object_ref(artifact)] {
+        reject(&mut game, Action::ChooseEffectObject { object });
+    }
+    reject(&mut game, Action::DeclineEffectPayment);
+    choose_and_restore(&mut game, Action::ChooseEffectObject { object: physical });
+    let copies = game.observe(P).resolution_free_casts.unwrap().remaining;
+    assert_eq!(copies.len(), 3);
+    for (i, &copy) in copies.iter().enumerate() {
+        assert!(!copies[..i].contains(&copy));
+        assert_ne!(copy, physical);
+        assert_eq!(
+            game.object_view(copy.card).card,
+            game.object_view(original).card
+        );
+    }
+    reject(&mut game, cast_copy(physical));
+    reject(&mut game, cast_copy(alternate));
+
+    for count in 0..=3 {
+        let mut branch = game.clone();
+        for &copy in &copies[..count] {
+            choose_and_restore(&mut branch, cast_copy(copy));
+            act(
+                &mut branch,
+                Action::ChooseTarget {
+                    target: Target::Player(Q),
+                },
+            );
+            if matches!(branch.state.pending, Pending::PayCosts { .. }) {
+                pay(&mut branch);
+            }
+            let receipt = branch.state.stack.last().unwrap().cast.unwrap();
+            assert_eq!(
+                (receipt.origin, receipt.method, receipt.payment),
+                (Zone::Exile, CastMethod::Free, [0; 6])
+            );
+            reject(&mut branch, cast_copy(copy));
+        }
+        if count < 3 {
+            act(&mut branch, Action::FinishResolutionCasts);
+        }
+        assert_eq!(branch.state.stack.len(), count);
+        settle(&mut branch);
+        assert_eq!(branch.state.players[Q.index()].life, 20 - 2 * count as i128);
+        for copy in &copies {
+            assert_eq!(branch.state.objects[copy.card as usize].zone, Zone::Outside);
+        }
+        assert_eq!(branch.object_ref(original), physical);
+        assert_eq!(branch.object_view(original).zone, Zone::Exile);
+        assert_eq!(branch.object_ref(other), alternate);
+    }
+}
+
+#[test]
+fn repeated_exile_copies_keep_mandatory_costs_and_force_zero_for_x() {
+    let opt = Card::from_name("Opt").unwrap();
+    let _rules = fixture_rules::activate(&[(opt, &REPEATED_COPIES)]);
+    let mut base = scenario(P);
+    let mut empty = base.clone();
+    offer_copies(&mut empty, opt);
+    assert_eq!(empty.state.pending, Pending::Priority);
+    assert!(empty.state.players[P.index()].library.is_empty());
+
+    let mut variable = base.clone();
+    let x_card = put(&mut variable, P, "Banefire", Zone::Library);
+    offer_copies(&mut variable, opt);
+    let copies = variable.observe(P).resolution_free_casts.unwrap().remaining;
+    assert_eq!(copies.len(), 3);
+    act(&mut variable, cast_copy(copies[1]));
+    reject(&mut variable, Action::ChooseX { value: 1 });
+    if variable
+        .legal_actions()
+        .contains(&Action::ChooseX { value: 0 })
+    {
+        act(&mut variable, Action::ChooseX { value: 0 });
+    }
+    act(
+        &mut variable,
+        Action::ChooseTarget {
+            target: Target::Player(Q),
+        },
+    );
+    if matches!(variable.state.pending, Pending::PayCosts { .. }) {
+        pay(&mut variable);
+    }
+    act(&mut variable, Action::FinishResolutionCasts);
+    settle(&mut variable);
+    assert_eq!(variable.state.players[Q.index()].life, 20);
+    assert_eq!(variable.object_view(x_card).zone, Zone::Exile);
+
+    let answer = put(&mut base, P, "Demand Answers", Zone::Library);
+    let mut unavailable = base.clone();
+    offer_copies(&mut unavailable, opt);
+    assert_eq!(unavailable.state.pending, Pending::Priority);
+    assert_eq!(unavailable.object_view(answer).zone, Zone::Exile);
+
+    let fuel = put(&mut base, P, "Short Bow", Zone::Battlefield);
+    let object = base.object_ref(fuel);
+    offer_copies(&mut base, opt);
+    let copies = base.observe(P).resolution_free_casts.unwrap().remaining;
+    act(&mut base, cast_copy(copies[0]));
+    act(&mut base, Action::ChooseAdditionalCost { object });
+    if matches!(base.state.pending, Pending::CastCosts { .. }) {
+        choose(&mut base, |action| {
+            matches!(action, Action::ChooseCastCost { .. })
+        });
+    }
+    pay(&mut base);
+    assert_eq!(base.object_view(fuel).zone, Zone::Graveyard);
+    reject(&mut base, cast_copy(copies[1]));
+    act(&mut base, Action::FinishResolutionCasts);
+    assert_eq!(base.object_view(answer).zone, Zone::Exile);
+}

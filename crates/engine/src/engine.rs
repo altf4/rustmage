@@ -7807,6 +7807,7 @@ impl Game {
                         | EffectChoiceKind::GraveyardCreaturesOnePerManaValue { .. }
                         | EffectChoiceKind::CopyControlledNonlegendaryPermanent { .. }
                         | EffectChoiceKind::CopyRememberedExileCastFree { .. }
+                        | EffectChoiceKind::CopyRememberedExileCastFreeRepeated { .. }
                         | EffectChoiceKind::ReturnRememberedExileToLibrary
                         | EffectChoiceKind::DeployRememberedExileUnderChooser
                         | EffectChoiceKind::ExcludeExiledCardFromCast { .. }

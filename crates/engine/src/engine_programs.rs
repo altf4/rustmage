@@ -12516,7 +12516,18 @@ impl Game {
                     }
                 }
                 Instruction::CopyRememberedExileCastFree { excluded_kinds } => {
-                    if self.choose_remembered_exile_to_copy(&item, excluded_kinds) {
+                    if self.choose_remembered_exile_to_copy(
+                        &item,
+                        EffectChoiceKind::CopyRememberedExileCastFree { excluded_kinds },
+                    ) {
+                        return Ok(());
+                    }
+                }
+                Instruction::CopyRememberedExileCastFreeRepeated { kinds, copies } => {
+                    if self.choose_remembered_exile_to_copy(
+                        &item,
+                        EffectChoiceKind::CopyRememberedExileCastFreeRepeated { kinds, copies },
+                    ) {
                         return Ok(());
                     }
                 }

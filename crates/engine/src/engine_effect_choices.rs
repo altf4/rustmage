@@ -693,7 +693,11 @@ impl Game {
         {
             return false;
         }
-        if let EffectChoiceKind::CopyRememberedExileCastFree { excluded_kinds } = choice.kind {
+        if matches!(
+            choice.kind,
+            EffectChoiceKind::CopyRememberedExileCastFree { .. }
+                | EffectChoiceKind::CopyRememberedExileCastFreeRepeated { .. }
+        ) {
             return player
                 == match self.state.resolving.as_ref() {
                     Some(value) => value,
@@ -701,7 +705,7 @@ impl Game {
                 }
                 .item
                 .controller
-                && self.remembered_exile_copy_candidate(object, excluded_kinds);
+                && self.remembered_exile_copy_candidate(object, choice.kind);
         }
         if matches!(
             choice.kind,
@@ -4509,13 +4513,17 @@ impl Game {
             let excluded = choice.selected[controller.other().index()].first().copied();
             return self.offer_free_casts_after_exclusion(controller, excluded, maximum_casts);
         }
-        if let EffectChoiceKind::CopyRememberedExileCastFree { excluded_kinds } = choice.kind {
+        if matches!(
+            choice.kind,
+            EffectChoiceKind::CopyRememberedExileCastFree { .. }
+                | EffectChoiceKind::CopyRememberedExileCastFreeRepeated { .. }
+        ) {
             let resolution = self.state.active_resolution_mut();
             let controller = resolution.item.controller;
             let choice = resolution.choice.take().or_rollback("pending choice");
             let selected = choice.selected[controller.index()].first().copied();
             return selected.is_some_and(|object| {
-                self.offer_remembered_exile_copy(controller, object, excluded_kinds)
+                self.offer_remembered_exile_copy(controller, object, choice.kind)
             });
         }
         if matches!(
