@@ -207,6 +207,12 @@ impl Trial<'_> {
     pub fn game(&self) -> &Game {
         self.reference.game()
     }
+    pub(super) fn position(&self) -> SearchPosition {
+        let p = self.game().actor().unwrap();
+        self.live[p.index()]
+            .search_position(p, self.game().revision())
+            .unwrap()
+    }
     pub fn kind(&self) -> K {
         self.game().decision_kind().expect("game ended")
     }

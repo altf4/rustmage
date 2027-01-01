@@ -6,6 +6,8 @@ mod guesses;
 pub(super) fn exercise(audit: &mut Audit) {
     // The same answer can authorize a cast, require a private finish, or
     // leave the controller with a legal cast they decline to make.
+    let mut first_question = None;
+    let mut no_cast = None;
     for (name, greater, castable, cast) in [
         ("Serra Angel", true, false, false),
         ("Grizzly Bears", true, true, false),
@@ -28,6 +30,12 @@ pub(super) fn exercise(audit: &mut Audit) {
         });
         assert_eq!(t.kind(), K::GuessManaValue);
         assert_eq!(t.game().actor(), Some(P1));
+        // Compare all history, including the viewer's serialized legal domains.
+        let position = t.position();
+        assert!(
+            *first_question.get_or_insert_with(|| position.clone()) == position,
+            "the guessing player's evidence leaked the hidden choice"
+        );
         let question = t.game().observe(P1).mana_value_guess.unwrap();
         assert_eq!((question.greater_than, question.chosen), (4, None));
         t.act(Action::ChooseOptional { accept: greater });
@@ -55,7 +63,16 @@ pub(super) fn exercise(audit: &mut Audit) {
         t.act(Action::FinishResolutionCasts);
         assert!(t.game().observe(P0).mana_value_guess.is_none());
         assert_eq!(t.kind(), K::Priority);
-        t.pass();
+        t.act(Action::Pass);
+        if !cast {
+            assert_eq!(t.game().actor(), Some(P1));
+            let position = t.position();
+            assert!(
+                *no_cast.get_or_insert_with(|| position.clone()) == position,
+                "the guessing player's history revealed the reason no spell was cast"
+            );
+        }
+        t.act(Action::Pass);
         assert_eq!(t.game().on_battlefield(chosen.card), cast);
     }
 }
