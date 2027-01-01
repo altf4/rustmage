@@ -106,5 +106,8 @@
     "response_sha256": "56b2c0be533223c346a29e12ef53aff4e6d31e37588e69783646ae456b2dabb1",
     "oracle_text_sha256": "dca3b0c153453f2235bd6f0bfc8359691084a7bdd89bf9b7b0fd97bd9d798b5a"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "bng_bestow_cards::spiteful_returned_drains_the_defending_player_even_when_its_bearer_attacks_a_planeswalker"
+  ]
 }

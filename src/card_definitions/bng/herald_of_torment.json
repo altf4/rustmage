@@ -101,5 +101,8 @@
     "response_sha256": "56b2c0be533223c346a29e12ef53aff4e6d31e37588e69783646ae456b2dabb1",
     "oracle_text_sha256": "1065831db9b54b2f316ae92b5117214e0aeca1c8e38a1faf82cf6d10075c6197"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "bng_bestow_cards::herald_confers_flying_and_charges_only_its_controller_on_upkeep_in_either_form"
+  ]
 }

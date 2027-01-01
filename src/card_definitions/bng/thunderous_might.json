@@ -76,5 +76,8 @@
     "response_sha256": "56b2c0be533223c346a29e12ef53aff4e6d31e37588e69783646ae456b2dabb1",
     "oracle_text_sha256": "9aae3d7c02e9e9dd59c4080c5c54771f32bb62905d1de17d813557599de1a8fe"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "bng_bestow_cards::thunderous_might_counts_its_controllers_current_red_devotion_for_the_triggering_bearer"
+  ]
 }

@@ -71,5 +71,8 @@
     "response_sha256": "56b2c0be533223c346a29e12ef53aff4e6d31e37588e69783646ae456b2dabb1",
     "oracle_text_sha256": "10440e67b5a28473984a9937a9876e7d89ae60dde10740b0faee6b28a8222638"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "bng_bestow_cards::nyxborn_cards_pay_their_distinct_bestow_costs_and_keep_their_bodies_when_detached"
+  ]
 }
