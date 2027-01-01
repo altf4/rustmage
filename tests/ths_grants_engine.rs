@@ -209,6 +209,43 @@ fn a_granted_ability_uses_live_color_permissions_of_the_recipient() {
 }
 
 #[test]
+fn summoning_sick_recipients_share_activation_permission_candidates() {
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &HUMAN_PING)]);
+    let p = Player::P1;
+    for count in [40, 171] {
+        let mut g = scenario(p);
+        let mut source = 0;
+        let mut human = 0;
+        for _ in 0..count {
+            source = put(&mut g, p, "Hill Giant", Zone::Battlefield);
+            human = put(&mut g, p, "Youthful Knight", Zone::Battlefield);
+            g.state.objects[human as usize].summoning_sick = true;
+        }
+        let ping = grant(&g, human, source);
+        Game::limit_next_legality_check(300 * g.state.objects.len());
+        let menu = g.legal_action_space();
+        assert!(
+            !menu.manual_actions,
+            "activation permissions rescanned {count} providers"
+        );
+        assert!(
+            !menu
+                .choices
+                .iter()
+                .any(|action| matches!(action, Action::AnnounceSubtypeGrant { .. }))
+        );
+        reject(&mut g, ping.clone());
+
+        let tyvar = put(&mut g, p, "Tyvar, Jubilant Brawler", Zone::Battlefield);
+        g.add_counter(tyvar, CounterKind::Loyalty, 3);
+        assert!(!g.keywords(human).contains(Keywords::HASTE));
+        assert!(g.legal_actions().contains(&ping));
+        g.change_controller(g.object_ref(tyvar), p.other());
+        reject(&mut g, ping);
+    }
+}
+
+#[test]
 fn static_subtype_grants_only_expand_payable_actions() {
     let _rules = fixture_rules::activate(&[(Card::HillGiant, &HUMAN_PING)]);
     let p = Player::P0;

@@ -15,6 +15,7 @@ mod ths_delayed_returns_engine;
 mod ths_divided_engine;
 mod ths_exile_engine;
 mod ths_fate_engine;
+mod ths_funding_engine;
 mod ths_grants_engine;
 mod ths_lands_engine;
 mod ths_layers_engine;
