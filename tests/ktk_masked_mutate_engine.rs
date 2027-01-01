@@ -123,6 +123,30 @@ fn a_new_top_unmasks_the_lower_mutator_but_not_the_face_down_tokens_abilities() 
 }
 
 #[test]
+fn copy_expiry_under_a_new_top_retains_only_the_face_up_mutators_abilities() {
+    use rustmage_core::engine::temporary_copy::CopyDeadline;
+
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &HOST)]);
+    let (mut game, host, _, _) = merge(false);
+    game.apply_temporary_copy(
+        host,
+        CopyRecipe::new(Card::HillGiant),
+        CopyDeadline::EndOfTurn,
+    );
+    let donor = put(&mut game, P, "Sea-Dasher Octopus", Zone::Hand);
+    mutate(&mut game, host, donor, 1, true);
+    let check = |game: &Game| {
+        let visible = game.object_view(host.card);
+        assert_eq!(visible.name, "Sea-Dasher Octopus");
+        assert!(visible.keywords.contains(Keywords::FLYING));
+        assert!(!visible.keywords.contains(Keywords::VIGILANCE));
+    };
+    check(&game);
+    assert!(game.expire_temporary_copies(true));
+    check(&game);
+}
+
+#[test]
 fn a_concealed_fixed_token_splits_without_acquiring_a_copy_recipe() {
     let soldier = Card::from_name("@token/bro-soldier").unwrap();
     for top in [false, true] {
