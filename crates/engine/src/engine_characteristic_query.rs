@@ -1743,10 +1743,14 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                     haste.source_only.insert(source);
                     continue;
                 }
-                legality_work::charge(haste.shared.len());
-                if let Some((_, _, single)) = haste.shared.iter_mut().find(|(saved, player, _)| {
-                    *player == controller && saved.recipients == grant.recipients
-                }) {
+                if let Some(slot) =
+                    legality_work::rows(&haste.shared)
+                        .iter()
+                        .position(|(saved, player, _)| {
+                            *player == controller && saved.recipients == grant.recipients
+                        })
+                {
+                    let single = &mut haste.shared[slot].2;
                     if *single != Some(source) {
                         *single = None;
                     }
