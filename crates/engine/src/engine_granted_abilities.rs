@@ -239,6 +239,7 @@ impl Game {
                         a.condition.event(),
                         TriggerCondition::SelfCrewsOrSaddles
                             | TriggerCondition::SelfCrewsVehicle
+                            | TriggerCondition::Scried
                             | TriggerCondition::ScryOrSurveil
                             | TriggerCondition::Surveilled
                             | TriggerCondition::FirstSurveilThisTurn

@@ -611,6 +611,7 @@ impl Game {
                 let event = ability.condition.event();
                 let records_bottom = event == TriggerCondition::ScryToBottom && bottom.is_some();
                 let matches = match event {
+                    TriggerCondition::Scried => !surveil,
                     TriggerCondition::ScryOrSurveil => true,
                     TriggerCondition::ScryToBottom => records_bottom,
                     TriggerCondition::Surveilled => surveil,
@@ -1254,7 +1255,8 @@ impl Game {
         }
         if !self.has_trigger(object.card, |a| {
             matches!(a.condition.event(),
-            TriggerCondition::SelfCountersAdded { kind: expected, .. }
+            TriggerCondition::SelfEachCounterAdded(expected)
+            | TriggerCondition::SelfCountersAdded { kind: expected, .. }
             | TriggerCondition::FirstSelfCountersAddedThisTurn { kind: expected }
                 if expected == kind)
         }) {
@@ -1263,6 +1265,18 @@ impl Game {
         let source = self.object_view(object.card);
         for (index, ability) in source.trigger_templates() {
             let qualifies = match ability.condition.event() {
+                TriggerCondition::SelfEachCounterAdded(expected) => {
+                    // Capture the source once, but order and target each occurrence
+                    // separately. Each occurrence also gets its ordinary extra triggers.
+                    if kind == expected && self.queue_trigger(&source, index) && amount > 1 {
+                        let extra = usize::try_from(amount - 1)
+                            .ok()
+                            .and_then(|n| n.checked_mul(source.additional_triggers.checked_add(1)?))
+                            .capacity("individual counter trigger count exhausted");
+                        self.add_event_trigger_multiplicity(extra);
+                    }
+                    continue;
+                }
                 TriggerCondition::SelfCountersAdded {
                     kind: expected,
                     controller_only,
@@ -1808,6 +1822,7 @@ impl Game {
                     | TriggerCondition::YouRolledDice
                     | TriggerCondition::YouRolledNatural(_)
                     | TriggerCondition::DelayedStepIfAnyExiledCards
+                    | TriggerCondition::Scried
                     | TriggerCondition::ScryOrSurveil
                     | TriggerCondition::Surveilled
                     | TriggerCondition::FirstSurveilThisTurn
@@ -2036,6 +2051,7 @@ impl Game {
                     | TriggerCondition::FirstLifeLostThisTurn
                     | TriggerCondition::LifePaid { .. }
                     | TriggerCondition::LifeGainedOrLostOwnTurn
+                    | TriggerCondition::SelfEachCounterAdded(_)
                     | TriggerCondition::SelfCountersAdded { .. }
                     | TriggerCondition::FirstSelfCountersAddedThisTurn { .. }
                     | TriggerCondition::FirstOtherControlledPermanentCountersAddedThisTurn {

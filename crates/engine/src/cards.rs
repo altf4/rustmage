@@ -15794,6 +15794,8 @@ pub enum TriggerCondition {
     ControlledCreatureAttacksOrBlocks,
     /// Schedule-only ability that triggers only while a card from its exact cohort remains exiled.
     DelayedStepIfAnyExiledCards,
+    /// The controller completed a positive scry, independently of cards bottomed.
+    Scried,
     /// The controller completed a positive scry or surveil instruction.
     ScryOrSurveil,
     /// This exact face-up exiled card has this counter at the start of its owner's upkeep.
@@ -16341,6 +16343,8 @@ pub enum TriggerCondition {
         kind: CounterKind,
         excluded_subtype: &'static str,
     },
+    /// A separate trigger for every individual counter actually placed, including on entry.
+    SelfEachCounterAdded(CounterKind),
     SelfCountersAdded {
         kind: CounterKind,
         controller_only: bool,

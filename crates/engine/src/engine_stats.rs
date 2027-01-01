@@ -113,7 +113,8 @@ impl Game {
             ability.condition.origin() == Some(TargetZone::Graveyard)
                 && matches!(
                     ability.condition.event(),
-                    TriggerCondition::ScryOrSurveil
+                    TriggerCondition::Scried
+                        | TriggerCondition::ScryOrSurveil
                         | TriggerCondition::Surveilled
                         | TriggerCondition::FirstSurveilThisTurn
                         | TriggerCondition::ScryToBottom
@@ -444,7 +445,8 @@ impl Game {
             ability.condition.origin() != Some(TargetZone::Graveyard)
                 && matches!(
                     ability.condition.event(),
-                    TriggerCondition::ScryOrSurveil
+                    TriggerCondition::Scried
+                        | TriggerCondition::ScryOrSurveil
                         | TriggerCondition::Surveilled
                         | TriggerCondition::FirstSurveilThisTurn
                         | TriggerCondition::ScryToBottom
