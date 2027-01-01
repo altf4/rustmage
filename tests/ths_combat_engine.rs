@@ -776,6 +776,71 @@ fn check_only_attacker(mut g: Game, last: CardId) {
 }
 
 #[test]
+fn inactive_dash_cast_and_speed_haste_cannot_hide_a_required_attacker() {
+    // Exercise the Tarrasque's cast condition on nonlegendary bodies.
+    let cast = authored::rules(Card::from_name("The Tarrasque").unwrap()).unwrap();
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, cast)]);
+    for name in ["Kolaghan Skirmisher", "Hill Giant", "Gastal Thrillseeker"] {
+        let mut g = scenario(P);
+        g.state.players[P.index()].speed = 3;
+        g.state
+            .combat_rules
+            .get_or_insert_default()
+            .require_attack_until_cleanup = [1, 0];
+        let mut first = None;
+        for _ in 0..64 {
+            let id = put(&mut g, P, name, Zone::Battlefield);
+            first.get_or_insert(id);
+            g.state.objects[id as usize].summoning_sick = true;
+        }
+        let last = put(&mut g, P, "Raging Goblin", Zone::Battlefield);
+        g.state.objects[last as usize].summoning_sick = true;
+        g.state.pending = Pending::Attackers;
+        g.state.step = Step::Attackers;
+        let id = first.unwrap();
+        reject(&mut g, Action::Attack { card: id });
+        let mut active = g.clone();
+        match name {
+            "Kolaghan Skirmisher" => {
+                active.state.objects[id as usize].cast_marker = Some(CastMarker::Dash)
+            }
+            "Hill Giant" => active.state.objects[id as usize].entered_from_cast_spell = true,
+            _ => active.state.players[P.index()].speed = 4,
+        }
+        assert!(
+            active
+                .legal_actions()
+                .contains(&Action::Attack { card: id })
+        );
+        check_only_attacker(g, last);
+    }
+}
+
+#[test]
+fn modified_defender_permission_reserves_the_only_eligible_wall() {
+    let mut g = scenario(P);
+    let provider = put(&mut g, P, "Guardians of Oboro", Zone::Battlefield);
+    g.state.objects[provider as usize].tapped = true;
+    g.state
+        .combat_rules
+        .get_or_insert_default()
+        .require_attack_until_cleanup = [1, 0];
+    for _ in 0..64 {
+        put(&mut g, P, "Wall of Wood", Zone::Battlefield);
+    }
+    let last = put(&mut g, P, "Wall of Wood", Zone::Battlefield);
+    g.state.pending = Pending::Attackers;
+    g.state.step = Step::Attackers;
+    branch(&mut g.clone(), Action::FinishAttackers);
+    let mut counted = g.clone();
+    counted.add_counter(last, CounterKind::PlusOne, 1);
+    check_only_attacker(counted, last);
+    let sword = put(&mut g, Q, "Short Sword", Zone::Battlefield);
+    assert!(g.attach_equipment(g.object_ref(sword), g.object_ref(last)));
+    check_only_attacker(g, last);
+}
+
+#[test]
 fn inactive_haste_conditions_do_not_make_sick_creatures_candidates() {
     for provider in ["Barbarian Class", "Keldon Strike Team"] {
         let (g, last) = army_with_haste_source(provider, "Raging Goblin");
