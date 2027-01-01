@@ -8427,10 +8427,123 @@ impl Game {
     ) -> bool {
         let needed = self.attack_returns_due();
         needed == 0
-            || Self::attack_return_candidates(world, player)
-                .take(needed)
-                .count()
-                == needed
+            || ability_evaluation::during_visit(world, || {
+                Self::enough_attack_returns(world, player, needed, None)
+            })
+    }
+
+    // CR 508.1j and 610.3. Each cost is paid separately. An enchantment
+    // returned for one cost can immediately release others for later costs.
+    // Count public links only for a shortfall, without simulating choices,
+    // granting mana or using any triggers that would have to resolve first.
+    fn enough_attack_returns<W: CharacteristicWorld + ?Sized>(
+        world: &W,
+        player: Player,
+        needed: usize,
+        departing: Option<ObjectRef>,
+    ) -> bool {
+        let links = &world.game().state.exile_links;
+        let mut sources = linear::IdSet::default();
+        let available = Self::attack_return_candidates(world, player)
+            .take(needed)
+            .inspect(|&id| {
+                if !links.is_empty() {
+                    sources.insert(linear::identity(Some(world.reference(id))));
+                }
+            })
+            .count();
+        if available == needed {
+            return true;
+        }
+        let missing = needed - available;
+        if missing > links.len() || available == 0 && departing.is_none() {
+            return false;
+        }
+        // A projected control source has already left this world, but its
+        // release belongs to the same cost and the links are still public.
+        if let Some(source) = departing
+            && world.reference(source.card) != source
+        {
+            sources.insert(linear::identity(Some(source)));
+        }
+        let hidden = world.game().face_down_exile_identities();
+        let exiles_creatures = std::cell::LazyCell::new(|| world.exiles_uncast_creature_entries());
+        let mut counted = linear::IdSet::default();
+        let mut auras = Vec::new();
+        for link in legality_work::rows(links) {
+            let id = link.exiled.card;
+            let key = linear::identity(Some(link.exiled));
+            if link.return_zone != Zone::Battlefield
+                || !sources.contains(linear::identity(Some(link.source)))
+                || hidden.contains(key)
+                || world.reference(id) != link.exiled
+            {
+                continue;
+            }
+            let object = world.object(id);
+            if object.zone != Zone::Exile || object.owner != player || !object.is_card() {
+                continue;
+            }
+            let card = object.card.front_face();
+            let kinds = card.kind_mask();
+            if kinds & crate::cards::ENCHANTMENT_KIND == 0
+                || kinds & crate::cards::CREATURE_KIND != 0 && *exiles_creatures
+                || world.battlefield_entry_prohibited(id, kinds, false)
+            {
+                continue;
+            }
+            if card.aura().is_some() || card.enchants_player() {
+                // Auras entering together cannot attach to each other or
+                // to the departed source. Bound distinct host scans per
+                // world, sharing a witness for repeated identical Auras.
+                let key = (card, link.source);
+                let legal = if let Some((_, legal)) =
+                    legality_work::rows(&auras).iter().find(|(k, _)| *k == key)
+                {
+                    *legal
+                } else {
+                    if auras.len() == combat_menu::CLASSES {
+                        continue;
+                    }
+                    let legal = Self::attack_return_aura_has_host(world, player, card, link.source);
+                    auras.push((key, legal));
+                    legal
+                };
+                if !legal {
+                    continue;
+                }
+            }
+            if counted.insert(key) && counted.len() == missing {
+                return true;
+            }
+        }
+        false
+    }
+
+    fn attack_return_aura_has_host<W: CharacteristicWorld + ?Sized>(
+        world: &W,
+        player: Player,
+        card: Card,
+        source: ObjectRef,
+    ) -> bool {
+        if card.enchants_player() {
+            return [player, player.other()].into_iter().any(|target| {
+                ability_world::player_aura_can_enchant(world, card, card.name(), player, target)
+            });
+        }
+        (0..world.game().state.objects.len()).any(|index| {
+            legality_work::charge(1);
+            let target = world.reference(index as CardId);
+            target != source
+                && ability_world::aura_can_enchant(
+                    world,
+                    card,
+                    player,
+                    card.colors(),
+                    GrantedSubtypes::default,
+                    target,
+                )
+        })
     }
 
     fn combat_costs_payable_in<W: CharacteristicWorld + ?Sized>(
@@ -8527,11 +8640,10 @@ impl Game {
                 projections += 1;
                 let world = state.get_or_init(|| FundingState::from_game(self, goal));
                 if !world.cost_departures(&[object], Zone::Hand, &mut |next| {
-                    self.enlist_payable_in(next, goal.actor)
-                        && Self::attack_return_candidates(next, goal.actor)
-                            .take(due - 1)
-                            .count()
-                            == due - 1
+                    ability_evaluation::during_visit(next, || {
+                        self.enlist_payable_in(next, goal.actor)
+                            && Self::enough_attack_returns(next, goal.actor, due - 1, Some(object))
+                    })
                 }) {
                     return false;
                 }
