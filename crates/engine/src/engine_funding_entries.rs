@@ -1206,22 +1206,31 @@ impl FundingState<'_> {
         }
         next.refresh_control_projection();
         next.refresh_designation_projection();
-        for m in &moves {
-            if m.skipped || m.destination != Zone::Battlefield {
-                continue;
-            }
-            let source = next.reference(m.before.id);
-            let kinds = CharacteristicWorld::kinds(&next, source.card);
-            let controller = next.object(source.card).controller;
-            let creature_types = if kinds & (1 | 128) != 0 {
-                entry_history::EntryCreatureTypes::capture(
-                    next.definition(source.card),
-                    next.subtypes(source.card),
-                )
-                .0
-            } else {
-                Default::default()
-            };
+        // All simultaneous entrants see the same settled control and type
+        // layers. Share their subtype provider index before writing history.
+        let arrivals = ability_evaluation::during_visit(&next, || {
+            legality_work::rows(&moves)
+                .iter()
+                .filter(|m| !m.skipped && m.destination == Zone::Battlefield)
+                .map(|m| {
+                    let id = m.before.id;
+                    let source = next.reference(id);
+                    let kinds = CharacteristicWorld::kinds(&next, id);
+                    let controller = next.object(id).controller;
+                    let creature_types = if kinds & (1 | 128) != 0 {
+                        entry_history::EntryCreatureTypes::capture(
+                            next.definition(id),
+                            next.subtypes(id),
+                        )
+                        .0
+                    } else {
+                        Default::default()
+                    };
+                    (m, source, kinds, controller, creature_types)
+                })
+                .collect::<Vec<_>>()
+        });
+        for (m, source, kinds, controller, creature_types) in arrivals {
             let Some(projection) = next.entry_projection.as_mut() else {
                 return false;
             };

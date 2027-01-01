@@ -3653,19 +3653,26 @@ impl Game {
     // One immutable traversal represents one prospective entrant. Its
     // characteristics are independent of the host being considered. Do not
     // project the battlefield until a potential recipient makes it necessary.
-    fn aura_hosts<'a>(
+    pub(super) fn aura_host_test<'a>(
+        &'a self,
+        movement: &'a EntryMove,
+    ) -> impl Fn(&ObjectRef) -> bool + 'a {
+        let preview = std::cell::LazyCell::new(move || {
+            self.ghost_entry_preview(&movement.replacement_preview())
+        });
+        move |&target| {
+            legality_work::charge(1);
+            movement.can_enter_attached_to(self, target, || preview.as_ref())
+        }
+    }
+    pub(super) fn aura_hosts<'a>(
         &'a self,
         movement: &'a EntryMove,
         only: Option<ObjectRef>,
     ) -> impl Iterator<Item = ObjectRef> + 'a {
-        let preview = std::cell::LazyCell::new(move || {
-            self.ghost_entry_preview(&movement.replacement_preview())
-        });
         self.entry_candidate_ids(only)
             .map(|id| self.object_ref(id as CardId))
-            .filter(move |&target| {
-                movement.can_enter_attached_to(self, target, || preview.as_ref())
-            })
+            .filter(self.aura_host_test(movement))
     }
     pub(super) fn aura_entry_candidates(
         &self,

@@ -309,9 +309,11 @@ distinguishes them. A player can supply a raw pair beyond that menu.
 
 After paying mana, players can pay announced enlist and exert costs before,
 between or after enchantment returns. A return can release an exiled
-permanent immediately. Check public links for additional payments and
-preserve the exact contributors, Aura hosts and copy choices that a payment
-depends on. Project departures when an enchantment controls another
+permanent immediately. Check public links for additional payments. Evaluate
+entry control replacements on the board after the source leaves, including
+replacements acquired by copying. Keep the owner in each form's cache key.
+Preserve the exact contributors, Aura hosts and copy choices that each
+payment depends on. Project departures when an enchantment controls another
 permanent, a contributor is reserved or the remaining costs require a
 linked return. The indexed menu checks up to 64 such departures. An exact
 raw return receives its own check. A projected board checks up to 64
@@ -322,17 +324,60 @@ to 64 each. These limits can omit a payment requiring a later witness.
 Enlist can reserve a public exiled card that would return untapped with
 haste. Check entry replacements individually, then evaluate creature type
 and haste with the public cards released together. The menu previews up to
-64 linked candidates and 64 copy models. Reaching the copy limit or omitting
-a candidate or departure sets `manual_actions` for the deciding player.
-An exact proposal gets its own preview budget. A reservation follows the
-exact card into play. A permanent already in play may also qualify if
-returning an Aura restores its creature type or a released permanent
-grants haste. For these deferred taps the menu checks up to 64 departures
-for a common payment opportunity. A batch shares host and replacement
-checks across equivalent public entrants and bounds expensive forms to 64.
+64 linked candidates and 64 copy models. In the enlist and attack-payment
+menus, reaching the copy limit or skipping a candidate or departure sets
+`manual_actions` for the deciding player. This includes checks made while
+paying the attack tax.
+
+If the return inventory needs an enlisted copy as a later enchantment
+payment, require one entry form that can pay both costs. It must enter
+untapped under the attacker’s control, have haste as a creature and be
+an enchantment on the same projected board. The player can tap it before
+returning it. Index the announced objects by exact exile identity and
+cache reserved and unreserved copies separately. Repeat this check after
+mana funding and each proposed departure, within the same copy model
+budget used for the return inventory.
+
+An exact proposal gets its own preview budget. A permanent already in play
+may also qualify if returning an Aura restores its creature type or a
+released permanent grants haste. Check for deferred taps between
+successive departures.
+When a public exiled creature needs a second release to gain haste, the
+preview follows its exact exile object into play. Index waiting objects
+once per batch and check up to 64 distinct entry forms for untapped entry.
+After control effects settle, capture all simultaneous entrants’ types in
+one immutable visit so they share the same subtype provider index.
+Carry their new battlefield identities forward even if neither departure
+alone could enable the tap.
+
+For one waiting copier and two returns, keep one pair of sources. Honor
+the player's first payment. Otherwise release the other source first so
+that its entrants can serve as models. If the copier enters first, freeze
+each tested model before the later release and check for haste afterward.
+These checks share the same departure, model and host allowances. The
+first batch uses its first valid host assignment. This preview can miss
+lines requiring another partner, multiple copy choices or a longer chain.
+
+The preview budgets 64 departures and 64 alternate host assignments.
+First check whether one departure enables all remaining taps.
+Otherwise retain the departure with the most proven taps, breaking ties
+in menu order, even when the best score is zero. Each step spends one of
+the remaining returns. After a failed tap, score only the first 64
+contributors and carry unchecked obligations forward. Never backtrack.
+
+A batch shares host and replacement checks across equivalent public
+entrants and bounds expensive forms to 64. Prefer the waiting creature
+when there is just one. For multiple creatures, also check an assignment
+pairing up to 64 incoming Auras with waiting creatures in order. Test
+other hosts lazily and stop on the first success. Each distinct Aura
+form shares one preview across recipients. The preview can miss other
+assignments and payment orders.
+If one batch exceeds the form limit, mark the menu partial and keep
+checking unrelated departures.
+
 The tap itself requires present eligibility. Recheck haste after each
-proposed departure, including removing a
-grant or a possible copy model. Finish the declaration after replacement
+proposed departure, including removal of a grant or a possible copy
+model. Finish the declaration after replacement
 choices and linked entries so that the right permanents observe each cost
 and the attack itself.
 
