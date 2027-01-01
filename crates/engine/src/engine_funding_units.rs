@@ -140,6 +140,7 @@ impl Inventory {
         purpose: mana_lots::Purpose,
         outstanding: &mut [u64; 6],
         flexible: Option<&[u128; 64]>,
+        preserve_sources: bool,
     ) {
         let start = range.start;
         let modes = &self.outputs[range];
@@ -156,9 +157,23 @@ impl Inventory {
                 > 1
         });
         if bundled {
-            let mode =
+            let mut mode =
                 (linked_planner().choose_bundle)(modes, *outstanding, self.need[GENERIC], flexible)
                     .or_rollback("finish source");
+            let chosen = &modes[mode];
+            if preserve_sources
+                && chosen.sacrifice
+                && let Some(other) = modes.iter().position(|m| {
+                    !m.sacrifice
+                        && m.life == chosen.life
+                        && m.mana == chosen.mana
+                        && m.quality == chosen.quality
+                        && m.bonus.total == chosen.bonus.total
+                        && m.bonus.lots == chosen.bonus.lots
+                })
+            {
+                mode = other;
+            }
             let output = &modes[mode];
             // Record triggered mana separately so it keeps its own snow
             // status and spending restriction.
@@ -197,7 +212,16 @@ impl Inventory {
             }
             return;
         }
-        for (i, output) in modes.iter().enumerate() {
+        // A slot retains the first mode at each lowest life price. While
+        // an attack still needs enchantments, give taps the tie even when
+        // sacrifice is printed first. Retain all distinct prices and colors.
+        let preferred = modes
+            .iter()
+            .enumerate()
+            .filter(|(_, m)| !preserve_sources || !m.sacrifice);
+        let deferred = if preserve_sources { modes } else { &[] };
+        let sacrifices = deferred.iter().enumerate().filter(|(_, m)| m.sacrifice);
+        for (i, output) in preferred.chain(sacrifices) {
             let snow = output.quality.is_some_and(|q| q.snow_source);
             let locked = output
                 .quality
@@ -465,7 +489,13 @@ impl<'g> Search<'_, 'g> {
             }
         }
         for range in groups {
-            inventory.finish_source(range, payment.purpose, &mut outstanding, flexible.as_ref());
+            inventory.finish_source(
+                range,
+                payment.purpose,
+                &mut outstanding,
+                flexible.as_ref(),
+                due != 0,
+            );
         }
         // Preserve an Aura, type grant or other material when an equivalent
         // payment can use a tap that leaves its producer on the battlefield.
