@@ -6210,9 +6210,10 @@ impl Game {
         if self.semantic_actor().is_none() {
             return false;
         }
+        let mut partial = false;
         match transaction::advisory(|| {
             self.check_work(|| {
-                self.visit_actions(|a| {
+                self.visit_actions_at(None, 0, &mut partial, |a| {
                     out.push(a);
                     false
                 })
@@ -6220,6 +6221,7 @@ impl Game {
         }) {
             Ok(visited) => {
                 visited.is_none()
+                    || partial
                     || self.manual_combat()
                     || matches!(
                         self.state.pending,
@@ -6604,7 +6606,7 @@ impl Game {
         let mut found = None;
         transaction::attempt(|| {
             self.check_work(|| {
-                self.visit_actions_at(None, index, |a| {
+                self.visit_actions_at(None, index, &mut false, |a| {
                     found = Some(a);
                     true
                 });
@@ -6891,12 +6893,13 @@ impl Game {
         proposed: Option<&Action>,
         emit: impl FnMut(Action) -> bool,
     ) -> bool {
-        self.visit_actions_at(proposed, 0, emit)
+        self.visit_actions_at(proposed, 0, &mut false, emit)
     }
     fn visit_actions_at(
         &self,
         proposed: Option<&Action>,
         index: usize,
+        partial: &mut bool,
         mut emit: impl FnMut(Action) -> bool,
     ) -> bool {
         let skip = std::cell::Cell::new(index);
@@ -6905,7 +6908,7 @@ impl Game {
         ability_evaluation::during_visit(self, || {
             // Entry choices use the current, concrete batch. Never play out
             // other choices to determine the outcome of a pending declaration.
-            self.visit_unfiltered_actions(&skip, proposed, &mut |action| {
+            self.visit_unfiltered_actions(&skip, proposed, partial, &mut |action| {
                 // Charge the same prefix for listing and indexed lookup.
                 // A whole combat or conspire row is skippable by index.
                 // Raw validation never gets credit for output.
@@ -6940,6 +6943,7 @@ impl Game {
         &self,
         skip: &std::cell::Cell<usize>,
         proposed: Option<&Action>,
+        partial: &mut bool,
         mut emit: &mut dyn FnMut(Action) -> bool,
     ) -> bool {
         let s = &self.state;
@@ -9543,12 +9547,12 @@ impl Game {
                     || emit(Action::ChooseAttackExert { exert: true });
             }
             Pending::Enlist { player } => {
-                if self.visit_enlist_actions(player, proposed, &mut emit) {
+                if self.visit_enlist_actions(player, proposed, partial, &mut emit) {
                     return true;
                 }
             }
             Pending::AttackPayment { .. } | Pending::BlockPayment { .. } => {
-                if self.visit_combat_tax_payment(proposed, &mut emit) {
+                if self.visit_combat_tax_payment(proposed, partial, &mut emit) {
                     return true;
                 }
             }

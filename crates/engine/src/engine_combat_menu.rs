@@ -78,16 +78,10 @@ impl Game {
     }
 
     /// In large combats, indices identify a bounded set of suggestions.
-    /// The caller can still name an exact pair or return using a raw action.
+    /// The caller can still name an exact pair using a raw action. Cost
+    /// menus signal truncation directly when they exhaust their previews.
     pub(super) fn manual_combat(&self) -> bool {
-        let payment = matches!(self.state.pending, Pending::AttackPayment { .. })
-            && self.state.controls.is_some()
-            && self
-                .state
-                .combat_payment
-                .as_deref()
-                .is_some_and(|p| p.generic == 0 && p.return_enchantments > 1);
-        (payment || matches!(self.state.pending, Pending::Attackers | Pending::Blockers))
+        matches!(self.state.pending, Pending::Attackers | Pending::Blockers)
             && self
                 .state
                 .objects

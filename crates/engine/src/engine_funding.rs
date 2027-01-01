@@ -8412,7 +8412,7 @@ impl FundingState<'_> {
         source: ObjectRef,
         id: CardId,
         player: Player,
-        models: &mut usize,
+        preview: &mut enlist::EnlistPreview,
     ) -> bool {
         let mut check = |next: &FundingState<'_>| {
             if next.reference(source.card) == source {
@@ -8420,7 +8420,7 @@ impl FundingState<'_> {
             }
             let board = next.projected_event_game();
             ability_evaluation::during_visit(&board, || {
-                board.returning_enlist_candidate(id, player, models)
+                board.returning_enlist_candidate(source, id, player, preview)
             })
         };
         if self.reference(source.card) == source {
@@ -8649,7 +8649,7 @@ impl Game {
         id: CardId,
         kinds: u16,
         models: &mut usize,
-        payable: impl Fn(&entries::EntryMove) -> bool,
+        mut payable: impl FnMut(&entries::EntryMove) -> bool,
     ) -> bool {
         let mut movement = self.entry_move(id, Zone::Battlefield, false);
         movement.refresh_printed_entry_abilities(self, &mut None, |entry| {
@@ -8693,7 +8693,7 @@ impl Game {
         false
     }
 
-    fn attack_return_aura_has_host<W: CharacteristicWorld + ?Sized>(
+    pub(super) fn attack_return_aura_has_host<W: CharacteristicWorld + ?Sized>(
         world: &W,
         player: Player,
         card: Card,
@@ -8779,6 +8779,7 @@ impl Game {
         goal: &FundingGoal,
         due: usize,
         proposed: Option<&Action>,
+        partial: &mut bool,
         emit: &mut impl FnMut(Action) -> bool,
     ) -> bool {
         let only = match proposed {
@@ -8821,6 +8822,7 @@ impl Game {
                 // suggestions as in the combat menu. An exact proposal
                 // always receives its own single projection.
                 if projections == combat_menu::CLASSES {
+                    *partial = true;
                     return false;
                 }
                 projections += 1;
@@ -8841,6 +8843,7 @@ impl Game {
     pub(super) fn visit_combat_tax_payment(
         &self,
         proposed: Option<&Action>,
+        partial: &mut bool,
         emit: &mut impl FnMut(Action) -> bool,
     ) -> bool {
         // An abort is legal only when it has a declaration to restore.
@@ -8892,7 +8895,13 @@ impl Game {
                     return true;
                 }
             }
-            return self.visit_attack_returns(&goal, payment.return_enchantments, proposed, emit);
+            return self.visit_attack_returns(
+                &goal,
+                payment.return_enchantments,
+                proposed,
+                partial,
+                emit,
+            );
         }
         let state = FundingState::from_game(self, &goal);
         if self.combat_costs_payable_in(self, payment.player)

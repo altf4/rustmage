@@ -199,6 +199,138 @@ fn enlist_can_tap_between_returns_and_uses_the_contributors_departure_power() {
 }
 
 #[test]
+fn reserved_contributor_marks_a_wide_single_return_menu_as_partial() {
+    let mut g = scenario(P);
+    let serpent = put(&mut g, P, "Floodtide Serpent", Zone::Battlefield);
+    let attacker = put(&mut g, P, "Benalish Faithbonder", Zone::Battlefield);
+    let bear = put(&mut g, P, "Bear Cub", Zone::Battlefield);
+    let contributor = Some(g.object_ref(bear));
+    let returns = [(); 65].map(|()| {
+        let id = put(&mut g, P, "Leyline of Anticipation", Zone::Battlefield);
+        Action::ChooseAttackReturn {
+            object: g.object_ref(id),
+        }
+    });
+    select_attackers(&mut g, &[serpent, attacker]);
+    let before = g.snapshot();
+    act(&mut g, Action::FinishAttackers);
+    act(&mut g, Action::ChooseEnlist { contributor });
+    let menu = g.legal_action_space();
+    assert!(menu.choices.contains(&returns[63]));
+    assert!(!menu.choices.contains(&returns[64]));
+    let mut raw = g.clone();
+    act(&mut raw, returns[64].clone());
+    assert_eq!(raw.state.attackers.len(), 2);
+    assert!(menu.manual_actions && g.observe(P).manual_actions);
+    assert!(!g.observe(P.other()).manual_actions);
+    branch(&mut g, Action::AbortAttackPayment);
+    assert_eq!(g.snapshot(), before);
+}
+
+#[test]
+fn linked_enlist_marks_a_wide_release_menu_as_partial_even_on_a_small_board() {
+    let mut g = scenario(P);
+    let bodies = [(); 171].map(|()| put(&mut g, P, "Raging Goblin", Zone::Battlefield));
+    let lockdown = put(&mut g, P, "Temporary Lockdown", Zone::Hand);
+    cast(&mut g, lockdown, None);
+    settle(&mut g);
+    let serpent = put(&mut g, P, "Floodtide Serpent", Zone::Battlefield);
+    let attacker = put(&mut g, P, "Benalish Faithbonder", Zone::Battlefield);
+    select_attackers(&mut g, &[serpent, attacker]);
+    let before = g.snapshot();
+    act(&mut g, Action::FinishAttackers);
+    let enlist = bodies.map(|id| Action::ChooseEnlist {
+        contributor: Some(g.object_ref(id)),
+    });
+    let menu = g.legal_action_space();
+    assert!(menu.choices.contains(&enlist[63]));
+    assert!(!menu.choices.contains(&enlist[64]));
+    let mut raw = g.clone();
+    act(&mut raw, enlist[170].clone());
+    branch(&mut raw, Action::AbortAttackPayment);
+    assert_eq!(raw.snapshot(), before);
+    assert!(menu.manual_actions && g.observe(P).manual_actions);
+    assert!(!g.observe(P.other()).manual_actions);
+}
+
+#[test]
+fn simultaneous_release_supplies_its_own_enlist_haste_provider() {
+    for gallia in [false, true] {
+        let mut g = scenario(P);
+        let satyr = put(&mut g, P, "Satyr Wayfinder", Zone::Battlefield);
+        if gallia {
+            put(&mut g, P, "Gallia of the Endless Dance", Zone::Battlefield);
+        }
+        let prison = put(&mut g, P, "Temporary Lockdown", Zone::Hand);
+        cast(&mut g, prison, None);
+        settle(&mut g);
+        let serpent = put(&mut g, P, "Floodtide Serpent", Zone::Battlefield);
+        let attacker = put(&mut g, P, "Benalish Faithbonder", Zone::Battlefield);
+        select_attackers(&mut g, &[serpent, attacker]);
+        act(&mut g, Action::FinishAttackers);
+        let enlist = Action::ChooseEnlist {
+            contributor: Some(g.object_ref(satyr)),
+        };
+        if !gallia {
+            reject(&mut g, enlist);
+            continue;
+        }
+        assert!(g.legal_actions().contains(&enlist));
+        branch(&mut g, enlist);
+        let object = g.object_ref(prison);
+        branch(&mut g, Action::ChooseAttackReturn { object });
+        assert!(g.object_view(satyr).tapped);
+        assert_eq!(stats(&g, satyr), (2, 2));
+        let id = g
+            .state
+            .ordering_triggers
+            .iter()
+            .find(|t| t.source.unwrap().object == g.object_ref(satyr))
+            .unwrap()
+            .id;
+        act(&mut g, Action::PutTrigger { id });
+        act(&mut g, Action::Pass);
+        act(&mut g, Action::Pass);
+        assert_eq!(stats(&g, attacker), (3, 3));
+    }
+}
+
+#[test]
+fn released_enchantment_can_enlist_as_a_hasty_creature() {
+    let mut g = scenario(P);
+    let tempest = put(&mut g, P, "Dragon Tempest", Zone::Battlefield);
+    let prison = put(&mut g, P, "Temporary Lockdown", Zone::Hand);
+    cast(&mut g, prison, None);
+    settle(&mut g);
+    put(&mut g, P, "Starfield of Nyx", Zone::Battlefield);
+    put(&mut g, P, "Temur Ascendancy", Zone::Battlefield);
+    for _ in 0..2 {
+        put(&mut g, P, "Leyline of Anticipation", Zone::Battlefield);
+    }
+    // Lockdown leaves first. Starfield sees four enchantments when Priest
+    // checks the replacement, and five once Tempest is on the battlefield.
+    put(&mut g, P.other(), "Containment Priest", Zone::Battlefield);
+    let serpent = put(&mut g, P, "Floodtide Serpent", Zone::Battlefield);
+    let attacker = put(&mut g, P, "Benalish Faithbonder", Zone::Battlefield);
+    select_attackers(&mut g, &[serpent, attacker]);
+    act(&mut g, Action::FinishAttackers);
+    let enlist = Action::ChooseEnlist {
+        contributor: Some(g.object_ref(tempest)),
+    };
+    let mut barred = g.clone();
+    put(&mut barred, P, "Leyline of Anticipation", Zone::Battlefield);
+    reject(&mut barred, enlist.clone());
+    assert!(g.legal_actions().contains(&enlist));
+    branch(&mut g, enlist);
+    let object = g.object_ref(prison);
+    branch(&mut g, Action::ChooseAttackReturn { object });
+    assert!(g.object_view(tempest).tapped);
+    assert_eq!(stats(&g, tempest), (2, 2));
+    settle(&mut g);
+    assert_eq!(stats(&g, attacker), (3, 3));
+}
+
+#[test]
 fn enlist_can_tap_a_hasty_creature_released_by_the_attack_return() {
     let mut g = scenario(P);
     let own = put(&mut g, P, "Monastery Swiftspear", Zone::Battlefield);

@@ -1157,7 +1157,7 @@ impl Game {
                 .is_some_and(Card::enters_under_opponent_control)
     }
 
-    fn replace_entry_controller(&self, movement: &mut EntryMove) {
+    pub(super) fn replace_entry_controller(&self, movement: &mut EntryMove) {
         if Self::can_replace_entry_controller(movement)
             && self
                 .ghost_entry_preview(&movement.replacement_preview())

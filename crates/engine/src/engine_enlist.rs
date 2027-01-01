@@ -31,6 +31,31 @@ pub struct EnlistChoiceView {
     pub attacker: ObjectRef,
 }
 
+// Scope the cache to one payment world and player. A copy choice changes
+// the batch and cannot share these post-entry characteristics.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+pub(super) struct EnlistPreview {
+    pub(super) models: usize,
+    natural: linear::IdMap<Option<ReleasedForm>>,
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy)]
+struct ReleasedForm {
+    source: ObjectRef,
+    creature: bool,
+    haste: bool,
+}
+
+impl EnlistPreview {
+    fn new() -> Self {
+        Self {
+            models: combat_menu::CLASSES,
+            natural: Default::default(),
+        }
+    }
+}
+
 fn eligible_contributor<W: CharacteristicWorld + ?Sized>(
     world: &W,
     player: Player,
@@ -154,7 +179,7 @@ impl Game {
         player: Player,
         departing: Option<ObjectRef>,
     ) -> Vec<Option<ObjectRef>> {
-        if self.state.exile_links.is_empty() || world.exiles_uncast_creature_entries() {
+        if self.state.exile_links.is_empty() {
             return Vec::new();
         }
         let hidden = self.face_down_exile_identities();
@@ -172,11 +197,8 @@ impl Game {
             if object.zone != Zone::Exile || object.owner != player || !object.is_card() {
                 continue;
             }
-            let card = object.card.front_face();
-            let kinds = card.kind_mask();
-            if kinds & crate::cards::CREATURE_KIND == 0 && card.entry_copy().is_none()
-                || world.battlefield_entry_prohibited(id, kinds, false)
-            {
+            // A printed noncreature can be animated after the batch enters.
+            if world.battlefield_entry_prohibited(id, object.card.front_face().kind_mask(), false) {
                 continue;
             }
             let source = link.source;
@@ -200,38 +222,129 @@ impl Game {
 
     pub(super) fn returning_enlist_candidate(
         &self,
+        source: ObjectRef,
         id: CardId,
         player: Player,
-        models: &mut usize,
+        preview: &mut EnlistPreview,
     ) -> bool {
-        if self.exiles_uncast_creature_entries() {
-            return false;
-        }
-        self.released_attack_cost_form(id, crate::cards::CREATURE_KIND, models, |movement| {
-            // A printed noncreature may be entering as a creature copy.
-            // Check tap effects and haste against that same prospective form.
-            if self.raw_entry_controller(&movement.before, Zone::Battlefield, Some(player))
-                != Some(player)
-                || movement.intrinsic_entry_card().is_some_and(|card| {
+        let exiles = self.exiles_uncast_creature_entries();
+        // CR 614.12. Assess replacements without the other entrants. After
+        // CR 610.3's simultaneous return, their static abilities all apply.
+        let enters = |entry: &entries::EntryMove| {
+            !(exiles && self.uncast_entry_is_projected_creature(entry))
+                && (!entry.needs_aura_attachment()
+                    || Self::attack_return_aura_has_host(
+                        self,
+                        entry.controller,
+                        entry.before.card,
+                        source,
+                    ))
+        };
+        let companions = std::cell::LazyCell::new(|| {
+            let hidden = self.face_down_exile_identities();
+            let mut others = Vec::new();
+            let mut named = None;
+            let mut seen = linear::IdSet::default();
+            for link in legality_work::rows(&self.state.exile_links) {
+                let other = link.exiled.card;
+                if link.source != source
+                    || other == id
+                    || link.return_zone != Zone::Battlefield
+                    || hidden.contains(linear::identity(Some(link.exiled)))
+                    || self.object_ref(other) != link.exiled
+                    || !seen.insert(other)
+                {
+                    continue;
+                }
+                let object = &self.state.objects[other as usize];
+                if object.zone != Zone::Exile
+                    || !object.is_card()
+                    || self.battlefield_entry_prohibited(
+                        other,
+                        object.card.front_face().kind_mask(),
+                        false,
+                    )
+                {
+                    continue;
+                }
+                let mut entry = self.entry_move(other, Zone::Battlefield, false);
+                entry.refresh_printed_entry_abilities(self, &mut named, |m| {
+                    self.ghost_entry_preview(&m.replacement_preview())
+                });
+                self.replace_entry_controller(&mut entry);
+                if enters(&entry) {
+                    others.push(entry);
+                }
+            }
+            others
+        });
+        self.released_attack_cost_form(id, u16::MAX, &mut preview.models, |movement| {
+            let mut candidate = movement.clone();
+            self.replace_entry_controller(&mut candidate);
+            if candidate.controller != player
+                || !enters(&candidate)
+                || candidate.intrinsic_entry_card().is_some_and(|card| {
                     self.self_entry_definition_requires_tapped(card, id, player)
                 })
             {
                 return false;
             }
-            self.ghost_entry_preview(movement).is_some_and(|view| {
-                view.is_creature()
-                    && (view.keywords.contains(Keywords::HASTE)
-                        || self.preview_entry_riot(movement).is_some())
-                    && !self.external_entry_kinds_require_tapped(
-                        view.kinds,
-                        player,
-                        view.card.is_basic_land(),
-                        view.snow,
-                    )
-                    && !self.state.static_sources.iter().any(|&source| {
-                        entry_tap::subtype_entry_tap_provider(self, source, Some(&view))
+            let Some(view) = self.ghost_entry_preview(&candidate) else {
+                return false;
+            };
+            if self.external_entry_kinds_require_tapped(
+                view.kinds,
+                player,
+                view.card.is_basic_land(),
+                view.snow,
+            ) || self
+                .state
+                .static_sources
+                .iter()
+                .any(|&source| entry_tap::subtype_entry_tap_provider(self, source, Some(&view)))
+            {
+                return false;
+            }
+            let usable = |form: ReleasedForm| {
+                form.creature && (form.haste || self.preview_entry_riot(movement).is_some())
+            };
+            let natural = candidate.copy_preparation.is_none();
+            if natural
+                && let Some(Some(form)) = preview
+                    .natural
+                    .get(linear::identity(Some(candidate.before.reference)))
+                && form.source == source
+            {
+                return usable(*form);
+            }
+            let mut moves = companions.clone();
+            moves.push(candidate);
+            let objects: Vec<_> = moves.iter().map(|m| m.before.reference).collect();
+            let order: Vec<_> = (0..moves.len()).collect();
+            self.attack_return_projection(player)
+                .commit_projected_entries(moves, &order, &mut |world| {
+                    ability_evaluation::during_visit(world, || {
+                        let query = characteristic_query::CharacteristicQuery::in_world(world);
+                        let form = |card| {
+                            let creature = world.object(card).controller == player
+                                && CharacteristicWorld::kinds(world, card)
+                                    & crate::cards::CREATURE_KIND
+                                    != 0;
+                            ReleasedForm {
+                                source,
+                                creature,
+                                haste: creature && query.keywords(card).contains(Keywords::HASTE),
+                            }
+                        };
+                        if natural {
+                            for &object in objects.iter().take(combat_menu::CLASSES) {
+                                *preview.natural.entry(linear::identity(Some(object))) =
+                                    Some(form(object.card));
+                            }
+                        }
+                        usable(form(id))
                     })
-            })
+                })
         })
     }
 
@@ -239,6 +352,7 @@ impl Game {
         &self,
         player: Player,
         proposed: Option<&Action>,
+        partial: &mut bool,
         emit: &mut impl FnMut(Action) -> bool,
     ) -> bool {
         let enlist = self
@@ -276,7 +390,7 @@ impl Game {
             }
         }
         let mut projections = 0;
-        let mut models = combat_menu::CLASSES;
+        let mut preview = EnlistPreview::new();
         let payment = std::cell::LazyCell::new(|| self.attack_return_projection(player));
         for index in self.entry_candidate_ids(only) {
             legality_work::charge(1);
@@ -293,10 +407,15 @@ impl Game {
                 // A prospective Haste query can read the entire board. Bound
                 // indexed projections and check raw proposals individually.
                 if projections == combat_menu::CLASSES {
+                    *partial = true;
                     continue;
                 }
                 projections += 1;
-                if !payment.can_release_contributor(*source, reference.card, player, &mut models) {
+                let legal =
+                    payment.can_release_contributor(*source, reference.card, player, &mut preview);
+                // Raw proposals start with their own copy-model allowance.
+                *partial |= preview.models == 0;
+                if !legal {
                     continue;
                 }
             } else if !eligible_contributor(self, player, reference) {
@@ -388,7 +507,7 @@ impl Game {
         let releases =
             std::cell::LazyCell::new(|| self.enlist_release_sources(world, player, departing));
         let payment = std::cell::LazyCell::new(|| world.attack_return_projection(player));
-        let mut models = combat_menu::CLASSES;
+        let mut preview = EnlistPreview::new();
         let mut checked = Vec::new();
         let mut required = linear::IdSet::default();
         for object in self.enlist_contributors() {
@@ -406,7 +525,7 @@ impl Game {
             let key = (world.object(object.card).card, *source);
             if !legality_work::rows(&checked).contains(&key) {
                 if checked.len() == combat_menu::CLASSES
-                    || !payment.can_release_contributor(*source, object.card, player, &mut models)
+                    || !payment.can_release_contributor(*source, object.card, player, &mut preview)
                 {
                     return false;
                 }

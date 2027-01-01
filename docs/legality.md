@@ -299,8 +299,12 @@ hosts. The preview also bounds exceptional entrant forms and copy models
 to 64 each. These limits can omit a payment requiring a later witness.
 
 Enlist can reserve a public exiled card that would return untapped with
-haste. The menu previews up to 64 linked entrants and checks a raw proposal
-separately. A reservation follows the exact card into play. Only then may
+haste. Check entry replacements individually, then evaluate creature type
+and haste with the public cards released together. The menu previews up to
+64 linked candidates and 64 copy models. Reaching the copy limit or omitting
+a candidate or departure sets `manual_actions` for the deciding player.
+An exact proposal gets its own preview budget. A reservation follows the
+exact card into play. Only then may
 it tap. Recheck haste after each proposed departure, including removing a
 grant or a possible copy model. Finish the declaration after replacement
 choices and linked entries so that the right permanents observe each cost

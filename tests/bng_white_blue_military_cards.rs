@@ -69,6 +69,58 @@ fn brimaz_attack_chooses_a_defender_but_blocking_cats_share_the_attacker() {
 }
 
 #[test]
+fn brimaz_cat_enters_without_blocking_after_kiora_leaves() {
+    let mut g = scenario(P);
+    let attacker = put(&mut g, P, "Rumbling Baloth", Zone::Battlefield);
+    let blocker = put(&mut g, Q, "Brimaz, King of Oreskos", Zone::Battlefield);
+    let walker = put(&mut g, Q, "Kiora, the Crashing Wave", Zone::Battlefield);
+    g.add_counter(walker, CounterKind::Loyalty, 2);
+    let burn = put(&mut g, P, "Fated Conflagration", Zone::Hand);
+    let defender = g.object_ref(walker);
+    g.state.step = Step::Attackers;
+    g.state.pending = Pending::Attackers;
+    act(
+        &mut g,
+        Action::AttackPlaneswalker {
+            card: attacker,
+            defender,
+        },
+    );
+    act(&mut g, Action::FinishAttackers);
+    passes(&mut g);
+    act(&mut g, Action::Block { attacker, blocker });
+    act(&mut g, Action::FinishBlockers);
+    g.state.players[0].mana = [0, 0, 0, 4, 0, 0];
+    cast(&mut g, burn, Some(Target::Card(walker)));
+    passes(&mut g);
+    for _ in 0..2 {
+        choose(&mut g, |a| {
+            matches!(
+                a,
+                Action::ArrangeLibrary {
+                    destination: LibraryDestination::Bottom,
+                    ..
+                }
+            )
+        });
+    }
+    assert_eq!(g.object_view(walker).zone, Zone::Graveyard);
+    assert_eq!(g.state.attackers[0].defender, None);
+    assert_eq!(g.state.attackers[0].card, attacker);
+    act(&mut g, Action::Pass);
+    branch(&mut g, Action::Pass);
+    let ids = cats(&g, Q);
+    assert_eq!(ids.len(), 1);
+    assert!(g.state.blocks.contains(&(blocker, attacker)));
+    assert!(!g.state.blocks.contains(&(ids[0], attacker)));
+    assert!(!g.state.blocking.contains(&ids[0]));
+    assert!(!g.declared_block_this_combat(g.object_ref(ids[0])));
+    passes(&mut g);
+    assert_eq!(g.object_view(attacker).zone, Zone::Battlefield);
+    assert_eq!(g.object_view(blocker).zone, Zone::Graveyard);
+}
+
+#[test]
 fn vanguard_makes_one_nonattacking_cat_for_its_controllers_cast() {
     let mut g = scenario(P);
     let guard = put(&mut g, P, "Vanguard of Brimaz", Zone::Battlefield);

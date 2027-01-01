@@ -1305,8 +1305,9 @@ impl Game {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
     pub(super) fn enter_blocking(&mut self, entries: &[(ObjectRef, ObjectRef)]) {
-        // CR 509.7. These creatures are blocking, but were never declared as
-        // blockers. Only the attacking side sees new block relationships.
+        // CR 506.3e, 506.4c, 509.4. An attacker whose defender left is still
+        // in combat, but an entering creature can't enter blocking it. A
+        // successful entry adds a block relationship without a declaration.
         let defender = self.state.active.other();
         let first = self.state.blocks.len();
         let mut index = linear::IdIndex::default();

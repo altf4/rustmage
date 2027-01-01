@@ -3101,6 +3101,7 @@ fn raw_cast_and_activation_check_only_the_supplied_distribution() {
         let found = game.visit_unfiltered_actions(
             &std::cell::Cell::new(0),
             Some(&proposed),
+            &mut false,
             &mut |action| {
                 if matches!(action, Action::Cast { .. } | Action::Activate { .. }) {
                     visited += 1;
