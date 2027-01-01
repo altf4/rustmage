@@ -793,23 +793,71 @@ impl<W: CharacteristicWorld + ?Sized> super::characteristic_query::Characteristi
     }
 }
 
+/// Indexed by the actual or projected board that owns these entry choices.
+/// Ordinary naming locks exempt mana abilities. Revoker's prohibition also
+/// applies when an ability is used to fund another cost.
+#[derive(Default)]
+pub(super) struct ActivationLocks {
+    all: std::collections::HashSet<&'static str>,
+    nonmana: std::collections::HashSet<&'static str>,
+}
+
+impl ActivationLocks {
+    pub(super) fn collect<W: CharacteristicWorld + ?Sized>(world: &W) -> Self {
+        use crate::cards::StaticAbilityFragment::NamedActivationsProhibited;
+        let mut locks = Self::default();
+        for row in legality_work::rows(world.entry_values()) {
+            let EntryChoiceValue::CardName(chosen) = row.value else {
+                continue;
+            };
+            let id = row.object.card;
+            if world.object(id).zone != Zone::Battlefield
+                || world.reference(id) != row.object
+                || world.ability_origin(id) != row.origin
+            {
+                continue;
+            }
+            let card = world.definition(id);
+            let all = |fragment: &crate::cards::StaticAbilityFragment| {
+                matches!(fragment, NamedActivationsProhibited)
+            };
+            if card.static_fragments().any(all) && world.fragment_available(id, all) {
+                locks.all.extend(linear::name_keys(chosen.as_str()));
+            } else if card.named_activation_lock() && world.printed_abilities_available(id) {
+                locks.nonmana.extend(linear::name_keys(chosen.as_str()));
+            }
+        }
+        locks
+    }
+
+    pub(super) fn prohibits_all<W: CharacteristicWorld + ?Sized>(
+        &self,
+        world: &W,
+        id: CardId,
+    ) -> bool {
+        !self.all.is_empty()
+            && world.any_rules_name(id, |name| {
+                linear::name_keys(name).any(|key| self.all.contains(key))
+            })
+    }
+
+    fn prohibits_nonmana(&self, name: &'static str) -> bool {
+        linear::name_keys(name).any(|key| self.all.contains(key) || self.nonmana.contains(key))
+    }
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
     pub(super) fn named_activation_prohibited(&self, id: CardId) -> bool {
-        self.named_activation_prohibited_for_name(CharacteristicWorld::name(self, id))
-    }
-    pub(super) fn named_activation_prohibited_for_name(&self, name: &str) -> bool {
-        let Some(rows) = self.state.entry_values.as_ref() else {
+        if self.entry_values().is_empty() {
             return false;
-        };
-        rows.iter().any(|row| {
-            let source = &self.state.objects[row.object.card as usize];
-            source.zone == Zone::Battlefield
-                && self.object_ref(row.object.card) == row.object
-                && source.card.named_activation_lock()
-                && row.origin == self.copy_ability_origin(row.object)
-                && self.printed_abilities_available(row.object.card)
-                && matches!(row.value, EntryChoiceValue::CardName(chosen) if chosen.matches(name))
-        })
+        }
+        let locks = ability_evaluation::activation_locks(self);
+        (!locks.all.is_empty() || !locks.nonmana.is_empty())
+            && self.any_rules_name(id, |name| locks.prohibits_nonmana(name))
+    }
+    #[cfg(feature = "test-support")]
+    pub(super) fn named_activation_prohibited_for_name(&self, name: &'static str) -> bool {
+        ability_evaluation::activation_locks(self).prohibits_nonmana(name)
     }
 }

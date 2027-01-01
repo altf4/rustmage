@@ -1247,14 +1247,17 @@ pub(super) trait CharacteristicWorld {
         characteristic_layers::controlled_battlefield_name_count(self, controller, name)
     }
     fn rules_name_matches(&self, id: CardId, chosen: crate::CardName) -> bool {
+        self.any_rules_name(id, |name| chosen.matches(name))
+    }
+    fn any_rules_name(&self, id: CardId, matches: impl Fn(&'static str) -> bool) -> bool {
         let current = self.name(id);
         if !matches!(self.object(id).zone, Zone::Battlefield | Zone::Stack)
             && current == self.definition(id).name()
             && let Some(names) = outside_names::names(self.definition(id))
         {
-            return names.iter().any(|name| chosen.matches(name));
+            return names.iter().copied().any(matches);
         }
-        chosen.matches(current)
+        matches(current)
     }
     fn chosen_opposing_land_name_matches(&self, source: ObjectRef, id: CardId) -> bool {
         let provider = self.object(source.card);
@@ -1572,6 +1575,11 @@ pub(super) trait CharacteristicWorld {
             })
     }
     fn activation_prohibited(&self, actor: Player, id: CardId) -> bool {
+        if !self.entry_values().is_empty()
+            && ability_evaluation::activation_locks(self).prohibits_all(self, id)
+        {
+            return true;
+        }
         let target = self.object(id);
         if target.zone == Zone::Graveyard {
             return ability_evaluation::graveyard_activations_blocked(self);

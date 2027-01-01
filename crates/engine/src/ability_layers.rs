@@ -323,6 +323,9 @@ pub enum StaticAbilityFragment {
     AttachedActivationsProhibited,
     /// Prohibit activating abilities of the exact permanent selected as this enters.
     EntryChosenPermanentActivationsProhibited,
+    /// No player may activate abilities of sources with the chosen name,
+    /// including mana abilities and abilities in zones other than the battlefield.
+    NamedActivationsProhibited,
     /// The exact attached permanent can still activate mana abilities.
     AttachedNonmanaActivationsProhibited,
     /// The attached permanent cannot contribute to a Vehicle's crew cost.

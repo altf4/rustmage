@@ -68,6 +68,7 @@ struct Layers {
     graveyard_card_colors: Option<[u8; 2]>,
     colorless_creatures: Option<[usize; 2]>,
     named_land_effects: Option<Rc<subtypes::NamedLandEffects>>,
+    activation_locks: Option<Rc<entry_choices::ActivationLocks>>,
     filtered_counts: Vec<FilteredCount>,
     devotion: Vec<(Player, u8, u64)>,
     noncreature_artifact_mana_values: Option<[i128; 2]>,
@@ -198,6 +199,7 @@ pub(super) fn during_visit<T>(
             graveyard_card_colors: None,
             colorless_creatures: None,
             named_land_effects: None,
+            activation_locks: None,
             filtered_counts: Vec::new(),
             devotion: Vec::new(),
             noncreature_artifact_mana_values: None,
@@ -980,6 +982,21 @@ pub(super) fn creature_type_rows<W: CharacteristicWorld + ?Sized>(
         |layers| &mut layers.creature_type_rows,
         |row| Some(row.recipient),
     )
+}
+
+pub(super) fn activation_locks<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+) -> Rc<entry_choices::ActivationLocks> {
+    if let Some(found) = current(world, |layers| layers.activation_locks.clone()).flatten() {
+        return found;
+    }
+    let found = during_visit(world, || {
+        Rc::new(entry_choices::ActivationLocks::collect(world))
+    });
+    current(world, |layers| {
+        layers.activation_locks = Some(Rc::clone(&found))
+    });
+    found
 }
 
 pub(super) fn named_land_effects<W: CharacteristicWorld + ?Sized>(
