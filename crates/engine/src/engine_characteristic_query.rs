@@ -2356,9 +2356,18 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         );
         available
     }
+    #[cfg(feature = "test-support")]
     pub(super) fn static_ward_grants(&self, recipient: CardId) -> Vec<GrantedAbilityView> {
+        self.static_ward_grants_from(recipient, self.world.static_sources())
+    }
+
+    pub(super) fn static_ward_grants_from(
+        &self,
+        recipient: CardId,
+        providers: &[CardId],
+    ) -> Vec<GrantedAbilityView> {
         let mut grants = Vec::new();
-        for &id in self.world.static_sources() {
+        for &id in legality_work::rows(providers) {
             let provider = self.object(id);
             if !(provider.zone == Zone::Battlefield
                 || provider.zone == Zone::Command && provider.card.is_emblem())

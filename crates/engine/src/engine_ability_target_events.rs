@@ -3,6 +3,9 @@ use super::{ability_world::CharacteristicWorld, *};
 use crate::cards::{CREATURE_KIND, CreatureType, INSTANT_OR_SORCERY};
 use std::{cell::OnceCell, collections::BTreeMap};
 
+#[path = "engine_target_ward.rs"]
+mod ward;
+
 #[cfg(feature = "test-support")]
 thread_local! {
     static ACTIVATION_TARGET_SOURCE_VIEWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
@@ -20,7 +23,7 @@ pub(super) struct PreviousTargetAcquisitions {
 pub(super) struct TargetObserverIndex {
     attached: linear::IdMap<Vec<CardId>>,
     grants: Option<Box<TargetGrantIndex>>,
-    pub(super) granted_ward: OnceCell<bool>,
+    ward: Option<Box<ward::WardIndex>>,
     controlled: [ControllerObservers; 2],
 }
 
@@ -399,15 +402,17 @@ impl TargetObserverIndex {
     }
 
     fn build(game: &Game) -> Self {
-        ability_evaluation::during_visit(game, || Self::collect(game))
+        ability_evaluation::during_visit(game, || Self::collect(game, &[]))
     }
 
-    fn collect(game: &Game) -> Self {
+    fn collect(game: &Game, ward_givers: &[CardId]) -> Self {
         let mut index = Self::default();
         let mut grantors = Vec::new();
-        let Some(sources) = &game.state.ability_target_sources else {
-            return index;
-        };
+        let sources = game
+            .state
+            .ability_target_sources
+            .as_ref()
+            .map_or(&[][..], |rows| rows.as_slice());
         legality_work::relation_reads(sources.len());
         let world = game.characteristic_query();
         for (source_order, &id) in sources.iter().enumerate() {
@@ -460,6 +465,10 @@ impl TargetObserverIndex {
                     .entry(linear::identity(Some(recipient)))
                     .push(id);
             }
+        }
+        if !ward_givers.is_empty() {
+            let mut seen = linear::IdSet::cards(&grantors);
+            grantors.extend(ward_givers.iter().copied().filter(|&id| seen.insert(id)));
         }
         if !grantors.is_empty() {
             let mut grants = Box::<TargetGrantIndex>::default();
@@ -1146,8 +1155,17 @@ impl Game {
             }
         }
         let observers = std::cell::OnceCell::new();
-        let shared = (self.state.attachment_sources.len() > 1
-            && self.state.ability_target_sources.is_some())
+        if !previous.object && matches!(bound.target, Target::Card(_)) {
+            TargetObserverIndex::prepare_ward(
+                self,
+                item.controller,
+                bound.object.into_iter(),
+                &observers,
+            );
+        }
+        let shared = (observers.get().is_some()
+            || (self.state.attachment_sources.len() > 1
+                && self.state.ability_target_sources.is_some()))
         .then_some(&observers);
         self.target_acquisition_event(item, bound, previous, shared, None);
         if let Some(index) = observers.get() {
@@ -1166,11 +1184,7 @@ impl Game {
         // A copy cohort can share a single lazy observer index. A standalone
         // acquisition with one target can use the existing direct dispatch.
         let local_observers = OnceCell::new();
-        let observers = shared_observers.or_else(|| {
-            ((item.targets.len() > 1 || self.state.attachment_sources.len() > 1)
-                && self.state.ability_target_sources.is_some())
-            .then_some(&local_observers)
-        });
+
         let mut bindings = linear::IdMap::<linear::IdSet>::default();
         let mut objects = linear::IdSet::default();
         legality_work::relation_reads(previous.len() + item.targets.len());
@@ -1182,7 +1196,25 @@ impl Game {
                 objects.insert(linear::identity(bound.object));
             }
         }
+        if shared_observers.is_none() {
+            TargetObserverIndex::prepare_ward(
+                self,
+                item.controller,
+                legality_work::rows(&item.targets)
+                    .iter()
+                    .filter(|b| matches!(b.target, Target::Card(_)))
+                    .filter_map(|b| b.object)
+                    .filter(|&object| !objects.contains(linear::identity(Some(object)))),
+                &local_observers,
+            );
+        }
         let has_observers = self.state.ability_target_sources.is_some();
+        let observers = shared_observers.or_else(|| {
+            (local_observers.get().is_some()
+                || ((item.targets.len() > 1 || self.state.attachment_sources.len() > 1)
+                    && has_observers))
+                .then_some(&local_observers)
+        });
         // Trigger dispatch can enqueue packets but does not change attachments,
         // live controllers, or registered sources within this acquisition batch.
         let mut acquired_controllers = [false; 2];
