@@ -231,3 +231,53 @@ fn inclusive_bonus_checks_live_subtype_of_the_provider_and_changelings() {
     );
     verify(&g, false);
 }
+
+#[test]
+fn mixed_keyword_and_subtype_sources_share_work_with_a_keyword_reader() {
+    let p = Player::P0;
+    let _rules = fixture_rules::activate(&[
+        (Card::HillGiant, &OTHERS),
+        (Card::from_name("Bear Cub").unwrap(), &ELEMENTALS),
+        (FACTORY, &EMBLEM),
+    ]);
+    for (sources, recipients) in [(40, 171), (171, 40), (171, 171)] {
+        let mut g = scenario(p);
+        let reader = put(&mut g, p, "Frondland Felidar", Zone::Battlefield);
+        let enemy = put(&mut g, p.other(), "Air Elemental", Zone::Battlefield);
+        for _ in 0..sources {
+            spawn(&mut g, p, Card::HillGiant, Zone::Battlefield);
+            put(&mut g, p, "Bear Cub", Zone::Battlefield);
+            g.create_emblem(p, FACTORY);
+        }
+        let army: Vec<_> = (0..recipients)
+            .map(|_| put(&mut g, p, "Firefiend Elemental", Zone::Battlefield))
+            .collect();
+        let n = g.state.objects.len();
+        Game::take_layered_stat_work();
+        Game::limit_next_legality_check(360 * n);
+        g.check_work(|| {
+            let query = g.characteristic_query();
+            for &id in &army {
+                assert!(
+                    query
+                        .keywords(id)
+                        .contains(Keywords::VIGILANCE.union(Keywords::FLYING))
+                );
+                assert_eq!(query.stats(id).power, 3 + 3 * sources as i128);
+            }
+            assert!(!query.keywords(enemy).contains(Keywords::VIGILANCE));
+            assert_eq!(query.stats(enemy).power, 4);
+        })
+        .unwrap_or_else(|| {
+            panic!("mixed grants repeated {sources} providers across {recipients} recipients")
+        });
+        let (visits, _) = Game::take_layered_stat_work();
+        assert!(visits <= 3 * n, "{visits} provider visits for {n} objects");
+        assert!(g.object_view(army[0]).grant_available(
+            g.object_ref(reader),
+            Card::from_name("Frondland Felidar").unwrap(),
+            0,
+            None,
+        ));
+    }
+}
