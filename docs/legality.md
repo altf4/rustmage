@@ -223,7 +223,9 @@ when branches should share storage until mutation. Borrowing a whole table,
 iterating, comparing or testing membership charges a complete pass. Indexing
 a range charges the number of rows borrowed. A point read stays constant
 time. Reserve the full cost of a possible copy on write even on a unique
-branch so that holding a snapshot cannot change a decision. The source audit
+branch so that holding a snapshot cannot change a decision. When projecting
+payments, borrow the object slice once for all resource updates. This charges
+one possible copy of the arena and one pass over the resources. The source audit
 follows type aliases, struct fields and enum variants from state and pending
 decisions. It checks nested private tables even inside options and boxes.
 Keep the shape of public snapshots stable. Charge borrowed lists from public

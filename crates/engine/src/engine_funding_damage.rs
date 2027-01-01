@@ -102,8 +102,13 @@ impl FundingState<'_> {
             self.zone_change_turn_history.clone(),
             self.plus_one_counter_recipients,
         );
-        for r in &self.resources {
-            game.state.objects[r.id as usize] = r.object.clone();
+        // Materialize the shared arena once for the whole projection.
+        // Indexing SharedVec mutably per resource reserves a full copy each time.
+        if !self.resources.is_empty() {
+            let objects = game.state.objects.as_mut_slice();
+            for r in &self.resources {
+                objects[r.id as usize] = r.object.clone();
+            }
         }
         for player in [self.actor, self.actor.other()] {
             let state = &mut game.state.players[player.index()];
