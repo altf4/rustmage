@@ -1023,7 +1023,13 @@ impl Game {
         self.remove_face_providers(object.card);
         self.clear_copy_recipe(object);
         self.cover_merged_components(object);
-        self.state.objects[object.card as usize].card = definition;
+        let body = &mut self.state.objects[object.card as usize];
+        // CR 708.2 masks characteristics, not token status. Fixed tokens
+        // normally get that status from the definition we are covering.
+        if body.copy_kind == CopyKind::None && body.card.is_token() {
+            body.copy_kind = CopyKind::Token;
+        }
+        body.card = definition;
         let state = self.state.manifest.get_or_insert_with(Default::default);
         state.permanents.push(FaceDownPermanent {
             object,
@@ -1421,6 +1427,20 @@ impl Game {
         Some(physical)
     }
 
+    /// A copy of a fixed token has a token definition too, but retains a
+    /// creation recipe. Merged objects track their original kind separately.
+    pub(super) fn is_masked_fixed_token(
+        &self,
+        object: ObjectRef,
+        underlying: Card,
+        original_recipe: Option<&CopyRecipe>,
+    ) -> bool {
+        underlying.is_token()
+            && original_recipe.is_none()
+            && self.state.objects[object.card as usize].is_copy_token()
+            && self.merged_permanent(object).is_none()
+    }
+
     fn take_face_down_permanent(
         &mut self,
         reference: ObjectRef,
@@ -1442,7 +1462,15 @@ impl Game {
             .permanents
             .iter()
             .position(|row| row.object == reference)?;
-        Some((state.permanents.remove(index).underlying, copied))
+        let underlying = state.permanents.remove(index).underlying;
+        // Restore both fields together so a departing token never transiently
+        // becomes a card while destination replacements are committed.
+        if self.is_masked_fixed_token(reference, underlying, copied.as_ref()) {
+            let body = &mut self.state.objects[reference.card as usize];
+            body.card = underlying;
+            body.copy_kind = CopyKind::None;
+        }
+        Some((underlying, copied))
     }
     /// Build a staged, private battlefield entry using CR 708.2 copiable
     /// characteristics without exposing or mutating the library card.

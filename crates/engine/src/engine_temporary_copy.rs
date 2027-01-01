@@ -935,17 +935,26 @@ impl Game {
         let old_used = self.state.objects[object.card as usize].used_abilities;
         let initial = if self.temporary_copy_row(object).is_none() {
             let physical = &self.state.objects[object.card as usize];
+            // A copy applied after concealment must restore the creation
+            // recipe or native token even when it expires after turn-up.
+            let original_recipe = self
+                .merged_permanent(object)
+                .and_then(|row| row.masked_recipe.as_deref().copied())
+                .or_else(|| ability_evaluation::masked_copy_recipe(self, object).copied())
+                .or_else(|| self.copy_recipe(object));
+            let (physical_card, physical_kind) = if physical.is_copy_token()
+                && let Some(underlying) = self.face_down_physical(object)
+                && self.is_masked_fixed_token(object, underlying, original_recipe.as_ref())
+            {
+                (underlying, CopyKind::None)
+            } else {
+                (physical.card, physical.copy_kind)
+            };
             Some(Row {
                 object,
-                physical_card: physical.card,
-                physical_kind: physical.copy_kind,
-                // A copy applied after concealment must restore the creation
-                // recipe even when it expires after the permanent turns up.
-                original_recipe: self
-                    .merged_permanent(object)
-                    .and_then(|row| row.masked_recipe.as_deref().copied())
-                    .or_else(|| ability_evaluation::masked_copy_recipe(self, object).copied())
-                    .or_else(|| self.copy_recipe(object)),
+                physical_card,
+                physical_kind,
+                original_recipe,
                 original_used: old_used,
                 original_provider_time: self.copy_provider_time(object),
                 original_hand_time: self.copy_hand_time(object),
