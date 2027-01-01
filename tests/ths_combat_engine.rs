@@ -702,6 +702,80 @@ fn unrelated_keyword_providers_cannot_hide_a_later_hasty_attacker() {
 }
 
 #[test]
+fn mandatory_attack_uses_current_colors_for_multicolored_haste() {
+    for name in ["Raging Goblin", "Deathcult Rogue", "Bear Cub"] {
+        let (mut g, last) = army_with_haste_source("Maze Rusher", name);
+        if name == "Bear Cub" {
+            assert!(g.legal_actions().contains(&Action::FinishAttackers));
+            g.set_color_effects(&[last], 3, AnimationDuration::EndOfTurn);
+        }
+        if name != "Raging Goblin" {
+            let mut mono = g.clone();
+            mono.set_color_effects(&[last], 2, AnimationDuration::EndOfTurn);
+            reject(&mut mono, Action::Attack { card: last });
+            branch(&mut mono, Action::FinishAttackers);
+        }
+        check_only_attacker(g, last);
+    }
+}
+
+#[test]
+fn mandatory_attack_reserves_haste_for_the_equipped_creature() {
+    for provider in [
+        "Firion, Wild Rose Warrior",
+        "Blacksmith's Talent",
+        "Dalakos, Crafter of Wonders",
+    ] {
+        let (mut g, last) = army_with_haste_source(provider, "Bear Cub");
+        assert!(g.legal_actions().contains(&Action::FinishAttackers));
+        let sword = put(&mut g, P, "Short Sword", Zone::Battlefield);
+        assert!(g.attach_equipment(g.object_ref(sword), g.object_ref(last)));
+        check_only_attacker(g, last);
+    }
+}
+
+#[test]
+fn mandatory_attack_reserves_haste_for_the_creature_with_a_counter() {
+    for provider in ["Gallia, the Merrymaker", "Invigorating Hot Spring"] {
+        let (mut g, last) = army_with_haste_source(provider, "Bear Cub");
+        assert!(g.legal_actions().contains(&Action::FinishAttackers));
+        g.add_counter(last, CounterKind::PlusOne, 1);
+        check_only_attacker(g, last);
+    }
+}
+
+fn army_with_haste_source(provider: &str, name: &str) -> (Game, CardId) {
+    let mut g = scenario(P);
+    let source = put(&mut g, P, provider, Zone::Battlefield);
+    g.state.objects[source as usize].tapped = true;
+    if provider == "Blacksmith's Talent" {
+        g.state.objects[source as usize].class_level = 3;
+    }
+    g.state
+        .combat_rules
+        .get_or_insert_default()
+        .require_attack_until_cleanup = [1, 0];
+    for _ in 0..64 {
+        let id = put(&mut g, P, "Bear Cub", Zone::Battlefield);
+        g.state.objects[id as usize].summoning_sick = true;
+    }
+    let last = put(&mut g, P, name, Zone::Battlefield);
+    g.state.objects[last as usize].summoning_sick = true;
+    g.state.pending = Pending::Attackers;
+    g.state.step = Step::Attackers;
+    (g, last)
+}
+
+fn check_only_attacker(mut g: Game, last: CardId) {
+    assert!(g.can_declare_attacker(P, last));
+    reject(&mut g, Action::FinishAttackers);
+    branch(&mut g, Action::Attack { card: last });
+    branch(&mut g, Action::FinishAttackers);
+    assert_eq!(g.state.attackers.len(), 1);
+    assert_eq!(g.state.attackers[0].card, last);
+}
+
+#[test]
 fn many_subtype_haste_sources_share_an_attack_inventory() {
     const GRANT: CardRules = CardRules {
         effect: Effect::Creature(2, 2),
