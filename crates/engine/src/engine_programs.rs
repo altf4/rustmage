@@ -11567,6 +11567,10 @@ impl Game {
                     let events = self.move_objects_raw(&ids, Zone::Hand);
                     self.finish_zone_events(&events, &[]);
                 }
+                Instruction::TakeTargetsUntilEndTurn => {
+                    let ids = self.distinct_battlefield_targets(&item);
+                    self.take_and_ready_until_end_turn(&item, &ids);
+                }
                 Instruction::GainControlUntilEndTurn => {
                     self.gain_control_for_turns(&item, zone_effects::ControlTurnDuration::Current)
                 }
@@ -15124,6 +15128,9 @@ impl Game {
                             },
                         );
                     }
+                }
+                Instruction::CopyTargetsFromRememberedPermanentUntilEndTurn => {
+                    self.copy_targets_from_remembered_permanent(&item);
                 }
                 Instruction::CopySourceFromRememberedPermanent => {
                     let blueprint = self.live_remembered_permanents().next();
@@ -22313,7 +22320,10 @@ impl Game {
                     self.finish_zone_events(&events, &[]);
                 }
                 Instruction::ReturnTargetAndAttachedAurasToHand => {
-                    self.return_target_and_attached_auras_to_hand(&item);
+                    self.move_targets_and_attached_auras(&item, Zone::Hand);
+                }
+                Instruction::ExileTargetsAndAttachedAuras => {
+                    self.move_targets_and_attached_auras(&item, Zone::Exile);
                 }
                 Instruction::ReturnToHandCounted => {
                     let mut ids = Vec::new();

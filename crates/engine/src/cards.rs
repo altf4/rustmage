@@ -7012,6 +7012,8 @@ pub enum Instruction {
     CopyTargetsFromCastSpell,
     /// Copy the chosen permanent's copiable values onto this exact source until cleanup.
     CopySourceFromRememberedPermanent,
+    /// All surviving targets copy one chosen permanent through cleanup.
+    CopyTargetsFromRememberedPermanentUntilEndTurn,
     /// Create a token copy of the exact still-present chosen permanent.
     CreateCopyOfRememberedPermanent,
     CopySourceFromRememberedExiledCreature,
@@ -8236,6 +8238,8 @@ pub enum Instruction {
     /// Exchange the exact surviving source and the single legal permanent target.
     ExchangeControlSourceAndTarget,
     TakeOpposingArtifactsUntilEndTurn,
+    /// Gain control of all targets as a group, untap them and grant haste.
+    TakeTargetsUntilEndTurn,
     /// Gain lasting control of the exact current tokens with this subtype, as one batch.
     GainControlOfTokensWithSubtype(&'static str),
     ReturnNewNonlandPermanents,
@@ -10439,8 +10443,9 @@ pub enum Instruction {
     ExileGraveyardRememberCards(PlayerSet),
     /// Allow the emblem created by this incarnation and ability set to play the saved exiles.
     GrantRememberedExilesToEntryEmblem,
-    /// Return the surviving target and every currently attached Aura simultaneously.
+    /// Return each surviving target and every currently attached Aura simultaneously.
     ReturnTargetAndAttachedAurasToHand,
+    ExileTargetsAndAttachedAuras,
     /// Optionally return one surviving exact contributor from this combat damage cohort.
     MayReturnCombatDamageContributor,
     /// Following a contributor return choice, raise the exact source's limit to two.
