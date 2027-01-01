@@ -163,6 +163,7 @@ fn ram_gains_only_on_our_upkeep_and_kruphix_adds_a_draw_for_each_player() {
         g.state.active = active;
         g.begin_step(Step::Upkeep);
         g.give_priority();
+        g.prepare_triggers();
         settle(&mut g);
         assert_eq!(
             g.state.players[P.index()].life,
