@@ -81,5 +81,8 @@
     "response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
     "oracle_text_sha256": "78fd63149539253597ecd797bb0cbf7550ef9738eda4073ce97baabcbce98bef"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "jou_artifacts_land_cards::quarters_hold_lasts_only_for_the_uninterrupted_tap_and_is_optional"
+  ]
 }
