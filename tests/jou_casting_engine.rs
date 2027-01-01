@@ -1050,9 +1050,15 @@ fn exact_x_can_find_a_mixed_life_minimum_on_either_side_of_the_midpoint() {
 
 #[test]
 fn many_target_life_fees_are_affordable_together_but_paid_separately() {
-    for (width, with_angel) in [(17u32, false), (17, true), (40, false), (171, false)] {
+    for (width, with_angel, spare) in [
+        (17u32, false, 1),
+        (17, true, 1),
+        (17, true, 0),
+        (40, false, 1),
+        (171, false, 1),
+    ] {
         let mut game = scenario(P);
-        // The last fee leaves one life, so the Angel cannot replace it.
+        // With exactly enough life, the Angel replaces only the final fee.
         let angel = with_angel.then(|| put(&mut game, P, "Enduring Angel", Zone::Battlefield));
         let x = width + u32::from(with_angel);
         let dragons = (0..width)
@@ -1061,7 +1067,7 @@ fn many_target_life_fees_are_affordable_together_but_paid_separately() {
         let card = put(&mut game, P, "Icy Blast", Zone::Hand);
         game.state.players[P.index()].mana = [0, 1, 0, 0, 0, x];
         let fees = 3 * i128::from(width);
-        game.state.players[P.index()].life = fees + 1;
+        game.state.players[P.index()].life = fees + spare;
         let mut short = game.clone();
         short.state.players[P.index()].life = fees - 1;
 
@@ -1113,7 +1119,7 @@ fn many_target_life_fees_are_affordable_together_but_paid_separately() {
             act(&mut game, Action::FinishTargets);
         }
         pay(&mut game);
-        assert_eq!(game.state.players[P.index()].life, fees + 1);
+        assert_eq!(game.state.players[P.index()].life, fees + spare);
         assert_eq!(game.state.players[P.index()].mana, [0; 6]);
         Game::limit_next_legality_check(1024 + 512 * width as usize);
         let menu = game.legal_action_space();
@@ -1137,16 +1143,20 @@ fn many_target_life_fees_are_affordable_together_but_paid_separately() {
             } else {
                 act(&mut game, action);
             }
+            let remaining = spare + 3 * i128::from(clause - 1);
             assert_eq!(
                 game.state.players[P.index()].life,
-                1 + 3 * i128::from(clause - 1)
+                if remaining == 0 { 3 } else { remaining }
             );
+            if let Some(angel) = angel {
+                assert_eq!(game.is_transformed(angel), remaining == 0);
+            }
         }
         assert_eq!(game.state.stack[0].targets.len(), x as usize);
         settle(&mut game);
         if let Some(angel) = angel {
             let view = game.object_view(angel);
-            assert_eq!(view.name, "Enduring Angel");
+            assert_eq!(game.is_transformed(angel), spare == 0);
             assert!(view.tapped);
         }
         assert!(dragons.iter().all(|&id| game.object_view(id).tapped));
