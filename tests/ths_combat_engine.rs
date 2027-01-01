@@ -294,6 +294,7 @@ fn land_witness_is_shared_even_when_no_required_attack_is_possible() {
 fn only_current_extra_turns_forbid_declaration_even_for_a_required_attacker() {
     const LIMITED: CardRules = CardRules {
         effect: Effect::Creature(2, 2),
+        keywords: Keywords::VIGILANCE.union(Keywords::HASTE),
         static_groups: &[StaticAbilityGroup {
             line: 0,
             first_layer: AbilityLayer::Rule,
@@ -304,8 +305,29 @@ fn only_current_extra_turns_forbid_declaration_even_for_a_required_attacker() {
         }],
         ..CardRules::EMPTY
     };
+    const SKIP: CardRules = CardRules {
+        effect: Effect::Creature(2, 2),
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[StaticAbilityFragment::SkipExtraTurns],
+        }],
+        ..CardRules::EMPTY
+    };
+    const BLINK: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
+            &[Instruction::BlinkAttacking],
+        ),
+        ..CardRules::EMPTY
+    };
     let bear = Card::from_name("Bear Cub").unwrap();
-    let _rules = fixture_rules::activate(&[(bear, &LIMITED), (Card::Divination, &MORE_COMBAT)]);
+    let _rules = fixture_rules::activate(&[
+        (bear, &LIMITED),
+        (Card::Divination, &MORE_COMBAT),
+        (Card::GrizzlyBears, &SKIP),
+        (Card::Shock, &BLINK),
+    ]);
     let mut g = scenario(P);
     let card = spawn(&mut g, P, bear, Zone::Battlefield);
     g.add_extra_turns(P, 2);
@@ -318,7 +340,19 @@ fn only_current_extra_turns_forbid_declaration_even_for_a_required_attacker() {
     act(&mut g, Action::FinishBlockers);
     reach(&mut g, |g| g.state.pending == Pending::Attackers);
     assert!(g.state.turn_schedule.as_ref().unwrap().current.is_none());
+    assert!(!g.object_view(card).tapped);
+    reject(&mut g, Action::FinishAttackers);
+    branch(&mut g, Action::Attack { card });
     act(&mut g, Action::FinishAttackers);
+    reach(&mut g, |g| g.state.pending == Pending::Blockers);
+    act(&mut g, Action::FinishBlockers);
+    let mut skipped = g.clone();
+    spawn(&mut skipped, Q, Card::GrizzlyBears, Zone::Battlefield);
+    let opponent = spawn(&mut skipped, Q, bear, Zone::Battlefield);
+    reach(&mut skipped, |g| g.state.pending == Pending::Attackers);
+    assert_eq!(skipped.state.active, Q);
+    assert!(skipped.state.turn_schedule.is_none());
+    branch(&mut skipped, Action::Attack { card: opponent });
     for _ in 0..2 {
         reach(&mut g, |g| g.state.pending == Pending::Attackers);
         assert_eq!(g.state.active, P);
@@ -329,7 +363,22 @@ fn only_current_extra_turns_forbid_declaration_even_for_a_required_attacker() {
         let object = blank.object_ref(card);
         blank.remove_abilities_exact(&[object], object, P, AnimationDuration::Permanent);
         branch(&mut blank, Action::Attack { card });
+        let mut transferred = g.clone();
+        let hasty = spawn(&mut transferred, Q, bear, Zone::Battlefield);
+        transferred.change_controller(transferred.object_ref(hasty), P);
+        assert!(transferred.keywords(hasty).contains(Keywords::HASTE));
+        reject(&mut transferred, Action::Attack { card: hasty });
+        branch(&mut transferred, Action::FinishAttackers);
         branch(&mut g, Action::FinishAttackers);
+        let mut entering = g.clone();
+        let blink = spawn(&mut entering, P, Card::Shock, Zone::Hand);
+        entering.state.players[P.index()].mana = [0, 0, 0, 1, 0, 0];
+        cast(&mut entering, blink, Some(Target::Card(card)));
+        settle(&mut entering);
+        assert_ne!(entering.object_ref(card), object);
+        assert_eq!(entering.state.attackers[0].card, card);
+        assert!(!entering.state.players[P.index()].attacked_this_turn);
+        reach(&mut entering, |g| g.state.pending == Pending::Blockers);
     }
     reach(&mut g, |g| g.state.pending == Pending::Attackers);
     assert_eq!(g.state.active, Q);
@@ -338,6 +387,15 @@ fn only_current_extra_turns_forbid_declaration_even_for_a_required_attacker() {
 
 #[test]
 fn conditional_extra_block_capacity_counts_distinct_pairs_only_while_active() {
+    const ADDITIONAL: CardRules = CardRules {
+        effect: Effect::Permanent,
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[StaticAbilityFragment::ControlledAdditionalBlocks(1)],
+        }],
+        ..CardRules::EMPTY
+    };
     const MULTIPLE: CardRules = CardRules {
         effect: Effect::Creature(2, 2),
         activated: &[ActivatedAbility::untargeted(
@@ -360,7 +418,8 @@ fn conditional_extra_block_capacity_counts_distinct_pairs_only_while_active() {
         ..CardRules::EMPTY
     };
     let bear = Card::from_name("Bear Cub").unwrap();
-    let _rules = fixture_rules::activate(&[(bear, &MULTIPLE)]);
+    let provider = Card::from_name("Mind Stone").unwrap();
+    let _rules = fixture_rules::activate(&[(bear, &MULTIPLE), (provider, &ADDITIONAL)]);
     let mut g = scenario(P);
     let blocker = spawn(&mut g, Q, bear, Zone::Battlefield);
     assert_eq!(g.blocker_capacity(blocker), 1);
@@ -382,6 +441,25 @@ fn conditional_extra_block_capacity_counts_distinct_pairs_only_while_active() {
     blank.remove_abilities_exact(&[exact], exact, Q, AnimationDuration::Permanent);
     assert_eq!(blank.blocker_capacity(blocker), 1);
     assert!(!blank.keywords(blocker).contains(Keywords::REACH));
+    let mut menace = g.clone();
+    let partner = put(&mut menace, Q, "Serra Angel", Zone::Battlefield);
+    let attacker = put(&mut menace, P, "Hill Giant", Zone::Battlefield);
+    menace.state.objects[attacker as usize].gained_keywords = Keywords::MENACE;
+    reach(&mut menace, |g| g.state.pending == Pending::Attackers);
+    act(&mut menace, Action::Attack { card: attacker });
+    act(&mut menace, Action::FinishAttackers);
+    reach(&mut menace, |g| g.state.pending == Pending::Blockers);
+    act(&mut menace, Action::Block { blocker, attacker });
+    reject(&mut menace, Action::Block { blocker, attacker });
+    reject(&mut menace, Action::FinishBlockers);
+    branch(
+        &mut menace,
+        Action::Block {
+            blocker: partner,
+            attacker,
+        },
+    );
+    branch(&mut menace, Action::FinishBlockers);
     let attackers: Vec<_> = (0..101)
         .map(|_| {
             let card = put(&mut g, P, "Serra Angel", Zone::Battlefield);
@@ -402,19 +480,29 @@ fn conditional_extra_block_capacity_counts_distinct_pairs_only_while_active() {
         act(&mut g, block(id));
     }
     reject(&mut g, block(attackers[100]));
+    let mut combined = g.clone();
+    let grant = spawn(&mut combined, Q, provider, Zone::Battlefield);
+    assert_eq!(combined.blocker_capacity(blocker), 101);
+    let mut removed = combined.clone();
+    removed.move_object(grant, Zone::Exile);
+    reject(&mut removed, block(attackers[100]));
+    act(&mut combined, block(attackers[100]));
+    branch(&mut combined, Action::FinishBlockers);
+    assert_eq!(combined.state.blocks.len(), 101);
     branch(&mut g, Action::FinishBlockers);
     assert_eq!(g.state.blocks.len(), 100);
 }
 
+const BAN: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[Instruction::ProhibitOpposingNonflyingBlocksThisTurn],
+    ),
+    ..CardRules::EMPTY
+};
+
 #[test]
 fn nonflying_block_ban_uses_the_resolving_opponent_and_live_blocker() {
-    const BAN: CardRules = CardRules {
-        effect: Effect::Spell(
-            TargetPlan::NONE,
-            &[Instruction::ProhibitOpposingNonflyingBlocksThisTurn],
-        ),
-        ..CardRules::EMPTY
-    };
     let spell = Card::from_name("Lightning Strike").unwrap();
     let _rules = fixture_rules::activate(&[(spell, &BAN)]);
     for controller in [P, Q] {
@@ -496,5 +584,76 @@ fn satisfied_or_land_restricted_rows_cannot_hide_a_later_required_attacker() {
             branch(&mut g, Action::FinishAttackers);
             assert_eq!(g.state.attackers.len(), 1);
         }
+    }
+}
+
+#[test]
+fn earlier_blocks_stand_and_later_blocks_recheck_control_and_flying() {
+    let spell = Card::from_name("Lightning Strike").unwrap();
+    let _rules = fixture_rules::activate(&[(spell, &BAN), (Card::Divination, &MORE_COMBAT)]);
+    let mut g = scenario(P);
+    let first = put(&mut g, P, "Raging Goblin", Zone::Battlefield);
+    let second = put(&mut g, P, "Bear Cub", Zone::Battlefield);
+    let blocker = put(&mut g, Q, "Hill Giant", Zone::Battlefield);
+    let transferred = put(&mut g, P, "Grizzly Bears", Zone::Battlefield);
+    schedule(&mut g);
+    reach(&mut g, |g| g.state.pending == Pending::Attackers);
+    act(&mut g, Action::Attack { card: first });
+    act(&mut g, Action::FinishAttackers);
+    reach(&mut g, |g| g.state.pending == Pending::Blockers);
+    act(
+        &mut g,
+        Action::Block {
+            blocker,
+            attacker: first,
+        },
+    );
+    act(&mut g, Action::FinishBlockers);
+    let prior = g.state.blocks.clone();
+    let card = spawn(&mut g, P, spell, Zone::Hand);
+    g.state.players[P.index()].mana = [8; 6];
+    cast(&mut g, card, None);
+    settle(&mut g);
+    assert_eq!(g.state.blocks, prior);
+    reach(&mut g, |g| g.state.step == Step::EndCombat);
+    assert_eq!(g.object_view(first).zone, Zone::Graveyard);
+    assert_eq!(g.object_view(blocker).damage, 1);
+    assert!(g.combat_restricted(blocker, false));
+    assert!(!g.combat_restricted(transferred, false));
+    g.change_controller(g.object_ref(blocker), P);
+    g.change_controller(g.object_ref(transferred), Q);
+    assert!(!g.combat_restricted(blocker, false));
+    assert!(g.combat_restricted(transferred, false));
+    reach(&mut g, |g| g.state.pending == Pending::Attackers);
+    act(&mut g, Action::Attack { card: second });
+    act(&mut g, Action::FinishAttackers);
+    reach(&mut g, |g| g.state.pending == Pending::Blockers);
+    let block = Action::Block {
+        blocker: transferred,
+        attacker: second,
+    };
+    reject(&mut g, block.clone());
+    g.state.objects[transferred as usize].gained_keywords = Keywords::FLYING;
+    assert!(g.legal_actions().contains(&block));
+    g.state.objects[transferred as usize].gained_keywords = Keywords::NONE;
+    reject(&mut g, block.clone());
+    g.state.objects[transferred as usize].gained_keywords = Keywords::FLYING;
+    branch(&mut g, block);
+    branch(&mut g, Action::FinishBlockers);
+}
+
+#[test]
+fn global_nonflying_restriction_still_applies_to_both_controllers() {
+    let mut g = scenario(P);
+    let spell = put(&mut g, P, "Seismic Elemental", Zone::Hand);
+    cast(&mut g, spell, None);
+    settle(&mut g);
+    assert!(g.observe(P).nonflying_cannot_block_this_turn);
+    assert_eq!(g.observe(Q).nonflying_block_prohibited_by_controller, None);
+    for player in [P, Q] {
+        let ground = put(&mut g, player, "Hill Giant", Zone::Battlefield);
+        let flyer = put(&mut g, player, "Serra Angel", Zone::Battlefield);
+        assert!(g.combat_restricted(ground, false));
+        assert!(!g.combat_restricted(flyer, false));
     }
 }
