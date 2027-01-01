@@ -126,5 +126,8 @@
     "response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
     "oracle_text_sha256": "8d4353400e05aa179298f17868836ea6ef952c9a451262ef2975c41680c7dcc0"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "jou_black_red_choice_cards::maggot_reveals_even_if_it_left_and_returns_the_chosen_nonland_immediately"
+  ]
 }

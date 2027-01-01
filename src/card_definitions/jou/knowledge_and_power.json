@@ -66,5 +66,8 @@
     "response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
     "oracle_text_sha256": "73e64f7f9388cfe7e7eab63438802f58caa90640a9a85f71c5684ede7cfceff4"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "jou_black_red_choice_cards::knowledge_and_power_targets_once_per_scry_then_offers_one_payment_at_resolution"
+  ]
 }

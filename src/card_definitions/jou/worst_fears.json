@@ -51,5 +51,9 @@
     "response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
     "oracle_text_sha256": "4927cd65f93d71e989511d75233396039a833606be236410f1bc71c86cd6c44e"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "jou_black_red_choice_cards::worst_fears_shares_hidden_information_and_decisions_for_one_turn_using_the_victims_resources",
+    "jou_black_red_choice_cards::worst_fears_can_target_its_caster_to_overwrite_earlier_control_of_that_turn"
+  ]
 }
