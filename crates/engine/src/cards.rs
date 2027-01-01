@@ -10584,6 +10584,8 @@ pub enum Instruction {
     ShuffleTargetIntoLibrary,
     /// Shuffle the live source and valid target into their owners' libraries together.
     ShuffleSourceAndTargetIntoLibraries,
+    /// Include the source and its current (or last-known) combat partners.
+    ShuffleSourceAndCombatOpponents,
     /// Exchange your entire hand and library as a single zone-change event.
     ExchangeHandAndLibrary,
     /// Exchange all cards in the controller’s hand and graveyard in one event.

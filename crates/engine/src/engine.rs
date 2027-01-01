@@ -1797,13 +1797,14 @@ impl SourceCombatOpponent {
 
 impl SpellView {
     fn needs_combat_opponents(&self) -> bool {
-        self.program().is_some_and(|(targets, _)| {
-            targets.visit_target_predicates(|predicate| {
-                matches!(
-                    predicate,
-                    TargetPredicate::CombatOpponentOfSource | TargetPredicate::BlockedBySource
-                )
-            })
+        self.program().is_some_and(|(targets, program)| {
+            program.contains(&Instruction::ShuffleSourceAndCombatOpponents)
+                || targets.visit_target_predicates(|predicate| {
+                    matches!(
+                        predicate,
+                        TargetPredicate::CombatOpponentOfSource | TargetPredicate::BlockedBySource
+                    )
+                })
         })
     }
 }

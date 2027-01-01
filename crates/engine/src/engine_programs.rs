@@ -9461,6 +9461,9 @@ impl Game {
                 Instruction::ShuffleSourceAndTargetIntoLibraries => {
                     self.shuffle_source_and_target_into_libraries(&item)
                 }
+                Instruction::ShuffleSourceAndCombatOpponents => {
+                    self.shuffle_source_and_combat_opponents(&item)
+                }
                 Instruction::OwnerLibrary(choice) => {
                     if self.start_target_library(&item, choice) {
                         return Ok(());

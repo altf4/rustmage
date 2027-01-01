@@ -366,3 +366,120 @@ fn each_block_relationship_preserves_its_own_event_attacker() {
         );
     }
 }
+
+const VORTEX: CardRules = CardRules {
+    activated: &[
+        ActivatedAbility::untargeted(
+            ActivationCost::mana(ManaCost::BLUE),
+            &[Instruction::ShuffleSourceAndCombatOpponents],
+        ),
+        ActivatedAbility::battlefield(
+            ActivationCost::mana(ManaCost::with_symbols(
+                3,
+                &[ChoiceColor::Blue, ChoiceColor::Blue],
+            )),
+            TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
+            &[Instruction::RequireTargetBlockSource],
+        ),
+    ],
+    ..BODY
+};
+
+fn activate(game: &mut Game, card: CardId, target: Option<CardId>) {
+    act(
+        game,
+        Action::AnnounceActivate {
+            card,
+            ability: u16::from(target.is_some()),
+            counter_payment: Counters::default(),
+        },
+    );
+    if let Some(target) = target {
+        act(
+            game,
+            Action::ChooseTarget {
+                target: Target::Card(target),
+            },
+        );
+    }
+    if matches!(game.state.pending, Pending::PayCosts { .. }) {
+        pay(game);
+    }
+}
+
+#[test]
+fn combat_shuffle_preserves_exact_last_known_opponents_and_each_owner() {
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &VORTEX)]);
+    let mut game = scenario(P);
+    let source = spawn(&mut game, P, Card::GrizzlyBears, Zone::Battlefield);
+    let stolen = put(&mut game, P, "Bear Cub", Zone::Battlefield);
+    game.state.objects[stolen as usize].controller = Q;
+    let opponent = put(&mut game, Q, "Hill Giant", Zone::Battlefield);
+    let idle = put(&mut game, Q, "Llanowar Elves", Zone::Battlefield);
+
+    let mut alone = game.clone();
+    activate(&mut alone, source, None);
+    settle(&mut alone);
+    assert!(alone.state.players[P.index()].library.contains(&source));
+    assert_eq!(
+        alone.state.players[Q.index()].library,
+        game.state.players[Q.index()].library
+    );
+
+    activate(&mut game, source, Some(stolen));
+    settle(&mut game);
+    combat(&mut game, &[source]);
+    reject(&mut game, Action::FinishBlockers);
+    for blocker in [stolen, opponent] {
+        act(&mut game, block(blocker, source));
+    }
+    act(&mut game, Action::FinishBlockers);
+    activate(&mut game, source, None);
+    for bounce in [Some(source), Some(stolen), None] {
+        let mut branch_game = game.clone();
+        if let Some(id) = bounce {
+            let response = put(&mut branch_game, P, "Unsummon", Zone::Hand);
+            cast(&mut branch_game, response, Some(Target::Card(id)));
+            passes(&mut branch_game);
+        }
+        act(&mut branch_game, Action::Pass);
+        branch(&mut branch_game, Action::Pass);
+        for (id, owner) in [(source, P), (stolen, P), (opponent, Q)] {
+            if bounce == Some(id) {
+                assert_eq!(branch_game.object_view(id).zone, Zone::Hand);
+            } else {
+                assert!(
+                    branch_game.state.players[owner.index()]
+                        .library
+                        .contains(&id)
+                );
+                for viewer in [P, Q] {
+                    assert!(
+                        !branch_game
+                            .observe(viewer)
+                            .objects
+                            .iter()
+                            .any(|object| object.id == id)
+                    );
+                }
+            }
+        }
+        assert_eq!(branch_game.object_view(idle).zone, Zone::Battlefield);
+    }
+}
+
+#[test]
+fn a_blocking_source_also_shuffles_the_creature_it_blocks() {
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &VORTEX)]);
+    let mut game = scenario(P);
+    let source = spawn(&mut game, Q, Card::GrizzlyBears, Zone::Battlefield);
+    let attacker = put(&mut game, P, "Bear Cub", Zone::Battlefield);
+    combat(&mut game, &[attacker]);
+    act(&mut game, block(source, attacker));
+    act(&mut game, Action::FinishBlockers);
+    act(&mut game, Action::Pass);
+    activate(&mut game, source, None);
+    settle(&mut game);
+    assert!(game.state.players[Q.index()].library.contains(&source));
+    assert!(game.state.players[P.index()].library.contains(&attacker));
+}
