@@ -241,6 +241,8 @@ pub(super) enum LayerSixAction {
     RemoveAndGrant(Vec<LayerSixGrant>),
     /// CR305.7 removes rules-text/copiable abilities, but not grants from other effects.
     RemovePrintedAndGrant(Vec<LayerSixGrant>),
+    /// A standalone, non-counted keyword on controlled creatures with +1/+1 counters.
+    PlusOneKeywords(crate::cards::CounterGrant),
     GrantEach(Vec<LayerSixGrant>),
     Grant {
         keywords: Keywords,
@@ -314,6 +316,17 @@ impl LayerSixEffect {
     ) -> bool {
         let before = object.keywords;
         let mut after = before;
+        if let LayerSixAction::PlusOneKeywords(grant) = self.action
+            && world.object(id).zone == Zone::Battlefield
+            && let Some(keywords) = ability_evaluation::counter_keywords(
+                world,
+                world.reference(self.provider.or_rollback("counter keyword source")),
+                id,
+                grant,
+            )
+        {
+            after = after.union(keywords);
+        }
         if self.contains_recipient(id) {
             match self.action {
                 LayerSixAction::Remove
@@ -464,6 +477,7 @@ fn conditional_grants_are_disjoint(
                 .is_none_or(|reader| reader == i)
         };
         match &effect.action {
+            LayerSixAction::PlusOneKeywords(_) => false,
             LayerSixAction::Grant { keywords, .. } if *keywords != Keywords::NONE => {
                 legality_work::charge(effect.recipients.len());
                 effect.recipients.iter().copied().all(independent)
@@ -575,7 +589,9 @@ fn independent_grants(
             has_live_nonremover = true;
         }
         match &effect.action {
-            LayerSixAction::Grant { .. } | LayerSixAction::GrantSelf(_) => {}
+            LayerSixAction::Grant { .. }
+            | LayerSixAction::GrantSelf(_)
+            | LayerSixAction::PlusOneKeywords(_) => {}
             LayerSixAction::Remove
             | LayerSixAction::RemoveLandNonmana(_)
             | LayerSixAction::RemovePlayerCreatures(..) => {}
@@ -730,7 +746,11 @@ pub(super) fn apply_layer_six<W: ability_world::CharacteristicWorld + ?Sized>(
     let mut independent =
         independent_grants(effects, &objects).or_else(|| earlier_unconditional_effects(effects));
     let mut preceding_removals = [None; 3];
+    let mut counter_grants = false;
+    let mut keyword_readers = false;
+    let mut counter_order = Vec::new();
     for (effect, work) in effects.iter().zip(&mut dependency_work) {
+        counter_grants |= matches!(effect.action, LayerSixAction::PlusOneKeywords(_));
         let grants = effect.grants();
         let shared_membership = effect.shared_removal().is_some();
         let mut width = 1usize
@@ -748,6 +768,7 @@ pub(super) fn apply_layer_six<W: ability_world::CharacteristicWorld + ?Sized>(
             width = width
                 .saturating_add(row.abilities.len())
                 .saturating_add(row.mana.len());
+            keyword_readers |= matches!(row.condition, GrantCondition::Keyword(_));
             probes = probes.saturating_add(usize::from(row.condition != GrantCondition::Always));
         }
         if let LayerSixAction::Grant { abilities, .. } = &effect.action {
@@ -915,6 +936,26 @@ pub(super) fn apply_layer_six<W: ability_world::CharacteristicWorld + ?Sized>(
             continue;
         }
         started[next] = true;
+        if counter_grants && !keyword_readers {
+            counter_order.push(next);
+        }
+        if let LayerSixAction::PlusOneKeywords(grant) = effect.action {
+            if keyword_readers {
+                // A dependent grant must see each change as it happens.
+                let source = world.reference(effect.provider.or_rollback("counter keyword source"));
+                legality_work::charge(objects.len());
+                for (i, object) in objects.iter_mut().enumerate() {
+                    let id = i as CardId;
+                    if world.object(id).zone == Zone::Battlefield
+                        && let Some(keywords) =
+                            ability_evaluation::counter_keywords(world, source, id, grant)
+                    {
+                        object.grant_keywords(keywords);
+                    }
+                }
+            }
+            continue;
+        }
         if let LayerSixAction::InheritActivations {
             line,
             donors: sources,
@@ -960,11 +1001,7 @@ pub(super) fn apply_layer_six<W: ability_world::CharacteristicWorld + ?Sized>(
             }
         }
         if let LayerSixAction::RemoveKeywordsAndGrant { keywords, .. } = &effect.action {
-            let keywords = if keywords.contains(Keywords::HEXPROOF) {
-                keywords.union(Keywords::HEXPROOF_ABILITIES)
-            } else {
-                *keywords
-            };
+            let keywords = removed_keywords(*keywords);
             for &recipient in effect.recipients() {
                 let object = &mut objects[recipient as usize];
                 object.keywords = object.keywords.without(keywords);
@@ -1035,6 +1072,7 @@ pub(super) fn apply_layer_six<W: ability_world::CharacteristicWorld + ?Sized>(
             let object = &mut objects[recipient as usize];
             match &effect.action {
                 LayerSixAction::GrantEach(_)
+                | LayerSixAction::PlusOneKeywords(_)
                 | LayerSixAction::RemoveAndGrant(_)
                 | LayerSixAction::RemovePrintedAndGrant(_)
                 | LayerSixAction::RemoveKeywordsAndGrant { .. }
@@ -1092,8 +1130,102 @@ pub(super) fn apply_layer_six<W: ability_world::CharacteristicWorld + ?Sized>(
             }
         }
     }
+    if !counter_order.is_empty() {
+        apply_counter_keywords(world, &mut objects, effects, counter_order);
+    }
     LayerSixResult {
         objects: objects.into(),
         started: started.into(),
+    }
+}
+
+fn removed_keywords(keywords: Keywords) -> Keywords {
+    if keywords.contains(Keywords::HEXPROOF) {
+        keywords.union(Keywords::HEXPROOF_ABILITIES)
+    } else {
+        keywords
+    }
+}
+
+/// If no effect reads the granted keywords, walk the effects that actually
+/// started in reverse order. At each removal only the later grants survive.
+/// The final pass visits each potential recipient once. No provider/recipient
+/// product is needed, and the original per-provider start flags are preserved.
+fn apply_counter_keywords<W: ability_world::CharacteristicWorld + ?Sized>(
+    world: &W,
+    objects: &mut [LayerSixObject],
+    effects: &[LayerSixEffect],
+    order: Vec<usize>,
+) {
+    // A keyword granted to "other" creatures excludes at most one source.
+    // A second distinct source granting it covers the first as well.
+    let mut seen = [Keywords::NONE; 2];
+    let mut all = [Keywords::NONE; 2];
+    let mut excluded = legality_work::table(Keywords::NONE, objects.len());
+    // None closes this recipient to all earlier grants. A partial loss
+    // closes only the named keywords, even across several removals.
+    let mut blocked = legality_work::table(Some(Keywords::NONE), objects.len());
+    let apply = |id: CardId,
+                 object: &mut LayerSixObject,
+                 mask: Keywords,
+                 seen: [Keywords; 2],
+                 all: [Keywords; 2],
+                 excluded: Keywords| {
+        let row = world.object(id);
+        let seat = row.controller.index();
+        let keywords = seen[seat].without(excluded).union(all[seat]).without(mask);
+        if keywords != Keywords::NONE
+            && row.zone == Zone::Battlefield
+            && world.counter_count(id, CounterKind::PlusOne) != 0
+            && world.kinds(id) & 1 != 0
+        {
+            object.grant_keywords(keywords);
+        }
+    };
+    legality_work::charge(order.len());
+    for index in order.into_iter().rev() {
+        let effect = &effects[index];
+        let removal = match effect.action {
+            LayerSixAction::PlusOneKeywords(grant) => {
+                let source = effect.provider.or_rollback("counter keyword source");
+                let controller = world.object(source).controller;
+                if grant.own_turn && world.game().state.active != controller {
+                    continue;
+                }
+                let seat = controller.index();
+                if grant.other {
+                    let own = &mut excluded[source as usize];
+                    all[seat] =
+                        all[seat].union(seen[seat].intersection(grant.keywords).without(*own));
+                    *own = own.union(grant.keywords);
+                } else {
+                    all[seat] = all[seat].union(grant.keywords);
+                }
+                seen[seat] = seen[seat].union(grant.keywords);
+                continue;
+            }
+            LayerSixAction::Remove
+            | LayerSixAction::RemoveAndGrant(_)
+            | LayerSixAction::RemoveLandNonmana(_)
+            | LayerSixAction::RemovePlayerCreatures(..) => None,
+            LayerSixAction::RemoveKeywordsAndGrant { keywords, .. } => {
+                Some(removed_keywords(keywords))
+            }
+            // Removing only printed abilities leaves acquired keywords intact.
+            _ => continue,
+        };
+        for &id in legality_work::rows(effect.recipients()) {
+            let i = id as usize;
+            if let Some(mask) = blocked[i] {
+                apply(id, &mut objects[i], mask, seen, all, excluded[i]);
+                blocked[i] = removal.map(|removed| mask.union(removed));
+            }
+        }
+    }
+    legality_work::charge(objects.len());
+    for (i, object) in objects.iter_mut().enumerate() {
+        if let Some(mask) = blocked[i] {
+            apply(i as CardId, object, mask, seen, all, excluded[i]);
+        }
     }
 }

@@ -3728,7 +3728,9 @@ pub(super) fn evaluate_if_needed<W: CharacteristicWorld + ?Sized>(
     let needed = current(world, |view| view.needed)
         .flatten()
         .unwrap_or_else(|| {
-            let needed = needs_ability_evaluation(world);
+            // Repeated +1/+1 grants share the recipient walk in layer six.
+            // This lookup optimization does not change auto-tap admission.
+            let needed = world.has_ability_removal() || other_ability_effects(world, true);
             current(world, |view| view.needed = Some(needed));
             needed
         });
@@ -3979,6 +3981,14 @@ pub(super) fn needs_ability_evaluation<W: CharacteristicWorld + ?Sized>(world: &
 // A chosen basic land type replaces abilities only on that land. Pricing
 // can admit that case on a bounded board, but no other layer exception.
 pub(super) fn has_other_ability_effects<W: CharacteristicWorld + ?Sized>(world: &W) -> bool {
+    other_ability_effects(world, false)
+}
+
+fn other_ability_effects<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    share_counter_grants: bool,
+) -> bool {
+    let mut seen_counter_grant = false;
     returned_auras::has_rows(world)
         || world.game().state.linked_choices.as_ref().is_some_and(|state| {
             state.links.iter().any(|link| {
@@ -4054,7 +4064,11 @@ pub(super) fn has_other_ability_effects<W: CharacteristicWorld + ?Sized>(world: 
                             | StaticAbilityFragment::ControlledPermanentTargetTax { .. }
                         | StaticAbilityFragment::ControlledPlaneswalkerAttackLimit
                             | StaticAbilityFragment::OpponentPlayerAttackerKeywords(_) | StaticAbilityFragment::EnchantedPlayerAttackerKeywords(_)
-                    ) || (matches!(fragment, StaticAbilityFragment::EntryMode(_)) && source.card.has_layer6_provider())
+                    ) || (share_counter_grants && matches!(
+                        fragment, StaticAbilityFragment::CounterKeywords(grant)
+                        if grant.kind == Some(CounterKind::PlusOne)
+                    ) && std::mem::replace(&mut seen_counter_grant, true))
+                        || (matches!(fragment, StaticAbilityFragment::EntryMode(_)) && source.card.has_layer6_provider())
                         || (matches!(fragment, StaticAbilityFragment::GrantLinkedExileCreatureActivationsWithCounter(_))
                             && borrowed_activations::has_shared_links(world))
                         || (matches!(fragment, StaticAbilityFragment::SourceCelebrationCreatureForm { .. })
@@ -4486,8 +4500,21 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                                 }
                         )
                     });
+                // Only a standalone, redundant keyword grant has no other
+                // effects to order. Counted instances keep their original rows.
+                let counter_grant = match origin.fragments {
+                    [StaticAbilityFragment::CounterKeywords(grant)]
+                        if grant.kind == Some(CounterKind::PlusOne)
+                            && !grant
+                                .keywords
+                                .intersects(Keywords::DECAYED.union(Keywords::RIOT)) =>
+                    {
+                        Some(*grant)
+                    }
+                    _ => None,
+                };
                 let mut rows = Vec::new();
-                if let Some(grants) = grants {
+                if let Some(grants) = grants.filter(|_| counter_grant.is_none()) {
                     // Keep the original fragment numbers and recipient order.
                     // Most groups have no disabled grants and need no table.
                     let mut disabled = None;
@@ -4562,7 +4589,9 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                 {
                     None
                 } else {
-                    let action = if let Some(Some(player)) = enchanted_player {
+                    let action = if let Some(grant) = counter_grant {
+                        LayerSixAction::PlusOneKeywords(grant)
+                    } else if let Some(Some(player)) = enchanted_player {
                         LayerSixAction::RemovePlayerCreatures(
                             player,
                             Rc::clone(&controlled_creatures[player.index()]),
