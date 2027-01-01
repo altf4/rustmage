@@ -221,6 +221,7 @@ pub(super) struct ActivationProviders {
     pub(super) tap_mana: Vec<CardId>,
     pub(super) loyalty: Vec<CardId>,
     pub(super) spending: Vec<CardId>,
+    pub(super) haste: Vec<CardId>,
 }
 
 impl ActivationProviders {
@@ -242,6 +243,7 @@ impl ActivationProviders {
             TapMana { .. } => &mut self.tap_mana,
             GrantOtherPlaneswalkersSourceLoyaltyAbilities => &mut self.loyalty,
             SpendManaAsAnyColor | SpendAnyColorForCreatureActivations => &mut self.spending,
+            ActivateControlledCreaturesAsHaste => &mut self.haste,
             // Include other-only grants. Eligibility is checked on the actual pair.
             _ if fragment
                 .controlled_subtype_mana_template(definition, true)

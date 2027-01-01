@@ -1306,13 +1306,16 @@ pub(super) trait CharacteristicWorld {
                 crate::cards::StaticAbilityFragment::ActivateControlledCreaturesAsHaste
             )
         };
-        if self.static_sources().iter().any(|&source| {
-            let provider = self.object(source);
-            provider.zone == Zone::Battlefield
-                && provider.controller == object.controller
-                && provider.card.static_fragments().any(grants)
-                && query.continuous_fragment_available(source, grants)
-        }) {
+        if self
+            .contributor_sources(|index| &index.activations.haste)
+            .any(|source| {
+                let provider = self.object(source);
+                provider.zone == Zone::Battlefield
+                    && provider.controller == object.controller
+                    && provider.card.static_fragments().any(grants)
+                    && query.continuous_fragment_available(source, grants)
+            })
+        {
             keywords.union(Keywords::HASTE)
         } else {
             keywords
