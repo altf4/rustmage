@@ -673,6 +673,35 @@ fn later_required_attacker(name: &str, sick: bool) {
 }
 
 #[test]
+fn unrelated_keyword_providers_cannot_hide_a_later_hasty_attacker() {
+    for (provider, recipient) in [
+        ("Gallia of the Endless Dance", "Raging Goblin"),
+        ("Gallia of the Endless Dance", "Satyr Wayfinder"),
+        ("Saryth, the Viper's Fang", "Raging Goblin"),
+    ] {
+        let mut g = scenario(P);
+        let source = put(&mut g, P, provider, Zone::Battlefield);
+        g.state.objects[source as usize].tapped = true;
+        g.state
+            .combat_rules
+            .get_or_insert_default()
+            .require_attack_until_cleanup = [1, 0];
+        for _ in 0..64 {
+            let id = put(&mut g, P, "Bear Cub", Zone::Battlefield);
+            g.state.objects[id as usize].summoning_sick = true;
+        }
+        let last = put(&mut g, P, recipient, Zone::Battlefield);
+        g.state.objects[last as usize].summoning_sick = true;
+        g.state.pending = Pending::Attackers;
+        g.state.step = Step::Attackers;
+        assert!(g.can_declare_attacker(P, last));
+        reject(&mut g, Action::FinishAttackers);
+        branch(&mut g, Action::Attack { card: last });
+        branch(&mut g, Action::FinishAttackers);
+    }
+}
+
+#[test]
 fn attack_readiness_indexes_exact_permissions_and_ordered_haste() {
     for (walls, sick) in [(40, 171), (171, 40), (171, 171)] {
         let mut g = scenario(P);
