@@ -768,6 +768,7 @@ impl Game {
                 | F::OpponentTargetSubtypeBundleTax { .. }
                 | F::SpellCostPerTarget { .. }
                 | F::ControlledSpellsTargetingCreatureReduction(_)
+                | F::ControlledInstantSorceryReductionPerTargetCreature(_)
                 | F::ChosenCardTypeSpellTax(_)
                 | F::NamedActivationGenericIncrease(_)
                 | F::OpponentPlaneswalkerLoyaltyActivationTax(_)

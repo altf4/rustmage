@@ -133,7 +133,7 @@ struct Layers {
     static_attack_requirements: Option<Rc<combat_restrictions::StaticAttackRequirements>>,
     static_block_rules: Option<Rc<blocking::StaticBlockRules>>,
     flying_attack_restrictions: Option<FlyingAttackRestrictions>,
-    target_cost_index: [Option<Rc<target_costs::TargetCostIndex>>; 2],
+    target_cost_index: [Option<Rc<target_costs::TargetCostIndex>>; 4],
     contributors: Option<Rc<characteristic_query::ContributorProviders>>,
     damage_prohibitions: Option<DamageProhibitions>,
     creature_subtype_sources: Option<Rc<CreatureSubtypeSources>>,
@@ -266,7 +266,7 @@ pub(super) fn during_visit<T>(
             static_attack_requirements: None,
             static_block_rules: None,
             flying_attack_restrictions: None,
-            target_cost_index: [None, None],
+            target_cost_index: Default::default(),
             contributors: None,
             damage_prohibitions: None,
             creature_subtype_sources: None,
@@ -502,11 +502,26 @@ pub(super) fn contributor_providers<W: CharacteristicWorld + ?Sized>(
 }
 
 pub(super) fn target_cost_index(game: &Game, actor: Player) -> Rc<target_costs::TargetCostIndex> {
-    let seat = actor.index();
+    target_cost_index_for_spell(game, actor, None)
+}
+
+/// The only spell-specific price class in this index is instant or sorcery.
+/// Abilities and other spells share the ordinary rates for this seat.
+pub(super) fn target_cost_index_for_spell(
+    game: &Game,
+    actor: Player,
+    spell: Option<Card>,
+) -> Rc<target_costs::TargetCostIndex> {
+    let instant_sorcery = spell.is_some_and(|card| CastFilter::InstantSorcery.matches(card));
+    let seat = actor.index() + 2 * usize::from(instant_sorcery);
     if let Some(taxes) = current(game, |layers| layers.target_cost_index[seat].clone()).flatten() {
         return taxes;
     }
-    let taxes = Rc::new(target_costs::TargetCostIndex::new(game, actor));
+    let taxes = Rc::new(target_costs::TargetCostIndex::new(
+        game,
+        actor,
+        instant_sorcery,
+    ));
     current(game, |layers| {
         layers.target_cost_index[seat] = Some(Rc::clone(&taxes));
     });

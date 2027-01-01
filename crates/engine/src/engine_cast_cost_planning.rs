@@ -910,6 +910,7 @@ impl FundingState<'_> {
                             | OpponentNonhandCastProhibited
                             | ControlledKeywordSpellsUncounterable(_)
                             | ControlledSpellsTargetingCreatureReduction(_)
+                            | ControlledInstantSorceryReductionPerTargetCreature(_)
                             | ChosenCardTypeSpellTax(_)
                             | AdditionalTriggers { .. }
                             | AttachedChosenColor

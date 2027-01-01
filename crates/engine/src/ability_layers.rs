@@ -570,6 +570,8 @@ pub enum StaticAbilityFragment {
     },
     /// Reduce a controlled spell's generic cost once if any target is a creature permanent.
     ControlledSpellsTargetingCreatureReduction(u32),
+    /// Reduce each controlled instant or sorcery for every distinct creature permanent targeted.
+    ControlledInstantSorceryReductionPerTargetCreature(u32),
     /// Signed change in the spell's generic cost for every distinct target chosen.
     SpellCostPerTarget {
         caster: CastRelation,
