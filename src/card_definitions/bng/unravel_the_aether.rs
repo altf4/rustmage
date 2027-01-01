@@ -1,2 +1,7 @@
-// Gated Born of the Gods catalogue definition.
-pub(in crate::cards) const RULES: CardRules = CardRules::EMPTY;
+pub(in crate::cards) const RULES: CardRules = CardRules {
+    effect: Effect::Spell(
+        one(TargetRule::ARTIFACT_OR_ENCHANTMENT),
+        &[Instruction::ShuffleTargetIntoLibrary],
+    ),
+    ..CardRules::EMPTY
+};

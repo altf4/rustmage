@@ -96,5 +96,8 @@
     "response_sha256": "56b2c0be533223c346a29e12ef53aff4e6d31e37588e69783646ae456b2dabb1",
     "oracle_text_sha256": "94e5769d2d2d669df316ef5f7d18d78fc67bbc27b5d8af2723c530fb24a96896"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "bng_green_cost_cards::spider_counts_creature_cards_once_at_resolution_and_resets_each_turn"
+  ]
 }

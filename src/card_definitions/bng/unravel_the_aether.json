@@ -51,5 +51,8 @@
     "response_sha256": "56b2c0be533223c346a29e12ef53aff4e6d31e37588e69783646ae456b2dabb1",
     "oracle_text_sha256": "f8b22452a45dda6d0b11d673873645b88729e677ff95c13478f42fd9e28efb3c"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "bng_green_cost_cards::unravel_shuffles_the_owners_library_even_for_a_token_but_not_a_stale_target"
+  ]
 }

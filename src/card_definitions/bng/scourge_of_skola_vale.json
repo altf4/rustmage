@@ -131,5 +131,8 @@
     "response_sha256": "56b2c0be533223c346a29e12ef53aff4e6d31e37588e69783646ae456b2dabb1",
     "oracle_text_sha256": "c062b4a20a261f6524f22e378a43ae33349888ac46a2f86ce56202d584336853"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "bng_green_cost_cards::scourge_spends_another_creature_before_using_its_last_toughness"
+  ]
 }

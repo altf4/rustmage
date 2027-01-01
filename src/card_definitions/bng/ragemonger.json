@@ -71,5 +71,9 @@
     "response_sha256": "56b2c0be533223c346a29e12ef53aff4e6d31e37588e69783646ae456b2dabb1",
     "oracle_text_sha256": "9ff82ca577f690661b3a737cc548ad12fc47171c9a28f8df2e01931bc929bf48"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "bng_green_cost_cards::ragemongers_stack_for_matching_symbols_and_never_pay_generic_costs",
+    "bng_green_cost_cards::ragemonger_discounts_the_chosen_hybrid_half_and_dash_after_type_grants"
+  ]
 }
