@@ -13,6 +13,7 @@ mod m15_haste_mana_engine;
 mod m15_land_play_engine;
 mod m15_lands_engine;
 mod m15_loyalty_engine;
+mod m15_predicaments_engine;
 mod m15_protection_engine;
 mod m15_reprints;
 mod m15_revoker_engine;
