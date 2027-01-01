@@ -817,6 +817,52 @@ fn inactive_dash_cast_and_speed_haste_cannot_hide_a_required_attacker() {
 }
 
 #[test]
+fn ordinary_lands_cannot_hide_a_stationed_ship_or_animated_land() {
+    for count in [64, 171] {
+        for name in ["Galvanizing Sawship", "Forest"] {
+            let mut g = scenario(P);
+            g.state
+                .combat_rules
+                .get_or_insert_default()
+                .require_attack_until_cleanup = [1, 0];
+            for _ in 0..count {
+                put(&mut g, P, "Forest", Zone::Battlefield);
+            }
+            let last = put(&mut g, P, name, Zone::Battlefield);
+            g.state.pending = Pending::Attackers;
+            g.state.step = Step::Attackers;
+            assert!(g.legal_actions().contains(&Action::FinishAttackers));
+            if name == "Galvanizing Sawship" {
+                g.add_counter(last, CounterKind::Charge, 3);
+            } else {
+                g.animate_object_until_next_turn(
+                    g.object_ref(last),
+                    AnimationSpec {
+                        artifact: false,
+                        creature_types: AnimationCreatureTypes::Unchanged,
+                        base: Some((3, 3)),
+                        keywords: Keywords::NONE,
+                        duration: AnimationDuration::Permanent,
+                    },
+                    P,
+                );
+            }
+            assert!(g.can_declare_attacker(P, last));
+            let menu = g.legal_actions();
+            assert!(
+                !menu.contains(&Action::FinishAttackers),
+                "{count} lands, {name}"
+            );
+            assert!(
+                menu.contains(&Action::Attack { card: last }),
+                "{count} lands, {name}"
+            );
+            check_only_attacker(g, last);
+        }
+    }
+}
+
+#[test]
 fn source_haste_checks_delve_receipts_and_station_counters() {
     for name in ["Soulflayer", "Galvanizing Sawship"] {
         let mut g = scenario(P);
