@@ -400,3 +400,41 @@ fn power_damage_does_not_inspect_unrelated_trigger_multipliers_per_dealer() {
         assert_eq!(hit.target, Target::Card(card));
     }
 }
+
+#[test]
+fn sampled_dealers_preserve_exact_attachment_and_keyword_characteristics() {
+    let _fixture = fixture_rules::activate(&[(Card::GrizzlyBears, &MONSTER)]);
+    let mut g = scenario(P);
+    let card = put(&mut g, P, "Grizzly Bears", Zone::Battlefield);
+    activate(&mut g, card, 0);
+    passes(&mut g);
+    let mut item = g.state.stack.last().unwrap().clone();
+    let equipped = put(&mut g, Q, "Hill Giant", Zone::Battlefield);
+    let other = put(&mut g, Q, "Yarok, the Desecrated", Zone::Battlefield);
+    let sword = put(&mut g, Q, "Short Sword", Zone::Battlefield);
+    g.state.objects[sword as usize].attached_to = Some(g.object_ref(equipped));
+    item.targets = [equipped, other]
+        .map(|id| g.bind_target(Target::Card(id)))
+        .to_vec();
+    for _ in 0..2 {
+        let hits = ability_evaluation::during_visit(&g, || {
+            g.creature_power_damage_events(
+                &item,
+                &[0],
+                CreaturePowerDamageRecipients::AbilitySource,
+                1,
+            )
+        });
+        assert_eq!(hits.len(), 2);
+        for (id, hit) in [equipped, other].into_iter().zip(hits) {
+            let view = g.object_view(id);
+            assert_eq!(hit.source, event_objects::actor(&view));
+            assert_eq!(hit.amount, view.power);
+            assert_eq!(
+                hit.source.facts.modified,
+                g.state.objects[sword as usize].attached_to == Some(g.object_ref(id))
+            );
+        }
+        g.state.objects[sword as usize].attached_to = Some(g.object_ref(other));
+    }
+}

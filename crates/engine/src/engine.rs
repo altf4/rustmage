@@ -16781,19 +16781,7 @@ impl Game {
     }
 
     fn damage_source(&self, object: CardId) -> DamageSource {
-        let obj = &self.state.objects[object as usize];
-        let mut facts = self.damage_facts(object);
-        let query = self.characteristic_query();
-        facts.toxic = query.toxic_value(object);
-        DamageSource {
-            exile_damaged_if_dies_this_turn: false,
-            exile_damaged_creatures_only: false,
-            facts,
-            object,
-            reference: self.object_ref(object),
-            controller: obj.controller,
-            keywords: query.keywords(object),
-        }
+        self.characteristic_query().damage_source(object)
     }
 
     fn queue_hit(&mut self, source: DamageSource, target: Target, amount: i128, combat: bool) {

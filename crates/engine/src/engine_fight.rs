@@ -204,7 +204,7 @@ impl Game {
             }
             // The previous instruction's damage and counters are already
             // committed. Sample all current powers before any of these hits.
-            let source = event_objects::actor(&query.object_view(id));
+            let source = query.damage_source(id);
             if source.facts.power <= 0 {
                 continue;
             }
@@ -242,7 +242,7 @@ impl Game {
             let query = self.characteristic_query().with_contributor_index();
             sources
                 .iter()
-                .map(|&id| event_objects::actor(&query.object_view(id)))
+                .map(|&id| query.damage_source(id))
                 .filter(|source| source.facts.power > 0)
                 .map(|source| power_damage_event(source, Target::Card(target)))
                 .collect::<Vec<_>>()

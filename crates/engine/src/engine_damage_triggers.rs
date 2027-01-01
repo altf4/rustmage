@@ -105,6 +105,25 @@ struct ControlledCreatureDamageHit {
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+impl characteristic_query::CharacteristicQuery<'_> {
+    /// A damage source needs its exact characteristics, without the trigger
+    /// multiplicities, public grants and other unrelated data of an object view.
+    pub(super) fn damage_source(&self, object: CardId) -> DamageSource {
+        let mut facts = self.world().damage_facts_in(object, Some(self));
+        facts.toxic = self.toxic_value(object);
+        DamageSource {
+            exile_damaged_if_dies_this_turn: false,
+            exile_damaged_creatures_only: false,
+            facts,
+            object,
+            reference: self.object_ref(object),
+            controller: facts.controller,
+            keywords: self.keywords(object),
+        }
+    }
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn add_noncombat_color_totals(totals: &mut [u128; 5], colors: u8, amount: u128) {
     for color in crate::cards::ChoiceColor::ALL {
         if colors & (1 << color.index()) != 0 {
@@ -137,17 +156,36 @@ impl Game {
     }
 
     pub(super) fn damage_facts(&self, id: CardId) -> DamageFacts {
+        self.damage_facts_in(id, None)
+    }
+
+    /// A simultaneous damage batch reuses one board query. A speculative
+    /// activation or cast still needs no layer query for a noncreature.
+    fn damage_facts_in(
+        &self,
+        id: CardId,
+        query: Option<&characteristic_query::CharacteristicQuery<'_>>,
+    ) -> DamageFacts {
+        use ability_world::CharacteristicWorld;
         let object = &self.state.objects[id as usize];
         let creature = object.zone == Zone::Battlefield && self.is_creature(id);
         let (base, stats) = if creature {
-            self.layered_stats(id)
+            query.map_or_else(|| self.layered_stats(id), |query| query.layered_stats(id))
         } else {
             (Stats::default(), Stats::default())
         };
-        let (enchanted_or_equipped, modifying_attachment) =
-            ability_world::CharacteristicWorld::attachment_status(self, self.object_ref(id));
+        let reference = self.object_ref(id);
+        let (enchanted_or_equipped, modifying_attachment) = if object.zone != Zone::Battlefield
+            || self.state.attachment_sources.is_empty()
+        {
+            (false, false)
+        } else if let Some(providers) = query.and_then(CharacteristicWorld::contributor_providers) {
+            self.attachment_status_from(reference, providers.attachments_for(reference))
+        } else {
+            self.attachment_status(reference)
+        };
         let counter = self.counter_amounts(id).has_any();
-        let source_mana_value = ability_world::CharacteristicWorld::source_mana_value(self, id);
+        let source_mana_value = self.source_mana_value(id);
         DamageFacts {
             odd_mana_value: ManaValueParity::Odd.matches(source_mana_value),
             source_mana_value,
@@ -155,12 +193,13 @@ impl Game {
             token: object.is_token(),
             controller: object.controller,
             kinds: self.current_kinds(id),
-            colors: ability_world::CharacteristicWorld::colors(self, id),
+            colors: CharacteristicWorld::colors(self, id),
             power: stats.power,
             power_above_base: creature && stats.power > base.power,
-            legendary_creature: creature && ability_world::CharacteristicWorld::legendary(self, id),
-            snow: ability_world::CharacteristicWorld::snow(self, id),
-            granted_subtypes: self.granted_subtypes(id),
+            legendary_creature: creature && CharacteristicWorld::legendary(self, id),
+            snow: CharacteristicWorld::snow(self, id),
+            granted_subtypes: query
+                .map_or_else(|| self.granted_subtypes(id), |query| query.subtypes(id)),
             card: if object.zone == Zone::Stack {
                 self.effective_spell_card(id)
             } else {
@@ -172,7 +211,7 @@ impl Game {
             plus_one: object.counters.plus_one > 0,
             modified: creature && (counter || modifying_attachment),
             enchanted_or_equipped,
-            attacking: self.state.attackers.iter().any(|a| a.card == id),
+            attacking: query.map_or_else(|| self.attacking(id), |query| query.attacking(id)),
             toxic: 0,
         }
     }
