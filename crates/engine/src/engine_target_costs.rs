@@ -1866,6 +1866,12 @@ impl Game {
             return None;
         }
         let (mut low, mut high) = (0, max.min(providers.len()));
+        // Wide ordinary batches often fit in full. Prove that endpoint in
+        // one call before looking for a smaller available count.
+        if high == 0 || payable(high as u128 * u128::from(*fee)) {
+            return Some(high);
+        }
+        high -= 1;
         while low < high {
             let mid = low + (high - low).div_ceil(2);
             if payable(mid as u128 * u128::from(*fee)) {
@@ -2138,6 +2144,15 @@ impl Game {
         mut check: impl FnMut(usize, &mut dyn FnMut(&[BoundTarget]) -> bool) -> bool,
         mut fund: impl FnMut(&[BoundTarget], Option<u128>) -> bool,
     ) -> bool {
+        // The general ordered-cost planner already bounds unusual costs
+        // to a fixed set of rows. Check that small domain directly, including
+        // mana bundles with indivisible life costs. Independent life fees can
+        // exceed that domain, so retain the count search for large batches.
+        if limit <= funding::cast_cost_planning::MAX_COST_CLAUSES {
+            return (1..limit)
+                .rev()
+                .any(|quota| check(quota, &mut |bindings| fund(bindings, None)));
+        }
         let fee = u128::from(fee);
         let (mut low, mut high) = (1, limit - 1);
         while low <= high {
