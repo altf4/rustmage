@@ -683,3 +683,22 @@ fn simultaneous_sources_share_one_limit_and_the_prevented_total_is_one_new_spell
     settle(&mut game);
     assert_eq!(game.object_view(foe).damage, 2);
 }
+
+#[test]
+fn delayed_instant_damage_transforms_a_channeler_that_arrived_after_the_initial_hit() {
+    let _fixture = fixture_rules::activate(&[(Card::Shock, &DELAYED)]);
+    let mut game = scenario(P);
+    let victim = put(&mut game, Q, "Bear Cub", Zone::Battlefield);
+    let spell = spawn(&mut game, P, Card::Shock, Zone::Hand);
+    cast(&mut game, spell, Some(Target::Card(victim)));
+    passes(&mut game);
+    assert_eq!(game.object_view(spell).zone, Zone::Graveyard);
+    assert_eq!(game.state.stack.len(), 1);
+    let observer = put(&mut game, P, "Flame Channeler", Zone::Battlefield);
+    settle(&mut game);
+    assert_eq!(game.state.players[1].life, 17);
+    assert_eq!(
+        game.object_view(observer).card,
+        Card::from_name("Embodiment of Flame").unwrap()
+    );
+}
