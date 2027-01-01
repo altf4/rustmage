@@ -11273,7 +11273,10 @@ impl Game {
                     {
                         objects.push(source.object);
                     }
-                    if !objects.is_empty() {
+                    // The this-turn trigger is unconditional on resolution.
+                    // Choosing zero targets still leaves a counterable trigger.
+                    // If all chosen targets became illegal we never get here.
+                    if expires_turn.is_some() || !objects.is_empty() {
                         self.schedule_delayed_step(
                             &item,
                             TriggerStep::EndCombat,
