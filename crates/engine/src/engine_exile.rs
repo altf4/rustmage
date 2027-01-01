@@ -2105,14 +2105,17 @@ impl Game {
             return false;
         }
         permission.requires_subtype.is_none_or(|subtype| {
-            self.state.objects.iter().enumerate().any(|(id, o)| {
-                o.zone == Zone::Battlefield
-                    && o.controller == permission.player
-                    && permission
-                        .provider_kinds
-                        .is_none_or(|kinds| self.current_kinds(id as CardId) & kinds.get() != 0)
-                    && self.has_subtype(id as CardId, subtype)
-            })
+            legality_work::rows(&self.state.objects)
+                .iter()
+                .enumerate()
+                .any(|(id, o)| {
+                    o.zone == Zone::Battlefield
+                        && o.controller == permission.player
+                        && permission
+                            .provider_kinds
+                            .is_none_or(|kinds| self.current_kinds(id as CardId) & kinds.get() != 0)
+                        && self.has_subtype(id as CardId, subtype)
+                })
         })
     }
     pub(super) fn exile_opponent_top_face_down_play_x(&mut self, item: &SpellView) {
