@@ -204,6 +204,55 @@ pub(super) struct ContributorProviders {
     keywords: Vec<CardId>,
     pub(super) protections: Vec<CardId>,
     protection_attachments: linear::IdMap<Vec<CardId>>,
+    pub(super) activations: ActivationProviders,
+}
+
+/// Candidates in static registry order. A provider appears once per applicable
+/// list even when several of its fragments contribute to the same query.
+/// Eligibility, costs and layer-six availability remain recipient-specific.
+#[derive(Default)]
+pub(super) struct ActivationProviders {
+    pub(super) reductions: Vec<CardId>,
+    pub(super) taxes: Vec<CardId>,
+    pub(super) prohibitions: Vec<CardId>,
+    pub(super) turn_restrictions: Vec<CardId>,
+    pub(super) mana_templates: Vec<CardId>,
+    pub(super) tap_mana: Vec<CardId>,
+    pub(super) loyalty: Vec<CardId>,
+}
+
+impl ActivationProviders {
+    fn record(&mut self, source: CardId, definition: Card, fragment: &StaticAbilityFragment) {
+        use StaticAbilityFragment::*;
+        let candidates = match fragment {
+            ControlledActivationReduction { .. }
+            | ControllerNonmanaActivationReduction { .. }
+            | GraveyardCreatureActivationReduction(_) => &mut self.reductions,
+            OpponentPlaneswalkerLoyaltyActivationTax(_)
+            | OpponentNonmanaActivationTaxDuringOwnTurn(_)
+            | NamedActivationGenericIncrease(_)
+            | NamedNonmanaActivationGenericIncrease(_) => &mut self.taxes,
+            ActivatedPermanentKindsProhibited(_)
+            | OpponentActivatedPermanentKindsProhibited(_)
+            | AttachedActivationsProhibited
+            | EntryChosenPermanentActivationsProhibited => &mut self.prohibitions,
+            StaticCastRestriction(mask) if mask & 2 != 0 => &mut self.turn_restrictions,
+            TapMana { .. } => &mut self.tap_mana,
+            GrantOtherPlaneswalkersSourceLoyaltyAbilities => &mut self.loyalty,
+            // Include other-only grants. Eligibility is checked on the actual pair.
+            _ if fragment
+                .controlled_subtype_mana_template(definition, true)
+                .is_some() =>
+            {
+                &mut self.mana_templates
+            }
+            _ => return,
+        };
+        // The registry visits all fragments of one source together.
+        if candidates.last() != Some(&source) {
+            candidates.push(source);
+        }
+    }
 }
 
 impl ContributorProviders {
@@ -263,10 +312,13 @@ impl ContributorProviders {
             .collect();
         let mut protections = Vec::new();
         let mut protection_attachments: linear::IdMap<Vec<CardId>> = linear::IdMap::default();
+        let mut activations = ActivationProviders::default();
         for &source in world.static_sources() {
             let mut global = false;
             let mut attached = false;
-            for fragment in world.definition(source).static_fragments() {
+            let definition = world.definition(source);
+            for fragment in definition.static_fragments() {
+                activations.record(source, definition, fragment);
                 match fragment {
                     StaticAbilityFragment::PlayerProtectionFromOpponents
                     | StaticAbilityFragment::PlayerProtectionFromChosenName
@@ -293,6 +345,7 @@ impl ContributorProviders {
             keywords,
             protections,
             protection_attachments,
+            activations,
         })
     }
 }

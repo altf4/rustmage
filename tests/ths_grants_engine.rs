@@ -130,6 +130,59 @@ fn craft_counts_an_unusable_grant_but_respects_ability_loss() {
 }
 
 #[test]
+fn subtype_grants_count_each_cost_fragment_once_and_recheck_live_prohibitions() {
+    // Both fragments share a provider. Visiting it twice would overcharge
+    // the activation even after Zirda's reduction.
+    const TAX: CardRules = CardRules {
+        effect: Effect::Creature(2, 2),
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[
+                StaticAbilityFragment::OpponentNonmanaActivationTaxDuringOwnTurn(1),
+                StaticAbilityFragment::OpponentNonmanaActivationTaxDuringOwnTurn(1),
+            ],
+        }],
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[
+        (Card::HillGiant, &HUMAN_PING),
+        (Card::from_name("Bear Cub").unwrap(), &TAX),
+    ]);
+    let p = Player::P1;
+    let mut g = scenario(p.other());
+    let provider = put(&mut g, p, "Hill Giant", Zone::Battlefield);
+    let human = put(&mut g, p, "Youthful Knight", Zone::Battlefield);
+    put(&mut g, p.other(), "Bear Cub", Zone::Battlefield);
+    let ping = grant(&g, human, provider);
+    g.state.players[p.index()].mana = [0, 0, 0, 2, 0, 0];
+    act(&mut g, Action::Pass);
+    assert!(!g.legal_actions().contains(&ping));
+    reject(&mut g, ping.clone());
+    let mut taxed = g.clone();
+    taxed.state.players[p.index()].mana[3] = 3;
+    assert!(taxed.legal_actions().contains(&ping));
+
+    let zirda = put(&mut g, p, "Zirda, the Dawnwaker", Zone::Battlefield);
+    g.state.players[p.index()].mana[3] = 1;
+    assert!(g.legal_actions().contains(&ping));
+    let lock = put(&mut g, p.other(), "Clarion Conqueror", Zone::Battlefield);
+    assert!(!g.legal_actions().contains(&ping));
+    reject(&mut g, ping.clone());
+    g.remove_abilities_exact(
+        &[g.object_ref(lock)],
+        g.object_ref(zirda),
+        p,
+        AnimationDuration::EndOfTurn,
+    );
+    branch(&mut g, ping);
+    aim(&mut g, Target::Player(p.other()));
+    pay(&mut g);
+    assert_eq!(g.state.players[p.index()].mana, [0; 6]);
+    assert!(g.object_view(human).tapped);
+}
+
+#[test]
 fn static_subtype_grants_only_expand_payable_actions() {
     let _rules = fixture_rules::activate(&[(Card::HillGiant, &HUMAN_PING)]);
     let p = Player::P0;

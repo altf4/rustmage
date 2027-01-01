@@ -343,12 +343,15 @@ pub(super) fn may_receive<W: CharacteristicWorld + ?Sized>(world: &W, id: CardId
         return false;
     }
     has_local_inheritance(world, id)
-        || (world.static_sources().iter().any(|&source| {
-            source != id
-                && world.object(source).controller == object.controller
-                && world.object(source).zone == Zone::Battlefield
-                && world.definition(source).grants_other_walkers_loyalty()
-        }) && world.kinds(id) & 64 != 0)
+        || (world
+            .contributor_sources(|index| &index.activations.loyalty)
+            .any(|source| {
+                source != id
+                    && world.object(source).controller == object.controller
+                    && world.object(source).zone == Zone::Battlefield
+                    && world.definition(source).grants_other_walkers_loyalty()
+            })
+            && world.kinds(id) & 64 != 0)
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]

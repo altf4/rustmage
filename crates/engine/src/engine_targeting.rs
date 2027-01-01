@@ -5685,13 +5685,15 @@ impl Game {
             return matches(target, None) && emit(target, None);
         }
         if requested.is_none() && !stack_only {
-            legality_work::charge(self.state.objects.len());
             for player in [Player::P0, Player::P1] {
                 let target = Target::Player(player);
                 if matches(target, None) && emit(target, None) {
                     return true;
                 }
             }
+            // A legal player can satisfy the entire target requirement.
+            // Charge the object scan only when we actually start it.
+            legality_work::charge(self.state.objects.len());
             for id in 0..self.state.objects.len() {
                 let target = Target::Card(id as CardId);
                 if matches(target, None) && emit(target, None) {

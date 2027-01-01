@@ -282,19 +282,20 @@ pub(super) trait CharacteristicWorld {
 
     /// Only possible providers need to be tested against a particular source.
     /// Do not cache the result of that test or the live ability-layer check.
-    fn protection_sources(&self) -> impl Iterator<Item = CardId> + '_ {
+    fn contributor_sources(
+        &self,
+        select: fn(&characteristic_query::ContributorProviders) -> &[CardId],
+    ) -> impl Iterator<Item = CardId> + '_ {
         let index = self.contributor_providers();
         let (ordinary, count) = match &index {
-            Some(index) => (&[][..], index.protections.len()),
+            Some(index) => (&[][..], select(index).len()),
             None => (self.static_sources(), 0),
         };
         legality_work::charge(count);
-        ordinary.iter().copied().chain((0..count).map(move |slot| {
-            index
-                .as_ref()
-                .or_rollback("protection provider index")
-                .protections[slot]
-        }))
+        ordinary.iter().copied().chain(
+            (0..count)
+                .map(move |slot| select(index.as_ref().or_rollback("static provider index"))[slot]),
+        )
     }
     fn trigger_multiplier_sources(&self) -> &[CardId] {
         trigger_multiplicity::TriggerMultiplicityState::providers(self.game())
@@ -376,7 +377,7 @@ pub(super) trait CharacteristicWorld {
         let mut discounts = power_up::ActivationDiscounts::default();
         let mut query = None;
         let mut graveyard_creature = None;
-        for &id in self.static_sources() {
+        for id in self.contributor_sources(|index| &index.activations.reductions) {
             let provider = self.object(id);
             if provider.zone != Zone::Battlefield
                 || (provider.controller != actor && provider.controller != subject.controller)
@@ -810,9 +811,7 @@ pub(super) trait CharacteristicWorld {
         let active = self.game().state.active;
         let attached =
             ability_evaluation::attachment_costs(self).map_or(0, |costs| costs.activation(id));
-        self.static_sources()
-            .iter()
-            .copied()
+        self.contributor_sources(|index| &index.activations.taxes)
             .fold(attached, |total, source| {
                 #[cfg(feature = "test-support")]
                 ACTIVATION_TAX_PROVIDER_ROWS
@@ -1590,7 +1589,7 @@ pub(super) trait CharacteristicWorld {
             return ability_evaluation::graveyard_activations_blocked(self);
         }
         (target.zone == Zone::Battlefield
-            && self.static_sources().iter().any(|&source| {
+            && self.contributor_sources(|index| &index.activations.prohibitions).any(|source| {
                 let provider = self.object(source);
                 if provider.zone != Zone::Battlefield {
                     return false;
@@ -1631,7 +1630,7 @@ pub(super) trait CharacteristicWorld {
                 }))
             || target.zone == Zone::Battlefield
                 && self.kinds(id) & (1 | 16 | 32) != 0
-                && self.static_sources().iter().any(|&source| {
+                && self.contributor_sources(|index| &index.activations.turn_restrictions).any(|source| {
                     let provider = self.object(source);
                     provider.zone == Zone::Battlefield
                         && provider.controller == self.game().state.active
@@ -2453,28 +2452,30 @@ pub(super) trait CharacteristicWorld {
             return Vec::new();
         }
         let mut subtypes = None;
-        let potential = self.static_sources().iter().copied().any(|provider| {
-            let source = self.object(provider);
-            let definition = self.definition(provider);
-            source.zone == Zone::Battlefield
-                && definition.static_fragments().any(|fragment| {
-                    (source.controller == recipient.controller
-                        || matches!(
-                            fragment,
-                            StaticAbilityFragment::SubtypeActivation {
-                                controlled_only: false,
-                                ..
-                            }
-                        ))
-                        && fragment
-                            .controlled_subtype_mana_template(definition, provider != id)
-                            .is_some_and(|(subtype, _)| {
-                                subtypes
-                                    .get_or_insert_with(|| self.subtypes(id))
-                                    .has(self.definition(id), subtype)
-                            })
-                })
-        });
+        let potential = self
+            .contributor_sources(|index| &index.activations.mana_templates)
+            .any(|provider| {
+                let source = self.object(provider);
+                let definition = self.definition(provider);
+                source.zone == Zone::Battlefield
+                    && definition.static_fragments().any(|fragment| {
+                        (source.controller == recipient.controller
+                            || matches!(
+                                fragment,
+                                StaticAbilityFragment::SubtypeActivation {
+                                    controlled_only: false,
+                                    ..
+                                }
+                            ))
+                            && fragment
+                                .controlled_subtype_mana_template(definition, provider != id)
+                                .is_some_and(|(subtype, _)| {
+                                    subtypes
+                                        .get_or_insert_with(|| self.subtypes(id))
+                                        .has(self.definition(id), subtype)
+                                })
+                    })
+            });
         if !potential {
             if !self.has_attachment_sources() {
                 return Vec::new();
@@ -2661,10 +2662,7 @@ pub(super) trait CharacteristicWorld {
         // Preserve provider order, but only inspect attachments on this
         // incarnation. The same visit index serves all mana recipients.
         let target = self.reference(id);
-        let providers = self
-            .has_attachment_sources()
-            .then(|| self.contributor_providers())
-            .flatten();
+        let providers = self.contributor_providers();
         let attachments = providers.as_ref().map_or_else(
             || self.attachment_sources(),
             |index| index.attachments_for(target),
@@ -2698,7 +2696,10 @@ pub(super) trait CharacteristicWorld {
                 }
             }
         }
-        let sources = self.static_sources();
+        let sources = providers.as_ref().map_or_else(
+            || self.static_sources(),
+            |index| legality_work::rows(&index.activations.tap_mana),
+        );
         #[cfg(feature = "test-support")]
         MANA_GRANT_PROVIDER_ROWS.set(MANA_GRANT_PROVIDER_ROWS.get().saturating_add(sources.len()));
         for &source in sources {
@@ -3091,7 +3092,7 @@ pub(super) fn player_protections<W: CharacteristicWorld + ?Sized>(
     player: Player,
 ) -> impl Iterator<Item = (CardId, PlayerProtection)> + '_ {
     world
-        .protection_sources()
+        .contributor_sources(|index| &index.protections)
         .filter(move |&id| {
             let object = world.object(id);
             object.zone == Zone::Battlefield && object.controller == player
