@@ -15549,11 +15549,12 @@ impl Game {
         let was_face_down = before.zone == Zone::Battlefield && self.is_face_down(before.reference);
         let departing_merge = self.take_merged_permanent(before.reference);
         let manifested_physical = if before.zone == Zone::Battlefield {
-            self.take_face_down_physical(before.reference).or_else(|| {
-                departing_merge.as_ref().and_then(|row| {
-                    let anchor = row.anchor();
-                    anchor.face_down.then_some(anchor.card)
-                })
+            // Consume the top's mask even when a different component
+            // retains the battlefield slot as the merge splits.
+            let top = self.take_face_down_physical(before.reference);
+            departing_merge.as_ref().map_or(top, |row| {
+                let anchor = row.anchor();
+                anchor.face_down.then_some(anchor.card)
             })
         } else {
             None

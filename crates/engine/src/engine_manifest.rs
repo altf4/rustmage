@@ -1012,7 +1012,12 @@ impl Game {
         if double_faced || self.melded_permanent(object).is_some() {
             return;
         }
-        let physical = self.physical_definition(object.card);
+        // The public top is the face we are turning down. A merged
+        // permanent's battlefield slot can still hold a hidden lower face.
+        let physical = self.merged_permanent(object).map_or_else(
+            || self.physical_definition(object.card),
+            |row| row.components[0].card,
+        );
         let control_watch = self.freeze_control_watch();
         // Temporary layers already have their own expiry and restore state.
         let copied = self

@@ -1711,7 +1711,13 @@ impl FundingState<'_> {
         meld_front: Option<Card>,
         merge: Option<&mutate::MergedPermanent>,
     ) -> ObjectRef {
-        let face_down_physical = self.projected_face_down_physical(before);
+        // The mask describes the top, while the anchor resumes its
+        // own identity below. The projection consumes the mask either way.
+        let face_down_physical = if merge.is_none() {
+            self.projected_face_down_physical(before)
+        } else {
+            None
+        };
         // This already selects either the payment's current layers or the
         // live game. A missing projected row can mean the copy has expired.
         let physical_copy = self

@@ -507,11 +507,9 @@ impl Game {
         row.masked_recipe = masked.then(|| Box::new(recipe));
         if on_top {
             if hidden.is_some() {
-                row.components
-                    .iter_mut()
-                    .find(|part| part.object == target)
-                    .or_rollback("concealed anchor")
-                    .known_to = original.known_to;
+                // The manifest record belongs to the previous top. The
+                // physical slot can belong to an unseen lower component.
+                row.components[0].known_to = original.known_to;
             }
             row.components.insert(0, added);
             self.state.objects[id as usize].copy_kind = if token {
