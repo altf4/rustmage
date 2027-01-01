@@ -56,5 +56,9 @@
     "response_sha256": "56b2c0be533223c346a29e12ef53aff4e6d31e37588e69783646ae456b2dabb1",
     "oracle_text_sha256": "17991731d81e6e62853569989fd22fca9c8e6372fd21099e9e4158e5fc5e9ad9"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "bng_green_heroic_cards::reap_and_mischief_require_distinct_targets_and_resolve_for_survivors",
+    "bng_green_heroic_cards::heroic_pays_x_at_resolution_before_the_multi_target_spell"
+  ]
 }

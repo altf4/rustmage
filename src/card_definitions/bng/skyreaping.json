@@ -56,5 +56,9 @@
     "response_sha256": "56b2c0be533223c346a29e12ef53aff4e6d31e37588e69783646ae456b2dabb1",
     "oracle_text_sha256": "3f93f65d2b6108fd9eaca8016507385be84fe3bd6d25abd2a4b8bd67b9610393"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "bng_green_heroic_cards::skyreaping_samples_current_devotion_and_all_fliers_in_one_damage_batch",
+    "bng_green_heroic_cards::skyreaping_obeys_imaginations_grant_and_prohibition"
+  ]
 }

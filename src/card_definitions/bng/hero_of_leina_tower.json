@@ -106,5 +106,9 @@
     "response_sha256": "56b2c0be533223c346a29e12ef53aff4e6d31e37588e69783646ae456b2dabb1",
     "oracle_text_sha256": "482d73a1860dfd8015486434e9dbdf72f6cf4ac67a8a1b5cee86e512797680f3"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "bng_green_heroic_cards::heroic_pays_x_at_resolution_before_the_multi_target_spell",
+    "bng_green_heroic_cards::heroic_ignores_opposing_spells_retargeting_and_uncast_copies"
+  ]
 }
