@@ -718,3 +718,77 @@ fn morph_still_checks_creatures_that_are_lands_tokens_or_have_slime_counters() {
     reject(&mut game, action(token));
     assert!(game.legal_actions().contains(&action(objects[1])));
 }
+
+#[test]
+fn masked_token_views_and_recipes_survive_copy_expiry_before_or_after_turn_up() {
+    let _rules = fixture_rules::activate(&[
+        (Card::HillGiant, reveal_rules(ChoiceColor::Red)),
+        (Card::GrizzlyBears, reveal_rules(ChoiceColor::Green)),
+    ]);
+    let mut game = scenario(P);
+    let start = game.state.objects.len() as CardId;
+    let mut base = CopyRecipe::new(Card::GrizzlyBears);
+    base.overrides = Some(CopyOverrides {
+        name: Some("Forest Guardian"),
+        ..CopyOverrides::NONE
+    });
+    game.stage_copy_creation(P, base, 2);
+    game.advance_replacements(true);
+    game.advance_entries();
+    let first = game.object_ref(start);
+    let second = game.object_ref(start + 1);
+    let temporary = CopyRecipe::new(Card::HillGiant);
+    game.apply_temporary_copy(first, temporary, CopyDeadline::EndOfTurn);
+    game.turn_permanent_face_down(first);
+    game.turn_permanent_face_down(second);
+    game.apply_temporary_copy(second, temporary, CopyDeadline::EndOfTurn);
+    let green = hand(&mut game, P, "Llanowar Elves");
+    let red = hand(&mut game, P, "Shock");
+    let action = |object, reveal| Action::TurnFaceUpRevealing { object, reveal };
+    let masked = |game: &Game, object| {
+        let public = game.try_observe(Q).unwrap();
+        let view = public
+            .objects
+            .iter()
+            .find(|o| o.reference == object)
+            .unwrap();
+        assert!(view.is_token() && view.copy_recipe.is_none());
+        let token = view.token.as_ref().unwrap();
+        assert_eq!((token.name, token.subtypes, token.colors), ("", "", 0));
+        assert_eq!((view.power, view.toughness), (2, 2));
+        assert_eq!(game.copy_ability_origin(object), None);
+        assert!(!public.actions.contains(&action(object, red)));
+    };
+    masked(&game, first);
+    masked(&game, second);
+    let saved = game.snapshot();
+    let chosen = action(second, red);
+    let index = game
+        .legal_actions()
+        .iter()
+        .position(|a| *a == chosen)
+        .unwrap();
+    let mut indexed = game.clone();
+    indexed.apply_index(P, indexed.revision(), index).unwrap();
+    act(&mut game, chosen);
+    assert_eq!(game.snapshot(), indexed.snapshot());
+    assert_eq!(game.object_view(second.card).card, Card::HillGiant);
+    assert!(game.try_observe(Q).unwrap().known_hand.contains(&red));
+    settle(&mut game);
+    assert!(game.expire_temporary_copies(true));
+    assert_eq!(game.copy_recipe(second), Some(base));
+    assert_eq!(game.object_view(second.card).name, "Forest Guardian");
+    masked(&game, first);
+    reject(&mut game, action(first, red));
+    act(&mut game, action(first, green));
+    assert_eq!(game.copy_recipe(first), Some(base));
+
+    game.restore(&saved).unwrap();
+    masked(&game, second);
+    assert!(!game.try_observe(Q).unwrap().known_hand.contains(&red));
+    assert!(game.expire_temporary_copies(true));
+    let departed = game.move_object(first.card, Zone::Graveyard);
+    assert_eq!(departed.before.token.unwrap().name, "");
+    assert_eq!(game.copy_recipe(departed.after), Some(base));
+    masked(&game, second);
+}

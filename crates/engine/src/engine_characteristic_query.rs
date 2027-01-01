@@ -2542,9 +2542,13 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
             token: if !obj.is_token() {
                 None
             } else if obj.is_copy_token() {
+                // Layer 1b masks the creation recipe without changing token
+                // status. Describe the public face in views and departure LKI.
                 transaction::metadata(
-                    self.stored_recipe(id)
-                        .or_else(|| (obj.zone == Zone::Outside).then(|| CopyRecipe::new(obj.card))),
+                    self.stored_recipe(id).or_else(|| {
+                        (obj.zone == Zone::Outside || self.face_down(id))
+                            .then(|| CopyRecipe::new(obj.card))
+                    }),
                     "missing live token recipe",
                 )
                 .map(|recipe| recipe.token_info())

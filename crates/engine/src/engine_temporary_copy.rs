@@ -939,11 +939,12 @@ impl Game {
                 object,
                 physical_card: physical.card,
                 physical_kind: physical.copy_kind,
-                // A face-down merged permanent stores its layer-one recipe
-                // separately until it turns up. Preserve it across expiry.
+                // A copy applied after concealment must restore the creation
+                // recipe even when it expires after the permanent turns up.
                 original_recipe: self
                     .merged_permanent(object)
                     .and_then(|row| row.masked_recipe.as_deref().copied())
+                    .or_else(|| ability_evaluation::masked_copy_recipe(self, object).copied())
                     .or_else(|| self.copy_recipe(object)),
                 original_used: old_used,
                 original_provider_time: self.copy_provider_time(object),

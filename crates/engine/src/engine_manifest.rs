@@ -1055,9 +1055,8 @@ impl Game {
     /// the finalized counters, so observers see a single completed transition.
     pub(super) fn materialize_face_up(&mut self, object: ObjectRef) {
         let control_watch = self.freeze_control_watch();
-        let copied = self.take_face_down_copy_recipe(object);
-        let physical = self
-            .take_face_down_physical(object)
+        let (physical, copied) = self
+            .take_face_down_permanent(object)
             .or_rollback("face-down incarnation");
         self.forget_hand_size_source(object);
         self.remove_face_providers(object.card);
@@ -1408,7 +1407,22 @@ impl Game {
         }
     }
     pub(super) fn take_face_down_physical(&mut self, reference: ObjectRef) -> Option<Card> {
-        self.take_face_down_copy_recipe(reference);
+        let (physical, copied) = self.take_face_down_permanent(reference)?;
+        // A departing token keeps its creation recipe in the new zone until
+        // state-based actions remove it. The old view already captured its mask.
+        if let Some(recipe) = copied
+            && self.state.objects[reference.card as usize].is_copy_token()
+        {
+            self.set_copy_recipe(reference, recipe);
+        }
+        Some(physical)
+    }
+
+    fn take_face_down_permanent(
+        &mut self,
+        reference: ObjectRef,
+    ) -> Option<(Card, Option<CopyRecipe>)> {
+        let copied = self.take_face_down_copy_recipe(reference);
         if let Some(rollback) = &mut self.state.cast_rollback
             && rollback
                 .before
@@ -1425,7 +1439,7 @@ impl Game {
             .permanents
             .iter()
             .position(|row| row.object == reference)?;
-        Some(state.permanents.remove(index).underlying)
+        Some((state.permanents.remove(index).underlying, copied))
     }
     /// Build a staged, private battlefield entry using CR 708.2 copiable
     /// characteristics without exposing or mutating the library card.
