@@ -122,3 +122,50 @@ fn matching_counter_keywords_share_the_recipient_set_across_providers() {
         }
     }
 }
+
+#[test]
+fn direct_counter_keyword_checks_reuse_the_live_grants() {
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &GRANT)]);
+    for n in [40, 171] {
+        let (mut g, ids, _) = army(Player::P0, n);
+        for attacking in [false, true] {
+            if attacking {
+                attack_with(&mut g, Player::P0, &ids);
+            }
+            Game::limit_next_legality_check(200 * g.state.objects.len());
+            g.check_work(|| {
+                let query = g.characteristic_query();
+                for (i, &id) in ids.iter().enumerate() {
+                    assert_eq!(query.keywords(id).contains(Keywords::REACH), i % 2 == 0);
+                }
+            })
+            .expect("asking about each recipient must share the grants");
+        }
+    }
+}
+
+#[test]
+fn counter_keyword_grants_follow_the_live_source_and_recipient_timestamps() {
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &GRANT)]);
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let source = spawn(&mut g, p, Card::GrizzlyBears, Zone::Battlefield);
+    let recipient = put(&mut g, p, "Hill Giant", Zone::Battlefield);
+    let reach = |game: &Game| game.keywords(recipient).contains(Keywords::REACH);
+    assert!(!reach(&g));
+    g.add_counter(recipient, PLUS, 1);
+    assert!(reach(&g));
+    for target in [source, recipient] {
+        let mut branch = g.clone();
+        let frog = put(&mut branch, p, "Turn to Frog", Zone::Hand);
+        cast(&mut branch, frog, Some(Target::Card(target)));
+        settle(&mut branch);
+        assert!(!reach(&branch));
+        let newer = spawn(&mut branch, p, Card::GrizzlyBears, Zone::Battlefield);
+        assert!(reach(&branch));
+        branch.change_controller(branch.object_ref(newer), p.other());
+        assert!(!reach(&branch));
+        branch.finish_cleanup();
+        assert!(reach(&branch));
+    }
+}

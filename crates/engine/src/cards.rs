@@ -17561,15 +17561,13 @@ impl ActivatedAbility {
     }
 
     pub const fn outlast(mana: ManaCost) -> Self {
+        const PROGRAM: &[Instruction] = &[
+            Instruction::ActivationOutlast,
+            Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
+        ];
         Self {
             sorcery: true,
-            ..Self::untargeted(
-                ActivationCost::mana_and_tap(mana),
-                &[
-                    Instruction::ActivationOutlast,
-                    Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
-                ],
-            )
+            ..Self::untargeted(ActivationCost::mana_and_tap(mana), PROGRAM)
         }
     }
 
