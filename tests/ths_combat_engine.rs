@@ -816,6 +816,79 @@ fn inactive_dash_cast_and_speed_haste_cannot_hide_a_required_attacker() {
     }
 }
 
+fn animate_land_for_attack(g: &mut Game, id: CardId) {
+    g.animate_object_until_next_turn(
+        g.object_ref(id),
+        AnimationSpec {
+            artifact: false,
+            creature_types: AnimationCreatureTypes::Unchanged,
+            base: Some((3, 3)),
+            keywords: Keywords::NONE,
+            duration: AnimationDuration::Permanent,
+        },
+        P,
+    );
+}
+
+#[test]
+fn lost_creature_types_cannot_hide_a_required_animated_land() {
+    // Put the Gods' devotion restriction on a nonlegendary red creature.
+    const GOD: CardRules = CardRules {
+        effect: Effect::Creature(3, 3),
+        static_groups: &[StaticAbilityGroup {
+            line: 1,
+            first_layer: AbilityLayer::Type,
+            fragments: &[StaticAbilityFragment::SourceNoncreatureBelowDevotion {
+                colors: colors::WHITE,
+                minimum: 5,
+            }],
+        }],
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &GOD)]);
+    for count in [64, 171] {
+        for name in ["Bear Cub", "Hill Giant"] {
+            let mut g = scenario(P);
+            g.state
+                .combat_rules
+                .get_or_insert_default()
+                .require_attack_until_cleanup = [1, 0];
+            for _ in 0..count {
+                let id = put(&mut g, P, name, Zone::Battlefield);
+                if name == "Bear Cub" {
+                    let reference = g.object_ref(id);
+                    let timestamp = g.next_role_timestamp();
+                    g.state.roles.get_or_insert_default().animations.push(
+                        characteristic_layers::enchantment_noncreature_form(reference, timestamp),
+                    );
+                }
+            }
+            let last = put(&mut g, P, "Forest", Zone::Battlefield);
+            g.state.pending = Pending::Attackers;
+            g.state.step = Step::Attackers;
+            assert!(g.legal_actions().contains(&Action::FinishAttackers));
+            animate_land_for_attack(&mut g, last);
+            Game::take_devotion_rows();
+            Game::take_animation_reads();
+            Game::limit_next_legality_check(320 * g.state.objects.len());
+            let menu = g.legal_actions();
+            let devotion_rows = Game::take_devotion_rows();
+            let animation_reads = Game::take_animation_reads();
+            assert!(
+                devotion_rows <= 4 * g.state.objects.len(),
+                "{name}: {devotion_rows}"
+            );
+            assert!(animation_reads <= 32 * count, "{name}: {animation_reads}");
+            assert!(!menu.contains(&Action::FinishAttackers), "{count} {name}");
+            assert!(
+                menu.contains(&Action::Attack { card: last }),
+                "{count} {name}"
+            );
+            check_only_attacker(g, last);
+        }
+    }
+}
+
 #[test]
 fn ordinary_lands_cannot_hide_a_stationed_ship_or_animated_land() {
     for count in [64, 171] {
@@ -835,17 +908,7 @@ fn ordinary_lands_cannot_hide_a_stationed_ship_or_animated_land() {
             if name == "Galvanizing Sawship" {
                 g.add_counter(last, CounterKind::Charge, 3);
             } else {
-                g.animate_object_until_next_turn(
-                    g.object_ref(last),
-                    AnimationSpec {
-                        artifact: false,
-                        creature_types: AnimationCreatureTypes::Unchanged,
-                        base: Some((3, 3)),
-                        keywords: Keywords::NONE,
-                        duration: AnimationDuration::Permanent,
-                    },
-                    P,
-                );
+                animate_land_for_attack(&mut g, last);
             }
             assert!(g.can_declare_attacker(P, last));
             let menu = g.legal_actions();
