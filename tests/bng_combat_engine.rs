@@ -1058,6 +1058,64 @@ fn a_released_god_below_devotion_can_pay_despite_containment_priest() {
 }
 
 #[test]
+fn a_linked_aura_needs_its_host_until_the_enchantment_releasing_it_returns() {
+    let mut game = scenario(P);
+    let attackers = [(); 3].map(|_| put(&mut game, P, "Floodtide Serpent", Zone::Battlefield));
+    let courser = put(&mut game, P, "Nyxborn Courser", Zone::Battlefield);
+    let aura = put(&mut game, P, "Runner's Bane", Zone::Hand);
+    cast(&mut game, aura, Some(Target::Card(courser)));
+    settle(&mut game);
+    let prison = put(&mut game, P, "Temporary Lockdown", Zone::Hand);
+    cast(&mut game, prison, None);
+    settle(&mut game);
+    assert_eq!(game.object_view(aura).zone, Zone::Exile);
+    begin(&mut game);
+    for card in attackers {
+        act(&mut game, Action::Attack { card });
+    }
+    branch(&mut game, Action::FinishAttackers);
+    let host = game.object_ref(courser);
+    reject(&mut game, Action::ChooseAttackReturn { object: host });
+    let object = game.object_ref(prison);
+    branch(&mut game, Action::ChooseAttackReturn { object });
+    branch(&mut game, Action::ChooseAuraAttachment { object: host });
+    assert_eq!(game.object_view(aura).attached_to, Some(host));
+    let object = game.object_ref(aura);
+    branch(&mut game, Action::ChooseAttackReturn { object });
+    branch(&mut game, Action::ChooseAttackReturn { object: host });
+    assert_eq!(game.state.attackers.len(), 3);
+}
+
+#[test]
+fn linked_aura_host_checks_share_the_power_query_for_the_board() {
+    let card = Card::from_name("Runner's Bane").unwrap();
+    for (sources, bodies) in [(40, 40), (40, 171), (171, 40), (171, 171)] {
+        let mut game = scenario(P);
+        let prison = put(&mut game, P, "Temporary Lockdown", Zone::Battlefield);
+        for _ in 0..sources {
+            put(&mut game, Q, "Glorious Anthem", Zone::Battlefield);
+        }
+        for _ in 0..bodies {
+            put(&mut game, Q, "Shivan Dragon", Zone::Battlefield);
+        }
+        for expected in [false, true] {
+            if expected {
+                put(&mut game, P, "Nyxborn Courser", Zone::Battlefield);
+            }
+            Game::limit_next_legality_check(250 * game.state.objects.len());
+            let eligible = game
+                .check_work(|| {
+                    ability_evaluation::during_visit(&game, || {
+                        Game::attack_return_aura_has_host(&game, P, card, game.object_ref(prison))
+                    })
+                })
+                .expect("share one query across possible Aura hosts");
+            assert_eq!(eligible, expected);
+        }
+    }
+}
+
+#[test]
 fn returning_a_control_aura_must_leave_enough_enchantments_for_later_attack_costs() {
     let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &RETURN_COST)]);
     let mut game = scenario(P);
