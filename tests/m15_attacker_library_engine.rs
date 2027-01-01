@@ -162,3 +162,40 @@ fn prevented_attacker_stays_put_and_bottom_only_keeps_the_known_top() {
         Some(&first.card)
     );
 }
+
+#[test]
+fn opponent_sees_public_attacker_destinations_before_and_after_private_ordering() {
+    use LibraryDestination::{Bottom, Top};
+    let _rules = fixture_rules::activate(&[(Card::from_name("Opt").unwrap(), &RETURN)]);
+    let p = Player::P0;
+    let q = p.other();
+    let mut game = scenario(p);
+    let [a, b, c] = ["Hill Giant", "Grizzly Bears", "Serra Angel"].map(|name| {
+        let id = put(&mut game, p, name, Zone::Battlefield);
+        attack(&mut game, id, q);
+        game.object_ref(id)
+    });
+    start(&mut game, q);
+    act(&mut game, place(a, Top));
+    let mut other = game.clone();
+    act(&mut game, place(b, Top));
+    act(&mut other, place(b, Bottom));
+    let distinguish = |g: &Game, h: &Game| {
+        assert!(
+            serde_json::to_value(g.observe(q)).unwrap()
+                != serde_json::to_value(h.observe(q)).unwrap(),
+            "public destinations must distinguish the two worlds"
+        );
+    };
+    distinguish(&game, &other);
+    act(&mut game, place(c, Bottom));
+    act(&mut other, place(c, Top));
+    distinguish(&game, &other);
+    act(&mut game, place(a, Top));
+    act(&mut other, place(a, Top));
+    settle(&mut game);
+    settle(&mut other);
+    assert_eq!(game.public_library_top(p), None);
+    assert_eq!(other.public_library_top(p), None);
+    distinguish(&game, &other);
+}
