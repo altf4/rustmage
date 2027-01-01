@@ -1166,6 +1166,24 @@ fn scan(root: &Path) -> BTreeSet<String> {
             "exact_reference_row",
         ),
         ("engine_legality_work.rs", "append_rows", "charge"),
+        ("engine_legality_work.rs", "last_mut", "charge"),
+        (
+            "engine_granted_abilities.rs",
+            "creature_event_grants",
+            "rows",
+        ),
+        (
+            "engine_programs.rs",
+            "queue_trigger_with_batch_guards",
+            "grant_available_at",
+        ),
+        (
+            "engine_ability_evaluation.rs",
+            "grant_available_at",
+            "charge",
+        ),
+        ("engine_ability_evaluation.rs", "grant_available_at", "rows"),
+        ("engine_copy_grant_origins.rs", "get", "get_or_init"),
         ("engine_linear.rs", "get", "charge"),
         ("engine_linear.rs", "insert", "charge"),
         (
