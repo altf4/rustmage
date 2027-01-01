@@ -1,6 +1,7 @@
 //! Quantity-based activated costs, including X = 0.
 use crate::support::*;
 use rustmage as _;
+use rustmage_core::cards::authored::{CardRules, one};
 use rustmage_core::{cards::*, engine::*};
 #[path = "support/ktk_activation.rs"]
 mod costs;
@@ -220,4 +221,125 @@ fn zero_omits_the_material_but_still_requires_a_target_and_fixed_costs() {
         assert_eq!(stats(&g, creature), (4, 5));
     }
     assert!(g.object_view(creature).tapped);
+}
+
+const OUTLAST_PRICE: ManaCost = ManaCost::with_symbols(2, &[ChoiceColor::White]);
+const WARRIOR: Card = Card::from_catalogue_id(15994);
+const OUTLAST: CardRules = CardRules {
+    effect: Effect::Creature(1, 2),
+    activated: &[
+        ActivatedAbility::outlast(OUTLAST_PRICE),
+        // The same timing, cost and result without the keyword.
+        ActivatedAbility {
+            sorcery: true,
+            ..ActivatedAbility::untargeted(
+                ActivationCost::mana_and_tap(OUTLAST_PRICE),
+                &[Instruction::put_counters(
+                    Subject::Source,
+                    CounterKind::PlusOne,
+                    1,
+                )],
+            )
+        },
+    ],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SelfOutlastActivated,
+        &[Instruction::create_tokens(WARRIOR, 1)],
+    )],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn outlast_observes_its_own_paid_activation_before_resolution() {
+    const COUNTER: CardRules = CardRules {
+        effect: Effect::Spell(one(TargetRule::ABILITY), &[Instruction::Counter]),
+        ..CardRules::EMPTY
+    };
+    const COPY: CardRules = CardRules {
+        effect: Effect::Spell(
+            one(TargetRule::ABILITY),
+            &[Instruction::COPY_TARGET_ABILITY],
+        ),
+        ..CardRules::EMPTY
+    };
+    let opt = Card::from_name("Opt").unwrap();
+    let _rules = fixture_rules::activate(&[
+        (Card::HillGiant, &OUTLAST),
+        (Card::Shock, &COUNTER),
+        (opt, &COPY),
+    ]);
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let source = spawn(&mut g, p, Card::HillGiant, Zone::Battlefield);
+    let other = spawn(&mut g, p, Card::HillGiant, Zone::Battlefield);
+    let counter = spawn(&mut g, p, Card::Shock, Zone::Hand);
+    let copy = spawn(&mut g, p, opt, Zone::Hand);
+    let action = activate(source, 0);
+    g.state.step = Step::Upkeep;
+    reject(&mut g, action.clone());
+    g.state.step = Step::Main1;
+    g.state.objects[source as usize].summoning_sick = true;
+    reject(&mut g, action.clone());
+    g.state.objects[source as usize].summoning_sick = false;
+    g.state.players[p.index()].mana = [1, 0, 0, 0, 0, 1];
+    reject(&mut g, action.clone());
+    g.state.players[p.index()].mana = [1, 0, 0, 0, 0, 2];
+    let mut plain = g.clone();
+    act(&mut plain, activate(source, 1));
+    pay(&mut plain);
+    assert_eq!(plain.state.stack.len(), 1);
+    settle(&mut plain);
+    assert_eq!(plain.counter_count(source, CounterKind::PlusOne), 1);
+
+    act(&mut g, action);
+    assert!(g.state.stack.is_empty());
+    let before = g.snapshot();
+    pay(&mut g);
+    assert_eq!(g.state.players[p.index()].mana, [0; 6]);
+    assert!(g.object_view(source).tapped);
+    assert_eq!(g.counter_count(source, CounterKind::PlusOne), 0);
+    assert_eq!(g.state.stack.len(), 2);
+    assert_eq!(
+        g.state.stack[1].source.unwrap().object,
+        g.object_ref(source)
+    );
+    let warriors = |game: &Game| {
+        game.state
+            .objects
+            .iter()
+            .filter(|o| o.zone == Zone::Battlefield && o.card == WARRIOR && o.controller == p)
+            .count()
+    };
+    let original = g.state.stack[0].id;
+    let mut countered = g.clone();
+    countered.state.players[p.index()].mana = [1, 0, 0, 1, 0, 2];
+    reject(&mut countered, activate(other, 0));
+    cast(&mut countered, counter, Some(Target::Stack(original)));
+    settle(&mut countered);
+    assert_eq!(countered.counter_count(source, CounterKind::PlusOne), 0);
+    assert_eq!(warriors(&countered), 1);
+
+    let mut copied = g.clone();
+    copied.state.players[p.index()].mana = [0, 1, 0, 0, 0, 0];
+    cast(&mut copied, copy, Some(Target::Stack(original)));
+    for _ in 0..12 {
+        if copied.state.stack.is_empty() {
+            break;
+        }
+        choose(&mut copied, |a| {
+            matches!(a, Action::FinishStackTargets | Action::Pass)
+        });
+    }
+    assert_eq!(copied.counter_count(source, CounterKind::PlusOne), 2);
+    assert_eq!(warriors(&copied), 1);
+
+    act(&mut g, Action::Pass);
+    act(&mut g, Action::Pass);
+    assert_eq!(warriors(&g), 1);
+    assert_eq!(g.counter_count(source, CounterKind::PlusOne), 0);
+    settle(&mut g);
+    assert_eq!(g.counter_count(source, CounterKind::PlusOne), 1);
+    g.restore(&before).unwrap();
+    assert_eq!(g.snapshot(), before);
+    assert_eq!(warriors(&g), 0);
 }

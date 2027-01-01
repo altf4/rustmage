@@ -7797,6 +7797,9 @@ pub enum Instruction {
         subject: Subject,
         additional: Option<u16>,
     },
+    /// Marks the outlast keyword for activation triggers. The counter is
+    /// placed by the following instruction as the ability resolves.
+    ActivationOutlast,
     /// Definition header: announce X as a generic activation mana cost.
     ActivationX,
     /// Definition header: pay the same chosen X in generic mana and source counters.
@@ -15749,6 +15752,8 @@ pub enum TriggerCondition {
     AbilityActivatedTargetingCreatureOrPlayer,
     /// The controller completed a ninjutsu activation from hand.
     NinjutsuActivated,
+    /// The controller activated this exact permanent's outlast ability.
+    SelfOutlastActivated,
     /// A boast ability completed activation, by the indicated player.
     BoastActivatedBy(CastRelation),
     /// The controller activated a nonmana ability.
@@ -17508,6 +17513,19 @@ impl ActivatedAbility {
                 ActivationCost::mana(mana),
                 TargetPlan::Single(TargetSpec::one(recipient)),
                 &[Instruction::Equip(EquipMode::Standard)],
+            )
+        }
+    }
+
+    pub const fn outlast(mana: ManaCost) -> Self {
+        Self {
+            sorcery: true,
+            ..Self::untargeted(
+                ActivationCost::mana_and_tap(mana),
+                &[
+                    Instruction::ActivationOutlast,
+                    Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
+                ],
             )
         }
     }
