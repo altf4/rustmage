@@ -590,13 +590,18 @@ fn chain_veil_uses_this_turn_history_and_grants_extra_activations_even_to_later_
     unused.prepare_triggers();
     settle(&mut unused);
     assert_eq!(unused.state.players[P.index()].life, 18);
-    for _ in 0..2 {
+    g.state.players[P.index()].mana = [0, 0, 0, 0, 0, 3];
+    reject(&mut g, start(veil, 0));
+    g.state.players[P.index()].mana[5] = 8;
+    for remaining in [4, 0] {
         activate(&mut g, veil, 0, None);
+        assert_eq!(g.state.players[P.index()].mana[5], remaining);
         assert!(g.object_view(veil).tapped);
         settle(&mut g);
         reject(&mut g, start(veil, 0));
         g.state.objects[veil as usize].tapped = false;
     }
+    g.state.players[P.index()].mana = [0, 0, 1, 0, 1, 5];
     let walker = cast_permanent(&mut g, "Garruk, Apex Predator");
     assert_eq!(g.counter_count(walker, CounterKind::Loyalty), 5);
     reject(&mut g, start(walker, 0));

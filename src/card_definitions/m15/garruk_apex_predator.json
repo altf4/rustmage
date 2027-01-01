@@ -136,5 +136,10 @@
     "response_sha256": "dcf3c6a51419699c4d9d559ee7c85e712dbf7978952b876c5e948b2a7c4e59a4",
     "oracle_text_sha256": "65312036bee899571645918fd9e55ca99aeb56db85c577f12761087ee31c5394"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m15_objects_cards::chain_veil_uses_this_turn_history_and_grants_extra_activations_even_to_later_walkers",
+    "m15_objects_cards::garruk_gains_toughness_even_on_failed_destruction_but_needs_a_legal_target",
+    "m15_objects_cards::garruk_gives_the_opponent_an_emblem_that_boosts_only_their_direct_attackers"
+  ]
 }

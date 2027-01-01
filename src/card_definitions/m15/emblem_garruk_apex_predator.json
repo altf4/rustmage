@@ -71,5 +71,8 @@
     "response_sha256": "efe5c2bd4c8a6e5cceea25846f16b70ba9d4abea1a499166703bd4ccc0e0c0d5",
     "oracle_text_sha256": "fda2967a61fddfd4f93858aef1a265316a90dbf817b003366b235a01c4cdae7f"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m15_objects_cards::garruk_gives_the_opponent_an_emblem_that_boosts_only_their_direct_attackers"
+  ]
 }

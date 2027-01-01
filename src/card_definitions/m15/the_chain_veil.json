@@ -106,5 +106,8 @@
     "response_sha256": "dcf3c6a51419699c4d9d559ee7c85e712dbf7978952b876c5e948b2a7c4e59a4",
     "oracle_text_sha256": "42d225e26aeac3aa1616c3e0fdb9d4ab5d4f430f2aa6d152a6a381c7aef4a907"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m15_objects_cards::chain_veil_uses_this_turn_history_and_grants_extra_activations_even_to_later_walkers"
+  ]
 }
