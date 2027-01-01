@@ -279,6 +279,15 @@ impl Game {
         }) {
             return true;
         }
+        let intimidated = || {
+            self.current_kinds(blocker) & crate::cards::ARTIFACT_KIND == 0
+                && ability_world::CharacteristicWorld::colors(self, attacker)
+                    & ability_world::CharacteristicWorld::colors(self, blocker)
+                    == 0
+        };
+        if self.has_recipient_grant(attacker, SelfGrantedAbilityKind::Intimidate) && intimidated() {
+            return true;
+        }
         self.state.objects[attacker as usize]
             .card
             .static_fragments()
@@ -301,13 +310,7 @@ impl Game {
                                 self.state.objects[blocker as usize].controller,
                             ) > 0
                     }
-                    StaticAbilityFragment::Intimidate => {
-                        active()
-                            && self.current_kinds(blocker) & crate::cards::ARTIFACT_KIND == 0
-                            && ability_world::CharacteristicWorld::colors(self, attacker)
-                                & ability_world::CharacteristicWorld::colors(self, blocker)
-                                == 0
-                    }
+                    StaticAbilityFragment::Intimidate => active() && intimidated(),
                     StaticAbilityFragment::CannotBeBlockedAfterHistoricCast => {
                         let controller = self.state.objects[attacker as usize].controller;
                         self.state.players[controller.index()]

@@ -218,6 +218,21 @@ impl Game {
         );
     }
 
+    pub(super) fn has_recipient_grant(&self, id: CardId, kind: SelfGrantedAbilityKind) -> bool {
+        self.state
+            .self_granted_abilities
+            .as_ref()
+            .is_some_and(|rows| {
+                rows.iter().any(|row| {
+                    row.recipient.card == id
+                        && row.kind == kind
+                        && row.expires_turn.is_none_or(|turn| turn == self.state.turn)
+                        && self
+                            .characteristic_query()
+                            .self_grant_available(row.recipient, row.timestamp)
+                })
+            })
+    }
     pub(super) fn grant_self_ability(&mut self, item: &SpellView, kind: SelfGrantedAbilityKind) {
         let Some(source) = item.source else {
             return;
@@ -333,6 +348,7 @@ impl Game {
                     SelfGrantedAbilityKind::Activated { .. }
                         | SelfGrantedAbilityKind::AttacksEachCombat
                         | SelfGrantedAbilityKind::CombatDamageAsUnblocked
+                        | SelfGrantedAbilityKind::Intimidate
                         | SelfGrantedAbilityKind::ExileOnLeavingBattlefield
                         | SelfGrantedAbilityKind::ExileOnDeath
                 ) {

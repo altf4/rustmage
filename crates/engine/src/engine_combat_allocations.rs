@@ -244,21 +244,7 @@ impl Game {
         {
             return true;
         }
-        let has_recipient_grant = self
-            .state
-            .self_granted_abilities
-            .as_ref()
-            .is_some_and(|rows| {
-                rows.iter().any(|row| {
-                    row.recipient.card == attacker
-                        && row.kind == SelfGrantedAbilityKind::CombatDamageAsUnblocked
-                        && row.expires_turn.is_none_or(|turn| turn == self.state.turn)
-                        && self
-                            .characteristic_query()
-                            .self_grant_available(row.recipient, row.timestamp)
-                })
-            });
-        has_recipient_grant
+        self.has_recipient_grant(attacker, SelfGrantedAbilityKind::CombatDamageAsUnblocked)
             || self.state.static_sources.iter().copied().any(|source| {
                 self.state.objects[source as usize].controller == controller
                     && self.active_rule_fragment(source, |fragment| match fragment {
