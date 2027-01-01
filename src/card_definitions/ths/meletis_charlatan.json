@@ -106,5 +106,10 @@
     "response_sha256": "de0cabc8d2c49cedd1b9ccc25f75e02f507df2d28ab14815a44f08400dc1db03",
     "oracle_text_sha256": "250f9b216c4386939c97fd2eb7dce76281824c06165e761f5f9e09a09be92167"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ths_white_blue_stack_cards::meletis_charlatan_lets_the_instant_controller_retarget_without_casting_again",
+    "ths_white_blue_stack_cards::charlatans_sorcery_copy_follows_the_live_spell_controller_after_the_wizard_leaves",
+    "ths_white_blue_devotion_cards::creatures_require_their_printed_colors_and_enter_with_the_expected_bodies"
+  ]
 }

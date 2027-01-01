@@ -76,5 +76,9 @@
     "response_sha256": "de0cabc8d2c49cedd1b9ccc25f75e02f507df2d28ab14815a44f08400dc1db03",
     "oracle_text_sha256": "d9e78ebf84b23fe5dbe9608eff9ee03cc1aca998814e5776efe0995467e5ec75"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ths_white_blue_combat_cards::decorated_griffin_shields_each_prevent_one_combat_damage_to_the_activator_only",
+    "ths_white_blue_devotion_cards::creatures_require_their_printed_colors_and_enter_with_the_expected_bodies"
+  ]
 }

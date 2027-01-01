@@ -1,2 +1,10 @@
-// Gated Theros catalogue definition.
-pub(in crate::cards) const RULES: CardRules = CardRules::EMPTY;
+pub(in crate::cards) const RULES: CardRules = CardRules {
+    effect: Effect::Spell(
+        one(TargetRule::Filtered {
+            base: &TargetRule::CREATURE,
+            predicate: &TargetPredicate::PowerAtLeast(4),
+        }),
+        &[Instruction::DESTROY, Instruction::scry(1)],
+    ),
+    ..CardRules::EMPTY
+};

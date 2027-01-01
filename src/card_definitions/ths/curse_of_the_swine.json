@@ -81,5 +81,8 @@
     "response_sha256": "de0cabc8d2c49cedd1b9ccc25f75e02f507df2d28ab14815a44f08400dc1db03",
     "oracle_text_sha256": "0933c79b69c0cca87c0269fd7f63f2dbccfdd991aa425ef37cc5c9f8a6f0e56e"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ths_white_blue_removal_cards::curse_demands_exactly_x_and_uses_each_actual_exiles_last_controller"
+  ]
 }

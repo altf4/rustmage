@@ -101,5 +101,9 @@
     "response_sha256": "a9c47d1b74e07cc07a420b13ef74926d557b5915c56fcf3e18e5c229a8b0753e",
     "oracle_text_sha256": "ca573b2ab86b67659fc8e3afe6c9ebee1f153cb99965ad106c6b889bae5ee486"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ths_white_blue_heroic_cards::anax_and_cymede_give_the_resolving_team_trample_and_a_temporary_bonus",
+    "ths_white_blue_devotion_cards::creatures_require_their_printed_colors_and_enter_with_the_expected_bodies"
+  ]
 }

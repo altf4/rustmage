@@ -106,5 +106,8 @@
     "response_sha256": "de0cabc8d2c49cedd1b9ccc25f75e02f507df2d28ab14815a44f08400dc1db03",
     "oracle_text_sha256": "fa9a7f1d1aac56d8368f158d5583023789f7898b0b2ab54a5bee88894573d6e6"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ths_white_blue_combat_cards::spear_buffs_its_team_and_destroys_only_creatures_that_damaged_its_controller"
+  ]
 }

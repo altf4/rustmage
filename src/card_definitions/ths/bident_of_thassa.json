@@ -96,5 +96,9 @@
     "response_sha256": "de0cabc8d2c49cedd1b9ccc25f75e02f507df2d28ab14815a44f08400dc1db03",
     "oracle_text_sha256": "f3ccd76f6ee44194f2ed37fb8032d8c9f893d46f3cc04650385ba6751dd8b338"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ths_white_blue_combat_cards::bident_offers_independent_private_draws_for_each_friendly_combat_dealer_to_a_player",
+    "ths_white_blue_combat_cards::bident_requires_only_able_opposing_attackers_this_turn_even_if_it_leaves"
+  ]
 }

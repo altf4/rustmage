@@ -66,5 +66,10 @@
     "response_sha256": "de0cabc8d2c49cedd1b9ccc25f75e02f507df2d28ab14815a44f08400dc1db03",
     "oracle_text_sha256": "a07b027ce127f3ea04f7ee3eded2d32001f5c1ca4e70b3b51a1eb606ec93cef0"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ths_white_blue_heroic_cards::one_onslaught_orders_both_heroic_triggers_before_its_temporary_bonus",
+    "ths_white_blue_heroic_cards::fabled_hero_triggers_on_bestow_then_hits_in_both_damage_steps",
+    "ths_white_blue_devotion_cards::creatures_require_their_printed_colors_and_enter_with_the_expected_bodies"
+  ]
 }

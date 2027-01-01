@@ -101,5 +101,9 @@
     "response_sha256": "de0cabc8d2c49cedd1b9ccc25f75e02f507df2d28ab14815a44f08400dc1db03",
     "oracle_text_sha256": "0ea98367002f7f046865db613102ead6fea56731818bc55bc94f1a07d64cd2d5"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ths_white_blue_devotion_cards::master_protects_itself_and_sustains_only_its_controllers_elementals",
+    "ths_white_blue_devotion_cards::creatures_require_their_printed_colors_and_enter_with_the_expected_bodies"
+  ]
 }

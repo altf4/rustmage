@@ -96,5 +96,9 @@
     "response_sha256": "de0cabc8d2c49cedd1b9ccc25f75e02f507df2d28ab14815a44f08400dc1db03",
     "oracle_text_sha256": "1c565ec2786f71b9d7712a108f9ba1426166ba2a9ba46cdaaef4779497b509c7"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ths_white_blue_monsters_cards::sealock_adds_island_and_intrinsic_mana_to_a_forest_and_unblocks_its_attack",
+    "ths_white_blue_devotion_cards::creatures_require_their_printed_colors_and_enter_with_the_expected_bodies"
+  ]
 }

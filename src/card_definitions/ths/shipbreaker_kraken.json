@@ -81,5 +81,9 @@
     "response_sha256": "de0cabc8d2c49cedd1b9ccc25f75e02f507df2d28ab14815a44f08400dc1db03",
     "oracle_text_sha256": "2b83f0c145d958a8cd86e1524c492ae02b29ef508d5f1e22f99d026fb2b9d56f"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ths_white_blue_monsters_cards::kraken_taps_zero_through_four_and_its_untap_lock_requires_continuous_control",
+    "ths_white_blue_devotion_cards::creatures_require_their_printed_colors_and_enter_with_the_expected_bodies"
+  ]
 }

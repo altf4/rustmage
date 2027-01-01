@@ -81,5 +81,10 @@
     "response_sha256": "de0cabc8d2c49cedd1b9ccc25f75e02f507df2d28ab14815a44f08400dc1db03",
     "oracle_text_sha256": "e01f4a81cf4848db9a85ac7c5b04af8f39bca1cfe142f1512b4f576da3687809"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ths_white_blue_combat_cards::soldier_gains_only_for_opponents_multicolored_casts_including_single_symbol_hybrid",
+    "ths_white_blue_combat_cards::soldiers_protection_stops_multicolored_damage_auras_spells_and_blockers",
+    "ths_white_blue_devotion_cards::creatures_require_their_printed_colors_and_enter_with_the_expected_bodies"
+  ]
 }

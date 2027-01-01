@@ -56,5 +56,9 @@
     "response_sha256": "de0cabc8d2c49cedd1b9ccc25f75e02f507df2d28ab14815a44f08400dc1db03",
     "oracle_text_sha256": "5716d0ef6a39960723e45b364d66668ab3f9f5f4bd7c418f1be70c62d3cb7aae"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ths_white_blue_heroic_cards::fortune_hunter_draws_privately_before_its_spell_and_ignores_retargeted_copies",
+    "ths_white_blue_devotion_cards::creatures_require_their_printed_colors_and_enter_with_the_expected_bodies"
+  ]
 }

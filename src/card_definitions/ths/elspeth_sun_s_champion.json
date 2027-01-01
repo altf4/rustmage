@@ -91,5 +91,9 @@
     "response_sha256": "de0cabc8d2c49cedd1b9ccc25f75e02f507df2d28ab14815a44f08400dc1db03",
     "oracle_text_sha256": "741cee71ff288297ff4458b5c81f6a5695ac7abecef18df693807b437878e920"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ths_white_blue_devotion_cards::elspeth_recruits_once_or_destroys_by_live_power_on_both_sides",
+    "ths_white_blue_devotion_cards::elspeth_emblems_stack_and_follow_creature_control_after_she_leaves"
+  ]
 }
