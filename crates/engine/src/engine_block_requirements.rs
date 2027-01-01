@@ -885,12 +885,14 @@ impl Game {
     // Each blocker has already been checked against its target, with no
     // priority between declarations. Count requirements against the actual
     // pairs, even if the optimizer only considered a prefix of the army.
-    fn submitted_block_score(&self, chosen: &[(CardId, CardId)]) -> usize {
+    // Favor the submission on uncertain static checks. An alternative
+    // earns points only for requirements proven active.
+    fn declaration_block_score(&self, chosen: &[(CardId, CardId)], upper: bool) -> usize {
         let mut counts = legality_work::table(0usize, self.state.objects.len());
         let selections = BlockSelections::from_pairs(chosen);
         let mut seen = linear::IdSet::default();
         let mut score = 0;
-        let mut checks = StaticChecks::new(true);
+        let mut checks = StaticChecks::new(upper);
         legality_work::relation_reads(chosen.len());
         for &(blocker, attacker) in chosen {
             counts[attacker as usize] += 1;
@@ -964,10 +966,9 @@ impl Game {
         score
     }
 
-    /// Check a fixed number of alternative single-attacker declarations
-    /// against the full defense. An equally weighted flying lure may have
-    /// fewer eligible blockers. Prefer started groups among tied candidates.
-    fn best_single_lure_score(&self, paid: Option<AllowedPaidBlockers<'_>>) -> usize {
+    /// Compare a fixed number of lures against the full defense. Prefer
+    /// started groups among ties, but keep disjoint evasion alternatives.
+    fn best_lure_score(&self, paid: Option<AllowedPaidBlockers<'_>>) -> usize {
         let mut temporary = linear::IdMap::<usize>::default();
         if let Some(rules) = &self.state.combat_rules {
             for &object in legality_work::rows(&rules.all_blockers_required) {
@@ -1003,8 +1004,12 @@ impl Game {
             return 0;
         }
         let query = self.characteristic_query();
-        let mut counts = [0usize; MAX_TARGETS];
-        let mut needs_company = [false; MAX_TARGETS];
+        let minima: Vec<_> = candidates
+            .iter()
+            .map(|&(_, attacker)| self.complete_block_minimum(attacker))
+            .collect();
+        let mut single: [Vec<_>; MAX_TARGETS] = std::array::from_fn(|_| Vec::new());
+        let mut mixed = Vec::new();
         for (index, object) in legality_work::rows(&self.state.objects).iter().enumerate() {
             let id = index as CardId;
             if object.zone != Zone::Battlefield
@@ -1016,29 +1021,43 @@ impl Game {
                 continue;
             }
             legality_work::charge(candidates.len());
+            let mut assigned = false;
             for (i, &(_, attacker)) in candidates.iter().enumerate() {
                 if self.can_block_eligible_pair(id, attacker) {
-                    if counts[i] == 0 {
-                        needs_company[i] = self.combat_requires_company(id);
+                    single[i].push((id, attacker));
+                    // Give each blocker its highest-weight unrestricted
+                    // destination. The other witnesses keep menace and
+                    // all-defender groups together.
+                    if !assigned && minima[i] == 1 {
+                        mixed.push((id, attacker));
+                        assigned = true;
                     }
-                    counts[i] += 1;
                 }
             }
         }
-        // Each candidate is an independent witness. No assignment spends
-        // another tax or assumes a creature can block multiple attackers.
-        candidates
-            .into_iter()
-            .enumerate()
-            .filter_map(|(i, ((weight, _), attacker))| {
-                let count = counts[i];
-                if count < self.complete_block_minimum(attacker) || count == 1 && needs_company[i] {
-                    return None;
-                }
-                Some(count * weight + self.target_requirement_weight(attacker, &mut checks))
-            })
-            .max()
-            .unwrap_or_default()
+        // These declarations use each eligible blocker at most once and
+        // never introduce an unpaid tax. Score their actual pairs so that
+        // obligations on blockers, attackers and specific pairs all count.
+        let score = |pairs: &[(CardId, CardId)]| {
+            if pairs.is_empty()
+                || matches!(pairs, [(sole, _)] if self.combat_requires_company(*sole))
+            {
+                0
+            } else {
+                self.declaration_block_score(pairs, false)
+            }
+        };
+        let mut best = if candidates.len() > 1 {
+            score(&mixed)
+        } else {
+            0
+        };
+        for (pairs, minimum) in single.iter().zip(minima) {
+            if pairs.len() >= minimum {
+                best = best.max(score(pairs));
+            }
+        }
+        best
     }
 
     /// When a large combat exceeds the weighted table, an additional free
@@ -1127,13 +1146,14 @@ impl Game {
         });
         let maximum = self.block_score(&[], allowed);
         let known = maximum.possible.unwrap_or(0);
-        let submitted =
-            std::cell::LazyCell::new(|| self.submitted_block_score(&self.state.selected_blocks));
+        let submitted = std::cell::LazyCell::new(|| {
+            self.declaration_block_score(&self.state.selected_blocks, true)
+        });
         if known != 0 && *submitted < known {
             return false;
         }
         maximum.complete || {
-            let lure = self.best_single_lure_score(allowed);
+            let lure = self.best_lure_score(allowed);
             (lure == 0 || *submitted >= lure) && !self.free_required_block_available(taxes)
         }
     }
