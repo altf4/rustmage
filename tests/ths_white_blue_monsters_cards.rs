@@ -213,6 +213,12 @@ fn triton_tactics_untaps_two_blockers_then_freezes_just_the_attackers_they_block
     pay(&mut none);
     settle(&mut none);
     assert!(none.object_view(x).tapped && none.object_view(y).tapped);
+    advance(&mut none, |s| s.state.step == Step::EndCombat);
+    assert_eq!(none.state.stack.len(), 1);
+    assert_eq!(none.state.stack[0].controller, Q);
+    assert!(none.state.stack[0].event_object.is_none());
+    settle(&mut none);
+    assert!(none.observe(P).next_controller_untap_locks.is_empty());
     act(&mut g, target(x));
     reject(&mut g, target(x));
     act(&mut g, target(y));
@@ -222,6 +228,15 @@ fn triton_tactics_untaps_two_blockers_then_freezes_just_the_attackers_they_block
     }
     pay(&mut g);
     assert_eq!(g.state.players[1].mana, [0; 6]);
+    let mut stale = g.clone();
+    for id in [x, y] {
+        stale.move_object(id, Exile);
+        stale.move_object(id, Battlefield);
+    }
+    settle(&mut stale);
+    assert!(stale.observe(P).delayed_steps.is_none());
+    assert_eq!(stats(&stale, x), (2, 2));
+    assert_eq!(stats(&stale, y), (2, 2));
     settle(&mut g);
     assert_eq!(stats(&g, z), (2, 2));
     for id in [x, y] {
