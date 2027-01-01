@@ -8491,6 +8491,8 @@ pub enum Instruction {
     ReturnOwnedGraveyardLegendaryPermanents,
     /// Return all physical cards of these kinds from your graveyard to your hand together.
     ReturnOwnGraveyardKindsToHand(u16),
+    /// Return matching physical cards from all graveyards to their owners' hands together.
+    ReturnEachGraveyardKindsToHand(u16),
     ReturnOwnGraveyardCreaturesWithPowerAtMost(i32),
     ReturnDiscardedThisTurnToHand,
     /// Return exact current graveyard cards of the given kinds put there this turn.
@@ -8698,6 +8700,8 @@ pub enum Instruction {
     ReturnExiledSourceTapped,
     /// Return this card from your graveyard with the effects of CR 702.84a.
     Unearth,
+    /// Give a targeted graveyard return the same post-entry effects as unearth.
+    UnearthTarget,
     /// Return the source only if its exact graveyard incarnation remains.
     ReturnSource(ReturnSpec),
     /// Resolve a hand activation by putting its exact source in tapped and

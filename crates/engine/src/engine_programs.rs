@@ -11660,6 +11660,7 @@ impl Game {
                     }
                 }
                 Instruction::Unearth => self.unearth_source(&item),
+                Instruction::UnearthTarget => self.unearth_target(&item),
                 Instruction::ReturnSource(spec) => {
                     item.source.ok_or("instruction requires an object source")?;
                     if let Some(id) = self.exact_source_in_zone(&item, TargetZone::Graveyard) {
@@ -12219,7 +12220,9 @@ impl Game {
                     let events = self.move_objects_raw(&cards, Zone::Hand);
                     self.finish_zone_events(&events, &[]);
                 }
-                Instruction::ReturnOwnGraveyardKindsToHand(kinds) => {
+                Instruction::ReturnOwnGraveyardKindsToHand(kinds)
+                | Instruction::ReturnEachGraveyardKindsToHand(kinds) => {
+                    let each = matches!(instruction, Instruction::ReturnEachGraveyardKindsToHand(_));
                     let cards = self
                         .state
                         .objects
@@ -12228,7 +12231,7 @@ impl Game {
                         .filter_map(|(id, object)| {
                             let id = id as CardId;
                             (object.zone == Zone::Graveyard
-                                && object.owner == item.controller
+                                && (each || object.owner == item.controller)
                                 && object.is_card()
                                 && self.object_kinds(id, object) & kinds != 0)
                                 .then_some(id)
