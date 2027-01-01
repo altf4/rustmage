@@ -197,3 +197,55 @@ fn enlist_can_tap_between_returns_and_uses_the_contributors_departure_power() {
         assert_eq!(stats(&trial, attacker), (1 + power, 3));
     }
 }
+
+#[test]
+fn enlist_can_tap_a_hasty_creature_released_by_the_attack_return() {
+    let mut g = scenario(P);
+    let own = put(&mut g, P, "Monastery Swiftspear", Zone::Battlefield);
+    let opposing = put(&mut g, P.other(), "Monastery Swiftspear", Zone::Battlefield);
+    let sick = put(&mut g, P, "Bear Cub", Zone::Battlefield);
+    let lockdown = put(&mut g, P, "Temporary Lockdown", Zone::Hand);
+    cast(&mut g, lockdown, None);
+    settle(&mut g);
+    for id in [own, opposing, sick] {
+        assert_eq!(g.object_view(id).zone, Zone::Exile);
+    }
+    let serpent = put(&mut g, P, "Floodtide Serpent", Zone::Battlefield);
+    let attacker = put(&mut g, P, "Benalish Faithbonder", Zone::Battlefield);
+    select_attackers(&mut g, &[serpent, attacker]);
+    let before = g.snapshot();
+    act(&mut g, Action::FinishAttackers);
+    let enlist = |contributor| Action::ChooseEnlist {
+        contributor: Some(contributor),
+    };
+    for id in [opposing, sick] {
+        let invalid = g.object_ref(id);
+        reject(&mut g, enlist(invalid));
+    }
+    let contributor = g.object_ref(own);
+    assert!(
+        g.legal_actions().contains(&enlist(contributor)),
+        "returning Lockdown can supply the untapped hasty contributor before enlist is paid"
+    );
+    branch(&mut g, enlist(contributor));
+    reject(&mut g, Action::PayEnlist { contributor });
+    let mut cancel = g.clone();
+    branch(&mut cancel, Action::AbortAttackPayment);
+    assert_eq!(cancel.snapshot(), before);
+    let object = g.object_ref(lockdown);
+    branch(&mut g, Action::ChooseAttackReturn { object });
+    assert_eq!(g.object_view(lockdown).zone, Zone::Hand);
+    assert_ne!(g.object_ref(own), contributor);
+    for id in [own, opposing, sick] {
+        assert!(g.on_battlefield(id));
+        assert_eq!(g.object_view(id).tapped, id == own);
+    }
+    assert_eq!(g.state.attackers.len(), 2);
+    assert_eq!(g.state.stack.len(), 1);
+    assert_eq!(
+        g.state.stack[0].source.unwrap().object,
+        g.object_ref(attacker)
+    );
+    settle(&mut g);
+    assert_eq!(stats(&g, attacker), (2, 3));
+}
