@@ -13,12 +13,13 @@ use defender_requirements::{SpecificAttackRoutes, maximum_specific_attack_matchi
 pub(super) struct StaticAttackRequirements {
     controlled: [usize; 2],
     attached: linear::IdMap<usize>,
-    subtypes: Vec<SubtypeRequirements>,
+    // The keys come from printed subtype predicates. More copies of a
+    // provider only update the corresponding counts and exact exceptions.
+    subtypes: std::collections::BTreeMap<&'static str, SubtypeRequirements>,
 }
 
 #[derive(Default)]
 struct SubtypeRequirements {
-    subtype: &'static str,
     counts: [usize; 2],
     exceptions: linear::IdMap<usize>,
 }
@@ -59,20 +60,7 @@ impl StaticAttackRequirements {
                     }
                     F::ControlledSubtypeAttacksEachCombat(subtype)
                     | F::OtherControlledSubtypeAttacksEachCombat(subtype) => {
-                        let row = match rules.subtypes.iter_mut().find(|row| row.subtype == subtype)
-                        {
-                            Some(row) => row,
-                            None => {
-                                rules.subtypes.push(SubtypeRequirements {
-                                    subtype,
-                                    ..Default::default()
-                                });
-                                rules
-                                    .subtypes
-                                    .last_mut()
-                                    .or_rollback("new subtype requirement")
-                            }
-                        };
+                        let row = rules.subtypes.entry(subtype).or_default();
                         row.counts[controller] += 1;
                         if matches!(fragment, F::OtherControlledSubtypeAttacksEachCombat(_)) {
                             *row.exceptions.entry(linear::identity(Some(source))) += 1;
@@ -91,9 +79,10 @@ impl StaticAttackRequirements {
             .index();
         let key = linear::identity(Some(recipient));
         let mut count = self.controlled[seat] + self.attached.get(key).copied().unwrap_or(0);
-        for row in &self.subtypes {
+        legality_work::charge(self.subtypes.len());
+        for (&subtype, row) in &self.subtypes {
             let matching = row.counts[seat] - row.exceptions.get(key).copied().unwrap_or(0);
-            if matching != 0 && game.has_subtype(recipient.card, row.subtype) {
+            if matching != 0 && game.has_subtype(recipient.card, subtype) {
                 count += matching;
             }
         }
