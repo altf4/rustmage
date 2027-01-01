@@ -361,7 +361,7 @@ check_record!(
     replay [
         object, player, source, expiry, spend_any_mana, spend_any_color, cast_only, land_only,
         exile_on_graveyard, bottom_on_graveyard, life_instead_of_mana, without_paying_mana_cost,
-        free_cast_subtype, airbend, waterbend, requires_subtype, provider_kinds, spell_color_count,
+        free_cast_noncreature_only, free_cast_subtype, airbend, waterbend, requires_subtype, provider_kinds, spell_color_count,
         spell_color, spell_kinds, play_surcharge
     ]
 );
@@ -490,6 +490,15 @@ check_record!(
         chosen_creature_links
     ]
 );
+
+// Replaying mutation placement and concealment restores both the active
+// components and the private recipe for a later turn-up of the whole merge.
+check_record!(
+    mutate::MergedPermanent,
+    switch [],
+    replay [object, original_kind, anchor_recipe, masked_recipe, covered, components]
+);
+check_record!(temporary_copy::Layer, switch [], replay [value, covered, used_abilities]);
 
 // The exact damage index is reconstructed when shields are granted, followed
 // through permanent spell entry, and removed on consumption or expiry.
@@ -795,6 +804,12 @@ check_record!(
 );
 
 check_record!(
+    delayed_steps::DelayedStep,
+    switch [],
+    replay [steps, active_player, wait_for_next_turn, expires_turn, item]
+);
+
+check_record!(
     linked_choices::ChoiceState,
     switch [],
     replay [
@@ -854,7 +869,7 @@ check_record!(
     switch [],
     replay [paused, events, remembering, heals, damage_counters, replacement_counter_placements,
         damage_mills, prevention_triggers,
-        prevented_for_tokens, prevented_for_damage, optional_damage_recipient, whole_event_shields,
+        prevented_for_tokens, prevented_for_damage, reflected_damage, optional_damage_recipient, whole_event_shields,
         used_preventions, chosen_player_redirection, redirect_recipients,
         order, next, used, from_white_spell]
 );
@@ -901,13 +916,13 @@ check_record!(
 check_record!(
     DamageSourceChoiceView,
     switch [],
-    replay [player, candidates, stack_objects, limit, required_color, all_recipients, through_end_of_turn]
+    replay [player, candidates, stack_objects, limit, required_color, all_recipients, through_end_of_turn, follow_up]
 );
 
 check_record!(
     ChosenSourceShieldView,
     switch [],
-    replay [id, source, controller, chosen, permanent, turn, combat_token, limit, required_color, all_recipients, through_end_of_turn]
+    replay [id, source, controller, chosen, permanent, turn, combat_token, limit, required_color, all_recipients, through_end_of_turn, follow_up]
 );
 
 check_record!(

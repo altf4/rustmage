@@ -1,0 +1,48 @@
+{
+  "name": "@token/ktk-goblin-haste",
+  "catalogue_id": 19314,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "8e795106df9129ac3ac8a41659c14f26bef51c8cff900649f7ecabff484c51af",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage/src/main/java/mage/game/permanent/token/GoblinToken.java",
+  "java_sha256": "16e001f88ad007f0445ce679eea218189f6c226eced65a5144fe17dfe7a72131",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/HasteAbility.java",
+      "sha256": "259dc3ba82dbcd795628254f1b6460092901fb27bf66d4de1158b9e979994fc1"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/mechanics-khans-tarkir",
+  "scryfall_reference": {
+    "scryfall_id": "ed418a8b-f158-492d-a323-6265b3175292",
+    "set": "tktk",
+    "collector_number": "7",
+    "uri": "https://scryfall.com/card/tktk/7/goblin?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/ed418a8b-f158-492d-a323-6265b3175292",
+    "type_line": "Token Creature — Goblin",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Atktk+lang%3Aen+game%3Apaper&unique=prints&order=set&include_extras=true",
+    "response_sha256": "4d154cb96a2a7a3debd2227c10ecd5ff322de99eac91318c3c88e7a22bb05274",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "complete": true,
+  "rules_tests": [
+    "ktk_black_red_cards::goblinslide_optional_payment_makes_a_hasty_goblin_before_the_three_ordinary_ones"
+  ]
+}

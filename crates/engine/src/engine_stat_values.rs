@@ -888,6 +888,11 @@ impl Game {
             | StatValue::OtherControlledCreaturesWithCounter(kind)
             | StatValue::ControlledLandsWithCounter(kind)
             | StatValue::ControlledPermanentsWithCounter(kind) => {
+                #[cfg(feature = "test-support")]
+                if matches!(value, StatValue::ControlledCreaturesWithCounter(_)
+                    | StatValue::OtherControlledCreaturesWithCounter(_)) {
+                    characteristic_query::record_creature_stat_walk();
+                }
                 let required = match value {
                     StatValue::ControlledCreaturesWithCounter(_)
                     | StatValue::OtherControlledCreaturesWithCounter(_) => 1,
@@ -1020,7 +1025,7 @@ impl Game {
             | StatValue::OtherLegendaryCreaturesYouControl => {
                 #[cfg(feature = "test-support")]
                 if value == StatValue::LegendaryCreaturesYouControl {
-                    characteristic_query::record_legendary_creature_stat_walk();
+                    characteristic_query::record_creature_stat_walk();
                 }
                 let matching_kinds = match value {
                     StatValue::LegendaryCreaturesOrPlaneswalkersYouControl => 1 | PLANESWALKER_KIND,

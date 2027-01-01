@@ -1,0 +1,74 @@
+{
+  "name": "Abzan Falconer",
+  "catalogue_id": 19155,
+  "oracle_id": "8b972819-507a-40a9-ab1f-1a674ea56083",
+  "facts_sha256": "07afb52289197382e05b5c954237efcc00982ea34382e1689e4529a972f2fc1d",
+  "physical_metadata_sha256": "96fc61bae9aa819aacbcc0e2716f0506d8aa6db3fa10f3ed4b76a1ee1a516787",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/a/AbzanFalconer.java",
+  "java_sha256": "12723ed8e6c7ef1b7884b294626804eaff1222f6e6ee386b49fc77c2837f1fa8",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/SimpleStaticAbility.java",
+      "sha256": "1c9a66a2159199adcaae9d4286a63b525791d4974175c39bba959fb1599fb789"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/costs/mana/ColoredManaCost.java",
+      "sha256": "9b862bbf8a95520da3bc4798bc253cdf263e9637290c865f5e2dc4726080b928"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/GainAbilityAllEffect.java",
+      "sha256": "fccf43cbeaa763aae8a75efc3f28c5e33dcd045398d9b1cf6a97270e4a9000e4"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/FlyingAbility.java",
+      "sha256": "09562a8c8f00bf210252fa0449f9e729404937cfabd5d3664527ddc6e10b8ecb"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/OutlastAbility.java",
+      "sha256": "48d72bb8f7c6aa3a8d759c558ac8ba37abe60a37053223a7ad6dc84e64fc49aa"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "c37c0bf0ea99fe000c8262cedbb3375bd188ca48267e45eafd0eee2a34d3b105"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/mechanics-khans-tarkir",
+  "scryfall_reference": {
+    "scryfall_id": "21ee4f3c-dc94-4156-b0ed-60fe6310451a",
+    "set": "ktk",
+    "collector_number": "2",
+    "uri": "https://scryfall.com/card/ktk/2/abzan-falconer?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/21ee4f3c-dc94-4156-b0ed-60fe6310451a",
+    "type_line": "Creature — Human Soldier",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Aktk+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "813b8bf22f3ace34ff5513adef9f74f232fd5685287d1bc2d742c11519c11cd7",
+    "oracle_text_sha256": "b0c50ab871147c012fec89c0740c599581bebf0861cfce346908b4012409b43a"
+  },
+  "complete": true,
+  "rules_tests": [
+    "ktk_white_blue_cards::white_outlast_requires_a_ready_source_sorcery_timing_and_each_printed_mana_cost",
+    "ktk_white_blue_cards::a_countered_attacker_has_vigilance_and_flight_until_the_respective_sources_leave"
+  ]
+}

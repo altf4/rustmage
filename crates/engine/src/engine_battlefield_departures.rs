@@ -814,7 +814,13 @@ impl Game {
             EventObjectFacts::DepartureManaValue(event.before.source_mana_value)
         } else if event.destination == Zone::Graveyard
             && event.was_card
-            && program.contains(&Instruction::ReturnDepartedPermanentFaceDown)
+            && program.iter().any(|instruction| {
+                matches!(
+                    instruction,
+                    Instruction::ReturnDepartedPermanentFaceDown
+                        | Instruction::ReturnDepartedPermanentFaceDownUnderYourControl
+                )
+            })
         {
             if let Some(cards) = &event.merged_after {
                 EventObjectFacts::MergedGraveyardArrivals(cards.as_ref().clone())

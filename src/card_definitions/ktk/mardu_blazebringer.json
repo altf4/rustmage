@@ -1,0 +1,73 @@
+{
+  "name": "Mardu Blazebringer",
+  "catalogue_id": 19229,
+  "oracle_id": "352844c5-2160-4787-97f1-9cd0fed060eb",
+  "facts_sha256": "8b7c3d61a1efbdb37bd2cedcb18103093b6ff91fa71db31e5bf0ccea6049205f",
+  "physical_metadata_sha256": "802300876ed084e295762300dae700ceae7af09d4de72179eb3b3e34d1e621fd",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/m/MarduBlazebringer.java",
+  "java_sha256": "3ef7b4cbd9f9134b2fefdfc7155781937476e831779afb328d167013ca6a5305",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/AttacksOrBlocksTriggeredAbility.java",
+      "sha256": "81f1a21b619af2d872302a4fbcd27051b2c7a5ee0fe38d7073f21ec4219ff918"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/delayed/AtTheEndOfCombatDelayedTriggeredAbility.java",
+      "sha256": "002e2647f2a140f6779712baab32f0c9677bc25421148a9c457ac978e8896c33"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CreateDelayedTriggeredAbilityEffect.java",
+      "sha256": "537fdb546ad334c8e75d07346e68cf02ee4fa38bf830cbbd041ef491234f0661"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/SacrificeSourceEffect.java",
+      "sha256": "67db08baf9a6cc6c7fad953388bdd2adb74e4c9af4c5e2f5483c8cc546bbb098"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/mechanics-khans-tarkir",
+  "scryfall_reference": {
+    "scryfall_id": "cbf7a797-f32a-4ed2-b835-a356120f5817",
+    "set": "ktk",
+    "collector_number": "115",
+    "uri": "https://scryfall.com/card/ktk/115/mardu-blazebringer?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/cbf7a797-f32a-4ed2-b835-a356120f5817",
+    "type_line": "Creature — Ogre Warrior",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Aktk+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "813b8bf22f3ace34ff5513adef9f74f232fd5685287d1bc2d742c11519c11cd7",
+    "oracle_text_sha256": "bfcc0a2861e2b46b33f8931d8fffe76611120fd1e53cc37f1a07d583bd0b7137"
+  },
+  "complete": true,
+  "rules_tests": [
+    "ktk_black_red_cards::blazebringer_is_sacrificed_only_at_end_of_combat_after_attacking_or_blocking"
+  ]
+}

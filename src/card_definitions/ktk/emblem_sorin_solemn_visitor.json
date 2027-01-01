@@ -1,0 +1,63 @@
+{
+  "name": "@emblem/ktk-sorin-solemn-visitor",
+  "catalogue_id": 19318,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "a1495570a7455098c872c9c4143af631fc7b43c154c4b183144ecc360f0cb8b9",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage/src/main/java/mage/game/command/emblems/SorinSolemnVisitorEmblem.java",
+  "java_sha256": "bd822f14d1fa5d34671d11e672688b0281708fb3178a1666acaa5f135a9e785c",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/Ability.java",
+      "sha256": "013065404a9a86318329e698299b6fe0f9abc8aac86759382c56abf274cb3a6b"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/SacrificeEffect.java",
+      "sha256": "c6d6af5f7c0f53c978e092e82dd8123b8da86ae9d5c3ec21321b28ecea0cd967"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/triggers/BeginningOfUpkeepTriggeredAbility.java",
+      "sha256": "19d54f1b78cb52ba734fba0b70e19280b8b342d8bfa9a8e49aaeb96edccd8732"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/TargetController.java",
+      "sha256": "bd1591f2b4d3613a47bd6e509f92d688fea7c10d31a19ce7601ccba62cbba7f6"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/Zone.java",
+      "sha256": "4d8040e25af69a6e12c441a029b7cb44f1115d1016148738eafa4d2096f5610e"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "c37c0bf0ea99fe000c8262cedbb3375bd188ca48267e45eafd0eee2a34d3b105"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/command/Emblem.java",
+      "sha256": "a3e808f23d208af21a3e3312599b2481555f49fe330a533878931e69dbc2189d"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/mechanics-khans-tarkir",
+  "scryfall_reference": {
+    "scryfall_id": "8f6e8950-5b1e-48b6-8d32-2a463455499d",
+    "set": "tktk",
+    "collector_number": "13",
+    "uri": "https://scryfall.com/card/tktk/13/sorin-solemn-visitor-emblem?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/8f6e8950-5b1e-48b6-8d32-2a463455499d",
+    "type_line": "Emblem — Sorin",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Atktk+lang%3Aen+game%3Apaper&unique=prints&order=set&include_extras=true",
+    "response_sha256": "4d154cb96a2a7a3debd2227c10ecd5ff322de99eac91318c3c88e7a22bb05274",
+    "oracle_text_sha256": "125b8f6a5e3ec2e6c896c300961323a51498401a25c76060441fabadf145e8fd"
+  },
+  "complete": true,
+  "rules_tests": [
+    "ktk_gold_cards::sorins_emblem_outlives_him_and_lets_only_the_upkeep_opponent_choose_a_creature"
+  ]
+}

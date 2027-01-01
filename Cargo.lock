@@ -302,6 +302,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "rustmage-cards-ktk"
+version = "0.1.0"
+dependencies = [
+ "rustmage-card-types",
+]
+
+[[package]]
 name = "rustmage-cards-lcc"
 version = "0.1.0"
 dependencies = [
@@ -634,6 +641,7 @@ dependencies = [
  "rustmage-cards-jmp",
  "rustmage-cards-khm",
  "rustmage-cards-kld",
+ "rustmage-cards-ktk",
  "rustmage-cards-lcc",
  "rustmage-cards-lci",
  "rustmage-cards-legacy",

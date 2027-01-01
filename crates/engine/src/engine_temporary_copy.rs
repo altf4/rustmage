@@ -111,6 +111,9 @@ pub struct TemporaryCopyView {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct Layer {
     pub value: CopyLayerView,
+    /// A face-up mutator covered a face-down component. Preserve the
+    /// layer's own abilities privately until an actual turn-up.
+    pub covered: Option<Box<CopyRecipe>>,
     pub used_abilities: u64,
 }
 
@@ -191,6 +194,7 @@ impl Row {
             original_provider_time: None,
             original_hand_time: None,
             layers: vec![Layer {
+                covered: None,
                 value: CopyLayerView {
                     recipe,
                     origin,
@@ -229,7 +233,15 @@ pub(super) fn owned_bytes(rows: &Rows) -> usize {
             + rows.len() * std::mem::size_of::<Row>()
             + rows
                 .iter()
-                .map(|row| row.layers.len() * std::mem::size_of::<Layer>())
+                .map(|row| {
+                    row.layers.len() * std::mem::size_of::<Layer>()
+                        + row
+                            .layers
+                            .iter()
+                            .filter_map(|layer| layer.covered.as_deref())
+                            .map(std::mem::size_of_val)
+                            .sum::<usize>()
+                })
                 .sum::<usize>()
     })
 }
@@ -894,6 +906,7 @@ impl Game {
         let origin = self.next_role_timestamp();
         let row = self.temporary_copy_row_mut(object);
         row.layers.push(Layer {
+            covered: None,
             value: CopyLayerView {
                 recipe,
                 origin,
@@ -935,16 +948,28 @@ impl Game {
         let old_used = self.state.objects[object.card as usize].used_abilities;
         let initial = if self.temporary_copy_row(object).is_none() {
             let physical = &self.state.objects[object.card as usize];
+            // A copy applied after concealment must restore the creation
+            // recipe or native token even when it expires after turn-up.
+            let original_recipe = ability_evaluation::masked_copy_recipe(self, object)
+                .copied()
+                .or_else(|| {
+                    self.merged_permanent(object)
+                        .and_then(|row| row.masked_recipe.as_deref().copied())
+                })
+                .or_else(|| self.copy_recipe(object));
+            let (physical_card, physical_kind) = if physical.is_copy_token()
+                && let Some(underlying) = self.face_down_physical(object)
+                && self.is_masked_fixed_token(object, underlying, original_recipe.as_ref())
+            {
+                (underlying, CopyKind::None)
+            } else {
+                (physical.card, physical.copy_kind)
+            };
             Some(Row {
                 object,
-                physical_card: physical.card,
-                physical_kind: physical.copy_kind,
-                // A face-down merged permanent stores its layer-one recipe
-                // separately until it turns up. Preserve it across expiry.
-                original_recipe: self
-                    .merged_permanent(object)
-                    .and_then(|row| row.masked_recipe.as_deref().copied())
-                    .or_else(|| self.copy_recipe(object)),
+                physical_card,
+                physical_kind,
+                original_recipe,
                 original_used: old_used,
                 original_provider_time: self.copy_provider_time(object),
                 original_hand_time: self.copy_hand_time(object),
@@ -977,6 +1002,11 @@ impl Game {
             return false;
         };
         row.physical_card = physical;
+        for layer in &mut row.layers {
+            if let Some(covered) = layer.covered.take() {
+                layer.value.recipe = *covered;
+            }
+        }
         if let Some(recipe) = &mut row.original_recipe {
             recipe.definition = physical;
         }

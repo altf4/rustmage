@@ -579,7 +579,7 @@ impl Game {
         let fundable = |value: u32| {
             let mut probe = a.clone();
             probe.declare_x(value);
-            if counted_objects || ceiling.is_some() {
+            if definition.quantity_x_cost() || ceiling.is_some() {
                 probe.plan = self.target_spec(&probe.item);
                 if !self.item_targets_available(&probe.item, probe.plan) {
                     return false;
@@ -589,7 +589,7 @@ impl Game {
                 .cost_options()
                 .any(|cost| self.announced_x_fundable(&probe, cost))
         };
-        // Each contributor to a grouped tap or discard cost is a distinct object,
+        // Each contributor to a grouped tap, exile or discard cost is a distinct object,
         // including cards that could enter during an intervening mana ability.
         let mut upper = if counted_objects {
             u32::try_from(self.state.objects.len()).unwrap_or(u32::MAX)

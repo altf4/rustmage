@@ -1,11 +1,11 @@
 {
   "schema": 1,
-  "catalogue_version": "130b6af4be3c2eda5a1970549bcf6e4ab878a2153bf743c76bc1080894fda2c5",
+  "catalogue_version": "de6df887de71939bb77410df5045a6988ce2f02aebdd6cab995a79b5c6d69ab9",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 17841,
-  "token_definitions": 471,
-  "emblem_definitions": 64,
+  "implemented_total": 18002,
+  "token_definitions": 476,
+  "emblem_definitions": 66,
   "adventure_definitions": 116,
   "omen_definitions": 13,
   "definition_ownership": {
@@ -142910,6 +142910,1294 @@
       "implementation": "typed_rust",
       "definition": "src/card_definitions/frf/yasova_dragonclaw.rs",
       "set": "frf"
+    },
+    {
+      "name": "Abomination of Gudul",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/abomination_of_gudul.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Abzan Ascendancy",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/abzan_ascendancy.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Abzan Battle Priest",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/abzan_battle_priest.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Abzan Charm",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/abzan_charm.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Abzan Falconer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/abzan_falconer.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Abzan Guide",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/abzan_guide.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Ainok Bond-Kin",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/ainok_bond_kin.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Ainok Tracker",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/ainok_tracker.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Altar of the Brood",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/altar_of_the_brood.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Anafenza, the Foremost",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/anafenza_the_foremost.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Ankle Shanker",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/ankle_shanker.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Armament Corps",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/armament_corps.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Ashcloud Phoenix",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/ashcloud_phoenix.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Avalanche Tusker",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/avalanche_tusker.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Bear's Companion",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/bear_s_companion.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Become Immense",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/become_immense.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Bellowing Saddlebrute",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/bellowing_saddlebrute.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Blinding Spray",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/blinding_spray.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Bloodsoaked Champion",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/bloodsoaked_champion.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Bloodstained Mire",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/bloodstained_mire.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Brave the Sands",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/brave_the_sands.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Briber's Purse",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/briber_s_purse.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Bring Low",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/bring_low.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Burn Away",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/burn_away.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Butcher of the Horde",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/butcher_of_the_horde.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Canyon Lurkers",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/canyon_lurkers.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Chief of the Edge",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/chief_of_the_edge.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Chief of the Scale",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/chief_of_the_scale.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Clever Impersonator",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/clever_impersonator.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Crackling Doom",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/crackling_doom.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Cranial Archive",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/cranial_archive.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Crater's Claws",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/crater_s_claws.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Dazzling Ramparts",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/dazzling_ramparts.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Dead Drop",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/dead_drop.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Death Frenzy",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/death_frenzy.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Deflecting Palm",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/deflecting_palm.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Despise",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/despise.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Dig Through Time",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/dig_through_time.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Disowned Ancestor",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/disowned_ancestor.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Dragon Grip",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/dragon_grip.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Dragon Throne of Tarkir",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/dragon_throne_of_tarkir.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Dragon's Eye Savants",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/dragon_s_eye_savants.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Dragon-Style Twins",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/dragon_style_twins.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Duneblast",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/duneblast.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Efreet Weaponmaster",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/efreet_weaponmaster.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Empty the Pits",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/empty_the_pits.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "End Hostilities",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/end_hostilities.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Flooded Strand",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/flooded_strand.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Flying Crane Technique",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/flying_crane_technique.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Ghostfire Blade",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/ghostfire_blade.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Glacial Stalker",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/glacial_stalker.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Goblinslide",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/goblinslide.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Grim Haruspex",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/grim_haruspex.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Gurmag Swiftwing",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/gurmag_swiftwing.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Hardened Scales",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/hardened_scales.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Heir of the Wilds",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/heir_of_the_wilds.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Herald of Anafenza",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/herald_of_anafenza.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "High Sentinels of Arashin",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/high_sentinels_of_arashin.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Highspire Mantis",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/highspire_mantis.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Hooded Hydra",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/hooded_hydra.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Horde Ambusher",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/horde_ambusher.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Howl of the Horde",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/howl_of_the_horde.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Icefeather Aven",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/icefeather_aven.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Icy Blast",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/icy_blast.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Incremental Growth",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/incremental_growth.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Ivorytusk Fortress",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/ivorytusk_fortress.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Jeering Instigator",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/jeering_instigator.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Jeskai Ascendancy",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/jeskai_ascendancy.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Jeskai Charm",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/jeskai_charm.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Kheru Bloodsucker",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/kheru_bloodsucker.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Kheru Lich Lord",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/kheru_lich_lord.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Kheru Spellsnatcher",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/kheru_spellsnatcher.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Kin-Tree Invocation",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/kin_tree_invocation.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Kin-Tree Warden",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/kin_tree_warden.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Krumar Bond-Kin",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/krumar_bond_kin.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Longshot Squad",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/longshot_squad.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Mantis Rider",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/mantis_rider.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Mardu Ascendancy",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/mardu_ascendancy.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Mardu Blazebringer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/mardu_blazebringer.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Mardu Charm",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/mardu_charm.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Mardu Heart-Piercer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/mardu_heart_piercer.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Mardu Roughrider",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/mardu_roughrider.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Master of Pearls",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/master_of_pearls.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Master the Way",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/master_the_way.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Meandering Towershell",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/meandering_towershell.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Mer-Ek Nightblade",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/mer_ek_nightblade.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Mindswipe",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/mindswipe.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Mistfire Weaver",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/mistfire_weaver.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Molting Snakeskin",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/molting_snakeskin.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Monastery Flock",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/monastery_flock.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Murderous Cut",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/murderous_cut.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Mystic of the Hidden Way",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/mystic_of_the_hidden_way.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Narset, Enlightened Master",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/narset_enlightened_master.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Necropolis Fiend",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/necropolis_fiend.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Pearl Lake Ancient",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/pearl_lake_ancient.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Pine Walker",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/pine_walker.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Polluted Delta",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/polluted_delta.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Ponyback Brigade",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/ponyback_brigade.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Quiet Contemplation",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/quiet_contemplation.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Raiders' Spoils",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/raiders_spoils.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Rakshasa Deathdealer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/rakshasa_deathdealer.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Rakshasa Vizier",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/rakshasa_vizier.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Rattleclaw Mystic",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/rattleclaw_mystic.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Retribution of the Ancients",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/retribution_of_the_ancients.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Rite of the Serpent",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/rite_of_the_serpent.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Roar of Challenge",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/roar_of_challenge.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Ruthless Ripper",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/ruthless_ripper.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Sage of the Inward Eye",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/sage_of_the_inward_eye.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Sage-Eye Harrier",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/sage_eye_harrier.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Sagu Archer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/sagu_archer.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Sagu Mauler",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/sagu_mauler.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Salt Road Patrol",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/salt_road_patrol.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Sarkhan, the Dragonspeaker",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/sarkhan_the_dragonspeaker.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Savage Knuckleblade",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/savage_knuckleblade.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Scion of Glaciers",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/scion_of_glaciers.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Secret Plans",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/secret_plans.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "See the Unwritten",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/see_the_unwritten.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Seek the Horizon",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/seek_the_horizon.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Set Adrift",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/set_adrift.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Sidisi's Pet",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/sidisi_s_pet.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Sidisi, Brood Tyrant",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/sidisi_brood_tyrant.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Siege Rhino",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/siege_rhino.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Smoke Teller",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/smoke_teller.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Snowhorn Rider",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/snowhorn_rider.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Sorin, Solemn Visitor",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/sorin_solemn_visitor.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Stubborn Denial",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/stubborn_denial.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Sultai Ascendancy",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/sultai_ascendancy.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Sultai Charm",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/sultai_charm.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Sultai Flayer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/sultai_flayer.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Sultai Soothsayer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/sultai_soothsayer.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Surrak Dragonclaw",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/surrak_dragonclaw.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Suspension Field",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/suspension_field.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Swarm of Bloodflies",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/swarm_of_bloodflies.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Take Up Arms",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/take_up_arms.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Temur Ascendancy",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/temur_ascendancy.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Temur Charger",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/temur_charger.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Temur Charm",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/temur_charm.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Thousand Winds",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/thousand_winds.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Timely Hordemate",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/timely_hordemate.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Tomb of the Spirit Dragon",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/tomb_of_the_spirit_dragon.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Trail of Mystery",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/trail_of_mystery.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Trap Essence",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/trap_essence.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Treasure Cruise",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/treasure_cruise.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Tuskguard Captain",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/tuskguard_captain.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Ugin's Nexus",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/ugin_s_nexus.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Utter End",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/utter_end.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Venerable Lammasu",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/venerable_lammasu.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Villainous Wealth",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/villainous_wealth.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "War Behemoth",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/war_behemoth.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "War-Name Aspirant",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/war_name_aspirant.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Warden of the Eye",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/warden_of_the_eye.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Watcher of the Roost",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/watcher_of_the_roost.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Waterwhirl",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/waterwhirl.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Windstorm",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/windstorm.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Windswept Heath",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/windswept_heath.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Wingmate Roc",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/wingmate_roc.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Winterflame",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/winterflame.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Witness of the Ages",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/witness_of_the_ages.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Wooded Foothills",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/wooded_foothills.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Woolly Loxodon",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/woolly_loxodon.rs",
+      "set": "ktk"
+    },
+    {
+      "name": "Zurgo Helmsmasher",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ktk/zurgo_helmsmasher.rs",
+      "set": "ktk"
     }
   ]
 }

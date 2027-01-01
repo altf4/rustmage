@@ -388,6 +388,7 @@ impl Game {
                     | TriggerCondition::CreatureAttacksWithKeyword { .. }
                     | TriggerCondition::ControlledCreatureAttacksWithEqualPowerToughness
                     | TriggerCondition::ControlledCreatureAttacksMatching { .. }
+                    | TriggerCondition::ControlledNontokenCreatureAttacks
                     | TriggerCondition::ControlledCreatureAttacksWithPowerAtMost(_)
                     | TriggerCondition::ControlledCreatureAttacksWithCounter(_)
                     | TriggerCondition::ControlledCreatureAttacksPlayerAlone
@@ -566,6 +567,7 @@ impl Game {
                         | TriggerCondition::PermanentCardEntersYourGraveyardFromLibrary
                         | TriggerCondition::CardsEnterYourGraveyardFromLibrary
                         | TriggerCondition::LandCardsEnterYourGraveyardFromLibrary
+                        | TriggerCondition::CreatureCardsEnterYourGraveyardFromLibrary
                         | TriggerCondition::ControlledCreaturesOrGraveyardCardsExiled
                         | TriggerCondition::CardsExiledFromBattlefieldOrGraveyard
                         | TriggerCondition::CardsPutIntoExile
@@ -831,6 +833,7 @@ impl Game {
                 | F::ControlledAttacksRequireSubtype(_)
                 | F::BlocksEachCombat
                 | F::OpponentBlockersMustHaveOddManaValue
+                | F::ControlledAdditionalBlocks(_)
                 | F::MustBeBlockedByAll
                 | F::ControlledSubtypeAttacksEachCombat(_)
                 | F::ControlledCreaturesAttackEachCombat
@@ -906,6 +909,7 @@ impl Game {
                 | F::OpponentUntapStepLimit(_)
                 | F::UntapDuringOtherUntapSteps
                 | F::UntapControlledCreaturesDuringOtherUntapSteps
+                | F::UntapControlledCreaturesWithPlusOneCountersDuringOtherUntapSteps
                 | F::UntapControlledPermanentsDuringOtherUntapSteps
                 | F::DrawDuringOtherDrawSteps
                 | F::CounterProhibition(_)
@@ -918,6 +922,7 @@ impl Game {
                 | F::OpponentLifeLossDoubleOnOwnTurn
                 | F::OpponentMillAdditional(_)
                 | F::FirstCoinFlipsHeads
+                | F::SkipExtraTurns
                 | F::NoMaximumHandSize
                 | F::PlayersNoMaximumHandSize
                 | F::MaximumHandSize(_)
@@ -954,6 +959,7 @@ impl Game {
                 | F::CreatureGroupBonus { .. }
                 | F::CreatureGroupTapStateBonus { .. }
                 | F::ControlledCreaturesWithCounterBonus { .. }
+                | F::ControlledFaceDownCreatureBonus(_)
                 | F::ControlledCreaturesWithManaValueAtMostBonus { .. }
                 | F::CreatureGroupScaling { .. }
                 | F::CreatureGroupRecipientScaling { .. }
@@ -1067,6 +1073,7 @@ impl Game {
                         | crate::cards::ZoneReplacementRule::ExileControllerGraveyard
                         | crate::cards::ZoneReplacementRule::ExileControllerGraveyardCyclingCards
                         | crate::cards::ZoneReplacementRule::ExileOpponentGraveyardCards
+                        | crate::cards::ZoneReplacementRule::ExileOpponentCreatureCards
                         | crate::cards::ZoneReplacementRule::ExileUncontrolledOpponentGraveyardCardsLinked
                         | crate::cards::ZoneReplacementRule::ExileOpposingCreatureDeath { .. }
                         | crate::cards::ZoneReplacementRule::ExileOpposingNontokenCreatureDeath { .. }

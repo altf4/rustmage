@@ -1,0 +1,18 @@
+pub(in crate::cards) const RULES: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[
+            Instruction::grow_group(BattlefieldGroup::CREATURES, -2, -2),
+            Instruction::ScheduleTurnTrigger {
+                event: TurnCallbackEvent::AnyCreatureDeath,
+                ability: 0,
+                once: false,
+            },
+        ],
+    ),
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::Reflexive,
+        &[Instruction::gain_life(1)],
+    )],
+    ..CardRules::EMPTY
+};

@@ -1,0 +1,53 @@
+{
+  "name": "Utter End",
+  "catalogue_id": 19296,
+  "oracle_id": "cba94732-1f1f-4ffd-9aba-45db990043fa",
+  "facts_sha256": "f5c38fe70bfe21dfa4009e9356bc4fae35c8f275edcea0931b845e75a13ec802",
+  "physical_metadata_sha256": "aadecb5b69f46c6445a0eaea9561cbc9d2d19ed55c43f35c3890c28f4b304e42",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/u/UtterEnd.java",
+  "java_sha256": "7f0009337f6df4dd6786ec33e10cb84ed1b3a4adde750e686b3b35e8d266db43",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ExileTargetEffect.java",
+      "sha256": "de16f6773a323217ce61b5af02b0d191ff4f68a53102c88b9297d6096ccfa756"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetNonlandPermanent.java",
+      "sha256": "6e4720e1386bdaa8f84eaf97cc8d6646845307f0be8697190c25cd1285ba598a"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/mechanics-khans-tarkir",
+  "scryfall_reference": {
+    "scryfall_id": "39643107-8873-42f6-9b4d-b546a0a976ba",
+    "set": "ktk",
+    "collector_number": "210",
+    "uri": "https://scryfall.com/card/ktk/210/utter-end?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/39643107-8873-42f6-9b4d-b546a0a976ba",
+    "type_line": "Instant",
+    "source_page": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=true&order=set&page=2&q=set%3Aktk+lang%3Aen+game%3Apaper&unique=prints",
+    "response_sha256": "6dab2fcbe8013573c235bd0792b785d1202a49183b70898a0b291626d0b7c793",
+    "oracle_text_sha256": "bd5c68a2dbf06a88d0baf03f111502fb67c0971d071dfc7bd4cff02a7d67d159"
+  },
+  "complete": true,
+  "rules_tests": [
+    "ktk_gold_cards::rakshasa_deathdealer_pumps_repeatedly_and_regeneration_cannot_stop_utter_end"
+  ]
+}

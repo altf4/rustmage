@@ -621,6 +621,9 @@ impl Game {
                 matches!(source.entry_choice, Some(EntryChoiceValue::CreatureType(typ)) if entered.has_subtype(typ.name()))
             }
             EntryPredicate::FaceDown => self.is_face_down(entered.reference),
+            EntryPredicate::FaceDownCreature => {
+                entered.is_creature() && self.is_face_down(entered.reference)
+            }
             EntryPredicate::Snow => entered.snow,
             EntryPredicate::LegendaryCreature => entered.is_creature() && entered.is_legendary(),
             EntryPredicate::LegendarySubtype(subtype) => {

@@ -2922,18 +2922,21 @@ impl Game {
         let Some(damage) = item.damage_event else {
             return false;
         };
+        self.exile_top_cast_free_up_to(item.controller, damage.player, damage.amount)
+    }
+
+    pub(super) fn exile_top_cast_free_up_to(
+        &mut self,
+        player: Player,
+        library: Player,
+        amount: u128,
+    ) -> bool {
         // The maximum is exclusive. At or above u64::MAX every represented
         // mana value qualifies, so leave the offer uncapped.
-        let maximum_mana_value = u64::try_from(damage.amount)
+        let maximum_mana_value = u64::try_from(amount)
             .ok()
             .and_then(|value| value.checked_add(1));
-        self.exile_top_offer_free_cast(
-            item.controller,
-            damage.player,
-            damage.amount,
-            maximum_mana_value,
-            0,
-        )
+        self.exile_top_offer_free_cast(player, library, amount, maximum_mana_value, 0)
     }
 
     pub(super) fn exile_top_offer_free_cast(

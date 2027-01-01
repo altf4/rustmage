@@ -259,6 +259,7 @@ impl Game {
                             | TriggerCondition::PermanentCardEntersYourGraveyardFromLibrary
                             | TriggerCondition::CardsEnterYourGraveyardFromLibrary
                             | TriggerCondition::LandCardsEnterYourGraveyardFromLibrary
+                            | TriggerCondition::CreatureCardsEnterYourGraveyardFromLibrary
                             | TriggerCondition::CardsPutIntoExile
                             | TriggerCondition::SpellCast { .. }
                             | TriggerCondition::ControlledStackItemCounteredSpell

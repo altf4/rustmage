@@ -1,0 +1,58 @@
+{
+  "name": "Windswept Heath",
+  "catalogue_id": 19305,
+  "oracle_id": "29737a60-3ebd-40d9-b935-c4f54b90d45d",
+  "facts_sha256": "d8bca938f9b48eff0e53c6b9efe5ac13b129833ae8c6b21f9cef977ad2d053e5",
+  "physical_metadata_sha256": "6ba288df3428b2f3df8d8eec0d6362e96face78e6539ef677e6d205c2649b0f7",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/w/WindsweptHeath.java",
+  "java_sha256": "4b1e52e55dc9b88b8aa70605cde948e5f20e8b81d99391f84f31ffa5c7abd31a",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/ObjectColor.java",
+      "sha256": "4007f6c67ee8bc5323a9df1ab068a9877564922ef0e16e0cee636b010f79c7b7"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/FetchLandActivatedAbility.java",
+      "sha256": "c09b603e7cdcb6763563780247c874e480b14f45515377e689943e1e5123fd4a"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/mechanics-khans-tarkir",
+  "scryfall_reference": {
+    "scryfall_id": "e7b28650-cddc-4878-b1d1-b5a764f4df49",
+    "set": "ktk",
+    "collector_number": "248",
+    "uri": "https://scryfall.com/card/ktk/248/windswept-heath?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/e7b28650-cddc-4878-b1d1-b5a764f4df49",
+    "type_line": "Land",
+    "source_page": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=true&order=set&page=2&q=set%3Aktk+lang%3Aen+game%3Apaper&unique=prints",
+    "response_sha256": "6dab2fcbe8013573c235bd0792b785d1202a49183b70898a0b291626d0b7c793",
+    "oracle_text_sha256": "ceedc9371346ae8d4d0a4b45f2680e86ccef18d0be5bd23ed275809173f88fcd"
+  },
+  "complete": true,
+  "rules_tests": [
+    "ktk_green_colorless_cards::the_five_fetch_lands_pay_life_and_sacrifice_for_either_subtype_including_nonbasics"
+  ]
+}

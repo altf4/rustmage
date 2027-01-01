@@ -1,0 +1,825 @@
+{
+  "decks": [
+    {
+      "id": "abzan_outlast",
+      "name": "Abzan Counters",
+      "size": 60,
+      "cards": [
+        {
+          "name": "Plains",
+          "oracle_id": "bc71ebf6-2056-41f7-be35-b2e5c34afa99",
+          "count": 8
+        },
+        {
+          "name": "Forest",
+          "oracle_id": "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6",
+          "count": 5
+        },
+        {
+          "name": "Swamp",
+          "oracle_id": "56719f6a-1a6c-4c0a-8d21-18f7d7350b68",
+          "count": 3
+        },
+        {
+          "name": "Sandsteppe Citadel",
+          "oracle_id": "544dbabd-cbfc-40da-a5ba-2fea9cddb453",
+          "count": 4
+        },
+        {
+          "name": "Blossoming Sands",
+          "oracle_id": "45429b2c-be3b-4b2e-9bab-a059ccbda8cd",
+          "count": 2
+        },
+        {
+          "name": "Scoured Barrens",
+          "oracle_id": "d37f858e-03c8-4594-9b92-cd03699a1591",
+          "count": 2
+        },
+        {
+          "name": "Ainok Bond-Kin",
+          "oracle_id": "8a4028cd-6004-4fb0-a044-0bee662a78e1",
+          "count": 4
+        },
+        {
+          "name": "Herald of Anafenza",
+          "oracle_id": "889d1056-4d3d-42f0-96f2-16529a4a94e3",
+          "count": 4
+        },
+        {
+          "name": "Abzan Falconer",
+          "oracle_id": "8b972819-507a-40a9-ab1f-1a674ea56083",
+          "count": 4
+        },
+        {
+          "name": "Abzan Battle Priest",
+          "oracle_id": "1b44fe0a-4a99-4166-b0b3-102b36b54ffa",
+          "count": 4
+        },
+        {
+          "name": "Feat of Resistance",
+          "oracle_id": "2038f505-7b03-4c63-bc44-c5139729dd05",
+          "count": 4
+        },
+        {
+          "name": "Hardened Scales",
+          "oracle_id": "a1f3da21-af6d-450e-bf0b-985d158418e6",
+          "count": 4
+        },
+        {
+          "name": "Tuskguard Captain",
+          "oracle_id": "aa149597-087a-4e1f-953c-2cd04e90a93b",
+          "count": 4
+        },
+        {
+          "name": "Siege Rhino",
+          "oracle_id": "e1087ce2-e3c2-4ab1-bd08-1dc9ab70f12f",
+          "count": 4
+        },
+        {
+          "name": "Abzan Charm",
+          "oracle_id": "4137a22c-f793-4e27-a9b2-72740a6e2121",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "jeskai_prowess",
+      "name": "Jeskai Prowess",
+      "size": 60,
+      "cards": [
+        {
+          "name": "Plains",
+          "oracle_id": "bc71ebf6-2056-41f7-be35-b2e5c34afa99",
+          "count": 5
+        },
+        {
+          "name": "Island",
+          "oracle_id": "b2c6aa39-2d2a-459c-a555-fb48ba993373",
+          "count": 6
+        },
+        {
+          "name": "Mountain",
+          "oracle_id": "a3fb7228-e76b-4e96-a40e-20b5fed75685",
+          "count": 5
+        },
+        {
+          "name": "Mystic Monastery",
+          "oracle_id": "834b8f71-9a45-42ae-9e99-e749fa6fb45e",
+          "count": 4
+        },
+        {
+          "name": "Tranquil Cove",
+          "oracle_id": "5d641bf6-0f93-4189-8dc1-ec7ea446dade",
+          "count": 2
+        },
+        {
+          "name": "Thornwood Falls",
+          "oracle_id": "ec96cde2-f1e6-495c-94e2-3e8ae79e556c",
+          "count": 2
+        },
+        {
+          "name": "Monastery Swiftspear",
+          "oracle_id": "dafd2713-d1bc-474b-b390-d2ff20b5375e",
+          "count": 4
+        },
+        {
+          "name": "Jeskai Elder",
+          "oracle_id": "dfbd5ad1-0f68-4219-95c4-98f674f321be",
+          "count": 4
+        },
+        {
+          "name": "Jeskai Windscout",
+          "oracle_id": "c35f4b80-90b6-467a-a666-1cc3437d49ab",
+          "count": 4
+        },
+        {
+          "name": "Seeker of the Way",
+          "oracle_id": "e206842f-139b-490d-bc10-d365705ac720",
+          "count": 4
+        },
+        {
+          "name": "Mantis Rider",
+          "oracle_id": "5c1a0a7a-dea4-4b8e-b9c0-8c19942a01ef",
+          "count": 4
+        },
+        {
+          "name": "Defiant Strike",
+          "oracle_id": "f8c2d9c5-6fe6-4698-9972-83cdd625d94b",
+          "count": 4
+        },
+        {
+          "name": "Crippling Chill",
+          "oracle_id": "4459117a-d11c-44f4-9aac-caefc5b2d6f2",
+          "count": 4
+        },
+        {
+          "name": "Arc Lightning",
+          "oracle_id": "5acc8b39-3c3e-4012-8cfd-ac3c2c4ca982",
+          "count": 4
+        },
+        {
+          "name": "Jeskai Charm",
+          "oracle_id": "2a9a05b4-1910-4f97-a0fe-0f57017f6df0",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "sultai_delve",
+      "name": "Sultai Delve",
+      "size": 60,
+      "cards": [
+        {
+          "name": "Swamp",
+          "oracle_id": "56719f6a-1a6c-4c0a-8d21-18f7d7350b68",
+          "count": 6
+        },
+        {
+          "name": "Island",
+          "oracle_id": "b2c6aa39-2d2a-459c-a555-fb48ba993373",
+          "count": 6
+        },
+        {
+          "name": "Forest",
+          "oracle_id": "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6",
+          "count": 4
+        },
+        {
+          "name": "Opulent Palace",
+          "oracle_id": "f9e7e855-1e3b-42d3-91b0-64ba8b5b8982",
+          "count": 4
+        },
+        {
+          "name": "Dismal Backwater",
+          "oracle_id": "865a2194-fca0-446e-aae3-ca475cd66e00",
+          "count": 2
+        },
+        {
+          "name": "Jungle Hollow",
+          "oracle_id": "6de714e1-446d-4fb9-9e3d-bcd3ec6af9ca",
+          "count": 2
+        },
+        {
+          "name": "Ruthless Ripper",
+          "oracle_id": "cfbcd70b-d3a9-47e9-a8b3-b8134d00dff8",
+          "count": 4
+        },
+        {
+          "name": "Bitter Revelation",
+          "oracle_id": "f3e025ce-6114-42d0-842f-73366c853657",
+          "count": 4
+        },
+        {
+          "name": "Taigam's Scheming",
+          "oracle_id": "d9c57520-9827-4b8b-8f81-43cca4227c60",
+          "count": 4
+        },
+        {
+          "name": "Sultai Scavenger",
+          "oracle_id": "837f72a9-9522-46e9-a48c-c6ff6d0bbe67",
+          "count": 4
+        },
+        {
+          "name": "Murderous Cut",
+          "oracle_id": "c0ce7d5a-68fd-41f3-b5ba-a1a178cee9ec",
+          "count": 4
+        },
+        {
+          "name": "Treasure Cruise",
+          "oracle_id": "5b6bdf5a-2742-4851-92cd-a857a3852836",
+          "count": 4
+        },
+        {
+          "name": "Hooting Mandrills",
+          "oracle_id": "70e35385-6129-4bd1-861c-df04469566b7",
+          "count": 4
+        },
+        {
+          "name": "Rakshasa Vizier",
+          "oracle_id": "9bdef081-1408-4125-82c3-04296dee05d5",
+          "count": 4
+        },
+        {
+          "name": "Sidisi, Brood Tyrant",
+          "oracle_id": "3fad7072-21e3-446e-a28f-615038c8bfea",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "mardu_raid",
+      "name": "Mardu Raid",
+      "size": 60,
+      "cards": [
+        {
+          "name": "Mountain",
+          "oracle_id": "a3fb7228-e76b-4e96-a40e-20b5fed75685",
+          "count": 8
+        },
+        {
+          "name": "Plains",
+          "oracle_id": "bc71ebf6-2056-41f7-be35-b2e5c34afa99",
+          "count": 5
+        },
+        {
+          "name": "Swamp",
+          "oracle_id": "56719f6a-1a6c-4c0a-8d21-18f7d7350b68",
+          "count": 3
+        },
+        {
+          "name": "Nomad Outpost",
+          "oracle_id": "4619de7e-3d6e-4c6b-8e6e-e24db324839d",
+          "count": 4
+        },
+        {
+          "name": "Wind-Scarred Crag",
+          "oracle_id": "b0af0c54-2a59-4075-8543-d41ff20c4c87",
+          "count": 2
+        },
+        {
+          "name": "Bloodfell Caves",
+          "oracle_id": "64e29bfc-9313-4e8c-808c-bc27f6b018a6",
+          "count": 2
+        },
+        {
+          "name": "Monastery Swiftspear",
+          "oracle_id": "dafd2713-d1bc-474b-b390-d2ff20b5375e",
+          "count": 4
+        },
+        {
+          "name": "Valley Dasher",
+          "oracle_id": "aad16b50-a866-4871-843f-ec8813ad5dfd",
+          "count": 4
+        },
+        {
+          "name": "War-Name Aspirant",
+          "oracle_id": "448c84f9-712b-4970-8719-2ab9c2a59d20",
+          "count": 4
+        },
+        {
+          "name": "Mardu Hordechief",
+          "oracle_id": "f9ea5b9e-a23d-48cf-8601-56e79ca844f9",
+          "count": 4
+        },
+        {
+          "name": "Mardu Skullhunter",
+          "oracle_id": "2a87e3a9-10e3-4b00-aeb9-d3336b2fa3b3",
+          "count": 4
+        },
+        {
+          "name": "Mardu Heart-Piercer",
+          "oracle_id": "e4b15cba-9cd7-422d-9ca6-39243bf67dca",
+          "count": 4
+        },
+        {
+          "name": "Mardu Warshrieker",
+          "oracle_id": "fe9e9e2e-f304-4da3-a257-6886b0b1896b",
+          "count": 4
+        },
+        {
+          "name": "Mardu Ascendancy",
+          "oracle_id": "aa1de5ce-ddd4-4c1f-8c52-0311f4419e7b",
+          "count": 4
+        },
+        {
+          "name": "Crackling Doom",
+          "oracle_id": "ee81f37b-2a81-46d7-8d2f-9091123846c4",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "temur_ferocious",
+      "name": "Temur Ferocious",
+      "size": 60,
+      "cards": [
+        {
+          "name": "Forest",
+          "oracle_id": "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6",
+          "count": 8
+        },
+        {
+          "name": "Mountain",
+          "oracle_id": "a3fb7228-e76b-4e96-a40e-20b5fed75685",
+          "count": 5
+        },
+        {
+          "name": "Island",
+          "oracle_id": "b2c6aa39-2d2a-459c-a555-fb48ba993373",
+          "count": 3
+        },
+        {
+          "name": "Frontier Bivouac",
+          "oracle_id": "e4cf6c2f-0f1e-4980-9ef9-e4eabcae42a9",
+          "count": 4
+        },
+        {
+          "name": "Rugged Highlands",
+          "oracle_id": "6c922206-6e68-4dcd-9559-88da1074f2c4",
+          "count": 2
+        },
+        {
+          "name": "Thornwood Falls",
+          "oracle_id": "ec96cde2-f1e6-495c-94e2-3e8ae79e556c",
+          "count": 2
+        },
+        {
+          "name": "Heir of the Wilds",
+          "oracle_id": "35cb88aa-6ed9-4a2d-9bbc-5937e1df4f4a",
+          "count": 4
+        },
+        {
+          "name": "Alpine Grizzly",
+          "oracle_id": "86e3c86c-d50e-4aa9-b080-f68b6afee87c",
+          "count": 4
+        },
+        {
+          "name": "Summit Prowler",
+          "oracle_id": "c63a9a3d-13df-4a94-a8e1-18071c351a8d",
+          "count": 4
+        },
+        {
+          "name": "Rattleclaw Mystic",
+          "oracle_id": "84c9d8b8-8dd9-41fc-a2b6-af1ffb9090f9",
+          "count": 4
+        },
+        {
+          "name": "Savage Knuckleblade",
+          "oracle_id": "5a4fabfe-a641-49b7-8134-9d9edeb8bf1b",
+          "count": 4
+        },
+        {
+          "name": "Savage Punch",
+          "oracle_id": "3ca58e01-21c6-4314-ab3d-280ba6f9f509",
+          "count": 4
+        },
+        {
+          "name": "Feed the Clan",
+          "oracle_id": "f70f1f2e-7277-4bc9-b0bb-b44a1da2c62f",
+          "count": 4
+        },
+        {
+          "name": "Arrow Storm",
+          "oracle_id": "a0ce2f5a-9c0b-4801-9105-72f84d8a4a1f",
+          "count": 4
+        },
+        {
+          "name": "Bear's Companion",
+          "oracle_id": "930248b3-44e6-4c0b-bd7d-4b48323a7272",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "gu_morph",
+      "name": "Secret Plans",
+      "size": 60,
+      "cards": [
+        {
+          "name": "Forest",
+          "oracle_id": "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6",
+          "count": 10
+        },
+        {
+          "name": "Island",
+          "oracle_id": "b2c6aa39-2d2a-459c-a555-fb48ba993373",
+          "count": 10
+        },
+        {
+          "name": "Thornwood Falls",
+          "oracle_id": "ec96cde2-f1e6-495c-94e2-3e8ae79e556c",
+          "count": 4
+        },
+        {
+          "name": "Rattleclaw Mystic",
+          "oracle_id": "84c9d8b8-8dd9-41fc-a2b6-af1ffb9090f9",
+          "count": 4
+        },
+        {
+          "name": "Temur Charger",
+          "oracle_id": "a0665c10-e652-4608-920b-66206c0e5905",
+          "count": 4
+        },
+        {
+          "name": "Icefeather Aven",
+          "oracle_id": "9fb901db-1ff7-4a8d-8233-fe7e3dee7fd1",
+          "count": 4
+        },
+        {
+          "name": "Dragon's Eye Savants",
+          "oracle_id": "ca588f4e-4d2f-4aae-84de-be9862e13f1c",
+          "count": 4
+        },
+        {
+          "name": "Mystic of the Hidden Way",
+          "oracle_id": "530853b4-68a0-4814-b0aa-ffeb5585cd43",
+          "count": 4
+        },
+        {
+          "name": "Pine Walker",
+          "oracle_id": "4c92b862-34c7-4195-bee3-bcc0cafad140",
+          "count": 4
+        },
+        {
+          "name": "Trail of Mystery",
+          "oracle_id": "0e09aaba-5c32-4a45-8a07-b69e873510ef",
+          "count": 4
+        },
+        {
+          "name": "Secret Plans",
+          "oracle_id": "7d0d7480-fddf-4841-bc2a-239e03f97f60",
+          "count": 4
+        },
+        {
+          "name": "Sagu Mauler",
+          "oracle_id": "8d877ee9-1751-48a1-9f2f-02897dae153b",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "rw_reveal",
+      "name": "Horde Ambush",
+      "size": 60,
+      "cards": [
+        {
+          "name": "Plains",
+          "oracle_id": "bc71ebf6-2056-41f7-be35-b2e5c34afa99",
+          "count": 10
+        },
+        {
+          "name": "Mountain",
+          "oracle_id": "a3fb7228-e76b-4e96-a40e-20b5fed75685",
+          "count": 10
+        },
+        {
+          "name": "Wind-Scarred Crag",
+          "oracle_id": "b0af0c54-2a59-4075-8543-d41ff20c4c87",
+          "count": 4
+        },
+        {
+          "name": "Watcher of the Roost",
+          "oracle_id": "92cf18ab-dd7b-4bc8-8b85-a81b8cb5192c",
+          "count": 4
+        },
+        {
+          "name": "Horde Ambusher",
+          "oracle_id": "fb7f45eb-c134-4493-af05-e3b14d80e48c",
+          "count": 4
+        },
+        {
+          "name": "Master of Pearls",
+          "oracle_id": "aca9df28-2df6-477c-b5b8-8e1863c84356",
+          "count": 4
+        },
+        {
+          "name": "Canyon Lurkers",
+          "oracle_id": "a744c5d7-c903-446a-bb30-30788058d9db",
+          "count": 4
+        },
+        {
+          "name": "Ainok Tracker",
+          "oracle_id": "bf84a598-12d3-406d-8eeb-40592e782b87",
+          "count": 4
+        },
+        {
+          "name": "Ashcloud Phoenix",
+          "oracle_id": "fb2d7c3d-b68f-410e-9a73-cfcbfe702ade",
+          "count": 4
+        },
+        {
+          "name": "Ghostfire Blade",
+          "oracle_id": "093b1d8d-c836-4e9b-855b-4020361aa6ac",
+          "count": 4
+        },
+        {
+          "name": "Arc Lightning",
+          "oracle_id": "5acc8b39-3c3e-4012-8cfd-ac3c2c4ca982",
+          "count": 4
+        },
+        {
+          "name": "Feat of Resistance",
+          "oracle_id": "2038f505-7b03-4c63-bc44-c5139729dd05",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "wb_warriors",
+      "name": "Warrior Chiefs",
+      "size": 60,
+      "cards": [
+        {
+          "name": "Plains",
+          "oracle_id": "bc71ebf6-2056-41f7-be35-b2e5c34afa99",
+          "count": 10
+        },
+        {
+          "name": "Swamp",
+          "oracle_id": "56719f6a-1a6c-4c0a-8d21-18f7d7350b68",
+          "count": 10
+        },
+        {
+          "name": "Scoured Barrens",
+          "oracle_id": "d37f858e-03c8-4594-9b92-cd03699a1591",
+          "count": 4
+        },
+        {
+          "name": "Mardu Hateblade",
+          "oracle_id": "acff2573-cf8a-4aee-96a3-28721a4128f6",
+          "count": 4
+        },
+        {
+          "name": "Mardu Hordechief",
+          "oracle_id": "f9ea5b9e-a23d-48cf-8601-56e79ca844f9",
+          "count": 4
+        },
+        {
+          "name": "Take Up Arms",
+          "oracle_id": "61e2d557-f08d-489b-94c8-aff87e5189f9",
+          "count": 4
+        },
+        {
+          "name": "Chief of the Edge",
+          "oracle_id": "636a9364-54a6-4f67-ad96-731646e8bde7",
+          "count": 4
+        },
+        {
+          "name": "Chief of the Scale",
+          "oracle_id": "32e4de02-8437-4ffc-acc9-a3736652d282",
+          "count": 4
+        },
+        {
+          "name": "Rush of Battle",
+          "oracle_id": "e203a201-2567-4684-ae9f-fd4e91c6dc37",
+          "count": 4
+        },
+        {
+          "name": "Raiders' Spoils",
+          "oracle_id": "45fd14b9-d66a-452d-add4-36f512fff9c2",
+          "count": 4
+        },
+        {
+          "name": "Debilitating Injury",
+          "oracle_id": "52eab77d-9a07-4e14-8872-72681d3b3d0e",
+          "count": 4
+        },
+        {
+          "name": "Kill Shot",
+          "oracle_id": "e1ce32c7-a882-4d3a-9fd6-e5e2943382fb",
+          "count": 4
+        }
+      ]
+    }
+  ],
+  "pairings": [
+    {
+      "p0": "abzan_outlast",
+      "p1": "mardu_raid",
+      "runs": [
+        {
+          "seed": 2014092601,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 2014092601,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 2014092602,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 2014092602,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "jeskai_prowess",
+      "p1": "temur_ferocious",
+      "runs": [
+        {
+          "seed": 2014092603,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 2014092603,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 2014092604,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 2014092604,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "sultai_delve",
+      "p1": "wb_warriors",
+      "runs": [
+        {
+          "seed": 2014092605,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 2014092605,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 2014092606,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 2014092606,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "gu_morph",
+      "p1": "rw_reveal",
+      "runs": [
+        {
+          "seed": 2014092607,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 2014092607,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 2014092608,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 2014092608,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "jeskai_prowess",
+      "p1": "sultai_delve",
+      "runs": [
+        {
+          "seed": 2014092609,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 2014092609,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 2014092610,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 2014092610,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "mardu_raid",
+      "p1": "gu_morph",
+      "runs": [
+        {
+          "seed": 2014092611,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 2014092611,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 2014092612,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 2014092612,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "temur_ferocious",
+      "p1": "abzan_outlast",
+      "runs": [
+        {
+          "seed": 2014092613,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 2014092613,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 2014092614,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 2014092614,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "rw_reveal",
+      "p1": "wb_warriors",
+      "runs": [
+        {
+          "seed": 2014092615,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 2014092615,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 2014092616,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 2014092616,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    }
+  ]
+}

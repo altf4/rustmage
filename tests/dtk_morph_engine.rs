@@ -422,6 +422,50 @@ fn turning_down_a_merged_permanent_retains_each_components_knowledge() {
         Some(physical)
     );
     assert_eq!(game.object_ref(lower.card), lower);
+    mutate_on_top(&mut game, lower, top);
+    let public = game.observe(player.other());
+    let parts = &public.merged_permanents[0].components;
+    assert_eq!(parts.len(), 3);
+    assert_eq!((parts[0].card, parts[0].face_down), (Some(top), false));
+    assert_eq!((parts[1].card, parts[1].face_down), (Some(top), true));
+    assert_eq!((parts[2].card, parts[2].face_down), (None, true));
+    assert_eq!(
+        game.observe(player).merged_permanents[0].components[2].card,
+        Some(physical)
+    );
+}
+
+#[test]
+fn concealing_a_second_time_shows_the_public_top_and_splits_the_original_manifest() {
+    let physical = Card::HillGiant;
+    let top = Card::GrizzlyBears;
+    let _fixture = fixture_rules::activate(&[(top, &MUTATOR)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let lower = manifest(&mut game, physical, FaceDownCause::Manifest);
+    mutate_on_top(&mut game, lower, top);
+    game.turn_permanent_face_down(lower);
+    for viewer in [player, player.other()] {
+        let observed = game.observe(viewer);
+        assert_eq!(observed.face_down_permanents[0].underlying, Some(top));
+        assert_eq!(
+            observed.merged_permanents[0].components[1].card,
+            (viewer == player).then_some(physical)
+        );
+    }
+    let removal = put(&mut game, player, "Murder", Zone::Hand);
+    cast(&mut game, removal, Some(Target::Card(lower.card)));
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    let order = game.observe(player).merge_ordering_choice.unwrap();
+    assert_eq!(order.destination, Zone::Graveyard);
+    assert_eq!(order.components.len(), 2);
+    assert!(game.observe(player.other()).merge_ordering_choice.is_none());
+    act(&mut game, Action::ChooseMergeOrder { first: lower });
+    settle(&mut game);
+    assert_eq!(game.object_view(lower.card).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(lower.card).card, physical);
+    assert!(game.observe(player).face_down_permanents.is_empty());
 }
 
 fn token_copy(game: &mut Game, player: Player, recipe: CopyRecipe) -> ObjectRef {
@@ -506,4 +550,62 @@ fn a_merged_token_anchor_keeps_its_own_face_structure() {
             assert_eq!(game.snapshot(), checkpoint);
         }
     }
+}
+
+#[test]
+fn an_earlier_copy_layer_preserves_a_concealed_components_privacy_until_reveal() {
+    let physical = Card::HillGiant;
+    let top = Card::GrizzlyBears;
+    let earlier = Card::from_name("Bear Cub").unwrap();
+    let _fixture = fixture_rules::activate(&[
+        (top, &MUTATOR),
+        (physical, &MEGAMORPH),
+        (earlier, &MEGAMORPH),
+    ]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let lower = manifest(&mut game, physical, FaceDownCause::Manifest);
+    game.apply_temporary_copy(lower, CopyRecipe::new(earlier), CopyDeadline::EndOfTurn);
+    mutate_on_top(&mut game, lower, top);
+    game.turn_permanent_face_down(lower);
+    let public = game.observe(player.other());
+    assert_eq!(public.merged_permanents[0].components[1].card, None);
+    let host = public
+        .objects
+        .iter()
+        .find(|object| object.reference == lower)
+        .unwrap();
+    let copy = host.temporary_copy.as_ref().unwrap();
+    assert_ne!(copy.physical_card, physical);
+    assert_eq!(copy.layers.len(), 1);
+    assert_ne!(copy.layers[0].recipe.definition, physical);
+
+    let action = Action::BeginMorphFaceUp {
+        object: lower,
+        cost: MEGAMORPH_COST,
+    };
+    assert!(game.legal_actions().contains(&action));
+    act(&mut game, action);
+    choose(&mut game, |a| matches!(a, Action::PayFaceUp { .. }));
+    settle(&mut game);
+    assert!(!game.is_face_down(lower));
+    let public = game.observe(player.other());
+    assert_eq!(
+        public.merged_permanents[0].components[1].card,
+        Some(physical)
+    );
+    let host = public
+        .objects
+        .iter()
+        .find(|object| object.reference == lower)
+        .unwrap();
+    assert_eq!(
+        host.temporary_copy.as_ref().unwrap().layers[0]
+            .recipe
+            .definition,
+        earlier
+    );
+    assert_eq!(host.card, top);
+    assert!(game.expire_temporary_copies(true));
+    assert_eq!(game.object_view(lower.card).name, "Grizzly Bears");
 }

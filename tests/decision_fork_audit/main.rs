@@ -70,6 +70,9 @@ mod kld_rashmi;
 mod kld_scry;
 mod kld_spells;
 mod kld_turn;
+mod ktk_activation;
+mod ktk_exile;
+mod ktk_turns;
 mod layout;
 mod library;
 mod links;
@@ -224,6 +227,7 @@ macro_rules! families {
 }
 families! {
     bfz_processor: [ProcessExile],
+    ktk_turns: [SpendTurnSkip],
     hands: [HandCardChoice],
     kld_counter_payment: [PlayerCounterAmount],
     kld_turn: [UntapStepSelection],
@@ -701,10 +705,36 @@ fn kld_public_top_spell_forks() {
 }
 
 #[test]
+fn ktk_exile_cast_forks() {
+    let mut audit = Audit::default();
+    ktk_exile::exercise(&mut audit);
+    audit.check(&[
+        K::Priority,
+        K::X,
+        K::Targets,
+        K::PayCosts,
+        K::ResolutionCasts,
+    ]);
+}
+
+#[test]
 fn kld_chosen_exiled_creature_forks() {
     let mut audit = Audit::default();
     kld_dubious::exercise(&mut audit);
     audit.check(&[K::EffectLibrarySelection, K::EffectChoice]);
+}
+
+#[test]
+fn ktk_activated_quantity_costs() {
+    let mut audit = Audit::default();
+    ktk_activation::exercise(&mut audit);
+    audit.check(&[
+        K::X,
+        K::Targets,
+        K::PayCosts,
+        K::CastCosts,
+        K::AdditionalCost,
+    ]);
 }
 
 mod ogw_discard;

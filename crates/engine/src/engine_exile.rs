@@ -13,6 +13,14 @@ pub(super) struct ExileCastModifiers {
     pub exile_on_graveyard: bool,
 }
 
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum FreeExileAccess {
+    Play,
+    Cast,
+    CastNoncreature,
+}
+
 /// Independent paid play permission for one exact face-up exile incarnation.
 /// The deadline is inclusive through priority in that turn, and expires during
 /// cleanup alongside other until-end-of-turn effects (CR514.2).
@@ -43,6 +51,9 @@ pub struct ExilePlayPermission {
     /// This origin permission requires the free alternative, not a paid cast.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub without_paying_mana_cost: bool,
+    /// Check the proposed spell face, not the physical card's front.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub free_cast_noncreature_only: bool,
     /// An ordinary play permission also offers this subtype's spells for free.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub free_cast_subtype: Option<&'static str>,
@@ -210,21 +221,23 @@ impl Game {
     }
     pub(super) fn has_printed_cost_exile_permission(&self, player: Player, card: CardId) -> bool {
         let object = self.object_ref(card);
-        self.state.exile_permissions.iter().any(|p| {
-            p.play_surcharge.is_none()
-                && !p.land_only
-                && !p.life_instead_of_mana
-                && !p.without_paying_mana_cost
-                && !p.airbend
-                && !p.waterbend
-                && p.spell_color_count.is_none()
-                && p.spell_color.is_none()
-                && p.spell_kinds.is_none()
-                && p.player == player
-                && p.object == object
-                && p.expiry.active(self.state.turn)
-                && self.exile_permission_guard(p)
-        })
+        ability_evaluation::exile_permissions_for(self, card)
+            .iter()
+            .any(|p| {
+                p.play_surcharge.is_none()
+                    && !p.land_only
+                    && !p.life_instead_of_mana
+                    && !p.without_paying_mana_cost
+                    && !p.airbend
+                    && !p.waterbend
+                    && p.spell_color_count.is_none()
+                    && p.spell_color.is_none()
+                    && p.spell_kinds.is_none()
+                    && p.player == player
+                    && p.object == object
+                    && p.expiry.active(self.state.turn)
+                    && self.exile_permission_guard(p)
+            })
     }
     /// A filtered permission grants only the selected face even when the
     /// physical card has other faces with different characteristics.
@@ -252,11 +265,8 @@ impl Game {
         definition: Option<Card>,
     ) -> bool {
         let object = self.object_ref(card);
-        let permissions = &self.state.exile_permissions;
-        let start = permissions.partition_point(|row| row.object.card < card);
-        permissions[start..]
+        ability_evaluation::exile_permissions_for(self, card)
             .iter()
-            .take_while(|row| row.object.card == card)
             .any(|permission| {
                 permission.player == player
                     && permission.object == object
@@ -287,16 +297,18 @@ impl Game {
         self.can_play_foreign_stash(player, card)
             || self.can_play_owned_countered_exile(player, card)
             || self.can_play_adventure(player, card)
-            || self.state.exile_permissions.iter().any(|p| {
-                p.play_surcharge.is_none()
-                    && !p.airbend
-                    && !p.waterbend
-                    && p.player == player
-                    && p.object == self.object_ref(card)
-                    && p.expiry.active(self.state.turn)
-                    && self.exile_permission_guard(p)
-                    && !p.cast_only
-            })
+            || ability_evaluation::exile_permissions_for(self, card)
+                .iter()
+                .any(|p| {
+                    p.play_surcharge.is_none()
+                        && !p.airbend
+                        && !p.waterbend
+                        && p.player == player
+                        && p.object == self.object_ref(card)
+                        && p.expiry.active(self.state.turn)
+                        && self.exile_permission_guard(p)
+                        && !p.cast_only
+                })
             || self.has_linked_life_play_permission(player, card)
             || self.has_linked_play_permission(player, card)
     }
@@ -315,8 +327,7 @@ impl Game {
         if self.state.objects[card as usize].zone != Zone::Exile {
             return ExileCastModifiers::default();
         }
-        self.state
-            .exile_permissions
+        ability_evaluation::exile_permissions_for(self, card)
             .iter()
             .filter(|row| {
                 row.player == player
@@ -510,6 +521,22 @@ impl Game {
             }
         }
         self.finish_zone_events(&events, &[]);
+    }
+
+    pub(super) fn return_random_graveyard_creature(&mut self, player: Player, exile_on_exit: bool) {
+        // Selection is part of resolution, after any payment. Entry restrictions
+        // apply to the sampled card even if it cannot enter.
+        let moves = self
+            .random_graveyard_cards(player, 1, Card::is_creature)
+            .into_iter()
+            .map(|card| {
+                let mut movement = self.entry_move(card, Zone::Battlefield, false);
+                movement.controller = player;
+                movement.exile_on_exit = exile_on_exit;
+                movement
+            })
+            .collect();
+        self.stage_entries(moves, None);
     }
 
     pub(super) fn return_random_graveyard_card_to_hand(
@@ -728,13 +755,18 @@ impl Game {
             .filter(|event| event.moved && event.destination == Zone::Exile);
         match result {
             LibraryExile::Only => {}
-            LibraryExile::PlayFreeThisTurn => {
+            LibraryExile::PlayFreeThisTurn | LibraryExile::CastNoncreatureFreeThisTurn => {
+                let access = if result == LibraryExile::CastNoncreatureFreeThisTurn {
+                    FreeExileAccess::CastNoncreature
+                } else {
+                    FreeExileAccess::Play
+                };
                 for object in actual.flat_map(|event| event.objects_after()) {
                     self.grant_exile_free_permission_with_expiry(
                         item.controller,
                         object,
                         ExilePlayExpiry::Turn(self.state.turn),
-                        false,
+                        access,
                         false,
                     );
                 }
@@ -872,7 +904,7 @@ impl Game {
                         player,
                         event.after,
                         ExilePlayExpiry::Turn(self.state.turn),
-                        false,
+                        FreeExileAccess::Play,
                         false,
                     );
                 }
@@ -926,6 +958,7 @@ impl Game {
                 bottom_on_graveyard: false,
                 life_instead_of_mana: false,
                 without_paying_mana_cost: false,
+                free_cast_noncreature_only: false,
                 free_cast_subtype: None,
                 airbend: false,
                 waterbend: false,
@@ -1106,14 +1139,9 @@ impl Game {
             return false;
         }
         let object = self.object_ref(card);
-        let permissions = &self.state.exile_permissions;
-        let first = permissions.partition_point(|permission| permission.object.card < card);
         let mut offered = linear::IdSet::default();
         let mut offered_land = false;
-        for permission in &permissions[first..] {
-            if permission.object.card != card {
-                break;
-            }
+        for permission in ability_evaluation::exile_permissions_for(self, card) {
             let Some(surcharge) = permission.play_surcharge else {
                 continue;
             };
@@ -1921,21 +1949,23 @@ impl Game {
     ) -> impl Iterator<Item = &ExilePlayPermission> {
         let object = self.object_ref(card);
         let in_exile = self.state.objects[card as usize].zone == Zone::Exile;
-        self.state.exile_permissions.iter().filter(move |p| {
-            in_exile
-                && (p.without_paying_mana_cost || p.free_cast_subtype.is_some())
-                && p.player == player
-                && p.object == object
-                && p.expiry.active(self.state.turn)
-                && self.exile_permission_guard(p)
-        })
+        ability_evaluation::exile_permissions_for(self, card)
+            .iter()
+            .filter(move |p| {
+                in_exile
+                    && (p.without_paying_mana_cost || p.free_cast_subtype.is_some())
+                    && p.player == player
+                    && p.object == object
+                    && p.expiry.active(self.state.turn)
+                    && self.exile_permission_guard(p)
+            })
     }
     pub(super) fn grant_exile_free_permission(&mut self, player: Player, object: ObjectRef) {
         self.grant_exile_free_permission_with_expiry(
             player,
             object,
             ExilePlayExpiry::WhileExiled,
-            true,
+            FreeExileAccess::Cast,
             false,
         );
     }
@@ -1948,7 +1978,7 @@ impl Game {
             player,
             object,
             ExilePlayExpiry::Turn(self.state.turn),
-            true,
+            FreeExileAccess::Cast,
             false,
         );
     }
@@ -1964,7 +1994,7 @@ impl Game {
                     item.controller,
                     object,
                     ExilePlayExpiry::Turn(self.state.turn),
-                    true,
+                    FreeExileAccess::Cast,
                     true,
                 );
             }
@@ -1976,7 +2006,7 @@ impl Game {
         player: Player,
         object: ObjectRef,
         expiry: ExilePlayExpiry,
-        cast_only: bool,
+        access: FreeExileAccess,
         bottom_on_graveyard: bool,
     ) {
         if self.object_ref(object.card) != object
@@ -1992,7 +2022,8 @@ impl Game {
                 && p.expiry == expiry
                 && p.bottom_on_graveyard == bottom_on_graveyard
         }) {
-            existing.cast_only &= cast_only;
+            existing.cast_only &= access != FreeExileAccess::Play;
+            existing.free_cast_noncreature_only &= access == FreeExileAccess::CastNoncreature;
             return;
         }
         if let Some(permission) =
@@ -2000,7 +2031,8 @@ impl Game {
         {
             permission.without_paying_mana_cost = true;
             permission.bottom_on_graveyard = bottom_on_graveyard;
-            permission.cast_only = cast_only;
+            permission.cast_only = access != FreeExileAccess::Play;
+            permission.free_cast_noncreature_only = access == FreeExileAccess::CastNoncreature;
         }
     }
     pub(super) fn visit_exile_free_casts(
@@ -2025,6 +2057,16 @@ impl Game {
             }
             let mut routes = [false; 2];
             for permission in self.exile_free_permissions(player, card) {
+                if permission.free_cast_noncreature_only
+                    && !self.proposed_spell_matches(
+                        player,
+                        permission.object,
+                        definition,
+                        crate::cards::CastFilter::Noncreature,
+                    )
+                {
+                    continue;
+                }
                 if permission.without_paying_mana_cost
                     || permission.free_cast_subtype.is_some_and(|subtype| {
                         subtypes::spell_subtypes(
@@ -2105,14 +2147,17 @@ impl Game {
             return false;
         }
         permission.requires_subtype.is_none_or(|subtype| {
-            self.state.objects.iter().enumerate().any(|(id, o)| {
-                o.zone == Zone::Battlefield
-                    && o.controller == permission.player
-                    && permission
+            // All rows with this guard share one count in the current visit.
+            // A kind restriction and the subtype must hold on the same object.
+            let filter = crate::cards::CountFilter {
+                subtype: Some(subtype),
+                ..crate::cards::CountFilter::controlled(
+                    permission
                         .provider_kinds
-                        .is_none_or(|kinds| self.current_kinds(id as CardId) & kinds.get() != 0)
-                    && self.has_subtype(id as CardId, subtype)
-            })
+                        .map_or(0, std::num::NonZeroU16::get),
+                )
+            };
+            self.count_filter_in_world(self, filter, permission.object, permission.player) > 0
         })
     }
     pub(super) fn exile_opponent_top_face_down_play_x(&mut self, item: &SpellView) {
@@ -2275,13 +2320,15 @@ impl Game {
     }
     pub(super) fn has_airbend_permission(&self, player: Player, card: CardId) -> bool {
         self.state.objects[card as usize].zone == Zone::Exile
-            && self.state.exile_permissions.iter().any(|row| {
-                row.airbend
-                    && row.player == player
-                    && row.object == self.object_ref(card)
-                    && row.expiry.active(self.state.turn)
-                    && self.exile_permission_guard(row)
-            })
+            && ability_evaluation::exile_permissions_for(self, card)
+                .iter()
+                .any(|row| {
+                    row.airbend
+                        && row.player == player
+                        && row.object == self.object_ref(card)
+                        && row.expiry.active(self.state.turn)
+                        && self.exile_permission_guard(row)
+                })
     }
     pub(super) fn grant_linked_waterbend_cast(&mut self, item: &SpellView, object: ObjectRef) {
         let Some(source) = item.source else {
@@ -2321,13 +2368,15 @@ impl Game {
             || self.object_ref(object.card) != object
             || !card.is_card()
             || self.exiled_face_down(object)
-            || !self.state.exile_permissions.iter().any(|permission| {
-                permission.waterbend
-                    && permission.player == player
-                    && permission.object == object
-                    && permission.source == Some(source)
-                    && self.exile_permission_guard(permission)
-            })
+            || !ability_evaluation::exile_permissions_for(self, object.card)
+                .iter()
+                .any(|permission| {
+                    permission.waterbend
+                        && permission.player == player
+                        && permission.object == object
+                        && permission.source == Some(source)
+                        && self.exile_permission_guard(permission)
+                })
         {
             return None;
         }
@@ -2356,8 +2405,7 @@ impl Game {
         }
         let object = self.object_ref(card);
         let physical = self.state.objects[card as usize].card;
-        self.state
-            .exile_permissions
+        ability_evaluation::exile_permissions_for(self, card)
             .iter()
             .filter_map(|permission| {
                 (permission.waterbend && permission.object == object && permission.player == player)
