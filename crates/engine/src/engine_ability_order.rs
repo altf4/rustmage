@@ -226,7 +226,10 @@ pub(super) enum KeywordCohort {
     Creatures,
     Attacking,
     WithCounter,
-    Subtype(CreatureType),
+    Subtype {
+        kind: CreatureType,
+        creature_only: bool,
+    },
 }
 
 // Share layer-four facts across the distinct predicates for one recipient.
@@ -239,7 +242,10 @@ fn keyword_membership<W: ability_world::CharacteristicWorld + ?Sized>(
     let types = std::cell::LazyCell::new(move || (world.subtypes(id), world.definition(id)));
     move |cohort| match cohort {
         // A subtype alone can also match a noncreature Kindred permanent.
-        KeywordCohort::Subtype(kind) => types.0.has(types.1, kind.name()),
+        KeywordCohort::Subtype {
+            kind,
+            creature_only,
+        } => (!creature_only || *creature) && types.0.has(types.1, kind.name()),
         KeywordCohort::Creatures => *creature,
         KeywordCohort::Attacking => *creature && world.attacking(id),
         KeywordCohort::WithCounter => {

@@ -386,43 +386,101 @@ fn attacking_keywords_share_recipients_on_idle_and_attacking_boards() {
 
 #[test]
 fn subtype_grants_track_effective_types_including_noncreature_kindred() {
+    let pair = Keywords::HASTE.union(Keywords::TRAMPLE);
+    for (trample, haste, kindred_bonus) in [
+        (&TRAMPLE, &HASTE, pair),
+        (&CREATURE_TRAMPLE, &CREATURE_HASTE, Keywords::NONE),
+        (&TRAMPLE, &CREATURE_HASTE, Keywords::TRAMPLE),
+        (&CREATURE_TRAMPLE, &HASTE, Keywords::HASTE),
+    ] {
+        let p = Player::P0;
+        let lord = Card::from_name("Felhide Petrifier").unwrap();
+        let caller = Card::from_name("Ragemonger").unwrap();
+        let _rules = fixture_rules::activate(&[
+            (lord, trample),
+            (caller, haste),
+            (Card::HillGiant, &OTHERS),
+        ]);
+        let mut g = scenario(p);
+        let source = spawn(&mut g, p, lord, Zone::Battlefield);
+        let inclusive = spawn(&mut g, p, caller, Zone::Battlefield);
+        spawn(&mut g, p, Card::HillGiant, Zone::Battlefield);
+        let changeling = put(&mut g, p, "Universal Automaton", Zone::Battlefield);
+        let unrelated = put(&mut g, p, "Bear Cub", Zone::Battlefield);
+        let kindred = put(&mut g, p, "Boggart Mischief", Zone::Battlefield);
+        let enemy = put(&mut g, p.other(), "Borderland Minotaur", Zone::Battlefield);
+        assert!(g.keywords(inclusive).contains(pair));
+        assert!(g.keywords(source).contains(Keywords::HASTE));
+        assert!(!g.keywords(source).contains(Keywords::TRAMPLE));
+        assert!(g.keywords(changeling).contains(pair));
+        for id in [unrelated, kindred, enemy] {
+            assert!(!g.keywords(id).intersects(pair));
+        }
+        let id = g.object_ref(kindred);
+        let mut recipe = CopyRecipe::new(g.object_view(kindred).card);
+        recipe.replacement_subtype = Some(CreatureType::printed("Minotaur"));
+        g.set_copy_recipe(id, recipe);
+        assert!(!g.is_creature(kindred));
+        assert_eq!(g.keywords(kindred).intersection(pair), kindred_bonus);
+        assert_eq!(stats(&g, kindred), (0, 0));
+        assert!(!g.keywords(kindred).contains(Keywords::VIGILANCE));
+        g.clear_copy_recipe(id);
+        assert!(!g.keywords(kindred).intersects(pair));
+        let item = g.activation_packet(p, unrelated, 0);
+        g.add_creature_types(&item, Subject::Source, &["Minotaur"]);
+        assert!(g.keywords(unrelated).contains(pair));
+        assert_eq!(stats(&g, unrelated), (3, 3));
+    }
+}
+
+#[test]
+fn subtype_keyword_and_bonus_groups_belong_to_their_payment_projection() {
+    use rustmage_core::engine::{
+        characteristic_query::CharacteristicQuery,
+        funding::{FundingGoal, FundingState},
+    };
     let p = Player::P0;
     let lord = Card::from_name("Felhide Petrifier").unwrap();
     let caller = Card::from_name("Ragemonger").unwrap();
-    let _rules = fixture_rules::activate(&[
-        (lord, &TRAMPLE),
-        (caller, &HASTE),
-        (Card::HillGiant, &OTHERS),
-    ]);
+    let _rules = fixture_rules::activate(&[(lord, &CREATURE_TRAMPLE), (caller, &CREATURE_HASTE)]);
     let mut g = scenario(p);
-    let source = spawn(&mut g, p, lord, Zone::Battlefield);
-    let inclusive = spawn(&mut g, p, caller, Zone::Battlefield);
-    spawn(&mut g, p, Card::HillGiant, Zone::Battlefield);
-    let changeling = put(&mut g, p, "Universal Automaton", Zone::Battlefield);
-    let unrelated = put(&mut g, p, "Bear Cub", Zone::Battlefield);
-    let kindred = put(&mut g, p, "Boggart Mischief", Zone::Battlefield);
-    let enemy = put(&mut g, p.other(), "Borderland Minotaur", Zone::Battlefield);
-    let pair = Keywords::HASTE.union(Keywords::TRAMPLE);
-    assert!(g.keywords(inclusive).contains(pair));
-    assert!(g.keywords(source).contains(Keywords::HASTE));
-    assert!(!g.keywords(source).contains(Keywords::TRAMPLE));
-    assert!(g.keywords(changeling).contains(pair));
-    for id in [unrelated, kindred, enemy] {
-        assert!(!g.keywords(id).intersects(pair));
+    let trample = spawn(&mut g, p, lord, Zone::Battlefield);
+    let haste = spawn(&mut g, p, caller, Zone::Battlefield);
+    put(&mut g, p, "Whip of Erebos", Zone::Battlefield);
+    let ally = put(&mut g, p, "Universal Automaton", Zone::Battlefield);
+    let before = g.snapshot();
+    let world = FundingState::from_game(
+        &g,
+        &FundingGoal {
+            actor: p,
+            required: [0; 6],
+            generic: 0,
+            reserve: None,
+            source: None,
+        },
+    );
+    let team = Keywords::TRAMPLE
+        .union(Keywords::HASTE)
+        .union(Keywords::LIFELINK);
+    let base = CharacteristicQuery::in_world(&world).with_stat_provider_index();
+    assert!(base.keywords(ally).contains(team));
+    assert_eq!(base.stats(ally), Stats::from(2));
+    for (sacrifice, lost, size) in [(trample, Keywords::TRAMPLE, 1), (haste, Keywords::HASTE, 2)] {
+        assert!(
+            world.cost_departures(&[g.object_ref(sacrifice)], Zone::Graveyard, &mut |next| {
+                let projected = CharacteristicQuery::in_world(next).with_stat_provider_index();
+                assert_eq!(
+                    projected.keywords(ally).intersection(team),
+                    team.without(lost)
+                );
+                assert_eq!(projected.stats(ally), Stats::from(size));
+                assert!(base.keywords(ally).contains(team));
+                assert!(g.keywords(ally).contains(team));
+                true
+            })
+        );
     }
-    let id = g.object_ref(kindred);
-    let mut recipe = CopyRecipe::new(g.object_view(kindred).card);
-    recipe.replacement_subtype = Some(CreatureType::printed("Minotaur"));
-    g.set_copy_recipe(id, recipe);
-    assert!(!g.is_creature(kindred));
-    assert!(g.keywords(kindred).contains(pair));
-    assert!(!g.keywords(kindred).contains(Keywords::VIGILANCE));
-    g.clear_copy_recipe(id);
-    assert!(!g.keywords(kindred).intersects(pair));
-    let item = g.activation_packet(p, unrelated, 0);
-    g.add_creature_types(&item, Subject::Source, &["Minotaur"]);
-    assert!(g.keywords(unrelated).contains(pair));
-    assert_eq!(stats(&g, unrelated), (3, 3));
+    assert_eq!(g.snapshot(), before);
 }
 
 #[test]
@@ -430,7 +488,7 @@ fn subtype_grants_keep_source_exclusions_and_ability_loss_in_timestamp_order() {
     let p = Player::P1;
     let lord = Card::from_name("Felhide Petrifier").unwrap();
     let caller = Card::from_name("Ragemonger").unwrap();
-    let _rules = fixture_rules::activate(&[(lord, &TRAMPLE), (caller, &HASTE)]);
+    let _rules = fixture_rules::activate(&[(lord, &CREATURE_TRAMPLE), (caller, &CREATURE_HASTE)]);
     let mut g = scenario(p);
     let first = spawn(&mut g, p, lord, Zone::Battlefield);
     let second = spawn(&mut g, p, lord, Zone::Battlefield);

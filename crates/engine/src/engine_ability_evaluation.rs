@@ -4324,13 +4324,33 @@ pub(super) fn has_other_ability_effects<W: CharacteristicWorld + ?Sized>(world: 
     other_ability_effects(world, false)
 }
 
+// Only an exact controlled subtype predicate can share the layer-six
+// keyword and layer-seven bonus indexes. Preserve the creature requirement.
+pub(super) fn controlled_subtype_filter(
+    filter: CreatureFilter,
+) -> Option<(crate::cards::CreatureType, bool)> {
+    let name = filter.subtype?;
+    let expected = CreatureFilter {
+        other: filter.other,
+        required_kinds: filter.required_kinds,
+        ..CreatureFilter::YOURS.with_subtype(name)
+    };
+    if filter != expected || !matches!(filter.required_kinds, 0 | crate::cards::CREATURE_KIND) {
+        return None;
+    }
+    Some((
+        crate::cards::CreatureType::from_name(name)?,
+        filter.required_kinds != 0,
+    ))
+}
+
 // A fixed stat bonus can be part of the same printed ability. In that
 // case the shared grant still records whether the group started in layer
 // six, which governs its later stat fragment.
 fn shared_creature_keywords(
     fragments: &[StaticAbilityFragment],
 ) -> Option<(Keywords, bool, KeywordCohort)> {
-    use crate::cards::{CREATURE_KIND, CreatureType, KeywordGrant, KeywordRecipients};
+    use crate::cards::{CREATURE_KIND, KeywordGrant, KeywordRecipients};
     let mut grant = None;
     for fragment in fragments {
         match *fragment {
@@ -4348,23 +4368,19 @@ fn shared_creature_keywords(
                         other,
                     } => (other, KeywordCohort::Creatures),
                     KeywordRecipients::Matching(filter) => {
-                        // Match the exact predicate. In particular, requiring
-                        // a creature in addition to a subtype is different.
-                        let expected = CreatureFilter {
+                        let attackers = CreatureFilter {
                             other: filter.other,
-                            attacking: filter.attacking,
-                            subtype: filter.subtype,
+                            attacking: true,
                             ..CreatureFilter::YOURS
                         };
-                        if filter != expected {
-                            return None;
-                        }
-                        let cohort = match (filter.attacking, filter.subtype) {
-                            (false, Some(name)) => {
-                                KeywordCohort::Subtype(CreatureType::from_name(name)?)
+                        let cohort = if filter == attackers {
+                            KeywordCohort::Attacking
+                        } else {
+                            let (kind, creature_only) = controlled_subtype_filter(filter)?;
+                            KeywordCohort::Subtype {
+                                kind,
+                                creature_only,
                             }
-                            (true, None) => KeywordCohort::Attacking,
-                            _ => return None,
                         };
                         (filter.other, cohort)
                     }

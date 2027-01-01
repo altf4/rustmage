@@ -168,14 +168,13 @@ fn controlled_subtype_bonus(
         return None;
     };
     let [filter] = filters else { return None };
-    let name = filter.subtype?;
-    if !can_sum_fixed(stats)
-        || (*filter != CreatureFilter::YOURS.with_subtype(name)
-            && *filter != CreatureFilter::OTHER_YOURS.with_subtype(name))
-    {
+    if !can_sum_fixed(stats) {
         return None;
     }
-    Some((CreatureType::from_name(name)?, stats, filter.other))
+    // Both wordings have the same recipients here. A noncreature on
+    // the battlefield has no power or toughness (CR 208.3).
+    let (kind, _) = ability_evaluation::controlled_subtype_filter(*filter)?;
+    Some((kind, stats, filter.other))
 }
 
 #[derive(Clone, Copy)]
