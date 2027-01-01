@@ -71,5 +71,8 @@
     "response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
     "oracle_text_sha256": "ba64d725b96e1b744e2cb78e6602591fd73f5e2a9b763403cc3abdc2e4463c57"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "jou_strive_cards::each_combat_trick_charges_for_each_extra_target_and_expires_separately"
+  ]
 }

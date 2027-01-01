@@ -56,5 +56,8 @@
     "response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
     "oracle_text_sha256": "b5ff54428527f5f05f144af271af665c440aa7ac54294c48066be8c4a9e15572"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "jou_strive_cards::flare_blocks_neither_untargeted_nor_later_turn_defenders"
+  ]
 }
