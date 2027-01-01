@@ -76,6 +76,8 @@ mod ktk_turns;
 mod layout;
 mod library;
 mod links;
+mod m15_chandra;
+mod m15_copy;
 mod m15_tormentor;
 mod m19_black_red;
 mod m19_blue_gold;

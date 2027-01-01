@@ -227,6 +227,24 @@ fn emblem_caps_each_preventable_source_for_its_controller_and_walkers() {
         hit(enemy, Target::Card(body), false, true),
         hit(enemy, Target::Player(Q), false, true),
     ];
+    // Multiple combat assignments from one source form one damage event per recipient.
+    for (other, loss) in [(enemy, 1), (own, 2)] {
+        let mut branch = game.clone();
+        let mut points = [enemy, other].map(|id| hit(id, Target::Player(P), true, true));
+        for event in &mut points {
+            event.amount = 1;
+        }
+        damage(&mut branch, &points);
+        assert_eq!(branch.state.players[P.index()].life, 20 - loss);
+        for event in &mut points {
+            event.target = Target::Card(walker);
+        }
+        damage(&mut branch, &points);
+        assert_eq!(
+            branch.counter_count(walker, CounterKind::Loyalty),
+            if other == enemy { 4 } else { 3 }
+        );
+    }
     damage(&mut game, &events);
     assert_eq!(game.state.players[P.index()].life, 18);
     assert_eq!(game.state.players[Q.index()].life, 17);
