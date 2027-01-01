@@ -1288,6 +1288,17 @@ fn scan(root: &Path) -> BTreeSet<String> {
             "check_work",
         ),
         ("engine_funding.rs", "attachment_sources", "as_slice"),
+        ("engine_funding.rs", "attack_return_aura_has_host", "charge"),
+        (
+            "engine_funding.rs",
+            "attack_return_aura_has_host",
+            "in_world",
+        ),
+        (
+            "engine_funding.rs",
+            "visit_attack_returns",
+            "cost_departures",
+        ),
         ("engine_funding.rs", "from_game_with_convoke", "charge"),
         (
             "engine_funding.rs",

@@ -1136,7 +1136,7 @@ impl Game {
             );
         }
         ability_world::aura_can_enchant_with_kinds(
-            self,
+            &self.characteristic_query(),
             object.card,
             object.controller,
             ability_world::CharacteristicWorld::colors(self, aura),
@@ -1564,7 +1564,7 @@ impl Game {
             match recipient {
                 EntryAttachmentTarget::Permanent(target)
                     if ability_world::aura_can_enchant_with_kinds(
-                        self,
+                        &self.characteristic_query(),
                         entrant.card,
                         movement.controller,
                         entrant.colors,

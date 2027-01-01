@@ -286,12 +286,17 @@ Combat menus consider at most 64 distinct rows on each side. Identical
 combatants can share a row when no external effect or existing declaration
 distinguishes them. A player can supply a raw pair beyond that menu.
 
-When an attack requires several enchantments to be returned, choosing a
-control source can release another permanent. Project that departure to
-check that enough controlled enchantments remain. The indexed menu checks
-up to 64 such sources. An exact raw return receives its own check. Finish
-the declaration after any replacement choices and linked entries from the
-last payment so that the right permanents observe the attack.
+After paying mana, players can pay announced enlist and exert costs before,
+between or after enchantment returns. A return can release an exiled
+permanent immediately. Check public links for additional payments and
+preserve the exact contributors, Aura hosts and copy choices that a payment
+depends on. Project departures when an enchantment controls another
+permanent, a contributor is reserved or the remaining costs require a
+linked return. The indexed menu checks up to 64 such departures. An exact
+raw return receives its own check. A projected board checks up to 64
+distinct Aura and source pairs, sharing the stat query across possible
+hosts. Finish the declaration after replacement choices and linked entries
+so that the right permanents observe each cost and the attack itself.
 
 The player supplies attacker and blocker pairs. Check each pair and
 declaration restrictions, including minimum numbers of blockers. For

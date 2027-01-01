@@ -3164,7 +3164,7 @@ pub(super) fn aura_can_enchant<W: CharacteristicWorld + ?Sized>(
     let kinds =
         characteristic_layers::add_nonland_permanent_artifact(world, controller, aura.kind_mask());
     aura_can_enchant_with_kinds(
-        world,
+        &characteristic_query::CharacteristicQuery::in_world(world),
         aura,
         controller,
         colors,
@@ -3181,7 +3181,7 @@ pub(super) fn aura_can_enchant<W: CharacteristicWorld + ?Sized>(
     reason = "Live and prospective Auras can carry different source qualities"
 )]
 pub(super) fn aura_can_enchant_with_kinds<W: CharacteristicWorld + ?Sized>(
-    world: &W,
+    query: &characteristic_query::CharacteristicQuery<'_, W>,
     aura: Card,
     controller: Player,
     colors: u8,
@@ -3193,6 +3193,7 @@ pub(super) fn aura_can_enchant_with_kinds<W: CharacteristicWorld + ?Sized>(
     let Some(spec) = aura.aura() else {
         return false;
     };
+    let world = query.world();
     let object = world.object(target.card);
     let recipient = target.card;
     let same_controller = object.controller == controller;
@@ -3203,7 +3204,6 @@ pub(super) fn aura_can_enchant_with_kinds<W: CharacteristicWorld + ?Sized>(
     // Check layer-six restrictions alongside protection at attachment and
     // state-based action time. The earlier type layer cannot query keywords.
     use crate::cards::EnchantRestriction;
-    let query = characteristic_query::CharacteristicQuery::in_world(world);
     let allowed = match aura.enchant_restriction() {
         None => true,
         Some(EnchantRestriction::Nonbasic) => !world.definition(recipient).is_basic_land(),

@@ -8531,15 +8531,20 @@ impl Game {
                 ability_world::player_aura_can_enchant(world, card, card.name(), player, target)
             });
         }
+        let query = characteristic_query::CharacteristicQuery::in_world(world);
+        let kinds =
+            characteristic_layers::add_nonland_permanent_artifact(world, player, card.kind_mask());
         (0..world.game().state.objects.len()).any(|index| {
             legality_work::charge(1);
             let target = world.reference(index as CardId);
             target != source
-                && ability_world::aura_can_enchant(
-                    world,
+                && ability_world::aura_can_enchant_with_kinds(
+                    &query,
                     card,
                     player,
                     card.colors(),
+                    kinds,
+                    || card.fixed_mana_value(),
                     GrantedSubtypes::default,
                     target,
                 )
@@ -8619,6 +8624,14 @@ impl Game {
             reserved[object.card as usize] = true;
         }
         let enlist = self.enlist_contributors().next().is_some();
+        // When the declaration depends on a release, an apparently ordinary
+        // payment may remove the last Aura host or a legal model for a copy.
+        let requires_release = due > 1
+            && !self.state.exile_links.is_empty()
+            && Self::attack_return_candidates(self, goal.actor)
+                .take(due)
+                .count()
+                < due;
         let state = OnceCell::new();
         let mut projections = 0;
         self.entry_candidate_ids(only).any(|index| {
@@ -8630,7 +8643,7 @@ impl Game {
                 return false;
             }
             let object = self.object_ref(id);
-            if enlist || controls.get(index) == Some(&true) {
+            if requires_release || enlist || controls.get(index) == Some(&true) {
                 // Each departure can read the whole board. Bound indexed
                 // suggestions as in the combat menu. An exact proposal
                 // always receives its own single projection.

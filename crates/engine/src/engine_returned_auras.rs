@@ -231,7 +231,7 @@ impl entries::EntryMove {
             )
         } else {
             ability_world::aura_can_enchant_with_kinds(
-                world,
+                &characteristic_query::CharacteristicQuery::in_world(world),
                 aura.card,
                 self.controller,
                 aura.colors,

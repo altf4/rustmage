@@ -388,6 +388,10 @@ impl Game {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
+    pub(super) fn world(&self) -> &'a W {
+        self.world
+    }
+
     pub(super) fn in_world(world: &'a W) -> Self {
         Self {
             world,
