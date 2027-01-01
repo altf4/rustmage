@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "9b22285b59b66f340ba8b63d04a40b3c0070c8898881aa95e06e543938c97c0e",
+  "catalogue_version": "489337812690d9c9066c68b2721c16ea312d879f0b53fe04360f5757bb1e416b",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 18192,
+  "implemented_total": 18214,
   "token_definitions": 484,
   "emblem_definitions": 68,
   "adventure_definitions": 116,
@@ -145258,8 +145258,8 @@
     {
       "name": "Agent of Erebos",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/agent_of_erebos.rs",
       "set": "jou"
     },
@@ -145290,8 +145290,8 @@
     {
       "name": "Armament of Nyx",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/armament_of_nyx.rs",
       "set": "jou"
     },
@@ -145322,8 +145322,8 @@
     {
       "name": "Bearer of the Heavens",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/bearer_of_the_heavens.rs",
       "set": "jou"
     },
@@ -145402,8 +145402,8 @@
     {
       "name": "Crystalline Nautilus",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/crystalline_nautilus.rs",
       "set": "jou"
     },
@@ -145466,8 +145466,8 @@
     {
       "name": "Dictate of Erebos",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/dictate_of_erebos.rs",
       "set": "jou"
     },
@@ -145482,16 +145482,16 @@
     {
       "name": "Dictate of Karametra",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/dictate_of_karametra.rs",
       "set": "jou"
     },
     {
       "name": "Dictate of the Twin Gods",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/dictate_of_the_twin_gods.rs",
       "set": "jou"
     },
@@ -145506,16 +145506,16 @@
     {
       "name": "Doomwake Giant",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/doomwake_giant.rs",
       "set": "jou"
     },
     {
       "name": "Dreadbringer Lampads",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/dreadbringer_lampads.rs",
       "set": "jou"
     },
@@ -145538,8 +145538,8 @@
     {
       "name": "Eidolon of the Great Revel",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/eidolon_of_the_great_revel.rs",
       "set": "jou"
     },
@@ -145570,8 +145570,8 @@
     {
       "name": "Forgeborn Oreads",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/forgeborn_oreads.rs",
       "set": "jou"
     },
@@ -145602,8 +145602,8 @@
     {
       "name": "Godsend",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/godsend.rs",
       "set": "jou"
     },
@@ -145634,8 +145634,8 @@
     {
       "name": "Hour of Need",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/hour_of_need.rs",
       "set": "jou"
     },
@@ -145658,8 +145658,8 @@
     {
       "name": "Hypnotic Siren",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/hypnotic_siren.rs",
       "set": "jou"
     },
@@ -145746,16 +145746,16 @@
     {
       "name": "Market Festival",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/market_festival.rs",
       "set": "jou"
     },
     {
       "name": "Master of the Feast",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/master_of_the_feast.rs",
       "set": "jou"
     },
@@ -145770,8 +145770,8 @@
     {
       "name": "Mortal Obstinacy",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/mortal_obstinacy.rs",
       "set": "jou"
     },
@@ -145842,8 +145842,8 @@
     {
       "name": "Polymorphous Rush",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/polymorphous_rush.rs",
       "set": "jou"
     },
@@ -145962,8 +145962,8 @@
     {
       "name": "Sightless Brawler",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/sightless_brawler.rs",
       "set": "jou"
     },
@@ -146002,8 +146002,8 @@
     {
       "name": "Spirespine",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/spirespine.rs",
       "set": "jou"
     },
@@ -146082,8 +146082,8 @@
     {
       "name": "Thoughtrender Lamia",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/thoughtrender_lamia.rs",
       "set": "jou"
     },
@@ -146098,8 +146098,8 @@
     {
       "name": "Twinflame",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/twinflame.rs",
       "set": "jou"
     },
