@@ -1004,11 +1004,17 @@ impl Game {
         let this_combat = self.state.combat_rules.as_ref().map_or(0, |rules| {
             let [p0, p1] = rules.require_all_attack_until_next_turn;
             let controller = self.state.objects[id as usize].controller;
+            // "Attack this turn" is satisfied by an earlier declaration, even
+            // one before the effect resolved. Other requirements still apply.
+            let mut this_turn = rules.require_attack_until_cleanup[controller.index()];
+            if this_turn != 0 && ability_evaluation::attacked(self, recipient) {
+                this_turn = 0;
+            }
             p0.saturating_add(p1)
                 .saturating_add(
                     rules.require_opposing_attack_until_next_turn[controller.other().index()],
                 )
-                .saturating_add(rules.require_attack_until_cleanup[controller.index()])
+                .saturating_add(this_turn)
                 .saturating_add(
                     rules
                         .must_attack_this_combat

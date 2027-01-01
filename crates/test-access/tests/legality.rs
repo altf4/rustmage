@@ -821,6 +821,11 @@ fn scan(root: &Path) -> BTreeSet<String> {
         ),
         (
             "engine_combat_restrictions.rs",
+            "attack_requirement_count",
+            "attacked",
+        ),
+        (
+            "engine_combat_restrictions.rs",
             "defender_attack_requirements",
             "relation_reads",
         ),
