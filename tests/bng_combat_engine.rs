@@ -1001,3 +1001,52 @@ fn disjoint_lures_require_both_ground_and_flying_blockers_beyond_the_score_table
         assert_eq!(game.state.blocks.len(), cubs + 1);
     }
 }
+
+#[test]
+fn opposing_block_chooser_must_also_satisfy_the_lure_with_the_last_defender() {
+    let aura = Card::from_name("Pacifism").unwrap();
+    let _rules = fixture_rules::activate(&[(aura, &LURE)]);
+    let mut game = scenario(P);
+    let chief = put(&mut game, P, "Brutal Hordechief", Zone::Battlefield);
+    let payment = [0, 0, 0, 2, 0, 3];
+    game.state.players[P.index()].mana = payment;
+    act(
+        &mut game,
+        Action::AnnounceActivate {
+            card: chief,
+            ability: 0,
+            counter_payment: Counters::default(),
+        },
+    );
+    choose(&mut game, |a| {
+        matches!(a, Action::ChooseActivationCost { .. })
+    });
+    act(&mut game, Action::PayCosts { payment });
+    settle(&mut game);
+    let lure = put(&mut game, P, "Hill Giant", Zone::Battlefield);
+    let source = spawn(&mut game, P, aura, Zone::Battlefield);
+    game.state.objects[source as usize].attached_to = Some(game.object_ref(lure));
+    let other = put(&mut game, P, "Goblin Piker", Zone::Battlefield);
+    let blockers = [(); 65].map(|_| put(&mut game, Q, "Bear Cub", Zone::Battlefield));
+    begin(&mut game);
+    for card in [lure, other] {
+        act(&mut game, Action::Attack { card });
+    }
+    act(&mut game, Action::FinishAttackers);
+    while matches!(game.state.pending, Pending::OrderTriggers { .. }) {
+        choose(&mut game, |a| matches!(a, Action::PutTrigger { .. }));
+    }
+    settle(&mut game);
+    passes(&mut game);
+    assert_eq!(game.actor(), Some(P));
+    for &id in &blockers[..64] {
+        act(&mut game, block(id, lure));
+    }
+    let mut wrong = game.clone();
+    act(&mut wrong, block(blockers[64], other));
+    assert!(wrong.observe(Q).blocks.is_empty());
+    reject(&mut wrong, Action::FinishBlockers);
+    branch(&mut game, block(blockers[64], lure));
+    branch(&mut game, Action::FinishBlockers);
+    assert_eq!(game.observe(Q).blocks.len(), 65);
+}
