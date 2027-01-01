@@ -147,6 +147,106 @@ fn inclusive_subtype_bonuses_group_by_side_and_type() {
     check_army(&ELEMENTALS, Keywords::NONE, 1);
 }
 
+const ALL_MINOTAURS: CreatureFilter = CreatureFilter::YOURS.with_subtype("Minotaur");
+const OTHER_MINOTAURS: CreatureFilter = CreatureFilter::OTHER_YOURS.with_subtype("Minotaur");
+const HASTE: CardRules = CardRules {
+    effect: Effect::Creature(2, 3),
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Ability,
+        fragments: &[StaticAbilityFragment::KeywordGrant(KeywordGrant::matching(
+            ALL_MINOTAURS,
+            Keywords::HASTE,
+        ))],
+    }],
+    ..CardRules::EMPTY
+};
+const TRAMPLE: CardRules = CardRules {
+    effect: Effect::Creature(2, 3),
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Ability,
+        fragments: &[
+            StaticAbilityFragment::KeywordGrant(KeywordGrant::matching(
+                OTHER_MINOTAURS,
+                Keywords::TRAMPLE,
+            )),
+            StaticAbilityFragment::CreatureGroupBonus {
+                filters: &[OTHER_MINOTAURS],
+                stats: Stats {
+                    power: 1,
+                    toughness: 1,
+                },
+            },
+        ],
+    }],
+    ..CardRules::EMPTY
+};
+
+fn subtype_army(check: impl Fn(&Game, &[CardId], i128)) {
+    let p = Player::P0;
+    let lord = Card::from_name("Felhide Petrifier").unwrap();
+    let caller = Card::from_name("Ragemonger").unwrap();
+    let _rules = fixture_rules::activate(&[(lord, &TRAMPLE), (caller, &HASTE)]);
+    for (sources, width) in [
+        (1, 40),
+        (1, 171),
+        (40, 40),
+        (40, 171),
+        (171, 40),
+        (171, 171),
+    ] {
+        let mut g = scenario(p);
+        for _ in 0..sources {
+            spawn(&mut g, p, lord, Zone::Battlefield);
+            spawn(&mut g, p, caller, Zone::Battlefield);
+        }
+        let army: Vec<_> = (0..width)
+            .map(|_| put(&mut g, p, "Borderland Minotaur", Zone::Battlefield))
+            .collect();
+        Game::limit_next_legality_check(240 * g.state.objects.len());
+        g.check_work(|| check(&g, &army, sources))
+            .unwrap_or_else(|| {
+                panic!("repeated subtype grants from {sources} pairs across {width} recipients")
+            });
+    }
+}
+
+#[test]
+fn subtype_keywords_share_recipients_during_ability_evaluation() {
+    subtype_army(|g, army, _| {
+        let layers = ability_evaluation::evaluate_abilities(g);
+        for &id in army {
+            assert!(
+                layers.result.objects[id as usize]
+                    .keywords
+                    .contains(Keywords::TRAMPLE.union(Keywords::HASTE))
+            );
+        }
+    });
+}
+
+#[test]
+fn subtype_keywords_and_bonuses_share_work_in_a_characteristic_query() {
+    subtype_army(|g, army, bonus| {
+        let query = g.characteristic_query();
+        for &id in army {
+            assert!(
+                query
+                    .keywords(id)
+                    .contains(Keywords::TRAMPLE.union(Keywords::HASTE))
+            );
+            assert_eq!(
+                query.stats(id),
+                Stats {
+                    power: 4 + bonus,
+                    toughness: 3 + bonus
+                }
+            );
+        }
+    });
+}
+
 #[test]
 fn other_keywords_follow_controller_and_surviving_grant_order() {
     let p = Player::P0;
