@@ -12227,7 +12227,7 @@ impl Game {
                     self.target_becomes_bound(&item, bound);
                     item.targets.push(bound);
                 }
-                self.pay_direct_cast(&mut item, payment, purpose);
+                self.pay_spell_mana(&mut item, payment, purpose);
                 self.push_stack_item(item);
                 self.state.passes = 0;
             }
@@ -12404,35 +12404,13 @@ impl Game {
                         .last()
                         .ok_or(Error::InvalidState("stack item"))?
                         .clone();
-                    let purpose = self
-                        .purpose_for_item(&item)
-                        .with_spell_source(item.source.map(|source| source.object));
-                    let outcome = self.spend_mana_for(actor, payment, purpose);
-                    if outcome.haste {
-                        self.grant_stack_keywords(
-                            item.source
-                                .ok_or(Error::InvalidState(
-                                    "cast or activated ability has a source",
-                                ))?
-                                .object,
-                            Keywords::HASTE,
-                        );
-                    }
-                    self.grant_cast_mana_riot(&mut item, outcome.riot_instances);
-                    self.record_paid_entry_counters(&item, outcome.plus_one_entry_counters);
-                    let spell = self
+                    let purpose = self.purpose_for_item(&item);
+                    self.pay_spell_mana(&mut item, payment, purpose);
+                    *self
                         .state
                         .stack
                         .last_mut()
-                        .ok_or(Error::InvalidState("stack item"))?;
-                    spell.source_keywords = item.source_keywords;
-                    spell
-                        .cast
-                        .as_mut()
-                        .ok_or(Error::InvalidState("cast record"))?
-                        .record_payment(payment, outcome.treasure_units);
-                    spell.mana_copy_sources = outcome.copies;
-                    spell.record_mana_provenance(outcome.provenance);
+                        .ok_or(Error::InvalidState("stack item"))? = item;
                     self.record_cast(
                         actor,
                         self.state.objects[card as usize].card,

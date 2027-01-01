@@ -5685,13 +5685,14 @@ impl Game {
             .or_rollback("cast record")
             .exile_on_graveyard = modifiers.exile_on_graveyard;
         if let Some(purpose) = purpose {
-            self.pay_direct_cast(&mut item, payment, purpose);
+            self.pay_spell_mana(&mut item, payment, purpose);
         }
         item
     }
 
-    /// A direct cast pays after its targets have been acquired (CR 601.2c, 601.2h).
-    pub(super) fn pay_direct_cast(
+    /// Apply the same paid effects to the stack object and spell packet for
+    /// both direct casts and staged cost payments (CR 601.2h).
+    pub(super) fn pay_spell_mana(
         &mut self,
         item: &mut SpellView,
         payment: Mana,
@@ -6548,36 +6549,8 @@ impl Game {
                     return;
                 }
             } else {
-                let purpose = self
-                    .purpose_for_item(&announcement.item)
-                    .with_spell_source(announcement.item.source.map(|source| source.object));
-                let outcome = self.spend_mana_for(announcement.item.controller, payment, purpose);
-                if outcome.uncounterable {
-                    self.mark_spell_uncounterable(announcement.item.id);
-                }
-                if outcome.haste {
-                    self.grant_stack_keywords(
-                        announcement
-                            .item
-                            .source
-                            .or_rollback("announcement has object source")
-                            .object,
-                        Keywords::HASTE,
-                    );
-                }
-                self.grant_cast_mana_riot(&mut announcement.item, outcome.riot_instances);
-                self.record_paid_entry_counters(
-                    &announcement.item,
-                    outcome.plus_one_entry_counters,
-                );
-                announcement
-                    .item
-                    .cast
-                    .as_mut()
-                    .or_rollback("cast record")
-                    .record_payment(payment, outcome.treasure_units);
-                announcement.item.mana_copy_sources = outcome.copies;
-                announcement.item.record_mana_provenance(outcome.provenance);
+                let purpose = self.purpose_for_item(&announcement.item);
+                self.pay_spell_mana(&mut announcement.item, payment, purpose);
                 if announcement.cast_costs.is_none() {
                     self.record_spell_waterbend_costs(&announcement);
                 }

@@ -1955,6 +1955,8 @@ pub enum ManaSpellBonus {
     CreatureSpellRiot,
     /// Each unit paid toward a multicolored creature spell adds one entry counter.
     MulticoloredCreaturePlusOneCounter,
+    /// A creature spell paid with any of this mana gains haste until end of turn.
+    CreatureHaste,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, Serialize)]
