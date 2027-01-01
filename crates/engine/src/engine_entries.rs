@@ -350,6 +350,7 @@ enum EntryCompletion {
     LinkedExileReturns(Box<legality_work::Rows<DelayedTargetTriggerView>>),
     RememberMovesTo(Zone),
     RememberMovedObjectsTo(Zone),
+    RememberPermanents,
     GainReturnedToughness(Player),
     ShuffleLibraries([bool; 2]),
     ExiledTypeReplacements,
@@ -1337,6 +1338,20 @@ impl Game {
             None,
             None,
             Some(EntryCompletion::RememberMovesTo(destination)),
+        );
+    }
+    pub(super) fn stage_entries_remembering_permanents(
+        &mut self,
+        moves: Vec<EntryMove>,
+        shuffle_after: Option<Player>,
+    ) {
+        self.stage_entries_inner(
+            moves,
+            shuffle_after,
+            None,
+            None,
+            None,
+            Some(EntryCompletion::RememberPermanents),
         );
     }
     pub(super) fn stage_entries_remembering_objects(
@@ -2962,6 +2977,15 @@ impl Game {
                 .count();
             self.state.active_resolution_mut().moved_count =
                 Some(u64::try_from(count).capacity("move count exhausted"));
+        }
+        if let Some(EntryCompletion::RememberPermanents) = batch.completion {
+            let entered = events
+                .iter()
+                .filter(|event| event.moved && event.destination == Zone::Battlefield)
+                .map(|event| event.after)
+                .collect::<Vec<_>>();
+            self.state.active_resolution_mut().remembered_objects =
+                (!entered.is_empty()).then(|| entered.into());
         }
         if let Some(EntryCompletion::RememberMovedObjectsTo(destination)) = batch.completion {
             self.state.active_resolution_mut().milled = events

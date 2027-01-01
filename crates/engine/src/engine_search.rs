@@ -45,6 +45,7 @@ pub(super) fn is_library_only_search(instruction: Instruction) -> bool {
             | Instruction::SearchCreatureBelowCastManaValue
             | Instruction::SearchSharingSourceColor { .. }
             | Instruction::SearchCreatureExactManaValueWithoutShuffle(_)
+            | Instruction::SearchCreatureExactManaValueToBattlefield(_)
             | Instruction::SearchCreatureManaValue { .. }
             | Instruction::SearchKindsAtMostManaValue { .. }
             | Instruction::SearchColorsAtMostManaValue { .. }
@@ -984,6 +985,9 @@ impl Game {
         player: Player,
         mut choice: SearchChoice,
     ) -> bool {
+        if choice.spec.destination == SearchDestination::BattlefieldAndRemember {
+            self.state.active_resolution_mut().remembered_objects = None;
+        }
         choice.library_prohibited = self.resolution_library_search_prohibited(player, player);
         if choice.library_prohibited && !choice.include_graveyard {
             self.remember_search_receipt(None);
@@ -1024,8 +1028,9 @@ impl Game {
             for (index, ability) in source.trigger_templates_from(grant.as_ref()) {
                 if let TriggerCondition::LibrarySearched { relation } = ability.condition.event()
                     && relation.matches(source.controller, player)
+                    && self.queue_trigger_from(&source, index, grant.map(Box::new))
                 {
-                    self.queue_trigger_from(&source, index, grant.map(Box::new));
+                    self.state.pending_trigger_mut().event_player = Some(player);
                 }
             }
         }
@@ -1267,6 +1272,7 @@ impl Game {
                     }
                     SearchDestination::Graveyard => Zone::Graveyard,
                     SearchDestination::Battlefield
+                    | SearchDestination::BattlefieldAndRemember
                     | SearchDestination::BattlefieldAttachedToSource => Zone::Battlefield,
                     SearchDestination::BattlefieldIfLandElseHand => {
                         if self.current_kinds(id) & 2 != 0 {
@@ -1344,10 +1350,14 @@ impl Game {
             })
             .collect();
         let shuffle = (!choice.defer_shuffle).then_some(player);
-        if choice.spec.destination == SearchDestination::ExileAndRemember {
-            self.stage_entries_remembering_objects(moves, Zone::Exile, shuffle);
-        } else {
-            self.stage_entries(moves, shuffle);
+        match choice.spec.destination {
+            SearchDestination::ExileAndRemember => {
+                self.stage_entries_remembering_objects(moves, Zone::Exile, shuffle);
+            }
+            SearchDestination::BattlefieldAndRemember => {
+                self.stage_entries_remembering_permanents(moves, shuffle);
+            }
+            _ => self.stage_entries(moves, shuffle),
         }
         if choice.spec.destination == SearchDestination::LinkedExile {
             self.remember_linked_exile(&choice.selected);

@@ -2827,6 +2827,8 @@ pub enum SearchDestination {
     Top,
     Hand,
     Battlefield,
+    /// Save the exact entrants for later instructions in this resolution.
+    BattlefieldAndRemember,
     BattlefieldThenHand {
         battlefield: u16,
     },
@@ -6406,10 +6408,16 @@ pub enum Instruction {
     ScheduleNextEndStepWithDeathCards {
         ability: u16,
     },
+    /// Track this death's graveyard objects until the owner's next upkeep.
+    ScheduleDeathCardsAtOwnersNextUpkeep {
+        ability: u16,
+    },
     /// Move the exact surviving delayed graveyard objects into their owners’ hands.
     ReturnDelayedGraveyardObjectsToHand,
     /// Return the exact delayed graveyard cards under the resolving ability controller.
     ReturnDelayedGraveyardObjectsUnderControl,
+    /// Return surviving delayed cards tapped under their owners' control.
+    ReturnDelayedGraveyardObjectsTappedToOwners,
     /// Remove one counter from the exact exiled source. Return it under its owner if that was the last.
     RemoveExileSourceCounterThenReturn(CounterKind),
     /// Exile this source. Link its actual arrivals to the declare attackers
@@ -9531,6 +9539,8 @@ pub enum Instruction {
     },
     /// Reveal one creature with exactly this mana value into hand, deferring shuffle to ShuffleAfterSearches.
     SearchCreatureExactManaValueWithoutShuffle(AmountValue),
+    /// Put one creature with exactly this mana value onto the battlefield, then shuffle.
+    SearchCreatureExactManaValueToBattlefield(AmountValue),
     SearchCreatureManaValue {
         maximum: AmountValue,
         destination: SearchDestination,
@@ -11927,6 +11937,7 @@ impl Instruction {
             | Self::ArrangeLibrary { amount: value, .. }
             | Self::SearchColorsAtMostManaValue { maximum: value, .. }
             | Self::SearchCreatureExactManaValueWithoutShuffle(value)
+            | Self::SearchCreatureExactManaValueToBattlefield(value)
             | Self::SearchCreatureManaValue { maximum: value, .. }
             | Self::SearchKindsAtMostManaValue { maximum: value, .. }
             | Self::SearchScaled { maximum: value, .. }
@@ -14079,11 +14090,12 @@ pub enum CounterKind {
     Isolation,
     Storage,
     Gem,
+    Verse,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl CounterKind {
     /// Stable allocation order for mixed counter costs; existing kinds stay first.
-    pub const ALL: [Self; 121] = [
+    pub const ALL: [Self; 122] = [
         Self::PlusOne,
         Self::MinusOne,
         Self::Stun,
@@ -14205,6 +14217,7 @@ impl CounterKind {
         Self::Isolation,
         Self::Storage,
         Self::Gem,
+        Self::Verse,
     ];
     #[doc(hidden)]
     pub const fn history_bit(self) -> u128 {
@@ -14331,6 +14344,7 @@ impl CounterKind {
                 | Self::Isolation
                 | Self::Storage
                 | Self::Gem
+                | Self::Verse
         )
     }
 }

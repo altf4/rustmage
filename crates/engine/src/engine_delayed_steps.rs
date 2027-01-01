@@ -273,16 +273,23 @@ impl Game {
         self.finish_zone_events(&events, &[]);
     }
 
-    pub(super) fn return_delayed_graveyard_objects_under_control(&mut self, item: &SpellView) {
+    pub(super) fn return_delayed_graveyard_objects(
+        &mut self,
+        item: &SpellView,
+        controller: Option<Player>,
+        tapped: bool,
+    ) {
         let moves: Vec<_> = self
             .delayed_objects_in_zone(item, Zone::Graveyard)
             .filter_map(|id| {
-                self.source_return_entry(
+                let mut entry = self.source_return_entry(
                     self.object_ref(id),
                     Zone::Graveyard,
                     false,
-                    Some(item.controller),
-                )
+                    controller,
+                )?;
+                entry.tapped |= tapped;
+                Some(entry)
             })
             .collect();
         if !moves.is_empty() {

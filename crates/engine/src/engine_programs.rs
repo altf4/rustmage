@@ -2598,6 +2598,7 @@ impl Game {
                             from: TriggerObject::Event,
                             ..
                         } | Instruction::ScheduleNextEndStepWithDeathCards { .. }
+                            | Instruction::ScheduleDeathCardsAtOwnersNextUpkeep { .. }
                     )
                 }))
         {
@@ -11033,19 +11034,25 @@ impl Game {
                 Instruction::SacrificeDelayedBattlefieldObjectsAtMostManaValue(maximum) => {
                     self.sacrifice_delayed_battlefield_objects_at_most_mana_value(&item, maximum);
                 }
-                Instruction::ScheduleNextEndStepWithDeathCards { ability } => {
-                    let objects = item
-                        .event_object
-                        .iter()
-                        .flat_map(|event| event.graveyard_objects());
-                    self.schedule_delayed_step(
-                        &item,
-                        TriggerStep::End,
-                        CastRelation::Any,
-                        ability,
-                        objects,
-                        None,
-                    );
+                Instruction::ScheduleNextEndStepWithDeathCards { ability }
+                | Instruction::ScheduleDeathCardsAtOwnersNextUpkeep { ability } => {
+                    if let Some(event) = item.event_object.as_ref() {
+                        let (step, relation) = match instruction {
+                            Instruction::ScheduleDeathCardsAtOwnersNextUpkeep { .. } => {
+                                let owner = self.state.objects[event.object.card as usize].owner;
+                                let relation = if item.controller == owner {
+                                    CastRelation::You
+                                } else {
+                                    CastRelation::Opponent
+                                };
+                                (TriggerStep::Upkeep, relation)
+                            }
+                            _ => (TriggerStep::End, CastRelation::Any),
+                        };
+                        self.schedule_delayed_step(
+                            &item, step, relation, ability, event.graveyard_objects(), None,
+                        );
+                    }
                 }
                 Instruction::ExileSourceUntilNextTurnAttackers { ability } => {
                     self.exile_source_until_next_turn_attackers(&item, ability);
@@ -11063,7 +11070,10 @@ impl Game {
                     self.move_delayed_objects(&item, Zone::Graveyard, Zone::Hand);
                 }
                 Instruction::ReturnDelayedGraveyardObjectsUnderControl => {
-                    self.return_delayed_graveyard_objects_under_control(&item);
+                    self.return_delayed_graveyard_objects(&item, Some(item.controller), false);
+                }
+                Instruction::ReturnDelayedGraveyardObjectsTappedToOwners => {
+                    self.return_delayed_graveyard_objects(&item, None, true);
                 }
                 Instruction::RemoveExileSourceCounterThenReturn(counter) => {
                     self.remove_exile_source_counter_then_return(&item, counter);
@@ -16644,13 +16654,15 @@ impl Game {
                 | Instruction::SearchCreatureBelowCastManaValue
                 | Instruction::SearchSharingSourceColor { .. }
                 | Instruction::SearchCreatureExactManaValueWithoutShuffle(_)
+                | Instruction::SearchCreatureExactManaValueToBattlefield(_)
                 | Instruction::SearchUniquelyNamedAuraForSourceAtMostEventManaValue => {
                     let defer_shuffle = matches!(
                         instruction,
                         Instruction::SearchCreatureExactManaValueWithoutShuffle(_)
                     );
                     let (filter, destination, reveal) = match instruction {
-                        Instruction::SearchCreatureExactManaValueWithoutShuffle(amount) => {
+                        Instruction::SearchCreatureExactManaValueWithoutShuffle(amount)
+                        | Instruction::SearchCreatureExactManaValueToBattlefield(amount) => {
                             let value =
                                 u64::try_from(self.item_amount(amount, &item)).unwrap_or(u64::MAX);
                             (
@@ -16659,8 +16671,12 @@ impl Game {
                                     minimum: value,
                                     maximum: value,
                                 },
-                                crate::SearchDestination::Hand,
-                                true,
+                                if defer_shuffle {
+                                    crate::SearchDestination::Hand
+                                } else {
+                                    crate::SearchDestination::Battlefield
+                                },
+                                defer_shuffle,
                             )
                         }
                         Instruction::SearchSharingSourceColor { kinds, destination } => {
