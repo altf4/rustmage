@@ -71,5 +71,8 @@
     "response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
     "oracle_text_sha256": "bc245faff8f57ac71ba85e27850c6dc21979ccc655c54bf9903a5e8571f22fad"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "jou_white_blue_heroic_cards::dawnbringer_gains_a_permanent_counter_before_the_spell_and_lifelinks"
+  ]
 }

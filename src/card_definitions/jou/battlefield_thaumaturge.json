@@ -111,5 +111,8 @@
     "response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
     "oracle_text_sha256": "6ecd06898a122486244f798560611803f70962daa6edf29bdfd91476006c3cc1"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "jou_white_blue_heroic_cards::thaumaturge_needs_two_creature_targets_to_pay_for_frost_breath_with_one_blue"
+  ]
 }

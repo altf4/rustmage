@@ -66,5 +66,8 @@
     "response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
     "oracle_text_sha256": "638aef94a58980e47d0131774375b4fc48d501c6014cd88d23a620f0258de907"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "jou_white_blue_heroic_cards::cavalry_chooses_an_enchantment_first_and_may_return_it_to_its_owner"
+  ]
 }

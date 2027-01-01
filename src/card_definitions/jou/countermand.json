@@ -76,5 +76,8 @@
     "response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
     "oracle_text_sha256": "833d58319d12d1847a4133cdf3ae02cb703b29cf94b38b83282056d8bed94df3"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "jou_white_blue_heroic_cards::countermand_mills_the_controller_even_if_countering_is_impossible"
+  ]
 }
