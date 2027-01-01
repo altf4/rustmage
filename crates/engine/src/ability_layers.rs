@@ -1135,6 +1135,8 @@ pub enum StaticAbilityFragment {
     UntapDuringOtherUntapSteps,
     /// Include creatures this source's controller controls in other players' untap steps.
     UntapControlledCreaturesDuringOtherUntapSteps,
+    /// Sample controlled creatures with a +1/+1 counter at each other player's untap.
+    UntapControlledCreaturesWithPlusOneCountersDuringOtherUntapSteps,
     UntapControlledPermanentsDuringOtherUntapSteps,
     DrawDuringOtherDrawSteps,
     /// Uses exact-object +1/+1 placement history for the source's current controller.
@@ -1413,6 +1415,8 @@ pub enum StaticAbilityFragment {
         kind: CounterKind,
         stats: Stats,
     },
+    /// A layer-7c bonus determined by face-down status, regardless of the hidden face.
+    ControlledFaceDownCreatureBonus(Stats),
     /// Evaluate the same quantity separately for each matching creature.
     CreatureGroupRecipientScaling {
         filters: &'static [CreatureFilter],

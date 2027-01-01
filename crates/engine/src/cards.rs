@@ -15811,6 +15811,8 @@ pub enum TriggerCondition {
     OpponentLoyaltyAbilityActivated,
     /// One or more physical cards leave your graveyard together. Zero accepts all kinds.
     CardsLeaveGraveyard(u16),
+    /// One batch exiling physical cards from your graveyard, counted once per card.
+    CardsExiledFromYourGraveyard,
     /// One physical-card batch from either battlefield or graveyard to exile.
     CardsExiledFromBattlefieldOrGraveyard,
     /// One or more physical cards entered exile from any zone in the same event.
@@ -15839,6 +15841,8 @@ pub enum TriggerCondition {
     CreatureDiesOrCreatureCardEntersGraveyardFromLibrary,
     /// One occurrence for a simultaneous batch of land cards from your library.
     LandCardsEnterYourGraveyardFromLibrary,
+    /// One occurrence for a simultaneous batch of creature cards from your library.
+    CreatureCardsEnterYourGraveyardFromLibrary,
     /// One trigger per simultaneous library-to-graveyard event, regardless of type.
     CardsEnterYourGraveyardFromLibrary,
     /// This exact physical card entered the graveyard from a library.
@@ -16503,6 +16507,8 @@ pub enum TriggerCondition {
     DelayedControlledCreatureAttacksSubtypeAny(&'static [&'static str]),
     /// One event for each creature declared attacking by the source controller.
     ControlledCreatureAttacks,
+    /// Each nontoken creature declared as an attacker by the source controller.
+    ControlledNontokenCreatureAttacks,
     /// One declaration event per other controlled attacker with positive effective toxic.
     OtherControlledToxicCreatureAttacks,
     /// Each other creature this controller actually declared as an attacker.

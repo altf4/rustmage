@@ -34,6 +34,8 @@ pub(super) fn record_creature_stat_walk() {
 #[derive(Default)]
 struct StatProviderIndex {
     shared: Vec<CardId>,
+    // Fixed modifiers shared by the face-down creatures of each controller.
+    face_down: Option<Box<[Stats; 2]>>,
     // Each local source keeps its position relative to the shared providers.
     local_positions: linear::IdMap<Vec<(usize, CardId)>>,
     battlefield_counts: [RefCell<Vec<(CountFilter, i128)>>; 2],
@@ -136,6 +138,7 @@ fn supplies_additive_stats(fragment: &StaticAbilityFragment) -> bool {
             | StaticAbilityFragment::ScalingModifier(_)
             | StaticAbilityFragment::ControlledAttackersWithoutSubtype { .. }
             | StaticAbilityFragment::ControlledCreaturesWithCounterBonus { .. }
+            | StaticAbilityFragment::ControlledFaceDownCreatureBonus(_)
             | StaticAbilityFragment::ControlledCreaturesWithManaValueAtMostBonus { .. }
             | StaticAbilityFragment::ControlledMulticoloredCreatureBonus { .. }
             | StaticAbilityFragment::OtherControlledColorlessCreatureBonus(_)
@@ -374,8 +377,15 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
             let object = self.world.object(source);
             let mut own = None;
             let mut attached = None;
+            let mut face_down = false;
             let shared = object.card.static_fragments().any(|fragment| {
-                if let StaticAbilityFragment::ScalingModifier(modifier) = fragment {
+                if matches!(
+                    fragment,
+                    StaticAbilityFragment::ControlledFaceDownCreatureBonus(_)
+                ) {
+                    face_down = true;
+                    false
+                } else if let StaticAbilityFragment::ScalingModifier(modifier) = fragment {
                     match modifier.subject {
                         ScalingSubject::Source => own = Some(self.world.reference(source)),
                         ScalingSubject::Attached
@@ -389,7 +399,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
             });
             // A shared modifier already visits both recipients. Never visit
             // a mixed source twice, even with multiple matching fragments.
-            if shared {
+            if shared || face_down && (own.is_some() || attached.is_some()) {
                 if let Some(index) = &mut index {
                     index.shared.push(source);
                 }
@@ -399,6 +409,26 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                 shared: sources[..slot].to_vec(),
                 ..StatProviderIndex::default()
             });
+            // Evaluate this fixed anthem once per live printed group. A source
+            // with another shared modifier still takes the ordinary loop above.
+            if face_down
+                && (object.zone == Zone::Battlefield
+                    || object.zone == Zone::Command && object.card.is_emblem())
+            {
+                let reference = self.world.reference(source);
+                for (i, group) in object.card.static_ability_groups().iter().enumerate() {
+                    for fragment in group.fragments {
+                        if let StaticAbilityFragment::ControlledFaceDownCreatureBonus(bonus) =
+                            fragment
+                            && (object.zone == Zone::Command
+                                || self.continuous_group_available(reference, i, group))
+                        {
+                            let totals = index.face_down.get_or_insert_with(Default::default);
+                            totals[object.controller.index()] += *bonus;
+                        }
+                    }
+                }
+            }
             for recipient in own.into_iter().chain(attached.filter(|r| Some(*r) != own)) {
                 index
                     .local_positions
@@ -959,6 +989,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         // Only the small live-source index is traversed. Central zone transitions
         // maintain it, and snapshots own it; no derived stat cache needs invalidation.
         let mut recipient_colors = None;
+        let face_down = LazyCell::new(|| self.world.face_down(id));
         for source in self.stat_providers_for(id) {
             #[cfg(feature = "test-support")]
             {
@@ -1049,6 +1080,11 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                             kind,
                             stats,
                         } if self.counter_amounts(id).get(kind) != 0 => Some(stats),
+                        StaticAbilityFragment::ControlledFaceDownCreatureBonus(bonus)
+                            if *face_down =>
+                        {
+                            Some(bonus)
+                        }
                         StaticAbilityFragment::ControlledCreaturesWithManaValueAtMostBonus {
                             maximum,
                             stats,
@@ -1208,6 +1244,15 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                     }
                 }
             }
+        }
+        if let Some(bonuses) = self
+            .stat_providers
+            .get()
+            .and_then(Option::as_ref)
+            .and_then(|index| index.face_down.as_deref())
+            && *face_down
+        {
+            stats += bonuses[object.controller.index()];
         }
         // CR 613.4e: switches apply after all stat setters, boosts and counters.
         if self

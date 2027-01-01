@@ -1126,6 +1126,16 @@ fn scan(root: &Path) -> BTreeSet<String> {
             "has_self_grant",
         ),
         ("engine_ability_evaluation.rs", "has_self_grant", "contains"),
+        (
+            "engine_characteristic_query.rs",
+            "build_stat_providers",
+            "rows",
+        ),
+        (
+            "engine_ability_evaluation.rs",
+            "face_down_row",
+            "exact_reference_row",
+        ),
         ("engine_legality_work.rs", "append_rows", "charge"),
         ("engine_linear.rs", "get", "charge"),
         ("engine_linear.rs", "insert", "charge"),

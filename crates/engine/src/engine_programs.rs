@@ -1885,6 +1885,7 @@ impl Game {
                     | TriggerCondition::LoyaltyAbilityActivatedRemoving(_)
                     | TriggerCondition::OpponentLoyaltyAbilityActivated
                     | TriggerCondition::CardsLeaveGraveyard(_)
+                    | TriggerCondition::CardsExiledFromYourGraveyard
                     | TriggerCondition::CardsExiledFromBattlefieldOrGraveyard
                     | TriggerCondition::CardsPutIntoExile
                     | TriggerCondition::CreatureCardLeavesYourGraveyard
@@ -1903,6 +1904,7 @@ impl Game {
                     | TriggerCondition::CardsEnterYourGraveyardFromLibrary
                     | TriggerCondition::SelfEntersGraveyardFromLibrary
                     | TriggerCondition::LandCardsEnterYourGraveyardFromLibrary
+                    | TriggerCondition::CreatureCardsEnterYourGraveyardFromLibrary
                     | TriggerCondition::ControlledCreaturesOrGraveyardCardsExiled
                     | TriggerCondition::SelfExiledWhileCrafting
                     | TriggerCondition::CreatureExploresYou
@@ -2119,6 +2121,7 @@ impl Game {
                     | TriggerCondition::CreatureAttacksWithKeyword { .. }
                     | TriggerCondition::ControlledCreatureAttacksWithEqualPowerToughness
                     | TriggerCondition::ControlledCreatureAttacksMatching { .. }
+                    | TriggerCondition::ControlledNontokenCreatureAttacks
                     | TriggerCondition::ControlledCreatureAttacksWithPowerAtMost(_)
                     | TriggerCondition::ControlledCreatureAttacksWithCounter(_)
                     | TriggerCondition::ControlledCreatureAttacksPlayerAlone
@@ -4611,6 +4614,7 @@ impl Game {
                 }
                 enum AttackRequirement {
                     Any,
+                    Nontoken,
                     Other {
                         toxic: bool,
                     },
@@ -4636,6 +4640,9 @@ impl Game {
                     | TriggerCondition::ControlledCreatureAttacksOrEntersAttacking
                     | TriggerCondition::ControlledCreatureAttacksOrBlocks => {
                         Some(AttackRequirement::Any)
+                    }
+                    TriggerCondition::ControlledNontokenCreatureAttacks => {
+                        Some(AttackRequirement::Nontoken)
                     }
                     TriggerCondition::OtherControlledCreatureAttacks
                     | TriggerCondition::OtherControlledToxicCreatureAttacks => {
@@ -4683,6 +4690,9 @@ impl Game {
                     for (declaration, attacker) in declared.iter().enumerate() {
                         let qualifies = match requirement {
                             AttackRequirement::Any => true,
+                            AttackRequirement::Nontoken => {
+                                !self.state.objects[attacker.card as usize].is_token()
+                            }
                             AttackRequirement::Other { toxic } => {
                                 self.object_ref(attacker.card) != source.reference
                                     && self.state.objects[attacker.card as usize].controller
@@ -4762,6 +4772,7 @@ impl Game {
                                     | TriggerCondition::ControlledCreatureAttacksWithCounter(_)
                                     | TriggerCondition::ControlledCreatureAttacksWithEqualPowerToughness
                                     | TriggerCondition::ControlledCreatureAttacksMatching { .. }
+                                    | TriggerCondition::ControlledNontokenCreatureAttacks
                                     | TriggerCondition::ControlledCreatureAttacksWithPowerAtMost(_)
                                     | TriggerCondition::OtherControlledToxicCreatureAttacks
                                     | TriggerCondition::OtherControlledCreatureAttacks

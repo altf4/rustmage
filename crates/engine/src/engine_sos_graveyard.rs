@@ -154,6 +154,7 @@ impl Game {
                         matches!(
                             a.condition.event(),
                             TriggerCondition::CardsLeaveGraveyard(_)
+                                | TriggerCondition::CardsExiledFromYourGraveyard
                                 | TriggerCondition::CardsExiledFromBattlefieldOrGraveyard
                                 | TriggerCondition::CreatureCardLeavesYourGraveyard
                                 | TriggerCondition::ControlledCreaturesOrGraveyardCardsExiled
@@ -219,6 +220,18 @@ impl Game {
                                     || !entry_rules.suppresses_source(source))
                         }) {
                             self.queue_zone_trigger_from(source, index, event, None);
+                        }
+                    }
+                    TriggerCondition::CardsExiledFromYourGraveyard => {
+                        // Count one public graveyard incarnation per card. Referring to
+                        // both sides of the move would double the event object count.
+                        let mut exiled = own
+                            .clone()
+                            .filter(|event| event.destination == Zone::Exile)
+                            .map(|event| event.before.reference)
+                            .peekable();
+                        if exiled.peek().is_some() && self.queue_trigger(source, index) {
+                            self.state.pending_trigger_mut().refer_objects(exiled);
                         }
                     }
                     TriggerCondition::CardsLeaveGraveyard(kinds) => {
@@ -365,6 +378,12 @@ impl Game {
                     TriggerCondition::LandCardsEnterYourGraveyardFromLibrary => {
                         (2, Some(Zone::Library), false, owner)
                     }
+                    TriggerCondition::CreatureCardsEnterYourGraveyardFromLibrary => (
+                        crate::cards::CREATURE_KIND,
+                        Some(Zone::Library),
+                        false,
+                        owner,
+                    ),
                     _ => continue,
                 };
                 let exclude_battlefield = ability.condition.event()

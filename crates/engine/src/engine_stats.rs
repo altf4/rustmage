@@ -388,6 +388,7 @@ impl Game {
                     | TriggerCondition::CreatureAttacksWithKeyword { .. }
                     | TriggerCondition::ControlledCreatureAttacksWithEqualPowerToughness
                     | TriggerCondition::ControlledCreatureAttacksMatching { .. }
+                    | TriggerCondition::ControlledNontokenCreatureAttacks
                     | TriggerCondition::ControlledCreatureAttacksWithPowerAtMost(_)
                     | TriggerCondition::ControlledCreatureAttacksWithCounter(_)
                     | TriggerCondition::ControlledCreatureAttacksPlayerAlone
@@ -566,6 +567,7 @@ impl Game {
                         | TriggerCondition::PermanentCardEntersYourGraveyardFromLibrary
                         | TriggerCondition::CardsEnterYourGraveyardFromLibrary
                         | TriggerCondition::LandCardsEnterYourGraveyardFromLibrary
+                        | TriggerCondition::CreatureCardsEnterYourGraveyardFromLibrary
                         | TriggerCondition::ControlledCreaturesOrGraveyardCardsExiled
                         | TriggerCondition::CardsExiledFromBattlefieldOrGraveyard
                         | TriggerCondition::CardsPutIntoExile
@@ -907,6 +909,7 @@ impl Game {
                 | F::OpponentUntapStepLimit(_)
                 | F::UntapDuringOtherUntapSteps
                 | F::UntapControlledCreaturesDuringOtherUntapSteps
+                | F::UntapControlledCreaturesWithPlusOneCountersDuringOtherUntapSteps
                 | F::UntapControlledPermanentsDuringOtherUntapSteps
                 | F::DrawDuringOtherDrawSteps
                 | F::CounterProhibition(_)
@@ -956,6 +959,7 @@ impl Game {
                 | F::CreatureGroupBonus { .. }
                 | F::CreatureGroupTapStateBonus { .. }
                 | F::ControlledCreaturesWithCounterBonus { .. }
+                | F::ControlledFaceDownCreatureBonus(_)
                 | F::ControlledCreaturesWithManaValueAtMostBonus { .. }
                 | F::CreatureGroupScaling { .. }
                 | F::CreatureGroupRecipientScaling { .. }
