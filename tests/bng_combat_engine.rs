@@ -645,3 +645,28 @@ fn a_lure_still_requires_the_last_free_blocker_beyond_the_score_table() {
         assert_eq!(game.state.blocks.len(), 65);
     }
 }
+
+#[test]
+fn a_lure_can_require_a_whole_group_larger_than_the_free_blocker_sample() {
+    let aura = Card::from_name("Pacifism").unwrap();
+    let _rules = fixture_rules::activate(&[(aura, &LURE), (Card::GrizzlyBears, &ALL)]);
+    let mut game = scenario(P);
+    let all = spawn(&mut game, P, Card::GrizzlyBears, Zone::Battlefield);
+    let source = spawn(&mut game, P, aura, Zone::Battlefield);
+    game.state.objects[source as usize].attached_to = Some(game.object_ref(all));
+    let blockers: Vec<_> = (0..65)
+        .map(|_| put(&mut game, Q, "Bear Cub", Zone::Battlefield))
+        .collect();
+    combat(&mut game, &[all]);
+    let mut unable = game.clone();
+    unable.state.objects[blockers[64] as usize].tapped = true;
+    reject(&mut unable, block(blockers[0], all));
+    branch(&mut unable, Action::FinishBlockers);
+
+    reject(&mut game, Action::FinishBlockers);
+    for blocker in blockers {
+        act(&mut game, block(blocker, all));
+    }
+    branch(&mut game, Action::FinishBlockers);
+    assert_eq!(game.state.blocks.len(), 65);
+}
