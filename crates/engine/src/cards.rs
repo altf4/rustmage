@@ -15870,6 +15870,8 @@ pub enum TriggerCondition {
     ControlledAuraAttachesToOpponentNonland,
     /// The observer controls both the Aura and its creature recipient.
     ControlledAuraAttachesToControlledCreature,
+    /// An Aura of any controller became attached to this exact permanent.
+    AuraAttachesToSource,
     /// This permanent becomes attached to the exact event creature.
     SelfBecomesAttachedToCreature,
     /// Use the permanent’s exact former attachment as the untargeted event object.

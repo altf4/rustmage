@@ -557,3 +557,63 @@ fn opponent_graveyard_arrivals_use_destination_owner_and_surviving_observers() {
         }
     }
 }
+
+#[test]
+fn aura_recipient_observes_hostile_attachments_moves_and_new_control() {
+    const BEARER: CardRules = CardRules {
+        effect: Effect::Creature(3, 3),
+        triggers: &[TriggeredAbility::untargeted(
+            TriggerCondition::AuraAttachesToSource,
+            &[Instruction::gain_life(1)],
+        )],
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &BEARER)]);
+    for p in [Player::P0, Player::P1] {
+        let q = p.other();
+        let mut g = scenario(p);
+        let recipient = put(&mut g, q, "Hill Giant", Zone::Battlefield);
+        let bystander = put(&mut g, p, "Hill Giant", Zone::Battlefield);
+        let bearer = g.object_ref(recipient);
+        let equipment = put(&mut g, q, "Short Bow", Zone::Battlefield);
+        assert!(g.attach_equipment(g.object_ref(equipment), bearer));
+        assert!(g.state.pending_triggers.is_empty());
+        for (aura, controller) in [
+            ("Pacifism", Some(q)),
+            ("Confiscate", Some(p)),
+            ("Frogify", None),
+        ] {
+            let mut branch = g.clone();
+            let card = put(&mut branch, p, aura, Zone::Hand);
+            cast(&mut branch, card, Some(Target::Card(recipient)));
+            act(&mut branch, Action::Pass);
+            act(&mut branch, Action::Pass);
+            if let Some(controller) = controller {
+                let packet = branch.state.stack.last().unwrap();
+                assert_eq!(packet.controller, controller);
+                assert_eq!(packet.source.unwrap().object, bearer);
+                let event = packet.attachment_trigger.as_ref().unwrap();
+                assert_eq!(event.grantor, branch.object_ref(card));
+                assert_eq!(event.recipient, bearer);
+                branch.move_object(card, Zone::Exile);
+                settle(&mut branch);
+                assert_eq!(branch.state.players[controller.index()].life, 21);
+                assert_eq!(branch.state.players[controller.other().index()].life, 20);
+            } else {
+                assert!(branch.state.stack.is_empty());
+                assert!(branch.state.pending_triggers.is_empty());
+            }
+        }
+        let card = put(&mut g, p, "Pacifism", Zone::Hand);
+        cast(&mut g, card, Some(Target::Card(bystander)));
+        settle(&mut g);
+        assert_eq!(g.state.players[p.index()].life, 21);
+        let aura = g.object_ref(card);
+        g.move_exact_source_aura(aura, bearer);
+        g.move_exact_source_aura(aura, bearer);
+        assert_eq!(g.state.pending_triggers.len(), 1);
+        g.prepare_triggers();
+        settle(&mut g);
+        assert_eq!(g.state.players[q.index()].life, 21);
+    }
+}

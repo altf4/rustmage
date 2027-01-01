@@ -1876,6 +1876,7 @@ impl Game {
                     | TriggerCondition::OpponentTakesPermanent
                     | TriggerCondition::ControlledAuraAttachesToOpponentNonland
                     | TriggerCondition::ControlledAuraAttachesToControlledCreature
+                    | TriggerCondition::AuraAttachesToSource
                     | TriggerCondition::SelfBecomesAttachedToCreature
                     | TriggerCondition::SelfBecomesUnattachedFromPermanent
                     | TriggerCondition::SelfSacrificedDuringEmergeCast
