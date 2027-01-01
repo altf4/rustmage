@@ -33,23 +33,62 @@ fn draw_goal(game: &Game, card: CardId) -> FundingGoal {
     }
 }
 
+fn empty_pool_army(count: usize) -> (Game, Vec<CardId>) {
+    let mut game = scenario(P);
+    game.state.players[P.index()].mana = [0; 6];
+    let army = (0..count)
+        .map(|_| put(&mut game, P, "Hill Giant", Zone::Battlefield))
+        .collect();
+    (game, army)
+}
+
+fn check_unfunded(game: &Game, army: &[CardId]) {
+    Game::limit_next_legality_check(80 * game.state.objects.len());
+    let unfunded = game.check_work(|| {
+        ability_evaluation::during_visit(game, || {
+            army.iter()
+                .all(|&card| !game.can_fund(draw_goal(game, card)))
+        })
+    });
+    assert_eq!(unfunded, Some(true), "{} unfunded activations", army.len());
+}
+
 #[test]
 fn empty_activation_inventory_is_shared_within_a_priority_visit() {
     let _rules = fixture_rules::activate(&[(Card::HillGiant, &DRAW)]);
     for count in [40, 171] {
-        let mut game = scenario(P);
-        game.state.players[P.index()].mana = [0; 6];
-        let army: Vec<_> = (0..count)
-            .map(|_| put(&mut game, P, "Hill Giant", Zone::Battlefield))
-            .collect();
-        Game::limit_next_legality_check(80 * game.state.objects.len());
-        let unfunded = game.check_work(|| {
-            ability_evaluation::during_visit(&game, || {
-                army.iter()
-                    .all(|&card| !game.can_fund(draw_goal(&game, card)))
-            })
+        let (game, army) = empty_pool_army(count);
+        check_unfunded(&game, &army);
+    }
+}
+
+#[test]
+fn hidden_cards_cannot_change_priority_funding_work_or_visible_choices() {
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &DRAW)]);
+    let (base, army) = empty_pool_army(171);
+    for (owner, zone) in [
+        (P.other(), Zone::Hand),
+        (P.other(), Zone::Library),
+        (P, Zone::Library),
+        (P, Zone::Hand),
+    ] {
+        let [bear, orrery] = ["Bear Cub", "Chromatic Orrery"].map(|name| {
+            let mut game = base.clone();
+            put(&mut game, owner, name, zone);
+            check_unfunded(&game, &army);
+            Game::limit_next_legality_check(80 * game.state.objects.len());
+            let menu = game.legal_action_space();
+            assert!(!menu.manual_actions, "{owner:?} {zone:?} {name}");
+            (game, menu.choices)
         });
-        assert_eq!(unfunded, Some(true), "{count} unfunded activations");
+        assert_eq!(bear.1, orrery.1);
+        if owner != P || zone == Zone::Library {
+            assert_eq!(
+                serde_json::to_value(bear.0.observe(P)).unwrap(),
+                serde_json::to_value(orrery.0.observe(P)).unwrap(),
+                "{owner:?} {zone:?}",
+            );
+        }
     }
 }
 
