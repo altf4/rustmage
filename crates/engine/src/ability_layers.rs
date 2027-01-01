@@ -635,6 +635,11 @@ pub enum StaticAbilityFragment {
     RevealFirstDraw {
         trigger: u16,
     },
+    /// Reveal the first actual draw on the controller's turn, triggering by its type.
+    RevealFirstOwnTurnDraw {
+        land: u16,
+        nonland: u16,
+    },
     HandMiracle {
         filter: CastFilter,
         ability: u16,

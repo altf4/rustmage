@@ -21,6 +21,7 @@ pub(super) fn is_cast_origin_effect(fragment: &StaticAbilityFragment) -> bool {
         fragment,
         F::HandMiracle { .. }
             | F::RevealFirstDraw { .. }
+            | F::RevealFirstOwnTurnDraw { .. }
             | F::CascadeFromHand { .. }
             | F::LookAtLibraryTop
             | F::LookAtLibraryTopIf(_)
