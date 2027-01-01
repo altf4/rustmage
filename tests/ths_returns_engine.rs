@@ -79,6 +79,20 @@ fn targeted_return_follows_the_entrant_when_the_ability_source_leaves() {
     assert!(g.keywords(target).contains(Keywords::HASTE));
     assert!(g.object_view(target).exile_on_exit);
     assert!(!g.permanent_has_unearth(target));
+    let mut stolen = g.clone();
+    stolen.record_control(arrival, Q, None);
+    end_step(&mut stolen);
+    settle(&mut stolen);
+    assert_eq!(stolen.object_view(target).zone, Exile);
+    let mut phased = g.clone();
+    phased.phase_out_batch(&[target]);
+    end_step(&mut phased);
+    settle(&mut phased);
+    phased.phase_in_for_untap(P);
+    assert_eq!(phased.object_ref(target), arrival);
+    assert!(phased.object_view(target).exile_on_exit);
+    phased.sacrifice_batch(&[(P, target)]);
+    assert_eq!(phased.object_view(target).zone, Exile);
     let mut blinked = g.clone();
     let blink = put(&mut blinked, P, "Splash Portal", Hand);
     cast(&mut blinked, blink, Some(Target::Card(target)));
@@ -114,6 +128,11 @@ fn targeted_return_follows_the_entrant_when_the_ability_source_leaves() {
 
 const BROAD_RETURN: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::GraveyardCardsCannotBeTargeted],
+    }],
     triggers: &[TriggeredAbility::dies(&[
         Instruction::ExileGraveyardArrival {
             from: TriggerObject::Source,
@@ -157,4 +176,49 @@ fn graveyard_batch_reaches_both_owners_even_if_the_source_arrival_is_stale() {
         settle(&mut g);
         assert_eq!(g.counter_count(watcher, CounterKind::PlusOne), 1);
     }
+}
+
+#[test]
+fn simultaneous_departures_exile_only_the_first_resolvers_source_and_keep_both_returns() {
+    const TARGETED: CardRules = CardRules {
+        effect: Effect::Spell(
+            one(TargetRule::graveyard(CREATURE_KIND, TargetRelation::Any)),
+            &[Instruction::RETURN_TO_HAND],
+        ),
+        ..CardRules::EMPTY
+    };
+    let _rules =
+        fixture_rules::activate(&[(Card::HillGiant, &BROAD_RETURN), (Card::Shock, &TARGETED)]);
+    let mut g = scenario(P);
+    let active = put(&mut g, P, "Hill Giant", Battlefield);
+    let other = put(&mut g, Q, "Hill Giant", Battlefield);
+    let old = put(&mut g, Q, "Bear Cub", Graveyard);
+    let card = spawn(&mut g, P, Card::Shock, Hand);
+    reject(&mut g, Action::AnnounceCast { card });
+    let mut one = g.clone();
+    one.move_object(other, Graveyard);
+    one.give_priority();
+    one.prepare_triggers();
+    settle(&mut one);
+    assert_eq!(one.object_view(old).zone, Hand);
+    assert_eq!(one.object_view(other).zone, Exile);
+    assert!(one.on_battlefield(active));
+
+    g.destroy_objects_outcome([g.object_ref(active), g.object_ref(other)]);
+    g.give_priority();
+    g.prepare_triggers();
+    assert_eq!(g.state.stack.len(), 2);
+    assert_eq!(g.state.stack.last().unwrap().controller, Q);
+    let mut targetable = g.clone();
+    cast(&mut targetable, card, Some(Target::Card(old)));
+    act(&mut g, Action::Pass);
+    branch(&mut g, Action::Pass);
+    assert_eq!(g.object_view(other).zone, Exile);
+    for id in [active, old] {
+        assert_eq!(g.object_view(id).zone, Hand);
+    }
+    let late = put(&mut g, Q, "Grizzly Bears", Graveyard);
+    settle(&mut g);
+    assert_eq!(g.object_view(late).zone, Hand);
+    assert_eq!(g.object_view(active).zone, Hand);
 }
