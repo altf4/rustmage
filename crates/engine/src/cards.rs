@@ -5940,6 +5940,9 @@ pub enum Instruction {
     ExileTargetAndSearchItsController {
         draw_for_hand: bool,
     },
+    /// Exile the permanent, then search its former controller's zones by the
+    /// exiled card's name only if that card has the given subtype in exile.
+    ExileTargetAndSearchControllerIfExiledSubtype(&'static str),
     /// Optionally move exactly this many opposing cards from exile to their owners' graveyards.
     MayProcessExiled {
         amount: u16,

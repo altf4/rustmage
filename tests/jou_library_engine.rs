@@ -372,3 +372,123 @@ fn dynamic_library_destination_and_wire_format_cover_more_than_sixteen_bits() {
         destination
     );
 }
+
+const SUBTYPE_SEARCH: CardRules = CardRules {
+    effect: Effect::Spell(
+        one(TargetRule::ENCHANTMENT),
+        &[Instruction::ExileTargetAndSearchControllerIfExiledSubtype(
+            "God",
+        )],
+    ),
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn exiled_subtype_and_name_search_the_former_controllers_zones_for_any_number() {
+    let spell = Card::from_name("Murder").unwrap();
+    let _rules = fixture_rules::activate(&[(spell, &SUBTYPE_SEARCH)]);
+    let god = "Heliod, Sun-Crowned";
+    for p in [Player::P0, Player::P1] {
+        let q = p.other();
+        let mut g = scenario(p);
+        let target = put(&mut g, p, god, Zone::Battlefield);
+        g.change_controller(g.object_ref(target), q);
+        // Low devotion removes the creature subtype on the battlefield.
+        assert!(!g.has_subtype(target, "God"));
+        if p == Player::P1 {
+            g.set_copy_recipe(
+                g.object_ref(target),
+                CopyRecipe::new(Card::from_name("Omen of the Sea").unwrap()),
+            );
+        }
+        let mine = put(&mut g, p, god, Zone::Hand);
+        let other_name = put(&mut g, q, "Omen of the Sea", Zone::Hand);
+        let hand = put(&mut g, q, god, Zone::Hand);
+        let library = put(&mut g, q, god, Zone::Library);
+        let grave = put(&mut g, q, god, Zone::Graveyard);
+        let left = put(&mut g, q, god, Zone::Graveyard);
+        let source = spawn(&mut g, p, spell, Zone::Hand);
+        cast(&mut g, source, Some(Target::Card(target)));
+        pass_pair(&mut g);
+        assert_eq!(g.object_view(target).zone, Zone::Exile);
+        assert!(g.has_subtype(target, "God"));
+        assert_eq!(g.actor(), Some(p));
+        assert!(g.observe(p).effect_choice.is_some());
+        assert!(g.observe(q).effect_choice.is_none());
+        for id in [mine, other_name] {
+            let object = g.object_ref(id);
+            reject(&mut g, Action::SelectResolutionExile { object });
+        }
+        let start = g.snapshot();
+        let seed = g.state.rng.0;
+        act(&mut g, Action::FinishSearch);
+        assert_ne!(g.state.rng.0, seed);
+        assert_eq!(g.object_view(library).zone, Zone::Library);
+        assert_eq!(g.object_view(grave).zone, Zone::Graveyard);
+        g.restore(&start).unwrap();
+        for id in [hand, library, grave] {
+            let object = g.object_ref(id);
+            act(&mut g, Action::SelectResolutionExile { object });
+            assert!(g.observe(q).effect_choice.is_none());
+        }
+        let mut indexed = g.clone();
+        let index = g
+            .legal_actions()
+            .iter()
+            .position(|a| *a == Action::FinishSearch)
+            .unwrap();
+        indexed.apply_index(p, g.revision(), index).unwrap();
+        act(&mut g, Action::FinishSearch);
+        assert_eq!(indexed.snapshot(), g.snapshot());
+        assert_ne!(g.state.rng.0, seed);
+        assert_eq!(g.state.players[q.index()].cards_drawn_this_turn, 0);
+        for id in [hand, library, grave] {
+            assert_eq!(g.object_view(id).zone, Zone::Exile);
+        }
+        assert_eq!(g.object_view(left).zone, Zone::Graveyard);
+        assert_eq!(g.object_view(mine).zone, Zone::Hand);
+        assert_eq!(g.object_view(other_name).zone, Zone::Hand);
+    }
+}
+
+#[test]
+fn no_subtype_search_for_a_copy_token_a_copied_subtype_or_a_prevented_exile() {
+    let spell = Card::from_name("Murder").unwrap();
+    let _rules = fixture_rules::activate(&[(spell, &SUBTYPE_SEARCH)]);
+    let god = Card::from_name("Heliod, Sun-Crowned").unwrap();
+    let p = Player::P0;
+    let q = p.other();
+    for (token, prevented) in [(true, false), (false, false), (false, true)] {
+        let mut g = scenario(p);
+        let target = if token {
+            g.stage_copy_creation(q, CopyRecipe::new(god), 1);
+            g.state_based_actions();
+            g.state
+                .objects
+                .iter()
+                .position(|o| o.zone == Zone::Battlefield)
+                .unwrap() as CardId
+        } else if prevented {
+            spawn(&mut g, q, god, Zone::Battlefield)
+        } else {
+            let enchantment = put(&mut g, q, "Omen of the Sea", Zone::Battlefield);
+            g.set_copy_recipe(g.object_ref(enchantment), CopyRecipe::new(god));
+            enchantment
+        };
+        let candidate = spawn(&mut g, q, god, Zone::Library);
+        let source = spawn(&mut g, p, spell, Zone::Hand);
+        cast(&mut g, source, Some(Target::Card(target)));
+        let seed = g.state.rng.0;
+        if prevented {
+            with_prevented_zone_move(g.object_ref(target), || pass_pair(&mut g));
+            assert!(g.on_battlefield(target));
+        } else {
+            pass_pair(&mut g);
+            assert!(!g.on_battlefield(target));
+        }
+        assert!(g.observe(p).effect_choice.is_none());
+        assert_eq!(g.object_view(source).zone, Zone::Graveyard);
+        assert_eq!(g.state.rng.0, seed);
+        assert_eq!(g.object_view(candidate).zone, Zone::Library);
+    }
+}

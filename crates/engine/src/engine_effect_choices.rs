@@ -6356,10 +6356,37 @@ impl Game {
         };
         let object = &self.state.objects[id as usize];
         let expected_zone = match instruction {
-            Instruction::ExileTargetAndSearchItsController { .. } => Zone::Battlefield,
+            Instruction::ExileTargetAndSearchItsController { .. }
+            | Instruction::ExileTargetAndSearchControllerIfExiledSubtype(_) => Zone::Battlefield,
             _ => Zone::Graveyard,
         };
         if !self.same_target_object(*bound) || object.zone != expected_zone {
+            return;
+        }
+        if let Instruction::ExileTargetAndSearchControllerIfExiledSubtype(subtype) = instruction {
+            // Only the controller comes from the battlefield. CR 400.7 and
+            // 608.2 track the physical card, including in a merged permanent.
+            let owner = object.controller;
+            let events = self.move_objects_raw(&[id], Zone::Exile);
+            let search = events
+                .iter()
+                .filter(|event| event.moved && event.destination == Zone::Exile)
+                .flat_map(ZoneChange::objects_after)
+                .find(|reference| {
+                    let card = &self.state.objects[reference.card as usize];
+                    card.is_card()
+                        && card.zone == Zone::Exile
+                        && self.object_ref(reference.card) == *reference
+                        && self.has_subtype(reference.card, subtype)
+                })
+                .map(|reference| ExileNameSearch::ExileMatches {
+                    owner,
+                    name: self.object_name(reference.card),
+                    remember_exiles: false,
+                    draw_for_hand: false,
+                });
+            self.state.active_resolution_mut().exile_name_search = search.map(Box::new);
+            self.finish_zone_events(&events, &[]);
             return;
         }
         let remember_exiles = matches!(

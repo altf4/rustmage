@@ -265,3 +265,26 @@ fn paid_private_discard_leads_to_an_exact_mana_value_search() {
     t.pick(|a| matches!(a, Action::ChooseSearch { .. }));
     t.act(Action::FinishSearch);
 }
+
+#[test]
+fn conditional_exile_search_reconstructs_the_inspected_library() {
+    const SEARCH: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Single(TargetSpec::one(TargetRule::ENCHANTMENT)),
+            &[ExileTargetAndSearchControllerIfExiledSubtype("God")],
+        ),
+        ..CardRules::EMPTY
+    };
+    let mut audit = Audit::default();
+    let god = "Heliod, Sun-Crowned";
+    let mut t = Deal::new(&["Opt", god])
+        .rules("Opt", &SEARCH)
+        .top(&[god, "Mountain"])
+        .start(&mut audit);
+    t.resolve(god);
+    t.cast("Opt", Some(t.target(god)));
+    t.pass();
+    assert!(t.game().observe(P1).effect_choice.is_none());
+    t.pick(|a| matches!(a, Action::SelectResolutionExile { .. }));
+    t.act(Action::FinishSearch);
+}

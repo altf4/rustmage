@@ -7967,6 +7967,7 @@ impl Game {
                     }
                 }
                 Instruction::ExileTargetAndSearchItsController { .. }
+                | Instruction::ExileTargetAndSearchControllerIfExiledSubtype(_)
                 | Instruction::ExileGraveTargetAndRememberSameNameSearch
                 | Instruction::ExileGraveTargetAndSearchOwnLibraryForSameName => {
                     self.exile_then_search_same_name(&item, instruction);
