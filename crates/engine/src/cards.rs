@@ -17926,6 +17926,9 @@ pub enum ZoneReplacementRule {
     RevealShuffleSelf,
     /// Exile this exact permanent if it would die with its ability active.
     ExileSelfCreatureDeath,
+    /// Exile this permanent instead of a battlefield-to-graveyard move.
+    /// Its last controller takes an extra turn only if this replacement wins.
+    ExileSelfForExtraTurn,
     /// Replace this permanent's death with exile bearing these counters.
     ExileSelfDeathWithCounters {
         kind: CounterKind,
@@ -17941,6 +17944,9 @@ pub enum ZoneReplacementRule {
     ExileControllerGraveyardCyclingCards,
     /// Exile physical cards entering an opponent's graveyard from any zone.
     ExileOpponentGraveyardCards,
+    /// Use the card's type in the zone it is leaving, including current
+    /// creature type on the battlefield. Former control is immaterial.
+    ExileOpponentCreatureCards,
     /// Link the exile of an opponent-owned card with a different or absent former controller.
     ExileUncontrolledOpponentGraveyardCardsLinked,
     ExileOpposingCreatureDeath {

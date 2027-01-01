@@ -70,6 +70,7 @@ mod kld_rashmi;
 mod kld_scry;
 mod kld_spells;
 mod kld_turn;
+mod ktk_turns;
 mod layout;
 mod library;
 mod links;
@@ -224,6 +225,7 @@ macro_rules! families {
 }
 families! {
     bfz_processor: [ProcessExile],
+    ktk_turns: [SpendTurnSkip],
     hands: [HandCardChoice],
     kld_counter_payment: [PlayerCounterAmount],
     kld_turn: [UntapStepSelection],

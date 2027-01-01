@@ -918,6 +918,7 @@ impl Game {
                 | F::OpponentLifeLossDoubleOnOwnTurn
                 | F::OpponentMillAdditional(_)
                 | F::FirstCoinFlipsHeads
+                | F::SkipExtraTurns
                 | F::NoMaximumHandSize
                 | F::PlayersNoMaximumHandSize
                 | F::MaximumHandSize(_)
@@ -1067,6 +1068,7 @@ impl Game {
                         | crate::cards::ZoneReplacementRule::ExileControllerGraveyard
                         | crate::cards::ZoneReplacementRule::ExileControllerGraveyardCyclingCards
                         | crate::cards::ZoneReplacementRule::ExileOpponentGraveyardCards
+                        | crate::cards::ZoneReplacementRule::ExileOpponentCreatureCards
                         | crate::cards::ZoneReplacementRule::ExileUncontrolledOpponentGraveyardCardsLinked
                         | crate::cards::ZoneReplacementRule::ExileOpposingCreatureDeath { .. }
                         | crate::cards::ZoneReplacementRule::ExileOpposingNontokenCreatureDeath { .. }

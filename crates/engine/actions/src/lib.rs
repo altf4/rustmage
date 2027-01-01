@@ -505,6 +505,8 @@ pub enum ZoneReplacementKind {
     ExileLinked {
         source: ObjectRef,
     },
+    /// Exile the departing permanent and grant its controller an extra turn.
+    ExileForExtraTurn,
     ExileWithCounter {
         source: ObjectRef,
         counter: CounterKind,

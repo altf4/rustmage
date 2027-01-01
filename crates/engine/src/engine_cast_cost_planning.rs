@@ -1283,6 +1283,7 @@ impl FundingState<'_> {
                     own,
                     Some(
                         ZoneReplacementRule::ExileSelfCreatureDeath
+                            | ZoneReplacementRule::ExileSelfForExtraTurn
                             | ZoneReplacementRule::ExileSelfDeathWithCounters { .. }
                     )
                 );
@@ -1332,6 +1333,10 @@ impl FundingState<'_> {
                         o.zone == Zone::Battlefield
                             && kinds & 1 != 0
                             && p.controller != o.controller
+                    }
+                    Some(ZoneReplacementRule::ExileOpponentCreatureCards) => {
+                        !hidden && o.is_card() && p.controller != o.owner
+                            && kinds & crate::cards::CREATURE_KIND != 0
                     }
                     Some(ZoneReplacementRule::ExileInstantSorceryCards) => {
                         !hidden && kinds & 12 != 0 && o.is_card()
@@ -3088,6 +3093,14 @@ impl FundingState<'_> {
                         == Some(ZoneReplacementRule::ExileInstantSorceryCards)
                     && self.printed_abilities_available(id)
             });
+            let exile_creatures = self.static_sources().iter().any(|&id| {
+                let source = self.object(id);
+                source.zone == Zone::Battlefield
+                    && source.controller != c.actor
+                    && source.card.zone_replacement()
+                        == Some(ZoneReplacementRule::ExileOpponentCreatureCards)
+                    && self.printed_abilities_available(id)
+            });
             let exile_cycling = self.static_sources().iter().any(|&id| {
                 let source = self.object(id);
                 source.zone == Zone::Battlefield
@@ -3106,6 +3119,7 @@ impl FundingState<'_> {
                                 | ZoneReplacementRule::ExileSelfInsteadOfGraveyard
                         )
                     ) || (exile_spells && card.kind_mask() & 12 != 0)
+                        || (exile_creatures && card.kind_mask() & crate::cards::CREATURE_KIND != 0)
                         || (exile_cycling && zone_replacements::has_available_cycling(self, r.id))
                         || zone_replacements::discard_with_madness(card)
                         || zone_replacements::discard_with_granted_madness(self, r.id);

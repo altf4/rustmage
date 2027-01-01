@@ -93,6 +93,7 @@ impl Game {
         match completion {
             // A replacement token is made per permanent, never per component.
             zone_replacements::ZoneMoveCompletion::ExileCreateToken(..)
+            | zone_replacements::ZoneMoveCompletion::ExileForExtraTurn
             | zone_replacements::ZoneMoveCompletion::ExileCardComponents(None)
             | zone_replacements::ZoneMoveCompletion::SpellResolutionReturn(_) => {}
             zone_replacements::ZoneMoveCompletion::ExileCardComponents(Some(link)) => {

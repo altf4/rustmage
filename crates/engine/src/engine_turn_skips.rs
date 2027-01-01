@@ -125,6 +125,67 @@ impl Game {
         true
     }
 
+    /// Check the actual boundary, after cleanup. Removing a provider
+    /// before the turn starts leaves every scheduled extra turn intact.
+    pub(super) fn extra_turns_replaced(&self) -> bool {
+        self.state
+            .turn_schedule
+            .as_ref()
+            .is_some_and(|s| !s.pending.is_empty())
+            && self.state.static_sources.iter().any(|&id| {
+                self.active_rule_fragment(id, |f| {
+                    matches!(f, StaticAbilityFragment::SkipExtraTurns)
+                })
+            })
+    }
+
+    /// CR 614.10a and 616.1. Only one replacement can skip a given turn.
+    /// Stop when the affected player can also use a finite skip. The
+    /// battlefield cannot change between these choices, so visit it once.
+    pub(super) fn skip_pending_extra_turns(&mut self) -> bool {
+        let schedule = self
+            .state
+            .turn_schedule
+            .as_mut()
+            .or_rollback("extra turn schedule");
+        while let Some(turn) = schedule.pending.last() {
+            let player = turn.player;
+            if self
+                .state
+                .turn_skips
+                .as_ref()
+                .is_some_and(|s| s[player.index()] > 0)
+            {
+                self.state.pending = Pending::SpendTurnSkip { player };
+                return false;
+            }
+            schedule.pending.pop();
+        }
+        true
+    }
+
+    pub(super) fn choose_turn_skip(&mut self, spend: bool) {
+        let turn = self
+            .state
+            .turn_schedule
+            .as_mut()
+            .or_rollback("extra turn schedule")
+            .pending
+            .pop()
+            .or_rollback("extra turn to skip");
+        if spend {
+            let skips = self
+                .state
+                .turn_skips
+                .as_mut()
+                .or_rollback("finite turn skip");
+            skips[turn.player.index()] -= 1;
+        }
+        if self.skip_pending_extra_turns() {
+            self.finish_turn_transition();
+        }
+    }
+
     pub(super) fn advance_to_actual_turn(&mut self) {
         let extra = self
             .state

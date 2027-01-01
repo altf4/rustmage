@@ -1041,6 +1041,8 @@ pub enum StaticAbilityFragment {
     OpponentMillAdditional(u16),
     /// The controller's first positive batch of coin flips comes up heads and is won.
     FirstCoinFlipsHeads,
+    /// Each player skips extra turns when they would begin.
+    SkipExtraTurns,
     CantGainLife,
     CantPayLifeForSpellsOrNonmanaAbilities,
     /// No player may pay life or sacrifice nonland permanents to cast spells or activate abilities.

@@ -3038,6 +3038,11 @@ enum Pending {
     LifeGainReplacement {
         player: Player,
     },
+    /// Choose which replacement skips this extra turn. Accept spends
+    /// a one-shot skip, decline uses the ongoing extra-turn prohibition.
+    SpendTurnSkip {
+        player: Player,
+    },
     ManaExpiryReplacement {
         player: Player,
     },
@@ -5920,6 +5925,7 @@ impl Game {
             | Pending::GameLossReplacement { player }
             | Pending::LifeLossReplacement { player }
             | Pending::LifeGainReplacement { player }
+            | Pending::SpendTurnSkip { player }
             | Pending::ManaExpiryReplacement { player }
             | Pending::ManaProductionReplacement { player }
             | Pending::MeldOrdering { player }
@@ -10116,6 +10122,7 @@ impl Game {
             }
             Pending::EffectOptional { .. }
             | Pending::SurveilIncrease { .. }
+            | Pending::SpendTurnSkip { .. }
             | Pending::UntapStepChoice(_) => {
                 if emit(Action::ChooseOptional { accept: true })
                     || emit(Action::ChooseOptional { accept: false })
@@ -13215,6 +13222,11 @@ impl Game {
                 }
             }
             Action::ChooseOptional { accept }
+                if matches!(self.state.pending, Pending::SpendTurnSkip { .. }) =>
+            {
+                self.choose_turn_skip(accept);
+            }
+            Action::ChooseOptional { accept }
                 if matches!(self.state.pending, Pending::UntapStepChoice(_)) =>
             {
                 self.choose_untap_step(accept);
@@ -15816,6 +15828,11 @@ impl Game {
                 None,
             );
         }
+        // This effect applies once to the departing permanent, including a
+        // token or a single permanent that separates into several cards.
+        if plan.completion == Some(zone_replacements::ZoneMoveCompletion::ExileForExtraTurn) {
+            self.add_extra_turn(before.controller, false);
+        }
         let linked_exile_life = plan.completion.and_then(|completion| {
             if let Some(cards) = &merged_after {
                 let mut life = None;
@@ -16569,6 +16586,12 @@ impl Game {
         // A turn skipped by the scheduler has no cleanup boundary. Combat
         // damage through a repeated cleanup still belongs to the ending turn.
         self.state.players[self.state.active.index()].combat_damage_since_last_own_turn = false;
+        if !self.extra_turns_replaced() || self.skip_pending_extra_turns() {
+            self.finish_turn_transition();
+        }
+    }
+
+    fn finish_turn_transition(&mut self) {
         let completed_turn_casts = self
             .state
             .players
@@ -18398,6 +18421,7 @@ impl Game {
                 Pending::GameLossReplacement { .. } => "game_loss_replacement",
                 Pending::LifeLossReplacement { .. } => "life_loss_replacement",
                 Pending::LifeGainReplacement { .. } => "life_gain_replacement",
+                Pending::SpendTurnSkip { .. } => "spend_turn_skip",
                 Pending::ManaExpiryReplacement { .. } => "mana_expiry_replacement",
                 Pending::ManaProductionReplacement { .. } => "mana_production_replacement",
                 Pending::MeldOrdering { .. } => "meld_ordering",
