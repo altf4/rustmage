@@ -123,6 +123,32 @@ fn a_new_top_unmasks_the_lower_mutator_but_not_the_face_down_tokens_abilities() 
 }
 
 #[test]
+fn turning_the_whole_merge_up_restores_the_previously_concealed_tokens_abilities() {
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &HOST)]);
+    let (mut game, host, _, _) = merge(true);
+    let before = game.object_view(host.card);
+    assert_eq!(before.name, "Dreamtail Heron");
+    assert!(!before.keywords.contains(Keywords::VIGILANCE));
+    game.turn_permanent_face_down(host);
+    assert!(game.is_face_down(host));
+    assert!(game.turn_manifest_face_up(host, P));
+    let visible = game.object_view(host.card);
+    assert_eq!(visible.reference, host);
+    assert_eq!(
+        (visible.name, visible.power, visible.toughness),
+        ("Dreamtail Heron", 3, 4)
+    );
+    assert!(visible.keywords.contains(Keywords::FLYING));
+    assert!(visible.keywords.contains(Keywords::VIGILANCE));
+    assert!(
+        game.try_observe(P.other()).unwrap().merged_permanents[0]
+            .components
+            .iter()
+            .all(|part| !part.face_down)
+    );
+}
+
+#[test]
 fn copy_expiry_under_a_new_top_retains_only_the_face_up_mutators_abilities() {
     use rustmage_core::engine::temporary_copy::CopyDeadline;
 
