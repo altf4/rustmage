@@ -101,5 +101,9 @@
     "response_sha256": "56b2c0be533223c346a29e12ef53aff4e6d31e37588e69783646ae456b2dabb1",
     "oracle_text_sha256": "8dd72861405a2d00c0b1ad55495460f27634f97d22232867ee4408d0786257b0"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "bng_tribute_cards::paying_tribute_places_the_printed_amount_without_the_unpaid_trigger",
+    "bng_tribute_cards::phoenix_keeps_its_granted_trigger_across_turns_and_control_but_not_zone_changes"
+  ]
 }

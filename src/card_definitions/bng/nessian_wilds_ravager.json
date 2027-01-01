@@ -81,5 +81,9 @@
     "response_sha256": "56b2c0be533223c346a29e12ef53aff4e6d31e37588e69783646ae456b2dabb1",
     "oracle_text_sha256": "755e150a4779393ff71a18979a8816d3d077c552193a46d76ddf0fb6859ec1d6"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "bng_tribute_cards::paying_tribute_places_the_printed_amount_without_the_unpaid_trigger",
+    "bng_tribute_cards::wilds_ravager_targets_another_creature_before_its_optional_fight"
+  ]
 }

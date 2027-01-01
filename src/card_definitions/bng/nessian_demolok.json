@@ -81,5 +81,9 @@
     "response_sha256": "56b2c0be533223c346a29e12ef53aff4e6d31e37588e69783646ae456b2dabb1",
     "oracle_text_sha256": "d43a0f9a30d95e7917625604dd9cade73d1d94156be484550fd2dab3e0462a71"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "bng_tribute_cards::paying_tribute_places_the_printed_amount_without_the_unpaid_trigger",
+    "bng_tribute_cards::demolok_requires_a_noncreature_and_loses_a_reentered_target"
+  ]
 }

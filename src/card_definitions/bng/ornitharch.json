@@ -76,5 +76,9 @@
     "response_sha256": "56b2c0be533223c346a29e12ef53aff4e6d31e37588e69783646ae456b2dabb1",
     "oracle_text_sha256": "4ae9ee5625a98b65988e86d23730a2d14e81438900fb84e9aea05ab1bdc75541"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "bng_tribute_cards::paying_tribute_places_the_printed_amount_without_the_unpaid_trigger",
+    "bng_tribute_cards::unpaid_ornitharch_giant_and_snake_resolve_after_departure"
+  ]
 }

@@ -81,5 +81,9 @@
     "response_sha256": "56b2c0be533223c346a29e12ef53aff4e6d31e37588e69783646ae456b2dabb1",
     "oracle_text_sha256": "fb9326d851e0f281237cf7c26cb7e0c3b40e1b3865018833d7493da4dd726b4f"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "bng_tribute_cards::paying_tribute_places_the_printed_amount_without_the_unpaid_trigger",
+    "bng_tribute_cards::oracle_offers_one_private_free_spell_even_after_it_leaves"
+  ]
 }

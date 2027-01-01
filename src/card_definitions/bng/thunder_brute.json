@@ -81,5 +81,9 @@
     "response_sha256": "56b2c0be533223c346a29e12ef53aff4e6d31e37588e69783646ae456b2dabb1",
     "oracle_text_sha256": "1021de17733fd83a84581dff01b3b7fe2fe824a62e7d544ea5279bb650db0edd"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "bng_tribute_cards::paying_tribute_places_the_printed_amount_without_the_unpaid_trigger",
+    "bng_tribute_cards::brute_and_fanatic_grant_haste_only_to_the_entering_incarnation_until_cleanup"
+  ]
 }
