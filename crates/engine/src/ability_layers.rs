@@ -1172,6 +1172,8 @@ pub enum StaticAbilityFragment {
     UntapDuringOtherUntapSteps,
     /// Include creatures this source's controller controls in other players' untap steps.
     UntapControlledCreaturesDuringOtherUntapSteps,
+    /// Include both kinds in the same untap action, even if a permanent is both.
+    UntapControlledCreaturesAndLandsDuringOtherUntapSteps,
     /// Sample controlled creatures with a +1/+1 counter at each other player's untap.
     UntapControlledCreaturesWithPlusOneCountersDuringOtherUntapSteps,
     UntapControlledPermanentsDuringOtherUntapSteps,

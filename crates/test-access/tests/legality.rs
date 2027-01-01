@@ -714,6 +714,7 @@ fn scan(root: &Path) -> BTreeSet<String> {
             "untap_objects",
             "untap_step_blocked_objects",
         ),
+        ("engine_untap_rules.rs", "other_untap_step_objects", "rows"),
         (
             "engine_ability_target_events.rs",
             "acquire_stack_target_set",

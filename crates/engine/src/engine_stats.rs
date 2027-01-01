@@ -938,6 +938,7 @@ impl Game {
                 | F::OpponentUntapStepLimit(_)
                 | F::UntapDuringOtherUntapSteps
                 | F::UntapControlledCreaturesDuringOtherUntapSteps
+                | F::UntapControlledCreaturesAndLandsDuringOtherUntapSteps
                 | F::UntapControlledCreaturesWithPlusOneCountersDuringOtherUntapSteps
                 | F::UntapControlledPermanentsDuringOtherUntapSteps
                 | F::DrawDuringOtherDrawSteps
