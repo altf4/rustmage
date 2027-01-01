@@ -248,6 +248,19 @@ impl<'g> Search<'_, 'g> {
         let mut starts = Vec::new();
         let mut reserved = legality_work::table(false, w.resource_by_id.len());
         let mut taps = legality_work::table(false, reserved.len());
+        // If every enchantment is needed for the attack, preserve each
+        // against sacrifice. Their tap modes still fund generic attack taxes.
+        let due = w.game.attack_returns_due();
+        if due != 0 {
+            let candidates: Vec<_> = Game::attack_return_candidates(w, w.actor)
+                .take(due + 1)
+                .collect();
+            if candidates.len() == due {
+                for id in candidates {
+                    reserved[id as usize] = true;
+                }
+            }
+        }
         for r in w.game.enlist_contributors() {
             reserved[r.card as usize] = true;
             taps[r.card as usize] = true;

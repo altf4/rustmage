@@ -8407,6 +8407,18 @@ impl Game {
             && !world.zone_move_prevented(world.reference(id), Zone::Hand)
     }
 
+    fn attack_return_candidates<W: CharacteristicWorld + ?Sized>(
+        world: &W,
+        player: Player,
+    ) -> impl Iterator<Item = CardId> + '_ {
+        (0..world.game().state.objects.len())
+            .map(|id| id as CardId)
+            .filter(move |&id| {
+                legality_work::charge(1);
+                Self::attack_return_candidate(world, player, id)
+            })
+    }
+
     fn attack_returns_payable_in<W: CharacteristicWorld + ?Sized>(
         &self,
         world: &W,
@@ -8414,11 +8426,7 @@ impl Game {
     ) -> bool {
         let needed = self.attack_returns_due();
         needed == 0
-            || (0..world.game().state.objects.len())
-                .filter(|&id| {
-                    legality_work::charge(1);
-                    Self::attack_return_candidate(world, player, id as CardId)
-                })
+            || Self::attack_return_candidates(world, player)
                 .take(needed)
                 .count()
                 == needed
@@ -8470,15 +8478,18 @@ impl Game {
             return true;
         }
         if payment.generic == 0 && payment.return_enchantments != 0 {
-            let offer = |id: CardId| {
-                Self::attack_return_candidate(self, payment.player, id)
-                    && emit(Action::ChooseAttackReturn {
-                        object: self.object_ref(id),
-                    })
-            };
-            return (0..self.state.objects.len())
-                .map(|id| id as CardId)
-                .any(offer);
+            if let Some(action) = proposed {
+                return matches!(action, Action::ChooseAttackReturn { object }
+                if self.state.objects.get(object.card as usize).is_some_and(|card| {
+                    card.generation == object.generation
+                        && Self::attack_return_candidate(self, payment.player, object.card)
+                })) && emit(action.clone());
+            }
+            return Self::attack_return_candidates(self, payment.player).any(|id| {
+                emit(Action::ChooseAttackReturn {
+                    object: self.object_ref(id),
+                })
+            });
         }
         let goal = FundingGoal {
             reserve: None,
