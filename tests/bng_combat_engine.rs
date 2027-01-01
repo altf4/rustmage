@@ -635,11 +635,21 @@ fn a_lure_still_requires_the_last_free_blocker_beyond_the_score_table() {
         let blockers: Vec<_> = (0..65)
             .map(|_| put(&mut game, Q, "Bear Cub", Zone::Battlefield))
             .collect();
-        combat(&mut game, &[attacker]);
+        let other = put(&mut game, P, "Goblin Piker", Zone::Battlefield);
+        combat(&mut game, &[attacker, other]);
         for &id in &blockers[..64] {
             act(&mut game, block(id, attacker));
         }
         reject(&mut game, Action::FinishBlockers);
+        let mut wrong = game.clone();
+        let assignment = block(blockers[64], other);
+        if wrong.legal_actions().contains(&assignment) {
+            act(&mut wrong, assignment);
+            reject(&mut wrong, Action::FinishBlockers);
+            branch(&mut wrong, Action::CancelBlockDeclaration);
+        } else {
+            reject(&mut wrong, assignment);
+        }
         branch(&mut game, block(blockers[64], attacker));
         branch(&mut game, Action::FinishBlockers);
         assert_eq!(game.state.blocks.len(), 65);
