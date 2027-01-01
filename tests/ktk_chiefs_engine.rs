@@ -203,31 +203,65 @@ fn subtype_bonus_precedes_two_negative_modifiers_at_minimum_power() {
 
 #[test]
 fn mixed_and_union_filters_share_the_layer_four_census_with_subtype_bonuses() {
-    let p = Player::P0;
     for name in ["Depala, Pilot Exemplar", "Kaheera, the Orphanguard"] {
-        for n in [40usize, 171] {
-            let mut g = scenario(p);
-            let group: Vec<_> = (0..n)
-                .map(|_| put(&mut g, p, "Merfolk Mistbinder", Zone::Battlefield))
-                .collect();
-            put(&mut g, p, name, Zone::Battlefield);
-            let changeling = put(&mut g, p, "Universal Automaton", Zone::Battlefield);
-            Game::take_layered_stat_work();
-            Game::limit_next_legality_check(200 * g.state.objects.len());
-            g.check_work(|| {
-                let query = g.characteristic_query();
-                for &id in &group {
-                    assert_eq!(query.stats(id), Stats::from(n as i128 + 1));
-                }
-                // The union applies once, even to a creature of all creature types.
-                assert_eq!(query.stats(changeling), Stats::from(n as i128 + 2));
-            })
-            .unwrap_or_else(|_| panic!("repeated work at {n} with {name}"));
-            let (visits, _) = Game::take_layered_stat_work();
-            assert!(
-                visits <= 4 * n,
-                "{visits} provider visits for {n} with {name}"
-            );
+        mixed_grants(name, false);
+    }
+}
+
+#[test]
+fn skeleton_or_other_zombie_checks_share_the_subtype_census() {
+    mixed_grants("Death Baron", false);
+}
+
+#[test]
+fn attacking_nonhuman_checks_share_the_subtype_census() {
+    mixed_grants("Ferocity of the Wilds", true);
+}
+
+fn mixed_grants(name: &str, attacking: bool) {
+    let p = Player::P0;
+    for n in [40usize, 171] {
+        let mut g = scenario(p);
+        let group: Vec<_> = (0..n)
+            .map(|_| put(&mut g, p, "Merfolk Mistbinder", Zone::Battlefield))
+            .collect();
+        put(&mut g, p, name, Zone::Battlefield);
+        let changeling = put(&mut g, p, "Universal Automaton", Zone::Battlefield);
+        if attacking {
+            g.state.step = Step::Blockers;
+            for &card in group.iter().chain([&changeling]) {
+                g.state.attackers.push(Attacker {
+                    card,
+                    defender: Some(CombatDefender::Player(p.other())),
+                    blocked: false,
+                });
+            }
         }
+        Game::take_layered_stat_work();
+        Game::limit_next_legality_check(200 * g.state.objects.len());
+        g.check_work(|| {
+            let query = g.characteristic_query();
+            for &id in &group {
+                let size = n as i128 + 1;
+                assert_eq!(
+                    query.stats(id),
+                    Stats {
+                        power: size + i128::from(attacking),
+                        toughness: size
+                    }
+                );
+            }
+            // The changeling matches all tribes once, and is also Human.
+            assert_eq!(
+                query.stats(changeling),
+                Stats::from(n as i128 + 2 - i128::from(attacking))
+            );
+        })
+        .unwrap_or_else(|| panic!("repeated work at {n} with {name}"));
+        let (visits, _) = Game::take_layered_stat_work();
+        assert!(
+            visits <= 4 * n,
+            "{visits} provider visits for {n} with {name}"
+        );
     }
 }
