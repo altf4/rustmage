@@ -885,6 +885,74 @@ fn exact_x_can_be_payable_only_after_reserving_life_for_the_colored_symbol() {
 }
 
 #[test]
+fn strive_can_mix_one_life_fee_with_an_extra_mana_fee() {
+    const PROVIDER: CardRules = CardRules {
+        effect: Effect::Permanent,
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[
+                StaticAbilityFragment::ControlledInstantSorceryReductionPerTargetCreature(6),
+                StaticAbilityFragment::NoncreatureSpellTax(9),
+            ],
+        }],
+        ..CardRules::EMPTY
+    };
+    const CONTROL: CardRules = CardRules {
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[
+                StaticAbilityFragment::ControlledInstantSorceryReductionPerTargetCreature(5),
+                StaticAbilityFragment::NoncreatureSpellTax(7),
+            ],
+        }],
+        ..PROVIDER
+    };
+    let sword = Card::from_name("Short Sword").unwrap();
+    let land = Card::from_name("Multiversal Passage").unwrap();
+    for (rules, singleton) in [(&PROVIDER, false), (&CONTROL, true)] {
+        let _scope = fixture_rules::activate(&[
+            (sword, rules),
+            (land, &CONFLUENCE),
+            (Card::Divination, &STRIVE),
+        ]);
+        let mut game = scenario(P);
+        spawn(&mut game, P, sword, Zone::Battlefield);
+        for _ in 0..3 {
+            spawn(&mut game, P, land, Zone::Battlefield);
+        }
+        let dragons = [(); 2].map(|_| put(&mut game, Q, "Terror of the Peaks", Zone::Battlefield));
+        let elemental = put(&mut game, Q, "Boreal Elemental", Zone::Battlefield);
+        put(&mut game, Q, "Boreal Elemental", Zone::Battlefield);
+        let card = spawn(&mut game, P, Card::Divination, Zone::Hand);
+        let blue = [0, 2, 0, 0, 0, 0];
+        game.state.players[P.index()].mana = blue;
+        game.state.players[P.index()].life = 6;
+        // A lone Dragon costs {5}{U}, except in the control where a spare
+        // blue mana can help pay {4}{U}. In both cases two Dragons need
+        // seven life, two Elementals need five lands and one of each fits.
+        act(&mut game, Action::AnnounceCast { card });
+        reject(&mut game, Action::FinishTargets);
+        for [first, second] in [[dragons[0], elemental], [elemental, dragons[0]]] {
+            let mut branch = game.clone();
+            fork(&mut branch, choose(first));
+            assert_eq!(
+                branch.legal_actions().contains(&Action::FinishTargets),
+                singleton && first == dragons[0],
+            );
+            if first == dragons[0] {
+                reject(&mut branch, choose(dragons[1]));
+            }
+            fork(&mut branch, choose(second));
+            act(&mut branch, Action::FinishTargets);
+            let locked = branch.observe(P).attempt.unwrap().locked_cost.unwrap();
+            assert_eq!((locked.generic, locked.colored), (3, blue));
+        }
+    }
+}
+
+#[test]
 fn opposing_strive_dispatches_only_real_ward_grants_in_provider_order() {
     const WARD: TriggeredAbility = TriggeredAbility::untargeted(
         TriggerCondition::Granted(&TriggerCondition::Ward),
@@ -979,6 +1047,70 @@ fn opposing_strive_dispatches_only_real_ward_grants_in_provider_order() {
                 assert_eq!((event.recipient, event.grantor), (host, giver));
                 assert_eq!(packet.related_stack, link);
             }
+        }
+    }
+}
+
+#[test]
+fn opposing_targets_share_ward_filters_and_check_self_ward_only_on_its_source() {
+    const SELF_WARD: CardRules = CardRules {
+        effect: Effect::Creature(2, 2),
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Ability,
+            fragments: &[StaticAbilityFragment::SourceConditionalWard {
+                condition: StatValue::SourceUntapped,
+                ability: 0,
+            }],
+        }],
+        triggers: &[TriggeredAbility::untargeted(
+            TriggerCondition::Granted(&TriggerCondition::Ward),
+            &[Instruction::counter_unless_pay::<1>(
+                CounterSubject::Related,
+            )],
+        )],
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[
+        (Card::GrizzlyBears, &SELF_WARD),
+        (Card::Divination, &STRIVE),
+    ]);
+    for (providers, targets) in [(40, 40), (40, 171), (171, 40), (171, 171)] {
+        let mut game = scenario(P);
+        let spell = spawn(&mut game, P, Card::Divination, Zone::Hand);
+        announce(&mut game, spell, &[]);
+        let mut copy = game.allocate_spell_copy(&game.state.stack[0].clone(), P);
+        let mut expected = Vec::new();
+        let mut legend = None;
+        for i in 0..providers {
+            put(&mut game, Q, "Grizzly Bears", Zone::Battlefield);
+            put(&mut game, Q, "Long River Lurker", Zone::Battlefield);
+            if i == providers / 2 {
+                let dragon = put(&mut game, Q, "Iymrith, Desert Doom", Zone::Battlefield);
+                legend = Some(dragon);
+                expected.push(game.object_ref(dragon));
+            }
+            let bird = put(&mut game, Q, "Gold-Forged Thopteryx", Zone::Battlefield);
+            expected.push(game.object_ref(bird));
+        }
+        for _ in 0..targets {
+            let bear = put(&mut game, Q, "Bear Cub", Zone::Battlefield);
+            copy.targets.push(game.bind_target(Target::Card(bear)));
+        }
+        // The ordinary targets match no providers. The Dragon qualifies for
+        // all legendary grants, interleaved with its own conditional Ward.
+        let dragon = legend.unwrap();
+        copy.targets.push(game.bind_target(Target::Card(dragon)));
+        let mut branch = game.clone();
+        Game::limit_next_legality_check(192 * (providers + targets));
+        game.check_work(|| branch.push_targeted_stack_copy(copy))
+            .unwrap_or_else(|| {
+                panic!("repeated scans of {providers} Ward groups for {targets} targets")
+            });
+        assert_eq!(branch.state.pending_triggers.len(), expected.len());
+        for (packet, giver) in branch.state.pending_triggers.iter().zip(expected) {
+            assert_eq!(packet.source().unwrap().object, game.object_ref(dragon));
+            assert_eq!(packet.attachment_trigger.as_ref().unwrap().grantor, giver);
         }
     }
 }
