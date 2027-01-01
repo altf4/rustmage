@@ -1,6 +1,6 @@
 //! Graveyard draw events, per-blocker subjects and linked zone changes.
 use crate::flows::{TREASURE, advance, attack, resolve, tokens};
-use crate::keywords::{pass_pair, triggered};
+use crate::keywords::{pass_pair, pay_spell_route, triggered};
 use crate::support::*;
 use crate::triggered::play;
 use rustmage_core::{cards::*, engine::*};
@@ -17,24 +17,11 @@ fn dawnfluke_can_save_three_damage_even_after_evoke() {
             .keywords()
             .contains(Keywords::FLASH)
     );
-    act(&mut g, Action::AnnounceCast { card });
-    let cost = g
-        .observe(P)
-        .cost_choices
-        .into_iter()
-        .find(|c| c.cost.generic == 0)
-        .unwrap()
-        .index;
-    act(&mut g, Action::ChooseSpellCost { cost });
-    act(
-        &mut g,
-        Action::PayCosts {
-            payment: [1, 0, 0, 0, 0, 0],
-        },
-    );
+    pay_spell_route(&mut g, card, [1, 0, 0, 0, 0, 0]);
     assert!(g.state.stack.last().unwrap().cast.unwrap().evoked);
     triggered(&mut g, &[Target::Player(P)]);
     assert_eq!(g.object_view(card).zone, Zone::Graveyard);
+    g.state.players[P.index()].mana = [0, 0, 0, 2, 0, 0];
     for life in [20, 19] {
         let shock = put(&mut g, P, "Shock", Zone::Hand);
         cast(&mut g, shock, Some(Target::Player(P)));

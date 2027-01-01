@@ -9357,6 +9357,8 @@ impl Game {
                                 let mut rows = PaymentRows::new(pool, requested_payment);
                                 let bound = target.map(|t| self.bind_target(t));
                                 let targets = bound.as_slice();
+                                let routes = self
+                                    .direct_cast_routes(actor, card, targets, purpose, reduction);
                                 for base in obj.card.cost_options() {
                                     let Some(total) =
                                         self.target_spell_cost(actor, card, base, targets)
@@ -9365,11 +9367,12 @@ impl Game {
                                     };
                                     let (required, generic) = payment_cost(total);
                                     done = rows.visit(required, generic, |payment| {
-                                        emit(Action::Cast {
-                                            card,
-                                            target,
-                                            payment,
-                                        })
+                                        routes.as_ref().is_none_or(|r| r.choice(payment).is_some())
+                                            && emit(Action::Cast {
+                                                card,
+                                                target,
+                                                payment,
+                                            })
                                     });
                                     if done {
                                         break;
@@ -9415,10 +9418,16 @@ impl Game {
                         // Modal spells use the staged path: mode, targets, payment.
                         continue;
                     }
+                    let routes = self.direct_cast_routes(actor, card, &[], purpose, reduction);
                     let mut rows = PaymentRows::new(pool, requested_payment);
                     for cost in obj.card.cost_options() {
                         let (required, generic) = payment_cost(reduction.apply_to_printed(cost));
                         if rows.visit(required, generic, |payment| {
+                            // A payment shared by normal and alternative casts
+                            // needs the explicit AnnounceCast choice above.
+                            if routes.as_ref().is_some_and(|r| r.choice(payment).is_none()) {
+                                return false;
+                            }
                             let plan = match obj.card.effect() {
                                 Effect::Spell(plan, _) | Effect::Aura(plan) => plan,
                                 _ => TargetPlan::NONE,
@@ -12248,9 +12257,7 @@ impl Game {
                 target,
                 payment,
             } => {
-                let purpose =
-                    self.spell_mana_purpose_for_card(actor, card, self.effective_spell_card(card));
-                let mut item = self.cast_item(actor, card, [0; 6]);
+                let (mut item, purpose) = self.direct_cast_item(actor, card, target, payment)?;
                 if let Some(target) = target {
                     let bound = self.bind_target(target);
                     self.target_becomes_bound(&item, bound);
@@ -12419,7 +12426,7 @@ impl Game {
                 }
             }
             Action::BeginCast { card, payment } => {
-                let item = self.cast_item(actor, card, [0; 6]);
+                let (item, _) = self.direct_cast_item(actor, card, None, payment)?;
                 if self.start_announcement(item, false) {
                     self.state
                         .announcing

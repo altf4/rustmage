@@ -553,8 +553,17 @@ fn persist_activations_pay_sacrifice_and_remember_the_prior_creature() {
     }
 }
 
-fn pay_spell_route(g: &mut Game, card: CardId, payment: Mana) {
+pub(super) fn pay_spell_route(g: &mut Game, card: CardId, payment: Mana) {
     g.state.players[P.index()].mana = payment;
+    let mut direct = g.clone();
+    apply_raw_and_index(
+        &mut direct,
+        Action::Cast {
+            card,
+            target: None,
+            payment,
+        },
+    );
     act(g, Action::AnnounceCast { card });
     let mut colored = payment;
     let generic = colored[5];
@@ -567,6 +576,11 @@ fn pay_spell_route(g: &mut Game, card: CardId, payment: Mana) {
         .unwrap();
     act(g, Action::ChooseSpellCost { cost: choice.index });
     act(g, Action::PayCosts { payment });
+    assert_eq!(
+        direct.state.stack.last().unwrap().cast,
+        g.state.stack.last().unwrap().cast
+    );
+    assert_eq!(direct.state.players[P.index()].mana, [0; 6]);
 }
 
 #[test]
