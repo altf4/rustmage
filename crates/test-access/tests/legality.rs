@@ -1120,6 +1120,8 @@ fn scan(root: &Path) -> BTreeSet<String> {
             "independent_grants",
         ),
         ("engine_ability_order.rs", "independent_grants", "order"),
+        ("engine_ability_order.rs", "apply_counter_keywords", "rows"),
+        ("engine_ability_order.rs", "apply_counter_keywords", "table"),
         (
             "engine_characteristic_query.rs",
             "self_grant_available",

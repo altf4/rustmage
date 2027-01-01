@@ -206,6 +206,15 @@ is otherwise uncertain. Index surviving self-grants by recipient and
 timestamp within the same immutable world. Sum Equipment bonuses once
 per wearer, including only effects that actually started.
 
+For +1/+1 counter grants, retain each provider's position in ability
+order. When only the presence of each keyword matters, walk the active
+effects backwards. Track grants per controller and exclude a provider
+that grants a keyword only to other creatures. A second distinct provider
+can cover that exclusion. At a removal, preserve later grants and block
+earlier grants of the removed keywords on that recipient. Finish with a
+single pass over the creatures. Keep individual grants for counted
+instances and for effects that read a keyword during ordering.
+
 Use `legality_work::Rows<T>` for an ordinary variable-length table in
 state, selections, pending announcements and mana projections. Include
 nested records such as exile permissions and crew histories. The wrapper
