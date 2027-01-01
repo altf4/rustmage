@@ -1,0 +1,65 @@
+{
+  "name": "Sylvan Caryatid",
+  "catalogue_id": 19837,
+  "oracle_id": "13d4c46b-c2d6-44cc-a252-4a991d471854",
+  "facts_sha256": "4de1e38f3ffe7aca1887fd13ba5499bb0574c88dc720e7c374d679c88c04b228",
+  "physical_metadata_sha256": "ba28edf38e4f63589d5f3bc7ae0f0408f5c9eb57d90076109d0069fbf100e9d4",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/s/SylvanCaryatid.java",
+  "java_sha256": "cdca0e85e8307e7ca0604e4460e9fa92c72c6bf5b2ec5b6951a54dc317d56be6",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/DefenderAbility.java",
+      "sha256": "ad5269c8613d7ef2e18e64fb3ea53099a4649870fae2cc0a54ad80a50ca0755e"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/HexproofAbility.java",
+      "sha256": "dd6ceb5e1dac42ece34947ba678be1057bf0f4ecc5e5eb24fc1995763954259a"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/mana/AnyColorManaAbility.java",
+      "sha256": "00c9d147d7ae5aea30cf0213451ea9b3e4e78819226fe14ed5569c25549a8a11"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/release-notes-2013-09-16",
+  "scryfall_reference": {
+    "scryfall_id": "d40b65c1-b24d-492d-81b9-d8474ebdc08c",
+    "set": "ths",
+    "collector_number": "180",
+    "uri": "https://scryfall.com/card/ths/180/sylvan-caryatid?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/d40b65c1-b24d-492d-81b9-d8474ebdc08c",
+    "type_line": "Creature — Plant",
+    "source_page": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=true&order=set&page=2&q=set%3Aths+lang%3Aen+game%3Apaper&unique=prints",
+    "response_sha256": "a9c47d1b74e07cc07a420b13ef74926d557b5915c56fcf3e18e5c229a8b0753e",
+    "oracle_text_sha256": "1ff64c9531b0439b8d4ea6b2baa60011503e527ce57316c3feedb85810827bf3"
+  },
+  "complete": false
+}

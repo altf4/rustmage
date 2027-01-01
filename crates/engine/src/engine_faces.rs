@@ -1132,6 +1132,7 @@ impl Game {
         self.state.discard_sources.forget(id);
         self.state.scry_sources.forget(id);
         self.state.investigate_sources.forget(id);
+        self.state.entry_observers.forget(id);
         for rows in [
             &mut self.state.static_sources,
             &mut self.state.cast_sources,

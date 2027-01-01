@@ -1,0 +1,65 @@
+{
+  "name": "Prowler's Helm",
+  "catalogue_id": 19811,
+  "oracle_id": "603ef53f-6191-4229-b85f-adad6f4503ce",
+  "facts_sha256": "e8fdcba8010e588a3f634430d005ccdc7f4724901eb7da52d067113bb0ebe832",
+  "physical_metadata_sha256": "1b8b14922410dabce5ff077551dc0cdc0bc32a29c3ee7af7ff67765df6dbbf57",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/p/ProwlersHelm.java",
+  "java_sha256": "1dbf6090a0f61c0b29ccecc67baf2e68986053d3791cf8f9a6a62b67a7b0a23a",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/SimpleStaticAbility.java",
+      "sha256": "1c9a66a2159199adcaae9d4286a63b525791d4974175c39bba959fb1599fb789"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/costs/mana/GenericManaCost.java",
+      "sha256": "aa33b85567960c3a5eba6e72ee50b1ca29b7d26281235e3e1d4d5403f94029b5"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/combat/CantBeBlockedByCreaturesAttachedEffect.java",
+      "sha256": "c22aa096d4776feaf2849d7d49f20d01b4dd0c833ff473dd43c7608a23bb11c6"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/EquipAbility.java",
+      "sha256": "2110082abdb67e85629505ea5379fbf4205caf8df551d0cdf953a876e9eb051d"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/common/FilterCreaturePermanent.java",
+      "sha256": "ebef79caab4f0b7d08462e2b0d78b942871d82dfe547d22ba9851b4a744c6952"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/predicate/Predicates.java",
+      "sha256": "c5c8eea6d0ee1fb4d563abdf5045dce2dc779f9170cb8a476e07e0abdd9b8f98"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/release-notes-2013-09-16",
+  "scryfall_reference": {
+    "scryfall_id": "c100a22c-bf34-42b7-9339-4733698c0935",
+    "set": "ths",
+    "collector_number": "219",
+    "uri": "https://scryfall.com/card/ths/219/prowlers-helm?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/c100a22c-bf34-42b7-9339-4733698c0935",
+    "type_line": "Artifact — Equipment",
+    "source_page": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=true&order=set&page=2&q=set%3Aths+lang%3Aen+game%3Apaper&unique=prints",
+    "response_sha256": "a9c47d1b74e07cc07a420b13ef74926d557b5915c56fcf3e18e5c229a8b0753e",
+    "oracle_text_sha256": "6bc792107f2d477730d03f8fad4f02cbe0e22387a0591c5834d2b2935df20266"
+  },
+  "complete": false
+}

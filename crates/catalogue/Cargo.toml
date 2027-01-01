@@ -81,6 +81,7 @@ rustmage-cards-synthetic = { path = "../cards/synthetic", version = "=0.1.0" }
 rustmage-cards-tdc = { path = "../cards/tdc", version = "=0.1.0" }
 rustmage-cards-tdm = { path = "../cards/tdm", version = "=0.1.0" }
 rustmage-cards-thb = { path = "../cards/thb", version = "=0.1.0" }
+rustmage-cards-ths = { path = "../cards/ths", version = "=0.1.0" }
 rustmage-cards-tla = { path = "../cards/tla", version = "=0.1.0" }
 rustmage-cards-tle = { path = "../cards/tle", version = "=0.1.0" }
 rustmage-cards-tmc = { path = "../cards/tmc", version = "=0.1.0" }

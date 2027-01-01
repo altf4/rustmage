@@ -302,7 +302,11 @@ impl<'g> Search<'_, 'g> {
         let modes = if let Some(modes) = shared.and_then(OnceCell::get) {
             modes
         } else {
-            let found = w.mana_moves_for(self.goal, None, None);
+            let found = if shared.is_some() {
+                w.priority_moves(self.goal)
+            } else {
+                w.mana_moves_for(self.goal, None, None)
+            };
             if let Some(cache) = shared
                 && !found.goal_specific
             {
@@ -333,6 +337,11 @@ impl<'g> Search<'_, 'g> {
         let mut priced: Vec<Option<usize>> = legality_work::table(None, modes.len());
         // All color choices of the same tap have one event. Whether
         // the producer sacrifices itself can change that event.
+        let reserved_tap = shared.and_then(|_| {
+            let (source, index, _, definition, ..) = self.goal.source.as_ref()?;
+            (definition.activation(*index).cost.tap && w.reference(source.card) == *source)
+                .then_some(source.card)
+        });
         let mut receipts = [None, None];
         for (index, step) in modes.iter().enumerate() {
             let source = step.resource;
@@ -350,7 +359,10 @@ impl<'g> Search<'_, 'g> {
                 last = Some(source);
                 receipts = [None, None];
             }
-            if step.proof != index {
+            // Identical producers can have different obligations in an
+            // activation. Price each physical copy even if its exemplar was
+            // reserved or unable to sacrifice itself.
+            if step.proof != index && self.goal.source.is_none() {
                 if let Some(prior) = priced[step.proof] {
                     let mut result = inventory.outputs[prior].clone();
                     result.source = source;
@@ -372,6 +384,9 @@ impl<'g> Search<'_, 'g> {
                         .cost
                 },
             );
+            if cost.tap && reserved_tap == Some(entry.id) {
+                continue;
+            }
             let sacrifice = cost.sacrifice || step.sacrifices_granted_source();
             if sacrifice
                 && (w.sacrifice_payment_prohibited(entry.id)

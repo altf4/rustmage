@@ -760,11 +760,9 @@ fn dawn_incubates_twice_for_its_controllers_lands_and_skyline_grants_reach_after
     cast(&mut game, skyline, None);
     settle(&mut game);
     assert_eq!(game.state.players[ACTIVE.index()].life, 25);
-    let token = game
-        .state
-        .objects
-        .iter()
-        .rposition(|object| {
+    let token = (0..game.state.objects.len())
+        .rfind(|&id| {
+            let object = &game.state.objects[id];
             object.card == Card::from_catalogue_id(6068) && object.zone == Zone::Battlefield
         })
         .unwrap() as CardId;

@@ -1,6 +1,27 @@
 //! Frozen state-based events and snapshot-owned legend choices (CR704/101.4).
 use super::*;
 
+#[cfg(feature = "test-support")]
+thread_local! {
+    static FULL_CHECKS: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
+#[cfg(feature = "test-support")]
+impl Game {
+    /// Differential tests can replay an independent branch through every
+    /// full SBA check. This switch never enters a game or a saved position.
+    pub fn with_full_sba_checks<T>(run: impl FnOnce() -> T) -> T {
+        struct Reset(bool);
+        impl Drop for Reset {
+            fn drop(&mut self) {
+                FULL_CHECKS.set(self.0);
+            }
+        }
+        let _reset = Reset(FULL_CHECKS.replace(true));
+        run()
+    }
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct LegendGroup {
@@ -52,6 +73,75 @@ impl SbaBatch {
                 * std::mem::size_of::<ObjectRef>()
     }
 }
+
+/// Filter only the creature death checks in one immutable SBA batch. Keep
+/// the proof local to the current world, including on a second pass after
+/// simultaneous deaths. Changing a provider can affect every recipient.
+struct LocalCreatureStats {
+    positive: [Option<Card>; 8],
+}
+
+impl LocalCreatureStats {
+    fn for_batch(state: &State) -> Option<Self> {
+        #[cfg(feature = "test-support")]
+        if FULL_CHECKS.get() {
+            return None;
+        }
+        // Layer 7 setters, animations, switches and live effects use roles.
+        // Other bonuses can come from copies, attachments, chosen values,
+        // self grants, named counters, or printed static providers. Pure
+        // replacements can change a future event but never the current stats.
+        (state.roles.is_none()
+            && state.copy_recipes.is_none()
+            && state.crew.is_none()
+            && state.attachment_sources.is_empty()
+            && state.self_granted_abilities.is_none()
+            && state.named_counters.is_none()
+            && state.entry_values.is_none()
+            && state.linked_choices.is_none()
+            && state.static_sources.iter().all(|&id| {
+                state.objects[id as usize]
+                    .card
+                    .static_fragments()
+                    .all(|fragment| {
+                        matches!(
+                            fragment,
+                            crate::cards::StaticAbilityFragment::Replacement(..)
+                        )
+                    })
+            }))
+        .then_some(Self {
+            positive: [None; 8],
+        })
+    }
+
+    fn survives(&mut self, object: &Object) -> bool {
+        // Even two identical tokens can have different damage and counters.
+        // Leave growth to the checked arithmetic in layered_stats. The only
+        // remaining modifier, a u64 +1/+1 count, cannot overflow an i32
+        // printed value widened to i128 or reduce positive toughness.
+        if object.deathtouch_since_sba
+            || object.damage != 0
+            || object.counters.minus_one != 0
+            || object.growth != Stats::default()
+        {
+            return false;
+        }
+        let card = object.card;
+        let slot = card.index() % self.positive.len();
+        if self.positive[slot] != Some(card) {
+            if !matches!(card.effect(), Effect::Creature(_, toughness) if toughness > 0)
+                || card.vehicle_stats().is_some()
+                || card.dynamic_stats().is_some()
+            {
+                return false;
+            }
+            self.positive[slot] = Some(card);
+        }
+        true
+    }
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
     /// Track attacked permanent types at each continuous-effect boundary.
@@ -190,10 +280,25 @@ impl Game {
         };
         // A batch observes one immutable battlefield. Reuse its layer evaluation
         // across creatures, but rebuild it after any batch changes the world.
+        let mut local = LocalCreatureStats::for_batch(&self.state);
         let characteristics = std::cell::OnceCell::new();
         let mut legends: [std::collections::BTreeMap<&'static str, Vec<ObjectRef>>; 2] =
             std::array::from_fn(|_| std::collections::BTreeMap::new());
-        for (index, object) in self.state.objects.iter().enumerate() {
+        let objects = &*self.state.objects;
+        #[cfg(feature = "test-support")]
+        if FULL_CHECKS.get() {
+            // Check the block masks against the full rows on the reference
+            // branch, without reserving a second table scan.
+            assert!(objects.sba_candidates().map(|(i, _)| i).eq(
+                objects.iter().enumerate().filter_map(|(i, object)| {
+                    (object.zone == Zone::Battlefield
+                        || object.is_token()
+                        || object.is_spell_copy())
+                    .then_some(i)
+                })
+            ));
+        }
+        for (index, object) in objects.sba_candidates() {
             let id = index as CardId;
             if object.is_token()
                 && !matches!(
@@ -219,13 +324,16 @@ impl Game {
             if object.zone != Zone::Battlefield {
                 continue;
             }
-            if self.battle_zero_defense_sba(id) {
+            let kinds = self.object_kinds(id, object);
+            let creature = kinds & crate::cards::CREATURE_KIND != 0;
+            let battle = kinds & crate::cards::BATTLE_KIND != 0;
+            if battle && self.battle_zero_defense_sba(id) {
                 batch.deaths.push(id);
             }
             if self.saga_sacrifice_required(id) {
                 batch.deaths.push(id);
             }
-            if self.current_kinds(id) & 64 != 0 && object.counters.loyalty == 0
+            if kinds & crate::cards::PLANESWALKER_KIND != 0 && object.counters.loyalty == 0
                 && !self.state.objects.iter().enumerate().any(|(provider, source)| {
                     let provider = provider as CardId;
                     source.controller == object.controller
@@ -235,12 +343,12 @@ impl Game {
                 }) {
                 batch.deaths.push(id);
             }
-            if self.current_kinds(id) & crate::cards::BATTLE_KIND != 0 && object.is_attached() {
+            if battle && object.is_attached() {
                 batch.detached.push(self.object_ref(id));
-            } else if ability_world::CharacteristicWorld::is_aura(self, id) {
+            } else if kinds & crate::cards::ENCHANTMENT_KIND != 0 && self.has_subtype(id, "Aura") {
                 // CR303.4d/704.5p: a creature Aura first becomes unattached;
                 // the next SBA sees the unattached Aura and puts it away.
-                if self.is_creature(id) && object.is_attached() {
+                if creature && object.is_attached() {
                     batch.detached.push(self.object_ref(id));
                 } else if !returned_auras::enchant_ability_available(self, id)
                     || !match (object.attached_to, object.attached_to_player) {
@@ -266,8 +374,7 @@ impl Game {
             } else if object.attached_to_player.is_some() {
                 batch.detached.push(self.object_ref(id));
             } else if let Some(target) = object.attached_to
-                && (self.is_creature(id)
-                    || !equipment::can_attach(self, self.object_ref(id), target))
+                && (creature || !equipment::can_attach(self, self.object_ref(id), target))
             {
                 batch.detached.push(self.object_ref(id));
             }
@@ -297,7 +404,7 @@ impl Game {
                     }
                 }
             }
-            if self.is_creature(id) {
+            if creature && !local.as_mut().is_some_and(|stats| stats.survives(object)) {
                 let query = characteristics
                     .get_or_init(|| self.characteristic_query().with_stat_provider_index());
                 let stats = query.stats(id);
@@ -385,12 +492,47 @@ impl Game {
             [Player::P0, Player::P1]
                 .into_iter()
                 .any(|player| self.needs_start_engines(player))
-                || self.state.objects.iter().enumerate().any(|(id, object)| {
+                || self.state.objects.battlefield().any(|(id, object)| {
                     self.battle_protector_update(id as CardId, object).is_some()
                 })
                 || self.collect_sba_batch().changes_state()
         })
     }
+    /// Passing priority once changes no inputs to CR 704. Compare at the
+    /// actual boundary, after the normal action hooks. Matching just revision
+    /// or object storage misses changes to e.g. life, stack, or trigger order.
+    pub(super) fn check_priority_boundary(&mut self, handoff: Option<&State>) {
+        self.settled_handoff = None;
+        #[cfg(feature = "test-support")]
+        if FULL_CHECKS.get() {
+            return self.state_based_actions();
+        }
+        if handoff.is_some_and(|s| s.objects.ptr_eq(&self.state.objects) && s == &self.state) {
+            return;
+        }
+        // Save the input, not the result. Reuse requires that the whole scan,
+        // trigger placement and subsequent hooks left that input unchanged.
+        // A second pass resolves the stack or advances a step and never hits.
+        if self.state.pending == Pending::Priority
+            && self.state.passes == 0
+            && !matches!(self.state.step, Step::Pregame | Step::Untap)
+            && self.state.sba_batch.is_none()
+            && self.state.entry_batch.is_none()
+            && self.state.transform_choices.is_none()
+            && self.state.pending_triggers.is_empty()
+            && self.state.ordering_triggers.is_empty()
+            && !self.state.ending_turn
+            && !legality_work::metered()
+            && !auto_tap::limits::active()
+        {
+            let mut expected = self.state.clone();
+            expected.priority = expected.priority.other();
+            expected.passes = 1;
+            self.settled_handoff = Some(std::sync::Arc::new(expected));
+        }
+        self.state_based_actions();
+    }
+
     pub(super) fn state_based_actions(&mut self) {
         if matches!(self.state.step, Step::Pregame | Step::Untap)
             || self.state.sba_batch.is_some()
@@ -414,8 +556,7 @@ impl Game {
             let protectors: Vec<_> = ability_evaluation::during_visit(self, || {
                 self.state
                     .objects
-                    .iter()
-                    .enumerate()
+                    .battlefield()
                     .filter_map(|(id, object)| self.battle_protector_update(id as CardId, object))
                     .collect()
             });
@@ -486,13 +627,8 @@ impl Game {
             // The check consumes this interval's deathtouch history, even when
             // indestructible prevents destruction. New entrants start clear.
             // Preserve shared hot rows when there is no history to consume.
-            if self
-                .state
-                .objects
-                .iter()
-                .any(|object| object.deathtouch_since_sba)
-            {
-                for object in &mut self.state.objects {
+            if self.state.objects.has_deathtouch_history() {
+                for object in self.state.objects.iter_mut() {
                     object.deathtouch_since_sba = false;
                 }
             }

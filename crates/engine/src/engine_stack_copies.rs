@@ -2477,8 +2477,10 @@ impl Game {
             return false;
         }
         let query = self.characteristic_query();
-        let mut candidates = legality_work::rows(&self.state.objects)
-            .iter()
+        let mut candidates = self
+            .state
+            .objects
+            .rows()
             .enumerate()
             .filter_map(|(id, object)| {
                 let id = id as CardId;

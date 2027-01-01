@@ -1,0 +1,40 @@
+{
+  "name": "@token/ths-elemental",
+  "catalogue_id": 19856,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "5cb2383311a73f7c189507394197a7bfaa93103bf6e0a0982dddc883a9f6005c",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage/src/main/java/mage/game/permanent/token/MasterOfWavesElementalToken.java",
+  "java_sha256": "b19394ce325c86e0632caa97cb3dedeac04723dd64c20f98051bc11ef9766267",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/release-notes-2013-09-16",
+  "scryfall_reference": {
+    "scryfall_id": "f0e68ed9-d863-4822-b281-e184f3d62faa",
+    "set": "tths",
+    "collector_number": "5",
+    "uri": "https://scryfall.com/card/tths/5/elemental?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/f0e68ed9-d863-4822-b281-e184f3d62faa",
+    "type_line": "Token Creature — Elemental",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Atths+lang%3Aen+game%3Apaper&unique=prints&order=set&include_extras=true",
+    "response_sha256": "e6f194c0222d3effae92aa51e1fa622cf35477637e667ff531c3a42884424669",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "complete": false
+}

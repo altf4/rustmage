@@ -547,6 +547,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "rustmage-cards-ths"
+version = "0.1.0"
+dependencies = [
+ "rustmage-card-types",
+]
+
+[[package]]
 name = "rustmage-cards-tla"
 version = "0.1.0"
 dependencies = [
@@ -697,6 +704,7 @@ dependencies = [
  "rustmage-cards-tdc",
  "rustmage-cards-tdm",
  "rustmage-cards-thb",
+ "rustmage-cards-ths",
  "rustmage-cards-tla",
  "rustmage-cards-tle",
  "rustmage-cards-tmc",
