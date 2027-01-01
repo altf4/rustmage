@@ -37,32 +37,38 @@ pub(super) fn no_mana_producers(game: &Game) -> bool {
         return false;
     }
     for (id, object) in legality_work::rows(&state.objects).iter().enumerate() {
-        let card = object.card;
+        // Match the payer's off-board resources in from_game_with_convoke.
+        // A hidden card's identity must not change work or truncate a menu.
         match object.zone {
-            Zone::Battlefield => {
-                if card.mana_color().is_some()
-                    || card.printed_intrinsic_mana_colors().next().is_some()
-                    || card.borrows_activations()
-                    || game.current_kinds(id as CardId) & crate::cards::LAND_KIND != 0
-                    || card.static_fragments().any(|f| {
-                        matches!(
-                            f,
-                            StaticAbilityFragment::TapMana { .. }
-                                | StaticAbilityFragment::AttachmentMana { .. }
-                                | StaticAbilityFragment::AttachmentManaActivation(_)
-                        )
-                    })
-                {
-                    return false;
-                }
-            }
+            Zone::Battlefield => {}
+            Zone::Hand if object.owner == state.priority => {}
+            Zone::Graveyard if object.owner == state.priority && object.is_card() => {}
             Zone::Command => return false,
-            Zone::Graveyard | Zone::Hand => {}
             _ => continue,
+        }
+        let card = object.card;
+        if object.zone == Zone::Battlefield
+            && (card.mana_color().is_some()
+                || card.printed_intrinsic_mana_colors().next().is_some()
+                || card.borrows_activations()
+                || game.current_kinds(id as CardId) & crate::cards::LAND_KIND != 0
+                || card.static_fragments().any(|f| {
+                    matches!(
+                        f,
+                        StaticAbilityFragment::TapMana { .. }
+                            | StaticAbilityFragment::AttachmentMana { .. }
+                            | StaticAbilityFragment::AttachmentManaActivation(_)
+                    )
+                }))
+        {
+            return false;
         }
         if legality_work::rows(card.activations())
             .iter()
-            .any(|ability| ability.mana_production().is_some())
+            .any(|ability| {
+                (object.zone == Zone::Battlefield || ability.source_zone() == object.zone)
+                    && ability.mana_production().is_some()
+            })
         {
             return false;
         }
