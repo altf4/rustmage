@@ -301,6 +301,7 @@ fn subtype_entry_grants_apply_to_simultaneous_entrants_including_each_provider()
         let moves = [first, second, ally, other, unrelated]
             .map(|id| branch.entry_move(id, Zone::Battlefield, false));
         branch.stage_entries(moves.into(), None);
+        branch.advance_entries();
         while matches!(branch.state.pending, Pending::EntryTimestamp { .. }) {
             choose(&mut branch, |action| {
                 matches!(action, Action::ChooseEntryTimestamp { .. })

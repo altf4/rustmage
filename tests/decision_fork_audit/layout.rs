@@ -772,7 +772,7 @@ const _: fn(target_library::LibraryChoiceSubject) = |subject| match subject {
 check_record!(
     target_library::AttackerPlacement,
     switch [],
-    replay [attackers, placements, remaining, ordered, pile]
+    replay [attackers, placed, remaining, ordered, pile]
 );
 
 check_record!(

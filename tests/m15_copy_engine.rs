@@ -119,3 +119,54 @@ fn exiling_a_graveyard_target_uses_its_owners_cda_and_an_invalid_target_gains_no
     assert_eq!(g.state.players[p.index()].life, 23);
     assert_eq!(g.state.players[p.other().index()].life, 20);
 }
+
+#[test]
+fn land_type_setter_removes_a_copiable_ability_until_cleanup() {
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &COPY)]);
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let land = put(&mut game, p, "Cave of the Frost Dragon", Zone::Battlefield);
+    let warrior = put(&mut game, p, "Tidal Warrior", Zone::Battlefield);
+    act(
+        &mut game,
+        Action::AnnounceActivate {
+            card: land,
+            ability: 1,
+            counter_payment: Counters::default(),
+        },
+    );
+    pay(&mut game);
+    settle(&mut game);
+    let duplicate = copy(&mut game, Some(land));
+    assert_eq!(game.current_kinds(duplicate) & CREATURE_KIND, 0);
+    let bounce = inherited(&game, duplicate);
+    assert_eq!(bounce.len(), 1);
+    act(
+        &mut game,
+        Action::AnnounceActivate {
+            card: warrior,
+            ability: 0,
+            counter_payment: Counters::default(),
+        },
+    );
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(duplicate),
+        },
+    );
+    pay(&mut game);
+    settle(&mut game);
+    assert!(game.has_subtype(duplicate, "Island"));
+    assert!(!game.printed_abilities_available(duplicate));
+    assert!(
+        inherited(&game, duplicate).is_empty(),
+        "setting a land type removes copiable text"
+    );
+    reject(&mut game, bounce[0].clone());
+    game.begin_step(Step::Cleanup);
+    game.finish_cleanup();
+    game.begin_step(Step::Main1);
+    assert!(game.printed_abilities_available(duplicate));
+    assert_eq!(inherited(&game, duplicate), bounce);
+}
