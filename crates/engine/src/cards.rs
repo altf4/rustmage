@@ -3269,6 +3269,9 @@ pub enum EffectChoiceKind {
     },
     /// Non-targeted selection of controlled permanents for the resolving source's linked exile.
     ExileControlledLinked,
+    /// Exile one exact opponent from the equipped creature's blocking event.
+    /// Retain a face-up card only for this ability's linked effects.
+    ExileBlockingOpponentLinked(u16),
     ExileGraveyardLinked,
     /// Internal reservation for the exact permanent that granted an ability.
     ExileGrantingAttachment,
@@ -16644,6 +16647,8 @@ pub enum TriggerCondition {
     EquippedCreatureBecomesBlocked,
     /// The exact equipped attacker acquires one or more colorless blockers in one event.
     EquippedCreatureBecomesBlockedByColorless,
+    /// One trigger for all new combat opponents of the bearer in one event.
+    EquippedCreatureBlocksOrBecomesBlocked,
     /// One event for each controlled attacker of this subtype newly blocked.
     ControlledSubtypeBecomesBlocked(&'static str),
     ControlledCreatureBecomesBlocked,

@@ -7704,6 +7704,7 @@ impl Game {
                         choice.kind,
                         EffectChoiceKind::ReturnToHand
                             | EffectChoiceKind::ReturnCombatDamageContributor
+                            | EffectChoiceKind::ExileBlockingOpponentLinked(_)
                             | EffectChoiceKind::MoveFaceUpExileToGraveyard { .. }
                             | EffectChoiceKind::MoveExiledAdventureToGraveyard { .. }
                             | EffectChoiceKind::DamageChosenPermanent(_)
@@ -7893,6 +7894,7 @@ impl Game {
                         | EffectChoiceKind::ExileCreatureAndGraveyard
                         | EffectChoiceKind::ExileControlled
                         | EffectChoiceKind::ExileControlledLinked
+                        | EffectChoiceKind::ExileBlockingOpponentLinked(_)
                         | EffectChoiceKind::CoverUpGraveyardCard
                         | EffectChoiceKind::CoverUpSearch { .. }
                         | EffectChoiceKind::NamedSearch { .. }

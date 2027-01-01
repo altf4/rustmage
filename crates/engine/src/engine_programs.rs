@@ -2136,6 +2136,7 @@ impl Game {
                     | TriggerCondition::SourceOrEquippedCreatureBecomesBlocked
                     | TriggerCondition::EquippedCreatureBecomesBlocked
                     | TriggerCondition::EquippedCreatureBecomesBlockedByColorless
+                    | TriggerCondition::EquippedCreatureBlocksOrBecomesBlocked
                     | TriggerCondition::ControlledSubtypeBecomesBlocked(_)
                     | TriggerCondition::ControlledCreatureBecomesBlocked
                     | TriggerCondition::ControlledKeywordCreatureBecomesBlocked(_)
@@ -5427,6 +5428,7 @@ impl Game {
                             TriggerCondition::SourceOrEquippedCreatureBecomesBlocked
                                 | TriggerCondition::EquippedCreatureBecomesBlocked
                                 | TriggerCondition::EquippedCreatureBecomesBlockedByColorless
+                                | TriggerCondition::EquippedCreatureBlocksOrBecomesBlocked
                                 | TriggerCondition::ControlledSubtypeBecomesBlocked(_)
                                 | TriggerCondition::ControlledCreatureBecomesBlocked
                                 | TriggerCondition::ControlledKeywordCreatureBecomesBlocked(_)
@@ -5436,9 +5438,38 @@ impl Game {
             .map(|id| self.object_view(id))
             .collect();
         let mut colorless_blocked = None;
+        let mut opponents = None;
         for source in sources {
             for (index, ability) in source.trigger_templates() {
                 let event = ability.condition.event();
+                if event == TriggerCondition::EquippedCreatureBlocksOrBecomesBlocked {
+                    if let Some(bearer) = source.attached_to
+                        && self.equipment_attached_to(source.id, bearer)
+                        && let Some(others) = opponents
+                            .get_or_insert_with(|| self.new_block_opponents(first_new_block))
+                            .get(linear::identity(Some(bearer)))
+                        && self.queue_trigger(&source, index)
+                    {
+                        // A later control change, detachment, or removal from
+                        // combat cannot change the set referred to by "those".
+                        self.state
+                            .pending_trigger_mut()
+                            .set_event_object(EventObjectView {
+                                object: bearer,
+                                facts: EventObjectFacts::BlockingOpponents,
+                                semantic_objects: Some(Box::new(
+                                    others
+                                        .iter()
+                                        .copied()
+                                        .map(DamageSourceRef::Object)
+                                        .collect(),
+                                )),
+                                conniver_creature: None,
+                                subtype_lki: None,
+                            });
+                    }
+                    continue;
+                }
                 if event == TriggerCondition::EquippedCreatureBecomesBlockedByColorless {
                     if let Some(bearer) = source.attached_to
                         && ability_world::CharacteristicWorld::equipment_attached_to(
@@ -5496,6 +5527,25 @@ impl Game {
                 }
             }
         }
+    }
+
+    /// Each newly established edge contributes to one attacker and one
+    /// blocker. Multiple pieces of Equipment consult the same event index.
+    fn new_block_opponents(&self, first_new_block: usize) -> linear::IdMap<Vec<ObjectRef>> {
+        let mut opponents = linear::IdMap::<Vec<ObjectRef>>::default();
+        let edges = &self.state.blocks[first_new_block..];
+        legality_work::relation_reads(edges.len());
+        for &(blocker, attacker) in edges {
+            let blocker = self.object_ref(blocker);
+            let attacker = self.object_ref(attacker);
+            opponents
+                .entry(linear::identity(Some(blocker)))
+                .push(attacker);
+            opponents
+                .entry(linear::identity(Some(attacker)))
+                .push(blocker);
+        }
+        opponents
     }
 
     fn attackers_with_new_colorless_blockers(&self, first_new_block: usize) -> linear::IdSet {

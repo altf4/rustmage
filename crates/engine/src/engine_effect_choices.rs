@@ -453,11 +453,22 @@ impl Game {
                     }
                     None
                 }
-                K::ReturnCombatDamageContributor => {
+                K::ReturnCombatDamageContributor | K::ExileBlockingOpponentLinked(_) => {
                     if let Some(event) = &item.event_object
-                        && matches!(event.facts, EventObjectFacts::CombatDamageCohort { .. })
+                        && matches!(
+                            (choice.kind, &event.facts),
+                            (
+                                K::ReturnCombatDamageContributor,
+                                EventObjectFacts::CombatDamageCohort { .. }
+                            ) | (
+                                K::ExileBlockingOpponentLinked(_),
+                                EventObjectFacts::BlockingOpponents
+                            )
+                        )
                     {
-                        picks.cohort.insert(linear::identity(Some(event.object)));
+                        if choice.kind == K::ReturnCombatDamageContributor {
+                            picks.cohort.insert(linear::identity(Some(event.object)));
+                        }
                         if let Some(sources) = &event.semantic_objects {
                             for &source in sources.iter() {
                                 if let DamageSourceRef::Object(object) = source {
@@ -777,7 +788,11 @@ impl Game {
         if choice.kind == EffectChoiceKind::KeepSharedCreatureTypes {
             return self.keep_shared_type_candidate(choice, object);
         }
-        if choice.kind == EffectChoiceKind::ReturnCombatDamageContributor {
+        if matches!(
+            choice.kind,
+            EffectChoiceKind::ReturnCombatDamageContributor
+                | EffectChoiceKind::ExileBlockingOpponentLinked(_)
+        ) {
             let item = &match self.state.resolving.as_ref() {
                 Some(value) => value,
                 None => return false,
@@ -5183,13 +5198,15 @@ impl Game {
         if matches!(
             choice.kind,
             EffectChoiceKind::ExileControlledLinked
+                | EffectChoiceKind::ExileBlockingOpponentLinked(_)
                 | EffectChoiceKind::ExileGraveyardLinked
                 | EffectChoiceKind::ExileFromHandLinked
                 | EffectChoiceKind::ExileFromHandLinkedFaceDownLook
         ) {
             let item = self.state.active_resolution().item.clone();
             let origin = match choice.kind {
-                EffectChoiceKind::ExileControlledLinked => Zone::Battlefield,
+                EffectChoiceKind::ExileControlledLinked
+                | EffectChoiceKind::ExileBlockingOpponentLinked(_) => Zone::Battlefield,
                 EffectChoiceKind::ExileGraveyardLinked => Zone::Graveyard,
                 EffectChoiceKind::ExileFromHandLinked
                 | EffectChoiceKind::ExileFromHandLinkedFaceDownLook => Zone::Hand,
@@ -5205,6 +5222,12 @@ impl Game {
                 })
                 .map(|object| object.card)
                 .collect::<Vec<_>>();
+            if let EffectChoiceKind::ExileBlockingOpponentLinked(link) = choice.kind {
+                let events = self.move_objects_raw(&ids, Zone::Exile);
+                self.remember_ability_linked_exile_events(&item, link, &events);
+                self.finish_zone_events(&events, &[]);
+                return false;
+            }
             let viewers = (choice.kind == EffectChoiceKind::ExileFromHandLinkedFaceDownLook)
                 .then_some(1 << item.controller.index());
             self.exile_objects_linked_with_visibility(&item, &ids, viewers);

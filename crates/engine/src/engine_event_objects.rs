@@ -94,6 +94,9 @@ pub enum EventObjectFacts {
     DamagePrevented {
         amount: u128,
     },
+    /// The primary object is the equipped creature. Its semantic references
+    /// are exactly the other creatures in this blocking event.
+    BlockingOpponents,
     /// The event object's primary and semantic references are its combat damage contributors.
     CombatDamageCohort {
         battle: Option<ObjectRef>,
@@ -1008,6 +1011,7 @@ impl Game {
                     | EventObjectFacts::DamagePrevented { .. }
                     | EventObjectFacts::DamageActorAtEvent(_)
                     | EventObjectFacts::CombatDamageCohort { .. }
+                    | EventObjectFacts::BlockingOpponents
                     | EventObjectFacts::DefenderAttackDepartures(_)
                     | EventObjectFacts::BlockersAtSourceDeparture(_)
                     | EventObjectFacts::DepartureManaValue(_)
