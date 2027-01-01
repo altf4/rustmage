@@ -142,3 +142,92 @@ fn different_subtypes_stack_on_a_changeling_and_follow_a_projected_sacrifice() {
         }
     );
 }
+
+#[test]
+fn subtype_totals_keep_signed_capacity_checks_in_provider_order() {
+    let p = Player::P0;
+    for first in [true, false] {
+        let mut g = scenario(p);
+        let mut providers = ["Merfolk Mistbinder", "Geth, Thane of Contracts"];
+        if !first {
+            providers.reverse();
+        }
+        for name in providers {
+            put(&mut g, p, name, Zone::Battlefield);
+        }
+        let sneak = put(&mut g, p, "River Sneak", Zone::Battlefield);
+        g.state.objects[sneak as usize].growth.power = i128::MAX - 1;
+        // The first +1 must fail even though the later -1 would cancel it.
+        let view = g.try_observe(p.other());
+        if first {
+            assert!(matches!(view, Err(Error::CapacityExceeded(_))));
+        } else {
+            assert_eq!(stats(&g, sneak).0, i128::MAX);
+            assert_eq!(
+                view.unwrap()
+                    .objects
+                    .iter()
+                    .find(|o| o.id == sneak)
+                    .unwrap()
+                    .power,
+                i128::MAX
+            );
+        }
+    }
+}
+
+#[test]
+fn subtype_bonus_precedes_two_negative_modifiers_at_minimum_power() {
+    let p = Player::P0;
+    let mut g = scenario(p);
+    put(&mut g, p, "Merfolk Mistbinder", Zone::Battlefield);
+    for owner in [p, p.other()] {
+        put(&mut g, owner, "Kaervek, the Spiteful", Zone::Battlefield);
+    }
+    let sneak = put(&mut g, p, "River Sneak", Zone::Battlefield);
+    g.state.objects[sneak as usize].growth = Stats {
+        power: i128::MIN,
+        toughness: 2,
+    };
+    let direct = g.characteristic_query().stats(sneak);
+    assert_eq!(
+        direct,
+        Stats {
+            power: i128::MIN,
+            toughness: 2
+        }
+    );
+    let indexed = g.characteristic_query().with_stat_provider_index();
+    assert_eq!(indexed.stats(sneak), direct);
+}
+
+#[test]
+fn mixed_and_union_filters_share_the_layer_four_census_with_subtype_bonuses() {
+    let p = Player::P0;
+    for name in ["Depala, Pilot Exemplar", "Kaheera, the Orphanguard"] {
+        for n in [40usize, 171] {
+            let mut g = scenario(p);
+            let group: Vec<_> = (0..n)
+                .map(|_| put(&mut g, p, "Merfolk Mistbinder", Zone::Battlefield))
+                .collect();
+            put(&mut g, p, name, Zone::Battlefield);
+            let changeling = put(&mut g, p, "Universal Automaton", Zone::Battlefield);
+            Game::take_layered_stat_work();
+            Game::limit_next_legality_check(200 * g.state.objects.len());
+            g.check_work(|| {
+                let query = g.characteristic_query();
+                for &id in &group {
+                    assert_eq!(query.stats(id), Stats::from(n as i128 + 1));
+                }
+                // The union applies once, even to a creature of all creature types.
+                assert_eq!(query.stats(changeling), Stats::from(n as i128 + 2));
+            })
+            .unwrap_or_else(|_| panic!("repeated work at {n} with {name}"));
+            let (visits, _) = Game::take_layered_stat_work();
+            assert!(
+                visits <= 4 * n,
+                "{visits} provider visits for {n} with {name}"
+            );
+        }
+    }
+}
