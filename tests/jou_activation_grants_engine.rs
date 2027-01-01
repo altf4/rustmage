@@ -84,3 +84,82 @@ fn priority_menu_visits_only_matching_grants_per_recipient() {
         }
     }
 }
+
+#[test]
+fn activation_grants_preserve_order_layers_and_live_mana_providers() {
+    let template = Card::from_name("Opt").unwrap();
+    let _rules = fixture_rules::activate(&[(template, &FIGHT)]);
+    let p = Player::P1;
+    let mut g = scenario(p);
+    let a = put(&mut g, p, "Grizzly Bears", Zone::Battlefield);
+    let b = put(&mut g, p, "Hill Giant", Zone::Battlefield);
+    let provider = put(&mut g, p, "Short Bow", Zone::Battlefield);
+    let shared = g.next_role_timestamp();
+    grant(&mut g, template, b, shared);
+    grant(&mut g, template, a, shared);
+    let time = g.next_role_timestamp();
+    g.grant_recipient_ability(
+        g.object_ref(provider),
+        template,
+        SelfGrantedAbilityKind::ControlledPermanentTapMana {
+            kinds: CREATURE_KIND,
+            colors: colors::GREEN,
+        },
+        time,
+        None,
+    );
+    let late = g.next_role_timestamp();
+    grant(&mut g, template, b, late);
+    let make = |card, grant_timestamp| Action::AnnounceSelfGrantedAbility {
+        source: g.object_ref(card),
+        grant_timestamp,
+        counter_payment: Counters::default(),
+    };
+    let first = make(a, shared);
+    let second = make(b, shared);
+    let last = make(b, late);
+    let fights = |g: &Game| {
+        g.legal_actions()
+            .into_iter()
+            .filter(|a| matches!(a, Action::AnnounceSelfGrantedAbility { .. }))
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(fights(&g), [first.clone(), second.clone(), last.clone()]);
+    // No surrounding menu or cache is required for direct checks.
+    let mut seen = Vec::new();
+    assert!(g.visit_self_granted_activations(b, p, true, &mut |action| {
+        seen.push(action);
+        true
+    }));
+    assert_eq!(seen, [second.clone()]);
+    let tap = Action::TapGrantedMana {
+        card: b,
+        grantor: g.object_ref(provider),
+        production: [0, 0, 0, 0, 1, 0],
+    };
+    assert!(g.legal_actions().contains(&tap));
+    let saved = g.snapshot();
+    let index = g.legal_actions().iter().position(|a| *a == last).unwrap();
+    let mut indexed = g.clone();
+    indexed.apply_index(p, g.revision(), index).unwrap();
+    act(&mut g, last.clone());
+    assert_eq!(indexed.snapshot(), g.snapshot());
+    g.restore(&saved).unwrap();
+    g.change_controller(g.object_ref(provider), p.other());
+    reject(&mut g, tap);
+    assert_eq!(fights(&g), [first.clone(), second, last]);
+    let aura = put(&mut g, p, "Witness Protection", Zone::Battlefield);
+    g.state.objects[aura as usize].attached_to = Some(g.object_ref(b));
+    let latest = g.next_role_timestamp();
+    grant(&mut g, template, b, latest);
+    let surviving = Action::AnnounceSelfGrantedAbility {
+        source: g.object_ref(b),
+        grant_timestamp: latest,
+        counter_payment: Counters::default(),
+    };
+    assert_eq!(fights(&g), [first.clone(), surviving.clone()]);
+    g.move_object(a, Zone::Exile);
+    g.move_object(a, Zone::Battlefield);
+    reject(&mut g, first);
+    assert_eq!(fights(&g), [surviving]);
+}

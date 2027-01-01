@@ -103,6 +103,7 @@ struct Layers {
     named_counters: Option<Vec<usize>>,
     attachments: Option<Rc<linear::IdMap<Vec<CardId>>>>,
     protection_rows: Option<Rc<linear::IdMap<Vec<usize>>>>,
+    activation_grants: Option<Rc<ActivationGrants>>,
     animations_by_recipient: Option<ExactRecipientRows>,
     characteristic_attachments: Option<ExactRecipientRows>,
     source_linked_characteristics: Option<ExactRecipientRows>,
@@ -236,6 +237,7 @@ pub(super) fn during_visit<T>(
             named_counters: None,
             attachments: None,
             protection_rows: None,
+            activation_grants: None,
             animations_by_recipient: None,
             characteristic_attachments: None,
             source_linked_characteristics: None,
@@ -769,6 +771,60 @@ pub(super) fn attached_objects<W: CharacteristicWorld + ?Sized>(
         legality_work::charge(1);
         Some(id)
     })
+}
+
+#[derive(Default)]
+struct ActivationGrants {
+    by_recipient: linear::IdMap<Vec<usize>>,
+    controlled_mana: Vec<usize>,
+}
+
+/// Priority checks each permanent for both a mana grant from a provider
+/// (None) and activations granted to that exact object (Some). Keep each
+/// list in acquisition order. Durations and layer checks stay in the caller.
+pub(super) fn activation_grants<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    recipient: Option<ObjectRef>,
+) -> impl Iterator<Item = &self_granted::Row> {
+    let rows = world.game().state.self_granted_abilities.as_deref();
+    let index = rows.filter(|rows| !rows.is_empty()).and_then(|rows| {
+        current_owner(world.characteristic_row_owner()?, |layers| {
+            Rc::clone(layers.activation_grants.get_or_insert_with(|| {
+                let mut index = ActivationGrants::default();
+                for (position, row) in rows.iter().enumerate() {
+                    if row.kind.activation().is_some() {
+                        index
+                            .by_recipient
+                            .entry(linear::identity(Some(row.recipient)))
+                            .push(position);
+                    } else if row.kind.controlled_tap_mana().is_some() {
+                        index.controlled_mana.push(position);
+                    }
+                }
+                Rc::new(index)
+            }))
+        })
+    });
+    let fallback = rows
+        .filter(|_| index.is_none())
+        .into_iter()
+        .flatten()
+        .filter(move |row| match recipient {
+            Some(object) => row.recipient == object && row.kind.activation().is_some(),
+            None => row.kind.controlled_tap_mana().is_some(),
+        });
+    let mut next = 0;
+    let indexed = std::iter::from_fn(move || {
+        let index = index.as_ref()?;
+        let positions = match recipient {
+            Some(_) => index.by_recipient.get(linear::identity(recipient))?,
+            None => &index.controlled_mana,
+        };
+        let &position = positions.get(next)?;
+        next += 1;
+        rows?.get(position)
+    });
+    indexed.chain(fallback)
 }
 
 /// A target search may inspect every permanent in the same immutable visit.
