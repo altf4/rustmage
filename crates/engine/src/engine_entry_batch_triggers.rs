@@ -246,10 +246,10 @@ impl Game {
         self.stage_copy_creation(controller, recipe, 1);
         self.run_program();
     }
-    pub(super) fn capture_owned_event_object_departures(
+    pub(super) fn capture_owned_event_object_departures<'a>(
         &mut self,
         before: &[&ObjectView],
-        departing_controller: impl Fn(ObjectRef) -> Option<Player>,
+        departing_view: impl Fn(ObjectRef) -> Option<&'a ObjectView>,
     ) {
         let mut equipment_subjects = Vec::new();
         let mut blocked_subjects = Vec::new();
@@ -285,9 +285,14 @@ impl Game {
                 }
                 if let EventObjectFacts::DamageDealtWithController { controller, .. } =
                     &mut event.facts
-                    && let Some(last) = departing_controller(event.object)
+                    && let Some(last) = departing_view(event.object)
                 {
-                    *controller = last;
+                    *controller = last.controller;
+                }
+                if let EventObjectFacts::PlusOneCounters(count) = &mut event.facts
+                    && let Some(last) = departing_view(event.object)
+                {
+                    *count = last.counters.plus_one;
                 }
                 event.capture_subject_characteristics(before);
                 if let EventObjectFacts::DefenderAttackDepartures(saved) = &mut event.facts {

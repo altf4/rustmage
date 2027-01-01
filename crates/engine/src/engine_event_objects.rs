@@ -57,6 +57,8 @@ pub enum EventObjectFacts {
     DeathBatchPower(i128),
     /// Refresh at departure for a program that reads the exact permanent at resolution.
     CounterTotal(u128),
+    /// Number of +1/+1 counters on the attack recipient, refreshed as it leaves.
+    PlusOneCounters(u64),
     /// Identity only; no private or unused event characteristics are captured.
     Identity,
     /// Exact physical cards that reached a graveyard in this discard event.
@@ -863,7 +865,7 @@ impl Game {
             }
         }
         // A packet held in a copy or a replacement choice also needs the
-        // dealer's last controller. Share the ordinary departure index.
+        // dealer's last controller or a bearer's counters. Share the index.
         let index = std::cell::OnceCell::new();
         let departures = || {
             index.get_or_init(|| {
@@ -881,7 +883,7 @@ impl Game {
         self.capture_owned_event_object_departures(&before, |object| {
             departures()
                 .get(linear::identity(Some(object)))
-                .map(|i| before[i].controller)
+                .map(|i| before[i])
         });
         if !ordinary {
             return;
@@ -1029,6 +1031,7 @@ impl Game {
                     | EventObjectFacts::CountersRemoved { .. }
                     | EventObjectFacts::ChosenCostCreaturePower(_)
                     | EventObjectFacts::LinkedExileCost(_)
+                    | EventObjectFacts::PlusOneCounters(_)
                     | EventObjectFacts::BattlefieldName(_)
                     | EventObjectFacts::RevealedCostCreature { .. } => {
                         continue;

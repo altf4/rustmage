@@ -6007,6 +6007,22 @@ impl Game {
                             )
                         }) {
                             self.bind_trigger_damage_actor(recipient);
+                        } else if ability.program.iter().any(|instruction| {
+                            matches!(
+                                instruction,
+                                Instruction::SacrificeSourceIfAttachedCounters { .. }
+                            )
+                        }) {
+                            let count = self.counter_count(recipient.card, CounterKind::PlusOne);
+                            self.state
+                                .pending_trigger_mut()
+                                .set_event_object(EventObjectView {
+                                    object: recipient,
+                                    facts: EventObjectFacts::PlusOneCounters(count),
+                                    semantic_objects: None,
+                                    conniver_creature: None,
+                                    subtype_lki: None,
+                                });
                         } else if ability
                             .program
                             .iter()
@@ -9622,33 +9638,24 @@ impl Game {
                     );
                 }
                 Instruction::SacrificeSourceIfAttachedCounters { minimum } => {
-                    if self.attached_subject(&item).is_some_and(|id| {
-                        self.state.objects[id as usize].counters.plus_one >= minimum
-                    }) && self.on_battlefield(
-                        item.source
-                            .ok_or("instruction requires an object source")?
-                            .id,
-                    ) && self.object_ref(
-                        item.source
-                            .ok_or("instruction requires an object source")?
-                            .id,
-                    ) == item
-                        .source
-                        .ok_or("instruction requires an object source")?
-                        .object
-                        && self.state.objects[item
-                            .source
-                            .ok_or("instruction requires an object source")?
-                            .id as usize]
-                            .controller
-                            == item.controller
-                    {
-                        self.sacrifice_batch(&[(
-                            item.controller,
-                            item.source
-                                .ok_or("instruction requires an object source")?
-                                .id,
-                        )]);
+                    // Like the preceding counter instruction, follow the attacker
+                    // even if the Aura moves or the attacker stops being a creature.
+                    let count = if let Some(attack) = &item.attachment_trigger {
+                        // Phasing preserves both the exact incarnation and its counters.
+                        self.source_counter_quantity_live(attack.recipient, CounterKind::PlusOne)
+                            .or_else(|| {
+                                let event = item.event_object.as_ref()?;
+                                let EventObjectFacts::PlusOneCounters(last) = event.facts else {
+                                    return None;
+                                };
+                                (event.object == attack.recipient).then_some(last)
+                            })
+                    } else {
+                        self.attached_permanent(&item)
+                            .map(|id| self.counter_count(id, CounterKind::PlusOne))
+                    };
+                    if count.is_some_and(|n| n >= minimum) {
+                        self.sacrifice_exact_source(&item);
                     }
                 }
                 Instruction::Train => self.train(&item),
