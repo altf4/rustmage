@@ -22273,6 +22273,9 @@ impl Game {
                 Instruction::AllowControlledPlaneswalkerLoyaltyTwiceThisTurn => {
                     self.allow_controlled_planeswalker_loyalty_twice(item.controller);
                 }
+                Instruction::AddPlaneswalkerLoyaltyUseThisTurn => {
+                    self.add_planeswalker_loyalty_use(item.controller);
+                }
                 Instruction::ReturnCreaturesWithoutSubtype(_)
                 | Instruction::ReturnCreaturesWithoutSubtypes(_)
                 | Instruction::ReturnNonlandsWithoutSubtypes(_) => {

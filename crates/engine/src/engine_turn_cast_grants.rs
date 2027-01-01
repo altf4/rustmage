@@ -65,6 +65,9 @@ pub struct PlayerCastGrantsView {
     pub graveyard_spells_and_exile_cards: bool,
     #[serde(skip_serializing_if = "is_false")]
     pub controlled_planeswalker_loyalty_twice: bool,
+    /// Cumulative extra uses, including walkers acquired later this turn.
+    #[serde(skip_serializing_if = "is_zero_u64")]
+    pub additional_planeswalker_loyalty_uses: u64,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -383,6 +386,15 @@ impl Game {
         self.player_turn_cast_grants_mut(player)
             .ordinary
             .controlled_planeswalker_loyalty_twice = true;
+    }
+    pub(super) fn add_planeswalker_loyalty_use(&mut self, player: Player) {
+        let count = &mut self
+            .player_turn_cast_grants_mut(player)
+            .ordinary
+            .additional_planeswalker_loyalty_uses;
+        *count = count
+            .checked_add(1)
+            .capacity("extra loyalty permissions exhausted");
     }
     pub(super) fn turn_graveyard_spells_and_exile_cards(&self, player: Player) -> bool {
         self.player_cast_grants_view(player.index())

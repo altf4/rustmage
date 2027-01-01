@@ -270,7 +270,10 @@ impl Game {
                 .as_ref()
                 .is_some_and(|r| r.replay.is_some())
         {
-            self.state.players[item.controller.index()].loyalty_ability_activated_this_turn = true;
+            let player = &mut self.state.players[item.controller.index()];
+            player.loyalty_ability_activated_this_turn = true;
+            player.planeswalker_loyalty_activated_this_turn |= identity.facts.battlefield
+                && identity.facts.kinds & crate::cards::PLANESWALKER_KIND != 0;
             self.capture_delayed_activation_copies(
                 item,
                 TriggerCondition::DelayedInstantSorceryOrLoyalty,

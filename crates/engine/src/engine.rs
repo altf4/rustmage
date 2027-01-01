@@ -1152,32 +1152,30 @@ enum DamageDealtThisTurn {
 /// Exact permanent use count with separate two-use permissions for each seat.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-struct LoyaltyUsage(u8);
+struct LoyaltyUsage(u64);
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl LoyaltyUsage {
     const UNUSED: Self = Self(0);
-    const USES_MASK: u8 = 0b11;
-    const PERMISSION_SHIFT: usize = 2;
+    // The low two bits belong to nonadditive twice-per-turn permissions.
+    const PERMISSIONS: u64 = 0b11;
+    const USE: u64 = Self::PERMISSIONS + 1;
 
-    fn can_activate(self, player: Player) -> bool {
-        match self.count() {
-            0 => true,
-            1 => self.0 & Self::permission(player) != 0,
-            _ => false,
-        }
+    fn can_activate(self, player: Player, additional: u64) -> bool {
+        let second = u64::from(self.0 & Self::permission(player) != 0);
+        self.count().saturating_sub(additional) <= second
     }
 
-    fn count(self) -> u8 {
-        self.0 & Self::USES_MASK
+    fn count(self) -> u64 {
+        self.0 / Self::USE
     }
 
     fn used(self) -> bool {
         self.count() != 0
     }
 
-    fn permission(player: Player) -> u8 {
-        1 << (Self::PERMISSION_SHIFT + player.index())
+    fn permission(player: Player) -> u64 {
+        1 << player.index()
     }
 
     fn enable_two(&mut self, player: Player) {
@@ -1185,13 +1183,14 @@ impl LoyaltyUsage {
     }
 
     fn record_use(&mut self) {
-        if self.count() < 2 {
-            self.0 += 1;
-        }
+        self.0 = self
+            .0
+            .checked_add(Self::USE)
+            .capacity("loyalty use count exhausted");
     }
 
     fn uses_with_extra_permission(self) -> Option<u8> {
-        (self.0 & !Self::USES_MASK != 0).then(|| self.count())
+        (self.0 & Self::PERMISSIONS != 0).then(|| self.count().min(2) as u8)
     }
 
     fn twice_allowed_for(self) -> Option<[bool; 2]> {
@@ -1309,6 +1308,7 @@ struct PlayerState {
     surveilled_this_turn: bool,
     committed_crime_this_turn: bool,
     loyalty_ability_activated_this_turn: bool,
+    planeswalker_loyalty_activated_this_turn: bool,
     legend_rule_ignored_this_turn: bool,
     damage_received_this_turn: u128,
     noncombat_damage_last_turn: bool,
@@ -3837,9 +3837,12 @@ pub struct ObjectView {
     /// Loyalty use is shared by all of this exact permanent's abilities.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub loyalty_activated_this_turn: bool,
-    /// Number used when this exact permanent has the two-activation limit.
+    /// Number of the ordinary two uses consumed when permitted to activate twice.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub loyalty_uses_with_two_allowed: Option<u8>,
+    /// Exact use count beyond the first, retained even if a permission ends.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub multiple_loyalty_uses: Option<u64>,
     /// P0/P1 permissions to activate twice, each still subject to the shared use count.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub loyalty_twice_allowed_for: Option<[bool; 2]>,
@@ -4152,6 +4155,8 @@ pub struct PlayerView {
     #[serde(skip_serializing_if = "is_false")]
     pub committed_crime_this_turn: bool,
     pub loyalty_ability_activated_this_turn: bool,
+    #[serde(skip_serializing_if = "is_false")]
+    pub planeswalker_loyalty_activated_this_turn: bool,
     pub legend_rule_ignored_this_turn: bool,
     pub noncombat_damage_this_turn: bool,
     /// All settled damage to this player this turn, including spell and emblem sources.
@@ -5574,6 +5579,7 @@ impl Game {
             surveilled_this_turn: false,
             committed_crime_this_turn: false,
             loyalty_ability_activated_this_turn: false,
+            planeswalker_loyalty_activated_this_turn: false,
             legend_rule_ignored_this_turn: false,
             damage_received_this_turn: 0,
             noncombat_damage_last_turn: false,
@@ -16237,6 +16243,7 @@ impl Game {
             player.surveilled_this_turn = false;
             player.committed_crime_this_turn = false;
             player.loyalty_ability_activated_this_turn = false;
+            player.planeswalker_loyalty_activated_this_turn = false;
             player.noncombat_damage_last_turn = took_noncombat_damage;
             player.damage_received_this_turn = 0;
             player.noncombat_damage_dealt_by_color_this_turn = [0; 5];
@@ -18708,6 +18715,8 @@ impl Game {
                 committed_crime_this_turn: s.players[i].committed_crime_this_turn,
                 loyalty_ability_activated_this_turn: s.players[i]
                     .loyalty_ability_activated_this_turn,
+                planeswalker_loyalty_activated_this_turn: s.players[i]
+                    .planeswalker_loyalty_activated_this_turn,
                 legend_rule_ignored_this_turn: s.players[i].legend_rule_ignored_this_turn,
                 noncombat_damage_this_turn: s
                     .turn_event_history

@@ -1300,6 +1300,9 @@ impl Game {
             }
             StepGuard::ScriedOrSurveilledThisTurn => p.scried_or_surveilled_this_turn,
             StepGuard::LoyaltyAbilityActivatedThisTurn => p.loyalty_ability_activated_this_turn,
+            StepGuard::NoPlaneswalkerLoyaltyActivatedThisTurn => {
+                !p.planeswalker_loyalty_activated_this_turn
+            }
             StepGuard::OpponentNoncombatDamageLastTurn => {
                 self.state.players[player.other().index()].noncombat_damage_last_turn
             }

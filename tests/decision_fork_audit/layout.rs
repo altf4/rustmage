@@ -385,7 +385,8 @@ check_record!(
         noncreature_prohibited_players_until_next_turn,
         own_spell_kinds_prohibited_next_turn, own_spell_kinds_prohibited_this_turn,
         next_noncreature_artifact_affinity, next_hand_instant_sorcery_return,
-        graveyard_spells_and_exile_cards, controlled_planeswalker_loyalty_twice
+        graveyard_spells_and_exile_cards, controlled_planeswalker_loyalty_twice,
+        additional_planeswalker_loyalty_uses
     ]
 );
 
@@ -405,7 +406,8 @@ check_record!(
         has_cast_spell_this_game, approach_casts, spell_mana_spent_this_turn, instant_sorcery_cast_this_turn,
         multicolored_cast_count, creature_spells_cast_this_turn, equip_activated_this_turn,
         cards_drawn_this_turn, scried_or_surveilled_this_turn, surveilled_this_turn, committed_crime_this_turn,
-        loyalty_ability_activated_this_turn, legend_rule_ignored_this_turn,
+        loyalty_ability_activated_this_turn, planeswalker_loyalty_activated_this_turn,
+        legend_rule_ignored_this_turn,
         damage_received_this_turn, noncombat_damage_last_turn,
         combat_damage_since_last_own_turn, noncombat_damage_dealt_by_color_this_turn,
         drew_in_own_draw_step, cards_discarded_this_turn, permanents_sacrificed_this_turn,

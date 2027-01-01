@@ -2682,6 +2682,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
             used_abilities: obj.used_abilities,
             loyalty_activated_this_turn: loyalty_usage.used(),
             loyalty_uses_with_two_allowed: loyalty_usage.uses_with_extra_permission(),
+            multiple_loyalty_uses: (loyalty_usage.count() > 1).then(|| loyalty_usage.count()),
             loyalty_twice_allowed_for: loyalty_usage.twice_allowed_for(),
             class_level: (obj.zone == Zone::Battlefield
                 && (obj.class_level > 1 || self.granted_subtypes(id).has(definition, "Class")))

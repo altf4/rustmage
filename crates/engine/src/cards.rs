@@ -10391,6 +10391,8 @@ pub enum Instruction {
     AllowSourceLoyaltyTwiceIfReturned,
     /// Set the maximum to two for planeswalkers the effect's controller controls this turn.
     AllowControlledPlaneswalkerLoyaltyTwiceThisTurn,
+    /// Each resolution gives the player one more use on each planeswalker they control.
+    AddPlaneswalkerLoyaltyUseThisTurn,
     /// Return selected permanents, skipping a following block if none actually return.
     ReturnToHandOrSkip {
         skip: usize,
@@ -15270,6 +15272,7 @@ pub enum StepGuard {
     GainedLife,
     ScriedOrSurveilledThisTurn,
     LoyaltyAbilityActivatedThisTurn,
+    NoPlaneswalkerLoyaltyActivatedThisTurn,
     OpponentNoncombatDamageLastTurn,
     /// The controller lost positive life during the immediately preceding turn.
     LostLifeLastTurn,
