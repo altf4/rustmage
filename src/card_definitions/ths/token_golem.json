@@ -1,0 +1,40 @@
+{
+  "name": "@token/ths-golem",
+  "catalogue_id": 19858,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "4fdca2e14a4635dd60be3577daa730319d16de9c173bbdadb7c910ed19aad956",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage/src/main/java/mage/game/permanent/token/HammerOfPurphorosGolemToken.java",
+  "java_sha256": "e7df989a6c7114d42de5d4b57b9fb7bc296e60dae55b22a3ff88bb227ccf30d9",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/release-notes-2013-09-16",
+  "scryfall_reference": {
+    "scryfall_id": "dcee70ef-6285-4f09-8a71-8b7960e8fa99",
+    "set": "tths",
+    "collector_number": "10",
+    "uri": "https://scryfall.com/card/tths/10/golem?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/dcee70ef-6285-4f09-8a71-8b7960e8fa99",
+    "type_line": "Token Enchantment Artifact Creature — Golem",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Atths+lang%3Aen+game%3Apaper&unique=prints&order=set&include_extras=true",
+    "response_sha256": "e6f194c0222d3effae92aa51e1fa622cf35477637e667ff531c3a42884424669",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "complete": false
+}

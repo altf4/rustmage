@@ -81,6 +81,14 @@ snow and generic. Switching an assignment moves capacity in chunks. It
 does not try permutations of taps. See [automatic mana payment](auto-tap.md)
 for the separate policy limits and return statuses.
 
+At priority, ordinary battlefield activations can share one check for
+the absence of mana producers. With an empty pool, reject an ability
+early only when every printed price still needs a mana symbol. Preserve
+alternative payment routes, symbol reductions and contributions. Count
+possible grants, and restrict hand and graveyard candidates to the payer's
+cards with abilities usable in that zone. A hidden card in the opponent's
+hand must not change the work needed to list the payer's activations.
+
 For proposal funding, equivalent sources share a proof while retaining
 individual identities. The bounded inventory considers up to 64 source
 classes and up to 16 entries in each grant or template list. Unmodified
@@ -253,6 +261,24 @@ Keep the shape of public snapshots stable. Charge borrowed lists from public
 records at the point of use. For example, a paid offer indexes its remaining
 objects once and reuses that index for both cost reductions and permission
 to spend any color.
+
+The [object store](../crates/engine/src/engine_object_store.rs) shares
+a directory of 32-row blocks. Each block holds a pointer-free array of
+`Copy` rows. A point write detaches the directory and the affected block
+if shared. A mutable iterator can detach every block it visits. The
+directory can grow when new tokens need slots. When applying a payment
+projection, borrow the directory once and compare each resource before
+writing it. Pages without changes stay shared. Refresh entry
+observers for objects whose zone or card identity changes.
+
+Each block tracks changed slots and refreshes its zone and state-based
+action masks on demand. Index only facts local to one object. Keep
+visibility checks, library order, continuous effects and projected mana
+worlds in the caller. Scans visit slots in ascending card ID order and
+reserve the same full-table allowance even with warm masks. Use
+`rows()` for an additional explicit scan that previously took a
+metered slice. Mask contents and refresh history are absent from equality
+and debug output. Snapshots share the same immutable blocks.
 
 For a borrowed slice or a temporary list, charge the scan at the point
 of use with `legality_work::rows`. If checks for multiple candidates

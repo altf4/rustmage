@@ -811,8 +811,9 @@ impl Game {
             let individual = linear::card_ids(&other);
             other.clear();
             other.extend(
-                legality_work::rows(&self.state.objects)
-                    .iter()
+                self.state
+                    .objects
+                    .rows()
                     .enumerate()
                     .filter_map(|(id, object)| {
                         let id = id as CardId;
@@ -850,7 +851,7 @@ impl Game {
             && !self.has_untap_rules()
         {
             let mut count = 0;
-            for object in &mut self.state.objects {
+            for object in self.state.objects.iter_mut() {
                 if object.zone == Zone::Battlefield && object.controller == active && object.untap()
                 {
                     count += 1;

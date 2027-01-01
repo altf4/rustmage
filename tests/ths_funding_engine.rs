@@ -72,10 +72,13 @@ fn hidden_cards_cannot_change_priority_funding_work_or_visible_choices() {
         (P, Zone::Library),
         (P, Zone::Hand),
     ] {
-        let [bear, orrery] = ["Bear Cub", "Chromatic Orrery"].map(|name| {
+        let games = ["Bear Cub", "Chromatic Orrery"].map(|name| {
             let mut game = base.clone();
             put(&mut game, owner, name, zone);
             check_unfunded(&game, &army);
+            (name, game)
+        });
+        let [bear, orrery] = games.map(|(name, game)| {
             Game::limit_next_legality_check(80 * game.state.objects.len());
             let menu = game.legal_action_space();
             assert!(!menu.manual_actions, "{owner:?} {zone:?} {name}");
@@ -90,6 +93,38 @@ fn hidden_cards_cannot_change_priority_funding_work_or_visible_choices() {
             );
         }
     }
+}
+
+#[test]
+fn empty_pool_does_not_rule_out_a_free_printed_alternative() {
+    const FLEXIBLE: CardRules = CardRules {
+        activated: &[ActivatedAbility::untargeted(
+            ActivationCost {
+                alternatives: &[ManaCost::ZERO],
+                ..ActivationCost::mana_and_tap(ManaCost::with_symbols(0, &[ChoiceColor::Red]))
+            },
+            &[Instruction::draw(1)],
+        )],
+        ..DRAW
+    };
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &FLEXIBLE)]);
+    let (mut game, army) = empty_pool_army(1);
+    let card = army[0];
+    let action = Action::AnnounceActivate {
+        card,
+        ability: 0,
+        counter_payment: Counters::default(),
+    };
+    assert!(game.legal_actions().contains(&action));
+    act(&mut game, action);
+    let choices = game.legal_actions();
+    assert!(!choices.contains(&Action::ChooseActivationCost { cost: 0 }));
+    let free = Action::ChooseActivationCost { cost: 1 };
+    assert!(choices.contains(&free));
+    act(&mut game, free);
+    pay(&mut game);
+    assert!(game.object_view(card).tapped);
+    assert_eq!(game.state.players[P.index()].mana, [0; 6]);
 }
 
 #[test]

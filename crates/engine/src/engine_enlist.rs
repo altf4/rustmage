@@ -82,6 +82,10 @@ impl EnlistPreview {
     pub(super) fn limited(&self) -> bool {
         self.models == 0 || self.limits.partial
     }
+
+    pub(super) fn mark_partial(&mut self) {
+        self.limits.partial = true;
+    }
 }
 
 /// CR 508.1j. The player can return an enchantment before paying an enlist

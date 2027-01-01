@@ -805,6 +805,7 @@ impl SearchGame {
         // A past permutation may still be needed by a suspended transaction's
         // checkpoint. No sampler-specified future permutations survive at the root.
         self.game.revision = position.revision;
+        self.game.settled_handoff = None;
         self.game.state.change_stream(StreamChange {
             seed: simulation_seed,
             final_root: true,
@@ -856,6 +857,7 @@ impl SearchGame {
                 .get(i)
                 .map_or_else(|| position.current(), Arc::as_ref);
             if let Some(&seed) = reseeds.get(&i) {
+                self.game.settled_handoff = None;
                 self.game.state.change_stream(StreamChange {
                     seed,
                     final_root: false,

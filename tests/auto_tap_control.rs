@@ -34,6 +34,8 @@ fn state_slices_cannot_bypass_the_shared_work_limit() {
     let objects = &g.state.objects;
     let n = sources.len();
     let m = objects.len();
+    let library = &g.state.players[0].library;
+    let k = library.len();
     assert!(m >= n && n >= 48);
     // A range lends only the selected rows. Coercion to a slice lends
     // the whole table, including when it has shared storage.
@@ -44,12 +46,13 @@ fn state_slices_cannot_bypass_the_shared_work_limit() {
     assert_eq!(
         [
             twice(n, &|| count(&sources[..])),
-            twice(m, &|| count(&objects[..])),
-            twice(m, &|| count(objects)),
+            twice(m, &|| objects.iter().count()),
+            twice(k, &|| count(&library[..])),
+            twice(k, &|| count(library)),
             twice(n - 5, &|| count(&sources[5..])),
-            twice(m - 5, &|| count(&objects[5..])),
+            twice(k - 5, &|| count(&library[5..])),
         ],
-        [None; 5]
+        [None; 6]
     );
 
     // A point lookup or two-element slice must stay constant time.
@@ -58,7 +61,7 @@ fn state_slices_cannot_bypass_the_shared_work_limit() {
         g.check_work(|| {
             let id = sources[0];
             let _ = &objects[id as usize];
-            count(&objects[..2]) + count(&sources[..2])
+            count(&library[..2]) + count(&sources[..2])
         }),
         Some(4)
     );

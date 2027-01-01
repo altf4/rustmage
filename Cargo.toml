@@ -657,6 +657,10 @@ name = "ths_scenarios"
 path = "tests/suite_ths_scenarios.rs"
 
 [[test]]
+name = "ths_complete_games"
+path = "tests/ths_complete_games.rs"
+
+[[test]]
 name = "bng_scenarios"
 path = "tests/suite_bng_scenarios.rs"
 

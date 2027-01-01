@@ -1345,7 +1345,7 @@ impl Game {
         } else {
             abilities(self, card)
         };
-        let mut ready_object = object.clone();
+        let mut ready_object = *object;
         ready_object.used_abilities = 0;
         let mut taps = linear::IdMap::<IntrinsicTap>::default();
         for descriptor in &descriptors {
