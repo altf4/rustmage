@@ -4,6 +4,7 @@ mod support;
 
 mod ktk_activation_engine;
 mod ktk_attack_engine;
+mod ktk_chiefs_engine;
 mod ktk_combat_engine;
 mod ktk_counter_removal_engine;
 mod ktk_damage_engine;
