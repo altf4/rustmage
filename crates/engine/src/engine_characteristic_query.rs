@@ -214,6 +214,7 @@ pub(super) struct CharacteristicQuery<'a, W: CharacteristicWorld + ?Sized = Game
     cycling_cards_in_graveyard: [OnceCell<i128>; 2],
     controlled_auras_on_creatures: [OnceCell<i128>; 2],
     creature_counter_presence: RefCell<Vec<(CounterKind, bool)>>,
+    controlled_counter_counts: RefCell<Vec<(Player, CounterKind, i128)>>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl<W: CharacteristicWorld + ?Sized> std::ops::Deref for CharacteristicQuery<'_, W> {
@@ -258,6 +259,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
             cycling_cards_in_graveyard: Default::default(),
             controlled_auras_on_creatures: Default::default(),
             creature_counter_presence: Default::default(),
+            controlled_counter_counts: Default::default(),
         }
     }
 
@@ -611,6 +613,39 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
             }
             StatValue::CyclingCardsInGraveyard => {
                 return *self.cycling_cards_in_graveyard[owner.index()].get_or_init(evaluate);
+            }
+            StatValue::ControlledCreaturesWithCounter(kind)
+            | StatValue::OtherControlledCreaturesWithCounter(kind) => {
+                // Each seat and counter kind shares a single inclusive scan.
+                // The borrowed world fixes both the effective types and the counters.
+                let cached = {
+                    let rows = self.controlled_counter_counts.borrow();
+                    legality_work::rows(&rows)
+                        .iter()
+                        .find_map(|&(player, k, n)| (owner == player && k == kind).then_some(n))
+                };
+                let count = cached.unwrap_or_else(|| {
+                    let n = self.game.stat_value_in_world(
+                        self,
+                        StatValue::ControlledCreaturesWithCounter(kind),
+                        source,
+                        owner,
+                    );
+                    self.controlled_counter_counts
+                        .borrow_mut()
+                        .push((owner, kind, n));
+                    n
+                });
+                let id = source.card;
+                return count
+                    - i128::from(
+                        matches!(value, StatValue::OtherControlledCreaturesWithCounter(_))
+                            && self.world.reference(id) == source
+                            && self.object(id).zone == Zone::Battlefield
+                            && self.object(id).controller == owner
+                            && self.is_creature(id)
+                            && self.world.counter_count(id, kind) > 0,
+                    );
             }
             StatValue::Count(filter) => return self.stat_count(filter, source, owner),
             StatValue::CountUnion([first, second]) if first.zone != second.zone => {
