@@ -1867,6 +1867,8 @@ impl FundingState<'_> {
         }
         let mut life = 0i128;
         let mut mana = false;
+        let mut fee = None;
+        let mut uniform = true;
         for row in &c.clauses {
             if row.paid {
                 continue;
@@ -1874,16 +1876,50 @@ impl FundingState<'_> {
             match row.clause {
                 CastCostClause::Mana => mana = true,
                 CastCostClause::Life(amount) | CastCostClause::AlternativeLife(amount) => {
+                    uniform &= *fee.get_or_insert(amount) == amount;
                     life += i128::from(amount);
                 }
                 _ => return None,
             }
         }
-        if life == 0
-            || self.has_contributions()
-            || !ordinary_mana::independent_life_payments(self, c.actor, self.life > life)
-        {
+        if life == 0 || self.has_contributions() {
             return None;
+        }
+        if !ordinary_mana::independent_life_payments(self, c.actor, self.life > life) {
+            // Equal fees have a predictable nonlethal prefix. Project that
+            // prefix once, leaving the potentially lethal payment and any
+            // later costs to the ordinary replacement and transform logic.
+            if !uniform
+                || self.life <= 0
+                || !ordinary_mana::independent_life_payments(self, c.actor, true)
+            {
+                return None;
+            }
+            let fee = i128::from(fee?);
+            let count = (self.life - 1) / fee;
+            let mut remaining = c.unpaid();
+            if remaining.len() <= MAX_COST_CLAUSES || count == 0 {
+                return None;
+            }
+            let prefix = fee * count;
+            if !life_loss::cost_payment_allowed(self, c.life_cost_kind, prefix) {
+                return Some(false);
+            }
+            let mut skip = count;
+            remaining.retain(|&i| {
+                if skip == 0 || matches!(c.clauses[i].clause, CastCostClause::Mana) {
+                    return true;
+                }
+                skip -= 1;
+                false
+            });
+            let mut next = self.clone();
+            next.pay_ordinary_projected_life(c.actor, prefix);
+            let mut later = c.clone();
+            later.active = c
+                .active
+                .filter(|&i| matches!(c.clauses[usize::from(i)].clause, CastCostClause::Mana));
+            return Some(next.complete_cost_rows(&later, &remaining));
         }
         Some(
             self.life >= life
