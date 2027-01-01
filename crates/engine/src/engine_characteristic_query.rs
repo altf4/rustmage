@@ -26,7 +26,7 @@ impl Game {
 }
 
 #[cfg(feature = "test-support")]
-pub(super) fn record_legendary_creature_stat_walk() {
+pub(super) fn record_creature_stat_walk() {
     let (sources, counts) = LAYERED_STAT_WORK.get();
     LAYERED_STAT_WORK.set((sources, counts + 1));
 }
