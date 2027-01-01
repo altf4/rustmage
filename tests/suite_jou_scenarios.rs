@@ -3,6 +3,7 @@ use rustmage as _;
 mod support;
 
 mod jou_activation_grants_engine;
+mod jou_artifacts_land_cards;
 mod jou_black_red_bestow_cards;
 mod jou_black_red_cards;
 mod jou_black_red_choice_cards;

@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "5671db8a377548ea1df034b40429dbe00298f7127485eac2d6810d6771efe03a",
+  "catalogue_version": "6e1d7e683ef96b05d5b9d8c6426ce5525a9af84c331e95e15371350630a6fce0",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 18221,
+  "implemented_total": 18225,
   "token_definitions": 484,
   "emblem_definitions": 68,
   "adventure_definitions": 116,
@@ -145362,8 +145362,8 @@
     {
       "name": "Chariot of Victory",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/chariot_of_victory.rs",
       "set": "jou"
     },
@@ -145450,8 +145450,8 @@
     {
       "name": "Deserter's Quarters",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/deserter_s_quarters.rs",
       "set": "jou"
     },
@@ -145618,8 +145618,8 @@
     {
       "name": "Hall of Triumph",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/hall_of_triumph.rs",
       "set": "jou"
     },
@@ -145738,8 +145738,8 @@
     {
       "name": "Mana Confluence",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/mana_confluence.rs",
       "set": "jou"
     },
