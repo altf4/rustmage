@@ -498,7 +498,11 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                 continue;
             }
             let index = index.get_or_insert_with(|| StatProviderIndex {
-                shared: sources[..slot].iter().copied().enumerate().collect(),
+                shared: legality_work::rows(&sources[..slot])
+                    .iter()
+                    .copied()
+                    .enumerate()
+                    .collect(),
                 ..StatProviderIndex::default()
             });
             // Evaluate this fixed anthem once per live printed group. A source
