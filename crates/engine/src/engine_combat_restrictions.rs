@@ -67,7 +67,10 @@ impl StaticAttackRequirements {
                                     subtype,
                                     ..Default::default()
                                 });
-                                rules.subtypes.last_mut().unwrap()
+                                rules
+                                    .subtypes
+                                    .last_mut()
+                                    .or_rollback("new subtype requirement")
                             }
                         };
                         row.counts[controller] += 1;
