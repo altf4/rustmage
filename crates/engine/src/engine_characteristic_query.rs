@@ -152,7 +152,7 @@ struct LiveStatIndex {
     bases: Vec<(usize, usize)>,
     bonuses: Vec<(usize, usize)>,
     // Prefixes are split at ordinary bonuses so signed additions stay ordered.
-    other_colors: Option<Box<[[FixedBonuses; 5]; 2]>>,
+    controlled_colors: Option<Box<[[FixedBonuses; 5]; 2]>>,
     keywords: Vec<(usize, usize)>,
     blockers: Vec<(usize, usize)>,
 }
@@ -2020,6 +2020,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                         || (matches!(
                             effect.recipients,
                             LiveStatRecipients::OtherColoredCreaturesYouControl(_)
+                                | LiveStatRecipients::ChosenColorCreaturesYouControl
                         ) && effect.condition.is_none()
                             && can_sum_fixed(Stats {
                                 power: effect.bonus_power,
@@ -2065,25 +2066,39 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                         }
                     }
                     if effect.bonus_power != 0 || effect.bonus_toughness != 0 {
-                        if group_colors
-                            && let LiveStatRecipients::OtherColoredCreaturesYouControl(color) =
-                                effect.recipients
-                        {
+                        if group_colors {
                             let provider = self.object(row.source.card);
                             if provider.zone == Zone::Battlefield
                                 && self.object_ref(row.source.card) == row.source
                                 && self.live_static_slot_available(row, slot)
                             {
-                                let colors =
-                                    index.other_colors.get_or_insert_with(Default::default);
-                                colors[provider.controller.index()][color.index()].add(
-                                    index.bonuses.len(),
-                                    Stats {
-                                        power: effect.bonus_power,
-                                        toughness: effect.bonus_toughness,
-                                    },
-                                    Some(row.source),
-                                );
+                                let group = match effect.recipients {
+                                    LiveStatRecipients::OtherColoredCreaturesYouControl(color) => {
+                                        Some((color, Some(row.source)))
+                                    }
+                                    LiveStatRecipients::ChosenColorCreaturesYouControl => {
+                                        match self.entry_value(row.source) {
+                                            Some(EntryChoiceValue::Color(color)) => {
+                                                Some((color, None))
+                                            }
+                                            _ => None,
+                                        }
+                                    }
+                                    _ => None,
+                                };
+                                if let Some((color, exclude)) = group {
+                                    let colors = index
+                                        .controlled_colors
+                                        .get_or_insert_with(Default::default);
+                                    colors[provider.controller.index()][color.index()].add(
+                                        index.bonuses.len(),
+                                        Stats {
+                                            power: effect.bonus_power,
+                                            toughness: effect.bonus_toughness,
+                                        },
+                                        exclude,
+                                    );
+                                }
                             }
                         } else {
                             index.bonuses.push(id);
@@ -2170,7 +2185,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         if let Some(roles) = self.roles() {
             let index = self.live_stat_index();
             let target = self.object(id);
-            let groups = index.other_colors.as_ref().and_then(|colors| {
+            let groups = index.controlled_colors.as_ref().and_then(|colors| {
                 (target.zone == Zone::Battlefield && self.kinds(id) & 1 != 0)
                     .then(|| (&colors[target.controller.index()], self.world.colors(id)))
             });

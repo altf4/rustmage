@@ -12056,6 +12056,8 @@ pub enum LiveStatRecipients {
         enchanted_by_controller: bool,
     },
     OtherColoredCreaturesYouControl(ChoiceColor),
+    /// Includes the source if it is itself a creature of its chosen color.
+    ChosenColorCreaturesYouControl,
     ColoredCreatures(ChoiceColor),
     EnchantedCreaturesYouControl,
     CreaturesOfSubtypeWhileAttachedToBasic {

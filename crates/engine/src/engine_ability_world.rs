@@ -2903,6 +2903,11 @@ pub(super) trait CharacteristicWorld {
                     && self.reference(id) != source
                     && self.colors(id) & (1 << color.index()) != 0
             }
+            LiveStatRecipients::ChosenColorCreaturesYouControl => {
+                target.controller == provider.controller
+                    && matches!(self.entry_value(source), Some(EntryChoiceValue::Color(color))
+                        if self.colors(id) & (1 << color.index()) != 0)
+            }
             LiveStatRecipients::OtherSnowOrSubtypeCreaturesYouControl(subtype) => {
                 target.controller == provider.controller
                     && self.reference(id) != source
