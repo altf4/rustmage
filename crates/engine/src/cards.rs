@@ -4380,6 +4380,14 @@ pub struct MorphSpec {
     pub megamorph: bool,
 }
 
+/// The cost of turning the prospective permanent face up using morph.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum MorphCost {
+    Mana(MorphSpec),
+    Reveal(ChoiceColor),
+}
+
 /// Mana paid for the disguise special action, independently of casting face down.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -8023,8 +8031,10 @@ pub enum Instruction {
     TurnSourceFaceDown,
     /// Attempt to turn the exact source face up. Exile it on failure and remember the actual result.
     TurnSourceFaceUpOrExile,
-    /// Return the actual permanent card that entered a graveyard in this event.
+    /// Return the exact graveyard arrival face down under its owner's control.
     ReturnDepartedPermanentFaceDown,
+    /// Return the exact graveyard arrival face down under the trigger controller's control.
+    ReturnDepartedPermanentFaceDownUnderYourControl,
     /// The resolving trigger may return its exact graveyard source face up or face down.
     MayReturnGraveyardSourceFaceUpOrDown,
     TurnEntryResultFaceUp,
@@ -8032,6 +8042,8 @@ pub enum Instruction {
     LookAtOpposingFaceDownCreaturesUntilEndOfTurn,
     /// Privately inspect the exact face-down creatures attacking or blocking now.
     LookAtFaceDownCombatCreatures,
+    /// Privately inspect the exact face-down target without revealing it.
+    LookAtFaceDownTarget,
     /// Put counters on the attacking attachment recipient and creatures you control sharing a type with it.
     PutCountersOnAttackBearerAndSharedCreatureTypes {
         kind: CounterKind,
@@ -15349,6 +15361,7 @@ pub enum EntryPredicate {
     CreaturePowerEqualsToughness,
     SourceChosenCreatureType,
     FaceDown,
+    FaceDownCreature,
     NoncreatureNonland,
     Snow,
     LegendaryCreature,
@@ -18774,6 +18787,14 @@ impl Card {
     #[doc(hidden)]
     pub fn morph_spec(self) -> Option<MorphSpec> {
         authored::rules(self)?.extras.morph
+    }
+    #[doc(hidden)]
+    pub fn morph_cost(self) -> Option<MorphCost> {
+        let extras = authored::rules(self)?.extras;
+        extras
+            .morph
+            .map(MorphCost::Mana)
+            .or_else(|| extras.reveal_morph.map(MorphCost::Reveal))
     }
     pub fn warp_cost(self) -> Option<ManaCost> {
         self.warp_spec().map(|spec| spec.mana)

@@ -6763,7 +6763,8 @@ impl Game {
             | Action::AnnounceLibraryTopPlot { object, .. }
             | Action::BeginFaceUp { object, .. }
             | Action::BeginFaceUpX { object, .. }
-            | Action::BeginMorphFaceUp { object, .. } => object.card,
+            | Action::BeginMorphFaceUp { object, .. }
+            | Action::TurnFaceUpRevealing { object, .. } => object.card,
             Action::AnnounceSourceGrant { source, .. }
             | Action::AnnounceExiledCopyGrant { source }
             | Action::AnnouncePlaneswalkerGrant { source, .. }
@@ -8180,6 +8181,7 @@ impl Game {
                     });
                 let mut exile_zero = None;
                 let mut jump_start = None;
+                let mut morph_reveals = None;
                 let mut graveyard_finality = None;
                 let mut escape_grants = None;
                 let cast_alternatives = if casting_prohibited {
@@ -8572,7 +8574,13 @@ impl Game {
                         if sorcery && self.visit_room_unlocks(actor, object, &mut emit) {
                             return true;
                         }
-                        if self.visit_face_up_actions(actor, object, &mut emit) {
+                        if self.visit_face_up_actions(
+                            actor,
+                            object,
+                            proposed,
+                            &mut morph_reveals,
+                            &mut emit,
+                        ) {
                             return true;
                         }
                     }
@@ -8652,7 +8660,7 @@ impl Game {
                         return true;
                     }
                     if !casting_prohibited
-                        && obj.card.morph_spec().is_some()
+                        && obj.card.morph_cost().is_some()
                         && (sorcery
                             || self.cast_timing_granted(
                                 actor,
@@ -11912,6 +11920,9 @@ impl Game {
             }
             Action::BeginMorphFaceUp { object, cost } => {
                 self.begin_face_up(actor, object, cost, None, true)
+            }
+            Action::TurnFaceUpRevealing { object, reveal } => {
+                self.turn_face_up_revealing(actor, object, reveal);
             }
             Action::BeginFaceUpX {
                 object,

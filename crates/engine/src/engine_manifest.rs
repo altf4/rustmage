@@ -1,7 +1,21 @@
 //! Owned face-down identity, public causes, and private choices.
 use super::ability_world::CharacteristicWorld;
 use super::*;
-use crate::cards::{DisguiseCostModifier, MorphSpec, StaticAbilityFragment, TurnUpCounterAmount};
+use crate::cards::{
+    DisguiseCostModifier, MorphCost, MorphSpec, StaticAbilityFragment, TurnUpCounterAmount,
+};
+
+#[cfg(feature = "test-support")]
+thread_local! {
+    static MORPH_REVEAL_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
+#[cfg(feature = "test-support")]
+impl Game {
+    pub fn take_morph_reveal_rows() -> usize {
+        MORPH_REVEAL_ROWS.replace(0)
+    }
+}
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn face_up_prohibited<W: CharacteristicWorld + ?Sized>(
@@ -97,7 +111,7 @@ impl FaceDownCause {
     pub(super) fn can_cast(self, card: Card) -> bool {
         match self {
             Self::Disguise => card.disguise_spec().is_some(),
-            Self::Morph => card.morph_spec().is_some(),
+            Self::Morph => card.morph_cost().is_some(),
             _ => false,
         }
     }
@@ -291,8 +305,8 @@ impl Game {
             .filter(|&viewer| self.shares_information(viewer, controller))
             .fold(0, |mask, viewer| mask | (1 << viewer.index()))
     }
-    pub(super) fn remember_face_down_controller(&mut self, object: ObjectRef, controller: Player) {
-        let mask = self.face_down_knowledge_mask(controller);
+    pub(super) fn remember_face_down_identity(&mut self, object: ObjectRef, viewer: Player) {
+        let mask = self.face_down_knowledge_mask(viewer);
         self.remember_hidden_components(mask, |reference, _| reference == object);
         if let Some(state) = &mut self.state.manifest {
             for row in state.permanents.iter_mut().chain(state.spells.iter_mut()) {
@@ -742,6 +756,24 @@ impl Game {
         });
         self.state.pending = Pending::FaceUpPayment { player };
         self.state.passes = 0;
+    }
+
+    // A reveal alone pays the full cost. It cannot open a mana window or leave
+    // either player with priority between showing the card and turning up.
+    pub(super) fn turn_face_up_revealing(
+        &mut self,
+        player: Player,
+        object: ObjectRef,
+        reveal: ObjectRef,
+    ) {
+        self.remember_public_hand(reveal);
+        self.record_zone_reveal(
+            self.state.objects[reveal.card as usize].card,
+            player,
+            Zone::Hand,
+        );
+        self.state.passes = 0;
+        self.turn_manifest_face_up(object, player);
     }
 
     pub(super) fn face_up_x_choice(&self) -> Option<XChoiceView> {
@@ -1460,7 +1492,11 @@ impl Game {
         Some(movement)
     }
 
-    pub(super) fn return_departed_permanent_face_down(&mut self, item: &SpellView) {
+    pub(super) fn return_departed_permanent_face_down(
+        &mut self,
+        item: &SpellView,
+        controller: Option<Player>,
+    ) {
         let Some(event) = item.event_object.as_deref() else {
             return;
         };
@@ -1480,7 +1516,12 @@ impl Game {
                 {
                     return None;
                 }
-                self.face_down_entry(object, current.owner, FaceDownCause::OtherEffect, true)
+                self.face_down_entry(
+                    object,
+                    controller.unwrap_or(current.owner),
+                    FaceDownCause::OtherEffect,
+                    true,
+                )
             })
             .collect();
         if moves.is_empty() {
@@ -1560,11 +1601,56 @@ impl Game {
         spec(prospective.state.objects[row.object.card as usize].card)
     }
 
+    // Build each color's menu in hand order once per priority visit. A raw
+    // proposal tests only its named hand incarnation, including its generation.
+    fn visit_morph_reveals(
+        &self,
+        player: Player,
+        object: ObjectRef,
+        color: ChoiceColor,
+        proposed: Option<&Action>,
+        reveals: &mut Option<[legality_work::Rows<ObjectRef>; 5]>,
+        emit: &mut dyn FnMut(Action) -> bool,
+    ) -> bool {
+        let colors = |card: &Object| {
+            #[cfg(feature = "test-support")]
+            MORPH_REVEAL_ROWS.set(MORPH_REVEAL_ROWS.get().saturating_add(1));
+            if card.zone == Zone::Hand && card.owner == player && card.is_card() {
+                card.card.colors()
+            } else {
+                0
+            }
+        };
+        if let Some(proposal) = proposed {
+            return matches!(*proposal, Action::TurnFaceUpRevealing { object: target, reveal }
+                if target == object && self.state.objects.get(reveal.card as usize).is_some_and(|card|
+                    card.generation == reveal.generation && colors(card) & (1 << color.index()) != 0))
+                && emit(proposal.clone());
+        }
+        let by_color = reveals.get_or_insert_with(|| {
+            let mut rows: [legality_work::Rows<ObjectRef>; 5] = Default::default();
+            for (id, card) in self.state.objects.iter().enumerate() {
+                let mut mask = colors(card);
+                while mask != 0 {
+                    rows[mask.trailing_zeros() as usize].push(self.object_ref(id as CardId));
+                    mask &= mask - 1;
+                }
+            }
+            rows
+        });
+        by_color[color.index()]
+            .iter()
+            .copied()
+            .any(|reveal| emit(Action::TurnFaceUpRevealing { object, reveal }))
+    }
+
     pub(super) fn visit_face_up_actions(
         &self,
         player: Player,
         object: ObjectRef,
-        emit: &mut impl FnMut(Action) -> bool,
+        proposed: Option<&Action>,
+        reveals: &mut Option<[legality_work::Rows<ObjectRef>; 5]>,
+        emit: &mut dyn FnMut(Action) -> bool,
     ) -> bool {
         if self.state.pending != Pending::Priority || self.semantic_actor() != Some(player) {
             return false;
@@ -1619,14 +1705,22 @@ impl Game {
         }) {
             return true;
         }
-        if let Some(spec) = self.face_up_printed_spec(*row, Card::morph_spec)
-            && fundable(spec.mana, FaceUpMethod::morph(spec))
-            && emit(Action::BeginMorphFaceUp {
-                object,
-                cost: spec.mana,
-            })
-        {
-            return true;
+        if let Some(cost) = self.face_up_printed_spec(*row, Card::morph_cost) {
+            let stop = match cost {
+                MorphCost::Mana(spec) => {
+                    fundable(spec.mana, FaceUpMethod::morph(spec))
+                        && emit(Action::BeginMorphFaceUp {
+                            object,
+                            cost: spec.mana,
+                        })
+                }
+                MorphCost::Reveal(color) => {
+                    self.visit_morph_reveals(player, object, color, proposed, reveals, emit)
+                }
+            };
+            if stop {
+                return true;
+            }
         }
         let Some(spec) = self.face_up_printed_spec(*row, Card::disguise_spec) else {
             return false;

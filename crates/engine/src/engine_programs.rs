@@ -9698,7 +9698,10 @@ impl Game {
                     }
                 }
                 Instruction::ReturnDepartedPermanentFaceDown => {
-                    self.return_departed_permanent_face_down(&item);
+                    self.return_departed_permanent_face_down(&item, None);
+                }
+                Instruction::ReturnDepartedPermanentFaceDownUnderYourControl => {
+                    self.return_departed_permanent_face_down(&item, Some(item.controller));
                 }
                 Instruction::MayReturnGraveyardSourceFaceUpOrDown => {
                     if self.start_graveyard_source_return(&item) {
@@ -9766,6 +9769,11 @@ impl Game {
                         .manifest
                         .get_or_insert_with(Default::default)
                         .temporary_opposing_look[item.controller.index()] = true;
+                }
+                Instruction::LookAtFaceDownTarget => {
+                    if let Some(object) = self.first_bound_face_down_permanent(&item) {
+                        self.remember_face_down_identity(object, item.controller);
+                    }
                 }
                 Instruction::LookAtFaceDownCombatCreatures => {
                     self.remember_face_down_combatants(item.controller);

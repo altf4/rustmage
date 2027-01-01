@@ -709,6 +709,7 @@ fn choose(observation: &Observation, actions: &[Action], attempts: &AttackAttemp
             | Action::BeginFaceUp { .. }
             | Action::BeginFaceUpX { .. }
             | Action::BeginMorphFaceUp { .. }
+            | Action::TurnFaceUpRevealing { .. }
             | Action::BeginRoomUnlock { .. } => 40,
             Action::AnnounceActivate { .. }
             | Action::AnnounceExiledCopyGrant { .. }
