@@ -1,3 +1,8 @@
+const COUNTERS_PER_TURN: std::num::NonZeroU16 = match std::num::NonZeroU16::new(5) {
+    Some(five) => five,
+    None => unreachable!(),
+};
+
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     triggers: &[TriggeredAbility::untargeted(
@@ -24,7 +29,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             Instruction::ExtraTurns(AmountValue::Divided {
                 value: &AmountValue::PaidSourceCounterQuantity(CounterKind::PlusOne),
-                divisor: std::num::NonZeroU16::new(5).unwrap(),
+                divisor: COUNTERS_PER_TURN,
             }),
         ],
     )],
