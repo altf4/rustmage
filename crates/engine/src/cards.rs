@@ -13629,6 +13629,10 @@ pub enum ReplacementSpec {
     PreventOpposingDamageToControllerOrPermanent(u32),
     /// Prevent this much of each damage event to the exact equipped creature.
     PreventDamageToEquippedCreature(u32),
+    /// Prevent damage on the exact bearer up to the provider controller's live creature count.
+    PreventEquippedDamageByControlledCreatureCount,
+    /// Prevent damage above this amount to the controller or each planeswalker they control.
+    CapDamageToControllerOrPlaneswalker(u32),
     /// Prevent this much of each event to any planeswalker controlled by the provider.
     PreventDamageToControlledPlaneswalkers(u32),
     ConditionalNoncombatDamageToOpponentPlus {

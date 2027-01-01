@@ -11,20 +11,30 @@ use std::collections::{BTreeMap, BTreeSet, VecDeque, btree_map::Entry};
 #[derive(Default)]
 struct DamageProviderIndex {
     players: [Vec<CardId>; 2],
-    general: Vec<CardId>,
-    exact: linear::IdMap<usize>,
+    general: Vec<(usize, CardId)>,
+    walkers: [Vec<(usize, CardId)>; 2],
+    exact: linear::IdMap<Vec<(usize, CardId)>>,
 }
 
 impl DamageProviderIndex {
     fn new(game: &Game) -> Self {
         use crate::cards::StaticAbilityFragment as Fragment;
         let mut index = Self::default();
-        for &id in legality_work::rows(&game.state.static_sources) {
+        for (position, &id) in legality_work::rows(&game.state.static_sources)
+            .iter()
+            .enumerate()
+        {
             let object = &game.state.objects[id as usize];
-            if object.zone != Zone::Battlefield {
+            if object.zone != Zone::Battlefield
+                && !(object.zone == Zone::Command && object.card.is_emblem())
+            {
                 continue;
             }
-            let (mut general, mut controller, mut exact) = (false, false, false);
+            let mut general = false;
+            let mut controller = false;
+            let mut walker = false;
+            let mut exact = false;
+            let mut equipment = false;
             for fragment in object.card.static_fragments() {
                 match fragment {
                     Fragment::Replacement(
@@ -34,15 +44,28 @@ impl DamageProviderIndex {
                     ) => controller = true,
                     Fragment::Replacement(
                         _,
+                        ReplacementSpec::CapDamageToControllerOrPlaneswalker(_),
+                    ) => {
+                        controller = true;
+                        walker = true;
+                    }
+                    Fragment::Replacement(
+                        _,
                         ReplacementSpec::DoubleDamageToSelf
                         | ReplacementSpec::PreventSelfDamageAndRemoveOneCounter(_),
                     ) => exact = true,
+                    Fragment::Replacement(
+                        _,
+                        ReplacementSpec::PreventDamageToEquippedCreature(_)
+                        | ReplacementSpec::PreventEquippedDamageByControlledCreatureCount,
+                    ) => equipment = true,
                     Fragment::Replacement(..) => general = true,
                     _ => {}
                 }
             }
-            if general {
-                index.general.push(id);
+            // A provider with overlapping scopes must occur only once per recipient.
+            if general || (walker && (exact || equipment)) || (exact && equipment) {
+                index.general.push((position, id));
                 for player in &mut index.players {
                     player.push(id);
                 }
@@ -50,27 +73,60 @@ impl DamageProviderIndex {
                 if controller {
                     index.players[object.controller.index()].push(id);
                 }
+                if walker {
+                    index.walkers[object.controller.index()].push((position, id));
+                }
                 if exact {
-                    *index.exact.entry(u128::from(id)) = index.general.len();
+                    index.exact.entry(u128::from(id)).push((position, id));
+                }
+                if equipment && let Some(bearer) = object.attached_to {
+                    index
+                        .exact
+                        .entry(u128::from(bearer.card))
+                        .push((position, id));
                 }
             }
         }
         index
     }
 
-    fn candidates(&self, target: Target) -> (&[CardId], Option<CardId>, &[CardId]) {
+    fn candidates(
+        &self,
+        target: Target,
+        walker: impl FnOnce() -> Option<Player>,
+    ) -> impl Iterator<Item = CardId> + '_ {
+        let mut players = &[][..];
+        let mut lists: [&[(usize, CardId)]; 3] = [&[]; 3];
         match target {
-            Target::Player(player) => (&self.players[player.index()], None, &[]),
+            Target::Player(player) => players = &self.players[player.index()],
             Target::Card(id) => {
-                if let Some(&slot) = self.exact.get(u128::from(id)) {
-                    let (before, after) = self.general.split_at(slot);
-                    (before, Some(id), after)
-                } else {
-                    (&self.general, None, &[])
+                lists[0] = &self.general;
+                if let Some(exact) = self.exact.get(u128::from(id)) {
+                    lists[1] = exact;
+                }
+                if self.walkers.iter().any(|row| !row.is_empty())
+                    && let Some(player) = walker()
+                {
+                    lists[2] = &self.walkers[player.index()];
                 }
             }
-            _ => (&self.general, None, &[]),
+            _ => lists[0] = &self.general,
         }
+        // Merge only these three ordered streams, preserving the original action order.
+        let mut lists = lists.map(legality_work::rows);
+        legality_work::rows(players)
+            .iter()
+            .copied()
+            .chain(std::iter::from_fn(move || {
+                let (_, slot) = lists
+                    .iter()
+                    .enumerate()
+                    .filter_map(|(slot, row)| row.first().map(|&(position, _)| (position, slot)))
+                    .min()?;
+                let (&(_, id), rest) = lists[slot].split_first()?;
+                lists[slot] = rest;
+                Some(id)
+            }))
     }
 }
 
@@ -3127,20 +3183,26 @@ impl Game {
             _ => None,
         });
         let mut out = Vec::new();
-        let (before, exact, after) = providers.map_or_else(
-            || (self.state.static_sources.as_slice(), None, &[] as &[CardId]),
-            |providers| providers.candidates(event.target),
-        );
-        for id in legality_work::rows(before)
+        let unindexed = if providers.is_none() {
+            self.state.static_sources.as_slice()
+        } else {
+            &[]
+        };
+        let indexed = providers
+            .into_iter()
+            .flat_map(|index| index.candidates(event.target, || *planeswalker_recipient));
+        let mut creature_counts = [None; 2];
+        for id in legality_work::rows(unindexed)
             .iter()
             .copied()
-            .chain(exact)
-            .chain(legality_work::rows(after).iter().copied())
+            .chain(indexed)
         {
-            if !self.on_battlefield(id) {
+            let object = &self.state.objects[id as usize];
+            if !self.on_battlefield(id)
+                && !(object.zone == Zone::Command && object.card.is_emblem())
+            {
                 continue;
             }
-            let object = &self.state.objects[id as usize];
             let source = self.object_ref(id);
             for (index, &spec) in object.card.replacement_effects().enumerate() {
                 let ability = u16::try_from(index).capacity("immutable replacement index");
@@ -3350,14 +3412,27 @@ impl Game {
                         event.source.facts.spell
                             && self.damage_recipient_controller(event) != object.controller
                     }
-                    ReplacementSpec::PreventDamageToEquippedCreature(amount) => {
-                        amount != 0
-                            && self.damage_prevention_allowed(event)
-                            && self.has_subtype(id, "Equipment")
+                    ReplacementSpec::PreventDamageToEquippedCreature(_)
+                    | ReplacementSpec::PreventEquippedDamageByControlledCreatureCount => {
+                        self.damage_prevention_allowed(event)
                             && matches!(event.target, Target::Card(target)
-                                if self.on_battlefield(target)
-                                    && self.is_creature(target)
-                                    && object.attached_to == Some(self.object_ref(target)))
+                                if object.attached_to == Some(self.object_ref(target)))
+                            && creature_recipient.is_some()
+                            && self.has_subtype(id, "Equipment")
+                            && match spec {
+                                ReplacementSpec::PreventDamageToEquippedCreature(amount) => amount > 0,
+                                _ => {
+                                    let amount = creature_counts[object.controller.index()]
+                                        .get_or_insert_with(|| self.equipment_creature_count(source));
+                                    *amount > 0
+                                }
+                            }
+                    }
+                    ReplacementSpec::CapDamageToControllerOrPlaneswalker(maximum) => {
+                        event.amount > i128::from(maximum)
+                            && self.damage_prevention_allowed(event)
+                            && (event.target == Target::Player(object.controller)
+                                || *planeswalker_recipient == Some(object.controller))
                     }
                     ReplacementSpec::PreventDamageToControlledPlaneswalkers(amount) => {
                         amount != 0
@@ -4047,6 +4122,16 @@ impl Game {
             .then_some(recipient.card)
     }
 
+    fn equipment_creature_count(&self, provider: ObjectRef) -> i128 {
+        self.stat_value(
+            StatValue::Count(crate::cards::CountFilter::controlled(
+                crate::cards::CREATURE_KIND,
+            )),
+            provider,
+            self.state.objects[provider.card as usize].controller,
+        )
+    }
+
     fn modify_damage(&mut self, choice: ReplacementEffectView, batch: &mut DamageBatch) {
         let event = &mut batch.events[batch.next];
         match choice.spec() {
@@ -4225,7 +4310,11 @@ impl Game {
             | ReplacementSpec::PreventDamageToControlledPlaneswalkers(amount) => {
                 event.amount = (event.amount - i128::from(amount)).max(0);
             }
-            ReplacementSpec::CapDamageToOtherControlledSubtype { maximum, .. } => {
+            ReplacementSpec::PreventEquippedDamageByControlledCreatureCount => {
+                event.amount = (event.amount - self.equipment_creature_count(choice.source)).max(0);
+            }
+            ReplacementSpec::CapDamageToControllerOrPlaneswalker(maximum)
+            | ReplacementSpec::CapDamageToOtherControlledSubtype { maximum, .. } => {
                 event.amount = i128::from(maximum);
             }
             ReplacementSpec::PreventCombatDamageToSelf
@@ -6648,6 +6737,16 @@ impl Game {
                         }
                         ReplacementSpec::PreventSelfDamageAndRemoveOneCounter(kind) => {
                             self.prevent_damage_removing_one_counter(*effect, kind, batch);
+                        }
+                        ReplacementSpec::CapDamageToControllerOrPlaneswalker(maximum) => {
+                            batch.events[batch.next].amount = i128::from(maximum);
+                        }
+                        ReplacementSpec::PreventEquippedDamageByControlledCreatureCount => {
+                            // Continue within the same ability-evaluation scope so all hits
+                            // against this board reuse its per-controller creature counts.
+                            batch.events[batch.next].amount = (event.amount
+                                - self.equipment_creature_count(effect.source))
+                            .max(0);
                         }
                         _ => return DamageStep::Replace(*choice),
                     }

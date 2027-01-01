@@ -169,3 +169,216 @@ fn chosen_color_tracks_exact_recipients_live_sources_and_expiration() {
         assert_eq!(game.state.players[player.index()].life, 18);
     }
 }
+
+const EMBLEM: Card = Card::from_catalogue_id(5338);
+const CAP: CardRules = CardRules {
+    effect: Effect::Emblem,
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::Replacement(
+            0,
+            ReplacementSpec::CapDamageToControllerOrPlaneswalker(1),
+        )],
+    }],
+    ..CardRules::EMPTY
+};
+
+const CREATURE_SHIELD: CardRules = CardRules {
+    effect: Effect::Permanent,
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::Replacement(
+            0,
+            ReplacementSpec::PreventEquippedDamageByControlledCreatureCount,
+        )],
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn emblem_caps_each_preventable_source_for_its_controller_and_walkers() {
+    let _rules = fixture_rules::activate(&[(EMBLEM, &CAP)]);
+    let mut game = scenario(Q);
+    game.create_emblem(P, EMBLEM);
+    let walker = put(
+        &mut game,
+        P,
+        "Ajani, Adversary of Tyrants",
+        Zone::Battlefield,
+    );
+    game.add_counter(walker, CounterKind::Loyalty, 5);
+    let body = put(&mut game, P, "Aegis Turtle", Zone::Battlefield);
+    let enemy = put(&mut game, Q, "Hill Giant", Zone::Battlefield);
+    let own = put(&mut game, P, "Grizzly Bears", Zone::Battlefield);
+    let hit = |card, target, combat, preventable| DamageEvent {
+        source: game.damage_source(card),
+        target,
+        amount: 3,
+        combat,
+        preventable,
+    };
+    let events = [
+        hit(enemy, Target::Player(P), true, true),
+        hit(own, Target::Player(P), false, true),
+        hit(enemy, Target::Card(walker), false, true),
+        hit(own, Target::Card(walker), false, false),
+        hit(enemy, Target::Card(body), false, true),
+        hit(enemy, Target::Player(Q), false, true),
+    ];
+    damage(&mut game, &events);
+    assert_eq!(game.state.players[P.index()].life, 18);
+    assert_eq!(game.state.players[Q.index()].life, 17);
+    assert_eq!(game.object_view(body).damage, 3);
+    assert_eq!(game.counter_count(walker, CounterKind::Loyalty), 1);
+}
+
+#[test]
+fn emblem_applies_to_projected_mana_damage_without_advancing_the_game() {
+    use rustmage_core::engine::{
+        ability_world::CharacteristicWorld,
+        funding::{FundingGoal, FundingState},
+    };
+    let _rules = fixture_rules::activate(&[(EMBLEM, &CAP)]);
+    let mut game = scenario(Q);
+    let source = put(&mut game, Q, "Hill Giant", Zone::Battlefield);
+    game.create_emblem(Q, EMBLEM);
+    let original = game.snapshot();
+    let goal = FundingGoal {
+        actor: Q,
+        required: [0; 6],
+        generic: 0,
+        source: None,
+        reserve: None,
+    };
+    let world = FundingState::from_game(&game, &goal);
+    assert!(
+        world.visit_mana_damage(game.object_ref(source), None, 3, &mut |projected| {
+            assert_eq!(projected.damage_turn(Q).received_noncombat_amount, 1);
+            assert_eq!(projected.life(Q), 19);
+            true
+        })
+    );
+    assert_eq!(game.snapshot(), original);
+}
+
+#[test]
+fn player_chooses_prevention_order_against_a_doubler_for_emblem_and_equipment() {
+    let gloves = Card::from_name("Rogue's Gloves").unwrap();
+    let _rules = fixture_rules::activate(&[(EMBLEM, &CAP), (gloves, &CREATURE_SHIELD)]);
+    for equipment in [true, false] {
+        let mut game = scenario(Q);
+        let tyrant = put(&mut game, Q, "Twinflame Tyrant", Zone::Battlefield);
+        let target = put(&mut game, P, "Aegis Turtle", Zone::Battlefield);
+        let shield = if equipment {
+            let shield = spawn(&mut game, Q, gloves, Zone::Battlefield);
+            assert!(game.attach_equipment(game.object_ref(shield), game.object_ref(target)));
+            shield
+        } else {
+            let emblem = game.state.objects.len() as CardId;
+            game.create_emblem(P, EMBLEM);
+            emblem
+        };
+        let shock = put(&mut game, Q, "Shock", Zone::Hand);
+        let recipient = if equipment {
+            Target::Card(target)
+        } else {
+            Target::Player(P)
+        };
+        cast(&mut game, shock, Some(recipient));
+        act(&mut game, Action::Pass);
+        act(&mut game, Action::Pass);
+        assert_eq!(game.actor(), Some(P));
+        for (first, expected) in [(tyrant, if equipment { 3 } else { 1 }), (shield, 2)] {
+            let mut fork = game.clone();
+            let choice = fork.legal_actions().into_iter().find(|action| {
+                matches!(action, Action::ChooseReplacement { source, .. } if source.card == first)
+            }).unwrap();
+            choose_and_restore(&mut fork, choice);
+            settle(&mut fork);
+            if equipment {
+                assert_eq!(fork.object_view(target).damage, expected);
+            } else {
+                assert_eq!(fork.state.players[P.index()].life, 20 - expected);
+            }
+        }
+    }
+}
+
+#[test]
+fn equipped_prevention_samples_provider_control_before_each_simultaneous_batch() {
+    let gloves = Card::from_name("Rogue's Gloves").unwrap();
+    let _rules = fixture_rules::activate(&[(gloves, &CREATURE_SHIELD)]);
+    let mut game = scenario(P);
+    let shield = spawn(&mut game, Q, gloves, Zone::Battlefield);
+    let target = put(&mut game, P, "Aegis Turtle", Zone::Battlefield);
+    let first = put(&mut game, P, "Bear Cub", Zone::Battlefield);
+    let second = put(&mut game, P, "Hill Giant", Zone::Battlefield);
+    assert!(game.attach_equipment(game.object_ref(shield), game.object_ref(target)));
+    let hit = |game: &Game, source, card, amount, preventable| DamageEvent {
+        source: game.damage_source(source),
+        target: Target::Card(card),
+        amount,
+        combat: false,
+        preventable,
+    };
+    let unprotected = hit(&game, first, target, 1, true);
+    assert!(!game.damage_replacement_candidates_exist(&[unprotected]));
+    let victim = put(&mut game, Q, "Bear Cub", Zone::Battlefield);
+    let events = [
+        hit(&game, first, victim, 2, true),
+        hit(&game, first, target, 2, true),
+        hit(&game, second, target, 2, true),
+        hit(&game, second, target, 1, false),
+    ];
+    damage(&mut game, &events);
+    assert_eq!(game.object_view(victim).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(target).damage, 3);
+    assert!(!game.damage_replacement_candidates_exist(&[unprotected]));
+    game.change_controller(game.object_ref(shield), P);
+    let event = hit(&game, first, target, 3, true);
+    damage(&mut game, &[event]);
+    assert_eq!(game.object_view(target).damage, 3);
+}
+
+#[test]
+fn wide_batches_skip_unrelated_equipment_and_emblem_providers() {
+    let gloves = Card::from_name("Rogue's Gloves").unwrap();
+    let _rules = fixture_rules::activate(&[(EMBLEM, &CAP), (gloves, &CREATURE_SHIELD)]);
+    for width in [40, 171] {
+        let mut game = scenario(P);
+        let dealer = put(&mut game, P, "Hill Giant", Zone::Battlefield);
+        let source = game.damage_source(dealer);
+        let mut events = Vec::new();
+        let mut bearers = Vec::new();
+        for _ in 0..width {
+            let shield = spawn(&mut game, Q, gloves, Zone::Battlefield);
+            let bearer = put(&mut game, Q, "Aegis Turtle", Zone::Battlefield);
+            bearers.push(bearer);
+            assert!(game.attach_equipment(game.object_ref(shield), game.object_ref(bearer)));
+            game.create_emblem(Q, EMBLEM);
+            events.push(DamageEvent {
+                source,
+                target: Target::Card(put(&mut game, P, "Bear Cub", Zone::Battlefield)),
+                amount: 3,
+                combat: false,
+                preventable: true,
+            });
+        }
+        Game::limit_next_legality_check(1024 + 64 * width);
+        assert_eq!(
+            game.check_work(|| game.damage_replacement_candidates_exist(&events)),
+            Some(false)
+        );
+        for (event, &bearer) in events.iter_mut().zip(&bearers) {
+            event.target = Target::Card(bearer);
+        }
+        damage(&mut game, &events);
+        assert!(
+            bearers
+                .iter()
+                .all(|&id| game.on_battlefield(id) && game.object_view(id).damage == 0)
+        );
+    }
+}
