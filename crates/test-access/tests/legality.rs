@@ -1299,6 +1299,23 @@ fn scan(root: &Path) -> BTreeSet<String> {
         ("engine_funding.rs", "attachment_sources", "as_slice"),
         ("engine_enlist.rs", "payable", "cost_departures"),
         ("engine_enlist.rs", "payable", "rows"),
+        ("engine_enlist.rs", "payable", "with_partner"),
+        ("engine_enlist.rs", "with_partner", "cost_departures"),
+        (
+            "engine_enlist.rs",
+            "with_partner",
+            "can_release_contributor",
+        ),
+        (
+            "engine_enlist.rs",
+            "returning_enlist_candidate",
+            "released_attack_cost_form",
+        ),
+        (
+            "engine_enlist.rs",
+            "returning_enlist_candidate",
+            "with_enlist_entries",
+        ),
         ("engine_enlist.rs", "with_enlist_entries", "rows"),
         ("engine_enlist.rs", "enlist_reservations", "rows"),
         ("engine_enlist.rs", "returned_reservations", "get"),

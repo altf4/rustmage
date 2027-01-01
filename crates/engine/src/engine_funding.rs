@@ -8420,7 +8420,7 @@ impl FundingState<'_> {
             }
             let board = next.projected_event_game();
             ability_evaluation::during_visit(&board, || {
-                board.returning_enlist_candidate(source, id, player, preview)
+                board.returning_enlist_candidate(source, id, player, None, preview)
             })
         };
         if self.reference(source.card) == source {
@@ -8461,7 +8461,7 @@ impl Game {
             Self::combat_funding_reachable(&state, &goal, partial)
         })
     }
-    fn attack_return_candidate<W: CharacteristicWorld + ?Sized>(
+    pub(super) fn attack_return_candidate<W: CharacteristicWorld + ?Sized>(
         world: &W,
         player: Player,
         id: CardId,

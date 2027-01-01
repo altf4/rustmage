@@ -316,8 +316,16 @@ When a public exiled creature needs a second release to gain haste, the
 preview follows its exact exile object into play. Index waiting objects
 once per batch and check up to 64 distinct entry forms for untapped entry.
 Carry their new battlefield identities forward even if neither departure
-alone could enable the tap. This combined preview uses natural entry forms.
-It can miss a line requiring both a specific copy choice and another release.
+alone could enable the tap.
+
+For one waiting copier and two returns, keep one pair of sources. Honor
+the player's first payment. Otherwise release the other source first so
+that its entrants can serve as models. If the copier enters first, freeze
+each tested model before the later release and check for haste afterward.
+These checks share the same departure, model and host allowances. The
+first batch uses its first valid host assignment. This preview can miss
+lines requiring another partner, multiple copy choices or a longer chain.
+
 The preview budgets 64 departures and 64 alternate host assignments.
 First check whether one departure enables all remaining taps.
 Otherwise retain the departure with the most proven taps, breaking ties

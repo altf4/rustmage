@@ -87,6 +87,80 @@ struct EnlistProgress {
     reserved: usize,
 }
 
+// One copy choice can depend on a second payment. Freeze the order once,
+// then use the ordinary entry model budget on the actual pre-entry board.
+struct EnlistCopy {
+    player: Player,
+    source: ObjectRef,
+    object: ObjectRef,
+}
+
+impl EnlistCopy {
+    fn with_partner<W: AttackReturnWorld + ?Sized>(
+        &self,
+        world: &W,
+        partner: ObjectRef,
+        fixed: Option<ObjectRef>,
+        preview: &mut EnlistPreview,
+    ) -> bool {
+        if preview.limits.departures < 2 || preview.models == 0 {
+            preview.limits.partial = true;
+            return false;
+        }
+        preview.limits.departures -= 1;
+        let payment = world.attack_return_projection(self.player);
+        if fixed == Some(self.source) {
+            // The copy is entering first. A later release can grant haste,
+            // but cannot supply the object to copy.
+            let board = payment.projected_event_game();
+            return ability_evaluation::during_visit(&board, || {
+                board.returning_enlist_candidate(
+                    self.source,
+                    self.object.card,
+                    self.player,
+                    Some(partner),
+                    preview,
+                )
+            });
+        }
+        // Pay the partner first so its entrants can serve as models. Use a
+        // new board-local cache while sharing the visit's remaining limits.
+        let mut check = |after: &funding::FundingState<'_>| {
+            if after.reference(partner.card) == partner {
+                return false;
+            }
+            let board = after.projected_event_game();
+            let Some(first) = (EnlistBatch {
+                board: &board,
+                player: self.player,
+                source: partner,
+                candidate: None,
+            })
+            .first_board(&mut preview.limits) else {
+                return false;
+            };
+            if first.object_ref(self.object.card) != self.object
+                || first.object_ref(self.source.card) != self.source
+                || !Game::attack_return_candidate(&first, self.player, self.source.card)
+            {
+                return false;
+            }
+            preview.limits.departures -= 1;
+            let saved = std::mem::take(&mut preview.natural);
+            let usable = first
+                .attack_return_projection(self.player)
+                .can_release_contributor(self.source, self.object.card, self.player, preview);
+            preview.natural = saved;
+            usable
+        };
+        if fixed == Some(partner) {
+            check(&payment)
+        } else {
+            payment.cost_departures(&[partner], Zone::Hand, &mut check)
+        }
+    }
+}
+
 impl EnlistReturns {
     fn payable<W: AttackReturnWorld + ?Sized>(
         &self,
@@ -95,7 +169,7 @@ impl EnlistReturns {
         mut due: usize,
         departing: Option<ObjectRef>,
         proposed: Option<ObjectRef>,
-        limits: &mut EnlistLimits,
+        preview: &mut EnlistPreview,
     ) -> bool {
         let required = |source| self.required.contains(linear::identity(Some(source)));
         let used = self.required.len() + usize::from(proposed.is_some_and(|s| !required(s)));
@@ -108,6 +182,41 @@ impl EnlistReturns {
         // A proposed return has already removed its source and consumed a
         // payment. Apply its linked entries before considering the next cost.
         let mut fixed = departing.filter(|s| world.reference(s.card) != *s);
+        // A natural-form preview cannot discover that the second prison
+        // releases a legal copy model. Check a single pair of payments,
+        // respecting any first payment already proposed by the player.
+        if due + usize::from(fixed.is_some()) == 2
+            && let [object] = self.waiting.as_slice()
+            && world.object(object.card).zone == Zone::Exile
+            && world.object(object.card).card.entry_copy().is_some()
+            && let Some(link) = legality_work::rows(&world.game().state.exile_links)
+                .iter()
+                .find(|l| {
+                    l.return_zone == Zone::Battlefield
+                        && l.exiled == *object
+                        && (Some(l.source) == fixed
+                            || Some(l.source) == proposed
+                            || required(l.source))
+                })
+        {
+            let source = link.source;
+            let partner = fixed.filter(|&s| s != source).or_else(|| {
+                Game::attack_return_candidates(world, player)
+                    .map(|id| world.reference(id))
+                    .find(|&s| s != source && (used < due || Some(s) == proposed || required(s)))
+            });
+            if let Some(partner) = partner
+                && (EnlistCopy {
+                    player,
+                    source,
+                    object: *object,
+                })
+                .with_partner(world, partner, fixed, preview)
+            {
+                return true;
+            }
+        }
+        let limits = &mut preview.limits;
         let mut progress: Option<EnlistProgress> = None;
         while due > 0 || fixed.is_some() {
             if limits.departures == 0 {
@@ -265,6 +374,16 @@ struct EnlistArrivals<'a> {
 }
 
 impl EnlistBatch<'_> {
+    // Keep one assignment for the first release in a paired copy preview.
+    fn first_board(&self, limits: &mut EnlistLimits) -> Option<Game> {
+        let mut first = None;
+        self.visit_forms(&[], limits, &mut |world, _| {
+            first = Some(world.projected_event_game());
+            true
+        });
+        first
+    }
+
     fn moves(
         &self,
         preferred: Option<ObjectRef>,
@@ -813,18 +932,61 @@ impl Game {
         source: ObjectRef,
         id: CardId,
         player: Player,
+        later: Option<ObjectRef>,
         preview: &mut EnlistPreview,
     ) -> bool {
         let exiles = self.exiles_uncast_creature_entries();
         // CR 614.12. Assess replacements without the other entrants. After
         // CR 610.3's simultaneous return, their static abilities all apply.
         self.released_attack_cost_form(id, u16::MAX, &mut preview.models, |movement| {
+            if later.is_some() && movement.copy_preparation.is_none() {
+                return false;
+            }
             let mut candidate = movement.clone();
             if exiles && self.uncast_entry_is_projected_creature(&candidate)
                 || !self.stage_projected_enlist_attachment(&mut candidate, None)
                 || !self.untapped_enlist_entry(&candidate, player)
             {
                 return false;
+            }
+            let batch = EnlistBatch {
+                board: self,
+                player,
+                source,
+                candidate: Some(&candidate),
+            };
+            if let Some(other) = later {
+                if preview.limits.departures == 0 {
+                    preview.limits.partial = true;
+                    return false;
+                }
+                let Some(first) = batch.first_board(&mut preview.limits) else {
+                    return false;
+                };
+                if first.object_ref(other.card) != other
+                    || !Self::attack_return_candidate(&first, player, other.card)
+                {
+                    return false;
+                }
+                preview.limits.departures -= 1;
+                let arrival = first.object_ref(id);
+                return first.attack_return_projection(player).cost_departures(
+                    &[other],
+                    Zone::Hand,
+                    &mut |after| {
+                        after.reference(other.card) != other
+                            && EnlistReturns::with_enlist_entries(
+                                after,
+                                player,
+                                other,
+                                &[arrival],
+                                &mut preview.limits,
+                                &mut |final_board, _| {
+                                    eligible_contributor(final_board, player, arrival)
+                                },
+                            )
+                    },
+                );
             }
             let usable = |form: ReleasedForm| {
                 form.creature && (form.haste || self.preview_entry_riot(movement).is_some())
@@ -838,13 +1000,7 @@ impl Game {
             {
                 return usable(*form);
             }
-            EnlistBatch {
-                board: self,
-                player,
-                source,
-                candidate: Some(&candidate),
-            }
-            .visit_forms(&[], &mut preview.limits, &mut |world, batch| {
+            batch.visit_forms(&[], &mut preview.limits, &mut |world, batch| {
                 ability_evaluation::during_visit(world, || {
                     let query = characteristic_query::CharacteristicQuery::in_world(world);
                     let form = |card| {
@@ -955,18 +1111,12 @@ impl Game {
                     returns.waiting.push(reference);
                 }
                 if !returns.waiting.is_empty() {
-                    let legal = returns.payable(
-                        self,
-                        player,
-                        due,
-                        None,
-                        Some(*source),
-                        &mut preview.limits,
-                    );
+                    let legal =
+                        returns.payable(self, player, due, None, Some(*source), &mut preview);
                     if !direct {
                         returns.waiting.pop();
                     }
-                    *partial |= preview.limits.partial;
+                    *partial |= preview.models == 0 || preview.limits.partial;
                     if !legal {
                         continue;
                     }
@@ -985,7 +1135,7 @@ impl Game {
                     continue;
                 }
                 returns.waiting.push(reference);
-                let legal = returns.payable(self, player, due, None, None, &mut preview.limits);
+                let legal = returns.payable(self, player, due, None, None, &mut preview);
                 returns.waiting.pop();
                 *partial |= preview.limits.partial;
                 if !legal {
@@ -1082,8 +1232,8 @@ impl Game {
             return true;
         }
         let due = projection.map_or_else(|| self.attack_returns_due(), |(due, _)| due);
-        let legal = returns.payable(world, player, due, departing, None, &mut preview.limits);
-        *partial |= preview.limits.partial;
+        let legal = returns.payable(world, player, due, departing, None, &mut preview);
+        *partial |= preview.models == 0 || preview.limits.partial;
         legal
     }
 
