@@ -101,5 +101,9 @@
     "response_sha256": "6dab2fcbe8013573c235bd0792b785d1202a49183b70898a0b291626d0b7c793",
     "oracle_text_sha256": "6badb7385dbd2d4a32ced9477c4fee760836734e6abaa4a5e0748ea6a9656a54"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ktk_gold_cards::sorin_grants_lifelink_to_a_fixed_cohort_through_the_opposing_turn_or_creates_a_flying_vampire",
+    "ktk_gold_cards::sorins_emblem_outlives_him_and_lets_only_the_upkeep_opponent_choose_a_creature"
+  ]
 }

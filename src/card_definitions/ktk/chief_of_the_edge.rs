@@ -1,2 +1,15 @@
-// Gated Khans of Tarkir catalogue definition.
-pub(in crate::cards) const RULES: CardRules = CardRules::EMPTY;
+pub(in crate::cards) const RULES: CardRules = CardRules {
+    effect: Effect::Creature(3, 2),
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Modify,
+        fragments: &[StaticAbilityFragment::CreatureGroupBonus {
+            filters: &[CreatureFilter::OTHER_YOURS.with_subtype("Warrior")],
+            stats: Stats {
+                power: 1,
+                toughness: 0,
+            },
+        }],
+    }],
+    ..CardRules::EMPTY
+};

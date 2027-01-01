@@ -71,5 +71,8 @@
     "response_sha256": "6dab2fcbe8013573c235bd0792b785d1202a49183b70898a0b291626d0b7c793",
     "oracle_text_sha256": "c4a2d8ece60585ea0613692182381fbb79a958b8b656c6130f2c5142661f94a8"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ktk_gold_cards::secret_plans_draws_on_turning_up_both_clans_but_only_boosts_controlled_face_down_creatures"
+  ]
 }

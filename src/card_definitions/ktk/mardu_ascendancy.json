@@ -96,5 +96,8 @@
     "response_sha256": "6dab2fcbe8013573c235bd0792b785d1202a49183b70898a0b291626d0b7c793",
     "oracle_text_sha256": "2be900518f16289508631425fa1e1457f45f1547396a12fcb01ec04ac83229a0"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ktk_gold_cards::mardu_ascendancy_creates_only_for_nontoken_attackers_and_can_be_sacrificed_between_triggers"
+  ]
 }

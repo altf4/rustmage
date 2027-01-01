@@ -81,5 +81,8 @@
     "response_sha256": "813b8bf22f3ace34ff5513adef9f74f232fd5685287d1bc2d742c11519c11cd7",
     "oracle_text_sha256": "647f8f235805b0e6161252b407b9fd6fb63f7cc1142ca4a5e092bf949ce6e8bb"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ktk_gold_cards::avalanche_tusker_and_mardu_roughrider_impose_opposite_blocking_restrictions"
+  ]
 }

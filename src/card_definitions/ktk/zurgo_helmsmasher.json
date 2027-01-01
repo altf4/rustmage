@@ -91,5 +91,8 @@
     "response_sha256": "6dab2fcbe8013573c235bd0792b785d1202a49183b70898a0b291626d0b7c793",
     "oracle_text_sha256": "790909ada6d3697d30d4101c2a3ebe8d5bbb6ede9c1a433c3ee872d556bb677f"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ktk_gold_cards::zurgo_must_attack_immediately_survives_lethal_damage_and_counts_the_blockers_death"
+  ]
 }

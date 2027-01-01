@@ -76,5 +76,9 @@
     "response_sha256": "6dab2fcbe8013573c235bd0792b785d1202a49183b70898a0b291626d0b7c793",
     "oracle_text_sha256": "5fa77470cf89938120daee4178bed05e18ef3f0f2bdc5401f7753d83d4a71d28"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ktk_gold_cards::surrak_flashes_in_through_a_counter_and_protects_creature_spells_while_present",
+    "ktk_gold_cards::trap_essence_still_counters_the_creature_when_the_optional_recipient_leaves"
+  ]
 }

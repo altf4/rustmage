@@ -56,5 +56,8 @@
     "response_sha256": "4d154cb96a2a7a3debd2227c10ecd5ff322de99eac91318c3c88e7a22bb05274",
     "oracle_text_sha256": "125b8f6a5e3ec2e6c896c300961323a51498401a25c76060441fabadf145e8fd"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ktk_gold_cards::sorins_emblem_outlives_him_and_lets_only_the_upkeep_opponent_choose_a_creature"
+  ]
 }

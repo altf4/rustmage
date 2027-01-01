@@ -131,5 +131,8 @@
     "response_sha256": "6dab2fcbe8013573c235bd0792b785d1202a49183b70898a0b291626d0b7c793",
     "oracle_text_sha256": "eea0c7d6bbc056b37bfd9b57408cb39b0eec6d7c5ba738551399ef5acf29477f"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ktk_gold_cards::kheru_lich_lord_samples_an_own_creature_then_exiles_on_exit_or_its_controllers_next_end"
+  ]
 }

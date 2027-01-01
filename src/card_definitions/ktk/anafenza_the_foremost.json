@@ -116,5 +116,9 @@
     "response_sha256": "813b8bf22f3ace34ff5513adef9f74f232fd5685287d1bc2d742c11519c11cd7",
     "oracle_text_sha256": "2d42e247fe1a004d419f3e26e88e81642eab9b9e5e5fe9e78db248ee66b2b1d5"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ktk_gold_cards::anafenza_targets_another_tapped_ally_and_fortress_untaps_only_marked_creatures",
+    "ktk_gold_cards::anafenza_replaces_opponent_owned_deaths_and_library_creatures_even_under_changed_control"
+  ]
 }

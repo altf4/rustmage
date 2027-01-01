@@ -121,5 +121,9 @@
     "response_sha256": "6dab2fcbe8013573c235bd0792b785d1202a49183b70898a0b291626d0b7c793",
     "oracle_text_sha256": "145c3b433f9431da1c34dc39973227266939c707b14627623b6a934b340569c0"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ktk_gold_cards::temur_charm_boosts_the_surviving_ally_even_when_its_fight_is_cancelled",
+    "ktk_gold_cards::temur_charm_taxes_any_spell_by_three_and_checks_live_power_for_blockers"
+  ]
 }

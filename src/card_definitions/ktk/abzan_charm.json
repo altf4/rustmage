@@ -91,5 +91,9 @@
     "response_sha256": "813b8bf22f3ace34ff5513adef9f74f232fd5685287d1bc2d742c11519c11cd7",
     "oracle_text_sha256": "69571c3b88fcf572a0971aacf6174ad4051171aba9c0cdbb38357ba3cc557f3c"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ktk_gold_cards::abzan_charm_checks_power_at_both_boundaries_and_trades_life_for_private_draws",
+    "ktk_gold_cards::abzan_charm_keeps_the_chosen_counter_shares_when_a_target_leaves"
+  ]
 }

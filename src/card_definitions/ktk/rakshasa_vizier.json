@@ -86,5 +86,8 @@
     "response_sha256": "6dab2fcbe8013573c235bd0792b785d1202a49183b70898a0b291626d0b7c793",
     "oracle_text_sha256": "ca484d3a009c6b114a1c9f2ccda60839bc433bef564113bf3b90165c876f5e8e"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ktk_gold_cards::rakshasa_vizier_gets_one_trigger_for_a_whole_delve_payment"
+  ]
 }

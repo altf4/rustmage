@@ -91,5 +91,8 @@
     "response_sha256": "813b8bf22f3ace34ff5513adef9f74f232fd5685287d1bc2d742c11519c11cd7",
     "oracle_text_sha256": "8ae5af677d628fc07a26d43127758038a2435e38aee27034612e6e724ea906ad"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ktk_gold_cards::ankle_shanker_grants_both_keywords_before_combat_damage_to_all_current_allies"
+  ]
 }

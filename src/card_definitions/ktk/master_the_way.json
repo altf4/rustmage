@@ -61,5 +61,8 @@
     "response_sha256": "6dab2fcbe8013573c235bd0792b785d1202a49183b70898a0b291626d0b7c793",
     "oracle_text_sha256": "c6f60a6bbbf374df325e7718ae80c10e3daf5c54a012fd9a5cca557d9431f694"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ktk_gold_cards::master_the_way_uses_post_draw_hand_size_but_requires_a_remaining_target_to_draw"
+  ]
 }

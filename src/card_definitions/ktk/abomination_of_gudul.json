@@ -76,5 +76,9 @@
     "response_sha256": "813b8bf22f3ace34ff5513adef9f74f232fd5685287d1bc2d742c11519c11cd7",
     "oracle_text_sha256": "92a6b16a669d3dd45c6dfbb07b0f75ee53dcd32d1093ddcaf1c7e021740c5890"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ktk_gold_cards::secret_plans_draws_on_turning_up_both_clans_but_only_boosts_controlled_face_down_creatures",
+    "ktk_gold_cards::gudul_may_loot_only_after_connecting_with_a_player"
+  ]
 }

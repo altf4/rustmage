@@ -81,5 +81,8 @@
     "response_sha256": "813b8bf22f3ace34ff5513adef9f74f232fd5685287d1bc2d742c11519c11cd7",
     "oracle_text_sha256": "1cc740f803a16fb03dedf358a7696e437f7a925c0a74768f002a03f695e7b21f"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ktk_gold_cards::abzan_ascendancy_counts_nontoken_deaths_when_duneblast_spares_an_opposing_hexproof_creature"
+  ]
 }

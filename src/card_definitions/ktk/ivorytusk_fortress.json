@@ -66,5 +66,8 @@
     "response_sha256": "6dab2fcbe8013573c235bd0792b785d1202a49183b70898a0b291626d0b7c793",
     "oracle_text_sha256": "ac014a22c60de538918f4cbbfd8d32958dcd709cbf0668fece1779f870bfcc8b"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ktk_gold_cards::anafenza_targets_another_tapped_ally_and_fortress_untaps_only_marked_creatures"
+  ]
 }

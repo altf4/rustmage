@@ -71,5 +71,8 @@
     "response_sha256": "813b8bf22f3ace34ff5513adef9f74f232fd5685287d1bc2d742c11519c11cd7",
     "oracle_text_sha256": "2b4aaab586bc5337f3c4d1ae5cfc45f6c5db641c0521f407b0b0bf1b21ff1d00"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ktk_gold_cards::warrior_chiefs_exclude_themselves_and_kin_tree_invocation_preserves_its_sampled_size"
+  ]
 }

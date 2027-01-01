@@ -46,5 +46,8 @@
     "response_sha256": "6dab2fcbe8013573c235bd0792b785d1202a49183b70898a0b291626d0b7c793",
     "oracle_text_sha256": "bd5c68a2dbf06a88d0baf03f111502fb67c0971d071dfc7bd4cff02a7d67d159"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ktk_gold_cards::rakshasa_deathdealer_pumps_repeatedly_and_regeneration_cannot_stop_utter_end"
+  ]
 }

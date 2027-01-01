@@ -101,5 +101,10 @@
     "response_sha256": "6dab2fcbe8013573c235bd0792b785d1202a49183b70898a0b291626d0b7c793",
     "oracle_text_sha256": "b77228e40b7245b5a0a33cce4c81a1d8210d83452dd16c1c7a9017925f679503"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ktk_gold_cards::anafenza_replaces_opponent_owned_deaths_and_library_creatures_even_under_changed_control",
+    "ktk_gold_cards::sidisi_creates_once_for_each_mill_or_soothsayer_batch_containing_multiple_creatures",
+    "ktk_gold_cards::sultai_ascendancy_privately_surveils_each_own_upkeep_and_can_trigger_sidisi"
+  ]
 }

@@ -76,5 +76,8 @@
     "response_sha256": "6dab2fcbe8013573c235bd0792b785d1202a49183b70898a0b291626d0b7c793",
     "oracle_text_sha256": "87ab5c0435ffba13ade36ca4c9a5ff6e38c7432353d7be24eb3758045a1ea148"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ktk_gold_cards::sultai_charm_requires_exactly_one_color_or_an_artifact_or_enchantment_or_loots_two"
+  ]
 }
