@@ -182,12 +182,10 @@ impl StaticCombatRequirements {
                         continue;
                     }
                     let id = i as CardId;
-                    // Reserve the extra type-change probes for actual creatures.
-                    // The creature-only query shares the visit's animation,
-                    // attachment and provider indexes across all recipients.
-                    if object.card.kind_mask() & CREATURE_KIND == 0
-                        && !characteristic_layers::creature_kind(game, id)
-                    {
+                    // Both gains and losses of creature type matter before the
+                    // two probe limits. Use the board's visit for shared
+                    // devotion totals, animations and attachment indexes.
+                    if !characteristic_layers::creature_kind(game, id) {
                         rules.cannot_attack_now.insert(id);
                         continue;
                     }

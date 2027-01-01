@@ -868,7 +868,17 @@ fn lost_creature_types_cannot_hide_a_required_animated_land() {
             g.state.step = Step::Attackers;
             assert!(g.legal_actions().contains(&Action::FinishAttackers));
             animate_land_for_attack(&mut g, last);
+            Game::take_devotion_rows();
+            Game::take_animation_reads();
+            Game::limit_next_legality_check(320 * g.state.objects.len());
             let menu = g.legal_actions();
+            let devotion_rows = Game::take_devotion_rows();
+            let animation_reads = Game::take_animation_reads();
+            assert!(
+                devotion_rows <= 4 * g.state.objects.len(),
+                "{name}: {devotion_rows}"
+            );
+            assert!(animation_reads <= 32 * count, "{name}: {animation_reads}");
             assert!(!menu.contains(&Action::FinishAttackers), "{count} {name}");
             assert!(
                 menu.contains(&Action::Attack { card: last }),
