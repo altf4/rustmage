@@ -879,6 +879,7 @@ impl Game {
                 | F::ControlledTransformedKeywordsAndWard { .. }
                 | F::ControlledCreatureTrigger { .. }
                 | F::OwnedCommanderCreatureTrigger { .. }
+                | F::ControlledCreatureSubtypeEntryTrigger { .. }
                 | F::ControlledArtifactCreatureTrigger { .. }
                 | F::OtherEnchantmentStepTrigger(_)
                 | F::OtherControlledColoredCreatureTapTrigger { .. }

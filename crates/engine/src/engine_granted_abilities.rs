@@ -508,9 +508,9 @@ impl Game {
         sources
     }
 
-    /// Keep the granted ability on the commander. In particular a departure
-    /// must use the pre-event grant even if its provider left at the same time.
-    fn commander_creature_grants(
+    /// Use only grants surviving layer six on the recipient. In particular,
+    /// simultaneous entries see new providers and departures use the old grants.
+    fn creature_event_grants(
         &self,
         source: &ObjectView,
         event: TriggerCondition,
@@ -526,12 +526,15 @@ impl Game {
                 let condition = card.triggers().get(index)?.condition;
                 if !condition.is_granted()
                     || condition.event() != event
-                    || !card.static_fragments().any(|fragment| {
-                        matches!(
-                            *fragment,
-                            StaticAbilityFragment::OwnedCommanderCreatureTrigger { ability: slot }
-                                if slot == ability
-                        )
+                    || !card.static_fragments().any(|fragment| match *fragment {
+                        StaticAbilityFragment::OwnedCommanderCreatureTrigger { ability: slot } => {
+                            source.commander && slot == ability
+                        }
+                        StaticAbilityFragment::ControlledCreatureSubtypeEntryTrigger {
+                            ability: slot,
+                            ..
+                        } => event == TriggerCondition::SelfEnters && slot == ability,
+                        _ => false,
                     })
                 {
                     return None;
@@ -551,13 +554,13 @@ impl Game {
             })
     }
 
-    pub(super) fn commander_creature_zone_triggers(
+    pub(super) fn granted_creature_zone_triggers(
         &mut self,
         source: &ObjectView,
         event: &ZoneChange,
         entry_rules: Option<&entry_batch_triggers::EntryTriggerRules>,
     ) {
-        if !source.commander || !source.is_creature() {
+        if !source.is_creature() || entry_rules.is_none() && !source.commander {
             return;
         }
         let condition = if entry_rules.is_some() {
@@ -565,7 +568,7 @@ impl Game {
         } else {
             TriggerCondition::SelfLeaves
         };
-        let grants: Vec<_> = self.commander_creature_grants(source, condition).collect();
+        let grants: Vec<_> = self.creature_event_grants(source, condition).collect();
         for (index, grant) in grants {
             if self.queue_zone_trigger_from(source, index, event, Some(grant))
                 && let Some(entry_rules) = entry_rules
@@ -590,7 +593,7 @@ impl Game {
             }
             let source = self.object_view(attack.card);
             let grants: Vec<_> = self
-                .commander_creature_grants(&source, TriggerCondition::SelfAttacks)
+                .creature_event_grants(&source, TriggerCondition::SelfAttacks)
                 .collect();
             for (index, mut grant) in grants {
                 grant.defender = Some(self.defending_player_for_attack(attack.defender));

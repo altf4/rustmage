@@ -193,3 +193,193 @@ fn copied_spells_trigger_only_on_final_target_bindings_and_keep_their_own_stack_
     settle(&mut g);
     assert_eq!(stats(&g, other), (9, 9));
 }
+
+const ENTRY: CardRules = CardRules {
+    effect: Effect::Creature(2, 2),
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Ability,
+        fragments: &[
+            StaticAbilityFragment::ControlledCreatureSubtypeEntryTrigger {
+                subtype: "Goblin",
+                ability: 0,
+            },
+        ],
+    }],
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::Granted(&TriggerCondition::SelfEnters),
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::OPPOSING_CREATURE)),
+        program: &[
+            Instruction::may(1),
+            Instruction::ExileUntilSourceLeaves(ExileFollowUp::None),
+        ],
+    }],
+    ..CardRules::EMPTY
+};
+
+fn target(id: CardId) -> Action {
+    Action::ChooseTarget {
+        target: Target::Card(id),
+    }
+}
+
+#[test]
+fn recipient_owns_entry_target_and_exile_duration_even_after_provider_departure() {
+    let provider = Card::from_name("Goblin Piker").unwrap();
+    let _rules = fixture_rules::activate(&[(provider, &ENTRY)]);
+    for p in [Player::P0, Player::P1] {
+        let q = p.other();
+        let mut g = scenario(p);
+        let giver = spawn(&mut g, p, provider, Zone::Battlefield);
+        let entrant = put(&mut g, p, "Universal Automaton", Zone::Hand);
+        let protected = put(&mut g, q, "Cerulean Drake", Zone::Battlefield);
+        let fallback = put(&mut g, q, "Hill Giant", Zone::Battlefield);
+        cast(&mut g, entrant, None);
+        pass_pair(&mut g);
+        reject(&mut g, target(giver));
+        // The red provider cannot target the Drake. The colorless recipient can.
+        act(&mut g, target(protected));
+        if g.legal_actions().contains(&Action::FinishTargets) {
+            act(&mut g, Action::FinishTargets);
+        }
+        let packet = g.state.stack.last().unwrap();
+        assert_eq!(packet.source.unwrap().object, g.object_ref(entrant));
+        let grant = packet.attachment_trigger.as_ref().unwrap();
+        assert_eq!(grant.grantor, g.object_ref(giver));
+        assert_eq!(grant.recipient, g.object_ref(entrant));
+        let mut gone = g.clone();
+        gone.move_object(entrant, Zone::Exile);
+        pass_pair(&mut gone);
+        act(&mut gone, Action::ChooseOptional { accept: true });
+        settle(&mut gone);
+        assert!(gone.on_battlefield(protected));
+        g.move_object(giver, Zone::Exile);
+        pass_pair(&mut g);
+        let mut decline = g.clone();
+        act(&mut decline, Action::ChooseOptional { accept: false });
+        settle(&mut decline);
+        assert!(decline.on_battlefield(protected));
+        let original = g.object_ref(protected);
+        act(&mut g, Action::ChooseOptional { accept: true });
+        settle(&mut g);
+        assert_eq!(g.object_view(protected).zone, Zone::Exile);
+        assert!(g.on_battlefield(fallback));
+        let murder = put(&mut g, p, "Murder", Zone::Hand);
+        cast(&mut g, murder, Some(Target::Card(entrant)));
+        settle(&mut g);
+        assert_eq!(g.object_view(protected).zone, Zone::Battlefield);
+        assert_eq!(g.object_view(protected).controller, q);
+        assert_ne!(g.object_ref(protected), original);
+    }
+}
+
+#[test]
+fn subtype_entry_grants_apply_to_simultaneous_entrants_including_each_provider() {
+    let provider = Card::from_name("Goblin Piker").unwrap();
+    let _rules = fixture_rules::activate(&[(provider, &ENTRY)]);
+    let p = Player::P0;
+    let q = p.other();
+    let mut g = scenario(p);
+    put(&mut g, q, "Hill Giant", Zone::Battlefield);
+    let first = spawn(&mut g, p, provider, Zone::Hand);
+    let second = spawn(&mut g, p, provider, Zone::Hand);
+    let ally = put(&mut g, p, "Goblin Assailant", Zone::Hand);
+    let other = put(&mut g, q, "Goblin Assailant", Zone::Hand);
+    let unrelated = put(&mut g, p, "Hill Giant", Zone::Hand);
+    for (permanent, expected) in [
+        (None, 6),
+        (Some("Torpor Orb"), 0),
+        (Some("Panharmonicon"), 12),
+    ] {
+        let mut branch = g.clone();
+        if let Some(name) = permanent {
+            put(&mut branch, p, name, Zone::Battlefield);
+        }
+        let events =
+            branch.move_objects_raw(&[first, second, ally, other, unrelated], Zone::Battlefield);
+        branch.finish_zone_events(&events, &[]);
+        let packets = &branch.state.pending_triggers;
+        assert_eq!(
+            packets
+                .iter()
+                .map(|packet| 1 + packet.additional_triggers)
+                .sum::<usize>(),
+            expected
+        );
+        for recipient in [first, second, ally] {
+            for provider in [first, second] {
+                let count = packets
+                    .iter()
+                    .filter(|packet| {
+                        packet.source.unwrap().object == branch.object_ref(recipient)
+                            && packet.attachment_trigger.as_ref().unwrap().grantor
+                                == branch.object_ref(provider)
+                    })
+                    .count();
+                assert_eq!(count, usize::from(expected != 0));
+            }
+        }
+    }
+    let provider = spawn(&mut g, p, provider, Zone::Battlefield);
+    let source = g.object_ref(provider);
+    g.remove_abilities_exact(&[source], source, p, AnimationDuration::Permanent);
+    cast(&mut g, ally, None);
+    settle(&mut g);
+    assert!(g.on_battlefield(ally));
+}
+
+#[test]
+fn subtype_grants_charge_one_scan_plus_the_actual_grant_instances() {
+    // Non-Goblin providers let the army size and number of emitted grants vary independently.
+    let provider = Card::HillGiant;
+    let _rules = fixture_rules::activate(&[(provider, &ENTRY)]);
+    let p = Player::P0;
+    for n in [40, 171] {
+        for (providers, recipients) in [(1, n), (n, 1), (n, n)] {
+            let mut g = scenario(p);
+            for _ in 0..providers {
+                spawn(&mut g, p, provider, Zone::Battlefield);
+            }
+            let ids: Vec<_> = (0..n)
+                .map(|i| {
+                    put(
+                        &mut g,
+                        p,
+                        if i < recipients {
+                            "Goblin Assailant"
+                        } else {
+                            "Bear Cub"
+                        },
+                        Zone::Battlefield,
+                    )
+                })
+                .collect();
+            let budget = 200 * g.state.objects.len() + 20 * providers * recipients;
+            for attacking in [false, true] {
+                if attacking {
+                    for &card in &ids {
+                        g.state.attackers.push(Attacker {
+                            card,
+                            defender: Some(CombatDefender::Player(p.other())),
+                            blocked: false,
+                        });
+                    }
+                }
+                Game::limit_next_legality_check(budget);
+                let result = g
+                    .check_work(|| ability_evaluation::evaluate_abilities(&g))
+                    .expect("bounded static layer");
+                Game::limit_next_legality_check(budget);
+                g.check_work(|| {
+                    let query = g.characteristic_query();
+                    for (i, &id) in ids.iter().enumerate() {
+                        let count = if i < recipients { providers } else { 0 };
+                        assert_eq!(result.result.objects[id as usize].grants.len(), count);
+                        assert_eq!(query.ability_availability(id).unwrap().grants.len(), count);
+                    }
+                })
+                .expect("bounded standalone query");
+            }
+        }
+    }
+}

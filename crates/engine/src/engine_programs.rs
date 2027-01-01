@@ -1424,7 +1424,7 @@ impl Game {
         self.forget_self_grants(event);
         if event.before.zone == Zone::Battlefield && !suppressed {
             self.battlefield_departure_triggers(event);
-            self.commander_creature_zone_triggers(&event.before, event, None);
+            self.granted_creature_zone_triggers(&event.before, event, None);
             // A self-departure trigger needs only its frozen pre-event source.
             // This also covers exile/bounce paths which do not collect death observers.
             let source = &event.before;
@@ -1616,8 +1616,13 @@ impl Game {
         self.queue_exile_landfall_returns(&entered);
         let first_entry_trigger = self.state.pending_triggers.len();
         self.temporary_entry_triggers(event, &entered, entry_rules);
-        if entered.commander && !entry_rules.suppresses_source(&entered) {
-            self.commander_creature_zone_triggers(&entered, event, Some(entry_rules));
+        if entered
+            .abilities
+            .as_ref()
+            .is_some_and(|view| !view.grants.is_empty())
+            && !entry_rules.suppresses_source(&entered)
+        {
+            self.granted_creature_zone_triggers(&entered, event, Some(entry_rules));
         }
         for provider in sources {
             for (index, ability) in provider.trigger_templates() {

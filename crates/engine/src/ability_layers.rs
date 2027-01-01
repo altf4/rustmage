@@ -1265,6 +1265,11 @@ pub enum StaticAbilityFragment {
         colors: u8,
         ability: u16,
     },
+    /// Each controlled creature of this subtype owns the indexed self-entry trigger.
+    ControlledCreatureSubtypeEntryTrigger {
+        subtype: &'static str,
+        ability: u16,
+    },
     /// Each controlled permanent of this subtype owns the indexed cast trigger.
     ControlledSubtypeCastTrigger {
         ability: u16,

@@ -1794,6 +1794,11 @@ pub(super) trait CharacteristicWorld {
                     && self.colors(id) & colors != 0)
                     .then_some(ability)
             }
+            StaticAbilityFragment::ControlledCreatureSubtypeEntryTrigger { subtype, ability } => {
+                (self.controlled_creature_trigger_applies(source, id, false, false)
+                    && self.subtypes(id).has(self.definition(id), subtype))
+                .then_some(ability)
+            }
             StaticAbilityFragment::ControlledSubtypeCastTrigger {
                 ability,
                 other,

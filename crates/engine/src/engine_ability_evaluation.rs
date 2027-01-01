@@ -2756,6 +2756,7 @@ fn acquired_static_effect<W: CharacteristicWorld + ?Sized>(
 /// layer-six pass. An attachment can only grant to its current bearer.
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(super) enum LayerSixRecipients {
+    ControlledCreatureSubtype(&'static str),
     Source,
     Attached,
     General,
@@ -2764,6 +2765,9 @@ pub(super) enum LayerSixRecipients {
 pub(super) fn grant_recipients(fragment: &StaticAbilityFragment) -> Option<LayerSixRecipients> {
     use StaticAbilityFragment::*;
     Some(match fragment {
+        ControlledCreatureSubtypeEntryTrigger { subtype, .. } => {
+            LayerSixRecipients::ControlledCreatureSubtype(subtype)
+        }
         KeywordGrant(grant) if grant.source_only() => LayerSixRecipients::Source,
         SourcePlusOnePlacedKeywords(..)
         | SourceCounterSubtype { .. }
@@ -3163,6 +3167,7 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
         }
         StaticAbilityFragment::ControlledCreatureTrigger { .. }
         | StaticAbilityFragment::OwnedCommanderCreatureTrigger { .. }
+        | StaticAbilityFragment::ControlledCreatureSubtypeEntryTrigger { .. }
         | StaticAbilityFragment::ControlledArtifactCreatureTrigger { .. }
         | StaticAbilityFragment::OtherEnchantmentStepTrigger(_)
         | StaticAbilityFragment::OtherControlledColoredCreatureTapTrigger { .. }
@@ -4069,6 +4074,7 @@ fn other_ability_effects<W: CharacteristicWorld + ?Sized>(
                             | StaticAbilityFragment::SourceConditionalAttackTrigger { .. }
                             | StaticAbilityFragment::SourceConditionalDeathTrigger { .. }
                             | StaticAbilityFragment::OwnedCommanderCreatureTrigger { .. }
+                            | StaticAbilityFragment::ControlledCreatureSubtypeEntryTrigger { .. }
                             | StaticAbilityFragment::ChosenPlaneswalkerHexproof
                             | StaticAbilityFragment::ControlledPlaneswalkerActivation(_)
                             | StaticAbilityFragment::ControlledArtifactFood(_)
@@ -4219,6 +4225,9 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
         times[source.card as usize]
             .or_rollback("layer6 static provider has a shared entry/attachment timestamp")
     };
+    // The same subtype may be granted several independent triggers. Scan
+    // each seat and subtype once, then emit only the actual grant instances.
+    let mut subtype_recipients = std::collections::BTreeMap::new();
     let mut equipped_bonuses = Vec::new();
     let named_land_recipients =
         std::cell::LazyCell::new(|| subtypes::NamedLandRecipients::collect(world));
@@ -4560,11 +4569,32 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                     // fragment still checks the exact attachment generation.
                     let range = match grants {
                         _ if named_only => 0..0,
+                        LayerSixRecipients::ControlledCreatureSubtype(_) => 0..0,
                         LayerSixRecipients::Source => i..i + 1,
                         LayerSixRecipients::Attached => attachment_recipient(object.attached_to),
                         LayerSixRecipients::General => 0..game.state.objects.len(),
                     };
-                    let named: &[CardId] = if named_only { &recipients } else { &[] };
+                    let named: &[CardId] = match grants {
+                        _ if named_only => &recipients,
+                        LayerSixRecipients::ControlledCreatureSubtype(subtype) => {
+                            subtype_recipients
+                                .entry((object.controller.index(), subtype))
+                                .or_insert_with(|| {
+                                    legality_work::charge(game.state.objects.len());
+                                    (0..game.state.objects.len())
+                                        .map(|target| target as CardId)
+                                        .filter(|&target| {
+                                            world.controlled_creature_trigger_applies(
+                                                source, target, false, false,
+                                            ) && world
+                                                .subtypes(target)
+                                                .has(world.definition(target), subtype)
+                                        })
+                                        .collect::<Vec<_>>()
+                                })
+                        }
+                        _ => &[],
+                    };
                     let targets = named
                         .iter()
                         .copied()
