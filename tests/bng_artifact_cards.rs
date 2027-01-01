@@ -378,3 +378,45 @@ fn podium_can_look_past_the_end_and_reveal_an_expensive_creature() {
     assert!(g.state.players[0].library.is_empty());
     assert_eq!(g.object_view(frog).zone, Zone::Hand);
 }
+
+#[test]
+fn the_bearers_controller_can_copy_and_retarget_the_lyre_activation() {
+    let mut g = scenario(P);
+    let lyre = put(&mut g, Q, "Siren Song Lyre", Zone::Battlefield);
+    let musician = put(&mut g, P, "Bear Cub", Zone::Battlefield);
+    let engine = put(&mut g, P, "Lithoform Engine", Zone::Battlefield);
+    let [first, second] = [(); 2].map(|_| put(&mut g, Q, "Hill Giant", Zone::Battlefield));
+    let grantor = g.object_ref(lyre);
+    assert!(g.attach_equipment(grantor, g.object_ref(musician)));
+    let play = Action::AnnounceAttachedAbility {
+        grantor,
+        ability: 1,
+    };
+    let mut equipment_controller = g.clone();
+    act(&mut equipment_controller, Action::Pass);
+    reject(&mut equipment_controller, play.clone());
+    branch(&mut g, play);
+    aim(&mut g, Target::Card(first));
+    pay(&mut g);
+    let original = g.state.stack.last().unwrap().id;
+    act(&mut g, activate(engine));
+    aim(&mut g, Target::Stack(original));
+    pay(&mut g);
+    g.move_object(lyre, Zone::Graveyard);
+    act(&mut g, Action::Pass);
+    act(&mut g, Action::Pass);
+    branch(
+        &mut g,
+        Action::SetStackTarget {
+            index: 0,
+            target: Target::Card(second),
+        },
+    );
+    branch(&mut g, Action::FinishStackTargets);
+    settle(&mut g);
+    for card in [musician, first, second, engine] {
+        assert!(g.object_view(card).tapped);
+    }
+    assert_eq!(g.state.players[0].mana.iter().sum::<u32>(), 44);
+    assert_eq!(g.state.players[1].mana, [8; 6]);
+}

@@ -108,6 +108,7 @@
   },
   "complete": true,
   "rules_tests": [
-    "bng_artifact_cards::lyre_charges_and_taps_the_bearer_then_inspired_fires_even_after_it_moves"
+    "bng_artifact_cards::lyre_charges_and_taps_the_bearer_then_inspired_fires_even_after_it_moves",
+    "bng_artifact_cards::the_bearers_controller_can_copy_and_retarget_the_lyre_activation"
   ]
 }
