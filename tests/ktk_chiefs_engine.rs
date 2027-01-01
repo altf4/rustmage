@@ -69,3 +69,76 @@ fn other_creatures_of_a_subtype_share_bonuses_without_counting_the_source() {
         }
     }
 }
+
+#[test]
+fn different_subtypes_stack_on_a_changeling_and_follow_a_projected_sacrifice() {
+    use rustmage_core::engine::{
+        characteristic_query::CharacteristicQuery,
+        funding::{FundingGoal, FundingState},
+    };
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let [power, toughness, merfolk, recipient] = [
+        "Veteran Swordsmith",
+        "Veteran Armorsmith",
+        "Merfolk Mistbinder",
+        "Universal Automaton",
+    ]
+    .map(|name| put(&mut g, p, name, Zone::Battlefield));
+    let before = g.snapshot();
+    let world = FundingState::from_game(
+        &g,
+        &FundingGoal {
+            actor: p,
+            required: [0; 6],
+            generic: 0,
+            reserve: None,
+            source: None,
+        },
+    );
+    let query = CharacteristicQuery::in_world(&world).with_stat_provider_index();
+    assert_eq!(query.stats(power), Stats::from(3));
+    assert_eq!(query.stats(toughness), Stats::from(3));
+    assert_eq!(query.stats(merfolk), Stats::from(2));
+    assert_eq!(query.stats(recipient), Stats::from(3));
+    assert!(
+        world.cost_departures(&[g.object_ref(power)], Zone::Graveyard, &mut |next| {
+            let projected = CharacteristicQuery::in_world(next).with_stat_provider_index();
+            assert_eq!(
+                projected.stats(toughness),
+                Stats {
+                    power: 2,
+                    toughness: 3
+                }
+            );
+            assert_eq!(
+                projected.stats(recipient),
+                Stats {
+                    power: 2,
+                    toughness: 3
+                }
+            );
+            true
+        })
+    );
+    assert_eq!(g.snapshot(), before);
+    let aura = put(&mut g, p, "Frogify", Zone::Hand);
+    cast(&mut g, aura, Some(Target::Card(power)));
+    settle(&mut g);
+    let query = g.characteristic_query().with_stat_provider_index();
+    assert_eq!(query.stats(power), Stats::from(1));
+    assert_eq!(
+        query.stats(toughness),
+        Stats {
+            power: 2,
+            toughness: 3
+        }
+    );
+    assert_eq!(
+        query.stats(recipient),
+        Stats {
+            power: 2,
+            toughness: 3
+        }
+    );
+}
