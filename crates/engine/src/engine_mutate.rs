@@ -351,23 +351,23 @@ impl Game {
         }
     }
 
-    pub(super) fn uncover_merged_components(&mut self, object: ObjectRef, physical: Card) {
-        let Some(row) = self
+    pub(super) fn uncover_merged_components(
+        &mut self,
+        object: ObjectRef,
+        definition: Card,
+    ) -> Option<CopyRecipe> {
+        let row = self
             .state
             .roles
             .as_mut()
             .and_then(|state| state.merged.as_mut())
-            .and_then(|rows| rows.iter_mut().find(|row| row.object == object))
-        else {
-            return;
-        };
+            .and_then(|rows| rows.iter_mut().find(|row| row.object == object))?;
         for part in &mut row.components {
             part.face_down = false;
         }
-        if let Some(mut recipe) = row.masked_recipe.take() {
-            recipe.definition = physical;
-            self.set_copy_recipe(object, *recipe);
-        }
+        let mut recipe = *row.masked_recipe.take()?;
+        recipe.definition = definition;
+        Some(recipe)
     }
 
     pub(super) fn merge_mutating_spell(&mut self, on_top: bool) {
@@ -383,6 +383,8 @@ impl Game {
         let temporary = self.temporary_copy_row(target);
         let original_kind = temporary.map_or(object.copy_kind, |row| row.physical_kind);
         let hidden = self.face_down_physical(target);
+        let concealed_copy =
+            hidden.and_then(|_| ability_evaluation::masked_copy_recipe(self, target).copied());
         let original = Component {
             object: target,
             card: hidden.unwrap_or_else(|| self.physical_definition(id)),
@@ -397,7 +399,10 @@ impl Game {
         .then(|| {
             Box::new(
                 temporary
-                    .map_or_else(|| self.copy_recipe(target), |row| row.original_recipe)
+                    .map_or_else(
+                        || concealed_copy.or_else(|| self.copy_recipe(target)),
+                        |row| row.original_recipe,
+                    )
                     .unwrap_or_else(|| CopyRecipe::new(original.card)),
             )
         });
@@ -413,6 +418,9 @@ impl Game {
             .and_then(|row| row.masked_recipe.as_deref())
             .copied()
             .or_else(|| self.copy_recipe(target))
+            // A lower mutator joins the recipe revealed when the host turns
+            // up. A face-down component under a new top grants no abilities.
+            .or(concealed_copy.filter(|_| !on_top))
             .unwrap_or_else(|| self.copiable_recipe(target));
         let recipe = self.mutation_recipe(previous, donor, on_top, cohort);
         self.mutate_earlier_copy_layers(target, donor, on_top, cohort);

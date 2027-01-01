@@ -1060,10 +1060,13 @@ impl Game {
             .or_rollback("face-down incarnation");
         self.forget_hand_size_source(object);
         self.remove_face_providers(object.card);
-        self.state.objects[object.card as usize].card = physical;
-        self.uncover_merged_components(object, physical);
-        if let Some(recipe) = copied {
-            self.state.objects[object.card as usize].card = recipe.definition;
+        let definition = copied.map_or(physical, |recipe| recipe.definition);
+        self.state.objects[object.card as usize].card = definition;
+        // A merge under the mask already includes the original copy's exceptions.
+        if let Some(recipe) = self
+            .uncover_merged_components(object, definition)
+            .or(copied)
+        {
             self.set_copy_recipe(object, recipe);
         }
         if !self.reveal_temporary_copy(object, physical) {
