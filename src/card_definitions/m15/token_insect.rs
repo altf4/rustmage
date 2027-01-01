@@ -1,2 +1,6 @@
-// Gated Magic 2015 catalogue definition.
-pub(in crate::cards) const RULES: CardRules = CardRules::EMPTY;
+pub(in crate::cards) const RULES: CardRules = CardRules {
+    deck_limit: None,
+    effect: Effect::Creature(1, 1),
+    keywords: Keywords::FLYING.union(Keywords::DEATHTOUCH),
+    ..CardRules::EMPTY
+};

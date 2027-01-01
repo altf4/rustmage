@@ -126,5 +126,9 @@
     "response_sha256": "dcf3c6a51419699c4d9d559ee7c85e712dbf7978952b876c5e948b2a7c4e59a4",
     "oracle_text_sha256": "d98e4e223e5e5948e1973ee66817a5c3a54af1e4e24456bfdab0102e2ddbf5bc"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m15_green_cards::nissa_animates_one_land_permanently_or_untaps_up_to_four_forests_including_opposing_ones",
+    "m15_green_cards::nissa_ultimate_animates_only_successful_basic_entries_after_losing_the_source"
+  ]
 }

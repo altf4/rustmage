@@ -126,5 +126,8 @@
     "response_sha256": "1ec52dba7d1a041e01185fb736204ae826b325f1fa88f7107fd31894df380cf5",
     "oracle_text_sha256": "5082b4bc75681551de838a4b6ca06f93bceba99d7f83b5c541cd047a6382758e"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m15_green_cards::opposing_search_costs_a_creature_and_ten_life_even_on_a_failed_find"
+  ]
 }

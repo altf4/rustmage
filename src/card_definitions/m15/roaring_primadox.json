@@ -61,5 +61,8 @@
     "response_sha256": "dcf3c6a51419699c4d9d559ee7c85e712dbf7978952b876c5e948b2a7c4e59a4",
     "oracle_text_sha256": "89f607fbbf603692a45e130e1491e7d6837e58da412ae3cb64689d9708d5eba0"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m15_green_cards::primadox_must_return_a_controlled_creature_and_can_return_itself"
+  ]
 }

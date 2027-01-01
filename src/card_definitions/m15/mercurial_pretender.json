@@ -91,5 +91,8 @@
     "response_sha256": "1ec52dba7d1a041e01185fb736204ae826b325f1fa88f7107fd31894df380cf5",
     "oracle_text_sha256": "29153ccd16f717d1dcded23f669afac69a41a87a6d134421ef9f2bebe338ad1e"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m15_green_cards::mercurial_pretender_requires_a_friendly_blueprint_and_keeps_the_extra_ability"
+  ]
 }

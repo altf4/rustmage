@@ -61,5 +61,8 @@
     "response_sha256": "dcf3c6a51419699c4d9d559ee7c85e712dbf7978952b876c5e948b2a7c4e59a4",
     "oracle_text_sha256": "5d8260361217b82d76c20312260eb718956d628e8711a9c271e6a7163ab4f900"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m15_green_cards::restock_checks_both_graveyard_objects_and_exiles_only_on_resolution"
+  ]
 }

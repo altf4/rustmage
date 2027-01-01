@@ -86,5 +86,8 @@
     "response_sha256": "dcf3c6a51419699c4d9d559ee7c85e712dbf7978952b876c5e948b2a7c4e59a4",
     "oracle_text_sha256": "f942bcdcd915822642c20bff2306c76f7dd77885ea4f3c585a0c4c1eab35e6de"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m15_green_cards::soul_creates_the_same_beast_from_battlefield_and_graveyard_and_exiles_as_cost"
+  ]
 }

@@ -126,5 +126,8 @@
     "response_sha256": "dcf3c6a51419699c4d9d559ee7c85e712dbf7978952b876c5e948b2a7c4e59a4",
     "oracle_text_sha256": "c1a8b562a6c3a8a37ea0d58287dba07eec1b4d4b3910933249ce9e42c2edc187"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m15_green_cards::sunlight_and_paragon_grants_exclude_the_source_and_track_different_recipients"
+  ]
 }

@@ -61,5 +61,8 @@
     "response_sha256": "1ec52dba7d1a041e01185fb736204ae826b325f1fa88f7107fd31894df380cf5",
     "oracle_text_sha256": "0160dbe41e23bc1c062d82964603745f03dc43dd796ce23800e5831194cc2c6d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m15_green_cards::jalira_pays_another_creature_and_skips_legends_before_randomly_bottoming_the_rest"
+  ]
 }

@@ -111,5 +111,8 @@
     "response_sha256": "1ec52dba7d1a041e01185fb736204ae826b325f1fa88f7107fd31894df380cf5",
     "oracle_text_sha256": "b3520999877db3a971edfcb4679179188c27cf7f38a1d29192f86869994c9d0b"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m15_green_cards::sadist_spends_life_and_then_exactly_the_announced_counters_for_damage"
+  ]
 }

@@ -101,5 +101,8 @@
     "response_sha256": "dcf3c6a51419699c4d9d559ee7c85e712dbf7978952b876c5e948b2a7c4e59a4",
     "oracle_text_sha256": "9e42e41b71196eee86b657a955f046ea5b266cec27ab5c4c1bdab69848672e52"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m15_green_cards::genesis_hydra_uses_the_original_x_and_reveals_an_aura_before_it_enters"
+  ]
 }

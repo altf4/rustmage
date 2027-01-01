@@ -56,5 +56,8 @@
     "response_sha256": "dcf3c6a51419699c4d9d559ee7c85e712dbf7978952b876c5e948b2a7c4e59a4",
     "oracle_text_sha256": "1b36ecce1a729caf27006f37f2cac7c30ff6fdc21b89082e30df2e8271ec0fd9"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m15_green_cards::expedition_finds_zero_to_two_basics_tapped_and_overwhelm_freezes_the_team"
+  ]
 }

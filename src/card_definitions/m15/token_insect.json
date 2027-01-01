@@ -46,5 +46,8 @@
     "response_sha256": "efe5c2bd4c8a6e5cceea25846f16b70ba9d4abea1a499166703bd4ccc0e0c0d5",
     "oracle_text_sha256": "644ee466c26912d56c7bded3bf1f9c2dc128462559a2221b92b31a84e6ce533e"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m15_green_cards::hornets_count_the_lethal_damage_and_queen_contributes_four_matching_insects"
+  ]
 }

@@ -56,5 +56,8 @@
     "response_sha256": "1ec52dba7d1a041e01185fb736204ae826b325f1fa88f7107fd31894df380cf5",
     "oracle_text_sha256": "035bb34fd878b4d34879d17795f0f190ec35fb3357461cb1a7d401ada42067e3"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m15_green_cards::ulcerate_only_loses_life_for_a_legal_target_and_expires_at_cleanup"
+  ]
 }

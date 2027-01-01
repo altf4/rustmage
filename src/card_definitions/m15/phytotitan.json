@@ -101,5 +101,8 @@
     "response_sha256": "dcf3c6a51419699c4d9d559ee7c85e712dbf7978952b876c5e948b2a7c4e59a4",
     "oracle_text_sha256": "cea88c191d618087eadd40b978cafd6a6f5dd3d927f97ba14811657f69f401db"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m15_green_cards::phytotitan_returns_tapped_to_its_owner_even_when_an_opponent_controlled_its_death"
+  ]
 }

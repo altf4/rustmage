@@ -91,5 +91,8 @@
     "response_sha256": "dcf3c6a51419699c4d9d559ee7c85e712dbf7978952b876c5e948b2a7c4e59a4",
     "oracle_text_sha256": "7e734f3a259a38bc1800036ef9d55ca5960d044c7386b4bd1cb19f4649e7730f"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m15_green_cards::twingrove_and_its_token_count_forests_for_their_own_controllers_in_real_time"
+  ]
 }

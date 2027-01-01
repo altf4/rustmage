@@ -228,10 +228,7 @@ fn evidence(
             let created = newly_created(before, after, p, "Squid");
             assert_eq!(created.len(), 1);
             assert_eq!(created[0].colors, colors::BLUE);
-            assert_eq!(
-                created[0].card,
-                Card::from_name("@token/pauper-squid").unwrap()
-            );
+            assert_eq!(created[0].card, Card::from_catalogue_id(15991));
             Some((
                 SQUID,
                 json!({"squid":created[0].reference,"power":created[0].power}),

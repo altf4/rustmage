@@ -91,5 +91,8 @@
     "response_sha256": "dcf3c6a51419699c4d9d559ee7c85e712dbf7978952b876c5e948b2a7c4e59a4",
     "oracle_text_sha256": "6b322015494fea08700cdf116d177da34e42784fed4a44c17265d6e9ab90e9c1"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m15_green_cards::wall_of_mulch_can_sacrifice_another_wall_or_itself_but_no_other_creature"
+  ]
 }

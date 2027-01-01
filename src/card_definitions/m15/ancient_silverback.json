@@ -66,5 +66,8 @@
     "response_sha256": "1ec52dba7d1a041e01185fb736204ae826b325f1fa88f7107fd31894df380cf5",
     "oracle_text_sha256": "ab2b4b3e412d2f38658867ed9c2229f87df153b72973987d2fb580890b933709"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m15_green_cards::regeneration_shields_save_the_ape_and_necrobites_exact_target_only_once"
+  ]
 }

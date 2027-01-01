@@ -86,5 +86,8 @@
     "response_sha256": "dcf3c6a51419699c4d9d559ee7c85e712dbf7978952b876c5e948b2a7c4e59a4",
     "oracle_text_sha256": "a15abbc302a83992ccdfb96380c68fa862fca86bf35347bf4ee059e0165d85b8"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m15_green_cards::feral_creates_three_beasts_and_each_packleader_trigger_can_be_declined"
+  ]
 }

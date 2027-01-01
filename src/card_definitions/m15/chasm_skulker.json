@@ -86,5 +86,8 @@
     "response_sha256": "1ec52dba7d1a041e01185fb736204ae826b325f1fa88f7107fd31894df380cf5",
     "oracle_text_sha256": "260b867bf781187a83aab2ddd02a5dacb68668cd39f57bc1e46fabf6cd9c9504"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m15_green_cards::shamans_draw_grows_skulker_and_death_uses_all_counters_to_make_islandwalking_squids"
+  ]
 }

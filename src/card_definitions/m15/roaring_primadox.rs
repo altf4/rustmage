@@ -1,2 +1,11 @@
-// Gated Magic 2015 catalogue definition.
-pub(in crate::cards) const RULES: CardRules = CardRules::EMPTY;
+pub(in crate::cards) const RULES: CardRules = CardRules {
+    effect: Effect::Creature(4, 4),
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_UPKEEP,
+        &[Instruction::return_controlled(
+            SacrificeFilter::CREATURE,
+            None,
+        )],
+    )],
+    ..CardRules::EMPTY
+};

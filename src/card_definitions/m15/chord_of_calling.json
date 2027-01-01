@@ -51,5 +51,8 @@
     "response_sha256": "1ec52dba7d1a041e01185fb736204ae826b325f1fa88f7107fd31894df380cf5",
     "oracle_text_sha256": "d4249d1e121206b7bba399a910d433aff8916a82bea5069df79b1bb0701152d3"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m15_green_cards::chord_pays_all_green_symbols_with_creatures_then_searches_up_to_x"
+  ]
 }
