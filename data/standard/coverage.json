@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "57d9c3a3bc3af79fb4cbf2bda0e7cd1cda27d9692b721506dfb7fdc5fc922e9f",
+  "catalogue_version": "d258cda771a0c6410aebf2d0448471d24db4acd52d4b370c25da9ed1185b55d7",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 18171,
+  "implemented_total": 18178,
   "token_definitions": 484,
   "emblem_definitions": 68,
   "adventure_definitions": 116,
@@ -145314,8 +145314,8 @@
     {
       "name": "Battlefield Thaumaturge",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/battlefield_thaumaturge.rs",
       "set": "jou"
     },
@@ -145386,8 +145386,8 @@
     {
       "name": "Countermand",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/countermand.rs",
       "set": "jou"
     },
@@ -145426,16 +145426,16 @@
     {
       "name": "Daring Thief",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/daring_thief.rs",
       "set": "jou"
     },
     {
       "name": "Dawnbringer Charioteers",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/dawnbringer_charioteers.rs",
       "set": "jou"
     },
@@ -145730,8 +145730,8 @@
     {
       "name": "Leonin Iconoclast",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/leonin_iconoclast.rs",
       "set": "jou"
     },
@@ -145938,8 +145938,8 @@
     {
       "name": "Sage of Hours",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/sage_of_hours.rs",
       "set": "jou"
     },
@@ -146090,8 +146090,8 @@
     {
       "name": "Triton Cavalry",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/triton_cavalry.rs",
       "set": "jou"
     },

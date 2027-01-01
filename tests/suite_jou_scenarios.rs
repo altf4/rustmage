@@ -21,3 +21,4 @@ mod jou_static_engine;
 mod jou_strive_cards;
 mod jou_turns_engine;
 mod jou_white_blue_cards;
+mod jou_white_blue_heroic_cards;
