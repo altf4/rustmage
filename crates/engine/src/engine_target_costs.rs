@@ -1313,7 +1313,7 @@ impl Game {
         targets: &mut Vec<BoundTarget>,
         group: u16,
         closed: bool,
-        test: &mut impl FnMut(&[BoundTarget]) -> bool,
+        test: &mut dyn FnMut(&[BoundTarget]) -> bool,
     ) -> bool {
         let mut life = legality_work::table(0u64, self.state.objects.len());
         let mut compound_life_fee = false;
@@ -1883,7 +1883,10 @@ impl Game {
             discount_for_own_creature: a.own_creature_target_surcharge(),
         };
         proposal.group = u16::MAX;
-        let mut price = |targets: &[BoundTarget], colors_only: bool, extra_fees: usize| {
+        let prefix = targets.len();
+        // A count probe reserves every declared fee plus a fixed number of
+        // new ones. Only a probe of the actual bindings may certify a cast.
+        let mut price = |targets: &[BoundTarget], colors_only: bool, extra_fees: Option<usize>| {
             proposal.item.targets = legality_work::rows(targets).to_vec();
             let Some(mut total) =
                 self.target_proposal_total(&proposal, base, plan, None, true, reduction)
@@ -1900,8 +1903,12 @@ impl Game {
                 choice.lock_target_evidence(threshold);
             }
             choice.initialize_cast_costs(convoke::item_cost_potential(self, &choice.item));
-            let selected = Self::target_objects(targets);
-            let mut remaining = extra_fees;
+            let selected = Self::target_objects(if extra_fees.is_some() {
+                &targets[..prefix]
+            } else {
+                targets
+            });
+            let mut remaining = extra_fees.unwrap_or(0);
             choice.add_target_life_costs(providers.iter().filter_map(|&(provider, amount)| {
                 if selected.contains(linear::identity(Some(provider))) {
                     return Some(amount);
@@ -1914,19 +1921,19 @@ impl Game {
             }));
             self.harmonize_proposal_fundable(&choice, harmonizer, total)
         };
-        let prefix = targets.len();
         let optional = a.group == 0
             && matches!(plan, TargetPlan::Single(spec)
                 if spec.min == 0 && spec.rule.group_constraint().is_none())
             && self.exact_x_targets(&a.item, 0).is_none();
         let surcharge = source.card.additional_target_mana().filter(|_| optional);
+        let exact = self.exact_x_targets(&a.item, 0);
         let exact_group = a.group == 0
             && matches!(plan, TargetPlan::Single(spec) if spec.rule.group_constraint().is_none())
-            && self.exact_x_targets(&a.item, 0).is_some();
+            && exact.is_some();
         // An optional target can introduce colored costs even if every target
         // is discounted. Always honor an already-payable declared prefix.
         if optional && (surcharge.is_some() || !providers.is_empty()) {
-            if price(&targets, false, 0) {
+            if price(&targets, false, None) {
                 return true;
             }
             if finished {
@@ -1941,10 +1948,13 @@ impl Game {
             if let Some((_, fee)) = providers.first()
                 && providers.iter().all(|(_, amount)| amount == fee)
             {
-                let (mut low, mut high) = (0, providers.len());
+                let mut low = 0;
+                let mut high = exact.map_or(providers.len(), |n| {
+                    n.saturating_sub(prefix).min(providers.len())
+                });
                 while low < high {
                     let mid = low + (high - low).div_ceil(2);
-                    if price(&targets, true, mid) {
+                    if price(&targets, true, Some(mid)) {
                         low = mid;
                     } else {
                         high = mid - 1;
@@ -1956,14 +1966,14 @@ impl Game {
             }
         }
         let mut fund = |bindings: &[BoundTarget]| {
-            if price(bindings, false, 0) {
+            if price(bindings, false, None) {
                 return true;
             }
             if bindings.len() <= prefix + 1 || !surcharge.is_some_and(|c| c.colored != [0; 6]) {
                 return false;
             }
             // The first target alone never adds colored symbols.
-            if prefix == 0 && price(&bindings[..1], false, 0) {
+            if prefix == 0 && price(&bindings[..1], false, None) {
                 return true;
             }
             // The ranked optional suffix only saves generic mana. Added color
@@ -1977,13 +1987,13 @@ impl Game {
                     break;
                 }
                 let middle = low + (high - low) / 2;
-                if price(&bindings[..middle], true, 0) {
+                if price(&bindings[..middle], true, None) {
                     low = middle;
                 } else {
                     high = middle;
                 }
             }
-            low > prefix && price(&bindings[..low], false, 0)
+            low > prefix && price(&bindings[..low], false, None)
         };
         // When only the number of targets affects the price, every subset of a
         // given size costs the same. Check the cheapest reachable size in one
@@ -2022,12 +2032,6 @@ impl Game {
             }
             return targets.len() >= min && fund(&targets);
         }
-        if self.costed_target_completion(&completion, &mut targets, a.group, finished, &mut fund) {
-            return true;
-        }
-        if finished && plan.group(a.group.saturating_add(1)).is_none() {
-            return false;
-        }
         // A shared increase applies once even when several discounts are
         // needed. Try the fixed classes of shared taxes, never subsets of
         // recipients. Verify every proposed witness with the full bill.
@@ -2037,20 +2041,71 @@ impl Game {
         } else if !optional && !exact_group {
             available &= TargetBundle::CONTROLLER;
         }
-        let mut prepaid = available;
-        while prepaid != 0 {
-            targets.truncate(prefix);
-            completion.prepaid_bundles = prepaid;
-            if self.costed_target_completion(
-                &completion,
-                &mut targets,
-                a.group,
-                finished,
-                &mut fund,
-            ) {
+        let mut try_routes =
+            |completion: &mut CostedTargetCompletion<'_>,
+             test: &mut dyn FnMut(&[BoundTarget]) -> bool| {
+                let mut prepaid = 0;
+                loop {
+                    targets.truncate(prefix);
+                    completion.prepaid_bundles = prepaid;
+                    if self.costed_target_completion(
+                        completion,
+                        &mut targets,
+                        a.group,
+                        finished,
+                        test,
+                    ) {
+                        return true;
+                    }
+                    if finished && plan.group(a.group.saturating_add(1)).is_none() {
+                        return false;
+                    }
+                    prepaid = prepaid.wrapping_sub(1) & available;
+                    if prepaid == 0 {
+                        return false;
+                    }
+                }
+            };
+        if try_routes(&mut completion, &mut fund) {
+            return true;
+        }
+        let Some(limit) = completion.target_life_slots.filter(|&n| n > 0) else {
+            return false;
+        };
+        // A mana source may itself cost life. Reserving only the colored
+        // symbols gives an upper bound on life available for new targets.
+        // Also try the least life at the required count, preserving the
+        // declared prefix and every life cost it already incurs.
+        completion.target_life_slots = optional.then_some(0);
+        if try_routes(&mut completion, &mut fund) {
+            return true;
+        }
+        if !exact_group || limit < 2 {
+            return false;
+        }
+        // The two extremes can both fail. Each additional life-paying
+        // recipient can replace a more expensive mana target. Locate the
+        // first quota that fits the mana supply by temporarily omitting new
+        // life fees. Always verify both costs together before accepting.
+        let (mut low, mut high) = (1, limit - 1);
+        while low <= high {
+            let mid = low + (high - low) / 2;
+            completion.target_life_slots = Some(mid);
+            let mut mana_fits = false;
+            if try_routes(&mut completion, &mut |bindings| {
+                if price(bindings, false, None) {
+                    return true;
+                }
+                mana_fits |= price(bindings, false, Some(0));
+                false
+            }) {
                 return true;
             }
-            prepaid = (prepaid - 1) & available;
+            if mana_fits {
+                high = mid - 1;
+            } else {
+                low = mid + 1;
+            }
         }
         false
     }

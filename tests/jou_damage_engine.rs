@@ -204,6 +204,106 @@ fn intimidate_and_unrelated_fight_grants_share_one_pass_for_all_block_pairs() {
     }
 }
 
+#[test]
+fn stat_and_attack_grants_follow_recipients_without_rescanning_unrelated_fight_grants() {
+    const GRANTS: CardRules = CardRules {
+        effect: Effect::Permanent,
+        activated: &[
+            ActivatedAbility::battlefield(
+                ActivationCost::TAP,
+                one(TargetRule::CREATURE),
+                &[Instruction::FightSource],
+            ),
+            ActivatedAbility::equip(ManaCost::with_symbols(1, &[])),
+        ],
+        extras: &CardExtras {
+            self_granted_activation_templates: &[0, 1],
+            ..CardExtras::EMPTY
+        },
+        ..CardRules::EMPTY
+    };
+    let definition = Card::from_name("Short Sword").unwrap();
+    let _rules = fixture_rules::activate(&[(definition, &GRANTS)]);
+    let p = Player::P0;
+    for (grants, width) in [(40usize, 40usize), (171, 40), (40, 171), (171, 171)] {
+        let mut game = scenario(p);
+        let sword = put(&mut game, p, "Short Sword", Zone::Battlefield);
+        put(&mut game, p, "Forest", Zone::Hand);
+        let attackers: Vec<_> = (0..width)
+            .map(|_| put(&mut game, p, "Grizzly Bears", Zone::Battlefield))
+            .collect();
+        let fight_time = game.next_role_timestamp();
+        for _ in 0..grants {
+            let id = put(&mut game, p, "Bear Cub", Zone::Battlefield);
+            game.grant_recipient_ability(
+                game.object_ref(id),
+                definition,
+                SelfGrantedAbilityKind::Activated { ability: 0 },
+                fight_time,
+                Some(game.state.turn),
+            );
+        }
+        use SelfGrantedAbilityKind::*;
+        for (id, kind) in [
+            (
+                sword,
+                EquipAndBoost {
+                    equip: 1,
+                    power: 3,
+                    toughness: 1,
+                },
+            ),
+            (attackers[0], ControllerHandPower),
+            (attackers[1], ControllerArtifactBonus),
+            (attackers[2], AttacksEachCombat),
+            (attackers[3], CombatDamageAsUnblocked),
+        ] {
+            let time = game.next_role_timestamp();
+            game.grant_recipient_ability(game.object_ref(id), definition, kind, time, None);
+        }
+        for phase in 0..3 {
+            if phase < 2 {
+                assert!(
+                    game.attach_equipment(
+                        game.object_ref(sword),
+                        game.object_ref(attackers[phase])
+                    )
+                );
+            } else {
+                game.remove_abilities_exact(
+                    &[game.object_ref(sword)],
+                    game.object_ref(attackers[1]),
+                    p,
+                    AnimationDuration::EndOfTurn,
+                );
+            }
+            Game::take_recipient_grant_rows();
+            Game::limit_next_legality_check(300 * game.state.objects.len());
+            game.check_work(|| {
+                ability_evaluation::during_visit(&game, || {
+                    let query = game.characteristic_query().with_stat_provider_index();
+                    for (i, &id) in attackers.iter().enumerate() {
+                        let (mut power, mut toughness) = match i {
+                            0 => (1, 2),
+                            1 => (3, 3),
+                            _ => (2, 2),
+                        };
+                        if i == phase && phase < 2 {
+                            power += 3;
+                            toughness += 1;
+                        }
+                        assert_eq!(query.stats(id), Stats { power, toughness });
+                        assert_eq!(game.attacks_each_combat(id), i == 2);
+                        assert_eq!(game.may_assign_combat_damage_as_unblocked(id), i == 3);
+                    }
+                });
+            })
+            .expect("stat and attack checks share one metered grant pass");
+            assert_eq!(Game::take_recipient_grant_rows(), grants + 5);
+        }
+    }
+}
+
 const DOUBLE: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: &[StaticAbilityGroup {

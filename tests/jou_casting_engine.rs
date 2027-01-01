@@ -507,14 +507,20 @@ fn uniform_creature_discounts_preserve_the_whole_exact_x_domain() {
 fn strive_shares_a_bundle_tax_and_reserves_life_before_ranking_mana_savings() {
     const PROVIDER: CardRules = CardRules {
         effect: Effect::Permanent,
-        ..DISCOUNT
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[
+                StaticAbilityFragment::ControlledInstantSorceryReductionPerTargetCreature(4),
+                StaticAbilityFragment::NoncreatureSpellTax(2),
+            ],
+        }],
+        ..CardRules::EMPTY
     };
     let equipment = Card::from_name("Short Sword").unwrap();
     let _scope = fixture_rules::activate(&[(equipment, &PROVIDER), (Card::Divination, &STRIVE)]);
     let mut game = scenario(P);
-    for _ in 0..3 {
-        spawn(&mut game, P, equipment, Zone::Battlefield);
-    }
+    spawn(&mut game, P, equipment, Zone::Battlefield);
     let tax = put(&mut game, Q, "Kasmina, Enigmatic Mentor", Zone::Battlefield);
     game.add_counter(tax, CounterKind::Loyalty, 5);
     let crab = put(&mut game, Q, "Charix, the Raging Isle", Zone::Battlefield);
@@ -525,8 +531,9 @@ fn strive_shares_a_bundle_tax_and_reserves_life_before_ranking_mana_savings() {
     let card = spawn(&mut game, P, Card::Divination, Zone::Hand);
     game.state.players[P.index()].mana = [0, 2, 0, 0, 0, 0];
     game.state.players[P.index()].life = 4;
-    // The first creature costs one generic mana after the shared tax.
-    // Exactly two can fit by sharing that increase and paying three life once.
+    // One creature costs {2}{U} (two base + two fixed + two shared - four).
+    // A second reduces the remaining generic to zero and adds the other {U}.
+    // Only a Bear and a Dragon fit without a second life fee or Charix's tax.
     let mut short = game.clone();
     short.state.players[P.index()].life = 2;
     reject(&mut short, Action::AnnounceCast { card });
@@ -753,5 +760,140 @@ fn exact_x_can_reserve_life_for_mana_instead_of_a_cheaper_tempting_target() {
         }
         let attempt = game.observe(P).attempt.unwrap();
         assert_eq!(attempt.locked_cost.unwrap().generic, x + 2);
+    }
+
+    // Neither two Dragons (eight life in total) nor two Elementals (six
+    // mana-producing lands) fit. One of each needs four lands and seven life.
+    let mut game = scenario(P);
+    for _ in 0..4 {
+        spawn(&mut game, P, land, Zone::Battlefield);
+    }
+    let elementals = [(); 2].map(|_| put(&mut game, Q, "Boreal Elemental", Zone::Battlefield));
+    let dragons = [(); 2].map(|_| put(&mut game, Q, "Terror of the Peaks", Zone::Battlefield));
+    let card = put(&mut game, P, "Icy Blast", Zone::Hand);
+    game.state.players[P.index()].life = 7;
+    game.state.players[P.index()].mana = U;
+    act(&mut game, Action::AnnounceCast { card });
+    fork(&mut game, Action::ChooseX { value: 2 });
+    for [first, invalid, valid] in [
+        [dragons[0], dragons[1], elementals[0]],
+        [elementals[0], elementals[1], dragons[0]],
+    ] {
+        let mut branch = game.clone();
+        fork(&mut branch, choose(first));
+        reject(&mut branch, choose(invalid));
+        act(&mut branch, choose(valid));
+        if branch.legal_actions().contains(&Action::FinishTargets) {
+            act(&mut branch, Action::FinishTargets);
+        }
+        assert_eq!(
+            branch
+                .observe(P)
+                .attempt
+                .unwrap()
+                .locked_cost
+                .unwrap()
+                .generic,
+            4
+        );
+    }
+}
+
+#[test]
+fn opposing_strive_dispatches_only_real_ward_grants_in_provider_order() {
+    const WARD: TriggeredAbility = TriggeredAbility::untargeted(
+        TriggerCondition::Granted(&TriggerCondition::Ward),
+        &[Instruction::counter_unless_pay::<1>(
+            CounterSubject::Related,
+        )],
+    );
+    const TEMPORARY: CardRules = CardRules {
+        triggers: &[
+            TriggeredAbility::untargeted(
+                TriggerCondition::Granted(&TriggerCondition::SelfAttacks),
+                &[Instruction::gain_life(1)],
+            ),
+            WARD,
+        ],
+        ..STRIVE
+    };
+    const STATIC: CardRules = CardRules {
+        effect: Effect::Creature(2, 2),
+        triggers: &[WARD],
+        static_groups: &[StaticAbilityGroup {
+            line: 1,
+            first_layer: AbilityLayer::Ability,
+            fragments: &[StaticAbilityFragment::ControlledCreatureTrigger {
+                ability: 0,
+                other: true,
+                nontoken: false,
+            }],
+        }],
+        ..CardRules::EMPTY
+    };
+    let aura = Card::from_name("Combat Research").unwrap();
+    let _scope = fixture_rules::activate(&[
+        (aura, &GRANT),
+        (Card::Divination, &TEMPORARY),
+        (Card::GrizzlyBears, &STATIC),
+    ]);
+    for width in [40, 171] {
+        for ward in [false, true] {
+            let mut game = scenario(P);
+            let spell = spawn(&mut game, P, Card::Divination, Zone::Hand);
+            announce(&mut game, spell, &[]);
+            let original = game.state.stack[0].clone();
+            let mut copy = game.allocate_spell_copy(&original, P);
+            let related = StackLink {
+                id: copy.id,
+                controller: P,
+            };
+            // Evaluate layer six even without a Ward provider.
+            put(
+                &mut game,
+                P,
+                "Callaphe, Beloved of the Sea",
+                Zone::Battlefield,
+            );
+            let provider = ward.then(|| put(&mut game, Q, "Grizzly Bears", Zone::Battlefield));
+            let mut hosts = Vec::new();
+            let mut expected = Vec::new();
+            for _ in 0..width {
+                let host = put(&mut game, Q, "Bear Cub", Zone::Battlefield);
+                hosts.push(host);
+                let recipient = game.object_ref(host);
+                copy.targets.push(game.bind_target(Target::Card(host)));
+                let giver = spawn(&mut game, P, aura, Zone::Battlefield);
+                game.state.objects[giver as usize].attached_to = Some(recipient);
+                expected.push((recipient, game.object_ref(giver), None));
+                if let Some(provider) = provider {
+                    let armor = put(&mut game, Q, "Leather Armor", Zone::Battlefield);
+                    game.state.objects[armor as usize].attached_to = Some(recipient);
+                    for id in [spell, provider, armor] {
+                        expected.push((recipient, game.object_ref(id), Some(related)));
+                    }
+                }
+            }
+            // A Launch the Fleet style grant must never create a Ward packet.
+            game.grant_temporary_ability_to(&original, 0, &hosts);
+            if ward {
+                game.grant_temporary_ability_to(&original, 1, &hosts);
+            }
+            let mut branch = game.clone();
+            let before = ability_evaluation::EVALUATION_COUNT.get();
+            Game::limit_next_legality_check(512 * width);
+            game.check_work(|| branch.push_targeted_stack_copy(copy))
+                .unwrap_or_else(|| panic!("repeated Ward reads at width {width}, ward {ward}"));
+            assert_eq!(ability_evaluation::EVALUATION_COUNT.get() - before, 1);
+            assert_eq!(branch.state.pending_triggers.len(), expected.len());
+            for (packet, (host, giver, link)) in branch.state.pending_triggers.iter().zip(expected)
+            {
+                assert_eq!(packet.source().unwrap().object, host);
+                assert_eq!(packet.controller, Q);
+                let event = packet.attachment_trigger.as_ref().unwrap();
+                assert_eq!((event.recipient, event.grantor), (host, giver));
+                assert_eq!(packet.related_stack, link);
+            }
+        }
     }
 }

@@ -927,14 +927,9 @@ impl Game {
             return this_combat;
         }
         let query = std::cell::OnceCell::new();
-        let granted = self
-            .state
-            .self_granted_abilities
-            .iter()
-            .flat_map(|rows| rows.iter())
+        let granted = ability_evaluation::combat_grants(self, recipient)
             .filter(|row| {
-                row.recipient == recipient
-                    && row.kind == SelfGrantedAbilityKind::AttacksEachCombat
+                row.kind == SelfGrantedAbilityKind::AttacksEachCombat
                     && row.expires_turn.is_none_or(|turn| turn == self.state.turn)
                     && query
                         .get_or_init(|| self.characteristic_query())
