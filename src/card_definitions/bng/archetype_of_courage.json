@@ -76,5 +76,8 @@
     "response_sha256": "56b2c0be533223c346a29e12ef53aff4e6d31e37588e69783646ae456b2dabb1",
     "oracle_text_sha256": "cea2f8cd33b355d0b5cc07e31807593e820a7b8de032479dbb3b11f9b88aa59a"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "bng_white_blue_military_cards::courage_prevents_first_strike_grants_but_preserves_double_strike"
+  ]
 }

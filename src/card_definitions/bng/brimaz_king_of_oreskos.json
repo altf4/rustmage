@@ -116,5 +116,8 @@
     "response_sha256": "56b2c0be533223c346a29e12ef53aff4e6d31e37588e69783646ae456b2dabb1",
     "oracle_text_sha256": "7996ef6bdc06b5db712460d55f059147ae77f2ce7d101389c8040df506ba0045"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "bng_white_blue_military_cards::brimaz_attack_chooses_a_defender_but_blocking_cats_share_the_attacker"
+  ]
 }

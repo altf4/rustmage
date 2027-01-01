@@ -76,5 +76,8 @@
     "response_sha256": "56b2c0be533223c346a29e12ef53aff4e6d31e37588e69783646ae456b2dabb1",
     "oracle_text_sha256": "90bc7b29828e7243b9dfc9f77570e55c191ac6b1dd26080143f9a36b3a8b3d61"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "bng_white_blue_military_cards::imagination_suppresses_printed_and_granted_flying_but_reach_can_block"
+  ]
 }

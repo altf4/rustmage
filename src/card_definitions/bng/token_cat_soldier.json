@@ -41,5 +41,9 @@
     "response_sha256": "5a9e9120b7038609f375ddf62621aec7df8464470489693d1e0352de00dd334f",
     "oracle_text_sha256": "7b186aaf815451ab3e721bb76dd8520e11c31a6f4b35688c8ffdf1a560625a06"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "bng_white_blue_military_cards::brimaz_attack_chooses_a_defender_but_blocking_cats_share_the_attacker",
+    "bng_white_blue_military_cards::vanguard_makes_one_nonattacking_cat_for_its_controllers_cast"
+  ]
 }

@@ -66,5 +66,8 @@
     "response_sha256": "56b2c0be533223c346a29e12ef53aff4e6d31e37588e69783646ae456b2dabb1",
     "oracle_text_sha256": "f42ac4916706c5ae42a719ff45e99c36a7494cb6e2357fef65bf15ca3473c6bd"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "bng_white_blue_military_cards::vanguard_makes_one_nonattacking_cat_for_its_controllers_cast"
+  ]
 }

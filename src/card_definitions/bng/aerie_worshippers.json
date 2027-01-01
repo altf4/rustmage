@@ -71,5 +71,8 @@
     "response_sha256": "56b2c0be533223c346a29e12ef53aff4e6d31e37588e69783646ae456b2dabb1",
     "oracle_text_sha256": "d4ec709c6e9d35be0a500663c7e52e730acb444de94a3c45da83cc0b480a4c77"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "bng_white_blue_military_cards::inspired_drum_cost_and_untap_trigger_allow_exact_payment_after_departure"
+  ]
 }

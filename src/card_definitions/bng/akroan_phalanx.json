@@ -76,5 +76,8 @@
     "response_sha256": "56b2c0be533223c346a29e12ef53aff4e6d31e37588e69783646ae456b2dabb1",
     "oracle_text_sha256": "b3a4b44d87dc1916fae66d00f38fd7df72ddc7ae17f363134d0fceb24e166855"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "bng_white_blue_military_cards::phalanx_repeated_pump_includes_its_source_and_expires_at_cleanup"
+  ]
 }
