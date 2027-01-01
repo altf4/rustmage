@@ -393,3 +393,66 @@ fn subtype_grants_charge_one_scan_plus_the_actual_grant_instances() {
         }
     }
 }
+
+#[test]
+fn subtype_entry_dispatch_charges_each_frozen_grant_once() {
+    let provider = Card::HillGiant;
+    let _rules = fixture_rules::activate(&[(provider, &ENTRY)]);
+    let p = Player::P0;
+    for n in [40, 171] {
+        for (providers, recipients) in [(1, n), (n, 1), (n, n)] {
+            let mut g = scenario(p);
+            for _ in 0..providers {
+                spawn(&mut g, p, provider, Zone::Battlefield);
+            }
+            let ids: Vec<_> = (0..recipients)
+                .map(|_| put(&mut g, p, "Goblin Assailant", Zone::Hand))
+                .collect();
+            let events = g.move_objects_raw(&ids, Zone::Battlefield);
+            let rules = g.entry_trigger_rules(&events);
+            let query = g.characteristic_query();
+            let views: Vec<_> = events
+                .iter()
+                .map(|event| query.object_view(event.after.card))
+                .collect();
+
+            // Layer evaluation is metered separately. Here the frozen object
+            // views already contain one grant per provider. Dispatch must
+            // pay for each emitted packet without searching the same view again.
+            let mut branch = g.clone();
+            let emitted = providers * recipients;
+            Game::limit_next_legality_check(64 * (providers + recipients + emitted));
+            g.check_work(|| {
+                for (source, event) in views.iter().zip(&events) {
+                    branch.granted_creature_zone_triggers(source, event, Some(&rules));
+                }
+            })
+            .unwrap_or_else(|| {
+                panic!("repeated scans dispatching {providers} grants to {recipients} entrants")
+            });
+            assert_eq!(branch.state.pending_triggers.len(), emitted);
+            for (source, batch) in views
+                .iter()
+                .zip(branch.state.pending_triggers.chunks_exact(providers))
+            {
+                let grants = &source.abilities.as_ref().unwrap().grants;
+                assert_eq!(grants.len(), providers);
+                for (grant, packet) in grants.iter().zip(batch) {
+                    assert_eq!(packet.entering_object, Some(source.reference));
+                    assert_eq!(
+                        packet.attachment_trigger.as_ref().unwrap().grantor,
+                        grant.grantor
+                    );
+                }
+            }
+            // Independent callers still have to prove grant membership.
+            let mut stale = branch.state.pending_triggers[0]
+                .attachment_trigger
+                .clone()
+                .unwrap();
+            stale.grantor.generation += 1;
+            assert!(!branch.queue_zone_trigger_from(&views[0], 0, &events[0], Some(stale)));
+            assert_eq!(branch.state.pending_triggers.len(), emitted);
+        }
+    }
+}
