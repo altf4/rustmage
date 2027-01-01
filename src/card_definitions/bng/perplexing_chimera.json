@@ -131,5 +131,8 @@
     "response_sha256": "56b2c0be533223c346a29e12ef53aff4e6d31e37588e69783646ae456b2dabb1",
     "oracle_text_sha256": "ecd28f0188fd7fba4527fefb18fe786245de3c2708f7025a8d5bd4565240cb33"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "bng_white_blue_sea_cards::chimera_retargets_under_new_control_without_casting_and_keeps_untargeted_permanents"
+  ]
 }

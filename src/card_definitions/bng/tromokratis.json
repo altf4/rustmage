@@ -111,5 +111,8 @@
     "response_sha256": "56b2c0be533223c346a29e12ef53aff4e6d31e37588e69783646ae456b2dabb1",
     "oracle_text_sha256": "bb715f798c5e249285ca753f63c6a3481372918af78182ec463ea44be17ecbe9"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "bng_white_blue_sea_cards::tromokratis_loses_hexproof_for_combat_and_must_face_every_defender_or_none"
+  ]
 }

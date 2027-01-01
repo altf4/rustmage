@@ -61,5 +61,8 @@
     "response_sha256": "56b2c0be533223c346a29e12ef53aff4e6d31e37588e69783646ae456b2dabb1",
     "oracle_text_sha256": "33e6b9c8b6488d5c3c53cbd327354e40335b004b18446179f2190f2c258479f9"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "bng_white_blue_sea_cards::wave_spares_four_sea_types_but_returns_merfolk_and_borrowed_creatures"
+  ]
 }

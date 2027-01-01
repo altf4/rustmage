@@ -121,5 +121,8 @@
     "response_sha256": "56b2c0be533223c346a29e12ef53aff4e6d31e37588e69783646ae456b2dabb1",
     "oracle_text_sha256": "8f17deff4d9f4144cf7571da08fb57f4ecb50df75887547c66a7fae938c59687"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "bng_white_blue_sea_cards::vortex_can_compel_a_block_then_shuffle_its_last_known_blockers"
+  ]
 }

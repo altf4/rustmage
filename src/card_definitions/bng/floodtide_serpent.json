@@ -81,5 +81,8 @@
     "response_sha256": "56b2c0be533223c346a29e12ef53aff4e6d31e37588e69783646ae456b2dabb1",
     "oracle_text_sha256": "3961868f1cca945d164d2fb9cb678c4791b91f92e52e63b24a406021cb63ff63"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "bng_white_blue_sea_cards::serpent_pays_a_return_each_attack_and_can_decline_to_attack"
+  ]
 }

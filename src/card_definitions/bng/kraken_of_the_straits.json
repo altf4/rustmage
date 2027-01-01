@@ -96,5 +96,8 @@
     "response_sha256": "56b2c0be533223c346a29e12ef53aff4e6d31e37588e69783646ae456b2dabb1",
     "oracle_text_sha256": "54e322287bba200ef06c85693b05b2b1031c35b83ca1c59b84ce08e76544f9d8"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "bng_white_blue_sea_cards::kraken_uses_island_types_at_declaration_and_accepts_exact_power"
+  ]
 }
