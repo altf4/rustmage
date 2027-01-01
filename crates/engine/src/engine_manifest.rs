@@ -5,6 +5,22 @@ use crate::cards::{
     DisguiseCostModifier, MorphCost, MorphSpec, StaticAbilityFragment, TurnUpCounterAmount,
 };
 
+// CR 701.40b, 701.58b. Only the mana cost can turn a manifested or
+// cloaked creature face up. Keep all its hybrid assignments, excluding
+// spell-only alternatives and mana paid in lieu of an additional cost.
+fn printed_mana_options(card: Card) -> impl Iterator<Item = ManaCost> {
+    let only_base = crate::cards::authored::rules(card).is_some_and(|rules| {
+        rules.extras.mana_alternative_replaces_additional
+            || rules.extras.cost_alternative_guard.is_some()
+    });
+    let count = if only_base {
+        1
+    } else {
+        targeting::evoke_start(card).unwrap_or(usize::MAX)
+    };
+    card.cost_options().take(count)
+}
+
 #[cfg(feature = "test-support")]
 thread_local! {
     static MORPH_REVEAL_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
@@ -741,7 +757,7 @@ impl Game {
             FaceUpMethod::morph(spec)
         } else if x_symbols.is_none()
             && let Some(method) = self.printed_turn_up_method(row)
-            && row.underlying.cost_options().any(|printed| printed == cost)
+            && printed_mana_options(row.underlying).any(|printed| printed == cost)
         {
             method
         } else {
@@ -1744,11 +1760,7 @@ impl Game {
             return false;
         }
         let printed_method = self.printed_turn_up_method(*row);
-        let printed = || {
-            row.underlying
-                .cost_options()
-                .filter(|_| printed_method.is_some())
-        };
+        let printed = || printed_mana_options(row.underlying).filter(|_| printed_method.is_some());
         let fundable = |cost: ManaCost, method: FaceUpMethod| {
             self.can_fund_face_up(
                 FundingGoal {

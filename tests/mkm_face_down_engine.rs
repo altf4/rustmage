@@ -102,6 +102,83 @@ fn disguise_only_allows_disguise_payment_and_keeps_the_incarnation() {
 }
 
 #[test]
+fn manifest_and_cloak_exclude_cast_only_prices_when_turning_face_up() {
+    let player = Player::P0;
+    for name in [
+        "Emptiness",
+        "Catharsis",
+        "Deceit",
+        "Vibrance",
+        "Wistfulness",
+        "Aethersnipe",
+        "Dawnfluke",
+        "Faultgrinder",
+        "Ingot Chewer",
+        "Inner-Flame Acolyte",
+        "Mournwhelk",
+        "Mulldrifter",
+        "Offalsnout",
+        "Soul of Migration",
+        "Spitebellows",
+        "Walker of the Grove",
+        "Wavesifter",
+        "Wispmare",
+        "Kinsbaile Aspirant",
+        "Lys Alana Dignitary",
+        "Mudbutton Cursetosser",
+        "Silvergill Mentor",
+        "Soulbright Seeker",
+        "Soaring Stoneglider",
+        "Morkrut Behemoth",
+    ] {
+        let card = Card::from_name(name).unwrap();
+        let printed = mana_symbols::printed_cost(card.info().mana_cost)
+            .unwrap()
+            .options;
+        for (spell, cause) in [
+            ("Soul Summons", FaceDownCause::Manifest),
+            ("Cryptic Coat", FaceDownCause::Cloak),
+        ] {
+            let mut game = scenario(player);
+            let hidden = spawn(&mut game, player, card, Zone::Library);
+            let source = put(&mut game, player, spell, Zone::Hand);
+            cast(&mut game, source, None);
+            settle(&mut game);
+            let object = game.object_ref(hidden);
+            game.state.players[player.index()].mana = [8; 6];
+            let public = game.observe(player.other()).face_down_permanents;
+            assert_eq!(public[0].cause, cause);
+            assert_eq!(public[0].underlying, None);
+            let offered: Vec<_> = game
+                .legal_actions()
+                .into_iter()
+                .filter_map(|a| match a {
+                    Action::BeginFaceUp { object: id, cost } if id == object => Some(cost),
+                    _ => None,
+                })
+                .collect();
+            assert_eq!(offered.len(), printed.len(), "{spell}: {name} {offered:?}");
+            for cost in card.cost_options().filter(|cost| !printed.contains(cost)) {
+                reject(&mut game, turn_up(object, cost));
+            }
+            for &cost in &printed {
+                assert!(offered.contains(&cost), "{spell}: {name} {cost:?}");
+                let mut branch = game.clone();
+                let mut payment = cost.colored;
+                payment[5] += cost.generic;
+                branch.state.players[player.index()].mana = payment;
+                act(&mut branch, turn_up(object, cost));
+                act(&mut branch, Action::PayFaceUp { payment });
+                assert_eq!(branch.state.players[player.index()].mana, [0; 6]);
+                assert_eq!(branch.object_ref(hidden), object);
+                assert_eq!(branch.object_view(hidden).card, card);
+                assert!(!branch.is_face_down(object));
+            }
+        }
+    }
+}
+
+#[test]
 fn cloak_keeps_opponent_owned_identity_private_and_allows_either_payment() {
     let spell = Card::from_name("Opt").unwrap();
     let remove = Card::from_name("Shock").unwrap();

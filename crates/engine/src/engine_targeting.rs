@@ -265,12 +265,35 @@ pub(super) struct ActivationCostChoice {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum SpellAlternative {
+pub(super) enum SpellAlternative {
     None,
     Phyrexian(u16),
     Evoke,
     Impending,
     Spectacle,
+}
+
+/// CardExtras stores the ordinary hybrid assignments first, followed by
+/// the evoke options. Index the original rows before any costs are reduced.
+pub(super) fn evoke_start(card: Card) -> Option<usize> {
+    let evoke = card.evoke_costs();
+    (!evoke.is_empty()).then(|| card.cost_options().count() - evoke.len())
+}
+
+impl SpellAlternative {
+    pub(super) fn for_base(index: usize, first_evoke: Option<usize>) -> Self {
+        if first_evoke.is_some_and(|first| index >= first) {
+            Self::Evoke
+        } else {
+            Self::None
+        }
+    }
+
+    pub(super) fn record(self, cast: &mut CastInfo) {
+        cast.evoked = self == Self::Evoke;
+        cast.impending = self == Self::Impending;
+        cast.spectacle = self == Self::Spectacle;
+    }
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -995,6 +1018,7 @@ impl Announcement {
 
     fn cost_route_options(&self) -> impl Iterator<Item = AnnouncementCostChoice> + '_ {
         let source_mana_alternative = self.source_mana_alternative();
+        let mut first_evoke = None;
         let options = match self.item.kind {
             StackKind::Spell if source_mana_alternative.is_some() => {
                 ManaCost::options(source_mana_alternative, &[])
@@ -1107,7 +1131,18 @@ impl Announcement {
             }
             StackKind::Spell => self.item.source.map_or_else(
                 || ManaCost::options(None, &[]),
-                |source| source.card.cost_options(),
+                |source| {
+                    if self.item.cast.is_some_and(|cast| {
+                        matches!(
+                            cast.method,
+                            CastMethod::Normal | CastMethod::LinkedExileCounterCost
+                        )
+                    }) && self.resolution_madness_card.is_none()
+                    {
+                        first_evoke = evoke_start(source.card);
+                    }
+                    source.card.cost_options()
+                },
             ),
             StackKind::ActivatedAbility { ability } => self
                 .item
@@ -1256,24 +1291,13 @@ impl Announcement {
         // Choose the printed base or its replacement before applying the
         // shared cost modifiers. A route identity survives equal mana totals.
         options
-            .map(move |cost| {
-                let evoked = source_mana_alternative.is_none()
-                    && self.item.cast.is_some_and(|c| {
-                        matches!(
-                            c.method,
-                            CastMethod::Normal | CastMethod::LinkedExileCounterCost
-                        )
-                    })
-                    && self
-                        .item
-                        .source
-                        .is_some_and(|s| s.card.evoke_costs().contains(&cost));
-                let alternative = if evoked {
-                    SpellAlternative::Evoke
-                } else {
-                    SpellAlternative::None
-                };
-                (cost, ActivationCostRoute::Printed, alternative)
+            .enumerate()
+            .map(move |(index, cost)| {
+                (
+                    cost,
+                    ActivationCostRoute::Printed,
+                    SpellAlternative::for_base(index, first_evoke),
+                )
             })
             .chain(impending)
             .chain(spectacle.map(|cost| {
@@ -1558,9 +1582,7 @@ impl Announcement {
         };
         if let Some(cast) = &mut self.item.cast {
             cast.phyrexian_life = phyrexian_life;
-            cast.evoked = choice.spell_alternative == SpellAlternative::Evoke;
-            cast.impending = choice.spell_alternative == SpellAlternative::Impending;
-            cast.spectacle = choice.spell_alternative == SpellAlternative::Spectacle;
+            choice.spell_alternative.record(cast);
             cast.additional_cost_route = choice.additional_cost_route;
         }
         self.cost = Some(choice.cost);
@@ -5707,6 +5729,35 @@ impl Game {
             }
         }
         false
+    }
+
+    /// Resolve the shortcut against the original zone and payment permissions
+    /// before moving the object. Mana spent is recorded separately at payment.
+    pub(super) fn direct_cast_item(
+        &mut self,
+        actor: Player,
+        card: CardId,
+        target: Option<Target>,
+        payment: Mana,
+    ) -> Result<(SpellView, mana_lots::Purpose), Error> {
+        let definition = self.effective_spell_card(card);
+        let purpose = self.spell_mana_purpose_for_card(actor, card, definition);
+        let alternative = if definition.evoke_costs().is_empty() {
+            SpellAlternative::None
+        } else {
+            let bound = target.map(|target| self.bind_target(target));
+            let reduction = self.direct_spell_reduction(
+                actor,
+                card,
+                definition.cost_options().any(|cost| cost.generic != 0),
+            );
+            self.direct_cast_routes(actor, card, bound.as_slice(), purpose, reduction)
+                .and_then(|routes| routes.choice(payment))
+                .ok_or(Error::IllegalAction)?
+        };
+        let mut item = self.cast_item(actor, card, [0; 6]);
+        alternative.record(item.cast.as_mut().or_rollback("direct spell cast"));
+        Ok((item, purpose))
     }
 
     pub(super) fn cast_item(&mut self, actor: Player, card: CardId, payment: Mana) -> SpellView {
