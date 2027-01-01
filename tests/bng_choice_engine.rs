@@ -235,6 +235,12 @@ fn finite_prevention_tracks_each_target_independently_and_does_not_retarget_afte
     damage(&mut second, dealer, friend, 3, true);
     assert_eq!(second.object_view(friend).damage, 1);
     settle(&mut game);
+    let row = game.observe(P).prevention_damage_shields[0];
+    assert_eq!(row.recipient, game.object_ref(friend));
+    assert_eq!(
+        row.mandatory_target.unwrap().object,
+        Some(game.object_ref(foe))
+    );
     let mut blink = game.clone();
     blink.move_object(foe, Zone::Exile);
     blink.move_object(foe, Zone::Battlefield);

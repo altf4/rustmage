@@ -7860,6 +7860,7 @@ impl Game {
                     | Instruction::DamageByGroup { .. }
                     | Instruction::DamageByGroupAmounts { .. }
                     | Instruction::DamageAllTargetsScaled(_)
+                    | Instruction::PreventNextDamageToFirstAndDealToSecond(_)
                     | Instruction::DamageTargetAndPermanents { .. }
                     | Instruction::DestroyTargetPlayersCreaturesRememberPower(_)
                     | Instruction::GrantKeywordsToUnchosenTargets { .. }
