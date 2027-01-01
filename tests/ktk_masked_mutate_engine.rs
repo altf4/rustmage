@@ -147,6 +147,45 @@ fn copy_expiry_under_a_new_top_retains_only_the_face_up_mutators_abilities() {
 }
 
 #[test]
+fn earlier_copy_layers_do_not_uncover_a_fixed_token_beneath_a_mutator() {
+    use rustmage_core::engine::temporary_copy::CopyDeadline;
+
+    let mut game = scenario(P);
+    let soldier = Card::from_name("@token/bro-soldier").unwrap();
+    let id = game.state.objects.len() as CardId;
+    game.create_tokens(P, soldier, 1, false);
+    let host = game.object_ref(id);
+    game.apply_temporary_copy(
+        host,
+        CopyRecipe::new(Card::from_name("Serra Angel").unwrap()),
+        CopyDeadline::EndOfTurn,
+    );
+    game.apply_temporary_copy(
+        host,
+        CopyRecipe::new(Card::HillGiant),
+        CopyDeadline::NextEndStep,
+    );
+    game.turn_permanent_face_down(host);
+    let masked = game.object_view(id).card;
+    let donor = put(&mut game, P, "Sea-Dasher Octopus", Zone::Hand);
+    mutate(&mut game, host, donor, 1, true);
+    let check = |game: &Game| {
+        let visible = game.object_view(id);
+        assert_eq!(visible.name, "Sea-Dasher Octopus");
+        assert!(!visible.keywords.contains(Keywords::VIGILANCE));
+        assert_eq!(game.state.objects[id as usize].card, masked);
+    };
+    game.expire_next_end_step_copies();
+    check(&game);
+    assert!(game.expire_temporary_copies(true));
+    check(&game);
+    game.move_object(id, Zone::Graveyard);
+    let token = game.object_view(id);
+    assert_eq!((token.zone, token.card), (Zone::Graveyard, soldier));
+    assert!(token.is_token() && token.copy_recipe.is_none());
+}
+
+#[test]
 fn a_concealed_fixed_token_splits_without_acquiring_a_copy_recipe() {
     let soldier = Card::from_name("@token/bro-soldier").unwrap();
     for top in [false, true] {
