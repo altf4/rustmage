@@ -8,5 +8,41 @@
     "revision": "e287b66bab60272ac7c043510fc0051a87a6b68a",
     "definition_sha256": "f53106da855a8278edb47443a450bc9b096e32c882ff7547ad6473a0c5795481"
   },
-  "physical_metadata_sha256": "f4b4bb01eb713ed40c0e4eb4652d626cb3db03b296400e832c94ff3b0181bf3f"
+  "physical_metadata_sha256": "f4b4bb01eb713ed40c0e4eb4652d626cb3db03b296400e832c94ff3b0181bf3f",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage/src/main/java/mage/game/permanent/token/SliverToken.java",
+  "java_sha256": "d0e603b79830c9fe98c1123158c2b6eaa2acacd2c6f68f878db3be528ac468e3",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/magic-2015-core-set-release-notes-2014-07-07",
+  "scryfall_reference": {
+    "scryfall_id": "dec96e95-5580-4110-86ec-561007ab0f1e",
+    "set": "tm15",
+    "collector_number": "1",
+    "uri": "https://scryfall.com/card/tm15/1/sliver?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/dec96e95-5580-4110-86ec-561007ab0f1e",
+    "type_line": "Token Creature — Sliver",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Atm15+lang%3Aen+game%3Apaper&unique=prints&order=set&include_extras=true",
+    "response_sha256": "efe5c2bd4c8a6e5cceea25846f16b70ba9d4abea1a499166703bd4ccc0e0c0d5",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "rules_tests": [
+    "m15_reprints::ordinary_tokens_have_no_abilities_even_when_the_set_also_uses_a_hasty_goblin"
+  ],
+  "has_rules_abilities": false
 }

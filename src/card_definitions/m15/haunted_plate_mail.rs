@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ActivatedAbility {
             guard: ActivationGuard::at_least(StatValue::Not(&StatValue::CONTROLLER_CREATURES), 1),
             ..ActivatedAbility::untargeted(
-                ActivationCost::ZERO,
+                ActivationCost::mana(generic(0)),
                 &[Instruction::ChangeForm {
                     subject: Subject::Source,
                     mode: AnimationTypeMode::AddCreatureWithoutEquipment,
