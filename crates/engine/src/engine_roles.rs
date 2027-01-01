@@ -208,6 +208,11 @@ impl RoleState {
             })
             + self.attachment_copy_recipes.as_ref().map_or(0, |rows| {
                 rows.len() * std::mem::size_of::<temporary_copy::AttachmentCopyChoice>()
+                    + rows
+                        .iter()
+                        .filter_map(|choice| choice.suspended.as_ref()?.1.covered.as_deref())
+                        .map(std::mem::size_of_val)
+                        .sum::<usize>()
             })
             + self.base_stats.len() * std::mem::size_of::<BaseStatsEffectView>()
             + self.until_next_turn_stats.len() * std::mem::size_of::<UntilNextTurnStatsView>()

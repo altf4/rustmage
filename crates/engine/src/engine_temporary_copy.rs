@@ -111,6 +111,9 @@ pub struct TemporaryCopyView {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct Layer {
     pub value: CopyLayerView,
+    /// A face-up mutator covered a face-down component. Preserve the
+    /// layer's own abilities privately until an actual turn-up.
+    pub covered: Option<Box<CopyRecipe>>,
     pub used_abilities: u64,
 }
 
@@ -191,6 +194,7 @@ impl Row {
             original_provider_time: None,
             original_hand_time: None,
             layers: vec![Layer {
+                covered: None,
                 value: CopyLayerView {
                     recipe,
                     origin,
@@ -229,7 +233,15 @@ pub(super) fn owned_bytes(rows: &Rows) -> usize {
             + rows.len() * std::mem::size_of::<Row>()
             + rows
                 .iter()
-                .map(|row| row.layers.len() * std::mem::size_of::<Layer>())
+                .map(|row| {
+                    row.layers.len() * std::mem::size_of::<Layer>()
+                        + row
+                            .layers
+                            .iter()
+                            .filter_map(|layer| layer.covered.as_deref())
+                            .map(std::mem::size_of_val)
+                            .sum::<usize>()
+                })
                 .sum::<usize>()
     })
 }
@@ -894,6 +906,7 @@ impl Game {
         let origin = self.next_role_timestamp();
         let row = self.temporary_copy_row_mut(object);
         row.layers.push(Layer {
+            covered: None,
             value: CopyLayerView {
                 recipe,
                 origin,
@@ -989,6 +1002,11 @@ impl Game {
             return false;
         };
         row.physical_card = physical;
+        for layer in &mut row.layers {
+            if let Some(covered) = layer.covered.take() {
+                layer.value.recipe = *covered;
+            }
+        }
         if let Some(recipe) = &mut row.original_recipe {
             recipe.definition = physical;
         }

@@ -498,7 +498,7 @@ check_record!(
     switch [],
     replay [object, original_kind, anchor_recipe, masked_recipe, covered, components]
 );
-check_record!(mutate::CoveredMerge, switch [], replay [recipe, timestamp]);
+check_record!(temporary_copy::Layer, switch [], replay [value, covered, used_abilities]);
 
 // The exact damage index is reconstructed when shields are granted, followed
 // through permanent spell entry, and removed on consumption or expiry.

@@ -31,15 +31,6 @@ pub(super) struct Component {
     pub known_to: u8,
 }
 
-/// A face-up top leaves lower face-down components concealed. Preserve the
-/// full copiable values for a later turn-up of the whole permanent.
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(super) struct CoveredMerge {
-    pub recipe: CopyRecipe,
-    pub timestamp: u64,
-}
-
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct MergedPermanent {
@@ -51,7 +42,9 @@ pub(super) struct MergedPermanent {
     /// Face-up mutators added below a face-down top. They still contribute
     /// abilities if another mutator covers the mask without turning it up.
     pub masked_recipe: Option<Box<CopyRecipe>>,
-    pub covered: Option<Box<CoveredMerge>>,
+    /// Whole-merge copiable values for a later turn-up. Temporary layers
+    /// retain their own versions, each expiring with its original effect.
+    pub covered: Option<Box<CopyRecipe>>,
     /// Top first. The original component keeps the battlefield object slot.
     pub components: legality_work::Rows<Component>,
 }
@@ -334,6 +327,14 @@ impl Game {
             row.physical_card = recipe.definition;
             row.original_recipe = Some(recipe);
             for layer in &mut row.layers {
+                let previous = layer
+                    .covered
+                    .as_deref()
+                    .copied()
+                    .unwrap_or(layer.value.recipe);
+                layer.covered = Some(Box::new(
+                    self.mutation_recipe(previous, donor, on_top, cohort),
+                ));
                 layer.value.recipe = recipe;
             }
         } else {
@@ -344,6 +345,9 @@ impl Game {
             for layer in &mut row.layers {
                 layer.value.recipe =
                     self.mutation_recipe(layer.value.recipe, donor, on_top, cohort);
+                if let Some(hidden) = layer.covered.as_deref_mut() {
+                    *hidden = self.mutation_recipe(*hidden, donor, on_top, cohort);
+                }
             }
         }
         let stored = self
@@ -370,8 +374,8 @@ impl Game {
                 part.known_to = 0b11;
             }
         }
-        // The next turn-up now turns every component face up. Restore the
-        // layers masked at that merge without replacing any later copy.
+        // The next turn-up turns every component face up. Update the
+        // private base now, but keep every public layer masked until then.
         let covered = *row.covered.take()?;
         if let Some(copy) = self
             .state
@@ -379,14 +383,9 @@ impl Game {
             .as_mut()
             .and_then(|rows| rows.iter_mut().find(|r| r.object == object))
         {
-            copy.original_recipe = Some(covered.recipe);
-            for layer in &mut copy.layers {
-                if layer.value.origin < covered.timestamp {
-                    layer.value.recipe = covered.recipe;
-                }
-            }
+            copy.original_recipe = Some(covered);
         }
-        Some(covered.recipe)
+        Some(covered)
     }
 
     pub(super) fn uncover_merged_components(
@@ -468,21 +467,15 @@ impl Game {
         // Keep the same mutation cohort and donor identity in both recipes.
         // The full recipe stays private until the whole merge turns up.
         let covered = if on_top && let Some(card) = hidden {
-            Some(CoveredMerge {
-                recipe: concealed_copy.unwrap_or(CopyRecipe {
-                    definition: card,
-                    ..previous
-                }),
-                timestamp: cohort,
-            })
+            Some(concealed_copy.unwrap_or(CopyRecipe {
+                definition: card,
+                ..previous
+            }))
         } else {
             self.merged_permanent(target)
                 .and_then(|row| row.covered.as_deref().copied())
         }
-        .map(|mut covered| {
-            covered.recipe = self.mutation_recipe(covered.recipe, donor, on_top, cohort);
-            Box::new(covered)
-        });
+        .map(|covered| Box::new(self.mutation_recipe(covered, donor, on_top, cohort)));
         // Turning up restores the copy and all lower mutators. Placing a
         // new top instead leaves the copy component face down (CR 731.2).
         if !on_top && let Some(copy) = concealed_copy {

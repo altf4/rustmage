@@ -1638,7 +1638,10 @@ impl Game {
         // masked recipe, which in turn supersedes the physical definition.
         let copy = self
             .temporary_copy_row(row.object)
-            .map(|copy| &copy.active().value.recipe)
+            .map(|copy| {
+                let layer = copy.active();
+                layer.covered.as_deref().unwrap_or(&layer.value.recipe)
+            })
             .or_else(|| ability_evaluation::masked_copy_recipe(self, row.object));
         let definition = copy.map_or(row.underlying, |recipe| recipe.definition);
         let cost = spec(definition)?;
