@@ -2,6 +2,7 @@ use rustmage as _;
 
 mod support;
 
+mod jou_activation_grants_engine;
 mod jou_casting_engine;
 mod jou_combat_engine;
 mod jou_damage_engine;
