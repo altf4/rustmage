@@ -1622,15 +1622,12 @@ impl Game {
         // Preserve the original caster and cost receipt. Only the spell changes
         // controller, never an ability with a coincident source on the stack.
         let controller = self.state.objects[source.card as usize].controller;
-        let spell = &mut self.state.stack[index];
+        let spell = &self.state.stack[index];
         let old = spell.controller;
         let object = spell.source.or_rollback("cast spell source").object;
-        spell.controller = controller;
+        self.begin_control_transfer(object, controller);
+        self.state.stack[index].controller = controller;
         self.state.objects[object.card as usize].controller = controller;
-        // CR 708.5 lets either controller look while they control the spell.
-        // Keep that information through later exchanges and face-down entry.
-        self.remember_face_down_identity(object, old);
-        self.remember_face_down_identity(object, controller);
         self.record_fixed_control_batch([(source, old)]);
         // The trigger's controller chooses. Relations are evaluated for the
         // spell's new controller, including when no targets can be changed.

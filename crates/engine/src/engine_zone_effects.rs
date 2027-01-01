@@ -50,6 +50,16 @@ impl Game {
         }
         // Surviving attackers remain blocked after their blockers leave combat.
     }
+    // These consequences apply to both a spell and the permanent it becomes.
+    // Knowledge of the face survives later changes (CR 708.5), while the
+    // haste from suspend ends on the first loss of control.
+    pub(super) fn begin_control_transfer(&mut self, object: ObjectRef, next: Player) {
+        let previous = self.state.objects[object.card as usize].controller;
+        self.end_suspend_haste(object);
+        self.remember_face_down_identity(object, previous);
+        self.remember_face_down_identity(object, next);
+    }
+
     pub(super) fn change_controller(&mut self, object: ObjectRef, controller: Player) {
         if !matches!(
             self.state.objects[object.card as usize].zone,
@@ -59,7 +69,7 @@ impl Game {
         {
             return;
         }
-        self.end_suspend_haste(object);
+        self.begin_control_transfer(object, controller);
         if self.state.objects[object.card as usize].zone == Zone::Stack {
             self.state.objects[object.card as usize].controller = controller;
             for spell in &mut self.state.stack {
@@ -69,9 +79,6 @@ impl Game {
             }
             return;
         }
-        let previous = self.state.objects[object.card as usize].controller;
-        self.remember_face_down_identity(object, previous);
-        self.remember_face_down_identity(object, controller);
         self.end_source_bound_exile_permissions(object);
         self.end_control_linked_effects(object);
         self.expire_source_control_grants(&[object]);

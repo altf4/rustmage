@@ -336,7 +336,14 @@ fn a_second_chimera_exchange_cannot_restore_suspend_haste() {
     );
     g.pay_counters(card, &Counters::of(CounterKind::Time, 5));
     g.give_priority();
-    passes(&mut g);
+    for _ in 0..6 {
+        if matches!(g.state.pending, Pending::ResolutionCasts { .. }) {
+            break;
+        }
+        choose(&mut g, |a| {
+            matches!(a, Action::Pass | Action::PutTrigger { .. })
+        });
+    }
     let object = g.object_ref(card);
     branch(
         &mut g,
