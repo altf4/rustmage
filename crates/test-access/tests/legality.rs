@@ -1251,6 +1251,28 @@ fn scan(root: &Path) -> BTreeSet<String> {
         ("engine_growth_cost.rs", "visit", "first_for"),
         ("engine_growth_cost.rs", "visit", "order"),
         ("engine_growth_cost.rs", "visit", "controlled_grant_ready"),
+        ("engine_ability_world.rs", "contributor_sources", "charge"),
+        (
+            "engine_ability_world.rs",
+            "activation_prohibited",
+            "contributor_sources",
+        ),
+        (
+            "engine_ability_world.rs",
+            "granted_mana_templates",
+            "contributor_sources",
+        ),
+        (
+            "engine_cast_origins.rs",
+            "activation_spends_any_color",
+            "contributor_sources",
+        ),
+        (
+            "engine_funding.rs",
+            "unfunded_priority_activation",
+            "priority_sources",
+        ),
+        ("engine_funding_sources.rs", "no_mana_producers", "rows"),
         (
             "engine_ability_order.rs",
             "apply_layer_six",
