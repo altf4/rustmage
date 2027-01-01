@@ -2,6 +2,18 @@
 use super::*;
 use crate::cards::{StaticAbilityFragment, TriggeredAbility};
 
+#[cfg(feature = "test-support")]
+thread_local! {
+    static LIVE_ATTACHMENT_RULE_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
+#[cfg(feature = "test-support")]
+impl Game {
+    pub fn take_live_attachment_rule_rows() -> usize {
+        LIVE_ATTACHMENT_RULE_ROWS.replace(0)
+    }
+}
+
 /// Phasing preserves the source's latest attachment, including a move since the trigger.
 pub(super) fn current_or_last_attachment(
     objects: &[Object],
@@ -52,6 +64,8 @@ impl Game {
                     .flat_map(move |index| index.attachment_ids(recipient)),
             )
             .filter(move |&id| {
+                #[cfg(feature = "test-support")]
+                LIVE_ATTACHMENT_RULE_ROWS.set(LIVE_ATTACHMENT_RULE_ROWS.get().saturating_add(1));
                 let attachment = &self.state.objects[id as usize];
                 attachment.zone == Zone::Battlefield
                     && attachment.attached_to == Some(recipient)

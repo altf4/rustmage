@@ -1116,3 +1116,53 @@ fn two_menace_lures_can_share_an_eligible_defender_but_need_distinct_pairs() {
     branch(&mut game, Action::FinishBlockers);
     assert_eq!(game.state.blocks.len(), 4);
 }
+
+#[test]
+fn whole_defense_lure_checks_share_one_attachment_pass_across_all_defenders() {
+    let aura = Card::from_name("Pacifism").unwrap();
+    let _rules = fixture_rules::activate(&[(aura, &LURE)]);
+    for (attachments, defenders) in [(40, 40), (171, 40), (40, 171), (171, 171)] {
+        let mut game = scenario(P);
+        // Place the lure after eight attackers to exercise the full-defense
+        // witness even in the narrower case.
+        for _ in 0..8 {
+            let card = put(&mut game, P, "Goblin Piker", Zone::Battlefield);
+            game.state.attackers.push(Attacker {
+                card,
+                defender: Some(CombatDefender::Player(Q)),
+                blocked: false,
+            });
+        }
+        let lure = put(&mut game, P, "Hill Giant", Zone::Battlefield);
+        game.state.attackers.push(Attacker {
+            card: lure,
+            defender: Some(CombatDefender::Player(Q)),
+            blocked: false,
+        });
+        for _ in 0..attachments {
+            let source = spawn(&mut game, P, aura, Zone::Battlefield);
+            game.state.objects[source as usize].attached_to = Some(game.object_ref(lure));
+        }
+        game.state.step = Step::Blockers;
+        game.state.pending = Pending::Blockers;
+        for _ in 0..defenders {
+            let id = put(&mut game, Q, "Bear Cub", Zone::Battlefield);
+            game.record_block(id, lure);
+        }
+        Game::take_live_attachment_rule_rows();
+        Game::take_static_block_rule_rows();
+        Game::take_block_pair_checks();
+        let finish = Action::FinishBlockers;
+        assert_eq!(
+            game.check_work(|| game.visit_requested_actions(Some(&finish), |a| a == finish)),
+            Some(true),
+        );
+        let rows = Game::take_static_block_rule_rows() + Game::take_live_attachment_rule_rows();
+        let pairs = Game::take_block_pair_checks();
+        assert!(pairs >= defenders && pairs <= 192 + defenders, "{pairs}");
+        assert_eq!(
+            rows, attachments,
+            "{attachments} attachments, {defenders} defenders"
+        );
+    }
+}
