@@ -197,3 +197,92 @@ fn attached_lures_score_each_able_pair_even_on_an_opposing_bearer() {
     branch(&mut game, block(right, first));
     act(&mut game, Action::FinishBlockers);
 }
+
+const EXCHANGE: CardRules = CardRules {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SpellCast {
+            relation: CastRelation::Opponent,
+            filter: CastFilter::Any,
+            ordinal: None,
+        },
+        &[
+            Instruction::may_if(OptionalCondition::SourceCanExchangeWithCastSpell, 1),
+            Instruction::ExchangeControlWithCastSpell,
+        ],
+    )],
+    ..BODY
+};
+
+#[test]
+fn exchange_uses_the_new_controller_for_retargeting_and_keeps_the_original_cast() {
+    const PUMP: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Single(TargetSpec::one(TargetRule::YOUR_CREATURE)),
+            &[Instruction::grow(Subject::Targets, 3, 3)],
+        ),
+        ..CardRules::EMPTY
+    };
+    let pump = Card::from_name("Giant Growth").unwrap();
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &EXCHANGE), (pump, &PUMP)]);
+    let mut game = scenario(P);
+    let source = spawn(&mut game, Q, Card::GrizzlyBears, Zone::Battlefield);
+    let own = put(&mut game, P, "Bear Cub", Zone::Battlefield);
+    let opposing = put(&mut game, Q, "Hill Giant", Zone::Battlefield);
+    let spell = spawn(&mut game, P, pump, Zone::Hand);
+    cast(&mut game, spell, Some(Target::Card(own)));
+    let exact = game.object_ref(spell);
+    passes(&mut game);
+    let mut decline = game.clone();
+    act(&mut decline, Action::ChooseOptional { accept: false });
+    settle(&mut decline);
+    assert_eq!(decline.stats(own).power, 5);
+    assert_eq!(decline.object_view(source).controller, Q);
+    branch(&mut game, Action::ChooseOptional { accept: true });
+    assert_eq!(game.object_ref(spell), exact);
+    assert_eq!(game.object_view(source).controller, P);
+    assert_eq!(game.object_view(spell).controller, Q);
+    assert_eq!(game.actor(), Some(Q));
+    assert_eq!(game.state.stack[0].cast.unwrap().caster, P);
+    let mut unchanged = game.clone();
+    act(&mut unchanged, Action::FinishStackTargets);
+    settle(&mut unchanged);
+    assert_eq!(unchanged.stats(own).power, 2);
+    let change = |id| Action::SetStackTarget {
+        index: 0,
+        target: Target::Card(id),
+    };
+    reject(&mut game, change(source));
+    branch(&mut game, change(opposing));
+    act(&mut game, Action::FinishStackTargets);
+    settle(&mut game);
+    assert_eq!(game.stats(opposing).power, 6);
+    assert_eq!(game.object_view(spell).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(spell).owner, P);
+}
+
+#[test]
+fn exchange_accepts_untargeted_permanents_and_requires_both_exact_objects() {
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &EXCHANGE)]);
+    let mut game = scenario(P);
+    let source = spawn(&mut game, Q, Card::GrizzlyBears, Zone::Battlefield);
+    let spell = put(&mut game, P, "Bear Cub", Zone::Hand);
+    cast(&mut game, spell, None);
+    for (answer, target) in [
+        ("Unsummon", Target::Card(source)),
+        ("Counterspell", Target::Spell(spell)),
+    ] {
+        let mut lost = game.clone();
+        let card = put(&mut lost, Q, answer, Zone::Hand);
+        act(&mut lost, Action::Pass);
+        cast(&mut lost, card, Some(target));
+        settle(&mut lost);
+        assert_eq!(lost.object_view(source).controller, Q);
+        assert_eq!(lost.object_view(spell).controller, P);
+    }
+    passes(&mut game);
+    branch(&mut game, Action::ChooseOptional { accept: true });
+    settle(&mut game);
+    assert_eq!(game.object_view(spell).zone, Zone::Battlefield);
+    assert_eq!(game.object_view(spell).controller, Q);
+    assert_eq!(game.object_view(source).controller, P);
+}

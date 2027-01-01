@@ -1596,6 +1596,43 @@ impl Game {
             }
         }
     }
+    pub(super) fn cast_spell_exchange(&self, item: &SpellView) -> Option<(ObjectRef, usize)> {
+        let (source, _) = item.source_identity()?;
+        let event = item.cast_event.as_deref()?;
+        let index = self.state.stack.iter().position(|spell| {
+            spell.kind == StackKind::Spell
+                && spell.id == event.stack_id
+                && spell
+                    .source
+                    .is_some_and(|origin| origin.object == event.object)
+        })?;
+        (self.on_battlefield(source.card)
+            && self.object_ref(source.card) == source
+            && self.state.objects[event.object.card as usize].zone == Zone::Stack
+            && self.object_ref(event.object.card) == event.object
+            && self.state.objects[source.card as usize].controller
+                != self.state.stack[index].controller)
+            .then_some((source, index))
+    }
+
+    pub(super) fn exchange_control_with_cast_spell(&mut self, item: &SpellView) -> bool {
+        let Some((source, index)) = self.cast_spell_exchange(item) else {
+            return false;
+        };
+        // Preserve the original caster and cost receipt. Only the spell changes
+        // controller, never an ability with a coincident source on the stack.
+        let controller = self.state.objects[source.card as usize].controller;
+        let spell = &mut self.state.stack[index];
+        let old = spell.controller;
+        spell.controller = controller;
+        self.state.objects[spell.source.or_rollback("cast spell source").object.card as usize]
+            .controller = controller;
+        self.record_fixed_control_batch([(source, old)]);
+        // The trigger's controller chooses. Relations are evaluated for the
+        // spell's new controller, including when no targets can be changed.
+        self.change_cast_spell_targets(item)
+    }
+
     pub(super) fn change_cast_spell_targets(&mut self, item: &SpellView) -> bool {
         let Some(victim) = item
             .cast_event

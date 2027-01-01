@@ -4141,6 +4141,7 @@ impl Game {
                                 matches!(
                                     instruction,
                                     Instruction::ChangeCastSpellTargets
+                                        | Instruction::ExchangeControlWithCastSpell
                                         | Instruction::ChangeSingleCastSpellTargetToAttached
                                         | Instruction::CastHandFreeSharingCastType
                                         | Instruction::ExileUntilLesserLegendaryCastFree
@@ -6928,6 +6929,7 @@ impl Game {
                 life_gain::exchange_players(item, group)
                     .is_some_and(|(first, second)| self.may_exchange_life_totals(first, second))
             }
+            OptionalCondition::SourceCanExchangeWithCastSpell => self.cast_spell_exchange(item).is_some(),
             OptionalCondition::CanGainLife => self.can_gain_life(item.controller),
             OptionalCondition::TransformableSource => self.transformable_source(item).is_some(),
             OptionalCondition::TransformableEnteringPermanent => {
@@ -8736,6 +8738,11 @@ impl Game {
                             player: item.controller,
                             skip_to: self.state.resolving.as_ref().ok_or("active resolution")?.pc,
                         };
+                        return Ok(());
+                    }
+                }
+                Instruction::ExchangeControlWithCastSpell => {
+                    if self.exchange_control_with_cast_spell(&item) {
                         return Ok(());
                     }
                 }

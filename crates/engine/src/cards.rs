@@ -5320,6 +5320,7 @@ pub enum OptionalCondition {
     TargetGroupsPresent(&'static [u16]),
     TargetIsEquipped(u16),
     ExchangePlayerLifeTotals(u16),
+    SourceCanExchangeWithCastSpell,
     /// Offer a life gain as a cost (CR 118.12 and 119.7).
     CanGainLife,
     SourceInZone(TargetZone),
@@ -6696,6 +6697,8 @@ pub enum Instruction {
     CopyRelatedTriggeredAbility,
     /// Optionally choose new targets for the exact spell captured by this cast trigger.
     ChangeCastSpellTargets,
+    /// Exchange this permanent with the causing spell, then permit new targets.
+    ExchangeControlWithCastSpell,
     /// The resolving controller may change any target of the exact target spell.
     ChangeTargetSpellTargets,
     /// An opponent's actual single-target cast must target this Aura's
