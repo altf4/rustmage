@@ -363,9 +363,11 @@ as the submitted pairs, including obligations on individual blockers.
 
 On a large battlefield, identify recipients of global, player-specific and
 individual attack requirements. Check unassigned candidates for a free,
-independently legal attack on the opposing player. A permanent that needs
-a type change to become a creature uses a separate bounded allowance.
-Unrelated lands cannot hide an ordinary creature's required attack.
+independently legal attack on the opposing player. For permanents printed as
+noncreatures, check the current creature type through the visit's indexed
+layer-four effects. Only those that became creatures can use the separate
+allowance for type changes. Ordinary lands cannot hide a stationed ship
+or an animated land.
 Before spending the 64 full attacker checks, both the menu and completion
 checks skip known exclusions. Index exact permissions to ignore defender,
 honor the ordered ability layer and account for haste. Group identical
