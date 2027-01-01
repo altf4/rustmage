@@ -9102,8 +9102,14 @@ impl Game {
                     }
                 }
                 Instruction::PreventNextChosenSourceDamage { ability } => {
-                    self.choose_source_prevention(ability);
-                    return Ok(());
+                    if self.choose_source_prevention(SourcePreventionFollowUp::Reflexive(ability)) {
+                        return Ok(());
+                    }
+                }
+                Instruction::PreventNextChosenSourceDamageAndDealToController => {
+                    if self.choose_source_prevention(SourcePreventionFollowUp::DamageToSourceController) {
+                        return Ok(());
+                    }
                 }
                 Instruction::PreventChosenSourceDamageToTarget { group, amount } => {
                     if self.choose_capped_source_prevention(&item, group, amount) {

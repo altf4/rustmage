@@ -854,7 +854,7 @@ check_record!(
     switch [],
     replay [paused, events, remembering, heals, damage_counters, replacement_counter_placements,
         damage_mills, prevention_triggers,
-        prevented_for_tokens, prevented_for_damage, optional_damage_recipient, whole_event_shields,
+        prevented_for_tokens, prevented_for_damage, reflected_damage, optional_damage_recipient, whole_event_shields,
         used_preventions, chosen_player_redirection, redirect_recipients,
         order, next, used, from_white_spell]
 );
@@ -901,13 +901,13 @@ check_record!(
 check_record!(
     DamageSourceChoiceView,
     switch [],
-    replay [player, candidates, stack_objects, limit, required_color, all_recipients, through_end_of_turn]
+    replay [player, candidates, stack_objects, limit, required_color, all_recipients, through_end_of_turn, follow_up]
 );
 
 check_record!(
     ChosenSourceShieldView,
     switch [],
-    replay [id, source, controller, chosen, permanent, turn, combat_token, limit, required_color, all_recipients, through_end_of_turn]
+    replay [id, source, controller, chosen, permanent, turn, combat_token, limit, required_color, all_recipients, through_end_of_turn, follow_up]
 );
 
 check_record!(

@@ -779,6 +779,7 @@ pub use web_slinging::{PaidCastOrigin, WebSlingingOrigin};
 pub mod source_prevention;
 pub use source_prevention::{
     ChosenSourceShieldView, DamageSourceChoiceView, DamageSourceRef, SourceDamageLimitView,
+    SourcePreventionFollowUp,
 };
 #[doc(hidden)]
 #[path = "engine_counter_removal.rs"]

@@ -6983,8 +6983,6 @@ pub enum Instruction {
     CopyEntryBatchCreature,
     /// Copy each exact entrant in the captured token batch, creating them tapped together.
     CreateTappedCopiesOfEntryBatch,
-    /// Choose a source now; prevent its next damage to this controller this turn,
-    /// then queue the indexed reflexive ability with the actual prevented amount.
     /// Choose an exact source and prevent its next hit on the controller.
     PreventNextSourceDamageToController {
         color: Option<ChoiceColor>,
@@ -6999,9 +6997,13 @@ pub enum Instruction {
     PreventNextDamageFromTarget,
     /// Prevent damage dealt by the exact spell in the selected target group through cleanup.
     PreventDamageFromTargetSpellThisTurn,
+    /// Prevent the next hit on the controller and queue the indexed reflexive ability.
     PreventNextChosenSourceDamage {
         ability: u16,
     },
+    /// Prevent the chosen source's next hit on you this turn. This source
+    /// immediately deals the prevented amount to that source's controller.
+    PreventNextChosenSourceDamageAndDealToController,
     /// Sample the limit once. All sources share it for the same recipient until cleanup.
     PreventNextDamageToTarget {
         amount: AmountValue,

@@ -29,6 +29,7 @@ const ORDINARY: CardRules = opener(2, 2);
 pub(super) fn exercise(audit: &mut Audit) {
     super::hou_combat::exercise(audit);
     capped_chosen_source(audit);
+    immediate_prevention_damage(audit);
     attacks_an_exact_planeswalker_next_turn(audit);
     colored_source(audit);
     all_recipient_source(audit);
@@ -423,4 +424,35 @@ fn attacks_an_exact_planeswalker_next_turn(audit: &mut Audit) {
     t.reject(Action::Attack { card });
     t.act(Action::AttackPlaneswalker { card, defender });
     t.act(Action::FinishAttackers);
+}
+
+fn immediate_prevention_damage(audit: &mut Audit) {
+    const REFLECT: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::NONE,
+            &[Instruction::PreventNextChosenSourceDamageAndDealToController],
+        ),
+        keywords: Keywords::LIFELINK,
+        ..CardRules::EMPTY
+    };
+    let mut t = Deal::new(&["Shock", "Opt"])
+        .rules("Opt", &REFLECT)
+        .start(audit);
+    t.cast("Shock", Some(Target::Player(P0)));
+    let source = t.game().object_ref(t.id("Shock"));
+    t.cast("Opt", None);
+    t.pass();
+    assert_eq!(t.kind(), K::DamageSource);
+    t.act(Action::ChooseDamageSource { source });
+    let shields = t.game().observe(P1).chosen_source_shields.unwrap();
+    assert_eq!(
+        shields[0].follow_up,
+        Some(SourcePreventionFollowUp::DamageToSourceController)
+    );
+    t.pass();
+    // Both spells are ours. The preventing spell itself deals the new hit,
+    // so its lifelink applies even after the spell left the stack.
+    assert_eq!(t.game().state.players[P0.index()].life, STARTING_LIFE);
+    assert!(t.game().state.stack.is_empty());
+    assert!(t.game().observe(P1).chosen_source_shields.is_none());
 }
