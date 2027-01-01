@@ -385,6 +385,8 @@ pub enum CreatureDamageShieldScope {
         remaining: u64,
     },
     ToPermanent(ObjectRef),
+    /// The shield's source is its exact recipient. This reference identifies the dealer.
+    FromPermanentToSource(ObjectRef),
     ToPermanentFromColorless(ObjectRef),
     ToRecipientFromColor {
         recipient: BoundTarget,
@@ -774,6 +776,10 @@ fn current_player_counter(
 )]
 enum CounterCompletion {
     Training(ObjectRef),
+    Monstrosity {
+        object: ObjectRef,
+        amount: u32,
+    },
     Reflexive(CounterTriggerCompletion),
     NextEndStep(CounterTriggerCompletion),
     ColorRecipients {
@@ -1735,7 +1741,8 @@ impl ReplacementState {
                             CounterCompletion::Reflexive(r) | CounterCompletion::NextEndStep(r) => {
                                 r.item.owned_bytes()
                             }
-                            CounterCompletion::Training(_)
+                            CounterCompletion::Monstrosity { .. }
+                            | CounterCompletion::Training(_)
                             | CounterCompletion::ColorRecipients { .. } => 0,
                             CounterCompletion::MoveFromSource { requested, .. } => {
                                 requested.owned_bytes()
@@ -3275,6 +3282,7 @@ impl Game {
                             && event.source.reference == source
                             && matches!(event.target, Target::Player(_))
                     }
+                    ReplacementSpec::DoubleDamage => true,
                     ReplacementSpec::DoubleCreatureDamage => {
                         event.source.facts.battlefield
                             && event.source.facts.is_creature()
@@ -3492,6 +3500,12 @@ impl Game {
                                 if target != id && self.on_battlefield(target)
                                     && self.state.objects[target as usize].controller == object.controller
                                     && self.has_subtype(target, subtype))
+                    }
+                    ReplacementSpec::PreventDamageToControlledAttackers => {
+                        *creature_recipient == Some(object.controller)
+                            && self.damage_prevention_allowed(event)
+                            && matches!(event.target, Target::Card(target)
+                                if ability_world::CharacteristicWorld::attacking(self, target))
                     }
                     ReplacementSpec::PreventDamageToOtherAttackingSubtype(subtype) => {
                         self.damage_prevention_allowed(event)
@@ -3859,6 +3873,11 @@ impl Game {
                             matches!(event.target, Target::Card(id) if self.object_ref(id) == object),
                             DamagePreventionKind::ControlledCreaturesThisTurn(shield.id),
                         ),
+                        CreatureDamageShieldScope::FromPermanentToSource(dealer) => (
+                            event.source.reference == dealer
+                                && matches!(event.target, Target::Card(id) if self.object_ref(id) == shield.source),
+                            DamagePreventionKind::ControlledCreaturesThisTurn(shield.id),
+                        ),
                         CreatureDamageShieldScope::ToPermanentFromColorless(object) => (
                             event.source.facts.colors() == 0
                                 && matches!(event.target, Target::Card(id) if self.object_ref(id) == object),
@@ -4151,6 +4170,7 @@ impl Game {
             ReplacementSpec::DoubleControlledChosenTypeDamage
             | ReplacementSpec::DoubleControlledOddManaValueDamage
             | ReplacementSpec::DoubleControlledSubtypeDamage(_)
+            | ReplacementSpec::DoubleDamage
             | ReplacementSpec::DoubleCreatureDamage
             | ReplacementSpec::DoubleDamageToController
             | ReplacementSpec::DoubleDamageToSelf
@@ -4334,6 +4354,7 @@ impl Game {
             | ReplacementSpec::PreventOtherCreatureNoncombatDamage
             | ReplacementSpec::PreventSpellDamageToYouOrOtherPermanent
             | ReplacementSpec::PreventNoncombatDamageToYouOrOtherPermanent
+            | ReplacementSpec::PreventDamageToControlledAttackers
             | ReplacementSpec::PreventDamageToOtherAttackingSubtype(_)
             | ReplacementSpec::PreventAllDamageToSelfDuringOwnTurn
             | ReplacementSpec::PreventAllDamageToSelf
@@ -4898,6 +4919,9 @@ impl Game {
         if let Some(player) = proliferated {
             self.proliferated_event(player);
         }
+        if let Some(CounterCompletion::Monstrosity { object, amount }) = completion.as_deref() {
+            self.become_monstrous(*object, *amount);
+        }
         if let Some(CounterCompletion::NextEndStep(context)) = completion.as_deref() {
             let objects: Vec<_> = placements
                 .iter()
@@ -5027,15 +5051,21 @@ impl Game {
                 }
             }
         }
-        // Entry and face-up continuations still commit even if no counters
-        // can be placed. Ordinary zero placements have no continuation.
+        // Entry, face-up and monstrosity continuations still commit even if
+        // no counters can be placed. Ordinary zero placements have no continuation.
         let turning_face_up = self
             .state
             .manifest
             .as_ref()
             .and_then(|state| state.face_up_completion.map(|turn| turn.object));
         placements.retain(|p| {
-            p.entry_index.is_some() || p.amount.has_any() || turning_face_up == Some(p.object)
+            p.entry_index.is_some()
+                || p.amount.has_any()
+                || turning_face_up == Some(p.object)
+                || matches!(
+                    completion.as_deref(),
+                    Some(CounterCompletion::Monstrosity { .. })
+                )
         });
         if placements.is_empty() && player_counters == [[0; 5]; 2] && proliferated.is_none() {
             if mode == ResumeMode::ActivationCosts {
@@ -5124,6 +5154,49 @@ impl Game {
             used: Default::default(),
         }));
     }
+    pub(super) fn monstrosity(&mut self, item: &SpellView, amount: u32) {
+        let Some(source) = item.source else {
+            return;
+        };
+        let object = source.object;
+        if !self.on_battlefield(object.card)
+            || self.object_ref(object.card) != object
+            || self.state.objects[object.card as usize]
+                .incarnation_history
+                .monstrous()
+        {
+            return;
+        }
+        if amount == 0 {
+            self.become_monstrous(object, amount);
+            return;
+        }
+        self.place_source_counters_with_completion(
+            item,
+            CounterKind::PlusOne,
+            u64::from(amount),
+            CounterCompletion::Monstrosity { object, amount },
+        );
+    }
+
+    fn become_monstrous(&mut self, object: ObjectRef, amount: u32) {
+        if !self.on_battlefield(object.card) || self.object_ref(object.card) != object {
+            return;
+        }
+        self.state.objects[object.card as usize]
+            .incarnation_history
+            .mark_monstrous();
+        let source = self.object_view(object.card);
+        for (index, ability) in source.trigger_templates() {
+            if ability.condition.event() == TriggerCondition::SelfBecomesMonstrous
+                && self.queue_trigger(&source, index)
+            {
+                // Use the number announced, not the amount actually placed.
+                self.state.pending_trigger_mut().x = Some(amount);
+            }
+        }
+    }
+
     pub(super) fn train(&mut self, item: &SpellView) {
         if let Some(source) = item.source {
             self.place_source_counters_with_completion(
@@ -6772,9 +6845,13 @@ impl Game {
                 }
                 ([choice @ DamageReplacement::Printed(effect)], []) => {
                     match effect.spec() {
-                        ReplacementSpec::DoubleDamageToController
+                        ReplacementSpec::DoubleDamage
+                        | ReplacementSpec::DoubleDamageToController
                         | ReplacementSpec::DoubleDamageToSelf => {
                             Self::double_damage(&mut batch.events[batch.next]);
+                        }
+                        ReplacementSpec::PreventDamageToControlledAttackers => {
+                            batch.events[batch.next].amount = 0;
                         }
                         ReplacementSpec::PreventSelfDamageAndRemoveOneCounter(kind) => {
                             self.prevent_damage_removing_one_counter(*effect, kind, batch);

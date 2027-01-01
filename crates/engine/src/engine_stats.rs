@@ -399,6 +399,7 @@ impl Game {
                     | TriggerCondition::SourceOrEquippedCreatureBecomesBlocked
                     | TriggerCondition::EquippedCreatureBecomesBlocked
                     | TriggerCondition::EquippedCreatureBecomesBlockedByColorless
+                    | TriggerCondition::EquippedCreatureBlocksOrBecomesBlocked
                     | TriggerCondition::ControlledSubtypeBecomesBlocked(_)
                     | TriggerCondition::ControlledCreatureBecomesBlocked
                     | TriggerCondition::ControlledKeywordCreatureBecomesBlocked(_)
@@ -702,6 +703,8 @@ impl Game {
                 | F::RequireAttacksAgainstAttachedController
                 | F::RequireAnAttackAgainstControllerOrPlaneswalker
                 | F::AttachedCreatureAttacksEachCombat
+                | F::AttachedCreatureBlocksEachCombat
+                | F::AttachedCreatureCantAttackAlone
                 | F::AttachedCreatureUnblockableWhileAttackingAlone
                 | F::AttachedCreatureUnblockableWithPowerAtMost(_)
                 | F::AttachedForbiddenBlocker(_)
@@ -851,6 +854,7 @@ impl Game {
                 | F::OtherControlledSubtypeAttacksEachCombat(_)
                 | F::ControlledCreaturesAttackEachCombat
                 | F::CantAttackAlone
+                | F::AttackRequiresDefenderEnchantment
                 | F::CantBlockAlone
                 | F::FlyingCombatRestriction
                 | F::FlyingCannotAttackControllerOrPlaneswalkers

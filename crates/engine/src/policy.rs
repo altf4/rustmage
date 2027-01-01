@@ -311,14 +311,16 @@ fn choose(observation: &Observation, actions: &[Action], attempts: &AttackAttemp
     };
     let retry_required_attack = attempts.required && !attempts.cancelled.is_empty();
     let score = |action: &Action| -> i128 {
-        // Re-equipping for free or spending a huge pool on repeated team
-        // boosts can consume an entire game budget. Try each once per turn.
+        // Free equipment, removing all counters (including zero) for extra
+        // turns, and repeated team boosts can use up an entire game budget.
+        // Try each once per turn without changing the actual legal actions.
         if let Some(program) = used_activation(observation, action)
             && program.iter().any(|instruction| {
                 matches!(
                     instruction,
                     Instruction::AttachSource
                         | Instruction::Equip(_)
+                        | Instruction::ExtraTurns(_)
                         | Instruction::AffectBattlefieldGroup {
                             group: crate::cards::BattlefieldGroup::YOUR_CREATURES,
                             effect: crate::cards::BattlefieldGroupEffect::Modify { .. },

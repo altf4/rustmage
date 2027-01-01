@@ -1727,6 +1727,7 @@ impl Game {
             Some(
                 TargetGroupConstraint::SameGraveyard
                     | TargetGroupConstraint::SharedCardType
+                    | TargetGroupConstraint::SharesCardTypeWithGroup(_)
                     | TargetGroupConstraint::SharedPermanentType
                     | TargetGroupConstraint::OtherThanGroup(_)
                     | TargetGroupConstraint::OptionalOtherThanEarlierGroups

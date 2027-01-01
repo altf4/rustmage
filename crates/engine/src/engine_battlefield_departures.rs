@@ -97,6 +97,9 @@ impl DepartureMatch for DepartureRule {
             }
             DepartureSubject::Token => before.is_token(),
             DepartureSubject::OwnedBySourceController => source.controller == before.owner,
+            DepartureSubject::OtherOwnedBySourceController => {
+                source.reference != before.reference && source.controller == before.owner
+            }
             DepartureSubject::OwnedByOpponentOfSourceController => {
                 source.controller != before.owner
             }

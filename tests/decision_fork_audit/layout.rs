@@ -15,6 +15,13 @@ macro_rules! check_record {
     };
 }
 
+// Extra turns are inserted from a committed effect. Taking or replacing a
+// turn, including one decision within a run, replays the remaining count.
+check_record!(TurnScheduleView, switch [], replay [pending, current, normal_successor]);
+check_record!(ExtraTurnView, switch [], replay [
+    player, count, power_up_prohibited, damage_prevention_prohibited, end_trigger
+]);
+
 // Resolving the earlier effect reconstructs combat_rules, including extra_blocks
 // (exact incarnation and cumulative permission through cleanup), frozen power
 // ceilings, live toughness checks, exact pair exclusions and player-wide unblockability. CastInfo's chosen creature

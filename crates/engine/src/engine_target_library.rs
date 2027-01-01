@@ -8,7 +8,7 @@ fn destination_at(position: LibraryPosition) -> LibraryDestination {
     match position {
         LibraryPosition::TOP => LibraryDestination::Top,
         LibraryPosition::FromTop(0) => unreachable!("library positions are one-based"),
-        LibraryPosition::FromTop(n) => LibraryDestination::NthFromTop(n),
+        LibraryPosition::FromTop(n) => LibraryDestination::NthFromTop(u32::from(n)),
         LibraryPosition::Bottom => LibraryDestination::Bottom,
     }
 }
@@ -248,7 +248,7 @@ impl Game {
                 movement.before,
                 movement.merged_after.is_some(),
                 cards,
-                LibraryDestination::NthFromTop(position),
+                LibraryDestination::NthFromTop(u32::from(position)),
             );
         }
     }
@@ -443,7 +443,7 @@ impl Game {
             LibraryDestination::NthFromTop(n) => {
                 assert!(n > 0, "library positions are one-based");
                 Some(
-                    self.library_card_position(owner, usize::from(n - 2))
+                    self.library_card_position(owner, usize::try_from(n - 2).unwrap_or(usize::MAX))
                         .unwrap_or(0),
                 )
             }
@@ -452,8 +452,21 @@ impl Game {
     }
 
     pub(super) fn put_targets_in_library(&mut self, item: &SpellView, position: LibraryPosition) {
+        self.put_targets_at_destination(item, destination_at(position));
+    }
+
+    pub(super) fn put_targets_beneath_top(&mut self, item: &SpellView, depth: u128) {
+        // A library cannot have more entries than the CardId address space.
+        let destination = match u32::try_from(depth).ok().and_then(|n| n.checked_add(1)) {
+            Some(1) => LibraryDestination::Top,
+            Some(position) => LibraryDestination::NthFromTop(position),
+            None => LibraryDestination::Bottom,
+        };
+        self.put_targets_at_destination(item, destination);
+    }
+
+    fn put_targets_at_destination(&mut self, item: &SpellView, destination: LibraryDestination) {
         let Some(source) = item.source else { return };
-        let destination = destination_at(position);
         for &bound in &item.targets {
             if self.valid_library_target(item, bound)
                 && let Some(object) = bound.object

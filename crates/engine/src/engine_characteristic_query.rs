@@ -2010,6 +2010,21 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
             let Some(roles) = self.roles() else {
                 return index;
             };
+            // A standalone query has no surrounding action-menu index. Resolve
+            // the color of each exact ability origin once for the entire board.
+            let chosen_colors = LazyCell::new(|| {
+                let mut colors = linear::IdMap::<Option<crate::cards::ChoiceColor>>::default();
+                ability_evaluation::during_visit(self.world, || {
+                    for row in legality_work::rows(self.entry_values()) {
+                        if let EntryChoiceValue::Color(color) = row.value
+                            && self.ability_origin(row.object.card) == row.origin
+                        {
+                            *colors.entry(linear::identity(Some(row.object))) = Some(color);
+                        }
+                    }
+                });
+                colors
+            });
             for (position, row) in roles.live_static.iter().enumerate() {
                 legality_work::charge(row.effects.len());
                 // Keep each provider's exclusions together. A mixed source
@@ -2077,12 +2092,11 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                                         Some((color, Some(row.source)))
                                     }
                                     LiveStatRecipients::ChosenColorCreaturesYouControl => {
-                                        match self.entry_value(row.source) {
-                                            Some(EntryChoiceValue::Color(color)) => {
-                                                Some((color, None))
-                                            }
-                                            _ => None,
-                                        }
+                                        chosen_colors
+                                            .get(linear::identity(Some(row.source)))
+                                            .copied()
+                                            .flatten()
+                                            .map(|color| (color, None))
                                     }
                                     _ => None,
                                 };
@@ -2730,6 +2744,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
             dealt_damage_this_turn: obj.dealt_damage_this_turn(),
             dealt_combat_damage_this_incarnation: obj.incarnation_history.dealt_combat_damage(),
             renowned: obj.incarnation_history.renowned(),
+            monstrous: obj.incarnation_history.monstrous(),
             counters: counters.to_owned(),
             used_abilities: obj.used_abilities,
             loyalty_activated_this_turn: loyalty_usage.used(),

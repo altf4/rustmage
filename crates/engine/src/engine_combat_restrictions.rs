@@ -6,13 +6,19 @@ use crate::cards::{BATTLE_KIND, CREATURE_KIND, PLANESWALKER_KIND};
 mod defender_requirements;
 use defender_requirements::{SpecificAttackRoutes, maximum_specific_attack_matching};
 
-/// An immutable attacker visit can query every creature repeatedly. Pool
+/// An immutable combat visit can query every creature repeatedly. Pool
 /// active requirement groups by controller, subtype and exact attachment
 /// once, retaining an exclusion for each "other" provider.
 #[derive(Default)]
-pub(super) struct StaticAttackRequirements {
+pub(super) struct StaticCombatRequirements {
     controlled: [usize; 2],
     attached: linear::IdMap<usize>,
+    attached_blocks: linear::IdMap<usize>,
+    company: linear::IdSet,
+    needs_company: [bool; 2],
+    required_types: [std::collections::BTreeSet<&'static str>; 2],
+    needs_enchantment: linear::IdSet,
+    defender_qualifies: [bool; 2],
     // The keys come from printed subtype predicates. More copies of a
     // provider only update the corresponding counts and exact exceptions.
     subtypes: std::collections::BTreeMap<&'static str, SubtypeRequirements>,
@@ -24,9 +30,10 @@ struct SubtypeRequirements {
     exceptions: linear::IdMap<usize>,
 }
 
-impl StaticAttackRequirements {
+impl StaticCombatRequirements {
     pub(super) fn new(game: &Game) -> Self {
         use crate::cards::StaticAbilityFragment as F;
+        use ability_world::CharacteristicWorld;
         let mut rules = Self::default();
         let query = std::cell::LazyCell::new(|| game.characteristic_query());
         for &provider in legality_work::rows(&game.state.static_sources) {
@@ -37,40 +44,96 @@ impl StaticAttackRequirements {
             let controller = object.controller.index();
             let source = game.object_ref(provider);
             for (index, group) in object.card.static_ability_groups().iter().enumerate() {
-                let Some(fragment) = group.fragments.iter().find(|f| {
+                for fragment in group.fragments.iter().filter(|f| {
                     matches!(
                         f,
                         F::ControlledCreaturesAttackEachCombat
                             | F::ControlledSubtypeAttacksEachCombat(_)
                             | F::OtherControlledSubtypeAttacksEachCombat(_)
                             | F::AttachedCreatureAttacksEachCombat
+                            | F::AttachedCreatureBlocksEachCombat
+                            | F::AttachedCreatureCantAttackAlone
+                            | F::CantAttackAlone
+                            | F::AttackRequiresDefenderEnchantment
+                            | F::ControlledAttacksRequireSubtype(_)
                     )
-                }) else {
-                    continue;
-                };
-                if !query.continuous_group_available(source, index, group) {
+                }) {
+                    if !query.continuous_group_available(source, index, group) {
+                        continue;
+                    }
+                    match *fragment {
+                        F::ControlledCreaturesAttackEachCombat => rules.controlled[controller] += 1,
+                        F::ControlledAttacksRequireSubtype(kind) => {
+                            rules.required_types[controller].insert(kind);
+                        }
+                        F::AttackRequiresDefenderEnchantment => {
+                            rules.needs_enchantment.insert(provider);
+                        }
+                        F::CantAttackAlone => {
+                            rules.company.insert(provider);
+                            rules.needs_company[controller] = true;
+                        }
+                        F::AttachedCreatureCantAttackAlone
+                        | F::AttachedCreatureBlocksEachCombat => {
+                            if let Some(bearer) = object.attached_to
+                                && game.object_ref(bearer.card) == bearer
+                                && query.attached(source, bearer.card)
+                            {
+                                if matches!(fragment, F::AttachedCreatureCantAttackAlone) {
+                                    rules.company.insert(bearer.card);
+                                    rules.needs_company
+                                        [game.object(bearer.card).controller.index()] = true;
+                                } else {
+                                    *rules.attached_blocks.entry(linear::identity(Some(bearer))) +=
+                                        1;
+                                }
+                            }
+                        }
+                        F::AttachedCreatureAttacksEachCombat => {
+                            if let Some(bearer) = object.attached_to {
+                                *rules.attached.entry(linear::identity(Some(bearer))) += 1;
+                            }
+                        }
+                        F::ControlledSubtypeAttacksEachCombat(subtype)
+                        | F::OtherControlledSubtypeAttacksEachCombat(subtype) => {
+                            let row = rules.subtypes.entry(subtype).or_default();
+                            row.counts[controller] += 1;
+                            if matches!(fragment, F::OtherControlledSubtypeAttacksEachCombat(_)) {
+                                *row.exceptions.entry(linear::identity(Some(source))) += 1;
+                            }
+                        }
+                        _ => unreachable!(),
+                    }
+                }
+            }
+        }
+        if rules.needs_enchantment.len() != 0 {
+            // Each Aura can witness a different player's qualification through its
+            // bearer. Check each attachment edge once, including noncreature lands.
+            for (index, object) in legality_work::rows(&game.state.objects).iter().enumerate() {
+                if object.zone != Zone::Battlefield {
                     continue;
                 }
-                match *fragment {
-                    F::ControlledCreaturesAttackEachCombat => rules.controlled[controller] += 1,
-                    F::AttachedCreatureAttacksEachCombat => {
-                        if let Some(bearer) = object.attached_to {
-                            *rules.attached.entry(linear::identity(Some(bearer))) += 1;
-                        }
-                    }
-                    F::ControlledSubtypeAttacksEachCombat(subtype)
-                    | F::OtherControlledSubtypeAttacksEachCombat(subtype) => {
-                        let row = rules.subtypes.entry(subtype).or_default();
-                        row.counts[controller] += 1;
-                        if matches!(fragment, F::OtherControlledSubtypeAttacksEachCombat(_)) {
-                            *row.exceptions.entry(linear::identity(Some(source))) += 1;
-                        }
-                    }
-                    _ => unreachable!(),
+                let id = index as CardId;
+                if query.kinds(id) & 32 != 0 {
+                    rules.defender_qualifies[object.controller.index()] = true;
+                }
+                if let Some(bearer) = object.attached_to
+                    && query.is_aura(id)
+                    && query.attachment_link(game.object_ref(id), bearer)
+                {
+                    rules.defender_qualifies[game.object(bearer.card).controller.index()] = true;
                 }
             }
         }
         rules
+    }
+
+    pub(super) fn attached_block_count(&self, blocker: ObjectRef) -> usize {
+        self.attached_blocks
+            .get(linear::identity(Some(blocker)))
+            .copied()
+            .unwrap_or(0)
     }
 
     fn count(&self, game: &Game, recipient: ObjectRef) -> usize {
@@ -725,14 +788,13 @@ impl Game {
                 })
                 || self.source_ignores_defender(actor, id))
             && !self.combat_restricted(id, true)
-            && !self.state.static_sources.iter().any(|&source|{
-                let provider=&self.state.objects[source as usize];
-                provider.controller==actor && self.on_battlefield(source)
-                    && provider.card.static_fragments().any(|fragment|{
-                        matches!(*fragment,crate::cards::StaticAbilityFragment::ControlledAttacksRequireSubtype(subtype)
-                        if !self.has_subtype(id,subtype) && self.continuous_fragment_available(source,|f| std::ptr::eq(f, fragment)))
-                    })
-            })
+            && {
+                let rules = ability_evaluation::static_combat_requirements(self);
+                let required = &rules.required_types[actor.index()];
+                legality_work::charge(required.len());
+                (!rules.needs_enchantment.contains(id) || rules.defender_qualifies[actor.other().index()])
+                    && required.iter().all(|&kind| self.has_subtype(id, kind))
+            }
     }
 
     fn source_ignores_defender(&self, player: Player, id: CardId) -> bool {
@@ -913,7 +975,7 @@ impl Game {
         if self.state.static_sources.is_empty() {
             return found;
         }
-        let rules = ability_evaluation::static_attack_requirements(self);
+        let rules = ability_evaluation::static_combat_requirements(self);
         found + rules.count(self, recipient).min(LIMIT - found)
     }
 
@@ -1055,17 +1117,12 @@ impl Game {
         })
     }
     fn attack_requires_company(&self, id: CardId) -> bool {
-        self.active_rule_fragment(id, |fragment| {
-            matches!(
-                fragment,
-                crate::cards::StaticAbilityFragment::CantAttackAlone
-            )
-        })
+        ability_evaluation::static_combat_requirements(self)
+            .company
+            .contains(id)
     }
     pub(super) fn has_combat_company_rule(&self, player: Player) -> bool {
-        self.state.static_sources.iter().copied().any(|id| {
-            self.state.objects[id as usize].controller == player && self.attack_requires_company(id)
-        })
+        ability_evaluation::static_combat_requirements(self).needs_company[player.index()]
     }
     pub(super) fn attack_declaration_has_company(&self, attacks: &[Attacker]) -> bool {
         !matches!(attacks, [sole] if self.attack_requires_company(sole.card))
@@ -2383,10 +2440,15 @@ impl Game {
                     && source_linked_effects::active(self, row)
             })
         }) || self.combat_restriction_from(id, id, attack)
-            || self
-                .state
-                .attachment_sources
-                .iter()
-                .any(|&source| self.combat_restriction_from(source, id, attack))
+            || (!self.state.attachment_sources.is_empty() && {
+                let index = ability_evaluation::contributor_providers(self);
+                let candidates = index.as_ref().map_or_else(
+                    || legality_work::rows(&self.state.attachment_sources),
+                    |index| index.attachments_for(self.object_ref(id)),
+                );
+                candidates
+                    .iter()
+                    .any(|&source| self.combat_restriction_from(source, id, attack))
+            })
     }
 }

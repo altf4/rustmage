@@ -505,6 +505,20 @@ impl Game {
             .collect();
         self.apply_temporary_copy_cohort(recipients, recipe, |_| deadline);
     }
+    pub(super) fn copy_targets_from_remembered_permanent(&mut self, item: &SpellView) {
+        let Some(blueprint) = self.live_remembered_permanents().next() else {
+            return;
+        };
+        // The chosen permanent can itself be a target. Freeze its recipe first.
+        let recipe = self.copiable_recipe(blueprint);
+        let recipients = self
+            .distinct_battlefield_targets(item)
+            .into_iter()
+            .map(|id| self.object_ref(id))
+            .collect();
+        self.apply_temporary_copy_cohort(recipients, recipe, |_| CopyDeadline::EndOfTurn);
+    }
+
     fn apply_temporary_copy_cohort(
         &mut self,
         recipients: Vec<ObjectRef>,

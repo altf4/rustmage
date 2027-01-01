@@ -459,6 +459,9 @@ pub enum StaticAbilityFragment {
     RequireAnAttackAgainstControllerOrPlaneswalker,
     /// The exact attached creature attacks each combat if able.
     AttachedCreatureAttacksEachCombat,
+    /// A requirement imposed by the attachment on its current bearer.
+    AttachedCreatureBlocksEachCombat,
+    AttachedCreatureCantAttackAlone,
     /// Controlled creatures with greater toughness assign combat damage using toughness.
     ControlledCombatDamageByGreaterToughness,
     /// Controlled creatures assign combat damage using toughness even if lower than power.
@@ -1527,6 +1530,8 @@ pub enum StaticAbilityFragment {
     CombatRestriction(CombatRestriction),
     /// The source cannot be the sole declared attacker; blocking is unrestricted.
     CantAttackAlone,
+    /// The defending player must control an enchantment or an enchanted permanent.
+    AttackRequiresDefenderEnchantment,
     /// The source cannot be the sole declared blocking creature.
     CantBlockAlone,
     /// Source attacks every combat when independently able to attack.
@@ -1589,6 +1594,8 @@ pub enum StaticAbilityFragment {
     PreventAttachedCombatDamage,
     /// Prevent all preventable damage dealt by the attached permanent.
     PreventDamageByAttached,
+    /// Prevent damage dealt by the bearer while it lacks every listed card type.
+    PreventDamageByAttachedUnlessKinds(u16),
     /// Prevent all preventable damage dealt to the attached permanent.
     PreventDamageToAttached,
     CannotBeBlockedByCreaturesWithKeyword(Keywords),

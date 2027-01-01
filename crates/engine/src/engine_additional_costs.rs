@@ -2350,6 +2350,7 @@ impl Game {
             | EffectChoiceKind::ExileCreatureAndGraveyard
             | EffectChoiceKind::ExileControlledForLinkedReturn
             | EffectChoiceKind::ExileControlledLinked
+            | EffectChoiceKind::ExileBlockingOpponentLinked(_)
             | EffectChoiceKind::ExileGraveyardLinked
             | EffectChoiceKind::ExileGraveyardRememberManaValue
             | EffectChoiceKind::ExileGrantingAttachment
