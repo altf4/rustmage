@@ -633,3 +633,88 @@ fn reveal_morph_excludes_unrelated_land_token_and_counter_effects_once() {
         }
     }
 }
+
+#[test]
+fn prospective_morph_keeps_color_setters_and_checks_if_the_ray_is_active() {
+    let _rules = fixture_rules::activate(&[
+        (Card::HillGiant, reveal_rules(ChoiceColor::Red)),
+        (Card::GrizzlyBears, reveal_rules(ChoiceColor::White)),
+    ]);
+    let (mut game, objects) = mixed_morphs(5);
+    let auras = objects
+        .iter()
+        .map(|&object| {
+            let aura = put(&mut game, Q, "Ray of Frost", Zone::Battlefield);
+            game.state.objects[aura as usize].attached_to = Some(object);
+            game.object_ref(aura)
+        })
+        .collect::<Vec<_>>();
+    let reveal = hand(&mut game, P, "Lightning Helix");
+    let action = |object| Action::TurnFaceUpRevealing { object, reveal };
+    game.set_color_effects(
+        &[objects[0].card],
+        colors::BLUE,
+        AnimationDuration::EndOfTurn,
+    );
+    game.set_color_effects(
+        &[objects[1].card],
+        colors::RED,
+        AnimationDuration::EndOfTurn,
+    );
+    // One removal disables the Aura before its effect starts. The other
+    // unconditionally removes morph from a nonred creature.
+    game.remove_abilities_exact(
+        &[auras[2], objects[3]],
+        objects[0],
+        P,
+        AnimationDuration::EndOfTurn,
+    );
+    let offered = game.legal_actions();
+    for (i, &object) in objects.iter().enumerate() {
+        let available = matches!(i, 0 | 2);
+        let mut projected = game.clone();
+        projected.materialize_face_up(object);
+        assert_eq!(
+            projected.printed_abilities_available(object.card),
+            available
+        );
+        assert_eq!(offered.contains(&action(object)), available);
+        if !available {
+            reject(&mut game, action(object));
+        }
+    }
+    act(&mut game, action(objects[0]));
+    assert_eq!(game.object_view(objects[0].card).colors, colors::BLUE);
+}
+
+#[test]
+fn morph_still_checks_creatures_that_are_lands_tokens_or_have_slime_counters() {
+    let _rules = fixture_rules::activate(&[
+        (Card::HillGiant, reveal_rules(ChoiceColor::Red)),
+        (Card::GrizzlyBears, reveal_rules(ChoiceColor::White)),
+    ]);
+    let (mut game, objects) = mixed_morphs(2);
+    let reveal = hand(&mut game, P, "Lightning Helix");
+    let action = |object| Action::TurnFaceUpRevealing { object, reveal };
+    let mut lands = game.clone();
+    put(&mut lands, P, "Ashaya, Soul of the Wild", Zone::Battlefield);
+    put(&mut lands, Q, "Blood Sun", Zone::Battlefield);
+    reject(&mut lands, action(objects[0]));
+
+    let mut slime = game.clone();
+    put(&mut slime, Q, "Sludge Monster", Zone::Battlefield);
+    slime.add_counter(objects[0].card, CounterKind::Slime, 1);
+    reject(&mut slime, action(objects[0]));
+    assert!(slime.legal_actions().contains(&action(objects[1])));
+
+    let id = game.state.objects.len() as CardId;
+    game.stage_copy_creation(P, CopyRecipe::new(Card::GrizzlyBears), 1);
+    game.advance_replacements(true);
+    game.advance_entries();
+    let token = game.object_ref(id);
+    game.turn_permanent_face_down(token);
+    assert!(game.legal_actions().contains(&action(token)));
+    put(&mut game, P, "Poppet Factory", Zone::Battlefield);
+    reject(&mut game, action(token));
+    assert!(game.legal_actions().contains(&action(objects[1])));
+}

@@ -8,7 +8,9 @@ use super::ability_order::{
 };
 use super::ability_world::CharacteristicWorld;
 use super::*;
-use crate::cards::{AbilityLayer, CastFilter, CountFilter, StaticAbilityFragment};
+use crate::cards::{
+    AbilityLayer, CastFilter, CountFilter, LiveStatRecipients, StaticAbilityFragment,
+};
 
 // Share a layer result only for the duration of the immutable borrow
 // that produced it. The board, a proposed cast and a funding projection
@@ -53,6 +55,8 @@ struct Layers {
     owner: LayerOwner,
     needed: Option<bool>,
     removal: Option<bool>,
+    face_up_removals: Option<Rc<FaceUpRemovals>>,
+    opponent_face_up_prohibited: Option<bool>,
     priority_sources: Option<Rc<funding::PrioritySources>>,
     ordinary: Option<Rc<AbilityEvaluation>>,
     inherited: Option<Rc<AbilityEvaluation>>,
@@ -104,6 +108,7 @@ struct Layers {
     creature_type_rows: Option<ExactRecipientRows>,
     type_providers: Option<Rc<characteristic_layers::TypeProviders>>,
     face_down: Option<linear::IdIndex>,
+    masked_copy_recipes: Option<linear::IdIndex>,
     provider_times: Option<linear::IdIndex>,
     melded_permanents: Option<linear::IdIndex>,
     returned_auras: Option<linear::IdIndex>,
@@ -179,6 +184,8 @@ pub(super) fn during_visit<T>(
             owner,
             needed: None,
             removal: None,
+            face_up_removals: None,
+            opponent_face_up_prohibited: None,
             priority_sources: None,
             ordinary: None,
             inherited: None,
@@ -230,6 +237,7 @@ pub(super) fn during_visit<T>(
             creature_type_rows: None,
             type_providers: None,
             face_down: None,
+            masked_copy_recipes: None,
             provider_times: None,
             melded_permanents: None,
             returned_auras: None,
@@ -1838,6 +1846,22 @@ pub(super) fn face_down_row<'a, W: CharacteristicWorld + ?Sized, T>(
         key,
         legality_work::relation_reads,
     )
+}
+pub(super) fn masked_copy_recipe(game: &Game, object: ObjectRef) -> Option<&CopyRecipe> {
+    let rows = &game.state.manifest.as_ref()?.masked_copy_recipes;
+    if rows.is_empty() {
+        return None;
+    }
+    exact_reference_row(
+        game.layer_owner(),
+        || rows.iter(),
+        |i| &rows[i],
+        object,
+        |layers| &mut layers.masked_copy_recipes,
+        |row| row.0,
+        legality_work::relation_reads,
+    )
+    .map(|row| &row.1)
 }
 pub(super) fn meld_entry<W: CharacteristicWorld + ?Sized>(
     world: &W,
@@ -3725,6 +3749,229 @@ pub(super) fn has_ability_removal<W: CharacteristicWorld + ?Sized>(
     removal
 }
 
+/// The active player's prohibition is independent of the prospective face.
+pub(super) fn opponent_face_up_prohibited<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    compute: impl FnOnce() -> bool,
+) -> bool {
+    if let Some(blocked) = current(world, |view| view.opponent_face_up_prohibited).flatten() {
+        return blocked;
+    }
+    let blocked = compute();
+    current(world, |view| {
+        view.opponent_face_up_prohibited = Some(blocked)
+    });
+    blocked
+}
+
+/// Exact attachment links survive the status change. A color test uses
+/// the prospective face, even when the current colorless body is unaffected.
+#[derive(Default, Clone, Copy)]
+struct FaceUpTarget {
+    removed: bool,
+    creature: bool,
+    colors: u8,
+    complex: bool,
+}
+
+#[derive(Default)]
+struct FaceUpRemovals {
+    targets: linear::IdMap<FaceUpTarget>,
+    lands: bool,
+    tokens: bool,
+    enchanted_players: u8,
+    counters: Vec<CounterKind>,
+    complex: bool,
+}
+
+impl FaceUpRemovals {
+    fn target(&mut self, recipient: ObjectRef) -> &mut FaceUpTarget {
+        self.targets.entry(linear::identity(Some(recipient)))
+    }
+
+    fn check_counter(&mut self, counter: CounterKind) {
+        // At most CounterKind::ALL.len() distinct predicates, independent
+        // of how many providers ask about the same counter.
+        if !self.counters.contains(&counter) {
+            self.counters.push(counter);
+        }
+    }
+
+    fn collect(game: &Game) -> Self {
+        use StaticAbilityFragment as Fragment;
+        let mut found = Self {
+            lands: subtypes::nonbasic_land_type_setters(game).next().is_some(),
+            ..Self::default()
+        };
+        let Some(roles) = game.roles() else {
+            return found;
+        };
+        for row in &roles.resolved_ability_modifications {
+            if return_ability_modification::active(game, row) {
+                found.target(row.recipient).removed = true;
+            }
+        }
+        for row in &roles.source_linked_effects {
+            if row.kind.removes_abilities() && source_linked_effects::active(game, row) {
+                found.target(row.recipient).removed = true;
+            }
+        }
+        for row in &roles.basic_land_types {
+            if row.replace {
+                found.target(row.recipient).complex = true;
+            }
+        }
+        if let Some(merged) = &roles.merged {
+            for row in merged.iter() {
+                found.target(row.object).complex = true;
+            }
+        }
+
+        // A plain prospective creature contributes no layer-six provider.
+        // Whether another effect has suppressed the Aura itself can therefore
+        // be checked once on the unchanged board, even for empty recipient sets.
+        let layers = std::cell::LazyCell::new(|| evaluate_abilities(game));
+        for &source in &roles.ability_removal_sources {
+            let provider = game.object(source.card);
+            if provider.zone != Zone::Battlefield || game.reference(source.card) != source {
+                continue;
+            }
+            for (index, group) in provider.card.static_ability_groups().iter().enumerate() {
+                for fragment in group.fragments {
+                    match fragment {
+                        Fragment::BlankOpposingNamedLands | Fragment::LandsLoseNonmanaAbilities => {
+                            found.lands = true;
+                        }
+                        Fragment::LoyaltyPlaneswalkerCreature => {
+                            found.check_counter(CounterKind::Loyalty);
+                        }
+                        Fragment::RemoveAttachedAbilities => {
+                            if let Some(target) = provider.attached_to
+                                && layers.group_available(source, index)
+                            {
+                                found.target(target).removed = true;
+                            }
+                        }
+                        Fragment::RemoveLiveAbilities(effect) => match effect.recipients {
+                            LiveStatRecipients::Attached
+                            | LiveStatRecipients::AttachedOfColor(_) => {
+                                let Some(target) = provider.attached_to else {
+                                    continue;
+                                };
+                                if !layers.group_available(source, index) {
+                                    continue;
+                                }
+                                let row = found.target(target);
+                                if effect.condition.is_some() {
+                                    row.complex = true;
+                                } else if let LiveStatRecipients::AttachedOfColor(color) =
+                                    effect.recipients
+                                {
+                                    row.colors |= 1 << color.index();
+                                } else {
+                                    row.creature = true;
+                                }
+                            }
+                            LiveStatRecipients::EnchantedPlayerCreatures
+                                if effect.condition.is_none() =>
+                            {
+                                if let Some(player) = provider.attached_to_player
+                                    && layers.group_available(source, index)
+                                {
+                                    found.enchanted_players |= 1 << player.index();
+                                }
+                            }
+                            LiveStatRecipients::ControlledCreatureTokens
+                            | LiveStatRecipients::CreatureTokens => found.tokens = true,
+                            LiveStatRecipients::CreaturesWithoutSubtypeWithCounter {
+                                counter,
+                                ..
+                            }
+                            | LiveStatRecipients::ControlledCreaturesWithCounter(counter) => {
+                                found.check_counter(counter)
+                            }
+                            _ => found.complex = true,
+                        },
+                        _ => {}
+                    }
+                }
+            }
+        }
+        found
+    }
+
+    /// None requests full projection for a change that could affect the
+    /// provider set, a membership predicate, or the type timeline itself.
+    fn available(&self, game: &Game, object: ObjectRef, recipe: CopyRecipe) -> Option<bool> {
+        let row = self
+            .targets
+            .get(linear::identity(Some(object)))
+            .copied()
+            .unwrap_or_default();
+        if self.complex
+            || row.complex
+            || self.tokens && (game.object(object.card).is_token() || recipe.definition.is_token())
+            || legality_work::rows(&self.counters)
+                .iter()
+                .any(|&kind| game.counter_count(object.card, kind) != 0)
+        {
+            return None;
+        }
+        let creature = row.creature
+            || self.enchanted_players & (1 << game.object(object.card).controller.index()) != 0;
+        if !self.lands && !creature && row.colors == 0 && !row.removed {
+            return Some(true);
+        }
+        // An ordinary creature retains its original type mask through the
+        // status change. Its existing layer-four effects still apply.
+        if recipe.kinds() != crate::cards::CREATURE_KIND
+            || game.definition(object.card).kind_mask() != crate::cards::CREATURE_KIND
+            || recipe.definition.has_subtype("Vehicle")
+            || recipe
+                .definition
+                .static_ability_groups()
+                .iter()
+                .any(|group| group.first_layer < AbilityLayer::Ability)
+        {
+            return None;
+        }
+        if row.removed {
+            return Some(false);
+        }
+        let kinds = game.kinds(object.card);
+        if self.lands && kinds & crate::cards::LAND_KIND != 0 {
+            return None;
+        }
+        if kinds & crate::cards::CREATURE_KIND != 0 {
+            if creature {
+                return Some(false);
+            }
+            if row.colors != 0 {
+                let colors = characteristic_layers::colors_with_base(game, object.card, || {
+                    recipe.copiable_colors()
+                });
+                return Some(colors & row.colors == 0);
+            }
+        }
+        Some(true)
+    }
+}
+
+pub(super) fn face_up_abilities_available(
+    game: &Game,
+    object: ObjectRef,
+    recipe: CopyRecipe,
+) -> Option<bool> {
+    let removals = current(game, |view| view.face_up_removals.clone())
+        .flatten()
+        .unwrap_or_else(|| {
+            let rows = Rc::new(FaceUpRemovals::collect(game));
+            current(game, |view| view.face_up_removals = Some(Rc::clone(&rows)));
+            rows
+        });
+    removals.available(game, object, recipe)
+}
+
 pub(super) fn needs_ability_evaluation<W: CharacteristicWorld + ?Sized>(world: &W) -> bool {
     world.has_ability_removal() || has_other_ability_effects(world)
 }
@@ -4199,6 +4446,17 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                     loyalty_creature_recipients
                         .get(u128::from(time))
                         .cloned()
+                        .unwrap_or_default()
+                } else if let Some(effect) = live_removal.filter(|effect| {
+                    matches!(
+                        effect.recipients,
+                        LiveStatRecipients::Attached | LiveStatRecipients::AttachedOfColor(_)
+                    )
+                }) {
+                    object
+                        .attached_to
+                        .filter(|recipient| world.live_applies(source, effect, recipient.card))
+                        .map(|recipient| vec![recipient.card])
                         .unwrap_or_default()
                 } else if let Some(effect) = live_removal {
                     (0..game.state.objects.len())

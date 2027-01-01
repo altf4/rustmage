@@ -487,14 +487,32 @@ fn independent_grants(
     objects: &[LayerSixObject],
 ) -> Option<std::vec::IntoIter<usize>> {
     let mut shared_removals = [None; 3];
+    let mut exact_removals = linear::IdSet::default();
+    let mut has_exact_removal = false;
     legality_work::layer_six_dependency_rows(effects.len());
-    for (index, rows) in effects.iter().filter_map(LayerSixEffect::shared_removal) {
-        if let Some(previous) = shared_removals[index]
-            && !std::rc::Rc::ptr_eq(previous, rows)
-        {
-            return None;
+    for effect in effects {
+        if let Some((index, rows)) = effect.shared_removal() {
+            if let Some(previous) = shared_removals[index]
+                && !std::rc::Rc::ptr_eq(previous, rows)
+            {
+                return None;
+            }
+            shared_removals[index] = Some(rows);
+        } else if matches!(
+            effect.action,
+            LayerSixAction::Remove
+                | LayerSixAction::RemoveAndGrant(_)
+                | LayerSixAction::RemovePrintedAndGrant(_)
+        ) {
+            // Disjoint Auras can remove abilities without changing which
+            // providers survive. Test their combined recipient set once.
+            has_exact_removal = true;
+            legality_work::charge(effect.recipients.len());
+            legality_work::layer_six_dependency_rows(effect.recipients.len());
+            for &recipient in &effect.recipients {
+                exact_removals.insert(recipient);
+            }
         }
-        shared_removals[index] = Some(rows);
     }
     let shared_membership = |recipient| {
         shared_removals
@@ -510,7 +528,13 @@ fn independent_grants(
     let mut has_live_nonremover = false;
     for (i, effect) in effects.iter().enumerate() {
         legality_work::layer_six_dependency_rows(1);
-        if !effect.active(objects) {
+        if !effect.active(objects)
+            || !effect.started_earlier
+                && has_exact_removal
+                && effect
+                    .provider
+                    .is_some_and(|id| exact_removals.contains(id))
+        {
             return None;
         }
         if !effect.started_earlier
@@ -552,14 +576,26 @@ fn independent_grants(
         }
         match &effect.action {
             LayerSixAction::Grant { .. } | LayerSixAction::GrantSelf(_) => {}
-            LayerSixAction::RemoveLandNonmana(_) | LayerSixAction::RemovePlayerCreatures(..) => {}
+            LayerSixAction::Remove
+            | LayerSixAction::RemoveLandNonmana(_)
+            | LayerSixAction::RemovePlayerCreatures(..) => {}
+            LayerSixAction::RemoveAndGrant(rows) | LayerSixAction::RemovePrintedAndGrant(rows) => {
+                legality_work::charge(rows.len());
+                if rows
+                    .iter()
+                    .any(|row| row.condition != GrantCondition::Always)
+                {
+                    return None;
+                }
+            }
             LayerSixAction::GrantEach(rows) => {
                 legality_work::charge(rows.len());
                 for row in rows
                     .iter()
                     .filter(|row| row.condition != GrantCondition::Always)
                 {
-                    if !has_shared_removal || shared_membership(row.recipient) {
+                    if !has_shared_removal || has_exact_removal || shared_membership(row.recipient)
+                    {
                         return None;
                     }
                     let reader = conditional_readers.entry(u128::from(row.recipient));
@@ -573,7 +609,7 @@ fn independent_grants(
                 acquisition,
                 ..
             } => {
-                if has_shared_removal {
+                if has_shared_removal || has_exact_removal {
                     return None;
                 }
                 acquired.push((i, *source, acquisition));

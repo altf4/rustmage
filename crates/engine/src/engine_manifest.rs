@@ -26,15 +26,16 @@ pub(super) fn face_up_prohibited<W: CharacteristicWorld + ?Sized>(
     let prohibits = |fragment: &StaticAbilityFragment| {
         matches!(fragment, StaticAbilityFragment::AttachedFaceUpProhibited)
     };
-    if world.attachment_sources().iter().copied().any(|id| {
-        let source = world.object(id);
-        source.zone == Zone::Battlefield
-            && source.attached_to == Some(object)
-            && world.definition(id).static_fragments().any(prohibits)
-            && query
-                .get_or_insert_with(|| characteristic_query::CharacteristicQuery::in_world(world))
-                .continuous_fragment_available(id, prohibits)
-    }) {
+    if world.has_attachment_sources()
+        && ability_evaluation::attached_objects(world, object).any(|id| {
+            world.definition(id).static_fragments().any(prohibits)
+                && query
+                    .get_or_insert_with(|| {
+                        characteristic_query::CharacteristicQuery::in_world(world)
+                    })
+                    .continuous_fragment_available(id, prohibits)
+        })
+    {
         return true;
     }
 
@@ -46,19 +47,21 @@ pub(super) fn face_up_prohibited<W: CharacteristicWorld + ?Sized>(
         )
     };
     world.object(object.card).controller != active
-        && world.static_sources().iter().copied().any(|id| {
-            let source = world.object(id);
-            source.zone == Zone::Battlefield
-                && source.controller == active
-                && world
-                    .definition(id)
-                    .static_fragments()
-                    .any(prevents_opponent)
-                && query
-                    .get_or_insert_with(|| {
-                        characteristic_query::CharacteristicQuery::in_world(world)
-                    })
-                    .continuous_fragment_available(id, prevents_opponent)
+        && ability_evaluation::opponent_face_up_prohibited(world, || {
+            world.static_sources().iter().copied().any(|id| {
+                let source = world.object(id);
+                source.zone == Zone::Battlefield
+                    && source.controller == active
+                    && world
+                        .definition(id)
+                        .static_fragments()
+                        .any(prevents_opponent)
+                    && query
+                        .get_or_insert_with(|| {
+                            characteristic_query::CharacteristicQuery::in_world(world)
+                        })
+                        .continuous_fragment_available(id, prevents_opponent)
+            })
         })
 }
 
@@ -1580,25 +1583,31 @@ impl Game {
         row: FaceDownPermanent,
         spec: impl Fn(Card) -> Option<T>,
     ) -> Option<T> {
-        let has_copy = self.temporary_copy_row(row.object).is_some()
-            || self.state.manifest.as_ref().is_some_and(|state| {
-                state
-                    .masked_copy_recipes
-                    .iter()
-                    .any(|&(object, _)| object == row.object)
-            });
-        if !has_copy {
-            let cost = spec(row.underlying)?;
+        // Mirror materialize_face_up: a live temporary copy supersedes the
+        // masked recipe, which in turn supersedes the physical definition.
+        let copy = self
+            .temporary_copy_row(row.object)
+            .map(|copy| &copy.active().value.recipe)
+            .or_else(|| ability_evaluation::masked_copy_recipe(self, row.object));
+        let definition = copy.map_or(row.underlying, |recipe| recipe.definition);
+        let cost = spec(definition)?;
+        if !definition.has_layer6_provider() {
             if !self.has_ability_removal() {
                 return Some(cost);
+            }
+            let recipe = copy.copied().unwrap_or_else(|| CopyRecipe::new(definition));
+            if let Some(available) =
+                ability_evaluation::face_up_abilities_available(self, row.object, recipe)
+            {
+                return available.then_some(cost);
             }
         }
         let mut prospective = self.clone();
         prospective.materialize_face_up(row.object);
-        if !prospective.printed_abilities_available(row.object.card) {
-            return None;
-        }
-        spec(prospective.state.objects[row.object.card as usize].card)
+        ability_evaluation::during_visit(&prospective, || {
+            prospective.printed_abilities_available(row.object.card)
+        })
+        .then_some(cost)
     }
 
     // Build each color's menu in hand order once per priority visit. A raw
