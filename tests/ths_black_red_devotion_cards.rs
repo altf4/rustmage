@@ -267,11 +267,29 @@ fn marauder_locks_its_target_cap_then_gives_survivors_haste_and_intimidate() {
     for id in [source, ally, blocker] {
         assert!(g.keywords(id).contains(Keywords::HASTE));
     }
-    assert!(!g.can_block_pair(blocker, source));
     assert!(!g.can_block_pair(blocker, ally));
-    assert!(g.can_block_pair(artifact, source));
-    start_step(&mut g, Step::End);
-    passes(&mut g);
-    assert!(g.can_block_pair(blocker, source));
+    attack(&mut g, source);
+    advance(&mut g, |s| s.state.pending == Pending::Blockers);
+    let block = Action::Block {
+        blocker,
+        attacker: source,
+    };
+    reject(&mut g, block.clone());
+    branch(
+        &mut g.clone(),
+        Action::Block {
+            blocker: artifact,
+            attacker: source,
+        },
+    );
+
+    // Let the hasty attack through. The same blocker gets a fresh chance on P's next turn.
+    advance(&mut g, |s| s.state.active == Q);
     assert!(!g.keywords(source).contains(Keywords::HASTE));
+    advance(&mut g, |s| s.state.pending == Pending::Attackers);
+    act(&mut g, Action::FinishAttackers);
+    advance(&mut g, |s| s.state.active == P);
+    attack(&mut g, source);
+    advance(&mut g, |s| s.state.pending == Pending::Blockers);
+    branch(&mut g, block);
 }
