@@ -308,6 +308,15 @@ menus, reaching the copy limit or skipping a candidate or departure sets
 `manual_actions` for the deciding player. This includes checks made while
 paying the attack tax.
 
+If the return inventory needs an enlisted copy as a later enchantment
+payment, require one entry form that can pay both costs. It must enter
+untapped under the attacker’s control, have haste as a creature and be
+an enchantment on the same projected board. The player can tap it before
+returning it. Index the announced objects by exact exile identity and
+cache reserved and unreserved copies separately. Repeat this check after
+mana funding and each proposed departure, within the same copy model
+budget used for the return inventory.
+
 An exact proposal gets its own preview budget. A permanent already in play
 may also qualify if returning an Aura restores its creature type or a
 released permanent grants haste. Check for deferred taps between

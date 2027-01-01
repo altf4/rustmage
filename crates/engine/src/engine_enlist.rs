@@ -52,11 +52,22 @@ struct EnlistLimits {
 struct ReleasedForm {
     source: ObjectRef,
     creature: bool,
+    enchantment: bool,
     haste: bool,
 }
 
+// CR 508.1j. A contributor may tap and then return, but its controller
+// gets only one choice of what it copies as it enters.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(super) enum EnlistUse {
+    Tap,
+    TapThenReturn,
+    BeforeRelease(ObjectRef),
+}
+
 impl EnlistPreview {
-    fn new() -> Self {
+    pub(super) fn new() -> Self {
         Self {
             models: combat_menu::CLASSES,
             natural: Default::default(),
@@ -66,6 +77,10 @@ impl EnlistPreview {
                 partial: false,
             },
         }
+    }
+
+    pub(super) fn limited(&self) -> bool {
+        self.models == 0 || self.limits.partial
     }
 }
 
@@ -118,7 +133,7 @@ impl EnlistCopy {
                     self.source,
                     self.object.card,
                     self.player,
-                    Some(partner),
+                    EnlistUse::BeforeRelease(partner),
                     preview,
                 )
             });
@@ -932,14 +947,20 @@ impl Game {
         source: ObjectRef,
         id: CardId,
         player: Player,
-        later: Option<ObjectRef>,
+        purpose: EnlistUse,
         preview: &mut EnlistPreview,
     ) -> bool {
         let exiles = self.exiles_uncast_creature_entries();
         // CR 614.12. Assess replacements without the other entrants. After
         // CR 610.3's simultaneous return, their static abilities all apply.
-        self.released_attack_cost_form(id, u16::MAX, &mut preview.models, |movement| {
-            if later.is_some() && movement.copy_preparation.is_none() {
+        let kinds = if purpose == EnlistUse::TapThenReturn {
+            crate::cards::ENCHANTMENT_KIND
+        } else {
+            u16::MAX
+        };
+        self.released_attack_cost_form(id, kinds, &mut preview.models, |movement| {
+            if matches!(purpose, EnlistUse::BeforeRelease(_)) && movement.copy_preparation.is_none()
+            {
                 return false;
             }
             let mut candidate = movement.clone();
@@ -955,7 +976,7 @@ impl Game {
                 source,
                 candidate: Some(&candidate),
             };
-            if let Some(other) = later {
+            if let EnlistUse::BeforeRelease(other) = purpose {
                 if preview.limits.departures == 0 {
                     preview.limits.partial = true;
                     return false;
@@ -989,7 +1010,9 @@ impl Game {
                 );
             }
             let usable = |form: ReleasedForm| {
-                form.creature && (form.haste || self.preview_entry_riot(movement).is_some())
+                form.creature
+                    && (purpose != EnlistUse::TapThenReturn || form.enchantment)
+                    && (form.haste || self.preview_entry_riot(movement).is_some())
             };
             let natural = candidate.copy_preparation.is_none();
             if natural
@@ -1004,13 +1027,16 @@ impl Game {
                 ability_evaluation::during_visit(world, || {
                     let query = characteristic_query::CharacteristicQuery::in_world(world);
                     let form = |card| {
-                        let creature = world.object(card).controller == player
-                            && CharacteristicWorld::kinds(world, card)
-                                & crate::cards::CREATURE_KIND
-                                != 0;
+                        let kinds = if world.object(card).controller == player {
+                            CharacteristicWorld::kinds(world, card)
+                        } else {
+                            0
+                        };
+                        let creature = kinds & crate::cards::CREATURE_KIND != 0;
                         ReleasedForm {
                             source,
                             creature,
+                            enchantment: kinds & crate::cards::ENCHANTMENT_KIND != 0,
                             haste: creature && query.keywords(card).contains(Keywords::HASTE),
                         }
                     };
@@ -1072,7 +1098,7 @@ impl Game {
             |id| releases.get(id as usize).copied().flatten(),
             &mut preview,
         );
-        *partial |= preview.models == 0 || preview.limits.partial;
+        *partial |= preview.limited();
         let Some(mut returns) = returns else {
             return false;
         };
@@ -1101,7 +1127,7 @@ impl Game {
                 let direct =
                     payment.can_release_contributor(*source, reference.card, player, &mut preview);
                 // Raw proposals start with their own copy-model allowance.
-                *partial |= preview.models == 0 || preview.limits.partial;
+                *partial |= preview.limited();
                 if !direct && due == 1 {
                     continue;
                 }
@@ -1116,7 +1142,24 @@ impl Game {
                     if !direct {
                         returns.waiting.pop();
                     }
-                    *partial |= preview.models == 0 || preview.limits.partial;
+                    *partial |= preview.limited();
+                    if !legal {
+                        continue;
+                    }
+                }
+                // With a tax, the funding check below sees the proposed
+                // reservation in each actual payment world. Without one,
+                // check it here before admitting an incompatible copy.
+                if tax == 0 && due > 1 && self.object(reference.card).card.entry_copy().is_some() {
+                    let legal = Self::enough_attack_returns(
+                        self,
+                        player,
+                        due,
+                        None,
+                        Some(reference),
+                        &mut preview,
+                    );
+                    *partial |= preview.limited();
                     if !legal {
                         continue;
                     }
@@ -1226,14 +1269,14 @@ impl Game {
             |id| releases.get(id as usize).copied().flatten(),
             &mut preview,
         );
-        *partial |= preview.models == 0 || preview.limits.partial;
+        *partial |= preview.limited();
         let Some(returns) = returns else { return false };
         if returns.waiting.is_empty() && returns.required.len() == 0 {
             return true;
         }
         let due = projection.map_or_else(|| self.attack_returns_due(), |(due, _)| due);
         let legal = returns.payable(world, player, due, departing, None, &mut preview);
-        *partial |= preview.models == 0 || preview.limits.partial;
+        *partial |= preview.limited();
         legal
     }
 

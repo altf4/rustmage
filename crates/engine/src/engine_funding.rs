@@ -8420,7 +8420,13 @@ impl FundingState<'_> {
             }
             let board = next.projected_event_game();
             ability_evaluation::during_visit(&board, || {
-                board.returning_enlist_candidate(source, id, player, None, preview)
+                board.returning_enlist_candidate(
+                    source,
+                    id,
+                    player,
+                    enlist::EnlistUse::Tap,
+                    preview,
+                )
             })
         };
         if self.reference(source.card) == source {
@@ -8447,7 +8453,7 @@ impl Game {
             && self.enlist_contributors().next().is_none()
             && self.chosen_attack_exertions().next().is_none()
         {
-            return self.attack_returns_payable_in(self, player);
+            return self.attack_returns_payable_in(self, player, partial);
         }
         self.choice_hint(|| {
             let goal = FundingGoal {
@@ -8490,11 +8496,16 @@ impl Game {
         &self,
         world: &W,
         player: Player,
+        partial: &mut bool,
     ) -> bool {
         let needed = self.attack_returns_due();
         needed == 0
             || ability_evaluation::during_visit(world, || {
-                Self::enough_attack_returns(world, player, needed, None)
+                let mut preview = enlist::EnlistPreview::new();
+                let enough =
+                    Self::enough_attack_returns(world, player, needed, None, None, &mut preview);
+                *partial |= preview.limited();
+                enough
             })
     }
 
@@ -8514,11 +8525,13 @@ impl Game {
     // returned for one cost can immediately release others for later costs.
     // Count public links only for a shortfall, without simulating choices,
     // granting mana or using any triggers that would have to resolve first.
-    fn enough_attack_returns<W: AttackReturnWorld + ?Sized>(
+    pub(super) fn enough_attack_returns<W: AttackReturnWorld + ?Sized>(
         world: &W,
         player: Player,
         needed: usize,
         departing: Option<ObjectRef>,
+        proposed: Option<ObjectRef>,
+        preview: &mut enlist::EnlistPreview,
     ) -> bool {
         let links = &world.game().state.exile_links;
         let mut sources = linear::IdSet::default();
@@ -8548,7 +8561,12 @@ impl Game {
         let exiles_creatures = std::cell::LazyCell::new(|| world.exiles_uncast_creature_entries());
         let payment = std::cell::LazyCell::new(|| world.attack_return_projection(player));
         let mut projected = Vec::new();
-        let mut models = combat_menu::CLASSES;
+        // Reserve only the announced exile incarnations. An unreserved copy
+        // of the same card in the same batch is a separate possible payment.
+        let mut reserved = linear::IdSet::default();
+        for object in world.game().enlist_contributors().chain(proposed) {
+            reserved.insert(linear::identity(Some(object)));
+        }
         let mut counted = linear::IdSet::default();
         let mut auras = Vec::new();
         for link in legality_work::rows(links) {
@@ -8578,7 +8596,8 @@ impl Game {
             {
                 // Copies, control replacements and Gods below devotion can
                 // all change the answer after the source leaves.
-                let key = (card, object.owner, link.source);
+                let dual = card.entry_copy().is_some() && reserved.contains(key);
+                let key = (card, object.owner, link.source, dual);
                 let legal = if let Some((_, legal)) = legality_work::rows(&projected)
                     .iter()
                     .find(|(k, _)| *k == key)
@@ -8594,7 +8613,21 @@ impl Game {
                         }
                         let board = next.projected_event_game();
                         ability_evaluation::during_visit(&board, || {
-                            board.released_enchantment_for_attack(link, player, &mut models)
+                            if dual {
+                                board.returning_enlist_candidate(
+                                    link.source,
+                                    id,
+                                    player,
+                                    enlist::EnlistUse::TapThenReturn,
+                                    preview,
+                                )
+                            } else {
+                                board.released_enchantment_for_attack(
+                                    link,
+                                    player,
+                                    &mut preview.models,
+                                )
+                            }
                         })
                     };
                     let legal = if departing == Some(link.source) {
@@ -8759,7 +8792,7 @@ impl Game {
     ) -> bool {
         self.attack_exertions_payable_in(world)
             && self.enlist_costs_payable(world, player, None, partial)
-            && self.attack_returns_payable_in(world, player)
+            && self.attack_returns_payable_in(world, player, partial)
     }
 
     fn combat_funding_reachable(
@@ -8861,12 +8894,22 @@ impl Game {
                 let world = state.get_or_init(|| FundingState::from_game(self, goal));
                 if !world.cost_departures(&[object], Zone::Hand, &mut |next| {
                     ability_evaluation::during_visit(next, || {
-                        self.enlist_costs_payable(
+                        let mut preview = enlist::EnlistPreview::new();
+                        let enough = self.enlist_costs_payable(
                             next,
                             goal.actor,
                             Some((due - 1, object)),
                             partial,
-                        ) && Self::enough_attack_returns(next, goal.actor, due - 1, Some(object))
+                        ) && Self::enough_attack_returns(
+                            next,
+                            goal.actor,
+                            due - 1,
+                            Some(object),
+                            None,
+                            &mut preview,
+                        );
+                        *partial |= preview.limited();
+                        enough
                     })
                 }) {
                     return false;
