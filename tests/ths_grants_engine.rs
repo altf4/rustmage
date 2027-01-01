@@ -276,12 +276,14 @@ fn standalone_activation_queries_ignore_unrelated_grantors() {
                     Some(Card::HillGiant.activation(0)),
                 );
                 assert_eq!((discount.ordinary, discount.leave_one), (0, 0));
-                assert!(!cast_origins::activation_spends_any_color(
+                let cost = cast_origins::activation_payment_cost(
                     &query,
                     p,
                     g.object_ref(id),
-                    None
-                ));
+                    None,
+                    ManaCost::with_symbols(0, &[ChoiceColor::Red]),
+                );
+                assert_eq!((cost.required, cost.generic), ([0, 0, 0, 1, 0, 0], 0));
             }
         })
         .unwrap_or_else(|| panic!("rescanned {sources} sources for {recipients} recipients"));
