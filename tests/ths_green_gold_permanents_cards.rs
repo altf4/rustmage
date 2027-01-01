@@ -187,6 +187,42 @@ fn reaper_keeps_its_activated_keywords_until_cleanup_and_scries_only_for_others(
 }
 
 #[test]
+fn a_sweep_queues_a_separate_scry_for_each_other_death_even_after_cerberus_returns_reaper() {
+    let mut g = scenario(P);
+    let reaper = put(&mut g, P, "Reaper of the Wilds", Battlefield);
+    let dog = put(&mut g, Q, "Underworld Cerberus", Battlefield);
+    let bear = put(&mut g, Q, "Bear Cub", Battlefield);
+    let second = put(&mut g, P, "Island", Library);
+    let first = put(&mut g, P, "Mountain", Library);
+    let wrath = put(&mut g, P, "Day of Judgment", Hand);
+    cast(&mut g, wrath, None);
+    advance(&mut g, |g| {
+        g.state.pending == Pending::Priority && g.state.stack.len() == 3
+    });
+    assert_eq!(g.state.stack.last().unwrap().controller, Q);
+    passes(&mut g);
+    assert_eq!(g.object_view(dog).zone, Exile);
+    assert_eq!(g.object_view(reaper).zone, Hand);
+    assert_eq!(g.object_view(bear).zone, Hand);
+    for card in [first, second] {
+        passes(&mut g);
+        let choice = g.observe(P).library_choice.unwrap();
+        assert_eq!(choice.remaining.len(), 1);
+        assert_eq!(choice.remaining[0].id, card);
+        assert!(g.observe(Q).library_choice.is_none());
+        branch(
+            &mut g,
+            Action::ArrangeLibrary {
+                card,
+                destination: LibraryDestination::Bottom,
+            },
+        );
+    }
+    settle(&mut g);
+    assert_eq!(g.state.players[P.index()].library.first(), Some(&second));
+}
+
+#[test]
 fn steam_augury_publicly_splits_five_or_fewer_and_the_opponent_can_choose_an_empty_pile() {
     for count in [3, 5] {
         let mut g = scenario(P);
