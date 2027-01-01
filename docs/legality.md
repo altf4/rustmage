@@ -206,14 +206,35 @@ is otherwise uncertain. Index surviving self-grants by recipient and
 timestamp within the same immutable world. Sum Equipment bonuses once
 per wearer, including only effects that actually started.
 
-For +1/+1 counter grants, retain each provider's position in ability
-order. When only the presence of each keyword matters, walk the active
+For controlled creature keyword grants, retain each provider's position
+in ability order. Track unconditional grants and those requiring a +1/+1
+counter separately. When only the presence of each keyword matters, walk the active
 effects backwards. Track grants per controller and exclude a provider
 that grants a keyword only to other creatures. A second distinct provider
 can cover that exclusion. At a removal, preserve later grants and block
 earlier grants of the removed keywords on that recipient. Finish with a
-single pass over the creatures. Keep individual grants for counted
-instances and for effects that read a keyword during ordering.
+single pass over the creatures. A single-keyword condition can read
+this shared result when grants only add keywords and readers cannot change
+a watched keyword. Record the first applicable grant and the first one
+covering its excluded source. Resume a reader after the last change in
+its qualifying recipients, in timestamp order among other waiting readers.
+Keep individual grants for counted instances and other dependencies.
+
+Fixed bonuses for a single controlled creature subtype can share a sum
+by controller and type. Only subtract a provider's own contribution for
+an “other” restriction. Preserve provider order around signed bonuses
+and check the live subtype of each recipient once.
+
+Group repeated nonmana grants to controlled subtypes by controller and
+printed template. Keep one layer order across the groups. An ability
+loss on a recipient erases the portion before that removal. Record where
+ordinary grants fall between the groups so the frozen view keeps its
+original order. Check each raw request by exact provider and recipient.
+For a menu, check readiness, targets and payment once per surviving
+template on that recipient. Merge payable grants with unrelated
+providers in static source order. A check for an unrelated grant uses
+its own ordinary rows. Keep per-instance checks for abilities with use
+limits and use the full grant rows for inheritance.
 
 Use `legality_work::Rows<T>` for an ordinary variable-length table in
 state, selections, pending announcements and mana projections. Include
@@ -345,6 +366,19 @@ individual attack requirements. Check unassigned candidates for a free,
 independently legal attack on the opposing player. A permanent that needs
 a type change to become a creature uses a separate bounded allowance.
 Unrelated lands cannot hide an ordinary creature's required attack.
+Before spending the 64 full attacker checks, both the menu and completion
+checks skip known exclusions. Index exact permissions to ignore defender,
+honor the ordered ability layer and account for haste. Group identical
+haste filters by controller, retaining each sole provider's exclusion.
+Read live colors through the visit's type-provider and animation indexes.
+Look up Equipment, modifications and counters on the exact recipient,
+including when a modified defender has permission to attack. Check
+source conditions such as dash, cast history and speed directly. Share
+up to 64 inclusive counts per visit and subtract an exact source when
+the condition requires another permanent.
+Check at most 64 distinct filters against a recipient. If a conditional
+grant might apply, keep the creature for a full check. More than 64 such
+unresolved candidates can still hide a later alternative.
 If an attacker must attack any defender, look for a free battle or
 planeswalker using the same defender list as the menu. An instruction
 to attack a specific player alone does not create that obligation.

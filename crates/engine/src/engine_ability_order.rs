@@ -261,6 +261,11 @@ pub(super) enum LayerSixAction {
         player: Player,
         keywords: Keywords,
         prohibit: bool,
+        exclude: Option<CardId>,
+    },
+    SubtypeActivation {
+        subtype: &'static str,
+        grant: GrantedAbilityKey,
     },
     GrantEach(Vec<LayerSixGrant>),
     Grant {
@@ -283,8 +288,120 @@ pub(super) struct LayerSixEffect {
 #[derive(Clone, Debug)]
 pub(super) struct LayerSixResult {
     pub objects: legality_work::Rows<LayerSixObject>,
+    pub shared_activations: Option<Box<SharedSubtypeActivations>>,
     /// A static effect that starts in layer6 keeps its later-layer fragments.
     pub started: legality_work::Rows<bool>,
+}
+
+impl LayerSixResult {
+    /// Check possession without expanding the providers or testing whether
+    /// their nonmana activations can be paid for. The newest slot in each
+    /// group suffices because ability loss clears an entire prefix.
+    pub(super) fn has_shared_activation(&self, id: CardId, controller: Player) -> bool {
+        self.shared_activations.as_ref().is_some_and(|shared| {
+            let groups = &shared.groups[controller.index()];
+            legality_work::charge(groups.len());
+            groups
+                .values()
+                .any(|group| group.surviving(group.first_for(id)).next().is_some())
+        })
+    }
+}
+
+/// Keep one ordered list per printed nonmana template. An ability loss is
+/// one cutoff across all such lists. Ordinary grant rows retain their position
+/// between shared rows so a frozen view still has the exact layer-six order.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Debug)]
+pub(super) struct SharedSubtypeActivations {
+    pub groups: [std::collections::BTreeMap<(Card, u16), SubtypeActivationGroup>; 2],
+    next: usize,
+    ordinary: legality_work::Rows<legality_work::Rows<usize>>,
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Debug)]
+pub(super) struct SubtypeActivationGroup {
+    subtype: &'static str,
+    pub rows: legality_work::Rows<(usize, GrantedAbilityKey)>,
+    starts: legality_work::Rows<usize>,
+}
+
+impl SubtypeActivationGroup {
+    pub(super) fn first_for(&self, id: CardId) -> usize {
+        self.starts[id as usize]
+    }
+
+    /// Walk only the surviving suffix. Rows belonging to other subtypes or
+    /// erased by ability loss should cost nothing beyond a single lookup.
+    pub(super) fn surviving(
+        &self,
+        first: usize,
+    ) -> impl Iterator<Item = &(usize, GrantedAbilityKey)> {
+        (0..self.rows.len())
+            .rev()
+            .map(|i| &self.rows[i])
+            .take_while(move |(slot, _)| *slot >= first)
+    }
+}
+
+impl SharedSubtypeActivations {
+    fn add(&mut self, subtype: &'static str, grant: GrantedAbilityKey) {
+        let GrantedAbilityKind::ActivatedTemplate(index) = grant.kind else {
+            unreachable!("subtype activation template");
+        };
+        let group = self.groups[grant.grantor_controller.index()]
+            .entry((grant.granting_card, index))
+            .or_insert_with(|| SubtypeActivationGroup {
+                subtype,
+                rows: Default::default(),
+                starts: Default::default(),
+            });
+        group.rows.push((self.next, grant));
+        self.next += 1;
+    }
+
+    fn record_ordinary(&mut self, id: CardId, count: usize) {
+        let positions = &mut self.ordinary[id as usize];
+        legality_work::charge(count.saturating_sub(positions.len()));
+        for _ in positions.len()..count {
+            positions.push(self.next);
+        }
+    }
+
+    pub(super) fn ordered_for<'a>(
+        &'a self,
+        id: CardId,
+        actor: Player,
+        ordinary: &'a [GrantedAbilityKey],
+    ) -> Vec<(u128, &'a GrantedAbilityKey)> {
+        let mut ordered: Vec<_> = ordinary
+            .iter()
+            .zip(&self.ordinary[id as usize])
+            .map(|(grant, &slot)| ((slot as u128) << 1, grant))
+            .collect();
+        let groups = &self.groups[actor.index()];
+        legality_work::charge(groups.len());
+        for group in groups.values() {
+            ordered.extend(
+                group
+                    .surviving(group.first_for(id))
+                    .map(|(slot, grant)| (((*slot as u128) << 1) | 1, grant)),
+            );
+        }
+        linear::order(&mut ordered, |&(slot, _)| slot);
+        ordered
+    }
+}
+
+fn receives_subtype_activation<W: ability_world::CharacteristicWorld + ?Sized>(
+    world: &W,
+    id: CardId,
+    subtype: &'static str,
+) -> bool {
+    world.object(id).zone == Zone::Battlefield
+        && world.kinds(id) & 1 != 0
+        && world.subtypes(id).has(world.definition(id), subtype)
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl LayerSixEffect {
@@ -346,7 +463,9 @@ impl LayerSixEffect {
             player,
             keywords,
             prohibit,
+            exclude,
         } = self.action
+            && exclude != Some(id)
             && world.object(id).zone == Zone::Battlefield
             && world.object(id).controller == player
             && world.kinds(id) & 1 != 0
@@ -637,6 +756,7 @@ fn independent_grants(
         match &effect.action {
             LayerSixAction::Grant { .. }
             | LayerSixAction::GrantSelf(_)
+            | LayerSixAction::SubtypeActivation { .. }
             | LayerSixAction::PlusOneKeywords(_)
             | LayerSixAction::CreatureKeywords { .. } => {}
             LayerSixAction::Remove
@@ -721,6 +841,170 @@ fn independent_grants(
     Some(order.into_iter())
 }
 
+/// All members of a cohort gain the keyword at its first grant except,
+/// possibly, that grant's own source. Only the first grant which reaches
+/// that one exception can change membership again.
+#[derive(Clone, Copy, Default)]
+struct FirstKeywordGrant {
+    first: Option<(usize, Option<CardId>)>,
+    exception: Option<usize>,
+}
+
+impl FirstKeywordGrant {
+    fn record(&mut self, slot: usize, exclude: Option<CardId>) {
+        if let Some((_, Some(id))) = self.first {
+            if exclude != Some(id) {
+                self.exception.get_or_insert(slot);
+            }
+        } else if self.first.is_none() {
+            self.first = Some((slot, exclude));
+        }
+    }
+
+    fn for_recipient(self, id: CardId) -> Option<usize> {
+        let (first, exclude) = self.first?;
+        if exclude == Some(id) {
+            self.exception
+        } else {
+            Some(first)
+        }
+    }
+}
+
+struct WatchedKeyword {
+    keyword: Keywords,
+    creatures: [FirstKeywordGrant; 2],
+    with_counter: [FirstKeywordGrant; 2],
+}
+
+/// With only additive grants a single-keyword reader waits until the last
+/// change in its qualifying recipients. After that, redundant grants cannot
+/// delay it. Preserve the timestamp order of all newly released readers,
+/// including where their visible abilities fall among unrelated grants.
+fn independent_keyword_readers<W: ability_world::CharacteristicWorld + ?Sized>(
+    world: &W,
+    effects: &[LayerSixEffect],
+    objects: &[LayerSixObject],
+) -> Option<Vec<usize>> {
+    let mut watched = Keywords::NONE;
+    let mut ordinary = Keywords::NONE;
+    let mut changes = Vec::new();
+    let mut shared = false;
+    legality_work::layer_six_dependency_rows(effects.len());
+    for effect in legality_work::rows(effects) {
+        if !effect.active(objects) {
+            return None;
+        }
+        match &effect.action {
+            LayerSixAction::PlusOneKeywords(_)
+            | LayerSixAction::CreatureKeywords {
+                prohibit: false, ..
+            } => shared = true,
+            LayerSixAction::SubtypeActivation { .. } => {}
+            LayerSixAction::GrantEach(rows) => {
+                for row in legality_work::rows(rows) {
+                    match row.condition {
+                        GrantCondition::Always => {}
+                        GrantCondition::Keyword(keyword) if keyword.is_single_keyword() => {
+                            if !watched.contains(keyword) {
+                                watched = watched.union(keyword);
+                                changes.push(WatchedKeyword {
+                                    keyword,
+                                    creatures: Default::default(),
+                                    with_counter: Default::default(),
+                                });
+                            }
+                        }
+                        _ => return None,
+                    }
+                    ordinary = ordinary.union(row.keywords);
+                }
+            }
+            _ => return None,
+        }
+    }
+    // A change from another reader or an ordinary, per-recipient effect
+    // needs the full dependency calculation.
+    if ordinary.intersects(watched) {
+        return None;
+    }
+    let mut order: Vec<_> = (0..effects.len()).collect();
+    linear::order(&mut order, |&i| u128::from(effects[i].timestamp));
+    if !shared {
+        return Some(order);
+    }
+    // There is at most one entry per keyword bit, independent of board size.
+    for (slot, &i) in legality_work::rows(&order).iter().enumerate() {
+        let effect = &effects[i];
+        let (actor, keywords, exclude, counter) = match effect.action {
+            LayerSixAction::CreatureKeywords {
+                player,
+                keywords,
+                exclude,
+                ..
+            } => (player, keywords, exclude, false),
+            LayerSixAction::PlusOneKeywords(grant) => {
+                let source = effect.provider.or_rollback("counter keyword source");
+                let controller = world.object(source).controller;
+                if grant.own_turn && world.game().state.active != controller {
+                    continue;
+                }
+                (
+                    controller,
+                    grant.keywords,
+                    grant.other.then_some(source),
+                    true,
+                )
+            }
+            _ => continue,
+        };
+        legality_work::charge(changes.len());
+        for change in &mut changes {
+            if keywords.contains(change.keyword) {
+                let rows = if counter {
+                    &mut change.with_counter
+                } else {
+                    &mut change.creatures
+                };
+                rows[actor.index()].record(slot, exclude);
+            }
+        }
+    }
+    let mut position = legality_work::table(0u128, effects.len());
+    for (slot, &i) in legality_work::rows(&order).iter().enumerate() {
+        // Even positions retain the original timestamp order. An earlier
+        // reader waiting on that position goes immediately after it.
+        position[i] = (slot as u128) << 1;
+        for row in legality_work::rows(effects[i].grants()) {
+            let GrantCondition::Keyword(keyword) = row.condition else {
+                continue;
+            };
+            let id = row.recipient;
+            let object = &objects[id as usize];
+            if object.keywords.contains(keyword)
+                || object.prohibited_keywords.intersects(keyword)
+                || world.object(id).zone != Zone::Battlefield
+                || world.kinds(id) & 1 == 0
+            {
+                continue;
+            }
+            let change = legality_work::rows(&changes)
+                .iter()
+                .find(|row| row.keyword == keyword)?;
+            let seat = world.object(id).controller.index();
+            let earliest = change.creatures[seat].for_recipient(id);
+            let counted = change.with_counter[seat]
+                .for_recipient(id)
+                .filter(|_| world.counter_count(id, CounterKind::PlusOne) != 0);
+            if let Some(first) = earliest.into_iter().chain(counted).min() {
+                position[i] = position[i].max(((first as u128) << 1) | 1);
+            }
+        }
+    }
+    linear::order(&mut order, |&i| position[i]);
+    Some(order)
+}
+
 /// Effects that already started in an earlier layer have no provider
 /// dependency here. With only unconditional rows, their changes still
 /// apply in timestamp order, including unconditional ability removal.
@@ -794,6 +1078,7 @@ pub(super) fn apply_layer_six<W: ability_world::CharacteristicWorld + ?Sized>(
         independent_grants(effects, &objects).or_else(|| earlier_unconditional_effects(effects));
     let mut preceding_removals = [None; 3];
     let mut shared_keywords = false;
+    let mut share_activations = false;
     let mut keyword_readers = false;
     let mut keyword_order = Vec::new();
     for (effect, work) in effects.iter().zip(&mut dependency_work) {
@@ -810,6 +1095,7 @@ pub(super) fn apply_layer_six<W: ability_world::CharacteristicWorld + ?Sized>(
         // Source and acquired-ability checks traverse disjoint recipient and
         // grant lists. Each conditional recipient and donor can inspect both.
         let mut probes = 1usize;
+        share_activations |= matches!(effect.action, LayerSixAction::SubtypeActivation { .. });
         legality_work::charge(grants.len());
         for row in grants {
             width = width
@@ -827,6 +1113,24 @@ pub(super) fn apply_layer_six<W: ability_world::CharacteristicWorld + ?Sized>(
         }
         legality_work::charge(width);
         *work = (width, probes);
+    }
+    let mut shared_activations = share_activations.then(|| {
+        Box::new(SharedSubtypeActivations {
+            groups: Default::default(),
+            next: 0,
+            ordinary: legality_work::table(legality_work::Rows::default(), objects.len()).into(),
+        })
+    });
+    let mut removal_cutoff =
+        legality_work::table(0usize, if share_activations { objects.len() } else { 0 });
+    if keyword_readers && let Some(order) = independent_keyword_readers(world, effects, &objects) {
+        if shared_keywords {
+            apply_shared_keywords(world, &mut objects, effects, order.clone());
+        }
+        independent = Some(order.into_iter());
+        // Only the ordinary rows are left to apply in the forward pass.
+        shared_keywords = false;
+        keyword_readers = false;
     }
     let defer_shared_keywords = shared_keywords && !keyword_readers;
     loop {
@@ -990,10 +1294,32 @@ pub(super) fn apply_layer_six<W: ability_world::CharacteristicWorld + ?Sized>(
             continue;
         }
         started[next] = true;
+        if let LayerSixAction::SubtypeActivation { subtype, grant } = effect.action {
+            shared_activations
+                .as_mut()
+                .or_rollback("subtype grants")
+                .add(subtype, grant);
+            continue;
+        }
+        if let Some(shared) = &mut shared_activations
+            && matches!(
+                effect.action,
+                LayerSixAction::Remove
+                    | LayerSixAction::RemoveAndGrant(_)
+                    | LayerSixAction::RemovePlayerCreatures(..)
+                    | LayerSixAction::RemoveLandNonmana(_)
+            )
+        {
+            for &id in legality_work::rows(effect.recipients()) {
+                removal_cutoff[id as usize] = shared.next;
+                shared.ordinary[id as usize].clear();
+            }
+        }
         if let LayerSixAction::CreatureKeywords {
             player,
             keywords,
             prohibit,
+            exclude,
         } = effect.action
         {
             if keyword_readers {
@@ -1001,7 +1327,8 @@ pub(super) fn apply_layer_six<W: ability_world::CharacteristicWorld + ?Sized>(
                 for (i, object) in objects.iter_mut().enumerate() {
                     let id = i as CardId;
                     let target = world.object(id);
-                    if target.zone == Zone::Battlefield
+                    if exclude != Some(id)
+                        && target.zone == Zone::Battlefield
                         && target.controller == player
                         && world.kinds(id) & 1 != 0
                     {
@@ -1114,6 +1441,11 @@ pub(super) fn apply_layer_six<W: ability_world::CharacteristicWorld + ?Sized>(
                     .checked_add(u64::from(row.toxic))
                     .capacity("toxic value exhausted");
                 object.grants.append_rows(&row.abilities);
+                if let Some(shared) = &mut shared_activations
+                    && !row.abilities.is_empty()
+                {
+                    shared.record_ordinary(row.recipient, object.grants.len());
+                }
                 object.mana.append_rows(&row.mana);
             }
             continue;
@@ -1132,6 +1464,11 @@ pub(super) fn apply_layer_six<W: ability_world::CharacteristicWorld + ?Sized>(
                     let object = &mut objects[recipient as usize];
                     object.mana.push(mana);
                     object.grants.extend(activation);
+                    if let Some(shared) = &mut shared_activations
+                        && activation.is_some()
+                    {
+                        shared.record_ordinary(recipient, object.grants.len());
+                    }
                 }
             }
             continue;
@@ -1153,6 +1490,7 @@ pub(super) fn apply_layer_six<W: ability_world::CharacteristicWorld + ?Sized>(
             let object = &mut objects[recipient as usize];
             match &effect.action {
                 LayerSixAction::GrantEach(_)
+                | LayerSixAction::SubtypeActivation { .. }
                 | LayerSixAction::PlusOneKeywords(_)
                 | LayerSixAction::CreatureKeywords { .. }
                 | LayerSixAction::RemoveAndGrant(_)
@@ -1191,6 +1529,9 @@ pub(super) fn apply_layer_six<W: ability_world::CharacteristicWorld + ?Sized>(
                         }
                         _ => false,
                     });
+                    if let Some(shared) = &mut shared_activations {
+                        shared.record_ordinary(recipient, object.grants.len());
+                    }
                     let retained = retained_self_mana
                         .as_ref()
                         .or_rollback("mana ability inventory");
@@ -1208,6 +1549,11 @@ pub(super) fn apply_layer_six<W: ability_world::CharacteristicWorld + ?Sized>(
                 } => {
                     object.grant_keywords(*keywords);
                     object.grants.append_rows(abilities);
+                    if let Some(shared) = &mut shared_activations
+                        && !abilities.is_empty()
+                    {
+                        shared.record_ordinary(recipient, object.grants.len());
+                    }
                 }
             }
         }
@@ -1215,8 +1561,31 @@ pub(super) fn apply_layer_six<W: ability_world::CharacteristicWorld + ?Sized>(
     if !keyword_order.is_empty() {
         apply_shared_keywords(world, &mut objects, effects, keyword_order);
     }
+    if let Some(shared) = &mut shared_activations {
+        for (seat, groups) in shared.groups.iter_mut().enumerate() {
+            legality_work::charge(groups.len());
+            for group in groups.values_mut() {
+                legality_work::charge(objects.len());
+                group.starts = removal_cutoff
+                    .iter()
+                    .enumerate()
+                    .map(|(i, &cutoff)| {
+                        let id = i as CardId;
+                        if world.object(id).controller.index() == seat
+                            && receives_subtype_activation(world, id, group.subtype)
+                        {
+                            cutoff
+                        } else {
+                            usize::MAX
+                        }
+                    })
+                    .collect();
+            }
+        }
+    }
     LayerSixResult {
         objects: objects.into(),
+        shared_activations,
         started: started.into(),
     }
 }
@@ -1229,8 +1598,50 @@ pub(super) fn removed_keywords(keywords: Keywords) -> Keywords {
     }
 }
 
-/// If no effect reads the granted keywords, walk the selected effects in
-/// reverse order. At each removal only the later grants survive.
+// For a given keyword a single "other" source misses only itself. Two
+// distinct sources cover one another. Track these facts independently for
+// unconditional grants and grants requiring a +1/+1 counter.
+struct CreatureGrants {
+    seen: [Keywords; 2],
+    all: [Keywords; 2],
+    excluded: Vec<Keywords>,
+}
+
+impl CreatureGrants {
+    fn new() -> Self {
+        Self {
+            seen: [Keywords::NONE; 2],
+            all: [Keywords::NONE; 2],
+            excluded: Vec::new(),
+        }
+    }
+
+    fn add(&mut self, player: Player, keywords: Keywords, exclude: Option<CardId>) {
+        let seat = player.index();
+        if let Some(source) = exclude {
+            legality_work::grow_with(&mut self.excluded, source as usize + 1, || Keywords::NONE);
+            let own = &mut self.excluded[source as usize];
+            self.all[seat] =
+                self.all[seat].union(self.seen[seat].intersection(keywords).without(*own));
+            *own = own.union(keywords);
+        } else {
+            self.all[seat] = self.all[seat].union(keywords);
+        }
+        self.seen[seat] = self.seen[seat].union(keywords);
+    }
+
+    fn for_recipient(&self, seat: usize, id: CardId) -> Keywords {
+        let excluded = self
+            .excluded
+            .get(id as usize)
+            .copied()
+            .unwrap_or(Keywords::NONE);
+        self.seen[seat].without(excluded).union(self.all[seat])
+    }
+}
+
+/// Walk the selected effects in reverse order. At each removal only the
+/// later grants survive.
 /// The final pass visits each potential recipient once. No provider/recipient
 /// product is needed, and the original per-provider start flags are preserved.
 fn apply_shared_keywords<W: ability_world::CharacteristicWorld + ?Sized>(
@@ -1239,30 +1650,24 @@ fn apply_shared_keywords<W: ability_world::CharacteristicWorld + ?Sized>(
     effects: &[LayerSixEffect],
     order: Vec<usize>,
 ) {
-    // A keyword granted to "other" creatures excludes at most one source.
-    // A second distinct source granting it covers the first as well.
-    let mut grants = [Keywords::NONE; 2];
+    let mut grants = CreatureGrants::new();
     let mut prohibited = [Keywords::NONE; 2];
-    let mut seen = [Keywords::NONE; 2];
-    let mut all = [Keywords::NONE; 2];
-    let mut excluded = legality_work::table(Keywords::NONE, objects.len());
+    let mut counters = CreatureGrants::new();
     // None closes this recipient to all earlier grants. A partial loss
     // closes only the named keywords, even across several removals.
     let mut blocked = legality_work::table(Some(Keywords::NONE), objects.len());
     let apply = |id: CardId,
                  object: &mut LayerSixObject,
                  mask: Keywords,
-                 grants: [Keywords; 2],
-                 seen: [Keywords; 2],
-                 all: [Keywords; 2],
-                 excluded: Keywords| {
+                 grants: &CreatureGrants,
+                 counters: &CreatureGrants| {
         let row = world.object(id);
         let seat = row.controller.index();
         if row.zone != Zone::Battlefield {
             return;
         }
-        let counter_bonus = seen[seat].without(excluded).union(all[seat]);
-        let mut keywords = grants[seat];
+        let counter_bonus = counters.for_recipient(seat, id);
+        let mut keywords = grants.for_recipient(seat, id);
         if counter_bonus != Keywords::NONE && world.counter_count(id, CounterKind::PlusOne) != 0 {
             keywords = keywords.union(counter_bonus);
         }
@@ -1293,13 +1698,13 @@ fn apply_shared_keywords<W: ability_world::CharacteristicWorld + ?Sized>(
                 player,
                 keywords,
                 prohibit,
+                exclude,
             } => {
-                let masks = if prohibit {
-                    &mut prohibited
+                if prohibit {
+                    prohibited[player.index()] = prohibited[player.index()].union(keywords);
                 } else {
-                    &mut grants
-                };
-                masks[player.index()] = masks[player.index()].union(keywords);
+                    grants.add(player, keywords, exclude);
+                }
                 continue;
             }
             LayerSixAction::PlusOneKeywords(grant) => {
@@ -1308,16 +1713,7 @@ fn apply_shared_keywords<W: ability_world::CharacteristicWorld + ?Sized>(
                 if grant.own_turn && world.game().state.active != controller {
                     continue;
                 }
-                let seat = controller.index();
-                if grant.other {
-                    let own = &mut excluded[source as usize];
-                    all[seat] =
-                        all[seat].union(seen[seat].intersection(grant.keywords).without(*own));
-                    *own = own.union(grant.keywords);
-                } else {
-                    all[seat] = all[seat].union(grant.keywords);
-                }
-                seen[seat] = seen[seat].union(grant.keywords);
+                counters.add(controller, grant.keywords, grant.other.then_some(source));
                 continue;
             }
             LayerSixAction::Remove
@@ -1333,7 +1729,7 @@ fn apply_shared_keywords<W: ability_world::CharacteristicWorld + ?Sized>(
         for &id in legality_work::rows(effect.recipients()) {
             let i = id as usize;
             if let Some(mask) = blocked[i] {
-                apply(id, &mut objects[i], mask, grants, seen, all, excluded[i]);
+                apply(id, &mut objects[i], mask, &grants, &counters);
                 blocked[i] = removal.map(|removed| mask.union(removed));
             }
         }
@@ -1341,7 +1737,7 @@ fn apply_shared_keywords<W: ability_world::CharacteristicWorld + ?Sized>(
     legality_work::charge(objects.len());
     for (i, object) in objects.iter_mut().enumerate() {
         if let Some(mask) = blocked[i] {
-            apply(i as CardId, object, mask, grants, seen, all, excluded[i]);
+            apply(i as CardId, object, mask, &grants, &counters);
         }
         // A prohibition overrides every grant, regardless of timestamp.
         if prohibited != [Keywords::NONE; 2] {

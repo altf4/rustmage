@@ -859,6 +859,8 @@ impl Game {
                 | F::ControlledCreaturesAttackEachCombat
                 | F::CantAttackAlone
                 | F::AttackRequiresDefenderEnchantment
+                | F::AttackRequiresDefenderLandType(_)
+                | F::CannotAttackDuringExtraTurns
                 | F::CantBlockAlone
                 | F::FlyingCombatRestriction
                 | F::FlyingCannotAttackControllerOrPlaneswalkers
@@ -936,6 +938,7 @@ impl Game {
                 | F::OpponentUntapStepLimit(_)
                 | F::UntapDuringOtherUntapSteps
                 | F::UntapControlledCreaturesDuringOtherUntapSteps
+                | F::UntapControlledCreaturesAndLandsDuringOtherUntapSteps
                 | F::UntapControlledCreaturesWithPlusOneCountersDuringOtherUntapSteps
                 | F::UntapControlledPermanentsDuringOtherUntapSteps
                 | F::DrawDuringOtherDrawSteps

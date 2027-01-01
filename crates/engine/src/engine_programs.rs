@@ -6007,6 +6007,22 @@ impl Game {
                             )
                         }) {
                             self.bind_trigger_damage_actor(recipient);
+                        } else if ability.program.iter().any(|instruction| {
+                            matches!(
+                                instruction,
+                                Instruction::SacrificeSourceIfAttachedCounters { .. }
+                            )
+                        }) {
+                            let count = self.counter_count(recipient.card, CounterKind::PlusOne);
+                            self.state
+                                .pending_trigger_mut()
+                                .set_event_object(EventObjectView {
+                                    object: recipient,
+                                    facts: EventObjectFacts::PlusOneCounters(count),
+                                    semantic_objects: None,
+                                    conniver_creature: None,
+                                    subtype_lki: None,
+                                });
                         } else if ability
                             .program
                             .iter()
@@ -7854,6 +7870,7 @@ impl Game {
                     | Instruction::DestroyTargetsThenSourceCountersIfOwnCreature { .. }
                     | Instruction::CopyResolvingSpell(_)
                     | Instruction::CopyTargetSpell { .. }
+                    | Instruction::TargetControllerCopiesSpell { .. }
                     | Instruction::CopyTargetAbility { .. }
                     | Instruction::CopyTargetSpellOrAbility { .. }
                     | Instruction::MoveCounterBetweenTargets { .. }
@@ -7870,7 +7887,9 @@ impl Game {
                     | Instruction::SacrificeTargetsThenRevealTopPermanent
                     | Instruction::SacrificeTarget { .. }
                     | Instruction::ScheduleEndCombatWithTargets { .. }
+                    | Instruction::ScheduleEndCombatThisTurnWithTargets { .. }
                     | Instruction::ScheduleNextEndStepWithTargets { .. }
+                    | Instruction::ScheduleStepWithTargetsAndSacrifices { .. }
                     | Instruction::CreateCopyToken { players: PlayerSet::Targeted, .. }
                     | Instruction::BecomeCopy(..)
                     | Instruction::CopyTargetOntoSourceUntilEnd(_)
@@ -8185,6 +8204,9 @@ impl Game {
                 Instruction::ExileTargetLibraryLinked(amount) => {
                     self.exile_target_library_linked(&item, amount)
                 }
+                Instruction::ExileOpposingHandAndGraveyardLinked => {
+                    self.exile_opposing_hand_and_graveyard_linked(&item);
+                }
                 Instruction::ExileTargetHandFaceDownLinked => {
                     self.exile_target_hand_face_down_linked(&item);
                 }
@@ -8224,16 +8246,23 @@ impl Game {
                 Instruction::ExileTopFaceDownCreateToken { token, departure } => {
                     self.exile_top_face_down_create_token(&item, token, departure);
                 }
-                Instruction::ExileLibraryTopLinkedFaceDownLook { player, amount } => {
+                Instruction::ExileLibraryTopLinkedFaceDown { player, amount }
+                | Instruction::ExileLibraryTopLinkedFaceDownLook { player, amount } => {
                     let ids = self
                         .program_players(player, &item)
                         .flat_map(|owner| exile::top_library_cards(self, owner, u128::from(amount)))
                         .collect::<Vec<_>>();
-                    self.exile_objects_linked_with_visibility(
-                        &item,
-                        &ids,
-                        Some(1 << item.controller.index()),
-                    );
+                    let viewers = if matches!(instruction, Instruction::ExileLibraryTopLinkedFaceDownLook { .. }) {
+                        1 << item.controller.index()
+                    } else {
+                        0
+                    };
+                    self.exile_objects_linked_with_visibility(&item, &ids, Some(viewers));
+                }
+                Instruction::RevealLinkedExile => {
+                    for object in self.linked_exile_for_item(&item) {
+                        self.reveal_hideaway_object(object);
+                    }
                 }
                 Instruction::GrantLinkedExilePlay => self.grant_linked_exile_play(&item),
                 Instruction::GrantExiledTargetFreeCastWithBottomReplacement => {
@@ -8245,6 +8274,7 @@ impl Game {
                 Instruction::ChooseLinkedCreatureReturn
                 | Instruction::ChooseAbilityLinkedCreatureReturn(_)
                 | Instruction::ChooseLinkedCreatureReturnWithCounters(_)
+                | Instruction::ReturnLinkedCreatureAtLoyaltyX(_)
                 | Instruction::ChooseLinkedCreatureAbilities
                 | Instruction::CopyUntilDetachedFromLinkedExile
                 | Instruction::CopyLinkedExiledAsMutant => {
@@ -8266,6 +8296,12 @@ impl Game {
                             LinkedExileMode::ReturnCreature {
                                 plus_one,
                                 link: None,
+                            }
+                        }
+                        Instruction::ReturnLinkedCreatureAtLoyaltyX(types) => {
+                            LinkedExileMode::ReturnCreatureAtManaValue {
+                                value: item.loyalty_x.or_rollback("paid loyalty X"),
+                                types,
                             }
                         }
                         Instruction::ChooseLinkedCreatureAbilities => {
@@ -9296,8 +9332,10 @@ impl Game {
                         .uncast_creature_token_entry_exile
                         .get_or_insert(source);
                 }
-                Instruction::PutOwnGraveyardTargetsOnTop => {
-                    if self.start_order_graveyard_targets(&item) {
+                Instruction::PutOwnGraveyardTargetsOnTop
+                | Instruction::PutOwnGraveyardTargetsOnBottom => {
+                    let bottom = matches!(instruction, Instruction::PutOwnGraveyardTargetsOnBottom);
+                    if self.start_order_graveyard_targets(&item, bottom) {
                         return Ok(());
                     }
                 }
@@ -9622,33 +9660,24 @@ impl Game {
                     );
                 }
                 Instruction::SacrificeSourceIfAttachedCounters { minimum } => {
-                    if self.attached_subject(&item).is_some_and(|id| {
-                        self.state.objects[id as usize].counters.plus_one >= minimum
-                    }) && self.on_battlefield(
-                        item.source
-                            .ok_or("instruction requires an object source")?
-                            .id,
-                    ) && self.object_ref(
-                        item.source
-                            .ok_or("instruction requires an object source")?
-                            .id,
-                    ) == item
-                        .source
-                        .ok_or("instruction requires an object source")?
-                        .object
-                        && self.state.objects[item
-                            .source
-                            .ok_or("instruction requires an object source")?
-                            .id as usize]
-                            .controller
-                            == item.controller
-                    {
-                        self.sacrifice_batch(&[(
-                            item.controller,
-                            item.source
-                                .ok_or("instruction requires an object source")?
-                                .id,
-                        )]);
+                    // Like the preceding counter instruction, follow the attacker
+                    // even if the Aura moves or the attacker stops being a creature.
+                    let count = if let Some(attack) = &item.attachment_trigger {
+                        // Phasing preserves both the exact incarnation and its counters.
+                        self.source_counter_quantity_live(attack.recipient, CounterKind::PlusOne)
+                            .or_else(|| {
+                                let event = item.event_object.as_ref()?;
+                                let EventObjectFacts::PlusOneCounters(last) = event.facts else {
+                                    return None;
+                                };
+                                (event.object == attack.recipient).then_some(last)
+                            })
+                    } else {
+                        self.attached_permanent(&item)
+                            .map(|id| self.counter_count(id, CounterKind::PlusOne))
+                    };
+                    if count.is_some_and(|n| n >= minimum) {
+                        self.sacrifice_exact_source(&item);
                     }
                 }
                 Instruction::Train => self.train(&item),
@@ -10941,6 +10970,7 @@ impl Game {
                 }
                 Instruction::PreventNextDamageToTarget { amount }
                 | Instruction::PreventNextDamageToSource(amount)
+                | Instruction::PreventNextCombatDamageToController(amount)
                 | Instruction::PreventNextDamageToController(amount) => {
                     let recipient = match instruction {
                         Instruction::PreventNextDamageToTarget { .. } => item
@@ -10973,6 +11003,10 @@ impl Game {
                                 CreatureDamageShieldScope::NextDamage {
                                     recipient,
                                     remaining,
+                                    combat_only: matches!(
+                                        instruction,
+                                        Instruction::PreventNextCombatDamageToController(_)
+                                    ),
                                 },
                             );
                         }
@@ -11220,10 +11254,13 @@ impl Game {
                             .set_event_object((**death).clone());
                     }
                 }
-                Instruction::ScheduleEndCombatWithTargets {
-                    ability,
-                    include_source,
-                } => {
+                Instruction::ScheduleEndCombatWithTargets { ability, .. }
+                | Instruction::ScheduleEndCombatThisTurnWithTargets { ability } => {
+                    let include_source = matches!(instruction,
+                        Instruction::ScheduleEndCombatWithTargets { include_source: true, .. });
+                    let expires_turn = matches!(instruction,
+                        Instruction::ScheduleEndCombatThisTurnWithTargets { .. })
+                        .then_some(self.state.turn);
                     let mut objects: Vec<_> = item
                         .targets
                         .iter()
@@ -11242,9 +11279,12 @@ impl Game {
                             CastRelation::Any,
                             ability,
                             objects,
-                            None,
+                            expires_turn,
                         );
                     }
+                }
+                Instruction::TapCreaturesBlockedByDelayedObjectsThisTurn => {
+                    self.tap_creatures_blocked_by_delayed_objects(&item);
                 }
                 Instruction::DestroyDelayedBattlefieldObjects => {
                     self.destroy_delayed_battlefield_objects(&item)
@@ -11265,6 +11305,11 @@ impl Game {
                             None,
                         );
                     }
+                }
+                Instruction::ScheduleStepWithTargetsAndSacrifices { step, relation, ability } => {
+                    let objects = item.targets.iter().filter_map(|bound| bound.object)
+                        .chain(item.reflexive_action_objects());
+                    self.schedule_delayed_step(&item, step, relation, ability, objects, None);
                 }
                 Instruction::SacrificeDelayedBattlefieldObjectsAtMostManaValue(maximum) => {
                     self.sacrifice_delayed_battlefield_objects_at_most_mana_value(&item, maximum);
@@ -11366,7 +11411,16 @@ impl Game {
                     );
                 }
                 Instruction::ReturnDelayedObjectsTransformed => {
-                    self.return_delayed_objects_transformed(&item);
+                    self.return_delayed_objects(&item, true, None);
+                }
+                Instruction::ReturnDelayedObjectsUnderControl => {
+                    self.return_delayed_objects(&item, false, Some(item.controller));
+                }
+                Instruction::ScheduleNextEndStepWithEntryAndDepartedSource { ability } => {
+                    self.schedule_next_end_step_with_entry_and_departed_source(&item, ability);
+                }
+                Instruction::ReturnDelayedSourceAttachedToEntry => {
+                    self.return_delayed_source_attached_to_entry(&item);
                 }
                 Instruction::ScheduleStepWithEntryResult {
                     step,
@@ -11648,6 +11702,7 @@ impl Game {
                     }
                 }
                 Instruction::Unearth => self.unearth_source(&item),
+                Instruction::UnearthTarget => self.unearth_target(&item),
                 Instruction::ReturnSource(spec) => {
                     item.source.ok_or("instruction requires an object source")?;
                     if let Some(id) = self.exact_source_in_zone(&item, TargetZone::Graveyard) {
@@ -12207,7 +12262,9 @@ impl Game {
                     let events = self.move_objects_raw(&cards, Zone::Hand);
                     self.finish_zone_events(&events, &[]);
                 }
-                Instruction::ReturnOwnGraveyardKindsToHand(kinds) => {
+                Instruction::ReturnOwnGraveyardKindsToHand(kinds)
+                | Instruction::ReturnEachGraveyardKindsToHand(kinds) => {
+                    let each = matches!(instruction, Instruction::ReturnEachGraveyardKindsToHand(_));
                     let cards = self
                         .state
                         .objects
@@ -12216,7 +12273,7 @@ impl Game {
                         .filter_map(|(id, object)| {
                             let id = id as CardId;
                             (object.zone == Zone::Graveyard
-                                && object.owner == item.controller
+                                && (each || object.owner == item.controller)
                                 && object.is_card()
                                 && self.object_kinds(id, object) & kinds != 0)
                                 .then_some(id)
@@ -15730,7 +15787,12 @@ impl Game {
                     retarget,
                     exceptions,
                 } => {
-                    if self.copy_target_spell(&item, group, retarget, exceptions) {
+                    if self.copy_target_spell(&item, group, Some(item.controller), retarget, exceptions) {
+                        return Ok(());
+                    }
+                }
+                Instruction::TargetControllerCopiesSpell { group } => {
+                    if self.copy_target_spell(&item, group, None, true, CopyExceptions::NONE) {
                         return Ok(());
                     }
                 }
@@ -16120,6 +16182,12 @@ impl Game {
                         .combat_rules
                         .get_or_insert_with(Default::default)
                         .nonflying_cannot_block_this_turn = true;
+                }
+                Instruction::ProhibitOpposingNonflyingBlocksThisTurn => {
+                    self.state
+                        .combat_rules
+                        .get_or_insert_with(Default::default)
+                        .nonflying_block_prohibited_by_controller[item.controller.other().index()] = true;
                 }
                 Instruction::ProhibitBlocksWithKeywordsThisTurn(keywords) => {
                     let rules = self.state.combat_rules.get_or_insert_with(Default::default);
@@ -22394,7 +22462,7 @@ impl Game {
                             self.state.objects[object.card as usize].zone == Zone::Graveyard
                         })
                         .map(|object| {
-                            self.graveyard_return_adding_creature_types(
+                            self.return_adding_creature_types(
                                 &item,
                                 object.card,
                                 types,
@@ -22769,6 +22837,9 @@ impl Game {
                 }
                 Instruction::Regenerate(subject) => {
                     self.grant_regeneration(&item, subject);
+                }
+                Instruction::ProhibitRegenerationThisTurn(subject) => {
+                    self.prohibit_regeneration_this_turn(&item, subject);
                 }
                 Instruction::DestroyTargetGainLifeEqualToughness
                 | Instruction::DestroyTargetGainLifeIfDestroyed => {

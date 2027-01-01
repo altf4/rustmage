@@ -1758,6 +1758,7 @@ impl Announcement {
 #[derive(Default)]
 struct TargetPool {
     greatest_power: OnceCell<IdSet>,
+    player_damage_recipients: OnceCell<std::rc::Rc<linear::IdMap<u8>>>,
     source_arrivals: OnceCell<IdSet>,
     spell_targeting_colors: OnceCell<u8>,
     linked_names: OnceCell<std::collections::HashSet<&'static str>>,
@@ -5184,6 +5185,14 @@ impl Game {
                     }
                     TargetPredicate::Damaged => object.damaged_this_turn,
                     TargetPredicate::DealtDamage => object.dealt_damage_this_turn(),
+                    TargetPredicate::DealtDamageToControllerThisTurn => {
+                        object.zone == Zone::Battlefield
+                            && pool
+                                .player_damage_recipients
+                                .get_or_init(|| ability_evaluation::player_damage_recipients(world))
+                                .get(linear::identity(Some(world.reference(id))))
+                                .is_some_and(|&mask| mask & (1 << controller.index()) != 0)
+                    }
                     TargetPredicate::HasCounter(kind) => world.counter_count(id, kind) > 0,
                     TargetPredicate::WithoutCounter(kind) => world.counter_count(id, kind) == 0,
                     TargetPredicate::HasAnyCounter => world.counter_amounts(id).has_any(),

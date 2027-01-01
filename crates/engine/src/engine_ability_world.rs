@@ -1214,6 +1214,9 @@ pub(super) trait CharacteristicWorld {
     fn damage_turn(&self, player: Player) -> turn_facts::PlayerDamageTurn<'_> {
         self.game().damage_turn_facts(player)
     }
+    fn player_damage_history(&self) -> &[PlayerDamageHistoryView] {
+        self.game().damage_to_players_this_turn()
+    }
     fn life_lost_amount(&self, player: Player) -> u128 {
         self.game().state.players[player.index()].life_lost_this_turn
     }
@@ -3711,6 +3714,9 @@ impl<W: CharacteristicWorld + ?Sized> CharacteristicWorld for SourceTappedWorld<
     }
     fn damage_turn(&self, player: Player) -> turn_facts::PlayerDamageTurn<'_> {
         self.parent.damage_turn(player)
+    }
+    fn player_damage_history(&self) -> &[PlayerDamageHistoryView] {
+        self.parent.player_damage_history()
     }
     fn life_lost_amount(&self, p: Player) -> u128 {
         self.parent.life_lost_amount(p)

@@ -122,7 +122,7 @@ check_record!(
     replay [
         previous_creature_entries, zone_changes, damage_sources, damage_to_players, pirate_combat_damage,
         noncombat_damage_received, activated_permanents, repeated_loyalty, cast_names, declared_blockers,
-        combat_blockers, combat_block_pairs,
+        combat_blockers, combat_block_pairs, combat_block_start,
         zombie_block_opponents,
         plus_one_counter_recipients, plus_one_counters_put_on_controlled_creatures
     ]
@@ -453,7 +453,8 @@ check_record!(
         require_opposing_attack_until_next_turn, require_attack_until_cleanup,
         opposing_block_choices, attack_taxes_until_next_turn, player_attack_prohibitions,
         cannot_attack_this_turn, cannot_block_this_turn, blocker_power_ceiling_by_controller_this_turn,
-        nonflying_cannot_block_this_turn, blocker_colors_prohibited_this_turn,
+        nonflying_cannot_block_this_turn, nonflying_block_prohibited_by_controller,
+        blocker_colors_prohibited_this_turn,
         monocolored_cannot_block_this_turn, greater_toughness_cannot_block_this_turn,
         blocker_subtypes_prohibited_this_turn, blocker_keywords_prohibited_this_turn,
         damaged_players, player_damage_this_turn
@@ -498,7 +499,8 @@ check_record!(
         next_controller_untap_locks, next_players_untap_locks, next_untap_kind_locks, exile_grant_cast_history,
         resolved_ability_modifications, ability_removal_sources, characteristic_sources,
         control_change_sources, spell_counter_sources, fight_sources, melded_permanents, merge_departure_orders, merged,
-        merge_activations, meld_departure_orders, harnessed, regeneration_shields, source_prevention, damage_life_floors,
+        merge_activations, meld_departure_orders, harnessed, regeneration_shields,
+        regeneration_prohibited_this_turn, source_prevention, damage_life_floors,
         player_damage_shields, creature_damage_shields, prevention_damage_shields, nonhuman_source_damage_shields, damage_doublers, controlled_damage_doublers,
         creature_damage_redirections, token_doublers, token_redirections, noncombat_damage_increases,
         color_damage_increases,

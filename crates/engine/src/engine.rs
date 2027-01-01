@@ -4870,6 +4870,9 @@ pub struct Observation {
     pub blocker_power_ceiling_by_controller_this_turn: Option<[Option<u128>; 2]>,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub nonflying_cannot_block_this_turn: bool,
+    /// Until cleanup, indexed by the current controller of the blocker.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub nonflying_block_prohibited_by_controller: Option<[bool; 2]>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub blocker_colors_prohibited_this_turn: Option<u8>,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
@@ -4973,6 +4976,9 @@ pub struct Observation {
     pub delayed_attack_this_turn: Vec<SpellView>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub declared_attack_history: Option<Vec<DeclaredAttackHistoryView>>,
+    /// Public exact (blocker, attacker) declarations in turn order. Entering blocking is excluded.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub declared_block_pairs_this_turn: Vec<(ObjectRef, ObjectRef)>,
     /// Live exact creatures that blocked or were blocked by a Zombie this turn.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub zombie_block_opponents_this_turn: Vec<ObjectRef>,
@@ -5136,6 +5142,8 @@ pub struct Observation {
     pub damage_life_floors: Vec<DamageLifeFloorView>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub regeneration_shields: Vec<shield_harness::RegenerationShieldView>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub regeneration_prohibited_this_turn: Vec<ObjectRef>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub player_damage_shields: Vec<return_links::PlayerDamageShieldView>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -7885,6 +7893,7 @@ impl Game {
                         | EffectChoiceKind::MoveFaceUpExileToGraveyard { .. }
                         | EffectChoiceKind::MoveExiledAdventureToGraveyard { .. }
                         | EffectChoiceKind::OrderOwnGraveyardTargetsOnTop
+                        | EffectChoiceKind::OrderOwnGraveyardTargetsOnBottom
                         | EffectChoiceKind::DamageChosenPermanent(_)
                         | EffectChoiceKind::MoveOwnedGraveyardCard { .. }
                         | EffectChoiceKind::PutOwnedGraveyardCardOnTop { .. }
@@ -7900,6 +7909,7 @@ impl Game {
                         | EffectChoiceKind::CopyRememberedExileCastFreeRepeated { .. }
                         | EffectChoiceKind::ReturnRememberedExileToLibrary
                         | EffectChoiceKind::DeployRememberedExileUnderChooser
+                        | EffectChoiceKind::DeployAnyRememberedExiles { .. }
                         | EffectChoiceKind::ExcludeExiledCardFromCast { .. }
                         | EffectChoiceKind::TapAnyUntappedPermanents
                         | EffectChoiceKind::PhaseOutControlledPermanents { .. }
@@ -8303,7 +8313,8 @@ impl Game {
                 let foretell_permissions = Self::foretell_permissions_in(self, actor);
                 let free_hand_cast = self.free_hand_cast_available(actor);
                 let limited_hand_casts = self.limited_free_hand_permissions(actor);
-                let controlled_activation_grantors = self.controlled_activation_grantors(actor);
+                let controlled_activation_grantors =
+                    self.controlled_activation_grantors(actor, proposed);
                 let warp_grants = if casting_prohibited {
                     Vec::new()
                 } else {
@@ -13051,6 +13062,9 @@ impl Game {
                         self.finish_sacrifice_selection()
                     }
                     EffectChoiceKind::TapAnyUntappedPermanents => self.finish_tap_selection(),
+                    EffectChoiceKind::DeployAnyRememberedExiles { .. } => {
+                        self.finish_exile_deployment()
+                    }
                     EffectChoiceKind::ReturnDistinctManaValuesToHand
                     | EffectChoiceKind::ReturnUpToPermanentsToHand { .. } => {
                         self.finish_permanent_return_selection();
@@ -13964,8 +13978,8 @@ impl Game {
         self.sacrifice_cost_outcome_and_power_caused_by(
             sacrifices,
             None,
-            false,
             self.resolving_white_spell_causes_life_gain(),
+            None,
         )
     }
 
@@ -13973,8 +13987,8 @@ impl Game {
         &mut self,
         sacrifices: &[(Player, CardId)],
         total_power: Option<&mut i128>,
-        creature_types: bool,
         from_white_spell: bool,
+        payment: Option<&mut SpellView>,
     ) -> Option<PaidAdditionalCostView> {
         let suspected: Vec<_> = if self.state.suspected.is_some() {
             sacrifices
@@ -13988,6 +14002,12 @@ impl Game {
             Vec::new()
         };
         let events = self.sacrifice_cost_batch_events_caused_by(sacrifices, from_white_spell)?;
+        let creature_types = payment
+            .as_deref()
+            .is_some_and(additional_costs::records_sacrificed_creature_types);
+        if let Some(item) = payment {
+            self.capture_sacrifice_cost_cards(item, &events);
+        }
         if let Some(total) = total_power {
             *total = events
                 .iter()
@@ -15306,6 +15326,14 @@ impl Game {
             state
                 .regeneration_shields
                 .retain(|shield| shield.recipient != before.reference);
+            if let Some(rows) = &mut state.regeneration_prohibited_this_turn
+                && let Ok(index) = rows.search_ordered_key(&before.reference, |&object| object)
+            {
+                rows.remove(index);
+                if rows.is_empty() {
+                    state.regeneration_prohibited_this_turn = None;
+                }
+            }
             state
                 .chosen_creature_links
                 .retain(|link| link.source != before.reference);
@@ -16570,6 +16598,7 @@ impl Game {
             rules.cannot_block_this_turn = [false; 2];
             rules.blocker_power_ceiling_by_controller_this_turn = [None; 2];
             rules.nonflying_cannot_block_this_turn = false;
+            rules.nonflying_block_prohibited_by_controller = [false; 2];
             rules.blocker_colors_prohibited_this_turn = 0;
             rules.monocolored_cannot_block_this_turn = false;
             rules.greater_toughness_cannot_block_this_turn = false;
@@ -16652,6 +16681,7 @@ impl Game {
         if let Some(roles) = &mut self.state.roles {
             roles.toughness_combat_damage = [false; 2];
             roles.regeneration_shields.clear();
+            roles.regeneration_prohibited_this_turn = None;
             roles.land_entry_tap_sources = None;
             roles.uncast_creature_entry_exile = None;
             roles.uncast_creature_token_entry_exile = None;
@@ -16751,19 +16781,7 @@ impl Game {
     }
 
     fn damage_source(&self, object: CardId) -> DamageSource {
-        let obj = &self.state.objects[object as usize];
-        let mut facts = self.damage_facts(object);
-        let query = self.characteristic_query();
-        facts.toxic = query.toxic_value(object);
-        DamageSource {
-            exile_damaged_if_dies_this_turn: false,
-            exile_damaged_creatures_only: false,
-            facts,
-            object,
-            reference: self.object_ref(object),
-            controller: obj.controller,
-            keywords: query.keywords(object),
-        }
+        self.characteristic_query().damage_source(object)
     }
 
     fn queue_hit(&mut self, source: DamageSource, target: Target, amount: i128, combat: bool) {
@@ -18116,6 +18134,7 @@ impl Game {
                 .declared_attack_history
                 .as_ref()
                 .and_then(|history| history.combat_view()),
+            declared_block_pairs_this_turn: self.declared_block_pairs_this_turn().to_vec(),
             zombie_block_opponents_this_turn: s
                 .turn_event_history
                 .as_ref()
@@ -18423,6 +18442,11 @@ impl Game {
                 .combat_rules
                 .as_ref()
                 .is_some_and(|rules| rules.nonflying_cannot_block_this_turn),
+            nonflying_block_prohibited_by_controller: s
+                .combat_rules
+                .as_ref()
+                .map(|rules| rules.nonflying_block_prohibited_by_controller)
+                .filter(|&seats| seats != [false; 2]),
             blocker_keywords_prohibited_this_turn: s
                 .combat_rules
                 .as_ref()
@@ -19154,6 +19178,11 @@ impl Game {
                 .roles
                 .as_ref()
                 .map_or_else(Vec::new, |roles| roles.regeneration_shields.to_vec()),
+            regeneration_prohibited_this_turn: s
+                .roles
+                .as_ref()
+                .and_then(|roles| roles.regeneration_prohibited_this_turn.as_ref())
+                .map_or_else(Vec::new, |rows| rows.to_vec()),
             damage_life_floors: s
                 .roles
                 .as_ref()

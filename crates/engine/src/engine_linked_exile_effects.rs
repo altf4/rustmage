@@ -5,11 +5,18 @@ use crate::cards::StaticAbilityFragment;
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum LinkedExileMode {
-    ReturnCreature { plus_one: u64, link: Option<u16> },
+    ReturnCreature {
+        plus_one: u64,
+        link: Option<u16>,
+    },
     AssimilateCreature,
     CopyMutant,
     CopyCreatureUntilEndOfTurn,
     CopyCreatureAtManaValue(u64),
+    ReturnCreatureAtManaValue {
+        value: u64,
+        types: &'static [&'static str],
+    },
     CopyWhileAttached,
     BorrowCreatureAbilities,
 }
@@ -314,6 +321,22 @@ impl Game {
         self.exile_objects_linked_with_visibility(item, ids, None);
     }
 
+    pub(super) fn exile_opposing_hand_and_graveyard_linked(&mut self, item: &SpellView) {
+        let ids = self
+            .state
+            .objects
+            .iter()
+            .enumerate()
+            .filter(|(_, object)| {
+                object.owner == item.controller.other()
+                    && matches!(object.zone, Zone::Hand | Zone::Graveyard)
+                    && object.is_card()
+            })
+            .map(|(id, _)| id as CardId)
+            .collect::<Vec<_>>();
+        self.exile_objects_linked(item, &ids);
+    }
+
     pub(super) fn exile_objects_linked_with_visibility(
         &mut self,
         item: &SpellView,
@@ -540,7 +563,10 @@ impl Game {
                 })
                 .collect(),
             Some(LinkedExileMode::CopyMutant) => self.linked_exile_for_item(&resolution.item),
-            Some(LinkedExileMode::CopyCreatureAtManaValue(value)) => self
+            Some(
+                LinkedExileMode::CopyCreatureAtManaValue(value)
+                | LinkedExileMode::ReturnCreatureAtManaValue { value, .. },
+            ) => self
                 .linked_exile_for_item(&resolution.item)
                 .into_iter()
                 .filter(|&object| {
@@ -651,6 +677,15 @@ impl Game {
         match mode {
             LinkedExileMode::AssimilateCreature => {
                 self.stage_assimilated_entry(object, player);
+            }
+            LinkedExileMode::ReturnCreatureAtManaValue { types, .. } => {
+                let movement = self.return_adding_creature_types(
+                    &self.state.active_resolution().item,
+                    object.card,
+                    types,
+                    None,
+                );
+                self.stage_entries(vec![movement], None);
             }
             LinkedExileMode::ReturnCreature { plus_one, .. } => {
                 self.state

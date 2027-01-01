@@ -47,7 +47,7 @@ struct StatProviderIndex {
     // Fixed modifiers shared by the face-down creatures of each controller.
     face_down: Option<Box<[FixedBonuses; 2]>>,
     legendary: Option<Box<[FixedBonuses; 2]>>,
-    other_subtypes: Option<Box<[SubtypeBonuses; 2]>>,
+    controlled_subtypes: Option<Box<[SubtypeBonuses; 2]>>,
     // Each local source keeps its position relative to the shared providers.
     local_positions: linear::IdMap<Vec<(usize, CardId)>>,
     battlefield_counts: [RefCell<Vec<(CountFilter, i128)>>; 2],
@@ -156,16 +156,21 @@ fn controlled_bonus(fragment: &StaticAbilityFragment) -> Option<(Stats, bool)> {
 
 // Only a single exact subtype predicate can be grouped this way. Unions
 // apply once even when multiple types match, so keep them in the normal loop.
-fn other_subtype_bonus(fragment: &StaticAbilityFragment) -> Option<(CreatureType, Stats)> {
+fn controlled_subtype_bonus(
+    fragment: &StaticAbilityFragment,
+) -> Option<(CreatureType, Stats, bool)> {
     let StaticAbilityFragment::CreatureGroupBonus { filters, stats } = *fragment else {
         return None;
     };
     let [filter] = filters else { return None };
     let name = filter.subtype?;
-    if *filter != CreatureFilter::OTHER_YOURS.with_subtype(name) || !can_sum_fixed(stats) {
+    if !can_sum_fixed(stats)
+        || (*filter != CreatureFilter::YOURS.with_subtype(name)
+            && *filter != CreatureFilter::OTHER_YOURS.with_subtype(name))
+    {
         return None;
     }
-    Some((CreatureType::from_name(name)?, stats))
+    Some((CreatureType::from_name(name)?, stats, filter.other))
 }
 
 #[derive(Clone, Copy)]
@@ -253,7 +258,7 @@ impl ContributorProviders {
                     .recipe(source)
                     .definition
                     .static_fragments()
-                    .any(supplies_battlefield_keywords)
+                    .any(|fragment| battlefield_keywords(fragment).is_some())
             })
             .collect();
         let mut protections = Vec::new();
@@ -321,30 +326,40 @@ fn supplies_additive_stats(fragment: &StaticAbilityFragment) -> bool {
 // These are the shared printed providers read by the fallback battlefield
 // loop in base_keywords. Intrinsic, attached, and evaluated layer-six
 // keywords have their own lookups.
-fn supplies_battlefield_keywords(fragment: &StaticAbilityFragment) -> bool {
-    matches!(
-        fragment,
-        StaticAbilityFragment::OwnTurnSourceAndKindCreatureWard { .. }
-            | StaticAbilityFragment::ControlledTransformedKeywordsAndWard { .. }
-            | StaticAbilityFragment::ControlledSubtypeUnionKeywords { .. }
-            | StaticAbilityFragment::ControlledAttackersWithoutSubtype { .. }
-            | StaticAbilityFragment::ControlledEquippedSubtypeKeywords { .. }
-            | StaticAbilityFragment::GrantRiotToOtherControlledSubtype(_)
-            | StaticAbilityFragment::ConditionalEquippedCreatureKeywords { .. }
-            | StaticAbilityFragment::ControlledEquippedCreatureKeywords(_)
-            | StaticAbilityFragment::ControlledTappedKeywords { .. }
-            | StaticAbilityFragment::ControlledUntappedCreatureKeywords { .. }
-            | StaticAbilityFragment::OtherControlledLegendaryCreatureKeywords(_)
-            | StaticAbilityFragment::ControlledMulticoloredCreatureKeywords(_)
-            | StaticAbilityFragment::ControlledOtherTappedLegendaryCreatureKeywords { .. }
-            | StaticAbilityFragment::ControlledUntappedSubtypeKeywords { .. }
-            | StaticAbilityFragment::PlusOnePlacedKeywords { .. }
-            | StaticAbilityFragment::DeathBaronLord
-            | StaticAbilityFragment::KeywordGrant(_)
-            | StaticAbilityFragment::StaticRuleGrant(_)
-            | StaticAbilityFragment::CounterKeywords(_)
-            | StaticAbilityFragment::CounterRule(_)
-    )
+fn battlefield_keywords(fragment: &StaticAbilityFragment) -> Option<Keywords> {
+    use StaticAbilityFragment as F;
+    Some(match *fragment {
+        F::OwnTurnSourceAndKindCreatureWard { keywords, .. }
+        | F::ControlledTransformedKeywordsAndWard { keywords, .. }
+        | F::ControlledSubtypeUnionKeywords { keywords, .. }
+        | F::ControlledAttackersWithoutSubtype { keywords, .. }
+        | F::ControlledEquippedSubtypeKeywords { keywords, .. }
+        | F::ConditionalEquippedCreatureKeywords { keywords, .. }
+        | F::ControlledEquippedCreatureKeywords(keywords)
+        | F::ControlledTappedKeywords { keywords, .. }
+        | F::ControlledUntappedCreatureKeywords { keywords, .. }
+        | F::OtherControlledLegendaryCreatureKeywords(keywords)
+        | F::ControlledMulticoloredCreatureKeywords(keywords)
+        | F::ControlledOtherTappedLegendaryCreatureKeywords { keywords, .. }
+        | F::ControlledUntappedSubtypeKeywords { keywords, .. }
+        | F::PlusOnePlacedKeywords { keywords, .. } => keywords,
+        F::GrantRiotToOtherControlledSubtype(_) => Keywords::RIOT,
+        F::DeathBaronLord => Keywords::DEATHTOUCH,
+        F::KeywordGrant(grant) | F::StaticRuleGrant(grant) => grant.keywords,
+        F::CounterKeywords(grant) | F::CounterRule(grant) => grant.keywords,
+        _ => return None,
+    })
+}
+
+#[derive(Default)]
+struct AttackHaste {
+    source_only: linear::IdSet,
+    shared: Vec<(crate::cards::KeywordGrant, Player, Option<CardId>)>,
+    multicolored: Option<ObjectRef>,
+    counter: Option<(ObjectRef, crate::cards::CounterGrant)>,
+    equipped: bool,
+    modified: bool,
+    possible_for_all: bool,
 }
 
 /// Count identical effective creature type sets together. Multiple matching
@@ -368,7 +383,8 @@ pub(super) struct CharacteristicQuery<'a, W: CharacteristicWorld + ?Sized = Game
     read_stat_sources: std::cell::Cell<bool>,
     stat_providers: OnceCell<Option<StatProviderIndex>>,
     chosen_stat_sources: OnceCell<Box<[entry_choices::ChoiceRow]>>,
-    contributor_providers: Option<std::rc::Rc<ContributorProviders>>,
+    read_keyword_sources: std::cell::Cell<bool>,
+    contributor_providers: OnceCell<std::rc::Rc<ContributorProviders>>,
     live_stat_index: OnceCell<LiveStatIndex>,
     recipient_grants: OnceCell<Option<std::rc::Rc<ability_evaluation::RecipientGrants>>>,
     attachment_index: OnceCell<Box<linear::IdMap<Vec<CardId>>>>,
@@ -418,7 +434,8 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
             read_stat_sources: std::cell::Cell::new(false),
             stat_providers: OnceCell::new(),
             chosen_stat_sources: OnceCell::new(),
-            contributor_providers: None,
+            read_keyword_sources: std::cell::Cell::new(false),
+            contributor_providers: OnceCell::new(),
             live_stat_index: OnceCell::new(),
             recipient_grants: OnceCell::new(),
             attachment_index: OnceCell::new(),
@@ -553,7 +570,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                 if matches!(
                     fragment,
                     StaticAbilityFragment::ControlledFaceDownCreatureBonus(bonus) if can_sum_fixed(*bonus)
-                ) || other_subtype_bonus(fragment).is_some()
+                ) || controlled_subtype_bonus(fragment).is_some()
                     || controlled_bonus(fragment).is_some()
                     || legendary_scale(fragment).is_some_and(|(stats, _)| can_sum_fixed(stats))
                 {
@@ -613,13 +630,16 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                                 bonus,
                                 other.then_some(reference),
                             );
-                        } else if let Some((kind, bonus)) = other_subtype_bonus(fragment)
+                        } else if let Some((kind, bonus, other)) =
+                            controlled_subtype_bonus(fragment)
                             && (object.zone == Zone::Command
                                 || self.continuous_group_available(reference, i, group))
                         {
-                            let totals = index.other_subtypes.get_or_insert_with(Default::default);
+                            let totals = index
+                                .controlled_subtypes
+                                .get_or_insert_with(Default::default);
                             let group = totals[object.controller.index()].entry(kind).or_default();
-                            group.add(slot, bonus, Some(reference));
+                            group.add(slot, bonus, other.then_some(reference));
                         } else if let Some((stats, other)) = legendary_scale(fragment)
                             && (object.zone == Zone::Command
                                 || self.continuous_group_available(reference, i, group))
@@ -644,14 +664,17 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
 
     /// Crew, saddle and trigger cohorts read many objects from the same immutable world.
     pub(super) fn with_contributor_index(self) -> Self {
-        let mut query = self.with_stat_provider_index();
-        query.contributor_providers = Some(
-            query
-                .world
-                .contributor_providers()
-                .unwrap_or_else(|| ContributorProviders::new(query.world)),
-        );
+        let query = self.with_stat_provider_index();
+        query.index_contributors();
         query
+    }
+
+    fn index_contributors(&self) -> &ContributorProviders {
+        self.contributor_providers.get_or_init(|| {
+            self.world
+                .contributor_providers()
+                .unwrap_or_else(|| ContributorProviders::new(self.world))
+        })
     }
 
     fn stat_providers_for(&self, id: CardId) -> impl Iterator<Item = (usize, CardId)> + '_ {
@@ -1230,7 +1253,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                 {
                     *stats += bonuses[seat].between(start, end, self.reference(id));
                 }
-                if let Some(bonuses) = &index.other_subtypes
+                if let Some(bonuses) = &index.controlled_subtypes
                     && !bonuses[seat].is_empty()
                 {
                     let types = self.shared_creature_types().by_object[id as usize];
@@ -1374,9 +1397,9 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                         stats += bonus;
                     }
                     // The first unindexed read still needs only one layer-four lookup.
-                    if let Some((kind, bonus)) = other_subtype_bonus(fragment) {
+                    if let Some((kind, bonus, other)) = controlled_subtype_bonus(fragment) {
                         let recipient = self.object(id);
-                        if source != id
+                        if (!other || source != id)
                             && object.controller == recipient.controller
                             && recipient_subtypes.has(recipient.card, kind.name())
                         {
@@ -1687,6 +1710,288 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         }
         (stats, keywords)
     }
+    /// Resolve indexed leaves and share source-independent totals across copies.
+    /// Leave unsupported conditions to the bounded attacker check.
+    fn possible_haste_condition(
+        &self,
+        source: CardId,
+        condition: StatValue,
+        totals: &RefCell<Vec<(Player, StatValue, i128)>>,
+    ) -> bool {
+        let owner = self.object(source).controller;
+        let reference = self.reference(source);
+        let unknown = std::cell::Cell::new(false);
+        let shared = |term| {
+            let cached = totals.borrow();
+            if let Some(n) = legality_work::rows(&cached)
+                .iter()
+                .find_map(|&(player, prior, n)| (player == owner && prior == term).then_some(n))
+            {
+                return n;
+            }
+            if cached.len() == combat_menu::CLASSES {
+                unknown.set(true);
+                return 0;
+            }
+            drop(cached);
+            let n = self.stat_value(term, reference, owner);
+            totals.borrow_mut().push((owner, term, n));
+            n
+        };
+        let value = linear::stat(condition, |term| match term {
+            StatValue::Fixed(_)
+            | StatValue::ControllerTurn
+            | StatValue::ControllerSpeed
+            | StatValue::ControllerHandSize
+            | StatValue::HasEnduringStory
+            | StatValue::OpponentLifeAtMost(_)
+            | StatValue::OpponentNoncombatDamageThisTurn
+            | StatValue::SourceDashed
+            | StatValue::SourceBlitzed
+            | StatValue::SourceWasCast
+            | StatValue::SourceColorCountMatches(_)
+            | StatValue::SourceClassLevelAtLeast(_)
+            | StatValue::SourceEnteredThisTurn => self.stat_value(term, reference, owner),
+            StatValue::SourceEquipmentCount | StatValue::OtherControlledColorlessCreatures => {
+                self.world.value(term, source)
+            }
+            StatValue::Count(filter) => {
+                let inclusive = CountFilter {
+                    other: false,
+                    ..filter
+                };
+                shared(StatValue::Count(inclusive))
+                    - i128::from(
+                        filter.other
+                            && self
+                                .game
+                                .exact_source_matches_count(self, inclusive, reference, owner),
+                    )
+            }
+            StatValue::HasColor {
+                filter: CountFilter { other: false, .. },
+                ..
+            }
+            | StatValue::OwnExiledAdventurerCard
+            | StatValue::MulticoloredPermanentsYouControl => shared(term),
+            _ => {
+                unknown.set(true);
+                0
+            }
+        });
+        unknown.get() || value != 0
+    }
+
+    /// Pool identical haste filters, keeping the exclusion for "other" until
+    /// a second source supplies the same grant. Only test indexed source
+    /// conditions here. Each survivor still needs the full check. Exceptional
+    /// grants or more than one menu's worth of filters keep all candidates.
+    fn attack_haste_sources(&self) -> AttackHaste {
+        use StaticAbilityFragment as F;
+        let mut haste = AttackHaste::default();
+        let totals = RefCell::new(Vec::new());
+        if let Some(roles) = self.roles() {
+            for &(i, slot) in legality_work::rows(&self.live_stat_index().keywords) {
+                let row = &roles.live_static[i];
+                let effect = &row.effects[slot];
+                if !effect.keywords.contains(Keywords::HASTE) {
+                    continue;
+                }
+                let ours = self.object(row.source.card).controller == self.state.active;
+                match effect.recipients {
+                    LiveStatRecipients::EquippedCreaturesYouControl => haste.equipped |= ours,
+                    LiveStatRecipients::ModifiedCreaturesYouControl => haste.modified |= ours,
+                    _ => {
+                        haste.possible_for_all = true;
+                        return haste;
+                    }
+                }
+            }
+        }
+        for &source in legality_work::rows(&self.index_contributors().keywords) {
+            let controller = self.object(source).controller;
+            let ours = controller == self.state.active;
+            for fragment in self.recipe(source).definition.static_fragments() {
+                if battlefield_keywords(fragment).is_none_or(|mask| !mask.contains(Keywords::HASTE))
+                {
+                    continue;
+                }
+                let grant = match *fragment {
+                    F::ControlledMulticoloredCreatureKeywords(_) => {
+                        if ours {
+                            haste.multicolored = Some(self.reference(source));
+                        }
+                        continue;
+                    }
+                    F::ConditionalEquippedCreatureKeywords { condition, .. } => {
+                        haste.equipped |=
+                            ours && self.possible_haste_condition(source, condition, &totals);
+                        continue;
+                    }
+                    F::ControlledEquippedCreatureKeywords(_)
+                    | F::ControlledEquippedSubtypeKeywords { .. } => {
+                        haste.equipped |= ours;
+                        continue;
+                    }
+                    F::CounterKeywords(filter) | F::CounterRule(filter) => {
+                        // Repeated +1/+1 grants already use the ordered layer.
+                        if ours
+                            && haste
+                                .counter
+                                .replace((self.reference(source), filter))
+                                .is_some()
+                        {
+                            haste.possible_for_all = true;
+                            return haste;
+                        }
+                        continue;
+                    }
+                    F::KeywordGrant(grant) | F::StaticRuleGrant(grant) => grant,
+                    _ => {
+                        haste.possible_for_all = true;
+                        return haste;
+                    }
+                };
+                if grant.own_turn && !ours
+                    || grant.condition.is_some_and(|condition| {
+                        !self.possible_haste_condition(source, condition, &totals)
+                    })
+                {
+                    continue;
+                }
+                if grant.source_only() {
+                    haste.source_only.insert(source);
+                    continue;
+                }
+                if let Some(slot) =
+                    legality_work::rows(&haste.shared)
+                        .iter()
+                        .position(|(saved, player, _)| {
+                            *player == controller && saved.recipients == grant.recipients
+                        })
+                {
+                    let single = &mut haste.shared[slot].2;
+                    if *single != Some(source) {
+                        *single = None;
+                    }
+                } else if haste.shared.len() == combat_menu::CLASSES {
+                    haste.possible_for_all = true;
+                    return haste;
+                } else {
+                    haste.shared.push((grant, controller, Some(source)));
+                }
+            }
+        }
+        haste
+    }
+
+    /// For a battlefield recipient, inspect only its own attachment edges.
+    pub(super) fn indexed_attack_modification(&self, id: CardId) -> bool {
+        let target = self.reference(id);
+        self.counter_amounts(id).has_any()
+            || self
+                .attachment_status_from(target, self.index_contributors().attachments_for(target))
+                .1
+    }
+
+    /// The contributor index gives this recipient's attachments only. Inspect
+    /// each edge a bounded number of times even with many copies of a lord.
+    fn possible_attached_haste(&self, haste: &AttackHaste, id: CardId) -> bool {
+        use StaticAbilityFragment as F;
+        let target = self.reference(id);
+        let attachments = self.index_contributors().attachments_for(target);
+        if attachments.is_empty() {
+            return false;
+        }
+        haste.equipped && self.equipped(id)
+            || attachments.iter().any(|&source| {
+                self.object(source)
+                    .card
+                    .static_fragments()
+                    .any(|fragment| match *fragment {
+                        F::AttachmentKeywords(mask) => mask.contains(Keywords::HASTE),
+                        F::AttachmentConditionalBonus { bonus, .. } => {
+                            bonus.keywords.contains(Keywords::HASTE)
+                        }
+                        _ => false,
+                    })
+            })
+    }
+
+    /// Return whether defender is certain and haste is possible.
+    /// Ordered layer six has exact masks. Otherwise grants can only add
+    /// keywords. Resolve types once per recipient across haste filters.
+    pub(super) fn attack_keyword_bounds(&self) -> impl Fn(CardId) -> (bool, bool) + '_ {
+        use StaticAbilityFragment as F;
+        let haste = LazyCell::new(move || self.attack_haste_sources());
+        move |id| {
+            if let Some(layer) = &self.evaluation {
+                let keywords = layer.result.objects[id as usize].keywords;
+                return (
+                    keywords.contains(Keywords::DEFENDER),
+                    keywords.contains(Keywords::HASTE),
+                );
+            }
+            let object = self.object(id);
+            let recipe = self.recipe(id);
+            // Intrinsic keywords include the exact permanent's delve receipt.
+            let present = CharacteristicWorld::intrinsic_keywords(self, id)
+                .union(self.copied_keywords(id))
+                .union(object.gained_keywords);
+            let has_haste_fragment = |fragment: &StaticAbilityFragment| match *fragment {
+                F::SourceCounterCreature {
+                    keywords,
+                    kind,
+                    minimum,
+                    ..
+                }
+                | F::SourceCounterSubtype {
+                    keywords,
+                    kind,
+                    minimum,
+                    ..
+                } => keywords.contains(Keywords::HASTE) && self.counter_count(id, kind) >= minimum,
+                F::SourceAdditionalCreature { keywords, .. }
+                | F::SourcePlusOnePlacedKeywords(keywords) => keywords.contains(Keywords::HASTE),
+                _ => false,
+            };
+            let possible_haste = !object.summoning_sick
+                || present.contains(Keywords::HASTE)
+                || haste.possible_for_all
+                || haste.source_only.contains(id)
+                || haste
+                    .multicolored
+                    .is_some_and(|source| self.controlled_multicolored_creature(source, id))
+                || haste.counter.is_some_and(|(source, filter)| {
+                    ability_evaluation::counter_keywords(self, source, id, filter).is_some()
+                })
+                || haste.modified && self.indexed_attack_modification(id)
+                || self.possible_attached_haste(&haste, id)
+                || recipe.definition.static_fragments().any(has_haste_fragment)
+                || object.card.static_fragments().any(has_haste_fragment)
+                || {
+                    let kinds = LazyCell::new(|| self.current_kinds(id));
+                    let subtypes = LazyCell::new(|| self.granted_subtypes(id));
+                    let attacking = LazyCell::new(|| CharacteristicWorld::attacking(self, id));
+                    legality_work::rows(&haste.shared)
+                        .iter()
+                        .any(|&(grant, controller, single)| {
+                            grant.matches_characteristics_with(
+                                object.card,
+                                object.is_token(),
+                                *kinds,
+                                || *subtypes,
+                                object.controller == controller,
+                                single == Some(id),
+                                || *attacking,
+                                controller == self.state.active,
+                            )
+                        })
+                };
+            (present.contains(Keywords::DEFENDER), possible_haste)
+        }
+    }
+
     pub(super) fn keywords(&self, id: CardId) -> Keywords {
         let keywords = self.base_keywords(id);
         let target = self.object(id);
@@ -1809,6 +2114,11 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         let target_kinds = LazyCell::new(|| self.current_kinds(id));
         let attacking = LazyCell::new(|| CharacteristicWorld::attacking(self, id));
         let subtypes = LazyCell::new(|| self.granted_subtypes(id));
+        // A standalone query can visit the whole battlefield outside a menu.
+        // Never rescan stat-only providers for each recipient's keywords.
+        if self.read_keyword_sources.replace(true) {
+            self.index_contributors();
+        }
         let contributors = self.contributor_providers();
         let sources = contributors.as_deref().map_or_else(
             || std::borrow::Cow::Owned(CharacteristicWorld::static_source_candidates(self)),
@@ -2737,14 +3047,27 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         &self,
         id: CardId,
     ) -> Option<impl Iterator<Item = &ability_order::GrantedAbilityKey>> {
-        let grants = &self.evaluation.as_ref()?.result.objects[id as usize].grants;
-        Some(grants.iter().filter(|grant| {
-            !matches!(
-                grant.kind,
-                ability_order::GrantedAbilityKind::LinkedExileActivations
-                    | ability_order::GrantedAbilityKind::LinkedExileManaActivations
-            )
-        }))
+        let result = &self.evaluation.as_ref()?.result;
+        let grants = &result.objects[id as usize].grants;
+        let (ordinary, ordered) = match &result.shared_activations {
+            Some(shared) => (
+                &[][..],
+                shared.ordered_for(id, self.object(id).controller, grants),
+            ),
+            None => (&grants[..], Vec::new()),
+        };
+        Some(
+            ordinary
+                .iter()
+                .chain(ordered.into_iter().map(|(_, grant)| grant))
+                .filter(|grant| {
+                    !matches!(
+                        grant.kind,
+                        ability_order::GrantedAbilityKind::LinkedExileActivations
+                            | ability_order::GrantedAbilityKind::LinkedExileManaActivations
+                    )
+                }),
+        )
     }
 
     pub(super) fn ability_availability(&self, id: CardId) -> Option<Box<AbilityAvailabilityView>> {
@@ -2843,7 +3166,8 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         let reference = self.reference(id);
         let loyalty_count = loyalty_usage.count(self.world.game(), reference);
         let (enchanted_or_equipped, modifying_attachment) = if obj.zone == Zone::Battlefield {
-            let links = self.attachment_sources_for(self.contributor_providers.as_deref(), id);
+            let links = self
+                .attachment_sources_for(self.contributor_providers.get().map(AsRef::as_ref), id);
             self.attachment_status_from(reference, links)
         } else {
             (false, false)
@@ -2990,7 +3314,7 @@ impl<W: CharacteristicWorld + ?Sized> CharacteristicWorld for CharacteristicQuer
             .stat_providers
             .get()
             .and_then(Option::as_ref)
-            .is_some_and(|index| index.other_subtypes.is_some())
+            .is_some_and(|index| index.controlled_subtypes.is_some())
             && let Some(grants) = self.shared_creature_types().grants[id as usize]
         {
             return grants;
@@ -3141,7 +3465,8 @@ impl<W: CharacteristicWorld + ?Sized> CharacteristicWorld for CharacteristicQuer
     }
     fn contributor_providers(&self) -> Option<std::rc::Rc<ContributorProviders>> {
         self.contributor_providers
-            .clone()
+            .get()
+            .cloned()
             .or_else(|| self.world.contributor_providers())
     }
     fn trigger_multiplier_sources(&self) -> &[CardId] {
@@ -3237,6 +3562,9 @@ impl<W: CharacteristicWorld + ?Sized> CharacteristicWorld for CharacteristicQuer
     }
     fn damage_turn(&self, player: Player) -> turn_facts::PlayerDamageTurn<'_> {
         self.world.damage_turn(player)
+    }
+    fn player_damage_history(&self) -> &[PlayerDamageHistoryView] {
+        self.world.player_damage_history()
     }
     fn life_lost_amount(&self, player: Player) -> u128 {
         self.world.life_lost_amount(player)

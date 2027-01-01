@@ -1083,6 +1083,7 @@ impl Game {
         &mut self,
         item: &SpellView,
         group: u16,
+        copier: Option<Player>,
         retarget: bool,
         exceptions: CopyExceptions,
     ) -> bool {
@@ -1103,7 +1104,9 @@ impl Game {
         {
             return false;
         }
-        let mut copy = self.allocate_spell_copy(&template, item.controller);
+        // The targeted spell can change hands between announcement and
+        // resolution. Read its controller from the exact live stack entry.
+        let mut copy = self.allocate_spell_copy(&template, copier.unwrap_or(template.controller));
         if exceptions != CopyExceptions::NONE {
             let mut recipe = copy
                 .source_copy_recipe
@@ -1157,7 +1160,13 @@ impl Game {
             return false;
         };
         if kind == StackKind::Spell {
-            self.copy_target_spell(item, group, true, CopyExceptions::NONE)
+            self.copy_target_spell(
+                item,
+                group,
+                Some(item.controller),
+                true,
+                CopyExceptions::NONE,
+            )
         } else {
             self.copy_target_ability(item, group, 1)
         }

@@ -633,12 +633,14 @@ pub(super) struct TypeProviders {
 #[derive(Clone, Copy)]
 enum LandGrant {
     ControlledAll(Player),
+    AttachedAll(ObjectRef),
     Global(BasicLandType),
 }
 
 #[derive(Default)]
 struct LandGrantTimes {
     controlled: [Vec<u64>; 2],
+    attached: linear::IdMap<Vec<u64>>,
     global: [Vec<u64>; 5],
 }
 
@@ -759,7 +761,7 @@ impl TypeProviders {
     pub(super) fn land_type_grants<W: CharacteristicWorld + ?Sized>(
         &self,
         world: &W,
-        controller: Player,
+        recipient: ObjectRef,
         after: Option<u64>,
         mut apply: impl FnMut(u64, Option<BasicLandType>),
     ) {
@@ -785,6 +787,14 @@ impl TypeProviders {
                 }
                 match grant {
                     LandGrant::ControlledAll(seat) => result.controlled[seat.index()].push(time),
+                    LandGrant::AttachedAll(target) => {
+                        if !creature_kind(world, source.card) {
+                            result
+                                .attached
+                                .entry(linear::identity(Some(target)))
+                                .push(time);
+                        }
+                    }
                     LandGrant::Global(kind) => result.global[kind.index()].push(time),
                 }
             }
@@ -803,7 +813,13 @@ impl TypeProviders {
                 apply(time, kind);
             }
         };
-        first(&times.controlled[controller.index()], None);
+        first(
+            &times.controlled[world.object(recipient.card).controller.index()],
+            None,
+        );
+        if let Some(attached) = times.attached.get(linear::identity(Some(recipient))) {
+            first(attached, None);
+        }
         for kind in BasicLandType::ALL {
             first(&times.global[kind.index()], Some(kind));
         }
@@ -905,6 +921,19 @@ pub(super) fn type_providers<W: CharacteristicWorld + ?Sized>(
                                     source,
                                     time,
                                     LandGrant::ControlledAll(object.controller),
+                                ));
+                            }
+                            continue;
+                        }
+                        F::AttachedLandAllBasicTypes if *enabled => {
+                            if let Some(target) = object.attached_to
+                                && world.attachment_link(source, target)
+                                && let Some(time) = *time
+                            {
+                                providers.land_grants.push((
+                                    source,
+                                    time,
+                                    LandGrant::AttachedAll(target),
                                 ));
                             }
                             continue;

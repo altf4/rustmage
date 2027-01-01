@@ -612,6 +612,11 @@ pub enum StaticAbilityFragment {
     },
     /// An unlimited permission has no numerical bonus.
     BlockAdditionalAttackers(Option<u16>),
+    /// Extra blocker capacity while a condition on this source is true.
+    BlockAdditionalAttackersWhen {
+        amount: u16,
+        condition: StatValue,
+    },
     /// Each creature its controller controls can block this many extra attackers.
     ControlledAdditionalBlocks(u16),
     /// The permanent bearing this attachment can block additional attackers.
@@ -803,6 +808,8 @@ pub enum StaticAbilityFragment {
     ChosenBasicLandTypeInAddition,
     /// Add all five basic land subtypes to each controlled land in layer four.
     ControlledLandsAllBasicTypes,
+    /// Add all five basic land subtypes to the attached land of either player.
+    AttachedLandAllBasicTypes,
     /// Add one basic land subtype to all lands without removing any other types.
     AllLandsGainBasicType(BasicLandType),
     /// This controller’s nontoken artifacts are also lands.
@@ -1167,6 +1174,8 @@ pub enum StaticAbilityFragment {
     UntapDuringOtherUntapSteps,
     /// Include creatures this source's controller controls in other players' untap steps.
     UntapControlledCreaturesDuringOtherUntapSteps,
+    /// Include both kinds in the same untap action, even if a permanent is both.
+    UntapControlledCreaturesAndLandsDuringOtherUntapSteps,
     /// Sample controlled creatures with a +1/+1 counter at each other player's untap.
     UntapControlledCreaturesWithPlusOneCountersDuringOtherUntapSteps,
     UntapControlledPermanentsDuringOtherUntapSteps,
@@ -1542,6 +1551,10 @@ pub enum StaticAbilityFragment {
     CantAttackAlone,
     /// The defending player must control an enchantment or an enchanted permanent.
     AttackRequiresDefenderEnchantment,
+    /// The defending player must control a land of this basic land type.
+    AttackRequiresDefenderLandType(BasicLandType),
+    /// Applies to a declaration, never to a creature put into play attacking.
+    CannotAttackDuringExtraTurns,
     /// The source cannot be the sole declared blocking creature.
     CantBlockAlone,
     /// Source attacks every combat when independently able to attack.

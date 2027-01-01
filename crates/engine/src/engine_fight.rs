@@ -141,9 +141,38 @@ impl Game {
         recipients: CreaturePowerDamageRecipients,
         factor: u16,
     ) {
+        let events = ability_evaluation::during_visit(self, || {
+            self.creature_power_damage_events(item, sources, recipients, factor)
+        });
+        self.apply_damage_batch(&events);
+    }
+
+    fn creature_power_damage_events(
+        &self,
+        item: &SpellView,
+        sources: &[u16],
+        recipients: CreaturePowerDamageRecipients,
+        factor: u16,
+    ) -> Vec<DamageEvent> {
         use CreaturePowerDamageRecipients::*;
-        let query = self.characteristic_query();
+        if item.targets.is_empty() {
+            return Vec::new();
+        }
+        let query = if item.targets.len() > 1 {
+            self.characteristic_query().with_contributor_index()
+        } else {
+            self.characteristic_query()
+        };
         let targets: Vec<_> = match recipients {
+            AbilitySource => {
+                let Some(source) = item.source.filter(|source| {
+                    self.object_ref(source.id) == source.object
+                        && self.can_receive_damage(source.id)
+                }) else {
+                    return Vec::new();
+                };
+                vec![Target::Card(source.id)]
+            }
             OtherCreatures | OtherCreaturesAndOpponents => self
                 .state
                 .objects
@@ -173,7 +202,9 @@ impl Game {
             {
                 continue;
             }
-            let source = self.damage_source(id);
+            // The previous instruction's damage and counters are already
+            // committed. Sample all current powers before any of these hits.
+            let source = query.damage_source(id);
             if source.facts.power <= 0 {
                 continue;
             }
@@ -200,7 +231,7 @@ impl Game {
                 }
             }
         }
-        self.apply_damage_batch(&events);
+        events
     }
 
     pub(super) fn group_power_damage_to_target(&mut self, item: &SpellView, sources: &[CardId]) {
@@ -211,7 +242,7 @@ impl Game {
             let query = self.characteristic_query().with_contributor_index();
             sources
                 .iter()
-                .map(|&id| event_objects::actor(&query.object_view(id)))
+                .map(|&id| query.damage_source(id))
                 .filter(|source| source.facts.power > 0)
                 .map(|source| power_damage_event(source, Target::Card(target)))
                 .collect::<Vec<_>>()

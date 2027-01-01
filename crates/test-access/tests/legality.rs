@@ -714,6 +714,17 @@ fn scan(root: &Path) -> BTreeSet<String> {
             "untap_objects",
             "untap_step_blocked_objects",
         ),
+        ("engine_untap_rules.rs", "other_untap_step_objects", "rows"),
+        (
+            "engine_untap_rules.rs",
+            "prevent_next_controller_untaps",
+            "order",
+        ),
+        (
+            "engine_turn_facts.rs",
+            "creatures_blocked_by_this_turn",
+            "relation_reads",
+        ),
         (
             "engine_ability_target_events.rs",
             "acquire_stack_target_set",
@@ -819,6 +830,54 @@ fn scan(root: &Path) -> BTreeSet<String> {
             "stack_target_matches",
             "get",
         ),
+        (
+            "engine_combat_restrictions.rs",
+            "attack_requirement_count",
+            "attacked",
+        ),
+        (
+            "engine_combat_restrictions.rs",
+            "can_declare_attacker",
+            "static_combat_requirements",
+        ),
+        ("engine_combat_restrictions.rs", "new", "rows"),
+        (
+            "engine_combat_restrictions.rs",
+            "new",
+            "attack_keyword_bounds",
+        ),
+        (
+            "engine_characteristic_query.rs",
+            "attack_haste_sources",
+            "index_contributors",
+        ),
+        (
+            "engine_characteristic_query.rs",
+            "attack_keyword_bounds",
+            "rows",
+        ),
+        ("engine_combat_restrictions.rs", "new", "during_visit"),
+        (
+            "engine_characteristic_query.rs",
+            "possible_attached_haste",
+            "attachments_for",
+        ),
+        (
+            "engine_characteristic_query.rs",
+            "indexed_attack_modification",
+            "attachments_for",
+        ),
+        (
+            "engine_characteristic_query.rs",
+            "possible_haste_condition",
+            "rows",
+        ),
+        (
+            "engine_combat_menu.rs",
+            "visit_attack_pairs",
+            "permits_defender",
+        ),
+        ("engine_blocking.rs", "blocker_capacity", "step_guard"),
         (
             "engine_combat_restrictions.rs",
             "defender_attack_requirements",
@@ -1170,9 +1229,29 @@ fn scan(root: &Path) -> BTreeSet<String> {
         (
             "engine_ability_order.rs",
             "apply_layer_six",
+            "receives_subtype_activation",
+        ),
+        ("engine_ability_order.rs", "ordered_for", "order"),
+        ("engine_ability_order.rs", "record_ordinary", "charge"),
+        (
+            "engine_growth_cost.rs",
+            "visit_controlled_activation_grants",
+            "ordinary_grant",
+        ),
+        ("engine_growth_cost.rs", "visit", "first_for"),
+        ("engine_growth_cost.rs", "visit", "order"),
+        ("engine_growth_cost.rs", "visit", "controlled_grant_ready"),
+        (
+            "engine_ability_order.rs",
+            "apply_layer_six",
             "independent_grants",
         ),
         ("engine_ability_order.rs", "independent_grants", "order"),
+        (
+            "engine_ability_order.rs",
+            "independent_keyword_readers",
+            "order",
+        ),
         (
             "engine_ability_order.rs",
             "apply_layer_six",
@@ -1180,6 +1259,12 @@ fn scan(root: &Path) -> BTreeSet<String> {
         ),
         ("engine_ability_order.rs", "apply_shared_keywords", "rows"),
         ("engine_ability_order.rs", "apply_shared_keywords", "table"),
+        (
+            "engine_ability_order.rs",
+            "apply_shared_keywords",
+            "for_recipient",
+        ),
+        ("engine_ability_order.rs", "add", "grow_with"),
         (
             "engine_characteristic_query.rs",
             "self_grant_available",
@@ -1200,6 +1285,11 @@ fn scan(root: &Path) -> BTreeSet<String> {
             "engine_characteristic_query.rs",
             "build_stat_providers",
             "rows",
+        ),
+        (
+            "engine_characteristic_query.rs",
+            "build_stat_providers",
+            "controlled_subtype_bonus",
         ),
         (
             "engine_ability_evaluation.rs",
@@ -1355,7 +1445,27 @@ fn scan(root: &Path) -> BTreeSet<String> {
             "blocked",
         ),
         ("engine_ability_evaluation.rs", "activated", "exact_member"),
+        (
+            "engine_ability_evaluation.rs",
+            "player_damage_recipients",
+            "current_owner",
+        ),
+        (
+            "engine_ability_evaluation.rs",
+            "player_damage_recipients",
+            "entry",
+        ),
+        (
+            "engine_targeting.rs",
+            "target_clause",
+            "player_damage_recipients",
+        ),
         ("engine_ability_evaluation.rs", "blocked", "exact_member"),
+        (
+            "engine_ability_evaluation.rs",
+            "blocked_this_combat",
+            "exact_member",
+        ),
         ("engine_funding.rs", "reachable_with_completion", "charge"),
         ("engine_funding.rs", "static_sources", "as_slice"),
         (
@@ -1386,6 +1496,16 @@ fn scan(root: &Path) -> BTreeSet<String> {
         ("engine_delve.rs", "delve_choice", "choice_hint"),
         ("engine_waterbend.rs", "waterbend_choice", "choice_hint"),
         ("engine_replacements.rs", "needs_damage_order", "check_work"),
+        (
+            "engine_replacements.rs",
+            "batch_damage_preventions",
+            "entry",
+        ),
+        (
+            "engine_replacements.rs",
+            "recipient_shields_combat_only",
+            "rows",
+        ),
         (
             "engine_replacements.rs",
             "visit_replacement_actions",
@@ -1560,6 +1680,16 @@ fn scan(root: &Path) -> BTreeSet<String> {
             "engine_characteristic_layers.rs",
             "land_type_grants",
             "rows",
+        ),
+        (
+            "engine_subtypes.rs",
+            "basic_land_timeline",
+            "attached_objects",
+        ),
+        (
+            "engine_characteristic_layers.rs",
+            "land_type_grants",
+            "identity",
         ),
         (
             "engine_characteristic_layers.rs",

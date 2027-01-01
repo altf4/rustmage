@@ -109,7 +109,38 @@ impl Game {
     }
 
     pub(super) fn prevent_next_controller_untaps(&mut self, recipients: Vec<CardId>) {
-        self.prevent_controller_untap_steps(recipients, 1);
+        if recipients.len() <= 1 {
+            self.prevent_controller_untap_steps(recipients, 1);
+            return;
+        }
+        // Inserting an unordered group into the sorted table one at a time
+        // shifts the entire table per recipient. Existing multi-step locks
+        // retain every copy while a new one-step effect adds at most one.
+        let mut covered = self
+            .state
+            .roles
+            .as_ref()
+            .map_or_else(linear::IdSet::default, |roles| {
+                linear::IdSet::objects(&roles.next_controller_untap_locks)
+            });
+        let additions: Vec<_> = recipients
+            .into_iter()
+            .filter(|&id| self.on_battlefield(id))
+            .map(|id| self.object_ref(id))
+            .filter(|&object| covered.insert(linear::identity(Some(object))))
+            .collect();
+        if !additions.is_empty() {
+            let locks = &mut self
+                .state
+                .roles
+                .get_or_insert_default()
+                .next_controller_untap_locks;
+            locks
+                .try_reserve(additions.len())
+                .capacity("untap restriction capacity exhausted");
+            locks.extend(additions);
+            linear::order(locks, |&object| linear::identity(Some(object)));
+        }
     }
 
     pub(super) fn prevent_controller_untap_steps(&mut self, recipients: Vec<CardId>, steps: u8) {
@@ -686,6 +717,7 @@ impl Game {
 
     // Collect all extra recipients against the same pre-untap world.
     fn other_untap_step_objects(&self) -> Vec<CardId> {
+        use crate::cards::{CREATURE_KIND, LAND_KIND};
         let active = self.state.active;
         let also_untap = |fragment: &StaticAbilityFragment| {
             matches!(fragment, StaticAbilityFragment::UntapDuringOtherUntapSteps)
@@ -694,6 +726,12 @@ impl Game {
             matches!(
                 fragment,
                 StaticAbilityFragment::UntapControlledCreaturesDuringOtherUntapSteps
+            )
+        };
+        let also_untap_creatures_and_lands = |fragment: &StaticAbilityFragment| {
+            matches!(
+                fragment,
+                StaticAbilityFragment::UntapControlledCreaturesAndLandsDuringOtherUntapSteps
             )
         };
         let also_untap_with_counters = |fragment: &StaticAbilityFragment| {
@@ -709,11 +747,11 @@ impl Game {
                 StaticAbilityFragment::UntapControlledPermanentsDuringOtherUntapSteps
             )
         };
-        let mut other_creatures = false;
+        let mut other_kinds = 0;
         let mut other_with_counters = false;
         let mut other_permanents = false;
         let query = std::cell::LazyCell::new(|| self.characteristic_query());
-        for &id in &self.state.static_sources {
+        for &id in legality_work::rows(&self.state.static_sources) {
             let object = &self.state.objects[id as usize];
             if object.controller == active
                 || !(object.zone == Zone::Battlefield
@@ -738,16 +776,26 @@ impl Game {
             {
                 other_permanents = true;
             }
-            if !other_creatures
+            if !other_permanents
+                && other_kinds & LAND_KIND == 0
+                && groups
+                    .iter()
+                    .any(|group| group.fragments.iter().any(also_untap_creatures_and_lands))
+                && query.continuous_fragment_available(id, also_untap_creatures_and_lands)
+            {
+                other_kinds |= CREATURE_KIND | LAND_KIND;
+            }
+            if !other_permanents
+                && other_kinds & CREATURE_KIND == 0
                 && groups
                     .iter()
                     .any(|group| group.fragments.iter().any(also_untap_creatures))
                 && query.continuous_fragment_available(id, also_untap_creatures)
             {
-                other_creatures = true;
+                other_kinds |= CREATURE_KIND;
             }
             if !other_permanents
-                && !other_creatures
+                && other_kinds & CREATURE_KIND == 0
                 && !other_with_counters
                 && groups
                     .iter()
@@ -757,26 +805,28 @@ impl Game {
                 other_with_counters = true;
             }
         }
-        if other_permanents || other_creatures || other_with_counters {
+        if other_permanents || other_kinds != 0 || other_with_counters {
             // Visit the union in object order. An individual off-turn
             // ability and a controller-wide one share one untap attempt.
             let individual = linear::card_ids(&other);
             other.clear();
             other.extend(
-                self.state
-                    .objects
+                legality_work::rows(&self.state.objects)
                     .iter()
                     .enumerate()
                     .filter_map(|(id, object)| {
                         let id = id as CardId;
+                        let mut eligible = other_kinds;
+                        if other_with_counters && object.counters.plus_one != 0 {
+                            eligible |= CREATURE_KIND;
+                        }
                         (object.zone == Zone::Battlefield
                             && object.controller != active
                             && object.tapped
                             && (other_permanents
                                 || individual.contains(id)
-                                || (other_creatures || object.counters.plus_one != 0)
-                                    && self.is_creature(id)))
-                        .then_some(id)
+                                || eligible != 0 && query.kinds(id) & eligible != 0))
+                            .then_some(id)
                     }),
             );
         }

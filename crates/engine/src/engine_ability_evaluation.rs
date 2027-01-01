@@ -136,10 +136,12 @@ struct Layers {
     target_cost_index: [Option<Rc<target_costs::TargetCostIndex>>; 4],
     contributors: Option<Rc<characteristic_query::ContributorProviders>>,
     damage_prohibitions: Option<DamageProhibitions>,
+    player_damage_recipients: Option<Rc<linear::IdMap<u8>>>,
     creature_subtype_sources: Option<Rc<CreatureSubtypeSources>>,
     attacked: Option<linear::IdSet>,
     activated: Option<linear::IdSet>,
     blocked: Option<linear::IdSet>,
+    blocked_this_combat: Option<linear::IdSet>,
     zombie_block_opponents: Option<linear::IdSet>,
     exile: Option<Rc<linked_choices::ExileIndex>>,
     foretold: Option<Vec<usize>>,
@@ -269,10 +271,12 @@ pub(super) fn during_visit<T>(
             target_cost_index: Default::default(),
             contributors: None,
             damage_prohibitions: None,
+            player_damage_recipients: None,
             creature_subtype_sources: None,
             attacked: None,
             activated: None,
             blocked: None,
+            blocked_this_combat: None,
             zombie_block_opponents: None,
             exile: None,
             foretold: None,
@@ -2632,6 +2636,35 @@ pub(super) fn attacked(game: &Game, object: ObjectRef) -> bool {
         |rows| rows.contains(&object),
     )
 }
+
+/// Actual damage follows the dealer's incarnation across changes of control.
+/// Mana damage belongs to the projected world and must not escape its visit.
+pub(super) fn player_damage_recipients<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+) -> Rc<linear::IdMap<u8>> {
+    let owner = world.characteristic_row_owner();
+    if let Some(index) = owner
+        .and_then(|owner| current_owner(owner, |layers| layers.player_damage_recipients.clone()))
+        .flatten()
+    {
+        return index;
+    }
+    let rows = world.player_damage_history();
+    legality_work::relation_reads(rows.len());
+    let mut index = linear::IdMap::<u8>::default();
+    for row in legality_work::rows(rows) {
+        if row.amount > 0 {
+            *index.entry(linear::identity(Some(row.source))) |= 1 << row.recipient.index();
+        }
+    }
+    let index = Rc::new(index);
+    if let Some(owner) = owner {
+        current_owner(owner, |layers| {
+            layers.player_damage_recipients = Some(index.clone())
+        });
+    }
+    index
+}
 pub(super) fn activated(
     game: &Game,
     object: ObjectRef,
@@ -2655,6 +2688,20 @@ pub(super) fn blocked(
         || history,
         object,
         |l| &mut l.blocked,
+        |rows| rows.binary_search(&object).is_ok(),
+    )
+}
+
+pub(super) fn blocked_this_combat(
+    game: &Game,
+    object: ObjectRef,
+    history: &legality_work::Rows<ObjectRef>,
+) -> bool {
+    exact_member(
+        game,
+        || history,
+        object,
+        |layers| &mut layers.blocked_this_combat,
         |rows| rows.binary_search(&object).is_ok(),
     )
 }
@@ -3961,7 +4008,7 @@ pub(super) fn evaluate_if_needed<W: CharacteristicWorld + ?Sized>(
     let needed = current(world, |view| view.needed)
         .flatten()
         .unwrap_or_else(|| {
-            // Repeated +1/+1 grants share the recipient walk in layer six.
+            // Repeated grants share the recipient walk in layer six.
             // This lookup optimization does not change auto-tap admission.
             let needed = world.has_ability_removal() || other_ability_effects(world, true);
             current(world, |view| view.needed = Some(needed));
@@ -4249,11 +4296,38 @@ pub(super) fn has_other_ability_effects<W: CharacteristicWorld + ?Sized>(world: 
     other_ability_effects(world, false)
 }
 
-fn other_ability_effects<W: CharacteristicWorld + ?Sized>(
-    world: &W,
-    share_counter_grants: bool,
-) -> bool {
+// A fixed stat bonus can be part of the same printed ability. In that
+// case the shared grant still records whether the group started in layer
+// six, which governs its later stat fragment.
+fn shared_creature_keywords(fragments: &[StaticAbilityFragment]) -> Option<(Keywords, bool)> {
+    use crate::cards::{CREATURE_KIND, KeywordGrant, KeywordRecipients};
+    let mut grant = None;
+    for fragment in fragments {
+        match *fragment {
+            StaticAbilityFragment::KeywordGrant(KeywordGrant {
+                recipients:
+                    KeywordRecipients::ControlledPermanents {
+                        kinds: CREATURE_KIND,
+                        other,
+                    },
+                condition: None,
+                own_turn: false,
+                keywords,
+            }) if grant.is_none()
+                && !keywords.intersects(Keywords::DECAYED.union(Keywords::RIOT)) =>
+            {
+                grant = Some((keywords, other));
+            }
+            StaticAbilityFragment::CreatureGroupBonus { .. } => {}
+            _ => return None,
+        }
+    }
+    grant
+}
+
+fn other_ability_effects<W: CharacteristicWorld + ?Sized>(world: &W, share_grants: bool) -> bool {
     let mut seen_counter_grant = false;
+    let mut seen_creature_grant = false;
     returned_auras::has_rows(world)
         || world.game().state.linked_choices.as_ref().is_some_and(|state| {
             state.links.iter().any(|link| {
@@ -4292,7 +4366,7 @@ fn other_ability_effects<W: CharacteristicWorld + ?Sized>(
             let source = world.object(id);
             (source.zone == Zone::Battlefield
                 || source.zone == Zone::Command && source.card.is_emblem())
-                && source.card.static_fragments().any(|fragment| matches!(
+                && (source.card.static_fragments().any(|fragment| matches!(
                         fragment,
                         StaticAbilityFragment::SourceEntryModeActivation { .. }
                             | StaticAbilityFragment::AttachedIntimidate
@@ -4332,7 +4406,7 @@ fn other_ability_effects<W: CharacteristicWorld + ?Sized>(
                             | StaticAbilityFragment::ControlledPermanentTargetTax { .. }
                         | StaticAbilityFragment::ControlledPlaneswalkerAttackLimit
                             | StaticAbilityFragment::OpponentPlayerAttackerKeywords(_) | StaticAbilityFragment::EnchantedPlayerAttackerKeywords(_)
-                    ) || (share_counter_grants && matches!(
+                    ) || (share_grants && matches!(
                         fragment, StaticAbilityFragment::CounterKeywords(grant)
                         if grant.kind == Some(CounterKind::PlusOne)
                     ) && std::mem::replace(&mut seen_counter_grant, true))
@@ -4341,6 +4415,10 @@ fn other_ability_effects<W: CharacteristicWorld + ?Sized>(
                             && borrowed_activations::has_shared_links(world))
                         || (matches!(fragment, StaticAbilityFragment::SourceCelebrationCreatureForm { .. })
                             && world.celebrating(source.controller)))
+                || share_grants && source.card.static_ability_groups().iter().any(|group| {
+                    shared_creature_keywords(group.fragments).is_some()
+                        && std::mem::replace(&mut seen_creature_grant, true)
+                }))
         })
         || world.static_sources().iter().any(|&id| {
             let source = world.object(id);
@@ -4712,36 +4790,53 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
             } else {
                 None
             };
-            // Standalone, redundant grants and prohibitions share the same
+            // Redundant grants and prohibitions share the same
             // layer-four creature cohort. Keep their timestamps independent.
-            let creature_keywords = match origin.fragments {
+            let shared_action = match origin.fragments {
+                // Inheritance can read an individual donor between effects.
+                // In that pass retain the ordinary per-recipient grants.
+                [
+                    StaticAbilityFragment::SubtypeActivation {
+                        subtype,
+                        controlled_only: true,
+                        creatures_only: true,
+                        condition: StatValue::Fixed(1),
+                        ability,
+                    },
+                ] if enabled
+                    && !include_inheritance
+                    && growth_cost::shared_subtype_activation(object.card) == Some(*ability) =>
+                {
+                    Some(LayerSixAction::SubtypeActivation {
+                        subtype,
+                        grant: GrantedAbilityKey {
+                            source,
+                            kind: GrantedAbilityKind::ActivatedTemplate(*ability),
+                            granting_card: object.card,
+                            grantor_controller: object.controller,
+                            timestamp: provider_time(source),
+                            fragment: Some((origin.line, 0)),
+                        },
+                    })
+                }
                 [StaticAbilityFragment::OpposingCreatureKeywordProhibition(keywords)] => {
                     Some(LayerSixAction::CreatureKeywords {
                         player: object.controller.other(),
                         keywords: *keywords,
                         prohibit: true,
+                        exclude: None,
                     })
                 }
-                [StaticAbilityFragment::KeywordGrant(grant)]
-                    if *grant
-                        == crate::cards::KeywordGrant::controlled(
-                            crate::cards::CREATURE_KIND,
-                            false,
-                            grant.keywords,
-                        )
-                        && !grant
-                            .keywords
-                            .intersects(Keywords::DECAYED.union(Keywords::RIOT)) =>
-                {
-                    Some(LayerSixAction::CreatureKeywords {
+                fragments => shared_creature_keywords(fragments).map(|(keywords, other)| {
+                    LayerSixAction::CreatureKeywords {
                         player: object.controller,
-                        keywords: grant.keywords,
+                        keywords,
                         prohibit: false,
-                    })
-                }
-                _ => None,
+                        exclude: other.then_some(id),
+                    }
+                }),
             };
-            let effect = if let Some(action) = creature_keywords.filter(|_| enabled) {
+            let effect = if let Some(action) = shared_action.filter(|_| enabled) {
                 let index = effects.len();
                 effects.push(LayerSixEffect {
                     provider: Some(id),
