@@ -848,8 +848,13 @@ fn scan(root: &Path) -> BTreeSet<String> {
         ),
         (
             "engine_characteristic_query.rs",
-            "attack_keyword_bounds",
+            "attack_haste_sources",
             "index_contributors",
+        ),
+        (
+            "engine_characteristic_query.rs",
+            "attack_keyword_bounds",
+            "rows",
         ),
         (
             "engine_combat_menu.rs",

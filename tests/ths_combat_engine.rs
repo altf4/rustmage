@@ -702,6 +702,48 @@ fn unrelated_keyword_providers_cannot_hide_a_later_hasty_attacker() {
 }
 
 #[test]
+fn many_subtype_haste_sources_share_an_attack_inventory() {
+    const GRANT: CardRules = CardRules {
+        effect: Effect::Creature(2, 2),
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Ability,
+            fragments: &[StaticAbilityFragment::KeywordGrant(KeywordGrant::matching(
+                CreatureFilter::OTHER_YOURS.with_subtype("Satyr"),
+                Keywords::HASTE,
+            ))],
+        }],
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &GRANT)]);
+    for (sources, bodies) in [(40, 171), (171, 40), (171, 171)] {
+        let mut g = scenario(P);
+        g.state
+            .combat_rules
+            .get_or_insert_default()
+            .require_attack_until_cleanup = [1, 0];
+        for _ in 0..sources {
+            let id = put(&mut g, P, "Hill Giant", Zone::Battlefield);
+            g.state.objects[id as usize].tapped = true;
+        }
+        for _ in 0..bodies {
+            let id = put(&mut g, P, "Bear Cub", Zone::Battlefield);
+            g.state.objects[id as usize].summoning_sick = true;
+        }
+        g.state.pending = Pending::Attackers;
+        g.state.step = Step::Attackers;
+        Game::limit_next_legality_check(220 * g.state.objects.len());
+        assert!(g.legal_actions().contains(&Action::FinishAttackers));
+        let last = put(&mut g, P, "Satyr Wayfinder", Zone::Battlefield);
+        g.state.objects[last as usize].summoning_sick = true;
+        Game::limit_next_legality_check(220 * g.state.objects.len());
+        let menu = g.legal_actions();
+        assert!(!menu.contains(&Action::FinishAttackers));
+        assert!(menu.contains(&Action::Attack { card: last }));
+    }
+}
+
+#[test]
 fn attack_readiness_indexes_exact_permissions_and_ordered_haste() {
     for (walls, sick) in [(40, 171), (171, 40), (171, 171)] {
         let mut g = scenario(P);

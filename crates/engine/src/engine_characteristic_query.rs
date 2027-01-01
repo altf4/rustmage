@@ -258,7 +258,7 @@ impl ContributorProviders {
                     .recipe(source)
                     .definition
                     .static_fragments()
-                    .any(supplies_battlefield_keywords)
+                    .any(|fragment| battlefield_keywords(fragment).is_some())
             })
             .collect();
         let mut protections = Vec::new();
@@ -326,30 +326,36 @@ fn supplies_additive_stats(fragment: &StaticAbilityFragment) -> bool {
 // These are the shared printed providers read by the fallback battlefield
 // loop in base_keywords. Intrinsic, attached, and evaluated layer-six
 // keywords have their own lookups.
-fn supplies_battlefield_keywords(fragment: &StaticAbilityFragment) -> bool {
-    matches!(
-        fragment,
-        StaticAbilityFragment::OwnTurnSourceAndKindCreatureWard { .. }
-            | StaticAbilityFragment::ControlledTransformedKeywordsAndWard { .. }
-            | StaticAbilityFragment::ControlledSubtypeUnionKeywords { .. }
-            | StaticAbilityFragment::ControlledAttackersWithoutSubtype { .. }
-            | StaticAbilityFragment::ControlledEquippedSubtypeKeywords { .. }
-            | StaticAbilityFragment::GrantRiotToOtherControlledSubtype(_)
-            | StaticAbilityFragment::ConditionalEquippedCreatureKeywords { .. }
-            | StaticAbilityFragment::ControlledEquippedCreatureKeywords(_)
-            | StaticAbilityFragment::ControlledTappedKeywords { .. }
-            | StaticAbilityFragment::ControlledUntappedCreatureKeywords { .. }
-            | StaticAbilityFragment::OtherControlledLegendaryCreatureKeywords(_)
-            | StaticAbilityFragment::ControlledMulticoloredCreatureKeywords(_)
-            | StaticAbilityFragment::ControlledOtherTappedLegendaryCreatureKeywords { .. }
-            | StaticAbilityFragment::ControlledUntappedSubtypeKeywords { .. }
-            | StaticAbilityFragment::PlusOnePlacedKeywords { .. }
-            | StaticAbilityFragment::DeathBaronLord
-            | StaticAbilityFragment::KeywordGrant(_)
-            | StaticAbilityFragment::StaticRuleGrant(_)
-            | StaticAbilityFragment::CounterKeywords(_)
-            | StaticAbilityFragment::CounterRule(_)
-    )
+fn battlefield_keywords(fragment: &StaticAbilityFragment) -> Option<Keywords> {
+    use StaticAbilityFragment as F;
+    Some(match *fragment {
+        F::OwnTurnSourceAndKindCreatureWard { keywords, .. }
+        | F::ControlledTransformedKeywordsAndWard { keywords, .. }
+        | F::ControlledSubtypeUnionKeywords { keywords, .. }
+        | F::ControlledAttackersWithoutSubtype { keywords, .. }
+        | F::ControlledEquippedSubtypeKeywords { keywords, .. }
+        | F::ConditionalEquippedCreatureKeywords { keywords, .. }
+        | F::ControlledEquippedCreatureKeywords(keywords)
+        | F::ControlledTappedKeywords { keywords, .. }
+        | F::ControlledUntappedCreatureKeywords { keywords, .. }
+        | F::OtherControlledLegendaryCreatureKeywords(keywords)
+        | F::ControlledMulticoloredCreatureKeywords(keywords)
+        | F::ControlledOtherTappedLegendaryCreatureKeywords { keywords, .. }
+        | F::ControlledUntappedSubtypeKeywords { keywords, .. }
+        | F::PlusOnePlacedKeywords { keywords, .. } => keywords,
+        F::GrantRiotToOtherControlledSubtype(_) => Keywords::RIOT,
+        F::DeathBaronLord => Keywords::DEATHTOUCH,
+        F::KeywordGrant(grant) | F::StaticRuleGrant(grant) => grant.keywords,
+        F::CounterKeywords(grant) | F::CounterRule(grant) => grant.keywords,
+        _ => return None,
+    })
+}
+
+#[derive(Default)]
+struct AttackHaste {
+    source_only: linear::IdSet,
+    shared: Vec<(crate::cards::KeywordGrant, Player, Option<CardId>)>,
+    possible_for_all: bool,
 }
 
 /// Count identical effective creature type sets together. Multiple matching
@@ -1700,35 +1706,120 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         }
         (stats, keywords)
     }
-    /// Return whether defender is certain and haste is possible.
-    /// With ordered layer six its mask is exact. Otherwise grants
-    /// can only add keywords. Leave possible haste grants to the live check
-    /// without scanning all their providers for every sick creature.
-    pub(super) fn attack_keyword_bounds(&self, id: CardId) -> (bool, bool) {
-        if let Some(layer) = &self.evaluation {
-            let keywords = layer.result.objects[id as usize].keywords;
-            return (
-                keywords.contains(Keywords::DEFENDER),
-                keywords.contains(Keywords::HASTE),
-            );
+    /// Pool identical haste filters, keeping the exclusion for "other" until
+    /// a second source supplies the same grant. Ignore conditions only here:
+    /// each survivor still needs an actual eligibility check. Exceptional
+    /// grants or more than one menu's worth of filters keep all candidates.
+    fn attack_haste_sources(&self) -> AttackHaste {
+        use StaticAbilityFragment as F;
+        let mut haste = AttackHaste::default();
+        if self.roles().is_some_and(|roles| {
+            legality_work::rows(&self.live_stat_index().keywords)
+                .iter()
+                .any(|&(i, slot)| {
+                    roles.live_static[i].effects[slot]
+                        .keywords
+                        .contains(Keywords::HASTE)
+                })
+        }) {
+            haste.possible_for_all = true;
+            return haste;
         }
-        let object = self.object(id);
-        let recipe = self.recipe(id);
-        let present = recipe
-            .intrinsic_keywords()
-            .union(self.copied_keywords(id))
-            .union(object.gained_keywords);
-        let possible_haste = !object.summoning_sick
-            || present.contains(Keywords::HASTE)
-            || !recipe.definition.static_ability_groups().is_empty()
-            || !object.card.static_ability_groups().is_empty()
-            || !self.live_stat_index().keywords.is_empty()
-            || {
-                let providers = self.index_contributors();
-                !providers.keywords.is_empty()
-                    || !providers.attachments_for(self.reference(id)).is_empty()
+        for &source in legality_work::rows(&self.index_contributors().keywords) {
+            let controller = self.object(source).controller;
+            for fragment in self.recipe(source).definition.static_fragments() {
+                if battlefield_keywords(fragment).is_none_or(|mask| !mask.contains(Keywords::HASTE))
+                {
+                    continue;
+                }
+                let (F::KeywordGrant(grant) | F::StaticRuleGrant(grant)) = *fragment else {
+                    haste.possible_for_all = true;
+                    return haste;
+                };
+                if grant.own_turn && controller != self.state.active {
+                    continue;
+                }
+                if grant.source_only() {
+                    haste.source_only.insert(source);
+                    continue;
+                }
+                legality_work::charge(haste.shared.len());
+                if let Some((_, _, single)) = haste.shared.iter_mut().find(|(saved, player, _)| {
+                    *player == controller && saved.recipients == grant.recipients
+                }) {
+                    if *single != Some(source) {
+                        *single = None;
+                    }
+                } else if haste.shared.len() == combat_menu::CLASSES {
+                    haste.possible_for_all = true;
+                    return haste;
+                } else {
+                    haste.shared.push((grant, controller, Some(source)));
+                }
+            }
+        }
+        haste
+    }
+
+    /// Return whether defender is certain and haste is possible.
+    /// Ordered layer six has exact masks. Otherwise grants can only add
+    /// keywords. Resolve types once per recipient across haste filters.
+    pub(super) fn attack_keyword_bounds(&self) -> impl Fn(CardId) -> (bool, bool) + '_ {
+        use StaticAbilityFragment as F;
+        let haste = LazyCell::new(move || self.attack_haste_sources());
+        move |id| {
+            if let Some(layer) = &self.evaluation {
+                let keywords = layer.result.objects[id as usize].keywords;
+                return (
+                    keywords.contains(Keywords::DEFENDER),
+                    keywords.contains(Keywords::HASTE),
+                );
+            }
+            let object = self.object(id);
+            let recipe = self.recipe(id);
+            let present = recipe
+                .intrinsic_keywords()
+                .union(self.copied_keywords(id))
+                .union(object.gained_keywords);
+            let has_haste_fragment = |fragment: &StaticAbilityFragment| match *fragment {
+                F::DelvedCreatureKeywords(keywords)
+                | F::SourceCounterCreature { keywords, .. }
+                | F::SourceCounterSubtype { keywords, .. }
+                | F::SourceAdditionalCreature { keywords, .. }
+                | F::SourcePlusOnePlacedKeywords(keywords) => keywords.contains(Keywords::HASTE),
+                _ => false,
             };
-        (present.contains(Keywords::DEFENDER), possible_haste)
+            let possible_haste = !object.summoning_sick
+                || present.contains(Keywords::HASTE)
+                || haste.possible_for_all
+                || haste.source_only.contains(id)
+                || !self
+                    .index_contributors()
+                    .attachments_for(self.reference(id))
+                    .is_empty()
+                || recipe.definition.static_fragments().any(has_haste_fragment)
+                || object.card.static_fragments().any(has_haste_fragment)
+                || {
+                    let kinds = LazyCell::new(|| self.current_kinds(id));
+                    let subtypes = LazyCell::new(|| self.granted_subtypes(id));
+                    let attacking = LazyCell::new(|| CharacteristicWorld::attacking(self, id));
+                    legality_work::rows(&haste.shared)
+                        .iter()
+                        .any(|&(grant, controller, single)| {
+                            grant.matches_characteristics_with(
+                                object.card,
+                                object.is_token(),
+                                *kinds,
+                                || *subtypes,
+                                object.controller == controller,
+                                single == Some(id),
+                                || *attacking,
+                                controller == self.state.active,
+                            )
+                        })
+                };
+            (present.contains(Keywords::DEFENDER), possible_haste)
+        }
     }
 
     pub(super) fn keywords(&self, id: CardId) -> Keywords {

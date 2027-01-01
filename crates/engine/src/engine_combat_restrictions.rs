@@ -167,6 +167,7 @@ impl StaticCombatRequirements {
                     }
                 }
             }
+            let keyword_bounds = query.attack_keyword_bounds();
             for (i, object) in legality_work::rows(&game.state.objects).iter().enumerate() {
                 if object.zone != Zone::Battlefield
                     || object.controller != game.state.active
@@ -175,7 +176,7 @@ impl StaticCombatRequirements {
                     continue;
                 }
                 let id = i as CardId;
-                let (defender, possible_haste) = query.attack_keyword_bounds(id);
+                let (defender, possible_haste) = keyword_bounds(id);
                 if object.summoning_sick && !possible_haste
                     || defender
                         && !defender_permission[object.controller.index()]
