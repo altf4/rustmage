@@ -10941,6 +10941,7 @@ impl Game {
                 }
                 Instruction::PreventNextDamageToTarget { amount }
                 | Instruction::PreventNextDamageToSource(amount)
+                | Instruction::PreventNextCombatDamageToController(amount)
                 | Instruction::PreventNextDamageToController(amount) => {
                     let recipient = match instruction {
                         Instruction::PreventNextDamageToTarget { .. } => item
@@ -10973,6 +10974,10 @@ impl Game {
                                 CreatureDamageShieldScope::NextDamage {
                                     recipient,
                                     remaining,
+                                    combat_only: matches!(
+                                        instruction,
+                                        Instruction::PreventNextCombatDamageToController(_)
+                                    ),
                                 },
                             );
                         }

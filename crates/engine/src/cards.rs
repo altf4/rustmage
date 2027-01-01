@@ -7112,6 +7112,8 @@ pub enum Instruction {
     PreventNextDamageToFirstAndDealToSecond(AmountValue),
     PreventNextDamageToSource(AmountValue),
     PreventNextDamageToController(AmountValue),
+    /// Consume this turn's allowance only on combat damage to the ability controller.
+    PreventNextCombatDamageToController(AmountValue),
     PreventDamageToTargetsThisTurn,
     /// Prevent damage from colorless sources to these exact permanents until cleanup.
     PreventColorlessDamageToTargetsThisTurn,
@@ -12033,6 +12035,7 @@ impl Instruction {
             }
             | Self::PhaseOutChosenControlled { maximum: value, .. }
             | Self::PreventNextDamageToController(value)
+            | Self::PreventNextCombatDamageToController(value)
             | Self::PreventNextDamageToFirstAndDealToSecond(value)
             | Self::PreventNextDamageToSource(value)
             | Self::PreventNextDamageToTarget { amount: value }

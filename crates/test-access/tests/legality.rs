@@ -1401,6 +1401,16 @@ fn scan(root: &Path) -> BTreeSet<String> {
         ("engine_replacements.rs", "needs_damage_order", "check_work"),
         (
             "engine_replacements.rs",
+            "batch_damage_preventions",
+            "entry",
+        ),
+        (
+            "engine_replacements.rs",
+            "recipient_shields_combat_only",
+            "rows",
+        ),
+        (
+            "engine_replacements.rs",
             "visit_replacement_actions",
             "offers_damage_event",
         ),
