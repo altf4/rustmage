@@ -5,8 +5,8 @@ use super::*;
 pub use crate::cards::AnimationTypeMode;
 use crate::cards::{
     AnimationCreatureTypes, AnimationDuration, AnimationSpec, AttachedCharacteristics,
-    CREATURE_KIND, CharacteristicAddition, ENCHANTMENT_KIND, PermanentForm, SourceCreatureForm,
-    StaticAbilityFragment, nonland_permanent,
+    BasicLandType, CREATURE_KIND, CharacteristicAddition, ENCHANTMENT_KIND, PermanentForm,
+    SourceCreatureForm, StaticAbilityFragment, nonland_permanent,
 };
 use std::rc::Rc;
 
@@ -622,16 +622,29 @@ pub(super) fn original_kinds<W: CharacteristicWorld + ?Sized>(
 #[derive(Default)]
 pub(super) struct TypeProviders {
     loyalty: Vec<u64>,
-    pub(super) land_setters: Vec<(ObjectRef, u64, crate::cards::BasicLandType)>,
+    pub(super) land_setters: Vec<(ObjectRef, u64, BasicLandType)>,
+    land_grants: Vec<(ObjectRef, u64, LandGrant)>,
+    land_grant_times: std::cell::OnceCell<Box<LandGrantTimes>>,
     food: Vec<(u64, CardId)>,
     controlled: [ControlledTypes; 2],
     enchantment_animation: std::cell::OnceCell<[EnchantmentAnimation; 2]>,
 }
 
+#[derive(Clone, Copy)]
+enum LandGrant {
+    ControlledAll(Player),
+    Global(BasicLandType),
+}
+
+#[derive(Default)]
+struct LandGrantTimes {
+    controlled: [Vec<u64>; 2],
+    global: [Vec<u64>; 5],
+}
+
 #[derive(Default)]
 struct ControlledTypes {
     artifact_food: bool,
-    all_basic: Vec<(ObjectRef, u64)>,
     all_colors: Vec<(ObjectRef, u64)>,
     latest_color_time: std::cell::OnceCell<Option<u64>>,
     creature_lands: Vec<(u64, CardTypeChange)>,
@@ -740,8 +753,60 @@ impl TypeProviders {
     pub(super) fn artifact_food(&self, controller: Player) -> bool {
         self.controlled[controller.index()].artifact_food
     }
-    pub(super) fn all_basic(&self, controller: Player) -> &[(ObjectRef, u64)] {
-        legality_work::rows(&self.controlled[controller.index()].all_basic)
+    /// A land type setter removes the provider's printed ability in layer four.
+    /// Ability loss in a later layer does not undo this grant. Index the surviving
+    /// providers once per immutable world, including during mana projections.
+    pub(super) fn land_type_grants<W: CharacteristicWorld + ?Sized>(
+        &self,
+        world: &W,
+        controller: Player,
+        after: Option<u64>,
+        mut apply: impl FnMut(u64, Option<BasicLandType>),
+    ) {
+        if self.land_grants.is_empty() {
+            return;
+        }
+        let times = self.land_grant_times.get_or_init(|| {
+            let mut result = Box::<LandGrantTimes>::default();
+            let mut replaced = linear::IdSet::default();
+            if let Some(roles) = world.roles() {
+                for row in &roles.basic_land_types {
+                    if row.replaces_printed(world) {
+                        replaced.insert(row.recipient.card);
+                    }
+                }
+            }
+            for &(source, time, grant) in legality_work::rows(&self.land_grants) {
+                if replaced.contains(source.card)
+                    || (!self.land_setters.is_empty()
+                        && subtypes::is_nonbasic_land(world, source.card))
+                {
+                    continue;
+                }
+                match grant {
+                    LandGrant::ControlledAll(seat) => result.controlled[seat.index()].push(time),
+                    LandGrant::Global(kind) => result.global[kind.index()].push(time),
+                }
+            }
+            result
+        });
+        // Identical additions have no further effect until a land setter or
+        // subtype removal clears them. Only the first surviving timestamp matters.
+        let mut first = |grants: &[u64], kind| {
+            let start = after.map_or(0, |cutoff| {
+                grants.partition_point(|&time| {
+                    legality_work::charge(1);
+                    time <= cutoff
+                })
+            });
+            if let Some(&time) = grants.get(start) {
+                apply(time, kind);
+            }
+        };
+        first(&times.controlled[controller.index()], None);
+        for kind in BasicLandType::ALL {
+            first(&times.global[kind.index()], Some(kind));
+        }
     }
     fn nonland_color_time<W: CharacteristicWorld + ?Sized>(
         &self,
@@ -836,7 +901,19 @@ pub(super) fn type_providers<W: CharacteristicWorld + ?Sized>(
                         }
                         F::ControlledLandsAllBasicTypes if *enabled => {
                             if let Some(time) = *time {
-                                controller.all_basic.push((source, time));
+                                providers.land_grants.push((
+                                    source,
+                                    time,
+                                    LandGrant::ControlledAll(object.controller),
+                                ));
+                            }
+                            continue;
+                        }
+                        F::AllLandsGainBasicType(kind) if *enabled => {
+                            if let Some(time) = *time {
+                                providers
+                                    .land_grants
+                                    .push((source, time, LandGrant::Global(kind)));
                             }
                             continue;
                         }
@@ -882,6 +959,7 @@ pub(super) fn type_providers<W: CharacteristicWorld + ?Sized>(
                 }
             }
         }
+        linear::order(&mut providers.land_grants, |&(_, time, _)| u128::from(time));
         linear::order(&mut providers.loyalty, |&time| u128::from(time));
         providers.loyalty.dedup();
         linear::order(&mut providers.food, |&(time, id)| {

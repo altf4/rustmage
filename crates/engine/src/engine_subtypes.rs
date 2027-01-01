@@ -1868,25 +1868,24 @@ pub(super) fn basic_land_timeline<W: super::ability_world::CharacteristicWorld +
         };
         events.push((land_effect_order(time), event));
     }
-    if land_since.is_some() {
-        if object.zone == Zone::Battlefield
-            && let Some(providers) = characteristic_layers::type_providers(world)
-        {
-            events.extend(
-                providers
-                    .all_basic(object.controller)
-                    .iter()
-                    .filter(|(source, _)| {
-                        !has_land_setters || !is_nonbasic_land(world, source.card)
-                    })
-                    .map(|&(_, time)| (land_effect_order(time), Event::AddAll)),
-            );
-        }
-        if removes_printed {
-            events.extend(
-                land_setters.map(|(time, kind)| (land_effect_order(time), Event::Set(kind))),
-            );
-        }
+    if removes_printed {
+        events.extend(land_setters.map(|(time, kind)| (land_effect_order(time), Event::Set(kind))));
+    }
+    if land_since.is_some()
+        && object.zone == Zone::Battlefield
+        && let Some(providers) = characteristic_layers::type_providers(world)
+    {
+        let after = events
+            .iter()
+            .filter(|(_, event)| matches!(event, Event::Set(_) | Event::Clear))
+            .map(|&((_, time), _)| time)
+            .max();
+        providers.land_type_grants(world, object.controller, after, |time, kind| {
+            events.push((
+                land_effect_order(time),
+                kind.map_or(Event::AddAll, Event::Add),
+            ));
+        });
     }
     if events.is_empty() {
         return BasicLandTimeline::default();

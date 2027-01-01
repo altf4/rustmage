@@ -4724,6 +4724,7 @@ impl<'g> FundingState<'g> {
                                 StaticAbilityFragment::ChosenBasicLandType
                                     | StaticAbilityFragment::ChosenBasicLandTypeInAddition
                                     | StaticAbilityFragment::ControlledLandsAllBasicTypes
+                                    | StaticAbilityFragment::AllLandsGainBasicType(_)
                                     | StaticAbilityFragment::ControlledNontokenArtifactsAreLands
                                     | StaticAbilityFragment::ControlledNontokenCreaturesGainLandType(_)
                                     | StaticAbilityFragment::ControlledNonlandPermanentsAreArtifacts

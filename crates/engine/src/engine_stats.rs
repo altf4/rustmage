@@ -802,6 +802,7 @@ impl Game {
                 | F::ChosenBasicLandType
                 | F::ChosenBasicLandTypeInAddition
                 | F::ControlledLandsAllBasicTypes
+                | F::AllLandsGainBasicType(_)
                 | F::ControlledNontokenArtifactsAreLands
                 | F::ControlledNontokenCreaturesGainLandType(_)
                 | F::ControlledNonlandPermanentsAreArtifacts
