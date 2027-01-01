@@ -12,6 +12,7 @@ pub(super) struct EntryTriggerRules {
     suppressed_controllers: [bool; 2],
     artifact_or_creature_extras: [usize; 2],
     artifact_or_creature_entrants: linear::IdSet,
+    pub(super) grant_origins: copy_grant_origins::BatchOrigins,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]

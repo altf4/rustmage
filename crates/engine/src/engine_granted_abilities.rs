@@ -514,6 +514,7 @@ impl Game {
         &self,
         source: &ObjectView,
         event: TriggerCondition,
+        entry_rules: Option<&entry_batch_triggers::EntryTriggerRules>,
     ) -> impl Iterator<Item = (usize, usize, Box<AttachmentTriggerView>)> {
         source
             .abilities
@@ -550,7 +551,10 @@ impl Game {
                         defender: None,
                         static_origin: None,
                         granted: true,
-                        origin: self.copied_grant_origin(instance.grantor),
+                        origin: match entry_rules {
+                            Some(rules) => rules.grant_origins.get(self, instance.grantor),
+                            None => self.copied_grant_origin(instance.grantor),
+                        },
                     }),
                 ))
             })
@@ -570,7 +574,9 @@ impl Game {
         } else {
             TriggerCondition::SelfLeaves
         };
-        let grants: Vec<_> = self.creature_event_grants(source, condition).collect();
+        let grants: Vec<_> = self
+            .creature_event_grants(source, condition, entry_rules)
+            .collect();
         // The source is immutable across dispatch. Preserve its original
         // slot through filtering so each grant can be checked in constant time.
         for (slot, index, grant) in grants {
@@ -603,7 +609,7 @@ impl Game {
             }
             let source = self.object_view(attack.card);
             let grants: Vec<_> = self
-                .creature_event_grants(&source, TriggerCondition::SelfAttacks)
+                .creature_event_grants(&source, TriggerCondition::SelfAttacks, None)
                 .collect();
             for (_, index, mut grant) in grants {
                 grant.defender = Some(self.defending_player_for_attack(attack.defender));
