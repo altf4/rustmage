@@ -574,8 +574,11 @@ fn kaboomist_makes_one_land_mine_before_either_coin_result_and_kurkesh_copies_it
         assert!(g.state.stack.is_empty());
         let [a, b, flyer, idle] = ["Hill Giant", "Hill Giant", "Air Elemental", "Bear Cub"]
             .map(|name| put(&mut g, Q, name, Zone::Battlefield));
-        g.state.active = Q;
-        g.state.priority = Q;
+        // Let Mind Stone's mana and its source record expire together.
+        begin(&mut g, Step::End);
+        passes(&mut g);
+        assert_eq!(g.state.active, Q);
+        assert_eq!(g.state.players[P.index()].mana, [0; 6]);
         attack(&mut g, &[a, b, flyer]);
         act(&mut g, Action::Pass);
         g.state.players[P.index()].mana = [0, 0, 0, 2, 0, 0];
