@@ -710,6 +710,7 @@ impl Game {
                 | F::AttachedCreatureUnblockableWhileAttackingAlone
                 | F::AttachedCreatureUnblockableWithPowerAtMost(_)
                 | F::AttachedForbiddenBlocker(_)
+                | F::AttachedCannotBeBlockedByPowerAtLeast(_)
                 | F::AttachedCanBlockOnlyFlying
                 | F::AttackControllerTax { .. }
                 | F::AttackControllerOrPlaneswalkerTax { .. }
