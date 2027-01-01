@@ -37,6 +37,7 @@
     "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
   },
   "complete": true,
+  "has_rules_abilities": false,
   "rules_tests": [
     "bng_green_inspired_cards::intervention_makes_both_centaurs_before_the_turn_dependent_private_scry",
     "bng_green_inspired_cards::follower_untaps_other_permanents_and_raiders_pay_after_leaving"

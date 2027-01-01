@@ -54,6 +54,7 @@ fn check_centaurs(g: &Game, n: usize) {
             (colors::GREEN, CREATURE_KIND | ENCHANTMENT_KIND)
         );
         assert!(v.has_subtype("Centaur"));
+        assert!(!g.object_has_rules_abilities(id));
         assert!(g.state.objects[id as usize].summoning_sick);
     }
 }
