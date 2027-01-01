@@ -19,6 +19,8 @@ pub(super) struct PreviousTargetAcquisitions {
 #[derive(Default)]
 pub(super) struct TargetObserverIndex {
     attached: linear::IdMap<Vec<CardId>>,
+    grants: Option<Box<TargetGrantIndex>>,
+    pub(super) granted_ward: OnceCell<bool>,
     controlled: [ControllerObservers; 2],
 }
 
@@ -270,9 +272,139 @@ fn append_observers(found: &mut Vec<Observer>, rows: &[Observer]) {
     found.extend_from_slice(legality_work::rows(rows));
 }
 
+#[derive(Default)]
+struct TargetGrantIndex {
+    // All rows belong to the same immutable acquisition cohort. A provider
+    // can itself be enchanted, so use a single view for either role.
+    views: linear::IdMap<Option<ObjectView>>,
+    live: linear::IdSet,
+    instances: linear::IdMap<Vec<(AttachmentTriggerView, Option<usize>)>>,
+    providers: copy_grant_origins::BatchProviders,
+}
+
+impl TargetGrantIndex {
+    fn instance_key(provider: CardId, slot: u16) -> u128 {
+        (u128::from(provider) << 16) | u128::from(slot)
+    }
+
+    fn freeze(
+        &mut self,
+        game: &Game,
+        query: &characteristic_query::CharacteristicQuery<'_>,
+        sources: &[CardId],
+    ) {
+        let mut recipients = linear::IdSet::default();
+        let origins = copy_grant_origins::BatchOrigins::default();
+        for &id in legality_work::rows(sources) {
+            let giver = self.views.entry(u128::from(id)).get_or_insert_with(|| {
+                query.object_view_with_provided_origin(id, origins.get(game, game.object_ref(id)))
+            });
+            let Some(recipient) = giver.attached_to else {
+                continue;
+            };
+            if !game.live_attachment_grants_trigger(query, giver, recipient) {
+                continue;
+            }
+            self.live.insert(id);
+            let layered = giver.abilities.is_some();
+            let grant = AttachmentTriggerView {
+                grantor: giver.reference,
+                granting_card: giver.card,
+                recipient,
+                defender: None,
+                static_origin: None,
+                granted: true,
+                origin: giver.copied_grant_origin(),
+            };
+            let first = recipients.insert(linear::identity(Some(recipient)));
+            if first {
+                self.views
+                    .entry(u128::from(recipient.card))
+                    .get_or_insert_with(|| {
+                        query.object_view_with_provided_origin(
+                            recipient.card,
+                            origins.get(game, recipient),
+                        )
+                    });
+            }
+            if !first && layered {
+                continue;
+            }
+            // Without an evaluated ability layer, the printed fragments are
+            // authoritative. Visit them once, even if several share a slot.
+            let Some(grants) = query.visible_ability_grants(recipient.card) else {
+                for instance in query.indexed_static_triggers(grant, None) {
+                    let origin = instance.static_origin.or_rollback("static grant identity");
+                    self.instances
+                        .entry(Self::instance_key(id, origin.ability))
+                        .push((instance, None));
+                }
+                continue;
+            };
+            // Enumerate the surviving rows once per host. The slot is the
+            // exact position in this host's frozen AbilityAvailabilityView.
+            for (slot, row) in grants.enumerate() {
+                let (
+                    ability_order::GrantedAbilityKind::TriggeredTemplate(ability),
+                    Some((line, fragment)),
+                ) = (row.kind, row.fragment)
+                else {
+                    continue;
+                };
+                let provider = row.source;
+                if !game.on_battlefield(provider.card)
+                    || game.object_ref(provider.card) != provider
+                    || game.state.objects[provider.card as usize].attached_to != Some(recipient)
+                {
+                    continue;
+                }
+                let origin = origins.get(game, provider);
+                let event = AttachmentTriggerView {
+                    grantor: provider,
+                    granting_card: row.granting_card,
+                    recipient,
+                    defender: None,
+                    granted: true,
+                    origin,
+                    static_origin: Some(StaticTriggerOrigin {
+                        provider,
+                        line,
+                        fragment,
+                        ability,
+                        timestamp: origin.unwrap_or(row.timestamp),
+                    }),
+                };
+                self.instances
+                    .entry(Self::instance_key(provider.card, ability))
+                    .push((event, Some(slot)));
+            }
+        }
+    }
+}
+
 impl TargetObserverIndex {
+    pub(super) fn finish(&self, game: &mut Game) {
+        if let Some(grants) = &self.grants {
+            grants.providers.finish(game);
+        }
+    }
+
+    pub(super) fn target_view(&self, recipient: ObjectRef) -> Option<&ObjectView> {
+        self.grants
+            .as_ref()?
+            .views
+            .get(u128::from(recipient.card))?
+            .as_ref()
+            .filter(|view| view.reference == recipient)
+    }
+
     fn build(game: &Game) -> Self {
+        ability_evaluation::during_visit(game, || Self::collect(game))
+    }
+
+    fn collect(game: &Game) -> Self {
         let mut index = Self::default();
+        let mut grantors = Vec::new();
         let Some(sources) = &game.state.ability_target_sources else {
             return index;
         };
@@ -287,12 +419,13 @@ impl TargetObserverIndex {
                 borrowed_activations::chosen_trigger_donor(game, id).map(|grant| grant.definition);
             let copied = copied_triggers::templates(game, id);
             let mut observes_attachment = false;
+            let mut grants_target = false;
             for (slot, ability) in
                 granted_abilities::trigger_templates(object.card, acquired, copied)
             {
                 legality_work::charge(1);
                 let condition = ability.condition.event();
-                observes_attachment |= ability.condition.is_granted()
+                grants_target |= ability.condition.is_granted()
                     && matches!(condition, TriggerCondition::SelfTargeted { .. });
                 observes_attachment |= matches!(
                     condition,
@@ -316,12 +449,22 @@ impl TargetObserverIndex {
                     condition,
                 });
             }
-            if observes_attachment && let Some(recipient) = object.attached_to {
+            if (observes_attachment || grants_target)
+                && let Some(recipient) = object.attached_to
+            {
+                if grants_target {
+                    grantors.push(id);
+                }
                 index
                     .attached
                     .entry(linear::identity(Some(recipient)))
                     .push(id);
             }
+        }
+        if !grantors.is_empty() {
+            let mut grants = Box::<TargetGrantIndex>::default();
+            grants.freeze(game, &world.with_contributor_index(), &grantors);
+            index.grants = Some(grants);
         }
         index
     }
@@ -458,51 +601,56 @@ impl Game {
         item: &SpellView,
         target: ObjectRef,
         aura_spell: bool,
-        observers: Option<&OnceCell<TargetObserverIndex>>,
+        observers: &OnceCell<TargetObserverIndex>,
     ) {
-        let Some(sources) = &self.state.ability_target_sources else {
-            return;
-        };
-        if !self.is_creature(target.card) {
+        if self.state.ability_target_sources.is_none() || self.state.attachment_sources.is_empty() {
             return;
         }
-        let ids = if let Some(observer_index) = observers {
-            observer_index
-                .get_or_init(|| TargetObserverIndex::build(self))
-                .attached
-                .get(linear::identity(Some(target)))
-                .map_or(&[][..], Vec::as_slice)
-        } else {
-            sources.as_slice()
+        let observers = observers.get_or_init(|| TargetObserverIndex::build(self));
+        let Some(ids) = observers.attached.get(linear::identity(Some(target))) else {
+            return;
         };
+        let bearer = observers.target_view(target);
+        if !bearer.map_or_else(|| self.is_creature(target.card), ObjectView::is_creature) {
+            return;
+        }
         legality_work::relation_reads(ids.len());
-        let listeners: Vec<_> = legality_work::rows(ids)
-            .iter()
-            .copied()
-            .filter(|&id| {
-                self.on_battlefield(id)
-                    && self.state.objects[id as usize].attached_to == Some(target)
-            })
-            .map(|id| self.object_view(id))
-            .collect();
-        for source in listeners {
+        for &id in legality_work::rows(ids) {
+            let direct;
+            let source = if let Some(view) = observers.target_view(self.object_ref(id)) {
+                view
+            } else {
+                direct = self.object_view(id);
+                &direct
+            };
             for (index, ability) in source.trigger_templates() {
                 if ability.condition.is_granted()
                     && matches!(
                         ability.condition.event(),
                         TriggerCondition::SelfTargeted { .. }
                     )
-                    && let Some((bearer, grants)) = self.attachment_trigger_source(&source, index)
+                    && let (Some(bearer), Some(grants), Ok(slot)) =
+                        (bearer, &observers.grants, u16::try_from(index))
+                    && grants.live.contains(id)
+                    && let Some(instances) = grants
+                        .instances
+                        .get(TargetGrantIndex::instance_key(id, slot))
                 {
-                    for grant in grants {
-                        self.queue_self_targeted(&bearer, index, ability, Some(grant), item);
+                    for &(grant, position) in legality_work::rows(instances) {
+                        self.queue_self_targeted(
+                            bearer,
+                            index,
+                            ability,
+                            Some((grant, position, &grants.providers)),
+                            item,
+                        );
                     }
                 } else if let TriggerCondition::AttachedCreatureTargeted { spells_only } =
                     ability.condition.event()
                 {
                     if (!spells_only || item.kind == StackKind::Spell)
                         && !matches!(item.kind, StackKind::InherentRule { .. })
-                        && self.queue_trigger(&source, index)
+                        && self.queue_trigger(source, index)
                     {
                         self.bind_trigger_damage_actor(target);
                     }
@@ -513,7 +661,7 @@ impl Game {
                             enchanted_creature: true
                         }
                     )
-                    && self.queue_trigger(&source, index)
+                    && self.queue_trigger(source, index)
                 {
                     let packet = self.state.pending_trigger_mut();
                     packet.refer_objects(Some(target));
@@ -749,9 +897,14 @@ impl Game {
                     .object
                     .is_some_and(|r| self.on_battlefield(id) && self.object_ref(id) == r) =>
             {
+                let frozen = observers.and_then(|index| {
+                    index
+                        .get_or_init(|| TargetObserverIndex::build(self))
+                        .target_view(self.object_ref(id))
+                });
                 Some((
                     self.state.objects[id as usize].controller,
-                    self.is_creature(id),
+                    frozen.map_or_else(|| self.is_creature(id), ObjectView::is_creature),
                 ))
             }
             Target::Spell(_) | Target::Stack(_) => self
@@ -992,7 +1145,14 @@ impl Game {
                     self.controller_of_targeted_player_or_permanent(old) == Some(controller);
             }
         }
-        self.target_acquisition_event(item, bound, previous, None);
+        let observers = std::cell::OnceCell::new();
+        let shared = (self.state.attachment_sources.len() > 1
+            && self.state.ability_target_sources.is_some())
+        .then_some(&observers);
+        self.target_acquisition_event(item, bound, previous, shared);
+        if let Some(index) = observers.get() {
+            index.finish(self);
+        }
     }
 
     /// Commit only final entity acquisitions, independent of target group/slot.
@@ -1007,8 +1167,9 @@ impl Game {
         // acquisition with one target can use the existing direct dispatch.
         let local_observers = OnceCell::new();
         let observers = shared_observers.or_else(|| {
-            (item.targets.len() > 1 && self.state.ability_target_sources.is_some())
-                .then_some(&local_observers)
+            ((item.targets.len() > 1 || self.state.attachment_sources.len() > 1)
+                && self.state.ability_target_sources.is_some())
+            .then_some(&local_observers)
         });
         let mut bindings = linear::IdMap::<linear::IdSet>::default();
         let mut objects = linear::IdSet::default();
@@ -1042,6 +1203,9 @@ impl Game {
             if let Some(controller) = controller {
                 acquired_controllers[controller.index()] = true;
             }
+        }
+        if let Some(index) = local_observers.get() {
+            index.finish(self);
         }
     }
 }

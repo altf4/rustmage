@@ -152,7 +152,7 @@ impl Game {
         Self::attachment_trigger_at(&world, provider, recipient, index)
     }
 
-    fn live_attachment_grants_trigger(
+    pub(super) fn live_attachment_grants_trigger(
         &self,
         world: &CharacteristicQuery<'_>,
         provider: &ObjectView,

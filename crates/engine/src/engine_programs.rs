@@ -2818,6 +2818,10 @@ impl Game {
             return false;
         }
 
+        let target_providers = match &batch {
+            Some(steps::TriggerGuardBatch::Targets(providers)) => Some(*providers),
+            _ => None,
+        };
         if !self.trigger_time_guards_hold(condition, source)
             || !self.trigger_guards_hold_with(
                 condition,
@@ -2833,7 +2837,11 @@ impl Game {
         let grantor = grant_context.map(|grant| grant.grantor);
         let static_origin = grant_context.and_then(|grant| grant.static_origin);
         if let Some(origin) = static_origin {
-            self.remember_static_trigger_provider(origin.provider);
+            if let Some(providers) = target_providers {
+                providers.remember(origin.provider);
+            } else {
+                self.remember_static_trigger_provider(origin.provider);
+            }
         }
         let opening = definition.triggers()[index].program.first();
         let optional_use_controller = Self::optional_use_controller(opening, source.controller);

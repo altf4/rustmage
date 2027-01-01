@@ -2592,6 +2592,22 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         }
     }
 
+    /// Enumerate exactly the grant rows exposed in the frozen object view,
+    /// retaining the layer-six identities for batch dispatch by slot.
+    pub(super) fn visible_ability_grants(
+        &self,
+        id: CardId,
+    ) -> Option<impl Iterator<Item = &ability_order::GrantedAbilityKey>> {
+        let grants = &self.evaluation.as_ref()?.result.objects[id as usize].grants;
+        Some(grants.iter().filter(|grant| {
+            !matches!(
+                grant.kind,
+                ability_order::GrantedAbilityKind::LinkedExileActivations
+                    | ability_order::GrantedAbilityKind::LinkedExileManaActivations
+            )
+        }))
+    }
+
     pub(super) fn ability_availability(&self, id: CardId) -> Option<Box<AbilityAvailabilityView>> {
         let evaluation = self.evaluation.as_ref()?;
         let object = &evaluation.result.objects[id as usize];
@@ -2603,15 +2619,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         Some(Box::new(AbilityAvailabilityView {
             printed: object.printed,
             printed_keywords: object.printed_keywords,
-            grants: object
-                .grants
-                .iter()
-                .filter(|grant| {
-                    !matches!(grant.kind,
-                        ability_order::GrantedAbilityKind::LinkedExileActivations
-                            | ability_order::GrantedAbilityKind::LinkedExileManaActivations
-                    )
-                })
+            grants: self.visible_ability_grants(id)?
                 .map(|grant| GrantedAbilityView {
                     grantor: grant.source,
                     granting_card: grant.granting_card,
@@ -2662,6 +2670,19 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         }))
     }
     pub(super) fn object_view(&self, id: CardId) -> ObjectView {
+        let origin = if self.object(id).zone == Zone::Battlefield {
+            CharacteristicWorld::provided_origin(self, self.reference(id))
+        } else {
+            None
+        };
+        self.object_view_with_provided_origin(id, origin)
+    }
+
+    pub(super) fn object_view_with_provided_origin(
+        &self,
+        id: CardId,
+        provided_ability_origin: Option<u64>,
+    ) -> ObjectView {
         let obj = self.object(id);
         let definition = if obj.zone == Zone::Stack {
             self.effective_spell_card(id)
@@ -2795,11 +2816,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
             } else {
                 None
             },
-            provided_ability_origin: if obj.zone == Zone::Battlefield {
-                CharacteristicWorld::provided_origin(self, self.reference(id))
-            } else {
-                None
-            },
+            provided_ability_origin,
             token: if !obj.is_token() {
                 None
             } else if obj.is_copy_token() {
