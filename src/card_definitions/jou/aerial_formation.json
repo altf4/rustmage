@@ -1,0 +1,75 @@
+{
+  "name": "Aerial Formation",
+  "catalogue_id": 19456,
+  "oracle_id": "b0168b7e-a8b8-4ce3-af12-a43f3818b6a1",
+  "facts_sha256": "4ba7247042444b3c0c7c66854a4f246a1ad113cb60fe64a67d26b8b3bd096bfa",
+  "physical_metadata_sha256": "4b69d1a28d8bff6a6c2445863dc5c58c1bc3f3d94dff14164da0a6886dc4ec98",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/a/AerialFormation.java",
+  "java_sha256": "5ff1f365e00ce19378e217bfeb13ca11b9796550081d2a95a55656f4063ad7a7",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/abilityword/StriveAbility.java",
+      "sha256": "787911f10adf78ad5a10ffe315884a8bd633530bdda7fb7b2b2f6562a7c61342"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/Effect.java",
+      "sha256": "92f49363848fa1b18215e3a0d516923e10d917638a38e5bbad73f274f6a1e917"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostTargetEffect.java",
+      "sha256": "a5c11133fd9545d40641b3a8dad43238f557c33d1371f210bc8bb351697fffe9"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/GainAbilityTargetEffect.java",
+      "sha256": "b4f881a8509a7e1411bf930b060a66a5a8f23f1048fa902da8623848105f4dd1"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/FlyingAbility.java",
+      "sha256": "09562a8c8f00bf210252fa0449f9e729404937cfabd5d3664527ddc6e10b8ecb"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/release-notes-2014-04-23",
+  "scryfall_reference": {
+    "scryfall_id": "fce86785-bc03-451e-8422-8bb53082cc12",
+    "set": "jou",
+    "collector_number": "30",
+    "uri": "https://scryfall.com/card/jou/30/aerial-formation?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/fce86785-bc03-451e-8422-8bb53082cc12",
+    "type_line": "Instant",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+    "oracle_text_sha256": "da5504d09cf9afbb82204b5ab640fae9802c274f5db6c0485ebdba137fce88f0"
+  },
+  "complete": false
+}

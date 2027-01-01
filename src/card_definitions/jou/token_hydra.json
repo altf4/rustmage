@@ -1,0 +1,40 @@
+{
+  "name": "@token/jou-hydra",
+  "catalogue_id": 19574,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "ef0c29d3543b908f280fe6f45dbd9bd8994d81c612aaa78aae7ff9d91acfb210",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage/src/main/java/mage/game/permanent/token/HydraBroodmasterToken.java",
+  "java_sha256": "c22a7c2cc8f3829f7d4759aabb2c36f40f0b2643061d4a35754e6b36edb263ad",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/release-notes-2014-04-23",
+  "scryfall_reference": {
+    "scryfall_id": "9d1af553-ec9f-46fd-9c6d-49436e93e682",
+    "set": "tjou",
+    "collector_number": "4",
+    "uri": "https://scryfall.com/card/tjou/4/hydra?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/9d1af553-ec9f-46fd-9c6d-49436e93e682",
+    "type_line": "Token Creature — Hydra",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Atjou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_extras=true",
+    "response_sha256": "e62a18b5d3ae6c1506d4878250c6bb585b405e370987d11dfc9efb407b515c7d",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "complete": false
+}

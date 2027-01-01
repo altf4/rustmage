@@ -1,0 +1,55 @@
+{
+  "name": "Gluttonous Cyclops",
+  "catalogue_id": 19498,
+  "oracle_id": "35101c6c-0bcc-4b1f-9cb5-a82e4d2f8220",
+  "facts_sha256": "39998b025a83311f76fe33034142b3456de29e47c3a52a69b5916f86a4b16508",
+  "physical_metadata_sha256": "cc817aebfb5a4fd60c9f116c52470f6b4120c801ccb4d7b40a15bd5760742398",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/g/GluttonousCyclops.java",
+  "java_sha256": "a5522f7f059e0e0f5ae56892b0453bfa2ec02aeab4144f25a1779cfe27d3eebd",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/MonstrosityAbility.java",
+      "sha256": "9c445293c9d2dde6e3b61ca056c84682d2bf7a017bcdf58b422093613850962f"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/release-notes-2014-04-23",
+  "scryfall_reference": {
+    "scryfall_id": "e583f6be-3d78-4085-9059-c3c989a4977f",
+    "set": "jou",
+    "collector_number": "99",
+    "uri": "https://scryfall.com/card/jou/99/gluttonous-cyclops?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/e583f6be-3d78-4085-9059-c3c989a4977f",
+    "type_line": "Creature — Cyclops",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+    "oracle_text_sha256": "d6f90f2034b1086eb46fdc56acc30d804b590a5a8d48afebc61d2f190fbd1980"
+  },
+  "complete": false
+}

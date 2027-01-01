@@ -44,6 +44,7 @@ rustmage-cards-hou = { path = "../cards/hou", version = "=0.1.0" }
 rustmage-cards-iko = { path = "../cards/iko", version = "=0.1.0" }
 rustmage-cards-inr = { path = "../cards/inr", version = "=0.1.0" }
 rustmage-cards-jmp = { path = "../cards/jmp", version = "=0.1.0" }
+rustmage-cards-jou = { path = "../cards/jou", version = "=0.1.0" }
 rustmage-cards-khm = { path = "../cards/khm", version = "=0.1.0" }
 rustmage-cards-kld = { path = "../cards/kld", version = "=0.1.0" }
 rustmage-cards-ktk = { path = "../cards/ktk", version = "=0.1.0" }
