@@ -21,7 +21,7 @@ const SCUDDER: &str = "Necrogen Scudder cost its controller three life on entry"
 const RABBLE: &str = "Goblin Rabblemaster created a hasty Goblin before attackers";
 const INSECTS: &str = "Hornets created flying deathtouch Insects";
 const SLIVER: &str = "Leeching Sliver drained the defending player before combat damage";
-const ELF: &str = "Sunblade Elf entered as a 2/2 while its controller had a Plains";
+const ELF: &str = "A Plains gave Sunblade Elf +1/+1 on entry";
 const EVENTS: [&str; 10] = [
     CONVOKE, ENGINEER, PARAGON, SQUID, SKULKER, SCUDDER, RABBLE, INSECTS, SLIVER, ELF,
 ];
