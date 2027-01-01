@@ -4874,6 +4874,8 @@ pub enum BattlefieldGroup {
     /// Match at least one clause, once per permanent, in battlefield order.
     Matching(&'static [BattlefieldFilter]),
     Creatures(&'static [CreatureFilter]),
+    /// All creatures and all permanents attached to a creature, as one set.
+    CreaturesAndTheirAttachments,
     /// Each clause tests all its kinds, e.g. artifact creatures or Vehicles.
     ControlledPermanents(&'static [ControlledPermanentFilter]),
     /// The player set can depend on a target or event. Zero means all kinds.
