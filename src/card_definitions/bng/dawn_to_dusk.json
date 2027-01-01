@@ -66,5 +66,8 @@
     "response_sha256": "56b2c0be533223c346a29e12ef53aff4e6d31e37588e69783646ae456b2dabb1",
     "oracle_text_sha256": "5ee641a3a9218c851df236a982b8b9301d2bf3b7244c68519289a8cc527e1553"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "bng_white_blue_spells_cards::dawn_to_dusk_all_mode_combinations_resolve_only_the_legal_groups"
+  ]
 }

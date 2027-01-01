@@ -56,5 +56,8 @@
     "response_sha256": "56b2c0be533223c346a29e12ef53aff4e6d31e37588e69783646ae456b2dabb1",
     "oracle_text_sha256": "54514e223268f805884baafa56b3366726b60f00d097502aa60d2617bdc4d0b4"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "bng_white_blue_spells_cards::glimpse_taps_exactly_x_distinct_creatures_then_scries_even_for_zero"
+  ]
 }

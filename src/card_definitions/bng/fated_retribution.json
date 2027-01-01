@@ -71,5 +71,8 @@
     "response_sha256": "56b2c0be533223c346a29e12ef53aff4e6d31e37588e69783646ae456b2dabb1",
     "oracle_text_sha256": "aa0628c755cac83392041beb71ea1342c08099220b296fbc015e841ad84517e7"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "bng_white_blue_spells_cards::fated_spells_scry_after_their_effect_only_on_own_turn"
+  ]
 }

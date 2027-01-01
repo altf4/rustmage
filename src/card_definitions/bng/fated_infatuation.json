@@ -66,5 +66,9 @@
     "response_sha256": "56b2c0be533223c346a29e12ef53aff4e6d31e37588e69783646ae456b2dabb1",
     "oracle_text_sha256": "2e0f806df099bf0f84b1b339f6aebd16903470e5ccf8ac5822cba449ce486dca"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "bng_white_blue_spells_cards::fated_spells_scry_after_their_effect_only_on_own_turn",
+    "bng_white_blue_spells_cards::fated_infatuation_checks_the_legend_rule_on_the_copied_recipe"
+  ]
 }

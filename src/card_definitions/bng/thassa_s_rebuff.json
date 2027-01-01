@@ -51,5 +51,8 @@
     "response_sha256": "56b2c0be533223c346a29e12ef53aff4e6d31e37588e69783646ae456b2dabb1",
     "oracle_text_sha256": "4162a3f2a0ccd419046ebfedae1dbeabaa5eed9eea2dc06defa67393cd0251ca"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "bng_white_blue_spells_cards::rebuff_counts_current_blue_devotion_and_asks_the_controller_to_pay"
+  ]
 }

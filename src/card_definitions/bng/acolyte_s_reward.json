@@ -91,5 +91,9 @@
     "response_sha256": "56b2c0be533223c346a29e12ef53aff4e6d31e37588e69783646ae456b2dabb1",
     "oracle_text_sha256": "8878d56ed01806a13f4bb91784173d014d0a62ab935b3e6d9c173a5018a8fd7d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "bng_white_blue_spells_cards::reward_snapshots_white_devotion_at_resolution_and_spends_it_across_hits",
+    "bng_white_blue_spells_cards::reward_tracks_the_second_target_independently_of_the_protected_creature"
+  ]
 }
