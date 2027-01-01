@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "489337812690d9c9066c68b2721c16ea312d879f0b53fe04360f5757bb1e416b",
+  "catalogue_version": "5671db8a377548ea1df034b40429dbe00298f7127485eac2d6810d6771efe03a",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 18214,
+  "implemented_total": 18221,
   "token_definitions": 484,
   "emblem_definitions": 68,
   "adventure_definitions": 116,
@@ -145354,8 +145354,8 @@
     {
       "name": "Brain Maggot",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/brain_maggot.rs",
       "set": "jou"
     },
@@ -145690,8 +145690,8 @@
     {
       "name": "King Macar, the Gold-Cursed",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/king_macar_the_gold_cursed.rs",
       "set": "jou"
     },
@@ -145706,8 +145706,8 @@
     {
       "name": "Knowledge and Power",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/knowledge_and_power.rs",
       "set": "jou"
     },
@@ -145722,8 +145722,8 @@
     {
       "name": "Launch the Fleet",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/launch_the_fleet.rs",
       "set": "jou"
     },
@@ -145850,8 +145850,8 @@
     {
       "name": "Prophetic Flamespeaker",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/prophetic_flamespeaker.rs",
       "set": "jou"
     },
@@ -145954,8 +145954,8 @@
     {
       "name": "Setessan Tactics",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/setessan_tactics.rs",
       "set": "jou"
     },
@@ -146130,8 +146130,8 @@
     {
       "name": "Worst Fears",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/jou/worst_fears.rs",
       "set": "jou"
     }
