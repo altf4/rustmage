@@ -75,9 +75,11 @@ fn erebos_pays_life_up_front_and_cannot_pay_more_than_its_controllers_life() {
     let mut countered = g.clone();
     let ability = g.state.stack[0].id;
     act(&mut countered, Action::Pass);
-    let counter = put(&mut countered, Q, "Spider-Sense", Hand);
+    let counter = put(&mut countered, Q, "Disallow", Hand);
     cast(&mut countered, counter, Some(Target::Stack(ability)));
     settle(&mut countered);
+    assert!(countered.state.stack.is_empty());
+    assert_eq!(countered.object_view(god).zone, Battlefield);
     assert_eq!(countered.state.players[P.index()].life, 18);
     assert_eq!(countered.state.players[P.index()].cards_drawn_this_turn, 0);
     settle(&mut g);
