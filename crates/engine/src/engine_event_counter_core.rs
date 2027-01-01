@@ -127,24 +127,12 @@ impl Game {
         {
             return;
         }
-        let dealers: Vec<_> = self
-            .state
-            .stack
+        // Count each actual spell once in this simultaneous batch, even
+        // when the damage instruction comes from a delayed ability.
+        let dealers: std::collections::BTreeSet<_> = events
             .iter()
-            .chain(
-                self.state
-                    .resolving
-                    .iter()
-                    .map(|resolution| &resolution.item),
-            )
-            .filter(|spell| spell.kind == StackKind::Spell)
-            .filter_map(|spell| {
-                let source = spell.source?;
-                events
-                    .iter()
-                    .any(|event| event.amount > 0 && event.source.reference == source.object)
-                    .then_some((spell.controller, source.object))
-            })
+            .filter(|event| event.amount > 0 && event.source.facts.spell)
+            .map(|event| (event.source.controller, event.source.reference))
             .collect();
         if dealers.is_empty() {
             return;

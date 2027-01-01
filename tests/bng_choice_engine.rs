@@ -335,7 +335,7 @@ fn sacrifice_x_activation_locks_graveyard_targets_before_its_distinct_payments()
         object: game.object_ref(id),
     };
     let (self_cost, first, second) = (cost(source), cost(cost_a), cost(cost_b));
-    while matches!(game.state.pending, Pending::CastCosts { .. }) {
+    if matches!(game.state.pending, Pending::CastCosts { .. }) {
         choose(&mut game, |a| matches!(a, Action::ChooseCastCost { .. }));
     }
     reject(&mut game, self_cost);
@@ -617,7 +617,7 @@ fn sacrifice_count_activation_can_auto_pay_mana_without_choosing_the_creature() 
         5
     );
     assert_eq!(game.object_view(donor).zone, Zone::Battlefield);
-    while matches!(game.state.pending, Pending::CastCosts { .. }) {
+    if matches!(game.state.pending, Pending::CastCosts { .. }) {
         choose(&mut game, |action| {
             matches!(action, Action::ChooseCastCost { .. })
         });
