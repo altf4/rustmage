@@ -71,5 +71,9 @@
     "response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
     "oracle_text_sha256": "2fa82764d816a45cd60efe825de6770ae700d6f279882624b63f67c80cbba222"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "jou_white_blue_enchantment_cards::naiads_protect_a_creature_from_blocks_on_entry_and_another_enchantment_until_cleanup",
+    "jou_white_blue_enchantment_cards::siren_gains_control_in_time_for_the_stolen_naiads_constellation"
+  ]
 }

@@ -103,6 +103,7 @@
   },
   "complete": true,
   "rules_tests": [
-    "jou_white_blue_attachment_cards::bestow_prices_three_auras_and_preserves_the_creature_on_failed_or_ended_attachment"
+    "jou_white_blue_attachment_cards::bestow_prices_three_auras_and_preserves_the_creature_on_failed_or_ended_attachment",
+    "jou_white_blue_enchantment_cards::siren_gains_control_in_time_for_the_stolen_naiads_constellation"
   ]
 }

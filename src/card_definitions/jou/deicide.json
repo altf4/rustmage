@@ -86,5 +86,8 @@
     "response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
     "oracle_text_sha256": "de10b0f6d0a16701c9ff94debc81c2768a650fe79d00aff459f5b1c8c5c7675e"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "jou_white_blue_enchantment_cards::deicide_exiles_the_enchantment_then_uses_the_exiled_card_and_former_controllers_zones"
+  ]
 }

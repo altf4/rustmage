@@ -96,5 +96,8 @@
     "response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
     "oracle_text_sha256": "f19aee276b75d47fd4e910f2f8df00b92d55c6328e2c29bdd6c35f4ecc52a174"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "jou_white_blue_enchantment_cards::scourge_counts_current_islands_and_returns_only_opposing_creatures_at_the_live_threshold"
+  ]
 }

@@ -66,5 +66,8 @@
     "response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
     "oracle_text_sha256": "adcb270f48a7b15c92092f4d168784507d49a1740454fa100bc52f94f044df93"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "jou_white_blue_enchantment_cards::skybind_can_exile_a_land_or_borrowed_creature_and_returns_only_the_original_exile"
+  ]
 }

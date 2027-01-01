@@ -71,5 +71,8 @@
     "response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
     "oracle_text_sha256": "f7a489e3c6bb40fc67c18ddac2a9aa284b34784125846b7258e9f81aa6f5d2df"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "jou_white_blue_enchantment_cards::chimera_requires_a_controlled_enchantment_at_our_upkeep_including_itself"
+  ]
 }

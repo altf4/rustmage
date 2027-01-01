@@ -101,5 +101,8 @@
     "response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
     "oracle_text_sha256": "99fefc387ce952d4640f8d745495aef88c5630416e7118e1c45adf732180be61"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "jou_white_blue_enchantment_cards::dakra_publicly_reveals_both_tops_before_one_choice_between_graveyards_and_draws"
+  ]
 }
