@@ -16,6 +16,7 @@ fn follows_first_public_source_move(item: &SpellView) -> bool {
                         Instruction::ReturnSourceFromFirstPublicZoneToHand
                             | Instruction::ReturnDepartedSourceTransformedAttachedToTargetPlayer
                             | Instruction::ReturnDepartedSourceTransformedUnderControl
+                            | Instruction::ScheduleNextEndStepWithEntryAndDepartedSource { .. }
                     )
                 })
             }),
@@ -51,6 +52,27 @@ impl Game {
         }
         if let Some(resolution) = &mut self.state.resolving {
             bind(&mut resolution.item, events);
+        }
+    }
+    pub(super) fn return_delayed_source_attached_to_entry(&mut self, item: &SpellView) {
+        let Some(entrant) = item.event_object.as_ref().map(|event| event.object) else {
+            return;
+        };
+        if !self.on_battlefield(entrant.card) || self.object_ref(entrant.card) != entrant {
+            return;
+        }
+        let moves: Vec<_> = self
+            .departed_source_entries(item, Zone::Graveyard, false, Some(item.controller))
+            .map(|mut entry| {
+                // This is a specified, nontargeting attachment. Entry processing
+                // checks enchant restrictions and protection after replacements.
+                entry.specified_attachment =
+                    Some(entries::EntryAttachmentTarget::Permanent(entrant));
+                entry
+            })
+            .collect();
+        if !moves.is_empty() {
+            self.stage_entries(moves, None);
         }
     }
     pub(super) fn return_departed_source_transformed_attached(

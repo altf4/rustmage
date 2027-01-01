@@ -61,6 +61,22 @@ impl Game {
         self.push_delayed_step(packet, step, relation, expires_turn);
     }
 
+    pub(super) fn schedule_next_end_step_with_entry_and_departed_source(
+        &mut self,
+        item: &SpellView,
+        ability: u16,
+    ) {
+        let Some(entrant) = self.captured_entry_result() else {
+            return;
+        };
+        let mut packet = self.delayed_step_packet(item, ability, [entrant]);
+        // Keep the Aura's movement distinct from the creature's death. The
+        // original return link has already been used by the creating ability.
+        packet.return_link = None;
+        packet.source_move = item.source_move.clone();
+        self.push_delayed_step(packet, TriggerStep::End, CastRelation::Any, None);
+    }
+
     pub(super) fn schedule_step_for_target_player(
         &mut self,
         item: &SpellView,

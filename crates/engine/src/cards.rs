@@ -6496,6 +6496,13 @@ pub enum Instruction {
     ScheduleNextEndStepWithDepartedSource {
         ability: u16,
     },
+    /// Pair the actual battlefield result of CaptureEntryResult with this source's
+    /// own departure, including an Aura put into the graveyard by a state-based action.
+    ScheduleNextEndStepWithEntryAndDepartedSource {
+        ability: u16,
+    },
+    /// Return that exact graveyard source attached to the remembered entrant.
+    ReturnDelayedSourceAttachedToEntry,
     RemoveDelayedObjectCounters {
         kind: CounterKind,
         amount: u32,

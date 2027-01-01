@@ -11380,6 +11380,12 @@ impl Game {
                 Instruction::ReturnDelayedObjectsTransformed => {
                     self.return_delayed_objects_transformed(&item);
                 }
+                Instruction::ScheduleNextEndStepWithEntryAndDepartedSource { ability } => {
+                    self.schedule_next_end_step_with_entry_and_departed_source(&item, ability);
+                }
+                Instruction::ReturnDelayedSourceAttachedToEntry => {
+                    self.return_delayed_source_attached_to_entry(&item);
+                }
                 Instruction::ScheduleStepWithEntryResult {
                     step,
                     relation,
