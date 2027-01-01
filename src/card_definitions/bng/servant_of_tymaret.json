@@ -76,5 +76,8 @@
     "response_sha256": "56b2c0be533223c346a29e12ef53aff4e6d31e37588e69783646ae456b2dabb1",
     "oracle_text_sha256": "93bdc5993ac6b54a0ffbbc66c44257cfa850e02eeea41263c082d24099cb16e8"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "bng_black_red_inspired_cards::servant_taps_only_when_regenerated_and_gains_the_actual_life_lost_on_untap"
+  ]
 }

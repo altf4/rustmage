@@ -56,5 +56,9 @@
     "response_sha256": "56b2c0be533223c346a29e12ef53aff4e6d31e37588e69783646ae456b2dabb1",
     "oracle_text_sha256": "57f8a27d1ea44f4a0c42a0dda37584f507a4f3ba97892eb0c10ca1b9ee2c823e"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "bng_black_red_inspired_cards::sanguimancy_samples_black_devotion_on_resolution_and_fate_unraveler_sees_each_draw",
+    "bng_black_red_inspired_cards::lich_replaces_sanguimancy_draw_without_preventing_life_loss_or_triggering_unraveler"
+  ]
 }

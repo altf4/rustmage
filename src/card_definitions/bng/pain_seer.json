@@ -56,5 +56,8 @@
     "response_sha256": "56b2c0be533223c346a29e12ef53aff4e6d31e37588e69783646ae456b2dabb1",
     "oracle_text_sha256": "ef6d7a1dfe8cb2faa100ad1a87dc743c74c9c81394f7bf1b8b6ba5c0572f443b"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "bng_black_red_inspired_cards::pain_seer_reveals_but_never_draws_including_zero_and_variable_costs"
+  ]
 }

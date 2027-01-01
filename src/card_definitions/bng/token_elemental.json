@@ -41,5 +41,8 @@
     "response_sha256": "5a9e9120b7038609f375ddf62621aec7df8464470489693d1e0352de00dd334f",
     "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "bng_black_red_inspired_cards::pseudamma_and_nyx_smith_offer_payment_on_a_real_untap_and_make_copiable_tokens"
+  ]
 }

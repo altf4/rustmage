@@ -81,5 +81,8 @@
     "response_sha256": "56b2c0be533223c346a29e12ef53aff4e6d31e37588e69783646ae456b2dabb1",
     "oracle_text_sha256": "c6b6c26bb736fce525ccfaeb003cc1a3a3e9e9b83bbb3b3203325fd9d4ffe281"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "bng_black_red_inspired_cards::warchanters_upkeep_trigger_can_grant_itself_or_an_ally_intimidate_for_one_turn"
+  ]
 }
