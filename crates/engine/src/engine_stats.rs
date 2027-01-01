@@ -739,6 +739,7 @@ impl Game {
                 | F::OpponentCausedDiscardMayRevealToLibraryTop
                 | F::GrantMadnessToOwnedVampireCreatures
                 | F::OpponentGraveyardLandPlaysProhibited
+                | F::ControllerLandPlaysProhibited
                 | F::GraveyardPermanentEntryProhibited
                 | F::GraveyardCreatureEntryProhibited
                 | F::CastFromGraveyardProhibited

@@ -935,14 +935,7 @@ impl Game {
                         sorcery
                             && !*land_plays_prohibited
                                 .get_or_init(|| graveyard_land_plays_prohibited(self, actor))
-                            && (!self.state.land_played
-                                || self
-                                    .continuous_land_plays(actor)
-                                    .checked_add(
-                                        self.state.players[actor.index()].extra_land_plays_granted,
-                                    )
-                                    .capacity("land allowance exhausted")
-                                    > self.state.continuous_land_plays_used)
+                            && self.land_play_available(actor)
                     } else {
                         !object.card.is_land()
                             && !casting_prohibited
@@ -2483,12 +2476,7 @@ impl Game {
                 && (origin != Zone::Graveyard || !graveyard_land_plays_prohibited(self, player))
                 && !ability_world::CharacteristicWorld::direct_entry_prohibited(self, object.card)
                 && self.state.active == player
-                && (!self.state.land_played
-                    || self
-                        .continuous_land_plays(player)
-                        .checked_add(self.state.players[player.index()].extra_land_plays_granted)
-                        .capacity("land allowance exhausted")
-                        > self.state.continuous_land_plays_used)
+                && self.land_play_available(player)
             {
                 if physical.is_land() && emit(Action::PlayLand { card: object.card }) {
                     return true;

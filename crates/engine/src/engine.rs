@@ -8625,12 +8625,7 @@ impl Game {
                                 || self.can_play_exiled_land(actor, card)
                                 || self.has_graveyard_cast(actor, card, GraveyardCastKind::Play)
                                 || self.can_play_static_land(actor, card))
-                            && (!s.land_played
-                                || self
-                                    .continuous_land_plays(actor)
-                                    .checked_add(s.players[actor.index()].extra_land_plays_granted)
-                                    .capacity("land allowance exhausted")
-                                    > s.continuous_land_plays_used)
+                            && self.land_play_available(actor)
                             && emit(Action::PlayLand { card })
                         {
                             return true;
@@ -9019,12 +9014,7 @@ impl Game {
                             continue;
                         }
                         if sorcery
-                            && (!s.land_played
-                                || self
-                                    .continuous_land_plays(actor)
-                                    .checked_add(s.players[actor.index()].extra_land_plays_granted)
-                                    .capacity("land allowance exhausted")
-                                    > s.continuous_land_plays_used)
+                            && self.land_play_available(actor)
                             && emit(Action::PlayLand { card })
                         {
                             return true;
@@ -10869,6 +10859,9 @@ impl Game {
                 permanent_type: PermanentType::Land,
                 ..
             } => {
+                if !self.land_play_available(actor) {
+                    return Err(Error::IllegalAction);
+                }
                 let (action, land_face) = match action {
                     Action::PlayPermittedLandBack { object, permission } => (
                         Self::permitted_land_play(object, permission, CastFace::Normal),
@@ -20264,9 +20257,21 @@ impl Game {
     fn no_maximum_hand_size(&self, player: Player) -> bool {
         self.maximum_hand_size(player).is_none()
     }
-    fn continuous_land_plays(&self, player: Player) -> u64 {
-        ability_evaluation::continuous_land_plays(self, player, || {
-            self.count_continuous_land_plays(player)
+    /// Shared by ordinary plays and explicit instructions to play a card
+    /// during resolution. Timing and permission to use a zone are separate.
+    fn land_play_available(&self, player: Player) -> bool {
+        ability_evaluation::land_play_available(self, player, || {
+            !cast_origins::has_fragment(self, player, |fragment| {
+                matches!(
+                    fragment,
+                    crate::cards::StaticAbilityFragment::ControllerLandPlaysProhibited
+                )
+            }) && (!self.state.land_played
+                || self
+                    .count_continuous_land_plays(player)
+                    .checked_add(self.state.players[player.index()].extra_land_plays_granted)
+                    .capacity("land allowance exhausted")
+                    > self.state.continuous_land_plays_used)
         })
     }
 

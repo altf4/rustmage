@@ -356,6 +356,8 @@ pub enum StaticAbilityFragment {
     GrantMadnessToOwnedVampireCreatures,
     /// No opposing player can play a land from any graveyard.
     OpponentGraveyardLandPlaysProhibited,
+    /// Prevent land plays from every zone, without preventing land entries.
+    ControllerLandPlaysProhibited,
     /// Permanent cards cannot move directly from any graveyard to the battlefield.
     GraveyardPermanentEntryProhibited,
     /// Creature cards cannot move directly from graveyards to the battlefield.

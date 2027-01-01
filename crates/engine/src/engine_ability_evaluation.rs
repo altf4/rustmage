@@ -75,7 +75,7 @@ struct Layers {
     noncreature_artifact_mana_values: Option<[i128; 2]>,
     hand_card_counts: Option<[usize; 2]>,
     hand_kinds: Option<[u16; 2]>,
-    continuous_land_plays: [Option<u64>; 2],
+    land_play_available: [Option<bool>; 2],
     controlled_creature_powers: [Option<Rc<ControlledCreaturePowers>>; 2],
     zero_cycling_mana: [Option<bool>; 2],
     controlled_land_mana_types: [Option<[u8; 3]>; 2],
@@ -207,7 +207,7 @@ pub(super) fn during_visit<T>(
             noncreature_artifact_mana_values: None,
             hand_card_counts: None,
             hand_kinds: None,
-            continuous_land_plays: [None; 2],
+            land_play_available: [None; 2],
             controlled_creature_powers: [None, None],
             zero_cycling_mana: [None; 2],
             controlled_land_mana_types: [None; 2],
@@ -1056,20 +1056,20 @@ impl Game {
     }
 }
 
-pub(super) fn continuous_land_plays(
+pub(super) fn land_play_available(
     game: &Game,
     player: Player,
-    count: impl FnOnce() -> u64,
-) -> u64 {
+    check: impl FnOnce() -> bool,
+) -> bool {
     let seat = player.index();
-    if let Some(allowance) = current(game, |layers| layers.continuous_land_plays[seat]).flatten() {
-        return allowance;
+    if let Some(available) = current(game, |layers| layers.land_play_available[seat]).flatten() {
+        return available;
     }
-    let allowance = count();
+    let available = check();
     current(game, |layers| {
-        layers.continuous_land_plays[seat] = Some(allowance)
+        layers.land_play_available[seat] = Some(available)
     });
-    allowance
+    available
 }
 
 /// Hand quantities are keyed to the exact Board, Funding or Cast view.
