@@ -113,6 +113,15 @@ impl Game {
         let source = item.source.or_rollback("adventure spell has a source");
         let mut before = self.object_view(source.id);
         if before.zone == Zone::Stack && before.reference == source.object {
+            // Use live spell grants at departure. After a packet is popped,
+            // an inset spell may already read as the physical card again.
+            if before.card != source.card {
+                before.keywords = self.characteristic_query().proposed_spell_keywords(
+                    item.controller,
+                    source.card,
+                    source.facts.granted_subtypes,
+                );
+            }
             before.card = source.card;
             before.name = source.card.name();
             before.source_mana_value = item.mana_value();
@@ -122,7 +131,6 @@ impl Game {
                 self.spell_face_kinds(source.object, source.card),
             );
             before.colors = characteristic_layers::stack_colors(self, source.id, source.card);
-            before.keywords = item.source_keywords;
             before.power = 0;
             before.toughness = 0;
         }
