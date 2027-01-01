@@ -1082,3 +1082,37 @@ fn a_blocker_with_an_extra_slot_must_satisfy_both_lures_outside_the_score_table(
         &[(defender, first), (defender, second)]
     );
 }
+
+#[test]
+fn two_menace_lures_can_share_an_eligible_defender_but_need_distinct_pairs() {
+    let aura = Card::from_name("Pacifism").unwrap();
+    let _rules = fixture_rules::activate(&[(aura, &LURE)]);
+    let mut game = scenario(P);
+    let mut attackers: Vec<_> = (0..7)
+        .map(|_| put(&mut game, P, "Goblin Piker", Zone::Battlefield))
+        .collect();
+    let [ground, flying] = ["Skyscythe Engulfer", "Wind Drake"].map(|name| {
+        let target = put(&mut game, P, name, Zone::Battlefield);
+        let source = spawn(&mut game, P, aura, Zone::Battlefield);
+        game.state.objects[source as usize].attached_to = Some(game.object_ref(target));
+        let mace = put(&mut game, P, "Ravager's Mace", Zone::Battlefield);
+        assert!(game.attach_equipment(game.object_ref(mace), game.object_ref(target)));
+        attackers.push(target);
+        target
+    });
+    let spider = put(&mut game, Q, "Giant Spider", Zone::Battlefield);
+    let bears = [(); 2].map(|_| put(&mut game, Q, "Bear Cub", Zone::Battlefield));
+    let drake = put(&mut game, Q, "Wind Drake", Zone::Battlefield);
+    combat(&mut game, &attackers);
+    for blocker in bears {
+        act(&mut game, block(blocker, ground));
+    }
+    let mut wrong = game.clone();
+    act(&mut wrong, block(spider, ground));
+    act(&mut wrong, block(drake, attackers[0]));
+    reject(&mut wrong, Action::FinishBlockers);
+    branch(&mut game, block(spider, flying));
+    branch(&mut game, block(drake, flying));
+    branch(&mut game, Action::FinishBlockers);
+    assert_eq!(game.state.blocks.len(), 4);
+}
