@@ -826,6 +826,13 @@ fn scan(root: &Path) -> BTreeSet<String> {
         ),
         (
             "engine_combat_restrictions.rs",
+            "can_declare_attacker",
+            "static_combat_requirements",
+        ),
+        ("engine_combat_restrictions.rs", "new", "rows"),
+        ("engine_blocking.rs", "blocker_capacity", "step_guard"),
+        (
+            "engine_combat_restrictions.rs",
             "defender_attack_requirements",
             "relation_reads",
         ),

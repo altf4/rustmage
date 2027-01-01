@@ -11006,6 +11006,8 @@ pub enum Instruction {
     },
     /// Creatures without flying cannot block until cleanup.
     ProhibitNonflyingBlocksThisTurn,
+    /// Only nonfliers controlled by an opponent of the resolving controller.
+    ProhibitOpposingNonflyingBlocksThisTurn,
     ProhibitBlocksWithColorsThisTurn(u8),
     ProhibitMonocoloredBlocksThisTurn,
     /// Check each would-be blocker's live characteristics at declaration.

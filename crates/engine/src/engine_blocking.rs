@@ -582,9 +582,21 @@ impl Game {
             .definition
             .static_fragments()
         {
-            if let StaticAbilityFragment::BlockAdditionalAttackers(extra) = *fragment
-                && self
-                    .continuous_fragment_available(blocker, |active| std::ptr::eq(active, fragment))
+            let extra = match *fragment {
+                StaticAbilityFragment::BlockAdditionalAttackers(extra) => extra,
+                StaticAbilityFragment::BlockAdditionalAttackersWhen { amount, condition }
+                    if self.step_guard(
+                        crate::cards::StepGuard::at_least(condition, 1),
+                        self.state.objects[blocker as usize].controller,
+                        object,
+                        self.state.objects[blocker as usize].tapped,
+                    ) =>
+                {
+                    Some(amount)
+                }
+                _ => continue,
+            };
+            if self.continuous_fragment_available(blocker, |active| std::ptr::eq(active, fragment))
             {
                 let Some(extra) = extra else {
                     return limit;

@@ -859,6 +859,8 @@ impl Game {
                 | F::ControlledCreaturesAttackEachCombat
                 | F::CantAttackAlone
                 | F::AttackRequiresDefenderEnchantment
+                | F::AttackRequiresDefenderLandType(_)
+                | F::CannotAttackDuringExtraTurns
                 | F::CantBlockAlone
                 | F::FlyingCombatRestriction
                 | F::FlyingCannotAttackControllerOrPlaneswalkers

@@ -1,6 +1,6 @@
 //! Continuous restrictions are checked when declaring attackers and blockers.
 use super::*;
-use crate::cards::{BATTLE_KIND, CREATURE_KIND, PLANESWALKER_KIND};
+use crate::cards::{BATTLE_KIND, BasicLandType, CREATURE_KIND, LAND_KIND, PLANESWALKER_KIND};
 
 #[path = "engine_attack_defender_requirements.rs"]
 mod defender_requirements;
@@ -22,6 +22,9 @@ pub(super) struct StaticCombatRequirements {
     required_types: [std::collections::BTreeSet<&'static str>; 2],
     needs_enchantment: linear::IdSet,
     defender_qualifies: [bool; 2],
+    required_land_types: linear::IdMap<u8>,
+    defender_land_types: [u8; 2],
+    cannot_attack_now: linear::IdSet,
     // The keys come from printed subtype predicates. More copies of a
     // provider only update the corresponding counts and exact exceptions.
     subtypes: std::collections::BTreeMap<&'static str, SubtypeRequirements>,
@@ -38,6 +41,12 @@ impl StaticCombatRequirements {
         use crate::cards::StaticAbilityFragment as F;
         use ability_world::CharacteristicWorld;
         let mut rules = Self::default();
+        let mut wanted_lands = 0u8;
+        let extra_turn = game
+            .state
+            .turn_schedule
+            .as_ref()
+            .is_some_and(|s| s.current.is_some());
         let query = std::cell::LazyCell::new(|| game.characteristic_query());
         for &provider in legality_work::rows(&game.state.static_sources) {
             if !game.on_battlefield(provider) {
@@ -65,6 +74,8 @@ impl StaticCombatRequirements {
                             | F::AttachedCreatureCantAttackAlone
                             | F::CantAttackAlone
                             | F::AttackRequiresDefenderEnchantment
+                            | F::AttackRequiresDefenderLandType(_)
+                            | F::CannotAttackDuringExtraTurns
                             | F::ControlledAttacksRequireSubtype(_)
                     )
                 }) {
@@ -78,6 +89,16 @@ impl StaticCombatRequirements {
                         }
                         F::AttackRequiresDefenderEnchantment => {
                             rules.needs_enchantment.insert(provider);
+                        }
+                        F::AttackRequiresDefenderLandType(kind) => {
+                            let bit = 1u8 << kind.index();
+                            *rules.required_land_types.entry(u128::from(provider)) |= bit;
+                            wanted_lands |= bit;
+                        }
+                        F::CannotAttackDuringExtraTurns => {
+                            if extra_turn {
+                                rules.cannot_attack_now.insert(provider);
+                            }
                         }
                         F::CantAttackAlone => {
                             rules.company.insert(provider);
@@ -123,6 +144,26 @@ impl StaticCombatRequirements {
                             }
                         }
                         _ => unreachable!(),
+                    }
+                }
+            }
+        }
+        if wanted_lands != 0 {
+            // At most five live subtype checks per land, independent of the
+            // number of attackers, planeswalkers or protected battles.
+            for (index, object) in legality_work::rows(&game.state.objects).iter().enumerate() {
+                let found = &mut rules.defender_land_types[object.controller.index()];
+                let id = index as CardId;
+                if object.zone != Zone::Battlefield
+                    || *found == wanted_lands
+                    || query.kinds(id) & LAND_KIND == 0
+                {
+                    continue;
+                }
+                for kind in BasicLandType::ALL {
+                    let bit = 1u8 << kind.index();
+                    if wanted_lands & !*found & bit != 0 && game.has_subtype(id, kind.name()) {
+                        *found |= bit;
                     }
                 }
             }
@@ -908,7 +949,12 @@ impl Game {
                 let rules = ability_evaluation::static_combat_requirements(self);
                 let required = &rules.required_types[actor.index()];
                 legality_work::charge(required.len());
-                (!rules.needs_enchantment.contains(id) || rules.defender_qualifies[actor.other().index()])
+                let defender = actor.other().index();
+                !rules.cannot_attack_now.contains(id)
+                    && rules.required_land_types.get(u128::from(id)).is_none_or(|&types| {
+                        types & !rules.defender_land_types[defender] == 0
+                    })
+                    && (!rules.needs_enchantment.contains(id) || rules.defender_qualifies[defender])
                     && required.iter().all(|&kind| self.has_subtype(id, kind))
             }
     }
@@ -2531,8 +2577,11 @@ impl Game {
                 || rules
                     .and_then(|rules| rules.blocker_keywords_prohibited_this_turn)
                     .is_some_and(|prohibited| keywords.intersects(prohibited))
-                || (rules.is_some_and(|rules| rules.nonflying_cannot_block_this_turn)
-                    && !keywords.contains(Keywords::FLYING))
+                || (rules.is_some_and(|rules| {
+                    rules.nonflying_cannot_block_this_turn
+                        || rules.nonflying_block_prohibited_by_controller
+                            [self.state.objects[id as usize].controller.index()]
+                }) && !keywords.contains(Keywords::FLYING))
             {
                 return true;
             }

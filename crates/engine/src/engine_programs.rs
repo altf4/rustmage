@@ -16121,6 +16121,12 @@ impl Game {
                         .get_or_insert_with(Default::default)
                         .nonflying_cannot_block_this_turn = true;
                 }
+                Instruction::ProhibitOpposingNonflyingBlocksThisTurn => {
+                    self.state
+                        .combat_rules
+                        .get_or_insert_with(Default::default)
+                        .nonflying_block_prohibited_by_controller[item.controller.other().index()] = true;
+                }
                 Instruction::ProhibitBlocksWithKeywordsThisTurn(keywords) => {
                     let rules = self.state.combat_rules.get_or_insert_with(Default::default);
                     let prohibited = rules.blocker_keywords_prohibited_this_turn;

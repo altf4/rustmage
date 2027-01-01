@@ -612,6 +612,11 @@ pub enum StaticAbilityFragment {
     },
     /// An unlimited permission has no numerical bonus.
     BlockAdditionalAttackers(Option<u16>),
+    /// Extra blocker capacity while a condition on this source is true.
+    BlockAdditionalAttackersWhen {
+        amount: u16,
+        condition: StatValue,
+    },
     /// Each creature its controller controls can block this many extra attackers.
     ControlledAdditionalBlocks(u16),
     /// The permanent bearing this attachment can block additional attackers.
@@ -1542,6 +1547,10 @@ pub enum StaticAbilityFragment {
     CantAttackAlone,
     /// The defending player must control an enchantment or an enchanted permanent.
     AttackRequiresDefenderEnchantment,
+    /// The defending player must control a land of this basic land type.
+    AttackRequiresDefenderLandType(BasicLandType),
+    /// Applies to a declaration, never to a creature put into play attacking.
+    CannotAttackDuringExtraTurns,
     /// The source cannot be the sole declared blocking creature.
     CantBlockAlone,
     /// Source attacks every combat when independently able to attack.

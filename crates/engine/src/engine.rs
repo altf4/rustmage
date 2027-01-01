@@ -4870,6 +4870,9 @@ pub struct Observation {
     pub blocker_power_ceiling_by_controller_this_turn: Option<[Option<u128>; 2]>,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub nonflying_cannot_block_this_turn: bool,
+    /// Until cleanup, indexed by the current controller of the blocker.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub nonflying_block_prohibited_by_controller: Option<[bool; 2]>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub blocker_colors_prohibited_this_turn: Option<u8>,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
@@ -16570,6 +16573,7 @@ impl Game {
             rules.cannot_block_this_turn = [false; 2];
             rules.blocker_power_ceiling_by_controller_this_turn = [None; 2];
             rules.nonflying_cannot_block_this_turn = false;
+            rules.nonflying_block_prohibited_by_controller = [false; 2];
             rules.blocker_colors_prohibited_this_turn = 0;
             rules.monocolored_cannot_block_this_turn = false;
             rules.greater_toughness_cannot_block_this_turn = false;
@@ -18423,6 +18427,11 @@ impl Game {
                 .combat_rules
                 .as_ref()
                 .is_some_and(|rules| rules.nonflying_cannot_block_this_turn),
+            nonflying_block_prohibited_by_controller: s
+                .combat_rules
+                .as_ref()
+                .map(|rules| rules.nonflying_block_prohibited_by_controller)
+                .filter(|&seats| seats != [false; 2]),
             blocker_keywords_prohibited_this_turn: s
                 .combat_rules
                 .as_ref()
