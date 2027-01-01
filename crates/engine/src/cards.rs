@@ -7152,6 +7152,7 @@ pub enum Instruction {
     /// The source damages the target creature as that creature deals its power to your player.
     DamageTargetAndTakeItsPowerDamage(u16),
     DamageTargetAndControllerByRandomHandManaValue,
+    /// In one batch, damage each target and the controller of the resolving spell or ability.
     DamageTargetAndController {
         damage: i32,
         controller_damage: i32,
@@ -7210,6 +7211,8 @@ pub enum Instruction {
     BoostBearerAndSharedTypes(EquipmentSpec),
     /// The resolving source damages the permanent it is or was attached to.
     DamageAttachedPermanent(i32),
+    /// The resolving ability's source deals damage to its exact battlefield incarnation.
+    DamageSource(i32),
     CreateRolesMatching {
         token: Card,
         filter: CreatureFilter,

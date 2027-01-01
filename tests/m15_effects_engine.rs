@@ -382,3 +382,108 @@ fn wide_batches_skip_unrelated_equipment_and_emblem_providers() {
         );
     }
 }
+
+#[test]
+fn damage_to_target_and_you_is_one_batch_and_requires_a_legal_target() {
+    const DEVIL: CardRules = CardRules {
+        effect: Effect::Creature(1, 1),
+        keywords: Keywords::LIFELINK,
+        triggers: &[TriggeredAbility {
+            condition: TriggerCondition::SelfEnters,
+            targets: one(TargetRule::CREATURE),
+            program: &[Instruction::DamageTargetAndController {
+                damage: 1,
+                controller_damage: 1,
+            }],
+        }],
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &DEVIL)]);
+    let mut game = scenario(P);
+    let watcher = put(&mut game, P, "Ajani's Pridemate", Zone::Battlefield);
+    let subject = put(&mut game, Q, "Hill Giant", Zone::Battlefield);
+    let source = spawn(&mut game, P, Card::GrizzlyBears, Zone::Hand);
+    cast(&mut game, source, None);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    let target = |id| Action::ChooseTarget {
+        target: Target::Card(id),
+    };
+    assert!(game.legal_actions().contains(&target(source)));
+    reject(&mut game, Action::FinishTargets);
+    choose_and_restore(&mut game, target(subject));
+    let mut stale = game.clone();
+    stale.move_object(subject, Zone::Hand);
+    stale.move_object(subject, Zone::Battlefield);
+    settle(&mut stale);
+    assert_eq!(stale.state.players[P.index()].life, 20);
+    assert_eq!(stale.object_view(subject).damage, 0);
+    assert_eq!(stale.counter_count(watcher, CounterKind::PlusOne), 0);
+
+    let mut stolen = game.clone();
+    stolen.change_controller(stolen.object_ref(source), Q);
+    settle(&mut stolen);
+    assert_eq!(stolen.state.players[P.index()].life, 19);
+    assert_eq!(stolen.state.players[Q.index()].life, 22);
+    assert_eq!(stolen.object_view(subject).damage, 1);
+
+    settle(&mut game);
+    assert_eq!(game.state.players[P.index()].life, 21);
+    assert_eq!(game.state.players[Q.index()].life, 20);
+    assert_eq!(game.object_view(subject).damage, 1);
+    assert_eq!(game.counter_count(watcher, CounterKind::PlusOne), 1);
+}
+
+#[test]
+fn coin_loss_damages_only_the_original_source_and_replays_after_departure() {
+    const UPKEEP: CardRules = CardRules {
+        effect: Effect::Creature(1, 2),
+        triggers: &[TriggeredAbility::untargeted(
+            TriggerCondition::YOUR_UPKEEP,
+            &[
+                Instruction::create_tokens(Card::from_catalogue_id(5302), 1),
+                Instruction::IfCoinFlipWon { skip: 1 },
+                Instruction::Skip(1),
+                Instruction::DamageSource(2),
+            ],
+        )],
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &UPKEEP)]);
+    let mut initial = scenario(P);
+    let id = spawn(&mut initial, P, Card::GrizzlyBears, Zone::Battlefield);
+    initial.begin_step(Step::Upkeep);
+    initial.prepare_triggers();
+    act(&mut initial, Action::Pass);
+    let mut seen = [false; 2];
+    for _ in 0..32 {
+        let mut game = initial.clone();
+        let face = initial.state.rng.below(2) as usize;
+        if std::mem::replace(&mut seen[face], true) {
+            continue;
+        }
+        let mut blinked = game.clone();
+        blinked.move_object(id, Zone::Exile);
+        blinked.move_object(id, Zone::Battlefield);
+        choose_and_restore(&mut blinked, Action::Pass);
+        choose_and_restore(&mut game, Action::Pass);
+        for branch in [&game, &blinked] {
+            assert_eq!(branch.state.rng, initial.state.rng);
+            assert_eq!(branch.controlled_token_ids(P).count(), 1);
+        }
+        assert_eq!(blinked.object_view(id).zone, Zone::Battlefield);
+        assert_eq!(blinked.object_view(id).damage, 0);
+        assert_eq!(
+            game.object_view(id).zone,
+            if face == 0 {
+                Zone::Graveyard
+            } else {
+                Zone::Battlefield
+            }
+        );
+        if seen == [true; 2] {
+            break;
+        }
+    }
+    assert_eq!(seen, [true; 2]);
+}

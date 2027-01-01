@@ -18980,15 +18980,20 @@ impl Game {
                         resolution.pc += skip;
                     }
                 }
-                Instruction::DamageAttachedPermanent(amount) => {
-                    if let Some(attached) = item.attachment_reference(&self.state.objects)
-                        && self.on_battlefield(attached.card)
-                        && self.object_ref(attached.card) == attached
+                Instruction::DamageAttachedPermanent(amount) | Instruction::DamageSource(amount) => {
+                    let recipient = if matches!(instruction, Instruction::DamageSource(_)) {
+                        item.source.map(|source| source.object)
+                    } else {
+                        item.attachment_reference(&self.state.objects)
+                    };
+                    if let Some(recipient) = recipient
+                        && self.object_ref(recipient.card) == recipient
+                        && self.can_receive_damage(recipient.card)
                     {
                         let source = self.program_damage_source(&item);
                         self.apply_damage_batch(&[DamageEvent {
                             source,
-                            target: Target::Card(attached.card),
+                            target: Target::Card(recipient.card),
                             amount: i128::from(amount),
                             combat: false,
                             preventable: true,
