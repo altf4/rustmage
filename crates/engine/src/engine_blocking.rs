@@ -42,6 +42,14 @@ impl BlockSelections {
 }
 
 #[derive(Clone, Copy)]
+pub(super) struct BlockPrefix<'a> {
+    pub pairs: &'a [(CardId, CardId)],
+    pub selected: &'a BlockSelections,
+    pub taxes: &'a BlockTaxes,
+    pub cost: u32,
+}
+
+#[derive(Clone, Copy)]
 struct BlockCandidate {
     id: CardId,
     capacity: usize,
@@ -873,10 +881,7 @@ impl Game {
         &self,
         attacker: CardId,
         defenders: &[CardId],
-        prefix: &[(CardId, CardId)],
-        selected: &BlockSelections,
-        taxes: &BlockTaxes,
-        mut cost: u32,
+        prefix: BlockPrefix<'_>,
         fundable: &mut dyn FnMut(u32) -> bool,
     ) -> bool {
         if defenders.len() < self.minimum_blockers(attacker)
@@ -885,7 +890,13 @@ impl Game {
         {
             return false;
         }
-        let mut pairs = legality_work::rows(prefix).to_vec();
+        let BlockPrefix {
+            pairs,
+            selected,
+            taxes,
+            mut cost,
+        } = prefix;
+        let mut pairs = legality_work::rows(pairs).to_vec();
         let mut available = Vec::new();
         for &id in legality_work::rows(defenders) {
             let used = selected.used(id);
@@ -1123,12 +1134,15 @@ impl Game {
         &self,
         blocker: CardId,
         attacker: CardId,
-        prefix: &[(CardId, CardId)],
-        selected: &BlockSelections,
-        taxes: &BlockTaxes,
-        selected_cost: u32,
+        prefix: BlockPrefix<'_>,
         fundable: &mut dyn FnMut(u32) -> bool,
     ) -> Option<u32> {
+        let BlockPrefix {
+            pairs: prefix,
+            selected,
+            taxes,
+            cost: selected_cost,
+        } = prefix;
         let is_new = selected.used(blocker) == 0;
         let selected_count = selected.distinct_count() + usize::from(is_new);
         let selected_cost = selected_cost

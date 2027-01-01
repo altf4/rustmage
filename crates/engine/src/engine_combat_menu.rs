@@ -329,6 +329,12 @@ impl Game {
             &reserved[..]
         };
         let selected = reserved_index.as_ref().unwrap_or(&actual);
+        let prefix = blocking::BlockPrefix {
+            pairs: prefix,
+            selected,
+            taxes,
+            cost: selected_cost,
+        };
         let rules = ability_evaluation::static_combat_requirements(self);
         let mut all_allowed = [None; CLASSES];
         let mut started = legality_work::table(false, s.objects.len());
@@ -377,7 +383,7 @@ impl Game {
             && s.objects.len() > CLASSES
             && self.block_declaration_chooser() != s.active.other();
         let witnesses =
-            reserve.then(|| linear::IdSet::cards(&self.free_block_witnesses(&selected, taxes)));
+            reserve.then(|| linear::IdSet::cards(&self.free_block_witnesses(selected, taxes)));
         let mut remaining = witnesses.as_ref().map_or(0, linear::IdSet::len);
         let mut blockers = Groups::default();
         let mut rows: Vec<Vec<CardId>> = Vec::new();
@@ -414,15 +420,7 @@ impl Game {
                                 !actual.contains(blocker, attacker)
                             } else {
                                 *all_allowed[j].get_or_insert_with(|| {
-                                    self.can_start_all_blocks(
-                                        attacker,
-                                        defenders,
-                                        prefix,
-                                        selected,
-                                        taxes,
-                                        selected_cost,
-                                        fundable,
-                                    )
+                                    self.can_start_all_blocks(attacker, defenders, prefix, fundable)
                                 })
                             };
                             continue;
@@ -432,15 +430,7 @@ impl Game {
                             && (used == 0 || !selected.contains(blocker, attacker))
                             && self.can_block_eligible_pair(blocker, attacker)
                             && self
-                                .minimum_block_declaration_with(
-                                    blocker,
-                                    attacker,
-                                    prefix,
-                                    selected,
-                                    taxes,
-                                    selected_cost,
-                                    fundable,
-                                )
+                                .minimum_block_declaration_with(blocker, attacker, prefix, fundable)
                                 .is_some_and(&mut *fundable);
                     }
                 }
