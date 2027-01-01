@@ -958,3 +958,43 @@ fn wide_control_return_menu_bounds_projections_and_accepts_an_exact_late_proposa
     game.restore(&before).unwrap();
     assert_eq!(game.object_view(auras[64].card).attached_to, Some(target));
 }
+
+#[test]
+fn disjoint_lures_require_both_ground_and_flying_blockers_beyond_the_score_table() {
+    let aura = Card::from_name("Pacifism").unwrap();
+    let _rules = fixture_rules::activate(&[(aura, &LURE)]);
+    for (pikers, cubs) in [(7, 1), (1, 64)] {
+        let mut game = scenario(P);
+        let mut attackers: Vec<_> = (0..pikers)
+            .map(|_| put(&mut game, P, "Goblin Piker", Zone::Battlefield))
+            .collect();
+        let ground = put(&mut game, P, "Skyscythe Engulfer", Zone::Battlefield);
+        let flying = put(&mut game, P, "Wind Drake", Zone::Battlefield);
+        for target in [ground, flying] {
+            let source = spawn(&mut game, P, aura, Zone::Battlefield);
+            game.state.objects[source as usize].attached_to = Some(game.object_ref(target));
+            attackers.push(target);
+        }
+        let defenders: Vec<_> = (0..cubs)
+            .map(|_| put(&mut game, Q, "Bear Cub", Zone::Battlefield))
+            .collect();
+        let drake = put(&mut game, Q, "Wind Drake", Zone::Battlefield);
+        combat(&mut game, &attackers);
+        for id in defenders {
+            act(&mut game, block(id, ground));
+        }
+        let mut wrong = game.clone();
+        let assignment = block(drake, attackers[0]);
+        if wrong.legal_actions().contains(&assignment) {
+            act(&mut wrong, assignment);
+            Game::take_block_pair_checks();
+            reject(&mut wrong, Action::FinishBlockers);
+            assert!(Game::take_block_pair_checks() <= 2 * (192 + 2 * (cubs + 1)));
+        } else {
+            reject(&mut wrong, assignment);
+        }
+        branch(&mut game, block(drake, flying));
+        branch(&mut game, Action::FinishBlockers);
+        assert_eq!(game.state.blocks.len(), cubs + 1);
+    }
+}
