@@ -11,6 +11,7 @@ mod ktk_equipment_engine;
 mod ktk_exile_engine;
 mod ktk_graveyard_engine;
 mod ktk_morph_engine;
+mod ktk_permission_engine;
 mod ktk_reanimation_engine;
 mod ktk_scaling_engine;
 mod ktk_timing_engine;
