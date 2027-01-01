@@ -2289,9 +2289,9 @@ impl Game {
                     } else {
                         None
                     };
-                    if !self
-                        .queue_zone_trigger_with_entry_counts(source, index, event, grant, counts)
-                    {
+                    if !self.queue_zone_trigger_with_entry_counts(
+                        source, index, event, grant, None, counts,
+                    ) {
                         continue;
                     }
                     self.add_entry_trigger_multiplicity(
@@ -2478,19 +2478,20 @@ impl Game {
         event: &ZoneChange,
         grant: Option<Box<AttachmentTriggerView>>,
     ) -> bool {
-        self.queue_zone_trigger_with_entry_counts(source, index, event, grant, None)
+        self.queue_zone_trigger_with_entry_counts(source, index, event, grant, None, None)
     }
 
-    fn queue_zone_trigger_with_entry_counts(
+    pub(super) fn queue_zone_trigger_with_entry_counts(
         &mut self,
         source: &ObjectView,
         index: usize,
         event: &ZoneChange,
         grant: Option<Box<AttachmentTriggerView>>,
+        grant_slot: Option<usize>,
         entry_counts: Option<&mut steps::EntrySubtypeCounts>,
     ) -> bool {
         let batch = entry_counts.map(|counts| steps::TriggerGuardBatch::Entries(source, counts));
-        if !self.queue_trigger_with_batch_guards(source, index, grant, batch) {
+        if !self.queue_trigger_with_batch_guards(source, index, grant, grant_slot, batch) {
             return false;
         }
         if source.additional_creature_death_triggers != 0 && event.is_creature_death() {
@@ -2688,7 +2689,7 @@ impl Game {
         index: usize,
         event: Option<Box<AttachmentTriggerView>>,
     ) -> bool {
-        self.queue_trigger_with_batch_guards(source, index, event, None)
+        self.queue_trigger_with_batch_guards(source, index, event, None, None)
     }
 
     pub(super) fn queue_trigger_with_batch_guards(
@@ -2696,6 +2697,7 @@ impl Game {
         source: &ObjectView,
         index: usize,
         event: Option<Box<AttachmentTriggerView>>,
+        grant_slot: Option<usize>,
         batch: Option<steps::TriggerGuardBatch<'_>>,
     ) -> bool {
         let copied = index >= granted_abilities::COPIED_TRIGGER_INDEX;
@@ -2709,7 +2711,13 @@ impl Game {
         let grant_context = event.as_deref().filter(|grant| grant.granted);
         if let Some(grant) = grant_context {
             if from_donor
-                || !source.grant_available(grant.grantor, grant.granting_card, ability, None)
+                || !source.grant_available_at(
+                    grant.grantor,
+                    grant.granting_card,
+                    ability,
+                    None,
+                    grant_slot,
+                )
             {
                 return false;
             }

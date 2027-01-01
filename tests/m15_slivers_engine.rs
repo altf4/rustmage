@@ -450,6 +450,15 @@ fn subtype_entry_dispatch_charges_each_frozen_grant_once() {
                 .attachment_trigger
                 .clone()
                 .unwrap();
+            // An indexed check must not accept the right grant at the wrong slot.
+            assert!(!branch.queue_zone_trigger_with_entry_counts(
+                &views[0],
+                0,
+                &events[0],
+                Some(stale.clone()),
+                Some(1),
+                None,
+            ));
             stale.grantor.generation += 1;
             assert!(!branch.queue_zone_trigger_from(&views[0], 0, &events[0], Some(stale)));
             assert_eq!(branch.state.pending_triggers.len(), emitted);

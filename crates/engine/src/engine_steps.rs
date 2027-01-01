@@ -314,6 +314,7 @@ impl Game {
                         &source,
                         index,
                         grant.map(Box::new),
+                        None,
                         Some(TriggerGuardBatch::Step(&mut facts)),
                     );
                     if queued

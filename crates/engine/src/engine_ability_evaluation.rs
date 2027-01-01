@@ -5244,14 +5244,34 @@ impl ObjectView {
         ability: u16,
         timestamp: Option<u64>,
     ) -> bool {
-        self.abilities.as_ref().is_none_or(|value| {
-            legality_work::rows(&value.grants).iter().any(|grant| {
-                grant.grantor == grantor
-                    && grant.granting_card == granting_card
-                    && grant.ability == Some(ability)
-                    && grant.static_rule.is_none()
-                    && timestamp.is_none_or(|time| grant.timestamp == time)
-            })
-        })
+        self.grant_available_at(grantor, granting_card, ability, timestamp, None)
+    }
+
+    /// A slot is valid only within this frozen view. Check the full grant
+    /// identity there and never fall back to a different surviving instance.
+    pub(super) fn grant_available_at(
+        &self,
+        grantor: ObjectRef,
+        granting_card: Card,
+        ability: u16,
+        timestamp: Option<u64>,
+        slot: Option<usize>,
+    ) -> bool {
+        let matches = |grant: &GrantedAbilityView| {
+            grant.grantor == grantor
+                && grant.granting_card == granting_card
+                && grant.ability == Some(ability)
+                && grant.static_rule.is_none()
+                && timestamp.is_none_or(|time| grant.timestamp == time)
+        };
+        let Some(value) = self.abilities.as_ref() else {
+            return slot.is_none();
+        };
+        if let Some(slot) = slot {
+            legality_work::charge(1);
+            value.grants.get(slot).is_some_and(matches)
+        } else {
+            legality_work::rows(&value.grants).iter().any(matches)
+        }
     }
 }

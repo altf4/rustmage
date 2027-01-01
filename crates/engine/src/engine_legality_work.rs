@@ -77,6 +77,11 @@ impl<T> Rows<T> {
         charge(1);
         <[T]>::last(&self.0)
     }
+    // Updating the newest packet is a point access, just like reading it.
+    pub fn last_mut(&mut self) -> Option<&mut T> {
+        charge(1);
+        <[T]>::last_mut(&mut self.0)
+    }
     pub fn get(&self, index: usize) -> Option<&T> {
         charge(1);
         <[T]>::get(&self.0, index)
