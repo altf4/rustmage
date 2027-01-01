@@ -2239,7 +2239,7 @@ pub(super) fn exile_permissions_for(game: &Game, card: CardId) -> &[ExilePlayPer
             let mut ranges = legality_work::table(0..0, game.state.objects.len());
             for (slot, grant) in rows.iter().enumerate() {
                 let range = &mut ranges[grant.object.card as usize];
-                if range.is_empty() {
+                if range.end == 0 {
                     range.start = slot;
                 }
                 range.end = slot + 1;
