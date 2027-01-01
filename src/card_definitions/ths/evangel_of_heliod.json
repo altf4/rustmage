@@ -66,5 +66,11 @@
     "response_sha256": "de0cabc8d2c49cedd1b9ccc25f75e02f507df2d28ab14815a44f08400dc1db03",
     "oracle_text_sha256": "0d01f22126dfde368421e6976b57fe8f4a7bd8dd3f3627c1031354d1590f05f0"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ths_white_blue_devotion_cards::evangel_counts_current_white_symbols_including_its_own_only_if_still_present",
+    "ths_white_blue_heroic_cards::phalanx_leader_counts_tokens_and_each_counter_replacement_independently",
+    "ths_white_blue_heroic_cards::artisan_can_decline_copy_its_own_incarnation_or_copy_twice_without_entering",
+    "ths_white_blue_devotion_cards::creatures_require_their_printed_colors_and_enter_with_the_expected_bodies"
+  ]
 }

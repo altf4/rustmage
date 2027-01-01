@@ -76,5 +76,9 @@
     "response_sha256": "de0cabc8d2c49cedd1b9ccc25f75e02f507df2d28ab14815a44f08400dc1db03",
     "oracle_text_sha256": "925313275bf01a9e62a8874bee90e2a1d3a098158e691cef5699316601ab7d6c"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ths_white_blue_heroic_cards::favored_hoplite_prevents_its_own_shock_and_later_combat_but_only_this_turn",
+    "ths_white_blue_devotion_cards::creatures_require_their_printed_colors_and_enter_with_the_expected_bodies"
+  ]
 }

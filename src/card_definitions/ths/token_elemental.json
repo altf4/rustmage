@@ -36,5 +36,9 @@
     "response_sha256": "e6f194c0222d3effae92aa51e1fa622cf35477637e667ff531c3a42884424669",
     "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
   },
-  "complete": false
+  "complete": true,
+  "has_rules_abilities": false,
+  "rules_tests": [
+    "ths_white_blue_devotion_cards::master_protects_itself_and_sustains_only_its_controllers_elementals"
+  ]
 }

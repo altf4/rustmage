@@ -66,5 +66,8 @@
     "response_sha256": "de0cabc8d2c49cedd1b9ccc25f75e02f507df2d28ab14815a44f08400dc1db03",
     "oracle_text_sha256": "02303fa2d329095f4967447d9cc7c180b84701199b977efc4e746365131026c6"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ths_white_blue_removal_cards::glare_checks_live_white_including_multicolor_and_noncreatures_on_either_side"
+  ]
 }

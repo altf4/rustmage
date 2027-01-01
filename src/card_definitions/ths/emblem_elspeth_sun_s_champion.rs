@@ -1,2 +1,23 @@
-// Gated Theros catalogue definition.
-pub(in crate::cards) const RULES: CardRules = CardRules::EMPTY;
+pub(in crate::cards) const RULES: CardRules = CardRules {
+    effect: Effect::Emblem,
+    deck_limit: None,
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Ability,
+        fragments: &[
+            StaticAbilityFragment::CreatureGroupBonus {
+                filters: &[CreatureFilter::YOURS],
+                stats: Stats {
+                    power: 2,
+                    toughness: 2,
+                },
+            },
+            StaticAbilityFragment::KeywordGrant(KeywordGrant::controlled(
+                CREATURE_KIND,
+                false,
+                Keywords::FLYING,
+            )),
+        ],
+    }],
+    ..CardRules::EMPTY
+};

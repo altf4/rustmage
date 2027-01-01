@@ -96,5 +96,9 @@
     "response_sha256": "de0cabc8d2c49cedd1b9ccc25f75e02f507df2d28ab14815a44f08400dc1db03",
     "oracle_text_sha256": "31297aff0ea0b00494a4144f0a0779f19edc1b1d488b1a049852c1184676d9b3"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ths_white_blue_monsters_cards::hundred_handed_one_has_one_hundred_block_slots_and_reach_even_after_counter_loss",
+    "ths_white_blue_devotion_cards::creatures_require_their_printed_colors_and_enter_with_the_expected_bodies"
+  ]
 }

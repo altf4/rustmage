@@ -66,5 +66,8 @@
     "response_sha256": "e6f194c0222d3effae92aa51e1fa622cf35477637e667ff531c3a42884424669",
     "oracle_text_sha256": "1bb8ef841056aae48e90d6a67622b041464f703d51e1bd2b46faadb50f3ddde0"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ths_white_blue_devotion_cards::elspeth_emblems_stack_and_follow_creature_control_after_she_leaves"
+  ]
 }

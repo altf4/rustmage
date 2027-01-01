@@ -106,5 +106,10 @@
     "response_sha256": "de0cabc8d2c49cedd1b9ccc25f75e02f507df2d28ab14815a44f08400dc1db03",
     "oracle_text_sha256": "433f38538eced34f416efee2fe9dd77734d6a1a37fdd4bd7850a1009876ab43b"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ths_white_blue_combat_cards::sphinx_discards_as_a_cost_then_taps_and_gains_hexproof_even_when_already_tapped",
+    "ths_white_blue_combat_cards::sphinx_attacks_for_a_private_three_card_scry",
+    "ths_white_blue_devotion_cards::creatures_require_their_printed_colors_and_enter_with_the_expected_bodies"
+  ]
 }

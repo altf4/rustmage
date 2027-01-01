@@ -71,5 +71,10 @@
     "response_sha256": "a9c47d1b74e07cc07a420b13ef74926d557b5915c56fcf3e18e5c229a8b0753e",
     "oracle_text_sha256": "d478f74f076c92447fb9a4ee0372e35e474b27e53032d3c20494a9ec22e18cd1"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ths_white_blue_heroic_cards::horizon_chimera_flashes_in_before_two_draws_and_gains_only_for_actual_own_draws",
+    "ths_white_blue_stack_cards::gainsay_counters_a_multicolored_blue_spell_but_a_blue_ability_does_not_supply_color",
+    "ths_white_blue_devotion_cards::creatures_require_their_printed_colors_and_enter_with_the_expected_bodies"
+  ]
 }

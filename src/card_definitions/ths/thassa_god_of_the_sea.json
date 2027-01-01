@@ -91,5 +91,9 @@
     "response_sha256": "de0cabc8d2c49cedd1b9ccc25f75e02f507df2d28ab14815a44f08400dc1db03",
     "oracle_text_sha256": "d787566cb0c929c64eb4550caa4c548e9ff9fbf6cbe28212fc517f1c0b386fcb"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ths_white_blue_devotion_cards::the_two_gods_require_five_symbols_of_their_own_color_only_on_the_battlefield",
+    "ths_white_blue_devotion_cards::thassa_scries_only_on_own_upkeep_and_prevents_new_blocks_below_five"
+  ]
 }

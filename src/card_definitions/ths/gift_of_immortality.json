@@ -131,5 +131,8 @@
     "response_sha256": "de0cabc8d2c49cedd1b9ccc25f75e02f507df2d28ab14815a44f08400dc1db03",
     "oracle_text_sha256": "cb26a49ff01d3d077bd6f00384b710c1af87971bc202876daaef9a167726ea06"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ths_white_blue_removal_cards::gift_returns_the_bearer_to_its_owner_then_reattaches_only_to_that_entry"
+  ]
 }

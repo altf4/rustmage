@@ -66,5 +66,9 @@
     "response_sha256": "de0cabc8d2c49cedd1b9ccc25f75e02f507df2d28ab14815a44f08400dc1db03",
     "oracle_text_sha256": "4b60ea4fa89aa23092bce7a6ddc9813d2bf40dd4e8cce63791ac5adb222865bf"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ths_white_blue_stack_cards::swan_song_gives_the_spells_controller_a_plain_flying_bird_even_if_uncounterable",
+    "ths_white_blue_stack_cards::swan_song_cannot_compensate_for_a_spell_already_countered"
+  ]
 }
