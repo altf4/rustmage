@@ -232,6 +232,37 @@ fn ecl_evoke_emptiness_reanimates_small_creature_or_puts_three_counters() {
 }
 
 #[test]
+fn ecl_evoke_uses_the_actual_colors_spent_with_vizier_of_the_menagerie() {
+    let p = Player::P0;
+    let mut g = setup(p);
+    named(&mut g, p, "Vizier of the Menagerie", Zone::Battlefield);
+    let card = named(&mut g, p, "Emptiness", Zone::Hand);
+    let payment = [0, 2, 0, 0, 0, 0];
+    g.state.players[p.index()].mana = payment;
+    // All three evoke assignments accept {U}{U} and agree on the choice.
+    // The blue mana qualifies for neither colored entry ability.
+    checked(
+        &mut g,
+        Action::Cast {
+            card,
+            target: None,
+            payment,
+        },
+    );
+    let cast = g.state.stack.last().unwrap().cast.unwrap();
+    assert!(cast.evoked);
+    assert_eq!(cast.payment, payment);
+    enter(&mut g, card);
+    assert_eq!(g.state.stack.len(), 1);
+    assert_eq!(
+        g.state.stack[0].kind,
+        StackKind::TriggeredAbility { ability: 2 }
+    );
+    resolve(&mut g, None, None);
+    assert_eq!(g.state.objects[card as usize].zone, Zone::Graveyard);
+}
+
+#[test]
 fn ecl_evoke_emptiness_reduced_normal_cost_requires_an_explicit_choice() {
     for p in [Player::P0, Player::P1] {
         let mut g = setup(p);
