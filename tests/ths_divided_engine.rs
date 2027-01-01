@@ -354,3 +354,49 @@ fn power_damage_to_the_ability_source_indexes_stat_providers_once() {
         );
     }
 }
+
+#[test]
+fn power_damage_does_not_inspect_unrelated_trigger_multipliers_per_dealer() {
+    let _fixture = fixture_rules::activate(&[(Card::GrizzlyBears, &MONSTER)]);
+    let mut g = scenario(P);
+    let card = put(&mut g, P, "Grizzly Bears", Zone::Battlefield);
+    activate(&mut g, card, 0);
+    passes(&mut g);
+    let mut item = g.state.stack.last().unwrap().clone();
+    // Each dealer also multiplies entry triggers. Sampling a damage source
+    // must not materialize a full public view with that trigger inventory.
+    let dealers: Vec<_> = (0..256)
+        .map(|_| put(&mut g, Q, "Yarok, the Desecrated", Zone::Battlefield))
+        .collect();
+    item.targets = dealers
+        .iter()
+        .map(|&id| g.bind_target(Target::Card(id)))
+        .collect();
+    g.add_counter(dealers[0], CounterKind::PlusOne, 2);
+    g.state.attackers.push(Attacker {
+        card: dealers[0],
+        defender: Some(CombatDefender::Player(P)),
+        blocked: false,
+    });
+    Game::limit_next_legality_check(300 * g.state.objects.len());
+    let hits = g
+        .check_work(|| {
+            ability_evaluation::during_visit(&g, || {
+                g.creature_power_damage_events(
+                    &item,
+                    &[0],
+                    CreaturePowerDamageRecipients::AbilitySource,
+                    1,
+                )
+            })
+        })
+        .expect("sampling dealers must not scan trigger multipliers per creature");
+    assert_eq!(hits.len(), dealers.len());
+    assert_eq!(hits[0].amount, 5);
+    assert!(hits[0].source.facts.attacking);
+    assert!(hits[0].source.facts.modified);
+    for (&id, hit) in dealers.iter().zip(hits) {
+        assert_eq!(hit.source, g.damage_source(id));
+        assert_eq!(hit.target, Target::Card(card));
+    }
+}
