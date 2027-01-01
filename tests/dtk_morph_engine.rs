@@ -586,7 +586,7 @@ fn an_earlier_copy_layer_preserves_a_concealed_components_privacy_until_reveal()
     };
     assert!(game.legal_actions().contains(&action));
     act(&mut game, action);
-    pay(&mut game);
+    choose(&mut game, |a| matches!(a, Action::PayFaceUp { .. }));
     settle(&mut game);
     assert!(!game.is_face_down(lower));
     let public = game.observe(player.other());
