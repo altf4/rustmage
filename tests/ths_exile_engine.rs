@@ -44,6 +44,41 @@ fn activate(g: &mut Game, source: CardId, ability: u16) {
 }
 
 #[test]
+fn swapping_unknown_library_tops_keeps_both_linked_pile_views_identical() {
+    let _rules = fixture_rules::activate(&[(Card::from_name("Mind Stone").unwrap(), &VAULT)]);
+    let mut g = scenario(P);
+    let vault = put(&mut g, P, "Mind Stone", Battlefield);
+    let mut tops = Vec::new();
+    for owner in [P, Q] {
+        let first = put(&mut g, owner, "Swamp", Library);
+        let second = put(&mut g, owner, "Opt", Library);
+        tops.push((first, second));
+    }
+    activate(&mut g, vault, 0);
+    let mut alternate = g.clone();
+    for owner in [P, Q] {
+        let library = &mut alternate.state.players[owner.index()].library;
+        let len = library.len();
+        library.swap(len - 2, len - 1);
+    }
+    settle(&mut g);
+    settle(&mut alternate);
+    for (first, second) in tops {
+        assert_eq!(g.object_view(first).zone, Library);
+        assert_eq!(g.object_view(second).zone, Exile);
+        assert_eq!(alternate.object_view(first).zone, Exile);
+        assert_eq!(alternate.object_view(second).zone, Library);
+    }
+    for viewer in [P, Q] {
+        assert_eq!(g.observe(viewer).face_down_exile_links.len(), 2);
+        assert_eq!(
+            serde_json::to_value(g.observe(viewer)).unwrap(),
+            serde_json::to_value(alternate.observe(viewer)).unwrap(),
+        );
+    }
+}
+
+#[test]
 fn linked_tops_are_hidden_from_both_players_and_revealed_even_if_they_cannot_enter() {
     let _rules = fixture_rules::activate(&[(Card::from_name("Mind Stone").unwrap(), &VAULT)]);
     let mut g = scenario(P);
