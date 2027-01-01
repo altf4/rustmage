@@ -304,6 +304,122 @@ fn returning_lockdown_enables_a_summoning_sick_battlefield_contributor() {
 }
 
 #[test]
+fn the_owner_cannot_pay_a_second_return_with_an_opponents_captive_audience() {
+    let mut g = scenario(P);
+    let audience = put(&mut g, P, "Captive Audience", Zone::Hand);
+    cast(&mut g, audience, None);
+    settle(&mut g);
+    assert_eq!(g.object_view(audience).controller, P.other());
+    let light = put(&mut g, P, "Banishing Light", Zone::Hand);
+    cast(&mut g, light, None);
+    act(&mut g, Action::Pass);
+    act(&mut g, Action::Pass);
+    act(
+        &mut g,
+        Action::ChooseTarget {
+            target: Target::Card(audience),
+        },
+    );
+    settle(&mut g);
+    assert_eq!(g.object_view(audience).zone, Zone::Exile);
+
+    let [first, second] = [(); 2].map(|()| put(&mut g, P, "Floodtide Serpent", Zone::Battlefield));
+    select_attackers(&mut g, &[first]);
+    reject(&mut g, Action::Attack { card: second });
+    act(&mut g, Action::FinishAttackers);
+    let object = g.object_ref(light);
+    branch(&mut g, Action::ChooseAttackReturn { object });
+    assert_eq!(g.state.attackers.len(), 1);
+    let returned = g.object_view(audience);
+    assert_eq!(returned.zone, Zone::Battlefield);
+    assert_eq!(returned.owner, P);
+    assert_eq!(returned.controller, P.other());
+}
+
+fn suspended_audience() -> (Game, ObjectRef, ObjectRef, [CardId; 4]) {
+    let mut g = scenario(P.other());
+    let audience = put(&mut g, P.other(), "Captive Audience", Zone::Hand);
+    cast(&mut g, audience, None);
+    settle(&mut g);
+    assert_eq!(g.object_view(audience).controller, P);
+    g.state.active = P;
+    g.state.priority = P;
+    let support = [
+        "Starfield of Nyx",
+        "Temur Ascendancy",
+        "Leyline of Anticipation",
+        "Leyline of Anticipation",
+    ]
+    .map(|name| put(&mut g, P, name, Zone::Battlefield));
+    assert_eq!(stats(&g, audience), (7, 7));
+    let field = put(&mut g, P, "Suspension Field", Zone::Hand);
+    cast(&mut g, field, None);
+    act(&mut g, Action::Pass);
+    act(&mut g, Action::Pass);
+    act(
+        &mut g,
+        Action::ChooseTarget {
+            target: Target::Card(audience),
+        },
+    );
+    act(&mut g, Action::Pass);
+    act(&mut g, Action::Pass);
+    act(&mut g, Action::ChooseOptional { accept: true });
+    settle(&mut g);
+    assert_eq!(g.object_view(audience).zone, Zone::Exile);
+    let object = g.object_ref(field);
+    let exiled = g.object_ref(audience);
+    (g, object, exiled, support)
+}
+
+#[test]
+fn a_released_opposing_enchantment_can_pay_a_second_return_after_control_replacement() {
+    let (mut two, object, exiled, support) = suspended_audience();
+    let audience = exiled.card;
+    let [first, second] =
+        [(); 2].map(|()| put(&mut two, P, "Floodtide Serpent", Zone::Battlefield));
+    for id in support {
+        two.move_object(id, Zone::Hand);
+    }
+    select_attackers(&mut two, &[first]);
+    branch(&mut two, Action::Attack { card: second });
+    act(&mut two, Action::FinishAttackers);
+    branch(&mut two, Action::ChooseAttackReturn { object });
+    assert_eq!(two.object_view(audience).controller, P);
+    reject(&mut two, Action::ChooseAttackReturn { object: exiled });
+    let payment = two.object_ref(audience);
+    branch(&mut two, Action::ChooseAttackReturn { object: payment });
+    assert_eq!(two.object_view(audience).zone, Zone::Hand);
+    assert_eq!(two.object_view(audience).owner, P.other());
+    assert_eq!(two.state.attackers.len(), 2);
+}
+
+#[test]
+fn a_released_opposing_enchantment_can_pay_enlist_after_control_replacement() {
+    let (mut g, object, exiled, support) = suspended_audience();
+    let audience = exiled.card;
+    let first = put(&mut g, P, "Floodtide Serpent", Zone::Battlefield);
+    let attacker = put(&mut g, P, "Benalish Faithbonder", Zone::Battlefield);
+    select_attackers(&mut g, &[first, attacker]);
+    act(&mut g, Action::FinishAttackers);
+    let choice = Action::ChooseEnlist {
+        contributor: Some(exiled),
+    };
+    let mut no_haste = g.clone();
+    no_haste.move_object(support[1], Zone::Hand);
+    reject(&mut no_haste, choice.clone());
+    branch(&mut g, choice);
+    branch(&mut g, Action::ChooseAttackReturn { object });
+    let returned = g.object_view(audience);
+    assert_ne!(returned.reference, exiled);
+    assert_eq!(returned.controller, P);
+    assert_eq!(returned.owner, P.other());
+    assert!(returned.tapped);
+    assert_eq!(stats(&g, audience), (7, 7));
+    assert_eq!(g.state.attackers.len(), 2);
+}
+
+#[test]
 fn returning_a_type_changing_aura_can_restore_a_contributor() {
     let mut g = scenario(P);
     let bear = put(&mut g, P, "Bear Cub", Zone::Battlefield);
@@ -328,6 +444,49 @@ fn returning_a_type_changing_aura_can_restore_a_contributor() {
     assert_eq!(g.object_ref(bear), contributor);
     settle(&mut g);
     assert_eq!(stats(&g, attacker), (3, 3));
+}
+
+#[test]
+fn returning_both_type_changing_auras_can_restore_one_contributor_in_either_order() {
+    let mut g = scenario(P);
+    let bear = put(&mut g, P, "Bear Cub", Zone::Battlefield);
+    let moons = [(); 2].map(|()| {
+        let moon = put(&mut g, P, "Imprisoned in the Moon", Zone::Hand);
+        cast(&mut g, moon, Some(Target::Card(bear)));
+        settle(&mut g);
+        assert_eq!(g.object_view(bear).kinds, LAND_KIND);
+        g.object_ref(moon)
+    });
+    let [first, second] = [(); 2].map(|()| put(&mut g, P, "Floodtide Serpent", Zone::Battlefield));
+    let attacker = put(&mut g, P, "Benalish Faithbonder", Zone::Battlefield);
+    let contributor = g.object_ref(bear);
+    let enlist = Action::ChooseEnlist {
+        contributor: Some(contributor),
+    };
+    let mut short = g.clone();
+    select_attackers(&mut short, &[first, attacker]);
+    act(&mut short, Action::FinishAttackers);
+    reject(&mut short, enlist.clone());
+
+    select_attackers(&mut g, &[first, second, attacker]);
+    let before = g.snapshot();
+    act(&mut g, Action::FinishAttackers);
+    assert!(g.legal_actions().contains(&enlist));
+    branch(&mut g, enlist);
+    for [a, b] in [moons, [moons[1], moons[0]]] {
+        let mut trial = g.clone();
+        branch(&mut trial, Action::ChooseAttackReturn { object: a });
+        assert_eq!(trial.object_view(bear).kinds, LAND_KIND);
+        reject(&mut trial, Action::PayEnlist { contributor });
+        let mut cancel = trial.clone();
+        branch(&mut cancel, Action::AbortAttackPayment);
+        assert_eq!(cancel.snapshot(), before);
+        branch(&mut trial, Action::ChooseAttackReturn { object: b });
+        assert_eq!(trial.object_ref(bear), contributor);
+        assert!(trial.object_view(bear).tapped);
+        settle(&mut trial);
+        assert_eq!(stats(&trial, attacker), (3, 3));
+    }
 }
 
 #[test]
@@ -649,6 +808,82 @@ fn simultaneous_release_supplies_its_own_enlist_haste_provider() {
         act(&mut g, Action::Pass);
         act(&mut g, Action::Pass);
         assert_eq!(stats(&g, attacker), (3, 3));
+    }
+}
+
+#[test]
+fn separate_releases_can_supply_a_contributor_and_its_haste_grant_in_either_order() {
+    let mut g = scenario(P);
+    let [(first, gallia), (second, satyr)] = ["Gallia of the Endless Dance", "Satyr Wayfinder"]
+        .map(|name| {
+            let body = put(&mut g, P, name, Zone::Battlefield);
+            let prison = put(&mut g, P, "Temporary Lockdown", Zone::Hand);
+            cast(&mut g, prison, None);
+            settle(&mut g);
+            assert_eq!(g.object_view(body).zone, Zone::Exile);
+            (g.object_ref(prison), g.object_ref(body))
+        });
+    let [a, b] = [(); 2].map(|()| put(&mut g, P, "Floodtide Serpent", Zone::Battlefield));
+    let attacker = put(&mut g, P, "Benalish Faithbonder", Zone::Battlefield);
+    let enlist = Action::ChooseEnlist {
+        contributor: Some(satyr),
+    };
+    let mut short = g.clone();
+    select_attackers(&mut short, &[a, attacker]);
+    act(&mut short, Action::FinishAttackers);
+    reject(&mut short, enlist.clone());
+
+    select_attackers(&mut g, &[a, b, attacker]);
+    let before = g.snapshot();
+    act(&mut g, Action::FinishAttackers);
+    for name in ["Containment Priest", "Authority of the Consuls"] {
+        let mut barred = g.clone();
+        put(&mut barred, P.other(), name, Zone::Battlefield);
+        reject(&mut barred, enlist.clone());
+    }
+    assert!(g.legal_actions().contains(&enlist));
+    // Both public release batches grow together. Charge an exact enlist
+    // proposal independently of the indexed menu's other contributors.
+    for count in [40, 171] {
+        let mut wide = g.clone();
+        for _ in 0..count {
+            for source in [first, second] {
+                let id = put(&mut wide, P.other(), "Bear Cub", Zone::Exile);
+                wide.state.exile_links.push(ExileLink {
+                    source,
+                    exiled: wide.object_ref(id),
+                    return_zone: Zone::Battlefield,
+                    ability_origin: None,
+                });
+            }
+        }
+        Game::limit_next_legality_check(2000 * wide.state.objects.len());
+        assert_eq!(
+            wide.check_work(|| wide.visit_requested_actions(Some(&enlist), |a| a == enlist)),
+            Some(true),
+            "enlist with {count} other entrants in each batch"
+        );
+    }
+    branch(&mut g, enlist);
+    for [early, late] in [[first, second], [second, first]] {
+        let mut trial = g.clone();
+        branch(&mut trial, Action::ChooseAttackReturn { object: early });
+        reject(&mut trial, Action::PayEnlist { contributor: satyr });
+        if early == second {
+            let contributor = trial.object_ref(satyr.card);
+            assert_ne!(contributor, satyr);
+            reject(&mut trial, Action::PayEnlist { contributor });
+        }
+        let mut cancel = trial.clone();
+        branch(&mut cancel, Action::AbortAttackPayment);
+        assert_eq!(cancel.snapshot(), before);
+        branch(&mut trial, Action::ChooseAttackReturn { object: late });
+        assert_ne!(trial.object_ref(gallia.card), gallia);
+        assert_ne!(trial.object_ref(satyr.card), satyr);
+        assert!(trial.object_view(satyr.card).tapped);
+        assert!(!trial.object_view(gallia.card).tapped);
+        assert_eq!(stats(&trial, satyr.card), (2, 2));
+        assert_eq!(trial.state.attackers.len(), 3);
     }
 }
 
