@@ -154,6 +154,13 @@ fn many_attack_grants_on_one_creature_check_each_exact_origin_once() {
         announce(&mut g, spell, &[]);
         let item = g.state.stack[0].clone();
         let card = put(&mut g, P, "Bear Cub", Zone::Battlefield);
+        let other = put(&mut g, Q, "Air Elemental", Zone::Battlefield);
+        g.remove_abilities_exact(
+            &[g.object_ref(other)],
+            g.object_ref(card),
+            P,
+            AnimationDuration::EndOfTurn,
+        );
         for _ in 0..n {
             g.grant_temporary_ability_to(&item, 0, &[card]);
         }
