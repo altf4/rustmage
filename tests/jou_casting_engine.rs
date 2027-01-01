@@ -754,4 +754,40 @@ fn exact_x_can_reserve_life_for_mana_instead_of_a_cheaper_tempting_target() {
         let attempt = game.observe(P).attempt.unwrap();
         assert_eq!(attempt.locked_cost.unwrap().generic, x + 2);
     }
+
+    // Neither two Dragons (eight life in total) nor two Elementals (six
+    // mana-producing lands) fit. One of each needs four lands and seven life.
+    let mut game = scenario(P);
+    for _ in 0..4 {
+        spawn(&mut game, P, land, Zone::Battlefield);
+    }
+    let elementals = [(); 2].map(|_| put(&mut game, Q, "Boreal Elemental", Zone::Battlefield));
+    let dragons = [(); 2].map(|_| put(&mut game, Q, "Terror of the Peaks", Zone::Battlefield));
+    let card = put(&mut game, P, "Icy Blast", Zone::Hand);
+    game.state.players[P.index()].life = 7;
+    game.state.players[P.index()].mana = U;
+    act(&mut game, Action::AnnounceCast { card });
+    fork(&mut game, Action::ChooseX { value: 2 });
+    for [first, invalid, valid] in [
+        [dragons[0], dragons[1], elementals[0]],
+        [elementals[0], elementals[1], dragons[0]],
+    ] {
+        let mut branch = game.clone();
+        fork(&mut branch, choose(first));
+        reject(&mut branch, choose(invalid));
+        act(&mut branch, choose(valid));
+        if branch.legal_actions().contains(&Action::FinishTargets) {
+            act(&mut branch, Action::FinishTargets);
+        }
+        assert_eq!(
+            branch
+                .observe(P)
+                .attempt
+                .unwrap()
+                .locked_cost
+                .unwrap()
+                .generic,
+            4
+        );
+    }
 }
