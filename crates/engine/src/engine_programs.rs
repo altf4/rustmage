@@ -7870,6 +7870,7 @@ impl Game {
                     | Instruction::DestroyTargetsThenSourceCountersIfOwnCreature { .. }
                     | Instruction::CopyResolvingSpell(_)
                     | Instruction::CopyTargetSpell { .. }
+                    | Instruction::TargetControllerCopiesSpell { .. }
                     | Instruction::CopyTargetAbility { .. }
                     | Instruction::CopyTargetSpellOrAbility { .. }
                     | Instruction::MoveCounterBetweenTargets { .. }
@@ -9313,8 +9314,10 @@ impl Game {
                         .uncast_creature_token_entry_exile
                         .get_or_insert(source);
                 }
-                Instruction::PutOwnGraveyardTargetsOnTop => {
-                    if self.start_order_graveyard_targets(&item) {
+                Instruction::PutOwnGraveyardTargetsOnTop
+                | Instruction::PutOwnGraveyardTargetsOnBottom => {
+                    let bottom = matches!(instruction, Instruction::PutOwnGraveyardTargetsOnBottom);
+                    if self.start_order_graveyard_targets(&item, bottom) {
                         return Ok(());
                     }
                 }
@@ -15760,7 +15763,12 @@ impl Game {
                     retarget,
                     exceptions,
                 } => {
-                    if self.copy_target_spell(&item, group, retarget, exceptions) {
+                    if self.copy_target_spell(&item, group, Some(item.controller), retarget, exceptions) {
+                        return Ok(());
+                    }
+                }
+                Instruction::TargetControllerCopiesSpell { group } => {
+                    if self.copy_target_spell(&item, group, None, true, CopyExceptions::NONE) {
                         return Ok(());
                     }
                 }

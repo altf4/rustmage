@@ -324,10 +324,11 @@ impl Game {
                 .group(bound.group)
                 .is_some_and(|spec| self.item_target_matches(item, spec.rule, bound.target))
     }
-    pub(super) fn put_ordered_graveyard_cards_on_top(
+    pub(super) fn put_ordered_graveyard_cards_in_library(
         &mut self,
         owner: Player,
         cards: &[ObjectRef],
+        bottom: bool,
     ) {
         if cards.is_empty() {
             return;
@@ -340,7 +341,11 @@ impl Game {
         for (i, r) in cards.iter().enumerate() {
             order[r.card as usize] = Some(i);
         }
-        let events = self.move_objects_raw(&ids, Zone::Library);
+        let events = if bottom {
+            self.move_objects_to_library_bottom(&ids, true)
+        } else {
+            self.move_objects_raw(&ids, Zone::Library)
+        };
         let mut placed: Vec<_> = events
             .iter()
             .filter(|event| event.moved && event.destination == Zone::Library)

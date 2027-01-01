@@ -3105,6 +3105,8 @@ pub enum EffectChoiceKind {
     },
     /// Choose the top card first. The order remains private to its owner.
     OrderOwnGraveyardTargetsOnTop,
+    /// Order the bottom segment privately, choosing its first draw first.
+    OrderOwnGraveyardTargetsOnBottom,
     /// Keep the chosen legal targets in the graveyard and return the others to hand.
     ReturnUnchosenGraveyardTargetsToHand {
         group: u16,
@@ -7759,6 +7761,10 @@ pub enum Instruction {
         retarget: bool,
         exceptions: CopyExceptions,
     },
+    /// The spell's controller at resolution makes and may retarget the copy.
+    TargetControllerCopiesSpell {
+        group: u16,
+    },
     CopyTargetAbility {
         group: u16,
         amount: AmountValue,
@@ -10586,6 +10592,8 @@ pub enum Instruction {
     },
     /// Simultaneously put the surviving targets on top in their owner's private order.
     PutOwnGraveyardTargetsOnTop,
+    /// Simultaneously put the surviving targets on the bottom in a private order.
+    PutOwnGraveyardTargetsOnBottom,
     AdditionalLandPlays(AmountValue),
     /// Spell ascend checks the resolving controller's board at this instruction.
     Ascend,

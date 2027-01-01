@@ -414,7 +414,7 @@ impl Game {
         if let Some(resolution) = &self.state.resolving {
             let item = &resolution.item;
             let cohort: Option<&[ObjectRef]> = match choice.kind {
-                K::OrderOwnGraveyardTargetsOnTop => {
+                K::OrderOwnGraveyardTargetsOnTop | K::OrderOwnGraveyardTargetsOnBottom => {
                     // Forever Young can bind an entire graveyard. Recheck each
                     // binding once, then keep the normal card order for suggestions.
                     let targets = legality_work::rows(&item.targets);
@@ -1643,7 +1643,11 @@ impl Game {
         ) {
             return !picks.contains(object) && picks.member(object);
         }
-        if choice.kind == EffectChoiceKind::OrderOwnGraveyardTargetsOnTop {
+        if matches!(
+            choice.kind,
+            EffectChoiceKind::OrderOwnGraveyardTargetsOnTop
+                | EffectChoiceKind::OrderOwnGraveyardTargetsOnBottom
+        ) {
             return o.zone == Zone::Graveyard
                 && o.owner == player
                 && !picks.contains(object)
@@ -2284,7 +2288,7 @@ impl Game {
             )
     }
 
-    pub(super) fn start_order_graveyard_targets(&mut self, item: &SpellView) -> bool {
+    pub(super) fn start_order_graveyard_targets(&mut self, item: &SpellView, bottom: bool) -> bool {
         let cards: Vec<_> = item
             .targets
             .iter()
@@ -2296,12 +2300,16 @@ impl Game {
             })
             .collect();
         if cards.len() <= 1 {
-            self.put_ordered_graveyard_cards_on_top(item.controller, &cards);
+            self.put_ordered_graveyard_cards_in_library(item.controller, &cards, bottom);
             return false;
         }
         self.start_effect_choice_inner(
             item,
-            EffectChoiceKind::OrderOwnGraveyardTargetsOnTop,
+            if bottom {
+                EffectChoiceKind::OrderOwnGraveyardTargetsOnBottom
+            } else {
+                EffectChoiceKind::OrderOwnGraveyardTargetsOnTop
+            },
             PlayerSet::Controller,
             SacrificeFilter::ANY,
             u32::try_from(cards.len()).capacity("graveyard ordering count exhausted"),
@@ -4375,7 +4383,12 @@ impl Game {
             }
             return false;
         }
-        if choice.kind == EffectChoiceKind::OrderOwnGraveyardTargetsOnTop {
+        if matches!(
+            choice.kind,
+            EffectChoiceKind::OrderOwnGraveyardTargetsOnTop
+                | EffectChoiceKind::OrderOwnGraveyardTargetsOnBottom
+        ) {
+            let bottom = choice.kind == EffectChoiceKind::OrderOwnGraveyardTargetsOnBottom;
             let resolution = self.state.active_resolution_mut();
             let player = resolution.item.controller;
             let selected = resolution
@@ -4383,7 +4396,7 @@ impl Game {
                 .take()
                 .or_rollback("pending choice")
                 .selected;
-            self.put_ordered_graveyard_cards_on_top(player, &selected[player.index()]);
+            self.put_ordered_graveyard_cards_in_library(player, &selected[player.index()], bottom);
             return false;
         }
         if choice.kind == EffectChoiceKind::ShuffleFromEachGraveyard {
@@ -6700,6 +6713,7 @@ impl Game {
             choice.kind,
             EffectChoiceKind::ExileOnePerGraveyardLinked { .. }
                 | EffectChoiceKind::OrderOwnGraveyardTargetsOnTop
+                | EffectChoiceKind::OrderOwnGraveyardTargetsOnBottom
         ) && !self.shares_information(viewer, actor)
         {
             return None;

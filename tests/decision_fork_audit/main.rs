@@ -103,6 +103,7 @@ mod soi_library;
 mod soi_madness;
 mod soi_mill;
 mod soi_resolution_cast;
+mod ths_choices;
 mod tokens;
 mod xln_artifact_combat;
 mod xln_black_red;

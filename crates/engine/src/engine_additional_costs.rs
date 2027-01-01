@@ -2484,6 +2484,7 @@ impl Game {
             | EffectChoiceKind::MoveExiledAdventureToGraveyard { .. }
             | EffectChoiceKind::ProcessExiled
             | EffectChoiceKind::OrderOwnGraveyardTargetsOnTop
+            | EffectChoiceKind::OrderOwnGraveyardTargetsOnBottom
             | EffectChoiceKind::DamageChosenPermanent(_)
             | EffectChoiceKind::MoveOwnedGraveyardCard { .. }
             | EffectChoiceKind::PutOwnedGraveyardCardOnTop { .. }

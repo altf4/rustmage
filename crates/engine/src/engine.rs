@@ -7890,6 +7890,7 @@ impl Game {
                         | EffectChoiceKind::MoveFaceUpExileToGraveyard { .. }
                         | EffectChoiceKind::MoveExiledAdventureToGraveyard { .. }
                         | EffectChoiceKind::OrderOwnGraveyardTargetsOnTop
+                        | EffectChoiceKind::OrderOwnGraveyardTargetsOnBottom
                         | EffectChoiceKind::DamageChosenPermanent(_)
                         | EffectChoiceKind::MoveOwnedGraveyardCard { .. }
                         | EffectChoiceKind::PutOwnedGraveyardCardOnTop { .. }
