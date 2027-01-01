@@ -13665,6 +13665,8 @@ pub enum ReplacementSpec {
     MultiplyControlledDamage(u16),
     /// Add to damage from a controlled noncreature source to a creature, Battle, or opponent.
     ControlledNoncreatureDamageToCreatureBattleOrOpponentPlus(u16),
+    /// Double each positive damage event regardless of dealer, recipient or controller.
+    DoubleDamage,
     DoubleCreatureDamage,
     /// Double this permanent’s combat damage to a player after assignment.
     DoubleSelfCombatDamageToPlayer,
@@ -13734,6 +13736,8 @@ pub enum ReplacementSpec {
     PreventOtherCreatureNoncombatDamage,
     /// Prevent damage to other attacking permanents of this subtype you control.
     PreventDamageToOtherAttackingSubtype(&'static str),
+    /// Prevent damage to attacking creatures you control, including the provider.
+    PreventDamageToControlledAttackers,
     /// Increase damage from a controlled source with a matching color or kind
     /// when the recipient is an opponent or a permanent an opponent controls.
     ControlledColorOrKindDamageToOpponentPlus {

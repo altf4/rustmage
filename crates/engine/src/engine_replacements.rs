@@ -3280,6 +3280,7 @@ impl Game {
                             && event.source.reference == source
                             && matches!(event.target, Target::Player(_))
                     }
+                    ReplacementSpec::DoubleDamage => true,
                     ReplacementSpec::DoubleCreatureDamage => {
                         event.source.facts.battlefield
                             && event.source.facts.is_creature()
@@ -3497,6 +3498,12 @@ impl Game {
                                 if target != id && self.on_battlefield(target)
                                     && self.state.objects[target as usize].controller == object.controller
                                     && self.has_subtype(target, subtype))
+                    }
+                    ReplacementSpec::PreventDamageToControlledAttackers => {
+                        *creature_recipient == Some(object.controller)
+                            && self.damage_prevention_allowed(event)
+                            && matches!(event.target, Target::Card(target)
+                                if ability_world::CharacteristicWorld::attacking(self, target))
                     }
                     ReplacementSpec::PreventDamageToOtherAttackingSubtype(subtype) => {
                         self.damage_prevention_allowed(event)
@@ -4156,6 +4163,7 @@ impl Game {
             ReplacementSpec::DoubleControlledChosenTypeDamage
             | ReplacementSpec::DoubleControlledOddManaValueDamage
             | ReplacementSpec::DoubleControlledSubtypeDamage(_)
+            | ReplacementSpec::DoubleDamage
             | ReplacementSpec::DoubleCreatureDamage
             | ReplacementSpec::DoubleDamageToController
             | ReplacementSpec::DoubleDamageToSelf
@@ -4339,6 +4347,7 @@ impl Game {
             | ReplacementSpec::PreventOtherCreatureNoncombatDamage
             | ReplacementSpec::PreventSpellDamageToYouOrOtherPermanent
             | ReplacementSpec::PreventNoncombatDamageToYouOrOtherPermanent
+            | ReplacementSpec::PreventDamageToControlledAttackers
             | ReplacementSpec::PreventDamageToOtherAttackingSubtype(_)
             | ReplacementSpec::PreventAllDamageToSelfDuringOwnTurn
             | ReplacementSpec::PreventAllDamageToSelf

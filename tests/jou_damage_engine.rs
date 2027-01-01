@@ -112,3 +112,115 @@ fn temporary_intimidate_uses_live_colors_and_is_removed_by_ability_loss_or_clean
         act(&mut game, block(green));
     }
 }
+
+const DOUBLE: CardRules = CardRules {
+    effect: Effect::Permanent,
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::Replacement(
+            0,
+            ReplacementSpec::DoubleDamage,
+        )],
+    }],
+    ..CardRules::EMPTY
+};
+
+const PROTECT_ATTACKERS: CardRules = CardRules {
+    effect: Effect::Creature(3, 4),
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::Replacement(
+            0,
+            ReplacementSpec::PreventDamageToControlledAttackers,
+        )],
+    }],
+    ..CardRules::EMPTY
+};
+
+fn hit(game: &mut Game, dealer: CardId, target: Target, combat: bool, preventable: bool) {
+    game.apply_damage_batch(&[DamageEvent {
+        source: game.damage_source(dealer),
+        target,
+        amount: 1,
+        combat,
+        preventable,
+    }]);
+    game.advance_replacements(true);
+}
+
+#[test]
+fn all_damage_doubles_even_if_unpreventable_and_the_recipient_orders_other_changes() {
+    let enchantment = Card::from_name("Candy Trail").unwrap();
+    let _rules = fixture_rules::activate(&[(enchantment, &DOUBLE)]);
+    let p = Player::P0;
+    let q = p.other();
+    let mut game = scenario(p);
+    let doubler = spawn(&mut game, q, enchantment, Zone::Battlefield);
+    let dealer = put(&mut game, p, "Hill Giant", Zone::Battlefield);
+    let enemy = put(&mut game, q, "Hill Giant", Zone::Battlefield);
+    let spell = put(&mut game, p, "Shock", Zone::Hand);
+    cast(&mut game, spell, Some(Target::Player(p)));
+    settle(&mut game);
+    assert_eq!(game.state.players[p.index()].life, 16);
+    hit(&mut game, enemy, Target::Card(dealer), true, false);
+    hit(&mut game, dealer, Target::Card(enemy), false, true);
+    assert_eq!(game.object_view(dealer).damage, 2);
+    assert_eq!(game.object_view(enemy).damage, 2);
+    let mut stacked = game.clone();
+    spawn(&mut stacked, p, enchantment, Zone::Battlefield);
+    hit(&mut stacked, dealer, Target::Player(q), true, true);
+    choose(&mut stacked, |a| {
+        matches!(a, Action::ChooseReplacement { .. })
+    });
+    assert_eq!(stacked.state.players[q.index()].life, 16);
+    let extra = put(
+        &mut game,
+        p,
+        "Torbran, Thane of Red Fell",
+        Zone::Battlefield,
+    );
+    hit(&mut game, dealer, Target::Player(q), true, true);
+    assert_eq!(game.actor(), Some(q));
+    let saved = game.snapshot();
+    let actions = game.legal_actions();
+    for (provider, remaining) in [(doubler, 16), (extra, 14)] {
+        let index = actions
+            .iter()
+            .position(
+                |a| matches!(a, Action::ChooseReplacement{source,..} if source.card==provider),
+            )
+            .unwrap();
+        let mut child = game.clone();
+        child.apply_index(q, game.revision(), index).unwrap();
+        act(&mut game, actions[index].clone());
+        assert_eq!(game.snapshot(), child.snapshot());
+        assert_eq!(game.state.players[q.index()].life, remaining);
+        game.restore(&saved).unwrap();
+        assert_eq!(game.legal_actions(), actions);
+    }
+}
+
+#[test]
+fn attacking_creatures_including_the_provider_are_protected_only_while_controlled() {
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &PROTECT_ATTACKERS)]);
+    let p = Player::P1;
+    let mut game = scenario(p);
+    let source = put(&mut game, p, "Grizzly Bears", Zone::Battlefield);
+    let attacker = put(&mut game, p, "Hill Giant", Zone::Battlefield);
+    let idle = put(&mut game, p, "Hill Giant", Zone::Battlefield);
+    let enemy = put(&mut game, p.other(), "Bear Cub", Zone::Battlefield);
+    attack(&mut game, &[source, attacker]);
+    hit(&mut game, enemy, Target::Card(source), true, true);
+    hit(&mut game, enemy, Target::Card(attacker), false, true);
+    hit(&mut game, enemy, Target::Card(idle), true, true);
+    assert_eq!(game.object_view(source).damage, 0);
+    assert_eq!(game.object_view(attacker).damage, 0);
+    assert_eq!(game.object_view(idle).damage, 1);
+    hit(&mut game, enemy, Target::Card(attacker), true, false);
+    assert_eq!(game.object_view(attacker).damage, 1);
+    game.change_controller(game.object_ref(source), p.other());
+    hit(&mut game, enemy, Target::Card(attacker), true, true);
+    assert_eq!(game.object_view(attacker).damage, 2);
+}
