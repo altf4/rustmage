@@ -598,7 +598,7 @@
     },
     {
       "p0": "horizon",
-      "p1": "hunt",
+      "p1": "asphodel",
       "runs": [
         {
           "seed": 2013092707,
@@ -624,7 +624,7 @@
     },
     {
       "p0": "harbor",
-      "p1": "asphodel",
+      "p1": "hunt",
       "runs": [
         {
           "seed": 2013092709,

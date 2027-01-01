@@ -62,7 +62,9 @@ fn hundred_handed_one_has_one_hundred_block_slots_and_reach_even_after_counter_l
     branch(&mut g, block(flyer));
     reject(&mut g, block(flyer));
     branch(&mut g, block(ground));
-    assert_eq!(g.state.blocks.len(), 2);
+    assert!(g.state.blocks.is_empty());
+    branch(&mut g, Action::FinishBlockers);
+    assert_eq!(g.state.blocks, [(giant, flyer), (giant, ground)]);
 }
 
 #[test]
@@ -93,21 +95,25 @@ fn sealock_adds_island_and_intrinsic_mana_to_a_forest_and_unblocks_its_attack() 
     passes(&mut g);
     assert_eq!(g.actor(), Some(Q));
     assert_eq!(g.state.players[1].mana, [0; 6]);
-    let mut green = g.clone();
-    branch(&mut green, Action::TapMana { card: land });
-    assert_eq!(green.state.players[1].mana, [0, 0, 0, 0, 1, 0]);
+    // The first basic type in color order gets TapMana. The Forest retains
+    // green production as a second ability tied to this exact permanent.
+    let mut blue = g.clone();
+    branch(&mut blue, Action::TapMana { card: land });
+    assert_eq!(blue.state.players[1].mana, [0, 1, 0, 0, 0, 0]);
     let grantor = g.object_ref(land);
-    let blue = Action::TapGrantedMana {
+    let green = Action::TapGrantedMana {
         card: land,
         grantor,
-        production: [0, 1, 0, 0, 0, 0],
+        production: [0, 0, 0, 0, 1, 0],
     };
-    branch(&mut g, blue.clone());
-    assert_eq!(g.state.players[1].mana, [0, 1, 0, 0, 0, 0]);
+    branch(&mut g, green.clone());
+    assert_eq!(g.state.players[1].mana, [0, 0, 0, 0, 1, 0]);
     g.move_object(land, Exile);
     g.move_object(land, Battlefield);
     assert!(!g.has_subtype(land, "Island"));
-    reject(&mut g, blue);
+    reject(&mut g, green);
+    branch(&mut g, Action::TapMana { card: land });
+    assert_eq!(g.state.players[1].mana, [0, 0, 0, 0, 2, 0]);
 }
 
 fn untap_step(g: &mut Game, p: Player) {
