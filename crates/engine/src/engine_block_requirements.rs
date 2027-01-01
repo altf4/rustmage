@@ -984,8 +984,21 @@ impl Game {
         if available.is_empty() {
             return false;
         }
+        let every_creature = self.opposing_block_choices(self.state.active.other()) != 0;
+        let mut checks = StaticChecks::new(false);
         let mut remaining = MAX_PAIRS;
         for attacker in self.block_target_witnesses(&started) {
+            // Without a general requirement to block, only a lure proves
+            // that adding any free eligible blocker improves this score.
+            if !every_creature
+                && self.intrinsic_block_requirements(attacker, true, &mut checks) == 0
+                && !self.state.combat_rules.as_ref().is_some_and(|rules| {
+                    legality_work::rows(&rules.all_blockers_required)
+                        .contains(&self.object_ref(attacker))
+                })
+            {
+                continue;
+            }
             let one = self.attacker_at_most_one_blocker(attacker);
             let started = started[attacker as usize];
             let minimum = if started {
@@ -1040,8 +1053,6 @@ impl Game {
         if known != 0 && self.submitted_block_score(&self.state.selected_blocks) < known {
             return false;
         }
-        maximum.complete
-            || self.opposing_block_choices(self.state.active.other()) == 0
-            || !self.free_required_block_available(taxes)
+        maximum.complete || !self.free_required_block_available(taxes)
     }
 }
