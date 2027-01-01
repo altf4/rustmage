@@ -1,0 +1,120 @@
+//! A token's creation recipe, its merged abilities and its face-down mask are distinct.
+use crate::support::*;
+use rustmage_core::{
+    cards::authored::{CardExtras, CardRules},
+    cards::*,
+    engine::*,
+};
+
+const HOST: CardRules = CardRules {
+    effect: Effect::Creature(3, 1),
+    extras: &CardExtras {
+        reveal_morph: Some(ChoiceColor::Green),
+        ..CardExtras::EMPTY
+    },
+    ..CardRules::EMPTY
+};
+
+const P: Player = Player::P0;
+
+fn merge(on_top: bool) -> (Game, ObjectRef, CardId, CopyRecipe) {
+    let mut game = scenario(P);
+    let mut base = CopyRecipe::new(Card::GrizzlyBears);
+    base.overrides = Some(CopyOverrides {
+        name: Some("Forest Guardian"),
+        ..CopyOverrides::NONE
+    });
+    let id = game.state.objects.len() as CardId;
+    game.stage_copy_creation(P, base, 1);
+    game.advance_replacements(true);
+    game.advance_entries();
+    let host = game.object_ref(id);
+    game.turn_permanent_face_down(host);
+    let donor = put(&mut game, P, "Dreamtail Heron", Zone::Hand);
+    act(
+        &mut game,
+        Action::AnnounceMutate {
+            card: donor,
+            face: CastFace::Normal,
+            cost: ManaCost::with_symbols(3, &[ChoiceColor::Blue]),
+            origin: PaidCastOrigin::Ordinary,
+            flash_surcharge: false,
+        },
+    );
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(id),
+        },
+    );
+    if game.legal_actions().contains(&Action::FinishTargets) {
+        act(&mut game, Action::FinishTargets);
+    }
+    pay(&mut game);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::ChooseMutationPlacement { on_top });
+    settle(&mut game);
+    assert_eq!(game.object_ref(id), host);
+    assert_eq!(game.mutation_count(host), 1);
+    assert_eq!(game.is_face_down(host), !on_top);
+    (game, host, donor, base)
+}
+
+#[test]
+fn turning_up_a_mutated_copy_token_preserves_its_name_and_the_lower_components_flying() {
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &HOST)]);
+    let (mut game, host, _, _) = merge(false);
+    let public = game.try_observe(P.other()).unwrap();
+    let masked = public.objects.iter().find(|o| o.reference == host).unwrap();
+    assert!(masked.is_token() && masked.copy_recipe.is_none());
+    assert_eq!((masked.name, masked.power, masked.toughness), ("", 2, 2));
+    assert!(!masked.keywords.contains(Keywords::FLYING));
+    assert_eq!(game.state.players[P.index()].cards_drawn_this_turn, 0);
+    let green = put(&mut game, P, "Llanowar Elves", Zone::Hand);
+    let action = Action::TurnFaceUpRevealing {
+        object: host,
+        reveal: game.object_ref(green),
+    };
+    let at = game
+        .legal_actions()
+        .iter()
+        .position(|a| *a == action)
+        .unwrap();
+    let mut indexed = game.clone();
+    indexed.apply_index(P, indexed.revision(), at).unwrap();
+    act(&mut game, action);
+    assert_eq!(game.snapshot(), indexed.snapshot());
+    let visible = game.object_view(host.card);
+    assert_eq!(visible.reference, host);
+    assert!(visible.is_token() && visible.keywords.contains(Keywords::FLYING));
+    assert_eq!(
+        (visible.name, visible.power, visible.toughness),
+        ("Forest Guardian", 3, 1)
+    );
+    assert!(
+        game.try_observe(P.other()).unwrap().merged_permanents[0]
+            .components
+            .iter()
+            .all(|part| !part.face_down)
+    );
+}
+
+#[test]
+fn a_concealed_copy_token_keeps_only_its_creation_recipe_when_the_components_split() {
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &HOST)]);
+    for top in [false, true] {
+        let (mut game, host, donor, original) = merge(top);
+        let event = game.move_object(host.card, Zone::Graveyard);
+        assert_eq!(event.before.is_token(), !top);
+        assert_eq!(event.before.keywords.contains(Keywords::FLYING), top);
+        let token = game.object_view(host.card);
+        assert!(token.is_token());
+        assert_eq!(token.zone, Zone::Graveyard);
+        assert_eq!(token.copy_recipe, Some(original));
+        assert!(!token.keywords.contains(Keywords::FLYING));
+        let card = game.object_view(donor);
+        assert_eq!(card.zone, Zone::Graveyard);
+        assert!(!card.is_token());
+    }
+}
