@@ -2152,7 +2152,9 @@ impl Game {
             let filter = crate::cards::CountFilter {
                 subtype: Some(subtype),
                 ..crate::cards::CountFilter::controlled(
-                    permission.provider_kinds.map_or(0, std::num::NonZeroU16::get),
+                    permission
+                        .provider_kinds
+                        .map_or(0, std::num::NonZeroU16::get),
                 )
             };
             self.count_filter_in_world(self, filter, permission.object, permission.player) > 0
