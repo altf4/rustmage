@@ -96,5 +96,8 @@
     "response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
     "oracle_text_sha256": "261c877847b9b942974e95c99c13345b29a08289aa2cf357624bc3c0ca45da68"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "jou_green_library_cards::nyx_weaver_mills_on_its_controllers_upkeep_and_exiles_as_a_cost"
+  ]
 }

@@ -96,5 +96,8 @@
     "response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
     "oracle_text_sha256": "cca57d367ae9737ab826e345d78402e68150aea8e6bbb756c9085c547b714ccf"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "jou_green_library_cards::chimera_reveals_the_post_scry_top_and_keeps_its_power_until_cleanup"
+  ]
 }

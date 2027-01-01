@@ -131,5 +131,8 @@
     "response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
     "oracle_text_sha256": "19fe04f6d31b9c2dfe14dada5c6ac958fbc17d2b19a86269c70206ef0c2bbb63"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "jou_green_library_cards::disciple_trades_only_a_nonland_for_a_revealed_card_of_equal_mana_value"
+  ]
 }

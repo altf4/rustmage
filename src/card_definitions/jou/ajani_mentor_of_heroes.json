@@ -76,5 +76,9 @@
     "response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
     "oracle_text_sha256": "8cffb00d69c8993b05753a5fea8376e3eac9a9a120f15db801e33aaf3892df01"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "jou_green_library_cards::ajani_looks_four_for_an_aura_creature_or_planeswalker_and_orders_the_rest",
+    "jou_green_library_cards::ajani_divides_three_among_own_targets_or_spends_eight_for_one_hundred_life"
+  ]
 }
