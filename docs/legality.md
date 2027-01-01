@@ -371,7 +371,11 @@ checks skip known exclusions. Index exact permissions to ignore defender,
 honor the ordered ability layer and account for haste. Group identical
 haste filters by controller, retaining each sole provider's exclusion.
 Read live colors through the visit's type-provider and animation indexes.
-Look up Equipment, modifications and counters on the exact recipient.
+Look up Equipment, modifications and counters on the exact recipient,
+including when a modified defender has permission to attack. Check
+source conditions such as dash, cast history and speed directly. Share
+up to 64 inclusive counts per visit and subtract an exact source when
+the condition requires another permanent.
 Check at most 64 distinct filters against a recipient. If a conditional
 grant might apply, keep the creature for a full check. More than 64 such
 unresolved candidates can still hide a later alternative.

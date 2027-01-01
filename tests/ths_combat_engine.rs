@@ -817,6 +817,40 @@ fn inactive_dash_cast_and_speed_haste_cannot_hide_a_required_attacker() {
 }
 
 #[test]
+fn source_haste_conditions_share_counts_across_copies() {
+    for name in [
+        "Goblin Tomb Raider",
+        "Ghitu Lavarunner",
+        "Howling Galefang",
+        "Fireblade Charger",
+        "Bloodghast",
+    ] {
+        let mut g = scenario(P);
+        g.state
+            .combat_rules
+            .get_or_insert_default()
+            .require_attack_until_cleanup = [1, 0];
+        for _ in 0..171 {
+            let id = put(&mut g, P, name, Zone::Battlefield);
+            g.state.objects[id as usize].summoning_sick = true;
+        }
+        let last = put(&mut g, P, "Raging Goblin", Zone::Battlefield);
+        g.state.objects[last as usize].summoning_sick = true;
+        g.state.pending = Pending::Attackers;
+        g.state.step = Step::Attackers;
+        Game::take_controlled_artifact_count_rows();
+        Game::take_graveyard_count_rows();
+        let size = g.state.objects.len();
+        Game::limit_next_legality_check(320 * size);
+        let menu = g.legal_actions();
+        assert!(menu.contains(&Action::Attack { card: last }), "{name}");
+        assert!(!menu.contains(&Action::FinishAttackers), "{name}");
+        assert!(Game::take_controlled_artifact_count_rows() <= 4 * size);
+        assert!(Game::take_graveyard_count_rows() <= 4 * size);
+    }
+}
+
+#[test]
 fn modified_defender_permission_reserves_the_only_eligible_wall() {
     let mut g = scenario(P);
     let provider = put(&mut g, P, "Guardians of Oboro", Zone::Battlefield);
