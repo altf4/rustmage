@@ -2010,15 +2010,15 @@ impl Game {
                 price(&targets, true, Some(mid))
             });
         }
-        let mut fund = |bindings: &[BoundTarget]| {
-            if price(bindings, false, None) {
+        let mut fund = |bindings: &[BoundTarget], extra_fees: Option<usize>| {
+            if price(bindings, false, extra_fees) {
                 return true;
             }
             if bindings.len() <= prefix + 1 || !surcharge.is_some_and(|c| c.colored != [0; 6]) {
                 return false;
             }
             // The first target alone never adds colored symbols.
-            if prefix == 0 && price(&bindings[..1], false, None) {
+            if prefix == 0 && price(&bindings[..1], false, extra_fees) {
                 return true;
             }
             // The ranked optional suffix only saves generic mana. Added color
@@ -2032,13 +2032,13 @@ impl Game {
                     break;
                 }
                 let middle = low + (high - low) / 2;
-                if price(&bindings[..middle], true, None) {
+                if price(&bindings[..middle], true, extra_fees) {
                     low = middle;
                 } else {
                     high = middle;
                 }
             }
-            low > prefix && price(&bindings[..low], false, None)
+            low > prefix && price(&bindings[..low], false, extra_fees)
         };
         // When only the number of targets affects the price, every subset of a
         // given size costs the same. Check the cheapest reachable size in one
@@ -2075,7 +2075,7 @@ impl Game {
                     targets.len() == preferred
                 });
             }
-            return targets.len() >= min && fund(&targets);
+            return targets.len() >= min && fund(&targets, None);
         }
         // A shared increase applies once even when several discounts are
         // needed. Try the fixed classes of shared taxes, never subsets of
@@ -2111,7 +2111,7 @@ impl Game {
                     }
                 }
             };
-        if try_routes(&mut completion, &mut fund) {
+        if try_routes(&mut completion, &mut |bindings| fund(bindings, None)) {
             return true;
         }
         let Some(limit) = completion.target_life_slots.filter(|&n| n > 0) else {
@@ -2122,10 +2122,10 @@ impl Game {
         // Also try the least life at the required count, preserving the
         // declared prefix and every life cost it already incurs.
         completion.target_life_slots = optional.then_some(0);
-        if try_routes(&mut completion, &mut fund) {
+        if try_routes(&mut completion, &mut |bindings| fund(bindings, None)) {
             return true;
         }
-        if !exact_group || limit < 2 {
+        if limit < 2 {
             return false;
         }
         // The two extremes can both fail. Each additional life-paying
@@ -2138,10 +2138,12 @@ impl Game {
             completion.target_life_slots = Some(mid);
             let mut mana_fits = false;
             if try_routes(&mut completion, &mut |bindings| {
-                if price(bindings, false, None) {
+                // Optional groups can finish before the ranked suffix ends.
+                // Apply the same prefix search to both feasibility checks.
+                if fund(bindings, None) {
                     return true;
                 }
-                mana_fits |= price(bindings, false, Some(0));
+                mana_fits |= fund(bindings, Some(0));
                 false
             }) {
                 return true;
