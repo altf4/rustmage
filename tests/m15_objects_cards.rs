@@ -468,17 +468,19 @@ fn urborg_and_stormtide_add_both_types_before_entry_without_retriggering_old_lan
     let mut g = scenario(P);
     put(&mut g, P, "Staff of the Death Magus", Zone::Battlefield);
     put(&mut g, P, "Staff of the Mind Magus", Zone::Battlefield);
-    let old = put(&mut g, P, "Forest", Zone::Battlefield);
+    // The first basic type in WUBRG order uses TapMana. Keep that slot
+    // white as the two additional mana abilities appear and disappear.
+    let old = put(&mut g, P, "Plains", Zone::Battlefield);
     let other = put(&mut g, Q, "Mountain", Zone::Battlefield);
     let leviathan = put(&mut g, Q, "Stormtide Leviathan", Zone::Battlefield);
     let land = put(&mut g, P, "Urborg, Tomb of Yawgmoth", Zone::Hand);
-    let hand = put(&mut g, Q, "Plains", Zone::Hand);
+    let hand = put(&mut g, Q, "Forest", Zone::Hand);
     assert!(!g.has_subtype(land, "Island"));
     act(&mut g, Action::PlayLand { card: land });
     order(&mut g);
     settle(&mut g);
     assert_eq!(g.state.players[P.index()].life, 22);
-    assert!(g.has_subtype(old, "Forest"));
+    assert!(g.has_subtype(old, "Plains"));
     assert!(g.has_subtype(other, "Mountain"));
     for kind in ["Island", "Swamp"] {
         assert!(!g.has_subtype(hand, kind));
@@ -493,8 +495,17 @@ fn urborg_and_stormtide_add_both_types_before_entry_without_retriggering_old_lan
     };
     let blue = tap([0, 1, 0, 0, 0, 0]);
     let black = tap([0, 0, 1, 0, 0, 0]);
-    for action in [blue.clone(), black.clone(), Action::TapMana { card: old }] {
-        act(&mut g.clone(), action);
+    for (action, color) in [
+        (Action::TapMana { card: old }, BasicLandType::Plains),
+        (blue.clone(), BasicLandType::Island),
+        (black.clone(), BasicLandType::Swamp),
+    ] {
+        let mut branch = g.clone();
+        branch.state.players[P.index()].mana = [0; 6];
+        act(&mut branch, action);
+        let mut expected = [0; 6];
+        expected[color.index()] = 1;
+        assert_eq!(branch.state.players[P.index()].mana, expected);
     }
     strip(&mut g, leviathan, land);
     assert!(g.has_subtype(other, "Island"));
