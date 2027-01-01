@@ -8400,11 +8400,12 @@ impl Game {
         player: Player,
         id: CardId,
     ) -> bool {
+        // CR 118.11: replacements apply to the return event after the
+        // enchantment has been chosen as a legal payment.
         let object = world.object(id);
         object.zone == Zone::Battlefield
             && object.controller == player
             && world.kinds(id) & crate::cards::ENCHANTMENT_KIND != 0
-            && !world.zone_move_prevented(world.reference(id), Zone::Hand)
     }
 
     fn attack_return_candidates<W: CharacteristicWorld + ?Sized>(
