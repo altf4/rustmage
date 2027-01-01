@@ -4,23 +4,32 @@ use rustmage_core::{cards::*, engine::*};
 
 const P: Player = Player::P0;
 
+fn select_attackers(g: &mut Game, attackers: &[CardId]) {
+    g.state.step = Step::Attackers;
+    g.state.pending = Pending::Attackers;
+    for &card in attackers {
+        act(g, Action::Attack { card });
+    }
+}
+
+fn lockdown_attack(g: &mut Game) -> (CardId, CardId, CardId) {
+    let scavenger = put(g, P, "Battlefield Scavenger", Zone::Battlefield);
+    let lockdown = put(g, P, "Temporary Lockdown", Zone::Hand);
+    cast(g, lockdown, None);
+    settle(g);
+    assert_eq!(g.object_view(scavenger).zone, Zone::Exile);
+
+    let serpent = put(g, P, "Floodtide Serpent", Zone::Battlefield);
+    let walker = put(g, P, "Gust Walker", Zone::Battlefield);
+    select_attackers(g, &[serpent, walker]);
+    (scavenger, lockdown, walker)
+}
+
 #[test]
 fn returning_lockdown_before_exertion_restores_the_scavenger_in_time() {
     let mut g = scenario(P);
-    let scavenger = put(&mut g, P, "Battlefield Scavenger", Zone::Battlefield);
-    let lockdown = put(&mut g, P, "Temporary Lockdown", Zone::Hand);
-    cast(&mut g, lockdown, None);
-    settle(&mut g);
-    assert_eq!(g.object_view(scavenger).zone, Zone::Exile);
-
-    let serpent = put(&mut g, P, "Floodtide Serpent", Zone::Battlefield);
-    let walker = put(&mut g, P, "Gust Walker", Zone::Battlefield);
     let draw = put(&mut g, P, "Island", Zone::Library);
-    g.state.step = Step::Attackers;
-    g.state.pending = Pending::Attackers;
-    for card in [serpent, walker] {
-        act(&mut g, Action::Attack { card });
-    }
+    let (scavenger, lockdown, walker) = lockdown_attack(&mut g);
     act(&mut g, Action::FinishAttackers);
     act(&mut g, Action::ChooseAttackExert { exert: true });
     assert!(g.observe(P).exertions.is_none());
@@ -55,4 +64,136 @@ fn returning_lockdown_before_exertion_restores_the_scavenger_in_time() {
     assert_eq!(g.object_view(draw).zone, Zone::Hand);
     assert_eq!(stats(&g, walker), (3, 3));
     assert!(g.keywords(walker).contains(Keywords::FLYING));
+}
+
+#[test]
+fn exerting_before_returning_lockdown_only_triggers_the_walker() {
+    let mut g = scenario(P);
+    put(&mut g, P.other(), "Archangel of Tithes", Zone::Battlefield);
+    let (scavenger, lockdown, walker) = lockdown_attack(&mut g);
+    let before = g.snapshot();
+    act(&mut g, Action::FinishAttackers);
+    let choice = g.observe(P).attack_exert_choice.unwrap();
+    assert_eq!(choice.attacker, g.object_ref(walker));
+    let exert = |attacker, ability_line| Action::PayAttackExert {
+        attacker,
+        ability_line,
+    };
+    let pay = exert(choice.attacker, choice.ability_line);
+    act(&mut g, Action::ChooseAttackExert { exert: true });
+    reject(&mut g, pay.clone());
+    branch(
+        &mut g,
+        Action::PayAttackCost {
+            payment: [0, 0, 0, 0, 0, 2],
+        },
+    );
+    let mut stale = choice.attacker;
+    stale.generation += 1;
+    reject(&mut g, exert(stale, choice.ability_line));
+    reject(&mut g, exert(choice.attacker, choice.ability_line + 1));
+    branch(&mut g, pay.clone());
+    reject(&mut g, pay);
+    assert_eq!(g.observe(P).exertions.unwrap()[0].object, choice.attacker);
+    assert_eq!(g.object_view(scavenger).zone, Zone::Exile);
+    assert!(g.state.stack.is_empty());
+    assert!(g.state.attackers.is_empty());
+    let mut cancel = g.clone();
+    branch(&mut cancel, Action::AbortAttackPayment);
+    assert_eq!(cancel.snapshot(), before);
+
+    let object = g.object_ref(lockdown);
+    branch(&mut g, Action::ChooseAttackReturn { object });
+    assert!(g.on_battlefield(scavenger));
+    assert_eq!(g.state.attackers.len(), 2);
+    assert_eq!(g.state.stack.len(), 1);
+    assert_eq!(g.state.stack[0].source.unwrap().object, choice.attacker);
+    settle(&mut g);
+    assert_eq!(g.object_view(lockdown).zone, Zone::Hand);
+    assert_eq!(g.state.players[P.index()].cards_drawn_this_turn, 0);
+    assert_eq!(stats(&g, walker), (3, 3));
+    assert!(g.keywords(walker).contains(Keywords::FLYING));
+}
+
+#[test]
+fn enlist_can_tap_between_returns_and_uses_the_contributors_departure_power() {
+    let mut g = scenario(P);
+    put(&mut g, P.other(), "Archangel of Tithes", Zone::Battlefield);
+    let [first, second] = [(); 2].map(|()| put(&mut g, P, "Floodtide Serpent", Zone::Battlefield));
+    let attacker = put(&mut g, P, "Benalish Faithbonder", Zone::Battlefield);
+    let courser = put(&mut g, P, "Nyxborn Courser", Zone::Battlefield);
+    let anthem = put(&mut g, P, "Glorious Anthem", Zone::Battlefield);
+    let contributor = g.object_ref(courser);
+    let tap = Action::PayEnlist { contributor };
+    let return_courser = Action::ChooseAttackReturn {
+        object: contributor,
+    };
+    let return_anthem = Action::ChooseAttackReturn {
+        object: g.object_ref(anthem),
+    };
+    select_attackers(&mut g, &[first, second, attacker]);
+    let before = g.snapshot();
+    act(&mut g, Action::FinishAttackers);
+    act(
+        &mut g,
+        Action::ChooseEnlist {
+            contributor: Some(contributor),
+        },
+    );
+    reject(&mut g, tap.clone());
+    branch(
+        &mut g,
+        Action::PayAttackCost {
+            payment: [0, 0, 0, 0, 0, 3],
+        },
+    );
+    let mut stale = contributor;
+    stale.generation += 1;
+    reject(&mut g, Action::PayEnlist { contributor: stale });
+    reject(&mut g, return_courser.clone());
+
+    // The contributor can leave only after it taps. Whether the Anthem
+    // still boosts it when it leaves determines the enlist bonus.
+    for (anthem_before_tap, anthem_before_courser) in [(true, true), (false, true), (false, false)]
+    {
+        let mut trial = g.clone();
+        if anthem_before_tap {
+            branch(&mut trial, return_anthem.clone());
+            reject(&mut trial, return_courser.clone());
+        }
+        assert!(!trial.object_view(courser).tapped);
+        branch(&mut trial, tap.clone());
+        reject(&mut trial, tap.clone());
+        assert!(trial.object_view(courser).tapped);
+        assert_eq!(
+            stats(&trial, courser).0,
+            if anthem_before_tap { 2 } else { 3 }
+        );
+        assert!(trial.state.stack.is_empty());
+        assert!(trial.state.attackers.is_empty());
+        let mut cancel = trial.clone();
+        branch(&mut cancel, Action::AbortAttackPayment);
+        assert_eq!(cancel.snapshot(), before);
+
+        if !anthem_before_tap && anthem_before_courser {
+            branch(&mut trial, return_anthem.clone());
+        }
+        let power = if anthem_before_courser { 2 } else { 3 };
+        assert_eq!(stats(&trial, courser).0, power);
+        branch(&mut trial, return_courser.clone());
+        if !anthem_before_courser {
+            branch(&mut trial, return_anthem.clone());
+        }
+        assert_eq!(trial.object_view(courser).zone, Zone::Hand);
+        assert_eq!(trial.object_view(anthem).zone, Zone::Hand);
+        assert_eq!(trial.state.attackers.len(), 3);
+        assert_eq!(trial.state.stack.len(), 1);
+        assert_eq!(
+            trial.state.stack[0].source.unwrap().object,
+            trial.object_ref(attacker)
+        );
+        assert_eq!(stats(&trial, attacker), (1, 3));
+        settle(&mut trial);
+        assert_eq!(stats(&trial, attacker), (1 + power, 3));
+    }
 }
