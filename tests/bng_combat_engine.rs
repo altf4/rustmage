@@ -1639,48 +1639,86 @@ fn intimidate_attachments_are_indexed_once_even_on_a_single_bearer() {
     }
 }
 
+fn linked_aura_enlist_work(count: usize, deferred: bool, keyword_providers: usize) -> usize {
+    let mut game = scenario(P);
+    // A deferred tap needs a real alternate host. The first legal host
+    // belongs to the opponent and the unrelated prefix grows too.
+    if deferred {
+        for _ in 0..count {
+            put(&mut game, Q, "Forest", Zone::Battlefield);
+        }
+        put(&mut game, Q, "Hill Giant", Zone::Battlefield);
+    }
+    let name = if deferred {
+        "Hill Giant"
+    } else {
+        "Raging Goblin"
+    };
+    let bearer = put(&mut game, P, name, Zone::Battlefield);
+    let aura = if deferred { "Hammerhand" } else { "Pacifism" };
+    for _ in 0..count {
+        let id = put(&mut game, P, aura, Zone::Battlefield);
+        game.state.objects[id as usize].attached_to = Some(game.object_ref(bearer));
+    }
+    let prison = put(&mut game, P, "Temporary Lockdown", Zone::Hand);
+    cast(&mut game, prison, None);
+    settle(&mut game);
+    if deferred {
+        assert!(game.on_battlefield(bearer));
+        game.state.objects[bearer as usize].summoning_sick = true;
+        assert_eq!(game.state.exile_links.len(), count);
+    } else {
+        // The first host is beyond every exiled Aura.
+        assert_eq!(game.object_view(bearer).zone, Zone::Exile);
+        assert_eq!(game.state.exile_links.len(), count + 1);
+    }
+    for _ in 0..keyword_providers {
+        put(&mut game, Q, "Goblin Warchief", Zone::Battlefield);
+    }
+    let serpent = put(&mut game, P, "Floodtide Serpent", Zone::Battlefield);
+    let attacker = put(&mut game, P, "Benalish Faithbonder", Zone::Battlefield);
+    begin(&mut game);
+    for card in [serpent, attacker] {
+        act(&mut game, Action::Attack { card });
+    }
+    act(&mut game, Action::FinishAttackers);
+    let proposal = Action::ChooseEnlist {
+        contributor: Some(game.object_ref(bearer)),
+    };
+    let accepts =
+        || game.check_work(|| game.visit_requested_actions(Some(&proposal), |a| a == proposal));
+    assert_eq!(accepts(), Some(true));
+    let (mut low, mut high) = (0, 1 << 22);
+    while low < high {
+        let mid = (low + high) / 2;
+        Game::limit_next_legality_check(mid);
+        if accepts() == Some(true) {
+            high = mid;
+        } else {
+            low = mid + 1;
+        }
+    }
+    low
+}
+
 #[test]
 fn enlist_shares_the_host_check_for_auras_released_together() {
-    fn work(count: usize) -> usize {
-        let mut game = scenario(P);
-        let goblin = put(&mut game, P, "Raging Goblin", Zone::Battlefield);
-        for _ in 0..count {
-            let aura = put(&mut game, P, "Pacifism", Zone::Battlefield);
-            game.state.objects[aura as usize].attached_to = Some(game.object_ref(goblin));
-        }
-        let prison = put(&mut game, P, "Temporary Lockdown", Zone::Hand);
-        cast(&mut game, prison, None);
-        settle(&mut game);
-        assert_eq!(game.object_view(goblin).zone, Zone::Exile);
-        assert_eq!(game.state.exile_links.len(), count + 1);
-        // The first possible host is beyond every exiled Aura. One raw
-        // proposal must not walk that prefix separately for each copy.
-        let serpent = put(&mut game, P, "Floodtide Serpent", Zone::Battlefield);
-        let attacker = put(&mut game, P, "Benalish Faithbonder", Zone::Battlefield);
-        begin(&mut game);
-        for card in [serpent, attacker] {
-            act(&mut game, Action::Attack { card });
-        }
-        act(&mut game, Action::FinishAttackers);
-        let proposal = Action::ChooseEnlist {
-            contributor: Some(game.object_ref(goblin)),
-        };
-        let accepts =
-            || game.check_work(|| game.visit_requested_actions(Some(&proposal), |a| a == proposal));
-        assert_eq!(accepts(), Some(true));
-        let (mut low, mut high) = (0, 1 << 22);
-        while low < high {
-            let mid = (low + high) / 2;
-            Game::limit_next_legality_check(mid);
-            if accepts() == Some(true) {
-                high = mid;
-            } else {
-                low = mid + 1;
-            }
-        }
-        low
+    for deferred in [false, true] {
+        let small = linked_aura_enlist_work(40, deferred, 0);
+        let large = linked_aura_enlist_work(171, deferred, 0);
+        assert!(
+            large <= 5 * small,
+            "deferred={deferred}, enlist work grew {small} → {large}"
+        );
     }
-    let small = work(40);
-    let large = work(171);
+}
+
+#[test]
+fn enlist_tries_the_waiting_host_before_scanning_all_keyword_providers() {
+    // Every Warchief is both a legal host and a keyword provider. Reading
+    // every host's protection before the proposed bearer multiplies the
+    // number of recipients by the number of providers.
+    let small = linked_aura_enlist_work(1, true, 40);
+    let large = linked_aura_enlist_work(1, true, 171);
     assert!(large <= 5 * small, "enlist work grew {small} → {large}");
 }

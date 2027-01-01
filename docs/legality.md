@@ -301,17 +301,34 @@ to 64 each. These limits can omit a payment requiring a later witness.
 Enlist can reserve a public exiled card that would return untapped with
 haste. Check entry replacements individually, then evaluate creature type
 and haste with the public cards released together. The menu previews up to
-64 linked candidates and 64 copy models. Reaching the copy limit or omitting
-a candidate or departure sets `manual_actions` for the deciding player.
+64 linked candidates and 64 copy models. In the enlist and attack-payment
+menus, reaching the copy limit or skipping a candidate or departure sets
+`manual_actions` for the deciding player. This includes checks made while
+paying the attack tax.
+
 An exact proposal gets its own preview budget. A reservation follows the
 exact card into play. A permanent already in play may also qualify if
 returning an Aura restores its creature type or a released permanent
-grants haste. For these deferred taps the menu checks up to 64 departures
-for a common payment opportunity. A batch shares host and replacement
-checks across equivalent public entrants and bounds expensive forms to 64.
+grants haste. Check for deferred taps between successive departures.
+The preview budgets 64 departures and 64 alternate host assignments.
+First check whether one departure enables all remaining taps.
+Otherwise retain the departure with the most proven taps, breaking ties
+in menu order. After a failed tap, score only the first 64 contributors
+and carry unchecked obligations forward. Never backtrack.
+
+A batch shares host and replacement checks across equivalent public
+entrants and bounds expensive forms to 64. Prefer the waiting creature
+when there is just one. For multiple creatures, also check an assignment
+pairing up to 64 incoming Auras with waiting creatures in order. Test
+other hosts lazily and stop on the first success. Each distinct Aura
+form shares one preview across recipients. The preview can miss other
+assignments and payment orders.
+If one batch exceeds the form limit, mark the menu partial and keep
+checking unrelated departures.
+
 The tap itself requires present eligibility. Recheck haste after each
-proposed departure, including removing a
-grant or a possible copy model. Finish the declaration after replacement
+proposed departure, including removal of a grant or a possible copy
+model. Finish the declaration after replacement
 choices and linked entries so that the right permanents observe each cost
 and the attack itself.
 

@@ -331,6 +331,286 @@ fn returning_a_type_changing_aura_can_restore_a_contributor() {
 }
 
 #[test]
+fn returned_attachment_can_enable_a_deferred_tap() {
+    let mut g = scenario(P);
+    // The first legal host does not enable the reserved tap.
+    let other = put(&mut g, P.other(), "Hill Giant", Zone::Battlefield);
+    let bearer = put(&mut g, P, "Hill Giant", Zone::Battlefield);
+    let aura = put(&mut g, P, "Hammerhand", Zone::Hand);
+    cast(&mut g, aura, Some(Target::Card(bearer)));
+    for _ in 0..2 {
+        act(&mut g, Action::Pass);
+    }
+    choose(&mut g, |action| {
+        matches!(action, Action::ChooseTarget { .. })
+    });
+    settle(&mut g);
+    let prison = put(&mut g, P, "Temporary Lockdown", Zone::Hand);
+    cast(&mut g, prison, None);
+    settle(&mut g);
+    assert_eq!(g.object_view(aura).zone, Zone::Exile);
+    g.state.objects[bearer as usize].summoning_sick = true;
+    let serpent = put(&mut g, P, "Floodtide Serpent", Zone::Battlefield);
+    let attacker = put(&mut g, P, "Benalish Faithbonder", Zone::Battlefield);
+    select_attackers(&mut g, &[serpent, attacker]);
+    let before = g.snapshot();
+    act(&mut g, Action::FinishAttackers);
+    let contributor = g.object_ref(bearer);
+    let enlist = Action::ChooseEnlist {
+        contributor: Some(contributor),
+    };
+    assert!(g.legal_actions().contains(&enlist));
+    branch(&mut g, enlist);
+    reject(&mut g, Action::PayEnlist { contributor });
+    let object = g.object_ref(prison);
+    branch(&mut g, Action::ChooseAttackReturn { object });
+    let mut wrong_host = g.clone();
+    let object = wrong_host.object_ref(other);
+    branch(&mut wrong_host, Action::ChooseAuraAttachment { object });
+    branch(&mut wrong_host, Action::AbortAttackPayment);
+    assert_eq!(wrong_host.snapshot(), before);
+    branch(
+        &mut g,
+        Action::ChooseAuraAttachment {
+            object: contributor,
+        },
+    );
+    assert_eq!(g.object_view(aura).attached_to, Some(contributor));
+    assert!(g.object_view(bearer).tapped);
+}
+
+#[test]
+fn two_auras_released_together_can_enable_two_distinct_contributors() {
+    for copies in 1..=2 {
+        let mut g = scenario(P);
+        let bearers = [(); 2].map(|()| put(&mut g, P, "Hill Giant", Zone::Battlefield));
+        for &id in &bearers {
+            g.state.objects[id as usize].summoning_sick = true;
+        }
+        let mut auras = Vec::new();
+        for &id in &bearers[..copies] {
+            let aura = put(&mut g, P, "Hammerhand", Zone::Battlefield);
+            g.state.objects[aura as usize].attached_to = Some(g.object_ref(id));
+            auras.push(aura);
+        }
+        let prison = put(&mut g, P, "Temporary Lockdown", Zone::Hand);
+        cast(&mut g, prison, None);
+        settle(&mut g);
+        assert_eq!(g.state.exile_links.len(), copies);
+        let serpent = put(&mut g, P, "Floodtide Serpent", Zone::Battlefield);
+        let [first, second] =
+            [(); 2].map(|()| put(&mut g, P, "Benalish Faithbonder", Zone::Battlefield));
+        select_attackers(&mut g, &[serpent, first, second]);
+        let before = g.snapshot();
+        act(&mut g, Action::FinishAttackers);
+        let [a, b] = bearers.map(|card| g.object_ref(card));
+        let reserve = |contributor| Action::ChooseEnlist {
+            contributor: Some(contributor),
+        };
+        branch(&mut g, reserve(a));
+        if copies == 1 {
+            reject(&mut g, reserve(b));
+            continue;
+        }
+        assert!(g.legal_actions().contains(&reserve(b)));
+        branch(&mut g, reserve(b));
+        let object = g.object_ref(prison);
+        branch(&mut g, Action::ChooseAttackReturn { object });
+        let attach = |object| Action::ChooseAuraAttachment { object };
+        branch(&mut g, attach(a));
+        let mut stacked = g.clone();
+        branch(&mut stacked, attach(a));
+        branch(&mut g, attach(b));
+        for game in [&mut stacked, &mut g] {
+            if matches!(game.state.pending, Pending::EntryTimestamp { .. }) {
+                choose(game, |act| {
+                    matches!(act, Action::ChooseEntryTimestamp { .. })
+                });
+            }
+        }
+        branch(&mut stacked, Action::AbortAttackPayment);
+        assert_eq!(stacked.snapshot(), before);
+        assert_eq!(g.state.attackers.len(), 3);
+        for contributor in [a, b] {
+            assert!(g.object_view(contributor.card).tapped);
+            assert!(
+                auras
+                    .iter()
+                    .any(|&id| g.object_view(id).attached_to == Some(contributor))
+            );
+        }
+    }
+}
+
+#[test]
+fn contributors_can_become_eligible_on_different_returns() {
+    let mut g = scenario(P);
+    let pairs = [(); 2].map(|()| {
+        let bear = put(&mut g, P, "Bear Cub", Zone::Battlefield);
+        let aura = put(&mut g, P, "Imprisoned in the Moon", Zone::Hand);
+        cast(&mut g, aura, Some(Target::Card(bear)));
+        settle(&mut g);
+        assert_eq!(g.object_view(bear).kinds, LAND_KIND);
+        (g.object_ref(bear), g.object_ref(aura))
+    });
+    let serpents = [(); 2].map(|()| put(&mut g, P, "Floodtide Serpent", Zone::Battlefield));
+    let attackers = [(); 2].map(|()| put(&mut g, P, "Benalish Faithbonder", Zone::Battlefield));
+    let mut short = g.clone();
+    select_attackers(&mut short, &[serpents[0], attackers[0], attackers[1]]);
+    act(&mut short, Action::FinishAttackers);
+    act(
+        &mut short,
+        Action::ChooseEnlist {
+            contributor: Some(pairs[0].0),
+        },
+    );
+    reject(
+        &mut short,
+        Action::ChooseEnlist {
+            contributor: Some(pairs[1].0),
+        },
+    );
+
+    select_attackers(
+        &mut g,
+        &[serpents[0], serpents[1], attackers[0], attackers[1]],
+    );
+    let before = g.snapshot();
+    act(&mut g, Action::FinishAttackers);
+    for (contributor, _) in pairs {
+        let enlist = Action::ChooseEnlist {
+            contributor: Some(contributor),
+        };
+        assert!(g.legal_actions().contains(&enlist));
+        branch(&mut g, enlist);
+    }
+    for [first, second] in [pairs, [pairs[1], pairs[0]]] {
+        let mut trial = g.clone();
+        reject(
+            &mut trial,
+            Action::PayEnlist {
+                contributor: first.0,
+            },
+        );
+        branch(&mut trial, Action::ChooseAttackReturn { object: first.1 });
+        reject(
+            &mut trial,
+            Action::PayEnlist {
+                contributor: second.0,
+            },
+        );
+        branch(
+            &mut trial,
+            Action::PayEnlist {
+                contributor: first.0,
+            },
+        );
+        let mut cancel = trial.clone();
+        branch(&mut cancel, Action::AbortAttackPayment);
+        assert_eq!(cancel.snapshot(), before);
+        branch(&mut trial, Action::ChooseAttackReturn { object: second.1 });
+        for (contributor, _) in pairs {
+            assert!(trial.object_view(contributor.card).tapped);
+        }
+        assert_eq!(trial.state.attackers.len(), 4);
+    }
+}
+
+#[test]
+fn a_returned_aura_can_leave_a_released_contributors_haste_source_alone() {
+    let mut g = scenario(P);
+    // Illegal hosts must not consume the budget for alternate attachments.
+    for _ in 0..65 {
+        put(&mut g, P.other(), "Forest", Zone::Battlefield);
+    }
+    // Gallia occupies the first legal host slot when the Aura comes back.
+    let gallia = put(&mut g, P, "Gallia of the Endless Dance", Zone::Hand);
+    let giant = put(&mut g, P, "Hill Giant", Zone::Battlefield);
+    let satyr = put(&mut g, P, "Satyr Wayfinder", Zone::Battlefield);
+    let aura = put(&mut g, P, "Kenrith's Transformation", Zone::Hand);
+    cast(&mut g, aura, Some(Target::Card(giant)));
+    settle(&mut g);
+    let prison = put(&mut g, P, "Temporary Lockdown", Zone::Hand);
+    cast(&mut g, prison, None);
+    settle(&mut g);
+    assert_eq!(g.object_view(aura).zone, Zone::Exile);
+    assert_eq!(g.object_view(satyr).zone, Zone::Exile);
+    cast(&mut g, gallia, None);
+    settle(&mut g);
+    let serpent = put(&mut g, P, "Floodtide Serpent", Zone::Battlefield);
+    let attacker = put(&mut g, P, "Benalish Faithbonder", Zone::Battlefield);
+    select_attackers(&mut g, &[serpent, attacker]);
+    let before = g.snapshot();
+    act(&mut g, Action::FinishAttackers);
+    let contributor = Some(g.object_ref(satyr));
+    branch(&mut g, Action::ChooseEnlist { contributor });
+    let object = g.object_ref(prison);
+    branch(&mut g, Action::ChooseAttackReturn { object });
+    let mut lost_haste = g.clone();
+    let object = g.object_ref(gallia);
+    branch(&mut lost_haste, Action::ChooseAuraAttachment { object });
+    assert!(!lost_haste.object_view(satyr).tapped);
+    branch(&mut lost_haste, Action::AbortAttackPayment);
+    assert_eq!(lost_haste.snapshot(), before);
+    let object = g.object_ref(giant);
+    branch(&mut g, Action::ChooseAuraAttachment { object });
+    assert_eq!(g.object_view(aura).attached_to, Some(object));
+    assert!(g.object_view(satyr).tapped);
+    assert_eq!(g.state.attackers.len(), 2);
+}
+
+#[test]
+fn a_wide_return_cannot_hide_a_later_direct_payment() {
+    let mut g = scenario(P);
+    let prison = put(&mut g, P, "Temporary Lockdown", Zone::Battlefield);
+    let bear = put(&mut g, P, "Bear Cub", Zone::Battlefield);
+    let moon = put(&mut g, P, "Imprisoned in the Moon", Zone::Hand);
+    cast(&mut g, moon, Some(Target::Card(bear)));
+    settle(&mut g);
+    // While Moon remains, projected entrants need their individual
+    // replacement checks. The first return exceeds the 64-form allowance.
+    let source = g.object_ref(prison);
+    for card in Card::ALL
+        .into_iter()
+        .filter(|card| {
+            card.kind_mask() == CREATURE_KIND
+                && matches!(card.info().mana_cost, "{W}" | "{U}" | "{B}" | "{R}" | "{G}")
+        })
+        .take(65)
+    {
+        let id = spawn(&mut g, P.other(), card, Zone::Exile);
+        g.state.exile_links.push(ExileLink {
+            source,
+            exiled: g.object_ref(id),
+            return_zone: Zone::Battlefield,
+            ability_origin: None,
+        });
+    }
+    assert_eq!(g.state.exile_links.len(), 65);
+    put(&mut g, P.other(), "Archangel of Tithes", Zone::Battlefield);
+    let serpent = put(&mut g, P, "Floodtide Serpent", Zone::Battlefield);
+    let attacker = put(&mut g, P, "Benalish Faithbonder", Zone::Battlefield);
+    select_attackers(&mut g, &[serpent, attacker]);
+    act(&mut g, Action::FinishAttackers);
+    let contributor = Some(g.object_ref(bear));
+    let menu = g.legal_action_space();
+    assert!(menu.manual_actions && !g.observe(P.other()).manual_actions);
+    branch(&mut g, Action::ChooseEnlist { contributor });
+    assert!(g.observe(P).manual_actions && !g.observe(P.other()).manual_actions);
+    branch(
+        &mut g,
+        Action::PayAttackCost {
+            payment: [0, 0, 0, 0, 0, 2],
+        },
+    );
+    assert!(g.observe(P).manual_actions && !g.observe(P.other()).manual_actions);
+    let object = g.object_ref(moon);
+    branch(&mut g, Action::ChooseAttackReturn { object });
+    assert!(g.object_view(bear).tapped);
+    assert!(g.on_battlefield(prison));
+}
+
+#[test]
 fn simultaneous_release_supplies_its_own_enlist_haste_provider() {
     for gallia in [false, true] {
         let mut g = scenario(P);

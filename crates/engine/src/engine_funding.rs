@@ -7190,7 +7190,7 @@ impl Game {
                     }
                 }
             }
-            return (self.combat_costs_payable_in(self, request.player)
+            return (self.combat_costs_payable_in(self, request.player, &mut false)
                 && payable(
                     available.map(u128::from),
                     [0; 6],
@@ -8434,6 +8434,15 @@ impl FundingState<'_> {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
     pub(super) fn combat_tax_fundable(&self, player: Player, generic: u32) -> bool {
+        self.combat_tax_menu_fundable(player, generic, &mut false)
+    }
+
+    pub(super) fn combat_tax_menu_fundable(
+        &self,
+        player: Player,
+        generic: u32,
+        partial: &mut bool,
+    ) -> bool {
         if generic == 0
             && self.enlist_contributors().next().is_none()
             && self.chosen_attack_exertions().next().is_none()
@@ -8449,7 +8458,7 @@ impl Game {
                 source: None,
             };
             let state = FundingState::from_game(self, &goal);
-            Self::combat_funding_reachable(&state, &goal)
+            Self::combat_funding_reachable(&state, &goal, partial)
         })
     }
     fn attack_return_candidate<W: CharacteristicWorld + ?Sized>(
@@ -8728,13 +8737,18 @@ impl Game {
         &self,
         world: &W,
         player: Player,
+        partial: &mut bool,
     ) -> bool {
         self.attack_exertions_payable_in(world)
-            && self.enlist_payable_in(world, player)
+            && self.enlist_costs_payable(world, player, None, partial)
             && self.attack_returns_payable_in(world, player)
     }
 
-    fn combat_funding_reachable(state: &FundingState<'_>, goal: &FundingGoal) -> bool {
+    fn combat_funding_reachable(
+        state: &FundingState<'_>,
+        goal: &FundingGoal,
+        partial: &mut bool,
+    ) -> bool {
         let game = state.game;
         if game.state.attack_enlist.is_none()
             && game.chosen_attack_exertions().next().is_none()
@@ -8743,7 +8757,7 @@ impl Game {
             return state.reachable(goal);
         }
         state.reachable_with_completion(goal, None, None, &mut |world| {
-            game.combat_costs_payable_in(world, goal.actor) && world.cost_completion()
+            game.combat_costs_payable_in(world, goal.actor, partial) && world.cost_completion()
         })
     }
     /// Returning a control source can release other enchantments before
@@ -8829,8 +8843,12 @@ impl Game {
                 let world = state.get_or_init(|| FundingState::from_game(self, goal));
                 if !world.cost_departures(&[object], Zone::Hand, &mut |next| {
                     ability_evaluation::during_visit(next, || {
-                        self.enlist_payable_after_return(next, goal.actor, due - 1, object)
-                            && Self::enough_attack_returns(next, goal.actor, due - 1, Some(object))
+                        self.enlist_costs_payable(
+                            next,
+                            goal.actor,
+                            Some((due - 1, object)),
+                            partial,
+                        ) && Self::enough_attack_returns(next, goal.actor, due - 1, Some(object))
                     })
                 }) {
                     return false;
@@ -8874,7 +8892,7 @@ impl Game {
         if payment.generic == 0 {
             if payment.return_enchantments == 0
                 || !self.attack_exertions_payable_in(self)
-                || !self.enlist_payable_in(self, payment.player)
+                || !self.enlist_costs_payable(self, payment.player, None, partial)
             {
                 return false;
             }
@@ -8906,7 +8924,7 @@ impl Game {
             );
         }
         let state = FundingState::from_game(self, &goal);
-        if self.combat_costs_payable_in(self, payment.player)
+        if self.combat_costs_payable_in(self, payment.player, partial)
             && state.visit_available_payments(&goal, proposed, |mana| {
                 emit(payment.payment_action(concrete_payment(mana)))
             })
@@ -8918,7 +8936,7 @@ impl Game {
             proposed,
             |step| {
                 state.visit_applied(step, &mut |next| {
-                    Self::combat_funding_reachable(next, &goal)
+                    Self::combat_funding_reachable(next, &goal, partial)
                 })
             },
             emit,
@@ -8926,7 +8944,7 @@ impl Game {
             && state.visit_selected_sacrifice_mana(
                 &goal,
                 proposed,
-                &mut |next| Self::combat_funding_reachable(next, &goal),
+                &mut |next| Self::combat_funding_reachable(next, &goal, partial),
                 emit,
             )
     }
