@@ -879,11 +879,10 @@ impl Game {
             Some(&mut bundles),
         );
         let mut life = linear::IdSet::default();
-        let mut life_limit = u64::MAX;
+        let mut providers = Vec::new();
         self.visit_opposing_target_life_costs(actor, |source, amount| {
             life.insert(source.card);
-            let available = self.state.players[actor.index()].life.max(0) / i128::from(amount);
-            life_limit = u64::try_from(available).unwrap_or(u64::MAX);
+            providers.push((source, amount));
             false
         });
         let unit = i128::from(rate) + i128::from(a.payment_x_symbols());
@@ -925,6 +924,39 @@ impl Game {
             }
             false
         });
+        // A mana source may itself cost life. A nominal life / fee bound
+        // can miss the cheapest X when the next recipient would leave no
+        // life for the spell's mandatory colors. Funding can change at a
+        // mana-value threshold, so probe once per existing payment band.
+        let mut limits = Vec::new();
+        if savings.iter().any(|row| row[1] != 0) {
+            let (minimum, end) = (cuts[0], cuts[1]);
+            cuts.retain(|&x| (minimum..=end).contains(&x));
+            linear::order(cuts, |&x| u128::from(x));
+            cuts.dedup();
+            for band in linear::price_bands(cuts.windows(2)) {
+                let x = band[0] as u32;
+                let mut candidate = a.clone();
+                candidate.item.x = Some(x);
+                candidate.plan = self.chosen_x_target_plan(&candidate, x);
+                for cost in candidate
+                    .cost_options()
+                    .filter(|cost| a.cost.is_none_or(|locked| locked == *cost))
+                {
+                    let mut proposal = candidate.clone();
+                    proposal.cost = Some(cost);
+                    let mut price =
+                        self.target_price_probe(proposal, candidate.plan, &providers, 0);
+                    if let Some(limit) =
+                        Self::affordable_life_slots(&providers, providers.len(), |mid| {
+                            price(&[], true, Some(mid))
+                        })
+                    {
+                        limits.push((band[0], band[1], limit as u64));
+                    }
+                }
+            }
+        }
         cuts.push(1);
         let mut decreasing = false;
         for route in 0..=active {
@@ -944,20 +976,17 @@ impl Game {
             let [free, taxed] = count(&supply);
             let [cheap, taxed_cheap] = count(&savings);
             decreasing |= cheap + taxed_cheap != 0;
-            // The funding planner checks actual life including replacements.
-            // Include all three endpoints, even when the nominal limit is
-            // inaccurate, so it never acts as a cap on legal choices.
-            for n in [
-                free,
-                free + taxed.min(life_limit),
-                free + taxed,
-                cheap,
-                cheap + taxed_cheap.min(life_limit),
-                cheap + taxed_cheap,
-            ] {
-                // The turning point itself belongs to the preceding band.
-                // At most six endpoints per route, even on a large board.
+            // Include the endpoints of both the untaxed and full supplies.
+            // The turning point itself belongs to the preceding band.
+            for n in [free, free + taxed, cheap, cheap + taxed_cheap] {
                 cuts.push(n + 1);
+            }
+            for &(start, end, limit) in &limits {
+                for n in [free + taxed.min(limit), cheap + taxed_cheap.min(limit)] {
+                    if (start..end).contains(&n) {
+                        cuts.push(n + 1);
+                    }
+                }
             }
         }
         decreasing
@@ -1823,70 +1852,48 @@ impl Game {
         self.costed_target_completion(&completion, &mut targets, a.group, finished, emit)
     }
 
-    pub(super) fn target_payment_fundable(
-        &self,
-        a: &Announcement,
-        plan: TargetPlan,
-        cost: ManaCost,
-        offspring: Option<bool>,
-        extra: Option<Target>,
-        finished: bool,
-    ) -> bool {
-        #[cfg(feature = "test-support")]
-        TARGET_PAYMENT_PROOFS.set(TARGET_PAYMENT_PROOFS.get().saturating_add(1));
-        let mut providers = Vec::new();
-        self.visit_opposing_target_life_costs(a.item.controller, |source, amount| {
-            providers.push((source, amount));
-            false
-        });
-        legality_work::charge(a.item.targets.len());
-        let mut proposal = a.clone();
-        proposal.cost = Some(cost);
-        if let Some(offspring) = offspring {
-            match proposal.item.cast.as_mut() {
-                Some(value) => value,
-                None => return false,
-            }
-            .offspring = Some(offspring);
-        }
-        let Some(source) = proposal.item.source else {
-            return false;
+    /// Reserve declared life fees and mandatory mana before ranking new recipients.
+    /// Count probes are valid when all new recipients charge the same life fee.
+    fn affordable_life_slots(
+        providers: &[(ObjectRef, u32)],
+        max: usize,
+        mut payable: impl FnMut(usize) -> bool,
+    ) -> Option<usize> {
+        let Some((_, fee)) = providers.first() else {
+            return Some(0);
         };
+        if !providers.iter().all(|(_, amount)| amount == fee) {
+            return None;
+        }
+        let (mut low, mut high) = (0, max.min(providers.len()));
+        while low < high {
+            let mid = low + (high - low).div_ceil(2);
+            if payable(mid) {
+                low = mid;
+            } else {
+                high = mid - 1;
+            }
+        }
+        Some(low)
+    }
+
+    fn target_price_probe<'a>(
+        &'a self,
+        mut proposal: Announcement,
+        plan: TargetPlan,
+        providers: &'a [(ObjectRef, u32)],
+        prefix: usize,
+    ) -> impl FnMut(&[BoundTarget], bool, Option<usize>) -> bool + 'a {
         let base = Self::announcement_base_cost(&proposal);
         let harmonizer = proposal.harmonizer.flatten();
         let discount = harmonizer
             .and_then(|reference| self.harmonizer_discount(&proposal.item, reference))
             .unwrap_or(0);
         let reduction = Self::announcement_optional_reduction(&proposal).saturating_add(discount);
-        let mut targets = legality_work::rows(&a.item.targets).to_vec();
-        if let Some(target) = extra {
-            let mut bound = self.bind_target(target);
-            bound.group = a.group;
-            targets.push(bound);
-        }
-        let mut bundles = Vec::new();
-        let (change_per_target, creature_discount, source_increase) = self.visit_target_mana_rates(
-            a.item.controller,
-            true,
-            |_| true,
-            |_, _| {},
-            Some(&mut bundles),
-        );
-        let mut completion = CostedTargetCompletion {
-            item: &a.item,
-            plan,
-            prepaid_bundles: 0,
-            target_life_slots: None,
-            optional_targets_help: source.card.target_cost_reduction().is_some()
-                || change_per_target < 0,
-            discount_for_creature: creature_discount,
-            discount_for_own_creature: a.own_creature_target_surcharge(),
-        };
         proposal.group = u16::MAX;
-        let prefix = targets.len();
         // A count probe reserves every declared fee plus a fixed number of
         // new ones. Only a probe of the actual bindings may certify a cast.
-        let mut price = |targets: &[BoundTarget], colors_only: bool, extra_fees: Option<usize>| {
+        move |targets: &[BoundTarget], colors_only: bool, extra_fees: Option<usize>| {
             proposal.item.targets = legality_work::rows(targets).to_vec();
             let Some(mut total) =
                 self.target_proposal_total(&proposal, base, plan, None, true, reduction)
@@ -1920,7 +1927,64 @@ impl Game {
                 Some(amount)
             }));
             self.harmonize_proposal_fundable(&choice, harmonizer, total)
+        }
+    }
+
+    pub(super) fn target_payment_fundable(
+        &self,
+        a: &Announcement,
+        plan: TargetPlan,
+        cost: ManaCost,
+        offspring: Option<bool>,
+        extra: Option<Target>,
+        finished: bool,
+    ) -> bool {
+        #[cfg(feature = "test-support")]
+        TARGET_PAYMENT_PROOFS.set(TARGET_PAYMENT_PROOFS.get().saturating_add(1));
+        let mut providers = Vec::new();
+        self.visit_opposing_target_life_costs(a.item.controller, |source, amount| {
+            providers.push((source, amount));
+            false
+        });
+        legality_work::charge(a.item.targets.len());
+        let mut proposal = a.clone();
+        proposal.cost = Some(cost);
+        if let Some(offspring) = offspring {
+            match proposal.item.cast.as_mut() {
+                Some(value) => value,
+                None => return false,
+            }
+            .offspring = Some(offspring);
+        }
+        let Some(source) = proposal.item.source else {
+            return false;
         };
+        let mut targets = legality_work::rows(&a.item.targets).to_vec();
+        if let Some(target) = extra {
+            let mut bound = self.bind_target(target);
+            bound.group = a.group;
+            targets.push(bound);
+        }
+        let mut bundles = Vec::new();
+        let (change_per_target, creature_discount, source_increase) = self.visit_target_mana_rates(
+            a.item.controller,
+            true,
+            |_| true,
+            |_, _| {},
+            Some(&mut bundles),
+        );
+        let mut completion = CostedTargetCompletion {
+            item: &a.item,
+            plan,
+            prepaid_bundles: 0,
+            target_life_slots: None,
+            optional_targets_help: source.card.target_cost_reduction().is_some()
+                || change_per_target < 0,
+            discount_for_creature: creature_discount,
+            discount_for_own_creature: a.own_creature_target_surcharge(),
+        };
+        let prefix = targets.len();
+        let mut price = self.target_price_probe(proposal, plan, &providers, prefix);
         let optional = a.group == 0
             && matches!(plan, TargetPlan::Single(spec)
                 if spec.min == 0 && spec.rule.group_constraint().is_none())
@@ -1941,39 +2005,20 @@ impl Game {
             }
         }
         if surcharge.is_some() || (optional || exact_group) && !providers.is_empty() {
-            // The printed life tax is identical per distinct recipient.
-            // Probe the normal payment planner so life already committed,
-            // prohibitions and replacements all constrain the available slots.
-            // At most one world-wide check per count bit, never per subset.
-            if let Some((_, fee)) = providers.first()
-                && providers.iter().all(|(_, amount)| amount == fee)
-            {
-                let mut low = 0;
-                let mut high = exact.map_or(providers.len(), |n| {
-                    n.saturating_sub(prefix).min(providers.len())
-                });
-                while low < high {
-                    let mid = low + (high - low).div_ceil(2);
-                    if price(&targets, true, Some(mid)) {
-                        low = mid;
-                    } else {
-                        high = mid - 1;
-                    }
-                }
-                completion.target_life_slots = Some(low);
-            } else if providers.is_empty() {
-                completion.target_life_slots = Some(0);
-            }
+            let max = exact.map_or(providers.len(), |n| n.saturating_sub(prefix));
+            completion.target_life_slots = Self::affordable_life_slots(&providers, max, |mid| {
+                price(&targets, true, Some(mid))
+            });
         }
-        let mut fund = |bindings: &[BoundTarget]| {
-            if price(bindings, false, None) {
+        let mut fund = |bindings: &[BoundTarget], extra_fees: Option<usize>| {
+            if price(bindings, false, extra_fees) {
                 return true;
             }
             if bindings.len() <= prefix + 1 || !surcharge.is_some_and(|c| c.colored != [0; 6]) {
                 return false;
             }
             // The first target alone never adds colored symbols.
-            if prefix == 0 && price(&bindings[..1], false, None) {
+            if prefix == 0 && price(&bindings[..1], false, extra_fees) {
                 return true;
             }
             // The ranked optional suffix only saves generic mana. Added color
@@ -1987,13 +2032,13 @@ impl Game {
                     break;
                 }
                 let middle = low + (high - low) / 2;
-                if price(&bindings[..middle], true, None) {
+                if price(&bindings[..middle], true, extra_fees) {
                     low = middle;
                 } else {
                     high = middle;
                 }
             }
-            low > prefix && price(&bindings[..low], false, None)
+            low > prefix && price(&bindings[..low], false, extra_fees)
         };
         // When only the number of targets affects the price, every subset of a
         // given size costs the same. Check the cheapest reachable size in one
@@ -2030,7 +2075,7 @@ impl Game {
                     targets.len() == preferred
                 });
             }
-            return targets.len() >= min && fund(&targets);
+            return targets.len() >= min && fund(&targets, None);
         }
         // A shared increase applies once even when several discounts are
         // needed. Try the fixed classes of shared taxes, never subsets of
@@ -2066,7 +2111,7 @@ impl Game {
                     }
                 }
             };
-        if try_routes(&mut completion, &mut fund) {
+        if try_routes(&mut completion, &mut |bindings| fund(bindings, None)) {
             return true;
         }
         let Some(limit) = completion.target_life_slots.filter(|&n| n > 0) else {
@@ -2077,10 +2122,10 @@ impl Game {
         // Also try the least life at the required count, preserving the
         // declared prefix and every life cost it already incurs.
         completion.target_life_slots = optional.then_some(0);
-        if try_routes(&mut completion, &mut fund) {
+        if try_routes(&mut completion, &mut |bindings| fund(bindings, None)) {
             return true;
         }
-        if !exact_group || limit < 2 {
+        if limit < 2 {
             return false;
         }
         // The two extremes can both fail. Each additional life-paying
@@ -2093,10 +2138,12 @@ impl Game {
             completion.target_life_slots = Some(mid);
             let mut mana_fits = false;
             if try_routes(&mut completion, &mut |bindings| {
-                if price(bindings, false, None) {
+                // Optional groups can finish before the ranked suffix ends.
+                // Apply the same prefix search to both feasibility checks.
+                if fund(bindings, None) {
                     return true;
                 }
-                mana_fits |= price(bindings, false, Some(0));
+                mana_fits |= fund(bindings, Some(0));
                 false
             }) {
                 return true;
