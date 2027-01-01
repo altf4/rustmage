@@ -442,11 +442,15 @@ fn subtype_keyword_and_bonus_groups_belong_to_their_payment_projection() {
     let p = Player::P0;
     let lord = Card::from_name("Felhide Petrifier").unwrap();
     let caller = Card::from_name("Ragemonger").unwrap();
-    let _rules = fixture_rules::activate(&[(lord, &CREATURE_TRAMPLE), (caller, &CREATURE_HASTE)]);
+    let _rules = fixture_rules::activate(&[
+        (lord, &CREATURE_TRAMPLE),
+        (caller, &CREATURE_HASTE),
+        (Card::HillGiant, &OTHERS),
+    ]);
     let mut g = scenario(p);
     let trample = spawn(&mut g, p, lord, Zone::Battlefield);
     let haste = spawn(&mut g, p, caller, Zone::Battlefield);
-    put(&mut g, p, "Whip of Erebos", Zone::Battlefield);
+    spawn(&mut g, p, Card::HillGiant, Zone::Battlefield);
     let ally = put(&mut g, p, "Universal Automaton", Zone::Battlefield);
     let before = g.snapshot();
     let world = FundingState::from_game(
@@ -461,7 +465,7 @@ fn subtype_keyword_and_bonus_groups_belong_to_their_payment_projection() {
     );
     let team = Keywords::TRAMPLE
         .union(Keywords::HASTE)
-        .union(Keywords::LIFELINK);
+        .union(Keywords::VIGILANCE);
     let base = CharacteristicQuery::in_world(&world).with_stat_provider_index();
     assert!(base.keywords(ally).contains(team));
     assert_eq!(base.stats(ally), Stats::from(2));
