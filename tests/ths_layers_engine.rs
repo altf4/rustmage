@@ -320,3 +320,54 @@ fn a_keyword_reader_waits_only_for_providers_that_change_membership() {
         );
     }
 }
+
+#[test]
+fn a_counter_keyword_delays_only_readers_with_newly_qualified_recipients() {
+    const COUNTED: CardRules = CardRules {
+        effect: Effect::Creature(3, 3),
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Ability,
+            fragments: &[StaticAbilityFragment::CounterKeywords(CounterGrant {
+                other: true,
+                own_turn: true,
+                ..CounterGrant::plus_one(Keywords::VIGILANCE)
+            })],
+        }],
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &COUNTED)]);
+    let p = Player::P1;
+    for count_first in [false, true] {
+        let mut g = scenario(p);
+        let reader = put(&mut g, p, "Frondland Felidar", Zone::Battlefield);
+        let ally = put(&mut g, p, "Youthful Knight", Zone::Battlefield);
+        let first = spawn(&mut g, p, Card::HillGiant, Zone::Battlefield);
+        let other = put(&mut g, p, "Phenax, God of Deception", Zone::Battlefield);
+        spawn(&mut g, p, Card::HillGiant, Zone::Battlefield);
+        g.add_counter(ally, CounterKind::PlusOne, 1);
+        if count_first {
+            g.add_counter(first, CounterKind::PlusOne, 1);
+        }
+        let grants = |g: &Game| {
+            g.object_view(ally)
+                .abilities
+                .unwrap()
+                .grants
+                .into_iter()
+                .map(|grant| grant.grantor.card)
+                .collect::<Vec<_>>()
+        };
+        // Only a counter on the first source makes the second grant relevant.
+        assert_eq!(
+            grants(&g),
+            if count_first {
+                [other, reader]
+            } else {
+                [reader, other]
+            }
+        );
+        g.state.active = p.other();
+        assert_eq!(grants(&g), [other]);
+    }
+}
