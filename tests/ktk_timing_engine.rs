@@ -77,7 +77,7 @@ fn chosen_x_gems_can_be_paid_only_with_the_exact_kind() {
         )],
         ..CardRules::EMPTY
     };
-    let card = Card::from_name("Stonecoil Serpent").unwrap();
+    let card = Card::from_name("Engineered Explosives").unwrap();
     let _rules = fixture_rules::activate(&[(card, &RULES)]);
     for x in [0, 3] {
         let p = Player::P0;
@@ -87,6 +87,8 @@ fn chosen_x_gems_can_be_paid_only_with_the_exact_kind() {
         act(&mut g, Action::ChooseX { value: x });
         pay(&mut g);
         settle(&mut g);
+        assert!(g.on_battlefield(id));
+        assert!(!g.object_view(id).tapped);
         assert_eq!(g.counter_count(id, GEM), u64::from(x));
         g.add_counter(id, CounterKind::Storage, 1);
         let activate = |kind| Action::AnnounceActivate {

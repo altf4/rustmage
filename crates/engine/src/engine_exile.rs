@@ -2147,17 +2147,15 @@ impl Game {
             return false;
         }
         permission.requires_subtype.is_none_or(|subtype| {
-            legality_work::rows(&self.state.objects)
-                .iter()
-                .enumerate()
-                .any(|(id, o)| {
-                    o.zone == Zone::Battlefield
-                        && o.controller == permission.player
-                        && permission
-                            .provider_kinds
-                            .is_none_or(|kinds| self.current_kinds(id as CardId) & kinds.get() != 0)
-                        && self.has_subtype(id as CardId, subtype)
-                })
+            // All rows with this guard share one count in the current visit.
+            // A kind restriction and the subtype must hold on the same object.
+            let filter = crate::cards::CountFilter {
+                subtype: Some(subtype),
+                ..crate::cards::CountFilter::controlled(
+                    permission.provider_kinds.map_or(0, std::num::NonZeroU16::get),
+                )
+            };
+            self.count_filter_in_world(self, filter, permission.object, permission.player) > 0
         })
     }
     pub(super) fn exile_opponent_top_face_down_play_x(&mut self, item: &SpellView) {
