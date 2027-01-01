@@ -657,11 +657,13 @@ fn a_lure_still_requires_the_last_free_blocker_beyond_the_score_table() {
     };
     let aura = Card::from_name("Pacifism").unwrap();
     let _rules = fixture_rules::activate(&[(aura, &LURE), (Card::GrizzlyBears, &INTRINSIC)]);
-    for (attached, flying) in [
-        (false, None),
-        (true, None),
-        (false, Some(0)),
-        (true, Some(1)),
+    for (attached, flying, last) in [
+        (false, None, "Bear Cub"),
+        (true, None, "Bear Cub"),
+        (false, Some(0), "Bear Cub"),
+        (true, Some(1), "Bear Cub"),
+        (false, None, "Spirespine"),
+        (true, None, "Spirespine"),
     ] {
         let mut game = scenario(P);
         let attacker = if attached {
@@ -672,9 +674,10 @@ fn a_lure_still_requires_the_last_free_blocker_beyond_the_score_table() {
         } else {
             spawn(&mut game, P, Card::GrizzlyBears, Zone::Battlefield)
         };
-        let blockers: Vec<_> = (0..65)
+        let mut blockers: Vec<_> = (0..64)
             .map(|_| put(&mut game, Q, "Bear Cub", Zone::Battlefield))
             .collect();
+        blockers.push(put(&mut game, Q, last, Zone::Battlefield));
         let other = put(&mut game, P, "Goblin Piker", Zone::Battlefield);
         let mut attackers = vec![attacker, other];
         if let Some(index) = flying {
