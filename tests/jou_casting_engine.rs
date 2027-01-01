@@ -650,3 +650,55 @@ fn exact_x_can_be_affordable_only_in_the_middle_of_a_large_mixed_board() {
     reject(&mut game, Action::ChooseX { value: 102 });
     fork(&mut game, Action::ChooseX { value: 70 });
 }
+
+#[test]
+fn copied_strive_dispatches_granted_targets_in_one_metered_attachment_batch() {
+    let aura = Card::from_name("Combat Research").unwrap();
+    let _scope = fixture_rules::activate(&[(aura, &GRANT), (Card::Divination, &STRIVE)]);
+    for width in [40, 171] {
+        for stacked in [false, true] {
+            let mut game = scenario(P);
+            let card = spawn(&mut game, P, Card::Divination, Zone::Hand);
+            announce(&mut game, card, &[]);
+            let mut copy = game.allocate_spell_copy(&game.state.stack[0].clone(), P);
+            // Force the layer-six evaluation even on a sparse board. On the
+            // stacked host it leaves one distinct surviving slot per giver.
+            put(
+                &mut game,
+                P,
+                "Callaphe, Beloved of the Sea",
+                Zone::Battlefield,
+            );
+            let mut expected = Vec::new();
+            let mut recipient = None;
+            for i in 0..width {
+                if i == 0 || !stacked {
+                    let host = put(&mut game, P, "Bear Cub", Zone::Battlefield);
+                    recipient = Some(game.object_ref(host));
+                    copy.targets.push(game.bind_target(Target::Card(host)));
+                }
+                let giver = spawn(&mut game, Q, aura, Zone::Battlefield);
+                game.state.objects[giver as usize].attached_to = recipient;
+                expected.push((recipient.unwrap(), game.object_ref(giver)));
+            }
+            let mut branch = game.clone();
+            let before = ability_evaluation::EVALUATION_COUNT.get();
+            Game::limit_next_legality_check(256 * width);
+            game.check_work(|| branch.push_targeted_stack_copy(copy))
+                .unwrap_or_else(|| {
+                    panic!("repeated attachment reads at {width}, stacked {stacked}")
+                });
+            assert_eq!(ability_evaluation::EVALUATION_COUNT.get() - before, 1);
+            assert_eq!(branch.state.pending_triggers.len(), width);
+            for (packet, (host, giver)) in branch.state.pending_triggers.iter().zip(expected) {
+                assert_eq!(packet.source().unwrap().object, host);
+                assert_eq!(packet.controller, P);
+                let event = packet.attachment_trigger.as_ref().unwrap();
+                assert_eq!((event.recipient, event.grantor), (host, giver));
+                let origin = event.static_origin.unwrap();
+                assert_eq!((origin.provider, origin.ability), (giver, 1));
+                assert_eq!((origin.line, origin.fragment), (1, 0));
+            }
+        }
+    }
+}
