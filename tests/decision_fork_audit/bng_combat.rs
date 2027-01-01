@@ -17,6 +17,7 @@ const EXCHANGE: CardRules = CardRules {
 
 pub(super) fn exercise(audit: &mut Audit) {
     attack_return(audit);
+    face_down_exchange(audit);
     let mut t = Deal::new(&["Shock"])
         .other(&["Grizzly Bears"])
         .rules("Grizzly Bears", &EXCHANGE)
@@ -71,4 +72,49 @@ fn attack_return(audit: &mut Audit) {
     t.act(Action::ChooseAttackReturn { object });
     assert_eq!(t.game().object_view(source).zone, Zone::Hand);
     t.until(K::Blockers);
+}
+
+fn face_down_exchange(audit: &mut Audit) {
+    let mut t = Deal::new(&["Rattleclaw Mystic", "Turn Against"])
+        .other(&["Grizzly Bears", "Bear Cub"])
+        .rules("Grizzly Bears", &EXCHANGE)
+        .rules("Bear Cub", &EXCHANGE)
+        .start(audit);
+    let mystic = named("Rattleclaw Mystic");
+    t.act(Action::AnnounceMorph {
+        card: t.id("Rattleclaw Mystic"),
+    });
+    t.pay();
+    for _ in 0..2 {
+        if t.kind() == K::OrderTriggers {
+            t.first(K::OrderTriggers);
+        }
+    }
+    t.pass();
+    assert_eq!(t.game().observe(P1).face_down_spells[0].underlying, None);
+    t.act(Action::ChooseOptional { accept: true });
+    assert_eq!(
+        t.game().observe(P1).face_down_spells[0].underlying,
+        Some(mystic)
+    );
+    let second = ["Grizzly Bears", "Bear Cub"]
+        .into_iter()
+        .find(|name| t.game().object_view(t.id(name)).controller == P1)
+        .unwrap();
+    t.cast("Turn Against", Some(t.target(second)));
+    t.pass();
+    t.act(Action::ChooseOptional { accept: false });
+    t.pass();
+    t.pass();
+    t.act(Action::ChooseOptional { accept: true });
+    assert_eq!(
+        t.game().observe(P1).face_down_spells[0].underlying,
+        Some(mystic)
+    );
+    t.pass();
+    assert_eq!(
+        t.game().observe(P1).face_down_permanents[0].underlying,
+        Some(mystic)
+    );
+    t.act(Action::Pass);
 }

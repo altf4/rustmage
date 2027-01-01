@@ -264,3 +264,55 @@ fn wave_spares_four_sea_types_but_returns_merfolk_and_borrowed_creatures() {
         );
     }
 }
+
+#[test]
+fn chimeras_remember_a_face_down_spell_only_after_controlling_it() {
+    let mut g = scenario(P);
+    let chimeras = [(); 2].map(|_| put(&mut g, Q, "Perplexing Chimera", Zone::Battlefield));
+    let card = put(&mut g, P, "Rattleclaw Mystic", Zone::Hand);
+    let mystic = Card::from_name("Rattleclaw Mystic").unwrap();
+    act(&mut g, Action::AnnounceMorph { card });
+    pay(&mut g);
+    for _ in 0..2 {
+        if matches!(g.state.pending, Pending::OrderTriggers { .. }) {
+            choose(&mut g, |a| matches!(a, Action::PutTrigger { .. }));
+        }
+    }
+    passes(&mut g);
+    let private = g.snapshot();
+    assert_eq!(g.observe(P).face_down_spells[0].underlying, Some(mystic));
+    assert_eq!(g.observe(Q).face_down_spells[0].underlying, None);
+    branch(&mut g, Action::ChooseOptional { accept: true });
+    assert_eq!(g.observe(Q).face_down_spells[0].underlying, Some(mystic));
+    let second = chimeras
+        .into_iter()
+        .find(|&id| g.object_view(id).controller == Q)
+        .unwrap();
+    // The second trigger remains Q's even though P gains its source.
+    let theft = put(&mut g, P, "Turn Against", Zone::Hand);
+    cast(&mut g, theft, Some(Target::Card(second)));
+    passes(&mut g);
+    branch(&mut g, Action::ChooseOptional { accept: false });
+    passes(&mut g);
+    assert_eq!(g.object_view(second).controller, P);
+    passes(&mut g);
+    assert_eq!(g.actor(), Some(Q));
+    branch(&mut g, Action::ChooseOptional { accept: true });
+    assert_eq!(g.object_view(second).controller, Q);
+    let viewed = g.observe(Q);
+    assert_eq!(viewed.stack[0].controller, P);
+    assert_eq!(viewed.face_down_spells[0].underlying, Some(mystic));
+    settle(&mut g);
+    for viewer in [P, Q] {
+        let face = g.observe(viewer).face_down_permanents[0];
+        assert_eq!(face.underlying, Some(mystic));
+        assert_eq!(g.object_view(face.object.card).controller, P);
+    }
+    g.restore(&private).unwrap();
+    for _ in 0..2 {
+        assert_eq!(g.observe(Q).face_down_spells[0].underlying, None);
+        branch(&mut g, Action::ChooseOptional { accept: false });
+        passes(&mut g);
+    }
+    assert_eq!(g.observe(Q).face_down_permanents[0].underlying, None);
+}
