@@ -982,7 +982,23 @@ fn scan(root: &Path) -> BTreeSet<String> {
         (
             "engine_block_requirements.rs",
             "block_requirements_complete",
-            "submitted_block_score",
+            "declaration_block_score",
+        ),
+        (
+            "engine_block_requirements.rs",
+            "block_requirements_complete",
+            "best_lure_score",
+        ),
+        ("engine_block_requirements.rs", "best_lure_score", "order"),
+        (
+            "engine_block_requirements.rs",
+            "mixed_lure_score",
+            "from_pairs",
+        ),
+        (
+            "engine_block_requirements.rs",
+            "lure_assignment_score",
+            "declaration_block_score",
         ),
         (
             "engine_block_requirements.rs",
@@ -996,7 +1012,7 @@ fn scan(root: &Path) -> BTreeSet<String> {
         ),
         (
             "engine_block_requirements.rs",
-            "submitted_block_score",
+            "declaration_block_score",
             "table",
         ),
         (
@@ -1157,8 +1173,13 @@ fn scan(root: &Path) -> BTreeSet<String> {
             "independent_grants",
         ),
         ("engine_ability_order.rs", "independent_grants", "order"),
-        ("engine_ability_order.rs", "apply_counter_keywords", "rows"),
-        ("engine_ability_order.rs", "apply_counter_keywords", "table"),
+        (
+            "engine_ability_order.rs",
+            "apply_layer_six",
+            "apply_shared_keywords",
+        ),
+        ("engine_ability_order.rs", "apply_shared_keywords", "rows"),
+        ("engine_ability_order.rs", "apply_shared_keywords", "table"),
         (
             "engine_characteristic_query.rs",
             "self_grant_available",
