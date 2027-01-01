@@ -557,3 +557,57 @@ fn strive_shares_a_bundle_tax_and_reserves_life_before_ranking_mana_savings() {
         assert!(branch.object_view(first).tapped && branch.object_view(second).tapped);
     }
 }
+
+#[test]
+fn mixed_target_prices_keep_interior_x_and_stop_at_the_last_affordable_creature() {
+    let _scope = fixture_rules::activate(&[(Card::HillGiant, &DISCOUNT)]);
+    let mut board = scenario(P);
+    spawn(&mut board, P, Card::HillGiant, Zone::Battlefield);
+    let bears = (0..170)
+        .map(|_| put(&mut board, Q, "Bear Cub", Zone::Battlefield))
+        .collect::<Vec<_>>();
+    let card = put(&mut board, P, "Icy Blast", Zone::Hand);
+    board.state.players[P.index()].mana = U;
+    for (target, life, killian, maximum) in [
+        ("Terror of the Peaks", 20, false, 172),
+        ("Terror of the Peaks", 2, false, 171),
+        ("Charix, the Raging Isle", 20, true, 173),
+        ("Charix, the Raging Isle", 20, false, 171),
+    ] {
+        let mut game = board.clone();
+        game.state.players[P.index()].life = life;
+        if killian {
+            put(&mut game, P, "Killian, Ink Duelist", Zone::Battlefield);
+        }
+        let extra = put(&mut game, Q, target, Zone::Battlefield);
+        act(&mut game, Action::AnnounceCast { card });
+        assert_eq!(
+            game.x_choice().unwrap().intervals,
+            vec![XInterval {
+                minimum: 0,
+                maximum
+            }],
+            "{target} at {life} life, Killian {killian}"
+        );
+        reject(&mut game, Action::ChooseX { value: maximum + 1 });
+        let mut branch = game.clone();
+        fork(&mut branch, Action::ChooseX { value: maximum / 2 });
+        act(&mut game, Action::ChooseX { value: 85 });
+        if maximum == 171 {
+            reject(&mut game, choose(extra));
+        }
+        for &bear in &bears[..85] {
+            act(&mut game, choose(bear));
+        }
+        if game.legal_actions().contains(&Action::FinishTargets) {
+            act(&mut game, Action::FinishTargets);
+        }
+        assert_eq!(game.mana_payment_domain().unwrap().generic, 0);
+        pay(&mut game);
+        assert_eq!(game.state.stack[0].x, Some(85));
+        settle(&mut game);
+        assert_eq!(game.state.players[P.index()].life, life);
+        assert!(!game.object_view(extra).tapped);
+        assert!(bears[..85].iter().all(|&id| game.object_view(id).tapped));
+    }
+}
