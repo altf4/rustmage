@@ -111,5 +111,9 @@
     "response_sha256": "1ec52dba7d1a041e01185fb736204ae826b325f1fa88f7107fd31894df380cf5",
     "oracle_text_sha256": "f6923b4cca2fc7b772b09e0ee4a8bcfcbc38b4d25a9381bd1af56a2631fcc8f4"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m15_black_red_cards::chandra_burns_a_walker_and_optional_blocker_or_grants_a_top_card_for_the_turn",
+    "m15_black_red_cards::chandras_ultimate_exiles_ten_and_offers_three_independent_free_copies"
+  ]
 }

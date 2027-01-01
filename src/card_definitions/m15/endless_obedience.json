@@ -61,5 +61,8 @@
     "response_sha256": "1ec52dba7d1a041e01185fb736204ae826b325f1fa88f7107fd31894df380cf5",
     "oracle_text_sha256": "b74aa843ca8bce4923b31f909888057e37865d705eed4cdeb5e4120ed411882a"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m15_black_red_cards::endless_obedience_convokes_one_black_pip_and_takes_a_creature_from_either_graveyard"
+  ]
 }

@@ -81,5 +81,8 @@
     "response_sha256": "1ec52dba7d1a041e01185fb736204ae826b325f1fa88f7107fd31894df380cf5",
     "oracle_text_sha256": "fd29c39ca91775e416cbe35881b436b1acd945e6ab494fb348facb9aaa0cd51e"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m15_black_red_cards::feast_on_the_fallen_targets_only_its_own_creature_after_opposing_life_loss_on_either_turn"
+  ]
 }

@@ -111,5 +111,9 @@
     "response_sha256": "1ec52dba7d1a041e01185fb736204ae826b325f1fa88f7107fd31894df380cf5",
     "oracle_text_sha256": "45dd1dc58ed261408f5e3c364d3a634132707384301910e391bde275531dab0a"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m15_black_red_cards::liliana_plus_one_lets_the_target_discard_and_waste_not_distinguishes_three_card_types",
+    "m15_black_red_cards::liliana_tutors_privately_to_the_top_or_returns_creatures_from_every_graveyard"
+  ]
 }

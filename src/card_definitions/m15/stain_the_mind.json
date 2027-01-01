@@ -66,5 +66,8 @@
     "response_sha256": "1ec52dba7d1a041e01185fb736204ae826b325f1fa88f7107fd31894df380cf5",
     "oracle_text_sha256": "b682987ecbbbfe914bb197f13e1c15ce36f97454eecf31971eb41900794be6ca"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m15_black_red_cards::stain_the_mind_names_nonland_after_convoke_and_can_leave_a_match_in_the_library"
+  ]
 }
