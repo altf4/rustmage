@@ -1,7 +1,7 @@
 //! A private library order and a spell copy whose chooser is not the ability controller.
 use crate::{forks::branch, support::*};
 use Player::{P0 as P, P1 as Q};
-use Zone::{Exile, Graveyard, Hand, Library};
+use Zone::{Exile, Graveyard, Hand};
 use rustmage_core::{
     cards::{
         authored::{CardRules, one},

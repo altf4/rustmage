@@ -260,6 +260,8 @@ fn paid_loyalty_selects_from_both_links_after_the_source_leaves_and_keeps_the_ex
         settle(&mut other);
         assert_eq!(other.object_view(id).zone, Battlefield);
         assert_eq!(other.object_view(id).controller, P);
+        advance(&mut other, |game| game.state.pending == Pending::Attackers);
+        branch(&mut other, Action::FinishAttackers);
         advance(&mut other, |game| {
             game.state.active == Q && game.state.step == Step::Main1
         });
