@@ -614,6 +614,185 @@ fn satisfied_or_land_restricted_rows_cannot_hide_a_later_required_attacker() {
 }
 
 #[test]
+fn summoning_sickness_cannot_hide_the_only_hasty_attacker() {
+    later_required_attacker("Bear Cub", true);
+}
+
+#[test]
+fn defenders_cannot_hide_the_only_eligible_attacker() {
+    later_required_attacker("Wall of Wood", false);
+}
+
+fn later_required_attacker(name: &str, sick: bool) {
+    for count in [64, 171] {
+        let mut g = scenario(P);
+        g.state
+            .combat_rules
+            .get_or_insert_default()
+            .require_attack_until_cleanup = [1, 0];
+        for _ in 0..count {
+            let card = put(&mut g, P, name, Zone::Battlefield);
+            g.state.objects[card as usize].summoning_sick = sick;
+        }
+        g.state.pending = Pending::Attackers;
+        g.state.step = Step::Attackers;
+        assert!(g.legal_actions().contains(&Action::FinishAttackers));
+        for printed_haste in [true, false] {
+            let mut trial = g.clone();
+            let last = put(
+                &mut trial,
+                P,
+                if printed_haste { "Raging Goblin" } else { name },
+                Zone::Battlefield,
+            );
+            trial.state.objects[last as usize].summoning_sick = printed_haste || sick;
+            if !printed_haste {
+                if sick {
+                    trial.state.objects[last as usize].gained_keywords = Keywords::HASTE;
+                } else {
+                    let exact = trial.object_ref(last);
+                    trial
+                        .state
+                        .combat_rules
+                        .as_mut()
+                        .unwrap()
+                        .attack_without_defender
+                        .push(exact);
+                }
+            }
+            reject(&mut trial, Action::FinishAttackers);
+            let actions = trial.legal_actions();
+            assert!(!actions.contains(&Action::FinishAttackers));
+            assert!(actions.contains(&Action::Attack { card: last }));
+            branch(&mut trial, Action::Attack { card: last });
+            branch(&mut trial, Action::FinishAttackers);
+            assert_eq!(trial.state.attackers.len(), 1);
+            assert_eq!(trial.state.attackers[0].card, last);
+        }
+    }
+}
+
+#[test]
+fn unrelated_keyword_providers_cannot_hide_a_later_hasty_attacker() {
+    for (provider, recipient) in [
+        ("Gallia of the Endless Dance", "Raging Goblin"),
+        ("Gallia of the Endless Dance", "Satyr Wayfinder"),
+        ("Saryth, the Viper's Fang", "Raging Goblin"),
+    ] {
+        let mut g = scenario(P);
+        let source = put(&mut g, P, provider, Zone::Battlefield);
+        g.state.objects[source as usize].tapped = true;
+        g.state
+            .combat_rules
+            .get_or_insert_default()
+            .require_attack_until_cleanup = [1, 0];
+        for _ in 0..64 {
+            let id = put(&mut g, P, "Bear Cub", Zone::Battlefield);
+            g.state.objects[id as usize].summoning_sick = true;
+        }
+        let last = put(&mut g, P, recipient, Zone::Battlefield);
+        g.state.objects[last as usize].summoning_sick = true;
+        g.state.pending = Pending::Attackers;
+        g.state.step = Step::Attackers;
+        assert!(g.can_declare_attacker(P, last));
+        reject(&mut g, Action::FinishAttackers);
+        branch(&mut g, Action::Attack { card: last });
+        branch(&mut g, Action::FinishAttackers);
+    }
+}
+
+#[test]
+fn many_subtype_haste_sources_share_an_attack_inventory() {
+    const GRANT: CardRules = CardRules {
+        effect: Effect::Creature(2, 2),
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Ability,
+            fragments: &[StaticAbilityFragment::KeywordGrant(KeywordGrant::matching(
+                CreatureFilter::OTHER_YOURS.with_subtype("Satyr"),
+                Keywords::HASTE,
+            ))],
+        }],
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &GRANT)]);
+    for (sources, bodies) in [(40, 171), (171, 40), (171, 171)] {
+        let mut g = scenario(P);
+        g.state
+            .combat_rules
+            .get_or_insert_default()
+            .require_attack_until_cleanup = [1, 0];
+        for _ in 0..sources {
+            let id = put(&mut g, P, "Hill Giant", Zone::Battlefield);
+            g.state.objects[id as usize].tapped = true;
+        }
+        for _ in 0..bodies {
+            let id = put(&mut g, P, "Bear Cub", Zone::Battlefield);
+            g.state.objects[id as usize].summoning_sick = true;
+        }
+        g.state.pending = Pending::Attackers;
+        g.state.step = Step::Attackers;
+        Game::limit_next_legality_check(220 * g.state.objects.len());
+        assert!(g.legal_actions().contains(&Action::FinishAttackers));
+        let last = put(&mut g, P, "Satyr Wayfinder", Zone::Battlefield);
+        g.state.objects[last as usize].summoning_sick = true;
+        Game::limit_next_legality_check(220 * g.state.objects.len());
+        let menu = g.legal_actions();
+        assert!(!menu.contains(&Action::FinishAttackers));
+        assert!(menu.contains(&Action::Attack { card: last }));
+    }
+}
+
+#[test]
+fn attack_readiness_indexes_exact_permissions_and_ordered_haste() {
+    for (walls, sick) in [(40, 171), (171, 40), (171, 171)] {
+        let mut g = scenario(P);
+        let bear = put(&mut g, P, "Bear Cub", Zone::Battlefield);
+        let other = put(&mut g, Q, "Wall of Wood", Zone::Battlefield);
+        let exact = g.object_ref(other);
+        let rules = g.state.combat_rules.get_or_insert_default();
+        rules.require_attack_until_cleanup = [1, 0];
+        rules
+            .attack_without_defender
+            .extend(std::iter::repeat_n(exact, walls));
+        for _ in 0..walls {
+            put(&mut g, P, "Wall of Wood", Zone::Battlefield);
+        }
+        for _ in 0..sick {
+            let id = put(&mut g, P, "Bear Cub", Zone::Battlefield);
+            g.state.objects[id as usize].summoning_sick = true;
+        }
+        let last = put(&mut g, P, "Bear Cub", Zone::Battlefield);
+        g.state.objects[last as usize].summoning_sick = true;
+        g.state.pending = Pending::Attackers;
+        g.state.step = Step::Attackers;
+        act(&mut g, Action::Attack { card: bear });
+        let check = |g: &Game, available: bool| {
+            let finish = Action::FinishAttackers;
+            Game::limit_next_legality_check(220 * g.state.objects.len());
+            assert_eq!(
+                g.check_work(|| g.visit_requested_actions(Some(&finish), |a| a == finish)),
+                Some(!available)
+            );
+            Game::limit_next_legality_check(220 * g.state.objects.len());
+            let menu = g.legal_actions();
+            assert_eq!(menu.contains(&finish), !available);
+            assert_eq!(menu.contains(&Action::Attack { card: last }), available);
+        };
+        check(&g, false);
+        g.grant_keyword_effects(&[last], g.object_ref(bear), Keywords::HASTE);
+        check(&g, true);
+        g.remove_abilities_exact(
+            &[g.object_ref(last)],
+            exact,
+            Q,
+            AnimationDuration::EndOfTurn,
+        );
+        check(&g, false);
+    }
+}
+
+#[test]
 fn earlier_blocks_stand_and_later_blocks_recheck_control_and_flying() {
     let spell = Card::from_name("Lightning Strike").unwrap();
     let _rules = fixture_rules::activate(&[(spell, &BAN), (Card::Divination, &MORE_COMBAT)]);
