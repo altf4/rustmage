@@ -270,3 +270,165 @@ fn copies_inherit_the_sacrifice_but_use_their_own_controller_and_target() {
         assert_eq!(child.object_ref(price), first_entry);
     }
 }
+
+#[test]
+fn hidden_library_moves_tokens_and_prevented_costs_do_not_create_public_links() {
+    let _rules = fixture_rules::activate(&[(spell(), &RETURN)]);
+    for destination in [Zone::Library, Zone::Outside, Battlefield] {
+        let mut g = scenario(P);
+        let card = spawn(&mut g, P, spell(), Hand);
+        let target = put(&mut g, P, "Bear Cub", Graveyard);
+        let price = match destination {
+            Zone::Library => put(&mut g, P, "Darksteel Colossus", Battlefield),
+            Zone::Outside => {
+                let token = g.state.objects.len() as CardId;
+                g.create_tokens(P, Card::DrakeToken, 1, false);
+                token
+            }
+            _ => put(&mut g, P, "Grizzly Bears", Battlefield),
+        };
+        if destination == Battlefield {
+            g.state.zone_rules.get_or_insert_default();
+            with_prevented_zone_move(g.object_ref(price), || {
+                pay_sacrifice(&mut g, card, target, price)
+            });
+        } else {
+            pay_sacrifice(&mut g, card, target, price);
+        }
+        assert_eq!(g.object_view(price).zone, destination);
+        for viewer in [P, Q] {
+            let view = g.observe(viewer);
+            assert!(view.stack[0].reflexive_subject.is_none());
+        }
+        settle(&mut g);
+        upkeep(&mut g, P);
+        let event = g.state.stack[0].event_object.as_ref().unwrap();
+        assert_eq!(event.object, g.object_ref(target));
+        assert!(event.semantic_objects.is_none());
+        settle(&mut g);
+        assert!(g.on_battlefield(target));
+        assert_eq!(g.object_view(price).zone, destination);
+    }
+}
+
+#[test]
+fn an_animated_land_returns_on_its_front_without_rechecking_creature_type() {
+    let _rules = fixture_rules::activate(&[(spell(), &RETURN)]);
+    let mut g = scenario(P);
+    let land = put(&mut g, P, "Mishra's Foundry", Battlefield);
+    act(
+        &mut g,
+        Action::AnnounceActivate {
+            card: land,
+            ability: 1,
+            counter_payment: Counters::default(),
+        },
+    );
+    pay(&mut g);
+    settle(&mut g);
+    let card = spawn(&mut g, P, spell(), Hand);
+    let target = put(&mut g, P, "Bear Cub", Graveyard);
+    pay_sacrifice(&mut g, card, target, land);
+    settle(&mut g);
+    upkeep(&mut g, P);
+    settle_entries(&mut g);
+    assert!(g.on_battlefield(target));
+    assert!(g.on_battlefield(land));
+    assert!(!g.is_creature(land));
+}
+
+#[test]
+fn a_merged_sacrifice_returns_its_physical_cards_even_under_a_token() {
+    let _rules = fixture_rules::activate(&[(spell(), &RETURN)]);
+    for token in [false, true] {
+        let mut g = scenario(P);
+        let host = if token {
+            let host = g.state.objects.len() as CardId;
+            g.create_tokens(P, Card::DrakeToken, 1, false);
+            host
+        } else {
+            put(&mut g, P, "Grizzly Bears", Battlefield)
+        };
+        let component = put(&mut g, P, "Sea-Dasher Octopus", Hand);
+        act(
+            &mut g,
+            Action::AnnounceMutate {
+                card: component,
+                cost: ManaCost::with_symbols(1, &[ChoiceColor::Blue]),
+                origin: PaidCastOrigin::Ordinary,
+                face: CastFace::Normal,
+                flash_surcharge: false,
+            },
+        );
+        aim(&mut g, Target::Card(host));
+        pay(&mut g);
+        resolve(&mut g);
+        act(&mut g, Action::ChooseMutationPlacement { on_top: false });
+        settle(&mut g);
+        let card = spawn(&mut g, P, spell(), Hand);
+        let target = put(&mut g, P, "Bear Cub", Graveyard);
+        pay_sacrifice(&mut g, card, target, host);
+        if !token {
+            assert!(g.observe(Q).merge_ordering_choice.is_none());
+            let order = g
+                .legal_actions()
+                .into_iter()
+                .find(|a| matches!(a, Action::ChooseMergeOrder { .. }))
+                .unwrap();
+            branch(&mut g, order);
+        }
+        let cards = g.state.stack[0]
+            .reflexive_action_objects()
+            .collect::<Vec<_>>();
+        assert!(cards.contains(&g.object_ref(component)));
+        assert_eq!(cards.contains(&g.object_ref(host)), !token);
+        assert_eq!(cards.len(), if token { 1 } else { 2 });
+        settle(&mut g);
+        upkeep(&mut g, P);
+        settle_entries(&mut g);
+        assert!(g.on_battlefield(target));
+        assert!(g.on_battlefield(component));
+        assert_eq!(g.on_battlefield(host), !token);
+        assert!(g.observe(P).merged_permanents.is_empty());
+    }
+}
+
+#[test]
+fn each_meld_component_is_retained_even_if_the_other_changes_zones() {
+    let _rules = fixture_rules::activate(&[(spell(), &RETURN)]);
+    let mut g = scenario(P);
+    let source = put(&mut g, P, "Vanille, Cheerful l'Cie", Battlefield);
+    let partner = put(&mut g, P, "Fang, Fearless l'Cie", Battlefield);
+    g.begin_step(Step::Main1);
+    g.prepare_triggers();
+    resolve(&mut g);
+    choose(&mut g, |a| matches!(a, Action::PayResolutionMana { .. }));
+    let object = g.object_ref(partner);
+    act(&mut g, Action::ChooseEffectObject { object });
+    settle(&mut g);
+    assert_eq!(
+        g.observe(P).melded_permanents[0].object,
+        g.object_ref(source)
+    );
+    let card = spawn(&mut g, P, spell(), Hand);
+    let target = put(&mut g, P, "Bear Cub", Graveyard);
+    pay_sacrifice(&mut g, card, target, source);
+    let first = g.observe(P).meld_ordering_choice.unwrap().components[1];
+    assert!(g.observe(Q).meld_ordering_choice.is_none());
+    branch(&mut g, Action::ChooseMeldOrder { first });
+    let cards = g.state.stack[0]
+        .reflexive_action_objects()
+        .collect::<Vec<_>>();
+    assert_eq!(cards.len(), 2);
+    for id in [source, partner] {
+        assert!(cards.contains(&g.object_ref(id)));
+    }
+    settle(&mut g);
+    g.move_object(source, Exile);
+    g.move_object(source, Graveyard);
+    upkeep(&mut g, P);
+    settle_entries(&mut g);
+    assert_eq!(g.object_view(source).zone, Graveyard);
+    assert!(g.on_battlefield(partner));
+    assert!(g.on_battlefield(target));
+}
