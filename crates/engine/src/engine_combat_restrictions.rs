@@ -42,6 +42,7 @@ impl StaticCombatRequirements {
         use ability_world::CharacteristicWorld;
         let mut rules = Self::default();
         let mut wanted_lands = 0u8;
+        let mut defender_permission = [false; 2];
         let extra_turn = game
             .state
             .turn_schedule
@@ -65,6 +66,8 @@ impl StaticCombatRequirements {
                     matches!(
                         f,
                         F::ControlledCreaturesAttackEachCombat
+                            | F::ControlledAttackWithoutDefender
+                            | F::ControlledModifiedAttackWithoutDefender
                             | F::ControlledSubtypeAttacksEachCombat(_)
                             | F::OtherControlledSubtypeAttacksEachCombat(_)
                             | F::AttachedCreatureAttacksEachCombat
@@ -83,6 +86,10 @@ impl StaticCombatRequirements {
                         continue;
                     }
                     match *fragment {
+                        F::ControlledAttackWithoutDefender
+                        | F::ControlledModifiedAttackWithoutDefender => {
+                            defender_permission[controller] = true;
+                        }
                         F::ControlledCreaturesAttackEachCombat => rules.controlled[controller] += 1,
                         F::ControlledAttacksRequireSubtype(kind) => {
                             rules.required_types[controller].insert(kind);
@@ -148,6 +155,40 @@ impl StaticCombatRequirements {
                 }
             }
         }
+        // Index definite exclusions before either the menu or a completion
+        // witness spends its bounded allowance on full attacker checks.
+        // A conditional permission still needs the full check.
+        if matches!(game.state.pending, Pending::Attackers) && game.manual_combat() {
+            let mut permission = linear::IdSet::default();
+            if let Some(combat) = &game.state.combat_rules {
+                for &recipient in &combat.attack_without_defender {
+                    if game.object_ref(recipient.card) == recipient {
+                        permission.insert(recipient.card);
+                    }
+                }
+            }
+            for (i, object) in legality_work::rows(&game.state.objects).iter().enumerate() {
+                if object.zone != Zone::Battlefield
+                    || object.controller != game.state.active
+                    || object.tapped
+                {
+                    continue;
+                }
+                let id = i as CardId;
+                let (defender, possible_haste) = query.attack_keyword_bounds(id);
+                if object.summoning_sick && !possible_haste
+                    || defender
+                        && !defender_permission[object.controller.index()]
+                        && !permission.contains(id)
+                        && !object
+                            .card
+                            .static_fragments()
+                            .any(|fragment| matches!(fragment, F::AttackWithoutDefenderWhen(_)))
+                {
+                    rules.cannot_attack_now.insert(id);
+                }
+            }
+        }
         if wanted_lands != 0 {
             // At most five live subtype checks per land, independent of the
             // number of attackers, planeswalkers or protected battles.
@@ -207,7 +248,7 @@ impl StaticCombatRequirements {
             .then_some(&self.defending_creatures)
     }
 
-    fn permits_defender(&self, id: CardId, defender: Player) -> bool {
+    pub(super) fn permits_defender(&self, id: CardId, defender: Player) -> bool {
         let seat = defender.index();
         !self.cannot_attack_now.contains(id)
             && self
@@ -1382,6 +1423,7 @@ impl Game {
         let mut other_defenders = Vec::new();
         let mut overflowed = false;
         let query = self.characteristic_query();
+        let restrictions = ability_evaluation::static_combat_requirements(self);
         for (index, object) in self.state.objects.iter().enumerate() {
             if object.zone != Zone::Battlefield {
                 continue;
@@ -1393,6 +1435,7 @@ impl Game {
                 && !object.tapped
                 && kinds & CREATURE_KIND != 0
                 && eligible(id)
+                && restrictions.permits_defender(id, actor.other())
             {
                 let candidates = if required_attackers.contains(linear::identity(Some(reference))) {
                     &mut preferred_attackers
@@ -2171,6 +2214,7 @@ impl Game {
         let mut extra = 0;
         let mut qualifying = NoRoute;
         let mut companions = NoRoute;
+        let restrictions = ability_evaluation::static_combat_requirements(self);
         for id in self
             .state
             .objects
@@ -2181,6 +2225,7 @@ impl Game {
                 (object.zone == Zone::Battlefield
                     && object.controller == actor
                     && !object.tapped
+                    && restrictions.permits_defender(id, actor.other())
                     && self.combat_candidate(id, 1, false, &mut extra))
                 .then_some(id)
             })

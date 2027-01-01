@@ -673,6 +673,55 @@ fn later_required_attacker(name: &str, sick: bool) {
 }
 
 #[test]
+fn attack_readiness_indexes_exact_permissions_and_ordered_haste() {
+    for (walls, sick) in [(40, 171), (171, 40), (171, 171)] {
+        let mut g = scenario(P);
+        let bear = put(&mut g, P, "Bear Cub", Zone::Battlefield);
+        let other = put(&mut g, Q, "Wall of Wood", Zone::Battlefield);
+        let exact = g.object_ref(other);
+        let rules = g.state.combat_rules.get_or_insert_default();
+        rules.require_attack_until_cleanup = [1, 0];
+        rules
+            .attack_without_defender
+            .extend(std::iter::repeat_n(exact, walls));
+        for _ in 0..walls {
+            put(&mut g, P, "Wall of Wood", Zone::Battlefield);
+        }
+        for _ in 0..sick {
+            let id = put(&mut g, P, "Bear Cub", Zone::Battlefield);
+            g.state.objects[id as usize].summoning_sick = true;
+        }
+        let last = put(&mut g, P, "Bear Cub", Zone::Battlefield);
+        g.state.objects[last as usize].summoning_sick = true;
+        g.state.pending = Pending::Attackers;
+        g.state.step = Step::Attackers;
+        act(&mut g, Action::Attack { card: bear });
+        let check = |g: &Game, available: bool| {
+            let finish = Action::FinishAttackers;
+            Game::limit_next_legality_check(220 * g.state.objects.len());
+            assert_eq!(
+                g.check_work(|| g.visit_requested_actions(Some(&finish), |a| a == finish)),
+                Some(!available)
+            );
+            Game::limit_next_legality_check(220 * g.state.objects.len());
+            let menu = g.legal_actions();
+            assert_eq!(menu.contains(&finish), !available);
+            assert_eq!(menu.contains(&Action::Attack { card: last }), available);
+        };
+        check(&g, false);
+        g.grant_keyword_effects(&[last], g.object_ref(bear), Keywords::HASTE);
+        check(&g, true);
+        g.remove_abilities_exact(
+            &[g.object_ref(last)],
+            exact,
+            Q,
+            AnimationDuration::EndOfTurn,
+        );
+        check(&g, false);
+    }
+}
+
+#[test]
 fn earlier_blocks_stand_and_later_blocks_recheck_control_and_flying() {
     let spell = Card::from_name("Lightning Strike").unwrap();
     let _rules = fixture_rules::activate(&[(spell, &BAN), (Card::Divination, &MORE_COMBAT)]);

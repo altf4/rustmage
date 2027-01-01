@@ -659,12 +659,12 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         query
     }
 
-    fn index_contributors(&self) {
+    fn index_contributors(&self) -> &ContributorProviders {
         self.contributor_providers.get_or_init(|| {
             self.world
                 .contributor_providers()
                 .unwrap_or_else(|| ContributorProviders::new(self.world))
-        });
+        })
     }
 
     fn stat_providers_for(&self, id: CardId) -> impl Iterator<Item = (usize, CardId)> + '_ {
@@ -1700,6 +1700,37 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         }
         (stats, keywords)
     }
+    /// Return whether defender is certain and haste is possible.
+    /// With ordered layer six its mask is exact. Otherwise grants
+    /// can only add keywords. Leave possible haste grants to the live check
+    /// without scanning all their providers for every sick creature.
+    pub(super) fn attack_keyword_bounds(&self, id: CardId) -> (bool, bool) {
+        if let Some(layer) = &self.evaluation {
+            let keywords = layer.result.objects[id as usize].keywords;
+            return (
+                keywords.contains(Keywords::DEFENDER),
+                keywords.contains(Keywords::HASTE),
+            );
+        }
+        let object = self.object(id);
+        let recipe = self.recipe(id);
+        let present = recipe
+            .intrinsic_keywords()
+            .union(self.copied_keywords(id))
+            .union(object.gained_keywords);
+        let possible_haste = !object.summoning_sick
+            || present.contains(Keywords::HASTE)
+            || !recipe.definition.static_ability_groups().is_empty()
+            || !object.card.static_ability_groups().is_empty()
+            || !self.live_stat_index().keywords.is_empty()
+            || {
+                let providers = self.index_contributors();
+                !providers.keywords.is_empty()
+                    || !providers.attachments_for(self.reference(id)).is_empty()
+            };
+        (present.contains(Keywords::DEFENDER), possible_haste)
+    }
+
     pub(super) fn keywords(&self, id: CardId) -> Keywords {
         let keywords = self.base_keywords(id);
         let target = self.object(id);
