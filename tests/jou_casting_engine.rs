@@ -3,6 +3,7 @@
 use crate::support::*;
 use rustmage as _;
 use rustmage_core::{
+    ability_world::CharacteristicWorld,
     cards::{
         authored::{CardExtras, CardRules},
         *,
