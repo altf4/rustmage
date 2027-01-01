@@ -470,7 +470,7 @@ fn rise_from_the_wreck_selects_all_four_printed_groups_and_returns_each_card() {
 fn skyserpent_reveals_through_two_lands_puts_them_tapped_and_adds_a_counter_even_if_empty() {
     for count in [0, 2] {
         let mut g = scenario(Player::P0);
-        for object in &mut g.state.objects {
+        for object in g.state.objects.iter_mut() {
             if object.zone == Zone::Library && object.owner == Player::P0 {
                 object.zone = Zone::Exile;
             }

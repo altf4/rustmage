@@ -4,7 +4,7 @@
 //! Excess interactive sources must be used at priority, before declaration.
 use super::*;
 
-const MAX_CLASSES: usize = 64;
+pub(super) const MAX_CLASSES: usize = 64;
 pub(super) const MAX_GRANTS: usize = 16;
 
 /// A structural upper bound for the immutable priority board. Count even
@@ -36,7 +36,7 @@ pub(super) fn no_mana_producers(game: &Game) -> bool {
     {
         return false;
     }
-    for (id, object) in legality_work::rows(&state.objects).iter().enumerate() {
+    for (id, object) in state.objects.rows().enumerate() {
         // Match the payer's off-board resources in from_game_with_convoke.
         // A hidden card's identity must not change work or truncate a menu.
         match object.zone {

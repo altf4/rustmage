@@ -72,6 +72,9 @@ impl Game {
         } else {
             self.state.objects[id as usize] = object;
         }
+        if zone == Zone::Graveyard {
+            self.register_entry_observer(id);
+        }
         self.object_ref(id)
     }
     /// Ceasing is not a zone change. A successfully cast copy remains on the stack.

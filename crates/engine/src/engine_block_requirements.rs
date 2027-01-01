@@ -513,7 +513,7 @@ impl Game {
             if subtype_priority && !has_qualified {
                 continue;
             }
-            for (i, o) in legality_work::rows(&self.state.objects).iter().enumerate() {
+            for (i, o) in self.state.objects.rows().enumerate() {
                 if paid.is_some_and(|allowed| !allowed.permits(i as CardId))
                     || o.zone != Zone::Battlefield
                     || o.tapped
@@ -1097,7 +1097,7 @@ impl Game {
         let query = self.characteristic_query();
         let mut capacities = legality_work::table(0usize, assigned.len());
         let mut choices = legality_work::table(0usize, assigned.len());
-        for (index, object) in legality_work::rows(&self.state.objects).iter().enumerate() {
+        for (index, object) in self.state.objects.rows().enumerate() {
             let id = index as CardId;
             if object.zone != Zone::Battlefield
                 || object.controller == self.state.active

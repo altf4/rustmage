@@ -228,6 +228,7 @@ fn full_game_every_revision_can_be_forked_and_resumed() {
         deck.resize(9, deck[0]);
     }
     let mut host = SearchGame::new(config.clone()).unwrap();
+    let mut reference = host.clone();
     let mut history = Vec::<(Player, Action)>::new();
     let mut visited = std::collections::BTreeSet::new();
     while let Some(actor) = host.game().actor() {
@@ -250,6 +251,16 @@ fn full_game_every_revision_can_be_forked_and_resumed() {
         branch.apply_index(actor, root.revision(), index).unwrap();
         assert_eq!(host.snapshot(), before);
         host.apply_at(&root, actions[index].clone()).unwrap();
+        rustmage_core::engine::Game::with_full_sba_checks(|| {
+            reference
+                .apply_index(actor, root.revision(), index)
+                .unwrap();
+        });
+        assert_eq!(reference.snapshot(), host.snapshot());
+        assert_eq!(
+            reference.game().legal_actions(),
+            host.game().legal_actions()
+        );
         history.push((actor, actions[index].clone()));
         for viewer in [P0, P1] {
             assert_eq!(

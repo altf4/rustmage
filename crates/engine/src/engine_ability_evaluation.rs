@@ -754,10 +754,7 @@ pub(super) fn attached_objects<W: CharacteristicWorld + ?Sized>(
         .flatten()
         .unwrap_or_else(|| {
             let mut index = linear::IdMap::<Vec<CardId>>::default();
-            for (i, _) in legality_work::rows(&world.game().state.objects)
-                .iter()
-                .enumerate()
-            {
+            for (i, _) in world.game().state.objects.rows().enumerate() {
                 let id = i as CardId;
                 let attachment = world.object(id);
                 if attachment.zone == Zone::Battlefield
@@ -1249,7 +1246,7 @@ pub(super) fn hand_kinds(world: &Game, player: Player) -> u16 {
     #[cfg(feature = "test-support")]
     HAND_KIND_ROWS.set(HAND_KIND_ROWS.get() + world.state.objects.len());
     let mut kinds = [0; 2];
-    for (index, object) in legality_work::rows(&world.state.objects).iter().enumerate() {
+    for (index, object) in world.state.objects.rows().enumerate() {
         if object.zone == Zone::Hand && object.is_card() {
             kinds[object.owner.index()] |= world.current_kinds(index as CardId);
         }
@@ -1410,8 +1407,7 @@ pub(super) fn filtered_count<W: CharacteristicWorld + ?Sized>(
     count: impl FnOnce() -> usize,
 ) -> usize {
     if let Some(found) = current(world, |layers| {
-        layers
-            .filtered_counts
+        legality_work::rows(&layers.filtered_counts)
             .iter()
             .find(|row| row.filter == filter && row.controller == controller && row.name == name)
             .map(|row| row.value)
@@ -2834,6 +2830,38 @@ pub(super) struct AbilityEvaluation {
     nonmana_self_activations: OnceCell<linear::IdSet>,
     shared_borrowed: OnceCell<linear::IdMap<borrowed_activations::SharedBorrowedCapabilities>>,
 }
+
+// One empty pair per thread. An evaluation owns its buffers until the last
+// Rc goes away, so nested cast, payment and board worlds cannot alias. An
+// exceptionally large game still works but does not set a permanent floor
+// on the memory retained by a search worker.
+#[derive(Default)]
+struct LayerBuffers {
+    objects: Vec<LayerSixObject>,
+    first_group: Vec<usize>,
+}
+
+thread_local! {
+    static SPARE_LAYERS: std::cell::Cell<LayerBuffers> = const {
+        std::cell::Cell::new(LayerBuffers { objects: Vec::new(), first_group: Vec::new() })
+    };
+}
+
+impl Drop for AbilityEvaluation {
+    fn drop(&mut self) {
+        let objects = self.result.objects.take_empty_buffer();
+        let first_group = self.first_group.take_empty_buffer();
+        if objects.capacity().max(first_group.capacity()) <= 4096 {
+            let _ = SPARE_LAYERS.try_with(|spare| {
+                spare.set(LayerBuffers {
+                    objects,
+                    first_group,
+                })
+            });
+        }
+    }
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl AbilityEvaluation {
     // Each evaluation covers one incarnation of each object. Callers
@@ -4520,15 +4548,29 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
     EVALUATION_COUNT.with(|count| count.set(count.get() + 1));
     let game = world.game();
     let mut effects = Vec::new();
+    let mut reads_granted_keywords = false;
     let mut groups = Vec::new();
-    let mut first_group = legality_work::table(0, game.state.objects.len());
-    let mut times = legality_work::table(None, game.state.objects.len());
-    if let Some(roles) = world.roles() {
-        for row in &roles.ability_timestamps {
-            if world.reference(row.source.card) == row.source {
-                times[row.source.card as usize].get_or_insert(row.timestamp);
+    let LayerBuffers {
+        mut objects,
+        mut first_group,
+    } = SPARE_LAYERS
+        .try_with(std::cell::Cell::take)
+        .unwrap_or_default();
+    legality_work::grow_with(&mut first_group, game.state.objects.len(), || 0);
+    let times = std::cell::LazyCell::new(|| {
+        let mut times = legality_work::table(None, game.state.objects.len());
+        if let Some(roles) = world.roles() {
+            for row in &roles.ability_timestamps {
+                if world.reference(row.source.card) == row.source {
+                    times[row.source.card as usize].get_or_insert(row.timestamp);
+                }
             }
         }
+        times
+    });
+    // Preserve the original work allowance for bounded legality queries.
+    if legality_work::metered() {
+        std::cell::LazyCell::force(&times);
     }
     let provider_time = |source: ObjectRef| {
         times[source.card as usize]
@@ -4584,44 +4626,38 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
             ))
         })
     });
-    let mut objects: Vec<_> = game
-        .state
-        .objects
-        .iter()
-        .enumerate()
-        .map(|(i, _)| {
-            let object = world.object(i as CardId);
-            let intrinsic = if object.zone == Zone::Stack {
-                game.effective_spell_card(i as CardId).keywords()
-            } else {
-                world.intrinsic_keywords(i as CardId)
-            };
-            let copied = if object.zone == Zone::Stack {
-                Keywords::NONE
-            } else {
-                world.copied_keywords(i as CardId)
-            };
-            LayerSixObject {
-                printed: true,
-                printed_mana: true,
-                printed_keywords: intrinsic,
-                prohibited_keywords: Keywords::NONE,
-                granted_keywords: Keywords::NONE,
-                keywords: intrinsic.union(copied),
-                decayed_instances: usize::from(intrinsic.contains(Keywords::DECAYED))
-                    + usize::from(copied.contains(Keywords::DECAYED)),
-                granted_decayed_instances: 0,
-                riot_instances: usize::from(intrinsic.contains(Keywords::RIOT))
-                    + usize::from(copied.contains(Keywords::RIOT)),
-                granted_riot_instances: 0,
-                granted_toxic: 0,
-                grants: Default::default(),
-                self_grants: Default::default(),
-                inherited: Default::default(),
-                mana: Default::default(),
-            }
-        })
-        .collect();
+    objects.extend(game.state.objects.iter().enumerate().map(|(i, _)| {
+        let object = world.object(i as CardId);
+        let intrinsic = if object.zone == Zone::Stack {
+            game.effective_spell_card(i as CardId).keywords()
+        } else {
+            world.intrinsic_keywords(i as CardId)
+        };
+        let copied = if object.zone == Zone::Stack {
+            Keywords::NONE
+        } else {
+            world.copied_keywords(i as CardId)
+        };
+        LayerSixObject {
+            printed: true,
+            printed_mana: true,
+            printed_keywords: intrinsic,
+            prohibited_keywords: Keywords::NONE,
+            granted_keywords: Keywords::NONE,
+            keywords: intrinsic.union(copied),
+            decayed_instances: usize::from(intrinsic.contains(Keywords::DECAYED))
+                + usize::from(copied.contains(Keywords::DECAYED)),
+            granted_decayed_instances: 0,
+            riot_instances: usize::from(intrinsic.contains(Keywords::RIOT))
+                + usize::from(copied.contains(Keywords::RIOT)),
+            granted_riot_instances: 0,
+            granted_toxic: 0,
+            grants: Default::default(),
+            self_grants: Default::default(),
+            inherited: Default::default(),
+            mana: Default::default(),
+        }
+    }));
     for (i, layer) in objects.iter_mut().enumerate() {
         let id = i as CardId;
         let object = world.object(id);
@@ -4995,6 +5031,8 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                                     }
                                     effects.push(effect);
                                 }
+                                reads_granted_keywords |=
+                                    matches!(row.condition, GrantCondition::Keyword(_));
                                 rows.push(row);
                             }
                         }
@@ -5175,6 +5213,11 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                 action,
             });
         }
+        // A team grant has one resolution timestamp, but the timeline retains
+        // a row per incarnation. Order consecutive identical grants together
+        // unless a static condition can observe a keyword between recipients.
+        // Keep duplicate IDs: some keywords have nonredundant instances.
+        let mut previous_grant = None;
         for row in &state.keyword_effects {
             let object = world.object(row.recipient.card);
             if (matches!(object.zone, Zone::Battlefield | Zone::Stack)
@@ -5183,6 +5226,25 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                 && world.reference(row.recipient.card) == row.recipient
                 && row.expires_turn.is_none_or(|turn| turn == game.state.turn)
             {
+                if !reads_granted_keywords
+                    && matches!(row.origin, KeywordEffectOrigin::Resolution { .. })
+                {
+                    let key = (
+                        row.timestamp,
+                        row.origin,
+                        row.keywords,
+                        row.rules,
+                        row.expires_turn,
+                    );
+                    if previous_grant.replace(key) == Some(key)
+                        && let Some(effect) = effects.last_mut()
+                    {
+                        effect.recipients.push(row.recipient.card);
+                        continue;
+                    }
+                } else {
+                    previous_grant = None;
+                }
                 effects.push(LayerSixEffect {
                     provider: None,
                     started_earlier: false,

@@ -725,6 +725,56 @@ fn a_returned_aura_can_leave_a_released_contributors_haste_source_alone() {
 }
 
 #[test]
+fn only_a_skipped_distinct_creature_release_marks_attack_funding_partial() {
+    fn link(g: &mut Game, source: ObjectRef, name: &str) {
+        let id = put(g, P, name, Zone::Exile);
+        g.state.exile_links.push(ExileLink {
+            source,
+            exiled: g.object_ref(id),
+            return_zone: Zone::Battlefield,
+            ability_origin: None,
+        });
+    }
+
+    let mut g = scenario(P);
+    let prisons = [(); 8].map(|()| {
+        let id = put(&mut g, P, "Temporary Lockdown", Zone::Battlefield);
+        let source = g.object_ref(id);
+        for name in [
+            "Brain Maggot",
+            "Eidolon of Philosophy",
+            "Gnarled Scarhide",
+            "Hateful Eidolon",
+            "Hypnotic Siren",
+            "Nyxborn Rollicker",
+            "Nyxborn Shieldmate",
+            "Spirited Companion",
+        ] {
+            link(&mut g, source, name);
+        }
+        source
+    });
+    // The ninth Serpent needs an enchantment released by one of the eight Lockdowns.
+    let serpents = [(); 9].map(|()| put(&mut g, P, "Floodtide Serpent", Zone::Battlefield));
+    select_attackers(&mut g, &serpents);
+    let funding = |g: &Game| {
+        let mut partial = false;
+        let payable = g.combat_tax_menu_fundable(P, 0, &mut partial);
+        (payable, partial)
+    };
+    assert_eq!(funding(&g), (true, false));
+
+    // Priest prevents all 64 releases. A second copy under the same source
+    // reuses its projection, while another distinct creature needs a 65th.
+    put(&mut g, P.other(), "Containment Priest", Zone::Battlefield);
+    assert_eq!(funding(&g), (false, false));
+    link(&mut g, prisons[0], "Spirited Companion");
+    assert_eq!(funding(&g), (false, false));
+    link(&mut g, prisons[0], "Nyxborn Eidolon");
+    assert_eq!(funding(&g), (false, true));
+}
+
+#[test]
 fn a_wide_return_cannot_hide_a_later_direct_payment() {
     let mut g = scenario(P);
     let prison = put(&mut g, P, "Temporary Lockdown", Zone::Battlefield);

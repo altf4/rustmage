@@ -1087,6 +1087,67 @@ fn a_linked_aura_needs_its_host_until_the_enchantment_releasing_it_returns() {
 }
 
 #[test]
+fn only_the_payer_sees_a_partial_menu_when_the_last_aura_host_scan_is_skipped() {
+    fn link(game: &mut Game, source: ObjectRef, name: &str) {
+        let id = put(game, P, name, Zone::Exile);
+        game.state.exile_links.push(ExileLink {
+            source,
+            exiled: game.object_ref(id),
+            return_zone: Zone::Battlefield,
+            ability_origin: None,
+        });
+    }
+
+    let mut game = scenario(P);
+    let attackers = [(); 9].map(|_| put(&mut game, P, "Floodtide Serpent", Zone::Battlefield));
+    let courser = put(&mut game, P, "Nyxborn Courser", Zone::Battlefield);
+    let prisons = [(); 7].map(|_| {
+        let id = put(&mut game, P, "Temporary Lockdown", Zone::Battlefield);
+        let source = game.object_ref(id);
+        // There are no lands on this board. All 63 distinct pairs need a host scan.
+        for name in [
+            "Abundant Growth",
+            "Fertile Ground",
+            "Footfall Crater",
+            "Psychic Venom",
+            "Skygames",
+            "Unbridled Growth",
+            "Wild Growth",
+            "Wind Zendikon",
+            "Wolfwillow Haven",
+        ] {
+            link(&mut game, source, name);
+        }
+        source
+    });
+    link(&mut game, prisons[0], "Runner's Bane");
+    let first = Action::ChooseAttackReturn {
+        object: game.object_ref(courser),
+    };
+    // Only the Courser can wear Runner's Bane. Pacifism can also attach to
+    // a Serpent, making it possible to return the Courser first.
+    for (extra, earlier) in [(false, false), (true, true), (true, false)] {
+        let mut g = game.clone();
+        if extra {
+            link(&mut g, prisons[0], "Pacifism");
+        }
+        if earlier {
+            g.state.exile_links.swap(63, 64);
+        }
+        begin(&mut g);
+        for card in attackers {
+            act(&mut g, Action::Attack { card });
+        }
+        act(&mut g, Action::FinishAttackers);
+        let menu = g.legal_action_space();
+        assert_eq!(menu.choices.contains(&first), earlier);
+        assert_eq!(menu.manual_actions, extra && !earlier);
+        assert_eq!(g.observe(P).manual_actions, extra && !earlier);
+        assert!(!g.observe(Q).manual_actions);
+    }
+}
+
+#[test]
 fn linked_aura_host_checks_share_the_power_query_for_the_board() {
     let card = Card::from_name("Runner's Bane").unwrap();
     for (sources, bodies) in [(40, 40), (40, 171), (171, 40), (171, 171)] {

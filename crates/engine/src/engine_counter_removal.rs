@@ -279,8 +279,9 @@ impl Game {
         kind: CounterKind,
         movement: Option<DistributedCounterMove>,
     ) -> impl Iterator<Item = ObjectRef> + '_ {
-        legality_work::rows(&self.state.objects)
-            .iter()
+        self.state
+            .objects
+            .rows()
             .enumerate()
             .filter_map(move |(id, _)| {
                 let object = self.object_ref(id as CardId);

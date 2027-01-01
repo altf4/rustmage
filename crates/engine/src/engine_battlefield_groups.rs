@@ -255,8 +255,9 @@ impl Game {
                 // pre-event world. An attachment that is also a creature is
                 // included once, even when that host survives destruction.
                 let query = self.characteristic_query();
-                legality_work::rows(&self.state.objects)
-                    .iter()
+                self.state
+                    .objects
+                    .rows()
                     .enumerate()
                     .filter_map(|(index, object)| {
                         let id = index as CardId;

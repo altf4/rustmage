@@ -158,7 +158,7 @@ fn projected_aura_entry_accepts_the_same_noncreature_vehicle_as_actual_entry() {
                         .keywords(vehicle)
                         .contains(Keywords::REACH)
                 );
-                projected = Some(next.object(aura).clone());
+                projected = Some(*next.object(aura));
             }
             true
         },

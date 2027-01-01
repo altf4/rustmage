@@ -1268,9 +1268,34 @@ fn scan(root: &Path) -> BTreeSet<String> {
             "contributor_sources",
         ),
         (
+            "engine_activations.rs",
+            "visit_activations",
+            "unfunded_printed_activation",
+        ),
+        (
+            "engine_funding.rs",
+            "unfunded_printed_activation",
+            "no_activation_mana",
+        ),
+        (
+            "engine_funding.rs",
+            "can_fund_for",
+            "unfunded_priority_activation",
+        ),
+        (
             "engine_funding.rs",
             "unfunded_priority_activation",
+            "no_activation_mana",
+        ),
+        (
+            "engine_funding.rs",
+            "no_activation_mana",
             "priority_sources",
+        ),
+        (
+            "engine_funding.rs",
+            "no_activation_mana",
+            "no_mana_producers",
         ),
         ("engine_funding_sources.rs", "no_mana_producers", "rows"),
         (
