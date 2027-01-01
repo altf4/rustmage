@@ -771,3 +771,12 @@ fn ori_private_land_deployment_forks() {
     hands::exercise_land_deployment(&mut audit);
     audit.check(&[K::HandCardChoice]);
 }
+
+mod m15_placement;
+
+#[test]
+fn m15_attacker_placement_replay() {
+    let mut audit = Audit::default();
+    m15_placement::exercise(&mut audit);
+    audit.check(&[K::TargetLibrary]);
+}

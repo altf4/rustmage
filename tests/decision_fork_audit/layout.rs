@@ -751,8 +751,14 @@ check_record!(
 
 const _: fn(target_library::LibraryChoiceSubject) = |subject| match subject {
     target_library::LibraryChoiceSubject::Targets(_)
+    | target_library::LibraryChoiceSubject::Attackers(_)
     | target_library::LibraryChoiceSubject::DepartedSource(_) => (),
 };
+check_record!(
+    target_library::AttackerPlacement,
+    switch [],
+    replay [attackers, placements, remaining, ordered, pile]
+);
 
 check_record!(
     search::SearchChoice,

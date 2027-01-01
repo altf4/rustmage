@@ -10452,6 +10452,8 @@ pub enum Instruction {
     PutTargetsInLibrary(LibraryPosition),
     /// Choose for each surviving target before moving it.
     OwnerLibrary(OwnerLibraryChoice),
+    /// Each owner puts every attacking creature on top or bottom in one batch.
+    OwnersPlaceAttackersInLibraries,
     /// Choose top or bottom of the owner's library for the source's exact graveyard arrivals.
     ChooseDepartedSourceLibraryPosition,
     /// Move this exact source only if it is still in the named zone.

@@ -9327,6 +9327,11 @@ impl Game {
                         return Ok(());
                     }
                 }
+                Instruction::OwnersPlaceAttackersInLibraries => {
+                    if self.start_attacker_library_placement(&item) {
+                        return Ok(());
+                    }
+                }
                 Instruction::ChooseDepartedSourceLibraryPosition => {
                     if self.choose_departed_source_library_position(&item) {
                         return Ok(());

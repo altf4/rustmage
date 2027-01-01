@@ -1463,7 +1463,10 @@ impl Game {
             };
             if let Some(row) = self.merged_permanent(before.reference) {
                 let components = row.physical_components(meld);
-                if components.len() > 1 {
+                if components.len() > 1
+                    && !(plan.card_destination() == Zone::Library
+                        && self.has_attacker_library_order(before.reference))
+                {
                     plan.merge_order = Some(Box::new(
                         self.order_merged_components(MergeOrderingChoice {
                             permanent: before.reference,
@@ -1474,7 +1477,10 @@ impl Game {
                         .into(),
                     ));
                 }
-            } else if let Some(meld) = meld {
+            } else if let Some(meld) = meld
+                && !(plan.card_destination() == Zone::Library
+                    && self.has_attacker_library_order(before.reference))
+            {
                 plan.meld_companion_first =
                     self.order_meld_departure(before, meld, plan.destination, player);
             }

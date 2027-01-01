@@ -7165,14 +7165,8 @@ impl Game {
                     .target_library
                     .as_ref()
                     .or_rollback("target library");
-                let object = choice.library_choice_object().or_rollback("object");
-                for destination in choice.destinations() {
-                    if emit(Action::ChooseLibraryDestination {
-                        object,
-                        destination,
-                    }) {
-                        return true;
-                    }
+                if choice.visit_destinations(emit) {
+                    return true;
                 }
             }
             Pending::EvidenceIntent { .. } => {
