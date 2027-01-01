@@ -103,6 +103,7 @@ impl CardLayers for Card {
                             | InheritOtherPlaneswalkerLoyaltyAbilities
                             | InheritOpposingCreatureActivationsWithAnyColor
                             | InheritChosenPermanentNonloyaltyActivationsWithAnyColor
+                            | OpposingCreatureKeywordProhibition(_)
                             | RemoveAttachedAbilities
                             | RemoveLiveAbilities(_)
                             | BlankOpposingNamedLands
@@ -422,7 +423,13 @@ impl Game {
         if granted == Keywords::NONE {
             return;
         }
+        let prohibitions = ability_evaluation::KeywordProhibitions::for_grant(self, keywords);
         for &id in ids {
+            let keywords = prohibitions.allowed(id, keywords);
+            let granted = keywords.union(rules);
+            if granted == Keywords::NONE {
+                continue;
+            }
             let recipient = self.object_ref(id);
             let object = &mut self.state.objects[id as usize];
             object.gained_keywords = object.gained_keywords.union(granted);
@@ -503,17 +510,22 @@ impl Game {
         controller: Player,
         keywords: Keywords,
     ) {
-        self.grant_keyword_effects(ids, source, keywords);
         if ids.is_empty() || keywords == Keywords::NONE {
             return;
         }
+        // A prohibition may suppress only a subset of these grants.
+        let start = self
+            .state
+            .roles
+            .as_ref()
+            .map_or(0, |roles| roles.keyword_effects.len());
+        self.grant_keyword_effects(ids, source, keywords);
         let rows = &mut self
             .state
             .roles
             .as_mut()
             .or_rollback("active roles")
             .keyword_effects;
-        let start = rows.len() - ids.len();
         for row in &mut rows[start..] {
             row.origin = KeywordEffectOrigin::ResolutionUntilNextTurn { source, controller };
             row.expires_turn = None;

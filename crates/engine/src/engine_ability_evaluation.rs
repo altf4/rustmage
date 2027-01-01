@@ -3967,6 +3967,36 @@ pub(super) fn evaluate_if_needed<W: CharacteristicWorld + ?Sized>(
     needed.then(|| evaluate_abilities(world))
 }
 
+/// CR 113.11. A resolution cannot create a grant while that keyword
+/// is prohibited. Freeze the whole recipient set before recording any
+/// grants, without running the full layer on ordinary boards.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+pub(super) struct KeywordProhibitions(Option<Rc<AbilityEvaluation>>);
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+impl KeywordProhibitions {
+    pub(super) fn for_grant<W: CharacteristicWorld + ?Sized>(
+        world: &W,
+        keywords: Keywords,
+    ) -> Self {
+        let present = keywords != Keywords::NONE
+            && world.static_sources().iter().any(|&id| {
+                let source = world.object(id);
+                source.zone == Zone::Battlefield && source.card.static_fragments().any(|fragment| {
+                matches!(fragment, StaticAbilityFragment::OpposingCreatureKeywordProhibition(mask)
+                    if ability_order::removed_keywords(*mask).intersects(keywords))
+            })
+            });
+        Self(present.then(|| evaluate_abilities(world)))
+    }
+
+    pub(super) fn allowed(&self, id: CardId, keywords: Keywords) -> Keywords {
+        self.0.as_ref().map_or(keywords, |evaluation| {
+            keywords.without(evaluation.result.objects[id as usize].prohibited_keywords)
+        })
+    }
+}
+
 /// The same removal check gates both the layers and each producer's
 /// intrinsic and granted mana. Keep it local to this immutable world.
 pub(super) fn has_ability_removal<W: CharacteristicWorld + ?Sized>(
@@ -4269,6 +4299,7 @@ fn other_ability_effects<W: CharacteristicWorld + ?Sized>(
                             | StaticAbilityFragment::SourceConditionalDeathTrigger { .. }
                             | StaticAbilityFragment::OwnedCommanderCreatureTrigger { .. }
                             | StaticAbilityFragment::ControlledCreatureSubtypeEntryTrigger { .. }
+                            | StaticAbilityFragment::OpposingCreatureKeywordProhibition(_)
                             | StaticAbilityFragment::ChosenPlaneswalkerHexproof
                             | StaticAbilityFragment::ControlledPlaneswalkerActivation(_)
                             | StaticAbilityFragment::ControlledArtifactFood(_)
@@ -4490,6 +4521,7 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                 printed: true,
                 printed_mana: true,
                 printed_keywords: intrinsic,
+                prohibited_keywords: Keywords::NONE,
                 granted_keywords: Keywords::NONE,
                 keywords: intrinsic.union(copied),
                 decayed_instances: usize::from(intrinsic.contains(Keywords::DECAYED))
@@ -4674,9 +4706,46 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
             } else {
                 None
             };
-            let effect = if enabled
-                && (removes || removes_land_nonmana || removes_keywords || provides)
-            {
+            // Standalone, redundant grants and prohibitions share the same
+            // layer-four creature cohort. Keep their timestamps independent.
+            let creature_keywords = match origin.fragments {
+                [StaticAbilityFragment::OpposingCreatureKeywordProhibition(keywords)] => {
+                    Some(LayerSixAction::CreatureKeywords {
+                        player: object.controller.other(),
+                        keywords: *keywords,
+                        prohibit: true,
+                    })
+                }
+                [StaticAbilityFragment::KeywordGrant(grant)]
+                    if *grant
+                        == crate::cards::KeywordGrant::controlled(
+                            crate::cards::CREATURE_KIND,
+                            false,
+                            grant.keywords,
+                        )
+                        && !grant
+                            .keywords
+                            .intersects(Keywords::DECAYED.union(Keywords::RIOT)) =>
+                {
+                    Some(LayerSixAction::CreatureKeywords {
+                        player: object.controller,
+                        keywords: grant.keywords,
+                        prohibit: false,
+                    })
+                }
+                _ => None,
+            };
+            let effect = if let Some(action) = creature_keywords.filter(|_| enabled) {
+                let index = effects.len();
+                effects.push(LayerSixEffect {
+                    provider: Some(id),
+                    started_earlier: origin.first_layer < AbilityLayer::Ability,
+                    timestamp: provider_time(source),
+                    recipients: Vec::new(),
+                    action,
+                });
+                Some(index)
+            } else if enabled && (removes || removes_land_nonmana || removes_keywords || provides) {
                 let time = provider_time(source);
                 let enchanted_player = live_removal
                     .filter(|effect| {
