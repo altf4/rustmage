@@ -241,40 +241,59 @@ impl Game {
             .all(|object| eligible_contributor(world, player, object))
     }
 
+    pub(super) fn pay_one_enlist_contributor(&mut self, player: Player, contributor: ObjectRef) {
+        let enlist = self
+            .state
+            .attack_enlist
+            .as_mut()
+            .or_rollback("enlist payment");
+        let slot = (&mut enlist.slots)
+            .into_iter()
+            .find(|slot| slot.contributor == Some(contributor))
+            .or_rollback("announced contributor");
+        slot.contributor = None;
+        let slot = slot.clone();
+        self.pay_enlist_slot(player, slot, contributor);
+    }
+
     pub(super) fn pay_enlist_contributors(&mut self, player: Player) {
         assert!(self.enlist_payable_in(self, player));
         let Some(enlist) = self.state.attack_enlist.take() else {
             return;
         };
-        for mut slot in enlist.slots {
+        for slot in enlist.slots {
             let Some(contributor) = slot.contributor else {
                 continue;
             };
-            self.tap_objects_as(player, &[contributor.card]);
-            // The linked bonus exists even if subsequent mana funding removed
-            // the original ability. A surviving source uses its live controller.
-            let source_id = slot.source.reference.card;
-            let live_source = (self.on_battlefield(source_id)
-                && self.object_ref(source_id) == slot.source.reference)
-                .then(|| self.object_view(source_id));
-            if let Some(source) = &live_source {
-                slot.source.controller = source.controller;
-            }
-            if self.queue_trigger(&slot.source, slot.ability) {
-                let power = self.stats(contributor.card).power;
-                self.state.pending_trigger_mut().event_object = Some(Box::new(EventObjectView {
-                    object: contributor,
-                    facts: EventObjectFacts::ChosenCostCreaturePower(power),
-                    semantic_objects: None,
-                    conniver_creature: None,
-                    subtype_lki: None,
-                }));
-            }
-            if let Some(source) = live_source {
-                for (index, ability) in source.trigger_templates() {
-                    if ability.condition.event() == TriggerCondition::SelfEnlists {
-                        self.queue_trigger(&source, index);
-                    }
+            self.pay_enlist_slot(player, slot, contributor);
+        }
+    }
+
+    fn pay_enlist_slot(&mut self, player: Player, mut slot: EnlistSlot, contributor: ObjectRef) {
+        self.tap_objects_as(player, &[contributor.card]);
+        // The linked bonus exists even if subsequent mana funding removed
+        // the original ability. A surviving source uses its live controller.
+        let source_id = slot.source.reference.card;
+        let live_source = (self.on_battlefield(source_id)
+            && self.object_ref(source_id) == slot.source.reference)
+            .then(|| self.object_view(source_id));
+        if let Some(source) = &live_source {
+            slot.source.controller = source.controller;
+        }
+        if self.queue_trigger(&slot.source, slot.ability) {
+            let power = self.stats(contributor.card).power;
+            self.state.pending_trigger_mut().event_object = Some(Box::new(EventObjectView {
+                object: contributor,
+                facts: EventObjectFacts::ChosenCostCreaturePower(power),
+                semantic_objects: None,
+                conniver_creature: None,
+                subtype_lki: None,
+            }));
+        }
+        if let Some(source) = live_source {
+            for (index, ability) in source.trigger_templates() {
+                if ability.condition.event() == TriggerCondition::SelfEnlists {
+                    self.queue_trigger(&source, index);
                 }
             }
         }

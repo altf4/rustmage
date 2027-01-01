@@ -6526,6 +6526,13 @@ impl Game {
                     {
                         continue;
                     }
+                    // An as-entry choice can invalidate a reserved contributor.
+                    // Keep the declaration reversible if a cost is now impossible.
+                    if !self.enlist_payable_in(self, player)
+                        || !self.attack_exertions_payable_in(self)
+                    {
+                        break;
+                    }
                     self.finish_combat_payment(player);
                 }
                 // A cost can return a permanent whose trigger needs targets. Settle
@@ -12717,7 +12724,14 @@ impl Game {
             Action::FinishAttackers => self.begin_attack_declaration(actor),
             Action::ChooseEnlist { contributor } => self.choose_enlist(actor, contributor),
             Action::ChooseAttackExert { exert } => self.choose_attack_exert(actor, exert),
-            Action::ChooseAttackReturn { object } => self.pay_attack_return(actor, object),
+            Action::PayAttackExert {
+                attacker,
+                ability_line,
+            } => self.pay_one_attack_exertion(actor, attacker, ability_line),
+            Action::PayEnlist { contributor } => {
+                self.pay_one_enlist_contributor(actor, contributor)
+            }
+            Action::ChooseAttackReturn { object } => self.pay_attack_return(object),
             Action::PayAttackCost { payment } | Action::PayBlockCost { payment } => {
                 self.pay_combat_tax(actor, payment)
             }

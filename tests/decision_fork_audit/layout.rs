@@ -1000,7 +1000,7 @@ check_record!(
 );
 
 check_record!(exert::AttackExert, switch [], replay [slots, next]);
-check_record!(exert::AttackExertSlot, switch [], replay [source, line, trigger, paid]);
+check_record!(exert::AttackExertSlot, switch [], replay [source, line, trigger, due]);
 
 // The completed targeting and program history reconstruct the optional exclusion.
 check_record!(

@@ -747,11 +747,9 @@ impl Game {
         self.finish_combat_payment(actor);
     }
 
-    pub(super) fn pay_attack_return(&mut self, actor: Player, object: ObjectRef) {
-        // An enlisted or exerted enchantment creature can also be returned.
-        // No priority or SBA occurs between individual costs of a declaration.
-        self.pay_enlist_contributors(actor);
-        self.pay_attack_exertions(actor);
+    pub(super) fn pay_attack_return(&mut self, object: ObjectRef) {
+        // CR 508.1j. A linked return can change which observers see a
+        // later exertion or enlistment. Leave other costs pending here.
         let events = self.move_objects_raw(&[object.card], Zone::Hand);
         self.finish_zone_events(&events, &[]);
         let request = self

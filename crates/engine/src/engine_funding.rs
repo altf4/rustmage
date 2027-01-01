@@ -8496,16 +8496,28 @@ impl Game {
             None => None,
         };
         let controls = self.attack_return_control_sources(due);
+        // Returning a creature reserved for another cost must wait until
+        // that cost is paid. Enlist also depends on type, control and haste.
+        let mut reserved = Vec::new();
+        for object in self.chosen_attack_exertions() {
+            if reserved.is_empty() {
+                reserved = legality_work::table(false, self.state.objects.len());
+            }
+            reserved[object.card as usize] = true;
+        }
+        let enlist = self.enlist_contributors().next().is_some();
         let state = OnceCell::new();
         let mut projections = 0;
         self.entry_candidate_ids(only).any(|index| {
             legality_work::charge(1);
             let id = index as CardId;
-            if !Self::attack_return_candidate(self, goal.actor, id) {
+            if reserved.get(index) == Some(&true)
+                || !Self::attack_return_candidate(self, goal.actor, id)
+            {
                 return false;
             }
             let object = self.object_ref(id);
-            if controls.get(index) == Some(&true) {
+            if enlist || controls.get(index) == Some(&true) {
                 // Each departure can read the whole board. Bound indexed
                 // suggestions as in the combat menu. An exact proposal
                 // always receives its own single projection.
@@ -8515,10 +8527,11 @@ impl Game {
                 projections += 1;
                 let world = state.get_or_init(|| FundingState::from_game(self, goal));
                 if !world.cost_departures(&[object], Zone::Hand, &mut |next| {
-                    Self::attack_return_candidates(next, goal.actor)
-                        .take(due - 1)
-                        .count()
-                        == due - 1
+                    self.enlist_payable_in(next, goal.actor)
+                        && Self::attack_return_candidates(next, goal.actor)
+                            .take(due - 1)
+                            .count()
+                            == due - 1
                 }) {
                     return false;
                 }
@@ -8557,7 +8570,28 @@ impl Game {
             generic: payment.generic,
             source: None,
         };
-        if payment.generic == 0 && payment.return_enchantments != 0 {
+        if payment.generic == 0 {
+            if payment.return_enchantments == 0
+                || !self.attack_exertions_payable_in(self)
+                || !self.enlist_payable_in(self, payment.player)
+            {
+                return false;
+            }
+            // CR 508.1j. Each chosen cost may precede any return. After
+            // the final return, settle the remaining costs together.
+            for contributor in self.enlist_contributors() {
+                if emit(Action::PayEnlist { contributor }) {
+                    return true;
+                }
+            }
+            for (attacker, ability_line) in self.unpaid_attack_exertions() {
+                if emit(Action::PayAttackExert {
+                    attacker,
+                    ability_line,
+                }) {
+                    return true;
+                }
+            }
             return self.visit_attack_returns(&goal, payment.return_enchantments, proposed, emit);
         }
         let state = FundingState::from_game(self, &goal);

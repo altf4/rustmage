@@ -756,6 +756,8 @@ fn choose(observation: &Observation, actions: &[Action], attempts: &AttackAttemp
             | Action::PayRoomUnlock { .. }
             | Action::PayCompanion { .. }
             | Action::PayAttackCost { .. }
+            | Action::PayAttackExert { .. }
+            | Action::PayEnlist { .. }
             | Action::ChooseAttackReturn { .. }
             | Action::PayBlockCost { .. } => 100,
             Action::ChooseSpellCost { .. } | Action::ChooseActivationCost { .. } => 50,

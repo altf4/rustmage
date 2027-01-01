@@ -1157,6 +1157,9 @@ define_actions! {
     ChooseAttackExert { exert: bool },
     CancelAttackDeclaration,
     PayAttackCost { payment: Mana },
+    // Pay an announced optional cost before the next enchantment return.
+    PayAttackExert { attacker: ObjectRef, ability_line: u16 },
+    PayEnlist { contributor: ObjectRef },
     ChooseAttackReturn { object: ObjectRef },
     AbortAttackPayment,
     CancelBlockDeclaration,

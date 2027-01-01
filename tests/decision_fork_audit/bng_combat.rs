@@ -17,6 +17,7 @@ const EXCHANGE: CardRules = CardRules {
 
 pub(super) fn exercise(audit: &mut Audit) {
     attack_return(audit);
+    ordered_attack_costs(audit);
     face_down_exchange(audit);
     let mut t = Deal::new(&["Shock"])
         .other(&["Grizzly Bears"])
@@ -72,6 +73,57 @@ fn attack_return(audit: &mut Audit) {
     t.act(Action::ChooseAttackReturn { object });
     assert_eq!(t.game().object_view(source).zone, Zone::Hand);
     t.until(K::Blockers);
+}
+
+fn ordered_attack_costs(audit: &mut Audit) {
+    const CONTRIBUTOR: CardRules = opener(2, 2);
+    const ATTACKER: CardRules = CardRules {
+        static_groups: &[StaticAbilityGroup {
+            line: 1,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[
+                StaticAbilityFragment::AttackReturnControlledEnchantment,
+                StaticAbilityFragment::AttackExert { trigger: None },
+            ],
+        }],
+        triggers: &[TriggeredAbility::untargeted(
+            TriggerCondition::EnlistBonus,
+            &[Instruction::ResolveEnlistBonus],
+        )],
+        ..opener(2, 2)
+    };
+    let mut t = Deal::new(&["Grizzly Bears", "Bear Cub"])
+        .rules("Grizzly Bears", &ATTACKER)
+        .rules("Bear Cub", &CONTRIBUTOR)
+        .begin(audit);
+    t.open();
+    t.until(K::Attackers);
+    let card = t.id("Grizzly Bears");
+    let attacker = t.game().object_ref(card);
+    let contributor = t.game().object_ref(t.id("Bear Cub"));
+    let object = t.game().object_ref(t.id(STARTER));
+    t.act(Action::Attack { card });
+    t.act(Action::FinishAttackers);
+    t.act(Action::ChooseAttackExert { exert: true });
+    t.act(Action::ChooseEnlist {
+        contributor: Some(contributor),
+    });
+    assert_eq!(t.kind(), K::AttackPayment);
+    t.act(Action::PayEnlist { contributor });
+    t.reject(Action::PayEnlist { contributor });
+    t.act(Action::PayAttackExert {
+        attacker,
+        ability_line: 1,
+    });
+    t.reject(Action::PayAttackExert {
+        attacker,
+        ability_line: 1,
+    });
+    t.act(Action::ChooseAttackReturn { object });
+    t.until(K::Blockers);
+    assert!(t.game().object_view(contributor.card).tapped);
+    assert_eq!(t.game().observe(P0).exerted_this_turn, [attacker]);
+    assert_eq!(t.game().stats(card).power, 4);
 }
 
 fn face_down_exchange(audit: &mut Audit) {
