@@ -166,5 +166,8 @@
     "response_sha256": "813b8bf22f3ace34ff5513adef9f74f232fd5685287d1bc2d742c11519c11cd7",
     "oracle_text_sha256": "a097707e28e9cfb9269a2f68ebeb11b0b0a0405635dbb440b7587cf7191523d9"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ktk_black_red_cards::necropolis_fiend_delves_to_enter_then_spends_new_fuel_mana_and_a_tap_to_shrink"
+  ]
 }

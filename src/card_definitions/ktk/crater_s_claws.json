@@ -71,5 +71,9 @@
     "response_sha256": "813b8bf22f3ace34ff5513adef9f74f232fd5685287d1bc2d742c11519c11cd7",
     "oracle_text_sha256": "7527fde30dea200041ba68250d0ddc91e58be29fbb0dbf862ef3c0cef0a47c86"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ktk_black_red_cards::claws_checks_ferocious_at_resolution_even_for_zero",
+    "ktk_black_red_cards::howl_checks_raid_at_resolution_and_retargets_each_copy_of_only_the_next_spell"
+  ]
 }

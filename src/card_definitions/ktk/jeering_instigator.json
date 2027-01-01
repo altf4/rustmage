@@ -121,5 +121,8 @@
     "response_sha256": "813b8bf22f3ace34ff5513adef9f74f232fd5685287d1bc2d742c11519c11cd7",
     "oracle_text_sha256": "ae5b1929b8c3da3b33861bc8a66b18ac020885fab7492c1209823b450499f885"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ktk_black_red_cards::instigator_takes_another_creature_only_during_its_controllers_turn"
+  ]
 }

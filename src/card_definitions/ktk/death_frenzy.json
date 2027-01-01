@@ -81,5 +81,8 @@
     "response_sha256": "813b8bf22f3ace34ff5513adef9f74f232fd5685287d1bc2d742c11519c11cd7",
     "oracle_text_sha256": "fa6c3dcf143259f4e931ede66de8d3711c344c3afb580e18fb8ea13a5339df10"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ktk_black_red_cards::death_frenzy_shrinks_the_original_creatures_and_counts_later_token_deaths_too"
+  ]
 }

@@ -91,5 +91,8 @@
     "response_sha256": "813b8bf22f3ace34ff5513adef9f74f232fd5685287d1bc2d742c11519c11cd7",
     "oracle_text_sha256": "e9e6771ccb52140afe31a58a1ed022d71cc8a98d591000c4c88602a04dd0f862"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ktk_black_red_cards::champion_cannot_block_and_only_returns_from_its_exact_graveyard_incarnation_after_raid"
+  ]
 }

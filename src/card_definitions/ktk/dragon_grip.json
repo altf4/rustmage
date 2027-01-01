@@ -106,5 +106,8 @@
     "response_sha256": "813b8bf22f3ace34ff5513adef9f74f232fd5685287d1bc2d742c11519c11cd7",
     "oracle_text_sha256": "c2fccae0155d834d777b4a4ab7e63cbb1b47f83eaf7b5ca0cec6d14b51d232f8"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ktk_black_red_cards::dragon_grip_uses_current_power_only_for_permission_and_follows_its_enchanted_creature"
+  ]
 }

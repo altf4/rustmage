@@ -86,5 +86,8 @@
     "response_sha256": "813b8bf22f3ace34ff5513adef9f74f232fd5685287d1bc2d742c11519c11cd7",
     "oracle_text_sha256": "b5e0d5e0219bac9ca3b367f91c1c843bfc15f15249f1bd7014d6620ac191325d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ktk_black_red_cards::outlast_requires_sorcery_timing_and_retribution_spends_the_deathtouch_counters"
+  ]
 }

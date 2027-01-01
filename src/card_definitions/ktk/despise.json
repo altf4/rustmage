@@ -56,5 +56,8 @@
     "response_sha256": "813b8bf22f3ace34ff5513adef9f74f232fd5685287d1bc2d742c11519c11cd7",
     "oracle_text_sha256": "231fc720a67e57d32662f38a396c82acfdd5fd293749ce58eac3d158bd4ddac2"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ktk_black_red_cards::despise_reveals_every_card_but_only_the_caster_can_choose_a_creature_or_walker"
+  ]
 }

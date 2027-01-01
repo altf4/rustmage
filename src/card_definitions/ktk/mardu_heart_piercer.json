@@ -86,5 +86,8 @@
     "response_sha256": "813b8bf22f3ace34ff5513adef9f74f232fd5685287d1bc2d742c11519c11cd7",
     "oracle_text_sha256": "717d9a7f7f57d15ca55df993c25e438340142c42663829b6ae86859630a6aa81"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ktk_black_red_cards::raid_remembers_a_dead_attacker_for_entry_counters_trigger_conditions_and_life_loss"
+  ]
 }

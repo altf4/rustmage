@@ -66,5 +66,9 @@
     "response_sha256": "813b8bf22f3ace34ff5513adef9f74f232fd5685287d1bc2d742c11519c11cd7",
     "oracle_text_sha256": "48c3893bdc402b31ebe47354f619a4d98e5a33341f2618008892d9b155aa4b34"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ktk_black_red_cards::howl_checks_raid_at_resolution_and_retargets_each_copy_of_only_the_next_spell",
+    "ktk_black_red_cards::howl_can_keep_arc_lightnings_targets_and_fixed_division"
+  ]
 }

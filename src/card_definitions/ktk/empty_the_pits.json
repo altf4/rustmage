@@ -56,5 +56,8 @@
     "response_sha256": "813b8bf22f3ace34ff5513adef9f74f232fd5685287d1bc2d742c11519c11cd7",
     "oracle_text_sha256": "de336e9b0143323eb5c6bc5bcbdb598b8120f9a005f3b5a5e486888c0c5abe65"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ktk_black_red_cards::empty_the_pits_requires_four_black_and_delves_twice_the_number_of_tapped_zombies"
+  ]
 }

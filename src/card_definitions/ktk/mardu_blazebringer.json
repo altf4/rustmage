@@ -66,5 +66,8 @@
     "response_sha256": "813b8bf22f3ace34ff5513adef9f74f232fd5685287d1bc2d742c11519c11cd7",
     "oracle_text_sha256": "bfcc0a2861e2b46b33f8931d8fffe76611120fd1e53cc37f1a07d583bd0b7137"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ktk_black_red_cards::blazebringer_is_sacrificed_only_at_end_of_combat_after_attacking_or_blocking"
+  ]
 }

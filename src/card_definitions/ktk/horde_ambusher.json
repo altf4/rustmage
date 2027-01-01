@@ -111,5 +111,9 @@
     "response_sha256": "813b8bf22f3ace34ff5513adef9f74f232fd5685287d1bc2d742c11519c11cd7",
     "oracle_text_sha256": "8eaed396b496335acb31dc64952a65a9ae404bad3fc05a4d84a79ef4850a558f"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ktk_black_red_cards::reveal_morphs_show_only_the_paid_card_and_then_choose_their_distinct_targets",
+    "ktk_black_red_cards::ambusher_damages_its_controller_for_blocking_only_when_already_face_up"
+  ]
 }

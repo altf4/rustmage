@@ -1,2 +1,18 @@
-// Gated Khans of Tarkir catalogue definition.
-pub(in crate::cards) const RULES: CardRules = CardRules::EMPTY;
+pub(in crate::cards) const RULES: CardRules = CardRules {
+    effect: Effect::Emblem,
+    deck_limit: None,
+    triggers: &[
+        TriggeredAbility::untargeted(
+            TriggerCondition::AtStep {
+                step: TriggerStep::Draw,
+                relation: CastRelation::You,
+            },
+            &[Instruction::draw(2)],
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::YOUR_END_STEP,
+            &[Instruction::discard_hand(PlayerSet::Controller)],
+        ),
+    ],
+    ..CardRules::EMPTY
+};

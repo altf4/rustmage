@@ -66,5 +66,8 @@
     "response_sha256": "813b8bf22f3ace34ff5513adef9f74f232fd5685287d1bc2d742c11519c11cd7",
     "oracle_text_sha256": "cdca65c014236f3b27bbeaa8eab06e3dfab204726d2e3b9c1a9e2afd2c581c2b"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ktk_black_red_cards::burn_away_exiles_the_current_graveyard_of_the_controller_at_death"
+  ]
 }

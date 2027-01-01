@@ -61,5 +61,8 @@
     "response_sha256": "813b8bf22f3ace34ff5513adef9f74f232fd5685287d1bc2d742c11519c11cd7",
     "oracle_text_sha256": "fe65bce1f152e37dd31261d29bfda54897383ce6dee82a72191b2f600b604a31"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ktk_black_red_cards::aspirant_checks_blocker_power_and_swiftwing_flies_and_strikes_before_regular_damage"
+  ]
 }

@@ -101,5 +101,8 @@
     "response_sha256": "813b8bf22f3ace34ff5513adef9f74f232fd5685287d1bc2d742c11519c11cd7",
     "oracle_text_sha256": "c342f063d21f8b863315f598f371b6225bf8160334c8d98380bd325754fde8be"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ktk_black_red_cards::spoils_buffs_the_whole_team_but_offers_one_life_payment_per_connecting_warrior"
+  ]
 }

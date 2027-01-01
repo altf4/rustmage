@@ -96,5 +96,8 @@
     "response_sha256": "813b8bf22f3ace34ff5513adef9f74f232fd5685287d1bc2d742c11519c11cd7",
     "oracle_text_sha256": "57484c40602dc372caf7196a1e338dfff0d70815cf0a78bf35e4706004f56b1b"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ktk_black_red_cards::crackling_doom_damages_before_the_opponent_breaks_a_greatest_power_tie"
+  ]
 }

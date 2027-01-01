@@ -66,5 +66,8 @@
     "response_sha256": "813b8bf22f3ace34ff5513adef9f74f232fd5685287d1bc2d742c11519c11cd7",
     "oracle_text_sha256": "174c54bfe739625bab9fa1b14b5f7232e450da315d0eefdd6c23807ab6f34c90"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ktk_black_red_cards::goblinslide_optional_payment_makes_a_hasty_goblin_before_the_three_ordinary_ones"
+  ]
 }

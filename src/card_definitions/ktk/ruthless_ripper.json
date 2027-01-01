@@ -106,5 +106,8 @@
     "response_sha256": "813b8bf22f3ace34ff5513adef9f74f232fd5685287d1bc2d742c11519c11cd7",
     "oracle_text_sha256": "67ff91407774828cddcb25c644640891df3483ddfb48c2cd6852855a28051983"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ktk_black_red_cards::reveal_morphs_show_only_the_paid_card_and_then_choose_their_distinct_targets"
+  ]
 }

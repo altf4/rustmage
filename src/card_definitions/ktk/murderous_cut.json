@@ -51,5 +51,8 @@
     "response_sha256": "813b8bf22f3ace34ff5513adef9f74f232fd5685287d1bc2d742c11519c11cd7",
     "oracle_text_sha256": "109ae7b4cf0530c3f863b666e3d42f816ffa34d6b267fbddbd5e115eb11e7f8c"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ktk_black_red_cards::murderous_cut_destroys_only_the_bound_creature_while_dead_drop_lets_the_player_choose_two"
+  ]
 }

@@ -91,5 +91,9 @@
     "response_sha256": "813b8bf22f3ace34ff5513adef9f74f232fd5685287d1bc2d742c11519c11cd7",
     "oracle_text_sha256": "93d4b87f164d8bf9b6aea8cfc1abe2d25ae6ac92045574c21d0703776b8ae33b"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ktk_black_red_cards::ordinary_morphs_restore_the_printed_body_in_place_without_a_counter",
+    "ktk_black_red_cards::a_face_up_haruspex_counts_only_other_friendly_nontokens_in_the_same_sweep"
+  ]
 }

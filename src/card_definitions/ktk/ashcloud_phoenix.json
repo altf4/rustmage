@@ -101,5 +101,8 @@
     "response_sha256": "813b8bf22f3ace34ff5513adef9f74f232fd5685287d1bc2d742c11519c11cd7",
     "oracle_text_sha256": "e86de88f21435ecb437e45ee31d57dea93d5c81ba2de80ce979cd9117094243e"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ktk_black_red_cards::stolen_ashcloud_returns_to_the_thief_and_burns_both_players_only_on_turn_up"
+  ]
 }

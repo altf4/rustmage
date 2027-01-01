@@ -56,5 +56,8 @@
     "response_sha256": "813b8bf22f3ace34ff5513adef9f74f232fd5685287d1bc2d742c11519c11cd7",
     "oracle_text_sha256": "66f475350cf15026d11c71910b208ff67009858354167e87d85361ff9a7d1a97"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ktk_black_red_cards::ordinary_morphs_restore_the_printed_body_in_place_without_a_counter"
+  ]
 }

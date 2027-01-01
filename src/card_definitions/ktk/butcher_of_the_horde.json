@@ -86,5 +86,8 @@
     "response_sha256": "813b8bf22f3ace34ff5513adef9f74f232fd5685287d1bc2d742c11519c11cd7",
     "oracle_text_sha256": "1c3174f5f5457640115bbb5fe690b3c7612f49f42fb862b30a3942e23db524f4"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ktk_black_red_cards::butcher_sacrifices_another_before_choosing_each_keyword_at_resolution"
+  ]
 }

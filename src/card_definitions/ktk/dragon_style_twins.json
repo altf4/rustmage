@@ -56,5 +56,8 @@
     "response_sha256": "813b8bf22f3ace34ff5513adef9f74f232fd5685287d1bc2d742c11519c11cd7",
     "oracle_text_sha256": "eddee745c76825e564a3dbad8c9cf825a30c04a351d71a4c7be8d6c078a98e05"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ktk_black_red_cards::twins_gain_prowess_from_a_noncreature_before_both_damage_steps"
+  ]
 }

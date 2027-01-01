@@ -76,5 +76,8 @@
     "response_sha256": "813b8bf22f3ace34ff5513adef9f74f232fd5685287d1bc2d742c11519c11cd7",
     "oracle_text_sha256": "2d57605a494f019c717db1681208d37c5ee124d86aff41341657f408bd876cda"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ktk_black_red_cards::swarm_starts_with_two_counters_and_grows_for_each_other_death_on_either_side"
+  ]
 }

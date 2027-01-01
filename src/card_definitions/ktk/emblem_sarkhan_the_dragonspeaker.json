@@ -56,5 +56,8 @@
     "response_sha256": "4d154cb96a2a7a3debd2227c10ecd5ff322de99eac91318c3c88e7a22bb05274",
     "oracle_text_sha256": "a6d6385b650a0e3370f42b9ab148b4be910701e4d2e1c955210148cfdf67c95e"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ktk_black_red_cards::sarkhans_emblem_outlives_him_and_draws_two_extra_then_discards_only_on_its_owners_turn"
+  ]
 }
