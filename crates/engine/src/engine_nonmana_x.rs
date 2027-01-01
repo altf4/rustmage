@@ -282,9 +282,7 @@ impl Game {
         }) {
             return self.sacrifice_value_x_intervals(a);
         }
-        if definition.counted_object_x_cost()
-            || definition.targets.chosen_x_target_ceiling().is_some()
-        {
+        if definition.quantity_x_cost() || definition.targets.chosen_x_target_ceiling().is_some() {
             return self.activation_x_intervals(a);
         }
         let Some((TargetPlan::Single(spec), _)) = a.item.program() else {

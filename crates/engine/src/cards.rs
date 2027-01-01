@@ -3402,7 +3402,8 @@ pub enum EffectChoiceKind {
     /// Remove exactly this many counters of one kind from controlled permanents
     /// matching any bit in the live bearer-kind mask (zero means any kind).
     RemoveChosenXPermanentCounters {
-        /// None before the spell announces X. This cost requires a positive X.
+        /// None before declaring X. Flashback requires a positive X. An
+        /// activation that permits zero omits this cost entirely at zero.
         amount: Option<std::num::NonZeroU32>,
         kind: CounterKind,
         bearer_kinds: u16,

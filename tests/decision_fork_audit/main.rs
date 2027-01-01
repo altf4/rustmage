@@ -70,6 +70,7 @@ mod kld_rashmi;
 mod kld_scry;
 mod kld_spells;
 mod kld_turn;
+mod ktk_activation;
 mod ktk_turns;
 mod layout;
 mod library;
@@ -707,6 +708,19 @@ fn kld_chosen_exiled_creature_forks() {
     let mut audit = Audit::default();
     kld_dubious::exercise(&mut audit);
     audit.check(&[K::EffectLibrarySelection, K::EffectChoice]);
+}
+
+#[test]
+fn ktk_activated_quantity_costs() {
+    let mut audit = Audit::default();
+    ktk_activation::exercise(&mut audit);
+    audit.check(&[
+        K::X,
+        K::Targets,
+        K::PayCosts,
+        K::CastCosts,
+        K::AdditionalCost,
+    ]);
 }
 
 mod ogw_discard;

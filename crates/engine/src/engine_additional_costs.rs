@@ -2068,8 +2068,9 @@ impl Game {
                 .or_rollback("cost has an object source")
                 .object;
             assert_eq!(group.len(), amount as usize);
-            assert!(group.iter().enumerate().all(|(index, &r)| {
-                !group[..index].contains(&r)
+            let mut used = linear::IdSet::default();
+            assert!(legality_work::rows(group).iter().all(|&r| {
+                used.insert(linear::identity(Some(r)))
                     && self.additional_candidate(spec, a.item.controller, source, r)
             }));
             assert!(named_exile_group_matches(self, spec.kind, group));
