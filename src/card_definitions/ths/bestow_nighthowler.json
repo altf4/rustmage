@@ -91,5 +91,9 @@
     "response_sha256": "de0cabc8d2c49cedd1b9ccc25f75e02f507df2d28ab14815a44f08400dc1db03",
     "oracle_text_sha256": "099c062117ebaa45424015562bd9c609c29887217e139366a675ba8e19d7d4ed"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ths_auras_bestow_cards::bestow_costs_bodies_and_grants_survive_stale_targets_and_detachment",
+    "ths_auras_bestow_cards::nighthowler_counts_creature_cards_in_both_graveyards_only_while_in_play"
+  ]
 }

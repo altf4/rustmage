@@ -61,5 +61,9 @@
     "response_sha256": "de0cabc8d2c49cedd1b9ccc25f75e02f507df2d28ab14815a44f08400dc1db03",
     "oracle_text_sha256": "28ce4ee594c95437951b998b3fc74faf453aef3381646cfeee73d4544e04b9a5"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ths_auras_green_cards::battlemaster_gets_three_counters_once_per_cast_even_if_the_spell_is_countered",
+    "ths_auras_green_cards::battlemaster_ignores_opposing_spells_and_spell_copies_redirected_to_it"
+  ]
 }

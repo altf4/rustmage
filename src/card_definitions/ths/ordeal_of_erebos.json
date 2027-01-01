@@ -121,5 +121,10 @@
     "response_sha256": "de0cabc8d2c49cedd1b9ccc25f75e02f507df2d28ab14815a44f08400dc1db03",
     "oracle_text_sha256": "8f610f4bf778f72892ea11a60c273487bcfcf7b33d5289726f0535796fe54721"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ths_auras_ordeal_cards::ordeals_count_the_attacking_creatures_existing_and_new_counters_before_blockers",
+    "ths_auras_ordeal_cards::bargaining_an_ordeal_triggers_it_above_the_spell_but_destruction_and_aura_cleanup_do_not",
+    "ths_auras_ordeal_cards::erebos_targets_either_player_for_two_private_discards_or_as_many_as_possible"
+  ]
 }

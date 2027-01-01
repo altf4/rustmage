@@ -1,2 +1,10 @@
-// Gated Theros catalogue definition.
-pub(in crate::cards) const RULES: CardRules = CardRules::EMPTY;
+pub(in crate::cards) const RULES: CardRules = CardRules {
+    effect: Effect::Aura(one(TargetRule::CREATURE)),
+    aura: Some(AuraSpec::CREATURE),
+    keywords: Keywords::TRAMPLE,
+    extras: &CardExtras {
+        bestow_parent: Some(Card::from_catalogue_id(19794)),
+        ..CardExtras::EMPTY
+    },
+    ..CardRules::EMPTY
+};
