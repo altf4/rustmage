@@ -1049,6 +1049,100 @@ fn exact_x_can_find_a_mixed_life_minimum_on_either_side_of_the_midpoint() {
 }
 
 #[test]
+fn many_target_life_fees_are_affordable_together_but_paid_separately() {
+    for width in [17u32, 40, 171] {
+        let mut game = scenario(P);
+        let dragons = (0..width)
+            .map(|_| put(&mut game, Q, "Terror of the Peaks", Zone::Battlefield))
+            .collect::<Vec<_>>();
+        let card = put(&mut game, P, "Icy Blast", Zone::Hand);
+        game.state.players[P.index()].mana = [0, 1, 0, 0, 0, width];
+        let fees = 3 * i128::from(width);
+        game.state.players[P.index()].life = fees + 1;
+        let mut short = game.clone();
+        short.state.players[P.index()].life = fees - 1;
+
+        act(&mut game, Action::AnnounceCast { card });
+        assert_eq!(
+            game.x_choice().unwrap().intervals,
+            vec![XInterval {
+                minimum: 0,
+                maximum: width
+            }],
+        );
+        act(&mut short, Action::AnnounceCast { card });
+        assert_eq!(
+            short.x_choice().unwrap().intervals,
+            vec![XInterval {
+                minimum: 0,
+                maximum: width - 1
+            }],
+        );
+        reject(&mut short, Action::ChooseX { value: width });
+        if width == 17 {
+            let mut prohibited = scenario(P);
+            put(&mut prohibited, Q, "Karn's Sylex", Zone::Battlefield);
+            for _ in 0..width {
+                put(&mut prohibited, Q, "Terror of the Peaks", Zone::Battlefield);
+            }
+            let card = put(&mut prohibited, P, "Icy Blast", Zone::Hand);
+            prohibited.state.players[P.index()].mana = game.state.players[P.index()].mana;
+            prohibited.state.players[P.index()].life = fees + 1;
+            act(&mut prohibited, Action::AnnounceCast { card });
+            assert_eq!(
+                prohibited.x_choice().unwrap().intervals,
+                vec![XInterval {
+                    minimum: 0,
+                    maximum: 0
+                }]
+            );
+            reject(&mut prohibited, Action::ChooseX { value: 1 });
+        }
+
+        fork(&mut game, Action::ChooseX { value: width });
+        for &dragon in &dragons {
+            act(&mut game, choose(dragon));
+        }
+        if game.legal_actions().contains(&Action::FinishTargets) {
+            act(&mut game, Action::FinishTargets);
+        }
+        pay(&mut game);
+        assert_eq!(game.state.players[P.index()].life, fees + 1);
+        assert_eq!(game.state.players[P.index()].mana, [0; 6]);
+        Game::limit_next_legality_check(1024 + 512 * width as usize);
+        let menu = game.legal_action_space();
+        assert!(!menu.manual_actions);
+        let clauses = menu
+            .choices
+            .iter()
+            .filter_map(|action| match action {
+                Action::ChooseCastCost { clause } => Some(*clause),
+                _ => None,
+            })
+            .collect::<Vec<_>>();
+        assert_eq!(clauses, (1..=width as u16).collect::<Vec<_>>());
+        // Each original slot remains addressable. Paying the last one first
+        // leaves every earlier payment in its original place.
+        for clause in clauses.into_iter().rev() {
+            let action = Action::ChooseCastCost { clause };
+            if u32::from(clause) == width {
+                fork(&mut game, action.clone());
+                reject(&mut game, action);
+            } else {
+                act(&mut game, action);
+            }
+            assert_eq!(
+                game.state.players[P.index()].life,
+                1 + 3 * i128::from(clause - 1)
+            );
+        }
+        assert_eq!(game.state.stack[0].targets.len(), width as usize);
+        settle(&mut game);
+        assert!(dragons.iter().all(|&id| game.object_view(id).tapped));
+    }
+}
+
+#[test]
 fn opposing_strive_dispatches_only_real_ward_grants_in_provider_order() {
     const WARD: TriggeredAbility = TriggeredAbility::untargeted(
         TriggerCondition::Granted(&TriggerCondition::Ward),
