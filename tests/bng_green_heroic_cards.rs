@@ -202,6 +202,8 @@ fn prowess_draws_for_actual_trample_overflow_and_again_on_the_second_strike() {
     );
     act(&mut g, Action::FinishBlockers);
     let mut prevented = g.clone();
+    let forest = put(&mut prevented, P, "Forest", Zone::Battlefield);
+    act(&mut prevented, Action::TapMana { card: forest });
     play(&mut prevented, P, "Fog", None);
     for (mut trial, fog) in [(prevented, true), (g, false)] {
         for _ in 0..32 {

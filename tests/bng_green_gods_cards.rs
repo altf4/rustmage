@@ -331,6 +331,8 @@ fn xenagos_checks_another_controlled_target_and_snapshots_signed_power_each_comb
     settle(&mut stolen);
     assert_eq!(stats(&stolen, cub), (2, 2));
     assert!(!stolen.keywords(cub).contains(Keywords::HASTE));
+    let forest = put(&mut g, P, "Forest", Zone::Battlefield);
+    act(&mut g, Action::TapMana { card: forest });
     let pump = put(&mut g, P, "Giant Growth", Zone::Hand);
     cast(&mut g, pump, Some(Target::Card(cub)));
     settle(&mut g);

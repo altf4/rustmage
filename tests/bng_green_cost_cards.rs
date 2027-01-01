@@ -21,8 +21,8 @@ fn ragemongers_stack_for_matching_symbols_and_never_pay_generic_costs() {
             put(&mut g, P, "Ragemonger", Zone::Battlefield);
         }
         g.state.players[0].mana = mana;
-        for index in 0..6 {
-            if mana[index] > 0 {
+        for (index, amount) in mana.into_iter().enumerate() {
+            if amount > 0 {
                 let mut short = g.clone();
                 short.state.players[0].mana[index] -= 1;
                 reject(&mut short, Action::AnnounceCast { card });
@@ -48,23 +48,23 @@ fn ragemonger_discounts_the_chosen_hybrid_half_and_dash_after_type_grants() {
         origin: PaidCastOrigin::Ordinary,
         flash_surcharge: false,
     };
-    let red = Action::AnnouncePrintedManaAlternative {
-        object: g.object_ref(card),
-        face: CastFace::Normal,
-        cost: ManaCost::RED,
-        origin: PaidCastOrigin::Ordinary,
-        flash_surcharge: false,
-    };
     g.state.players[0].mana = [0; 6];
-    reject(&mut g, red.clone());
     reject(&mut g, Action::AnnounceCast { card });
     g.state.players[0].mana[5] = 1;
     reject(&mut g, dash.clone());
     put(&mut g, P, "Maskwood Nexus", Zone::Battlefield);
-    for action in [Action::AnnounceCast { card }, red] {
-        let mut hybrid = g.clone();
-        hybrid.state.players[0].mana = [0; 6];
-        branch(&mut hybrid, action);
+    let mut announced = g.clone();
+    announced.state.players[0].mana = [0; 6];
+    branch(&mut announced, Action::AnnounceCast { card });
+    let choices = announced.observe(P).cost_choices;
+    for color in [ManaCost::BLACK, ManaCost::RED] {
+        let mut hybrid = announced.clone();
+        let cost = choices
+            .iter()
+            .find(|option| option.cost == color)
+            .unwrap()
+            .index;
+        branch(&mut hybrid, Action::ChooseSpellCost { cost });
         pay(&mut hybrid);
         settle(&mut hybrid);
         assert!(hybrid.object_view(card).has_subtype("Minotaur"));

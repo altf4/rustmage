@@ -19,20 +19,28 @@ fn courser_hides_the_next_top_until_the_land_entry_choice_and_reveals_each_draw(
     let hidden = put(&mut g, P, "Bear Cub", Zone::Library);
     let draw = put(&mut g, P, "Island", Zone::Library);
     let land = put(&mut g, P, "Temple Garden", Zone::Library);
-    let top = |g: &Game, p: Player| g.observe(p).known_library_top[0].map(|x| x.object);
-    for player in [P, Q] {
-        assert_eq!(top(&g, player), Some(g.object_ref(land)));
-    }
+    let assert_public_top = |g: &Game, id| {
+        let own = g.observe(P).known_library_top[0].unwrap();
+        let opposing = g.observe(Q).known_library_top[0].unwrap();
+        assert_eq!(own.object, g.object_ref(id));
+        assert_eq!(opposing.object, RevealedLibraryCard::FACE_ONLY);
+        assert_eq!(own.card, g.object_view(id).card);
+        assert_eq!(opposing.card, own.card);
+    };
+    assert_public_top(&g, land);
     let mut wrong = g.clone();
     wrong.state.step = Step::BeginCombat;
     reject(&mut wrong, Action::PlayLand { card: land });
     branch(&mut g, Action::PlayLand { card: land });
     for p in [P, Q] {
-        assert_ne!(top(&g, p), Some(g.object_ref(draw)));
+        assert_ne!(
+            g.observe(p).known_library_top[0].map(|seen| seen.card),
+            Some(g.object_view(draw).card)
+        );
     }
     branch(&mut g, Action::ChooseEntryLife { pay: false });
     assert!(g.object_view(land).tapped);
-    assert_eq!(top(&g, Q), Some(g.object_ref(draw)));
+    assert_public_top(&g, draw);
     settle(&mut g);
     assert_eq!(g.state.players[0].life, 21);
     reject(&mut g, Action::PlayLand { card: draw });
@@ -40,10 +48,10 @@ fn courser_hides_the_next_top_until_the_land_entry_choice_and_reveals_each_draw(
     for id in [hidden, draw] {
         assert!(g.observe(Q).known_hand.contains(&g.object_ref(id)));
     }
-    assert_eq!(top(&g, Q), g.top_library_card(P).map(|id| g.object_ref(id)));
+    assert_public_top(&g, g.top_library_card(P).unwrap());
     g.move_object(courser, Zone::Exile);
     play(&mut g, P, "Divination", None);
-    assert_eq!(top(&g, Q), None);
+    assert!(g.observe(Q).known_library_top[0].is_none());
 }
 
 #[test]
