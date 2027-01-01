@@ -123,6 +123,27 @@ fn a_new_top_unmasks_the_lower_mutator_but_not_the_face_down_tokens_abilities() 
 }
 
 #[test]
+fn a_concealed_fixed_token_splits_without_acquiring_a_copy_recipe() {
+    let soldier = Card::from_name("@token/bro-soldier").unwrap();
+    for top in [false, true] {
+        let mut game = scenario(P);
+        let id = game.state.objects.len() as CardId;
+        game.create_tokens(P, soldier, 1, false);
+        let host = game.object_ref(id);
+        game.turn_permanent_face_down(host);
+        let donor = put(&mut game, P, "Dreamtail Heron", Zone::Hand);
+        mutate(&mut game, host, donor, 3, top);
+        let event = game.move_object(id, Zone::Graveyard);
+        assert_eq!(event.before.is_token(), !top);
+        let token = game.object_view(id);
+        assert_eq!((token.zone, token.card), (Zone::Graveyard, soldier));
+        assert!(token.is_token() && token.copy_recipe.is_none());
+        assert_eq!(game.state.objects[id as usize].copy_kind, CopyKind::None);
+        assert_eq!(game.object_view(donor).zone, Zone::Graveyard);
+    }
+}
+
+#[test]
 fn a_concealed_copy_token_keeps_only_its_creation_recipe_when_the_components_split() {
     let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &HOST)]);
     for top in [false, true] {
