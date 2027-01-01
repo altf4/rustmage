@@ -105,12 +105,25 @@ mod soi_mill;
 mod soi_resolution_cast;
 mod ths_choices;
 mod ths_combat;
+mod ths_returns;
 mod tokens;
 mod xln_artifact_combat;
 mod xln_black_red;
 mod xln_green_gold;
 mod xln_white_blue;
 use fixture::*;
+
+#[test]
+fn ths_replay_of_sacrifice_replacements_and_delayed_returns() {
+    let mut audit = Audit::default();
+    ths_returns::exercise(&mut audit);
+    audit.check(&[
+        K::Targets,
+        K::AdditionalCost,
+        K::ZoneReplacement,
+        K::EntryTimestamp,
+    ]);
+}
 
 #[test]
 fn bfz_awaken_replay() {
