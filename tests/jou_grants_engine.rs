@@ -169,7 +169,7 @@ fn many_attack_grants_on_one_creature_check_each_exact_origin_once() {
             defender: Some(CombatDefender::Player(Q)),
             blocked: false,
         };
-        g.state.attackers.push(attack);
+        g.state.attackers.push(attack.clone());
         let mut child = g.clone();
         Game::limit_next_legality_check(200 * g.state.objects.len() + 100 * n);
         g.check_work(|| child.temporary_attack_triggers(P, &[attack]))
