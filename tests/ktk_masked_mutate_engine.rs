@@ -22,6 +22,7 @@ fn merge(on_top: bool) -> (Game, ObjectRef, CardId, CopyRecipe) {
     let mut base = CopyRecipe::new(Card::GrizzlyBears);
     base.overrides = Some(CopyOverrides {
         name: Some("Forest Guardian"),
+        keywords: Keywords::VIGILANCE,
         ..CopyOverrides::NONE
     });
     let id = game.state.objects.len() as CardId;
@@ -31,34 +32,38 @@ fn merge(on_top: bool) -> (Game, ObjectRef, CardId, CopyRecipe) {
     let host = game.object_ref(id);
     game.turn_permanent_face_down(host);
     let donor = put(&mut game, P, "Dreamtail Heron", Zone::Hand);
+    mutate(&mut game, host, donor, 3, on_top);
+    assert_eq!(game.object_ref(id), host);
+    assert_eq!(game.mutation_count(host), 1);
+    assert_eq!(game.is_face_down(host), !on_top);
+    (game, host, donor, base)
+}
+
+fn mutate(game: &mut Game, host: ObjectRef, donor: CardId, generic: u32, on_top: bool) {
     act(
-        &mut game,
+        game,
         Action::AnnounceMutate {
             card: donor,
             face: CastFace::Normal,
-            cost: ManaCost::with_symbols(3, &[ChoiceColor::Blue]),
+            cost: ManaCost::with_symbols(generic, &[ChoiceColor::Blue]),
             origin: PaidCastOrigin::Ordinary,
             flash_surcharge: false,
         },
     );
     act(
-        &mut game,
+        game,
         Action::ChooseTarget {
-            target: Target::Card(id),
+            target: Target::Card(host.card),
         },
     );
     if game.legal_actions().contains(&Action::FinishTargets) {
-        act(&mut game, Action::FinishTargets);
+        act(game, Action::FinishTargets);
     }
-    pay(&mut game);
-    act(&mut game, Action::Pass);
-    act(&mut game, Action::Pass);
-    act(&mut game, Action::ChooseMutationPlacement { on_top });
-    settle(&mut game);
-    assert_eq!(game.object_ref(id), host);
-    assert_eq!(game.mutation_count(host), 1);
-    assert_eq!(game.is_face_down(host), !on_top);
-    (game, host, donor, base)
+    pay(game);
+    act(game, Action::Pass);
+    act(game, Action::Pass);
+    act(game, Action::ChooseMutationPlacement { on_top });
+    settle(game);
 }
 
 #[test]
@@ -70,6 +75,7 @@ fn turning_up_a_mutated_copy_token_preserves_its_name_and_the_lower_components_f
     assert!(masked.is_token() && masked.copy_recipe.is_none());
     assert_eq!((masked.name, masked.power, masked.toughness), ("", 2, 2));
     assert!(!masked.keywords.contains(Keywords::FLYING));
+    assert!(!masked.keywords.contains(Keywords::VIGILANCE));
     assert_eq!(game.state.players[P.index()].cards_drawn_this_turn, 0);
     let green = put(&mut game, P, "Llanowar Elves", Zone::Hand);
     let action = Action::TurnFaceUpRevealing {
@@ -88,6 +94,7 @@ fn turning_up_a_mutated_copy_token_preserves_its_name_and_the_lower_components_f
     let visible = game.object_view(host.card);
     assert_eq!(visible.reference, host);
     assert!(visible.is_token() && visible.keywords.contains(Keywords::FLYING));
+    assert!(visible.keywords.contains(Keywords::VIGILANCE));
     assert_eq!(
         (visible.name, visible.power, visible.toughness),
         ("Forest Guardian", 3, 1)
@@ -98,6 +105,21 @@ fn turning_up_a_mutated_copy_token_preserves_its_name_and_the_lower_components_f
             .iter()
             .all(|part| !part.face_down)
     );
+}
+
+#[test]
+fn a_new_top_unmasks_the_lower_mutator_but_not_the_face_down_tokens_abilities() {
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &HOST)]);
+    let (mut game, host, _, _) = merge(false);
+    let donor = put(&mut game, P, "Sea-Dasher Octopus", Zone::Hand);
+    mutate(&mut game, host, donor, 1, true);
+    assert_eq!(game.mutation_count(host), 2);
+    assert!(!game.is_face_down(host));
+    let visible = game.object_view(host.card);
+    assert_eq!(visible.name, "Sea-Dasher Octopus");
+    assert!(visible.keywords.contains(Keywords::FLYING));
+    assert_eq!(game.state.players[P.index()].cards_drawn_this_turn, 1);
+    assert!(!visible.keywords.contains(Keywords::VIGILANCE));
 }
 
 #[test]
