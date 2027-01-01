@@ -365,8 +365,22 @@ fn sacrifice_x_activation_can_pay_zero_and_cannot_spend_a_required_donor_twice()
     let source = spawn(&mut game, P, Card::HillGiant, Zone::Battlefield);
     game.state.players[0].mana = [0, 0, 2, 0, 0, 2];
     reject(&mut game, activate(source));
-    put(&mut game, P, "Skirk Prospector", Zone::Battlefield);
+    let skirk = put(&mut game, P, "Skirk Prospector", Zone::Battlefield);
     put(&mut game, P, "Serra Angel", Zone::Graveyard);
+    // This mana ability requires a sacrifice choice at priority. Its donor
+    // becomes an eligible target but cannot also pay the activation cost.
+    reject(&mut game, activate(source));
+    let object = game.object_ref(skirk);
+    choose(
+        &mut game,
+        |a| matches!(a, Action::AnnounceMana { card, .. } if *card == skirk),
+    );
+    act(&mut game, Action::ChooseAdditionalCost { object });
+    if game.object_view(skirk).zone == Zone::Battlefield {
+        pay(&mut game);
+    }
+    assert_eq!(game.object_view(skirk).zone, Zone::Graveyard);
+    assert_eq!(game.state.players[0].mana, [0, 0, 2, 1, 0, 2]);
     act(&mut game, activate(source));
     assert_eq!(
         game.x_choice().unwrap().intervals,
@@ -375,6 +389,7 @@ fn sacrifice_x_activation_can_pay_zero_and_cannot_spend_a_required_donor_twice()
             maximum: 0
         }]
     );
+    reject(&mut game, Action::ChooseX { value: 1 });
     let mut zero = scenario(P);
     let source = spawn(&mut zero, P, Card::HillGiant, Zone::Battlefield);
     zero.state.players[0].mana = [0, 0, 2, 0, 0, 3];
