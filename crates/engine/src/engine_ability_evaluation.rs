@@ -69,6 +69,7 @@ struct Layers {
     colorless_creatures: Option<[usize; 2]>,
     named_land_effects: Option<Rc<subtypes::NamedLandEffects>>,
     activation_locks: Option<Rc<entry_choices::ActivationLocks>>,
+    attachment_costs: Option<Rc<combat_restrictions::AttachmentCosts>>,
     filtered_counts: Vec<FilteredCount>,
     devotion: Vec<(Player, u8, u64)>,
     noncreature_artifact_mana_values: Option<[i128; 2]>,
@@ -200,6 +201,7 @@ pub(super) fn during_visit<T>(
             colorless_creatures: None,
             named_land_effects: None,
             activation_locks: None,
+            attachment_costs: None,
             filtered_counts: Vec::new(),
             devotion: Vec::new(),
             noncreature_artifact_mana_values: None,
@@ -982,6 +984,24 @@ pub(super) fn creature_type_rows<W: CharacteristicWorld + ?Sized>(
         |layers| &mut layers.creature_type_rows,
         |row| Some(row.recipient),
     )
+}
+
+pub(super) fn attachment_costs<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+) -> Option<Rc<combat_restrictions::AttachmentCosts>> {
+    if !world.has_attachment_sources() {
+        return None;
+    }
+    if let Some(found) = current(world, |layers| layers.attachment_costs.clone()).flatten() {
+        return Some(found);
+    }
+    let found = during_visit(world, || {
+        Rc::new(combat_restrictions::AttachmentCosts::collect(world))
+    });
+    current(world, |layers| {
+        layers.attachment_costs = Some(Rc::clone(&found))
+    });
+    Some(found)
 }
 
 pub(super) fn activation_locks<W: CharacteristicWorld + ?Sized>(

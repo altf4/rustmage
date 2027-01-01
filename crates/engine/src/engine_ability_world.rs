@@ -808,10 +808,12 @@ pub(super) trait CharacteristicWorld {
             loyalty && self.object(id).zone == Zone::Battlefield && self.kinds(id) & 64 != 0;
         let query = std::cell::OnceCell::new();
         let active = self.game().state.active;
+        let attached =
+            ability_evaluation::attachment_costs(self).map_or(0, |costs| costs.activation(id));
         self.static_sources()
             .iter()
             .copied()
-            .fold(0u32, |total, source| {
+            .fold(attached, |total, source| {
                 #[cfg(feature = "test-support")]
                 ACTIVATION_TAX_PROVIDER_ROWS
                     .set(ACTIVATION_TAX_PROVIDER_ROWS.get().saturating_add(1));

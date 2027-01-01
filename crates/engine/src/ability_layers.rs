@@ -236,6 +236,8 @@ pub enum StaticAbilityFragment {
     },
     /// Generic increase for activations whose actual source has this chosen name.
     NamedActivationGenericIncrease(u32),
+    /// Increase every activation of the bearer, including mana abilities.
+    AttachedActivationGenericIncrease(u32),
     /// Increase loyalty activation costs on opposing planeswalkers.
     OpponentPlaneswalkerLoyaltyActivationTax(u32),
     /// Prohibit loyalty abilities of permanents that are currently planeswalkers.
@@ -585,6 +587,8 @@ pub enum StaticAbilityFragment {
     BlockTaxWhileAttacking(u32),
     /// Generic cost charged once when declaring this permanent as an attacker or blocker.
     SourceCombatDeclarationTax(u32),
+    /// The bearer pays once per declaration, even when blocking several creatures.
+    AttachedCombatDeclarationTax(u32),
     /// Optional attack cost linked only to this static ability’s own trigger.
     AttackExert {
         trigger: Option<u16>,

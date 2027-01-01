@@ -196,6 +196,8 @@ impl Game {
                 .crew
                 .as_ref()
                 .is_some_and(|crew| crew.payment.is_some())
+            || ability_evaluation::attachment_costs(self)
+                .is_some_and(|costs| costs.activation(source.card) != 0)
             || definition.activation_snow_cost(slot) != 0
             || legality_work::rows(definition.power_up_abilities()).contains(&slot)
             || self.has_loyalty_crew_cost(source, actor)

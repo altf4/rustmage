@@ -153,6 +153,79 @@ impl CombatPayment {
     }
 }
 
+/// Each immutable board or projected funding world owns its own index. Keep
+/// dormant attack taxes as candidates because tapping may restore an ability.
+#[derive(Default)]
+pub(super) struct AttachmentCosts {
+    by_bearer: linear::IdMap<BearerCosts>,
+    potential_attackers: u8,
+}
+
+#[derive(Default)]
+struct BearerCosts {
+    card: CardId,
+    declaration: u32,
+    activation: u32,
+}
+
+impl AttachmentCosts {
+    pub(super) fn collect<W: ability_world::CharacteristicWorld + ?Sized>(world: &W) -> Self {
+        use crate::cards::StaticAbilityFragment::*;
+        let mut costs = Self::default();
+        for &source in world.attachment_sources() {
+            let provider = world.object(source);
+            let Some(bearer) = provider.attached_to else {
+                continue;
+            };
+            if provider.zone != Zone::Battlefield
+                || world.object(bearer.card).zone != Zone::Battlefield
+                || world.reference(bearer.card) != bearer
+            {
+                continue;
+            }
+            for fragment in provider.card.static_fragments() {
+                let (amount, declaration) = match *fragment {
+                    AttachedCombatDeclarationTax(amount) => {
+                        costs.potential_attackers |=
+                            1 << world.object(bearer.card).controller.index();
+                        (amount, true)
+                    }
+                    AttachedActivationGenericIncrease(amount) => (amount, false),
+                    _ => continue,
+                };
+                if !world.attached(world.reference(source), bearer.card)
+                    || !world.fragment_available(source, |f| std::ptr::eq(f, fragment))
+                {
+                    continue;
+                }
+                let row = costs.by_bearer.entry(u128::from(bearer.card));
+                row.card = bearer.card;
+                let total = if declaration {
+                    &mut row.declaration
+                } else {
+                    &mut row.activation
+                };
+                *total = total
+                    .checked_add(amount)
+                    .capacity("attachment cost exhausted");
+            }
+        }
+        costs
+    }
+
+    pub(super) fn activation(&self, id: CardId) -> u32 {
+        self.by_bearer
+            .get(u128::from(id))
+            .map_or(0, |row| row.activation)
+    }
+
+    fn declaration(&self, id: CardId) -> u32 {
+        self.by_bearer
+            .get(u128::from(id))
+            .map_or(0, |row| row.declaration)
+    }
+}
+
 /// Costs frozen from the current declaration window, keyed by the exact
 /// potential blocker. A creature can block several attackers for one charge.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -380,6 +453,8 @@ impl Game {
 
     pub(super) fn source_declaration_tax(&self, card: CardId) -> u32 {
         use crate::cards::StaticAbilityFragment::SourceCombatDeclarationTax;
+        let attached =
+            ability_evaluation::attachment_costs(self).map_or(0, |costs| costs.declaration(card));
         self.state.objects[card as usize]
             .card
             .static_fragments()
@@ -392,27 +467,33 @@ impl Game {
                 })
                 .then_some(amount)
             })
-            .try_fold(0u32, u32::checked_add)
+            .try_fold(attached, u32::checked_add)
             .capacity("combat declaration tax exhausted")
     }
 
     pub(super) fn has_source_declaration_tax(&self, actor: Player) -> bool {
-        legality_work::rows(&self.state.static_sources)
-            .iter()
-            .any(|&id| {
-                let object = &self.state.objects[id as usize];
-                object.zone == Zone::Battlefield
-                    && object.controller == actor
-                    && object.card.static_fragments().any(|fragment| {
-                        matches!(
-                            fragment,
-                            crate::cards::StaticAbilityFragment::SourceCombatDeclarationTax(_)
-                        )
-                    })
-            })
+        ability_evaluation::attachment_costs(self)
+            .is_some_and(|costs| costs.potential_attackers & (1 << actor.index()) != 0)
+            || legality_work::rows(&self.state.static_sources)
+                .iter()
+                .any(|&id| {
+                    let object = &self.state.objects[id as usize];
+                    object.zone == Zone::Battlefield
+                        && object.controller == actor
+                        && object.card.static_fragments().any(|fragment| {
+                            matches!(
+                                fragment,
+                                crate::cards::StaticAbilityFragment::SourceCombatDeclarationTax(_)
+                            )
+                        })
+                })
     }
 
     pub(super) fn selected_attack_tax(&self) -> u32 {
+        ability_evaluation::during_visit(self, || self.selected_attack_tax_in_world())
+    }
+
+    fn selected_attack_tax_in_world(&self) -> u32 {
         let (player_cost, walker_cost) = self.attack_controller_taxes(self.state.active.other());
         self.state
             .selected_attackers
@@ -458,6 +539,10 @@ impl Game {
     }
 
     pub(super) fn block_taxes(&self) -> BlockTaxes {
+        ability_evaluation::during_visit(self, || self.block_taxes_in_world())
+    }
+
+    fn block_taxes_in_world(&self) -> BlockTaxes {
         let mut by_blocker = linear::IdMap::default();
         for &id in legality_work::rows(&self.state.static_sources) {
             let object = &self.state.objects[id as usize];
@@ -467,6 +552,20 @@ impl Game {
                 && let amount @ 1.. = self.source_declaration_tax(id)
             {
                 *by_blocker.entry(u128::from(id)) = (id, amount);
+            }
+        }
+        // A taxed bearer need not provide a static ability of its own.
+        // If it does, its entry above already includes both taxes.
+        if let Some(costs) = ability_evaluation::attachment_costs(self) {
+            for row in legality_work::rows(costs.by_bearer.values()) {
+                let object = &self.state.objects[row.card as usize];
+                if row.declaration != 0
+                    && object.controller != self.state.active
+                    && !object.tapped
+                    && by_blocker.get(u128::from(row.card)).is_none()
+                {
+                    *by_blocker.entry(u128::from(row.card)) = (row.card, row.declaration);
+                }
             }
         }
         BlockTaxes {
