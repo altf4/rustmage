@@ -20971,6 +20971,12 @@ impl Game {
                     } else if let Some(id) = self.single_permanent_subject(&item, subject)
                         && (subject != Subject::Attached
                             || self.is_creature(id)
+                            // CR 303.4m and 208.3a. An Aura's "enchanted creature"
+                            // modifier follows its current or last enchanted object.
+                            // "Equipped creature" requires a creature (CR 301.5f).
+                            || item.source.is_some_and(|source| {
+                                source.card.aura().is_some() || source.card.bestow().is_some()
+                            })
                             // CR 608.2k follows the exact attacker captured by the trigger.
                             || item.attachment_trigger.is_some()
                                 && matches!(item.kind, StackKind::TriggeredAbility { .. })
