@@ -1,0 +1,68 @@
+{
+  "name": "Thoughtrender Lamia",
+  "catalogue_id": 19566,
+  "oracle_id": "d97c4bca-6433-4cb0-b63a-fdf8360fc29c",
+  "facts_sha256": "9e59d056a337447d7e0e774920168785d00b84f8117bd80989172197cdeb2a86",
+  "physical_metadata_sha256": "47d74da4118fd1516738b92aad0ccdefdd636578ec54919bdd9e9aeed5ed37b9",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/t/ThoughtrenderLamia.java",
+  "java_sha256": "9791cf9912496227c7fc5eba4ea1b1c047747a17904ecb1219abfa6ac6d3a9bb",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/abilityword/ConstellationAbility.java",
+      "sha256": "b59a527a353cad2453cbc7109f4bb16e1533e3ae5258f71b7901bfbf65b1f354"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/discard/DiscardEachPlayerEffect.java",
+      "sha256": "f8ba858157ec21e41dbda51ea2176cba7c3e46cd51af4ff57e12af803f8fa24c"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/TargetController.java",
+      "sha256": "bd1591f2b4d3613a47bd6e509f92d688fea7c10d31a19ce7601ccba62cbba7f6"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/release-notes-2014-04-23",
+  "scryfall_reference": {
+    "scryfall_id": "69799971-6e24-4b90-ba72-44c6393fc3c4",
+    "set": "jou",
+    "collector_number": "85",
+    "uri": "https://scryfall.com/card/jou/85/thoughtrender-lamia?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/69799971-6e24-4b90-ba72-44c6393fc3c4",
+    "type_line": "Enchantment Creature — Lamia",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+    "oracle_text_sha256": "bb0f904eda40743d14757ee1f83a05eee8760415a1bcf1594a544780b29360af"
+  },
+  "complete": true,
+  "rules_tests": [
+    "jou_black_red_enchantment_cards::lamia_forces_the_opponent_to_choose_each_discard_without_exposing_their_hand"
+  ]
+}

@@ -27,6 +27,7 @@ pub(super) struct StepTriggerFacts {
 pub(super) enum TriggerGuardBatch<'a> {
     Entries(&'a ObjectView, &'a mut EntrySubtypeCounts),
     Step(&'a mut StepTriggerFacts),
+    Targets(&'a copy_grant_origins::BatchProviders),
 }
 
 fn greatest_artifact_mana_values(world: &(impl CharacteristicWorld + ?Sized)) -> [Option<u64>; 2] {

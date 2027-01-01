@@ -293,6 +293,8 @@ pub enum StaticAbilityFragment {
     AttachedChosenColor,
     AttachmentManaBonus(ManaProduction),
     BasicLandTapManaBonus(u16),
+    /// The tapping player adds mana of a type their land actually produced.
+    LandTapManaBonus(u16),
     /// Multiply the original output when the controller taps a basic land for mana.
     ControlledBasicLandManaMultiplier(u16),
     /// Replace a land ability's production of at least two mana with one colorless mana.
@@ -457,6 +459,9 @@ pub enum StaticAbilityFragment {
     RequireAnAttackAgainstControllerOrPlaneswalker,
     /// The exact attached creature attacks each combat if able.
     AttachedCreatureAttacksEachCombat,
+    /// A requirement imposed by the attachment on its current bearer.
+    AttachedCreatureBlocksEachCombat,
+    AttachedCreatureCantAttackAlone,
     /// Controlled creatures with greater toughness assign combat damage using toughness.
     ControlledCombatDamageByGreaterToughness,
     /// Controlled creatures assign combat damage using toughness even if lower than power.
@@ -568,6 +573,8 @@ pub enum StaticAbilityFragment {
     },
     /// Reduce a controlled spell's generic cost once if any target is a creature permanent.
     ControlledSpellsTargetingCreatureReduction(u32),
+    /// Reduce each controlled instant or sorcery for every distinct creature permanent targeted.
+    ControlledInstantSorceryReductionPerTargetCreature(u32),
     /// Signed change in the spell's generic cost for every distinct target chosen.
     SpellCostPerTarget {
         caster: CastRelation,
@@ -632,6 +639,11 @@ pub enum StaticAbilityFragment {
     /// The controller may reveal their first actual draw of the turn.
     RevealFirstDraw {
         trigger: u16,
+    },
+    /// Reveal the first actual draw on the controller's turn, triggering by its type.
+    RevealFirstOwnTurnDraw {
+        land: u16,
+        nonland: u16,
     },
     HandMiracle {
         filter: CastFilter,
@@ -1079,6 +1091,8 @@ pub enum StaticAbilityFragment {
     ExpiringManaBecomesRed,
     /// This controller's mana that would expire becomes black.
     ExpiringManaBecomesBlack,
+    /// Convert only unspent mana this player would lose, retaining its spending rules.
+    ExpiringManaBecomesColorless,
     NoMaximumHandSize,
     PlayersNoMaximumHandSize,
     MaximumHandSize(u16),
@@ -1516,6 +1530,8 @@ pub enum StaticAbilityFragment {
     CombatRestriction(CombatRestriction),
     /// The source cannot be the sole declared attacker; blocking is unrestricted.
     CantAttackAlone,
+    /// The defending player must control an enchantment or an enchanted permanent.
+    AttackRequiresDefenderEnchantment,
     /// The source cannot be the sole declared blocking creature.
     CantBlockAlone,
     /// Source attacks every combat when independently able to attack.
@@ -1578,6 +1594,8 @@ pub enum StaticAbilityFragment {
     PreventAttachedCombatDamage,
     /// Prevent all preventable damage dealt by the attached permanent.
     PreventDamageByAttached,
+    /// Prevent damage dealt by the bearer while it lacks every listed card type.
+    PreventDamageByAttachedUnlessKinds(u16),
     /// Prevent all preventable damage dealt to the attached permanent.
     PreventDamageToAttached,
     CannotBeBlockedByCreaturesWithKeyword(Keywords),

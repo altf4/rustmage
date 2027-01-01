@@ -1,0 +1,68 @@
+{
+  "name": "Dictate of Karametra",
+  "catalogue_id": 19486,
+  "oracle_id": "01cb56d7-f859-46fd-b6c9-40d2c4965b69",
+  "facts_sha256": "bf15fc96eeaa8ed9844dd690808b8a1a14ecca819608006c2e1414cec428e6f9",
+  "physical_metadata_sha256": "64aa8ec1f30702f8a14af0bd46ef68664ccc80f126dcafaf32e767ca67118fcd",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/d/DictateOfKarametra.java",
+  "java_sha256": "f686e44446da8d444259516ef80a94ad24b739f164f356a89d3a35697dccc506",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/TapForManaAllTriggeredManaAbility.java",
+      "sha256": "e73480b36868b55608c73ca47893ce4c0a18a55876209047f6ebb8361daa36b1"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/mana/AddManaOfAnyTypeProducedEffect.java",
+      "sha256": "7a2c29df270ef1686ad315853019864e7737d9a0b413c21d00916faa7d6c98b3"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/FlashAbility.java",
+      "sha256": "f5bbe5b3d23af9bc03709718cf2fc47ca00dd9413b5d19a68adbd0fe48a53549"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SetTargetPointer.java",
+      "sha256": "a8f2e34b69d3cf460248cf90b28dbea3bb31fa6c912d89a6fdb32b0fd46ad4e6"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/common/FilterLandPermanent.java",
+      "sha256": "efba60ffb8cf55463b746f675ff624e8fb59c2125ab9f9a3e96930b4e3573d98"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/release-notes-2014-04-23",
+  "scryfall_reference": {
+    "scryfall_id": "d5114607-df8f-4e44-8ef5-b6af89964bbc",
+    "set": "jou",
+    "collector_number": "121",
+    "uri": "https://scryfall.com/card/jou/121/dictate-of-karametra?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/d5114607-df8f-4e44-8ef5-b6af89964bbc",
+    "type_line": "Enchantment",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+    "oracle_text_sha256": "7f2361323a32c472456ba77fa19dde6054307c5743c1a71a37ba6ecec1f05124"
+  },
+  "complete": true,
+  "rules_tests": [
+    "jou_green_aura_cards::flashed_dictate_applies_to_both_players_lands_and_not_creature_mana"
+  ]
+}

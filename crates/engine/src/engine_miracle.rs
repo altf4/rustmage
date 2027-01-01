@@ -471,6 +471,7 @@ impl Game {
         let object = self.object_ref(card);
         let definition = self.state.objects[card as usize].card;
         let mut choices = VecDeque::new();
+        let mut mandatory = Vec::new();
         let world = self.characteristic_query();
         for &id in self.draw_rule_sources().iter() {
             if !self.on_battlefield(id) || self.state.objects[id as usize].controller != player {
@@ -501,6 +502,13 @@ impl Game {
                             });
                             RevealKind::Miracle(grant)
                         }
+                        StaticAbilityFragment::RevealFirstOwnTurnDraw { land, nonland }
+                            if self.state.active == player
+                                && world.continuous_group_available(source, index, group) =>
+                        {
+                            mandatory.push((source, land, nonland));
+                            continue;
+                        }
                         StaticAbilityFragment::RevealFirstDraw { trigger }
                             if world.continuous_group_available(source, index, group) =>
                         {
@@ -514,6 +522,17 @@ impl Game {
                         kind,
                     });
                 }
+            }
+        }
+        // Public evidence must already be visible at any independent optional
+        // reveal prompt. The queued abilities wait for the normal trigger boundary.
+        if !mandatory.is_empty() {
+            self.remember_public_hand(object);
+            let recipe = self.copiable_recipe(object);
+            let is_land = recipe.kinds() & crate::cards::LAND_KIND != 0;
+            for (source, land, nonland) in mandatory {
+                let trigger = if is_land { land } else { nonland };
+                self.queue_revealed_first_draw(source, trigger, object, recipe);
             }
         }
         if let Some(choice) = choices.pop_front() {
@@ -1028,7 +1047,12 @@ impl Game {
                     self.queue_granted_spell_trigger(&source, grant, ability);
                 }
                 RevealKind::FirstDraw { source, trigger } => {
-                    self.queue_revealed_first_draw(source, trigger, choice.object);
+                    let recipe = self.copiable_recipe(choice.object);
+                    if recipe.kinds() & (crate::cards::INSTANT_KIND | crate::cards::SORCERY_KIND)
+                        != 0
+                    {
+                        self.queue_revealed_first_draw(source, trigger, choice.object, recipe);
+                    }
                 }
             }
         }
@@ -1044,11 +1068,13 @@ impl Game {
         }
         self.finish_pending_draws();
     }
-    fn queue_revealed_first_draw(&mut self, source: ObjectRef, trigger: u16, object: ObjectRef) {
-        let recipe = self.copiable_recipe(object);
-        if recipe.kinds() & (4 | 8) == 0 {
-            return;
-        }
+    fn queue_revealed_first_draw(
+        &mut self,
+        source: ObjectRef,
+        trigger: u16,
+        object: ObjectRef,
+        recipe: CopyRecipe,
+    ) {
         let provider = self.object_view(source.card);
         if provider.reference == source && self.queue_trigger(&provider, usize::from(trigger)) {
             self.state.pending_trigger_mut().event_object = Some(Box::new(EventObjectView {

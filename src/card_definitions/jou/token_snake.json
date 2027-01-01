@@ -1,0 +1,48 @@
+{
+  "name": "@token/jou-snake",
+  "catalogue_id": 19575,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "37aeb6e5d7fb4cdc2ae637fa599d06a2e7bedb894a47a077e08fbd275fe9bf6f",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage/src/main/java/mage/game/permanent/token/PharikaSnakeToken.java",
+  "java_sha256": "b0b0c2a868def1856abeb8c20290090aa716be3fe75f31ad6131b1b4348632e9",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/DeathtouchAbility.java",
+      "sha256": "91bcdfd332027572587c22810e00d6b86f80e5a336abb17687586c3ffedbe902"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/release-notes-2014-04-23",
+  "scryfall_reference": {
+    "scryfall_id": "5910a7f2-71a7-4e85-8feb-4a0da228eb15",
+    "set": "tjou",
+    "collector_number": "6",
+    "uri": "https://scryfall.com/card/tjou/6/snake?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/5910a7f2-71a7-4e85-8feb-4a0da228eb15",
+    "type_line": "Token Enchantment Creature — Snake",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Atjou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_extras=true",
+    "response_sha256": "e62a18b5d3ae6c1506d4878250c6bb585b405e370987d11dfc9efb407b515c7d",
+    "oracle_text_sha256": "344d4bec5f4050f7acd8e796cc64a31760610909ba3070b1b70f36a77aeb7afc"
+  },
+  "complete": true,
+  "rules_tests": [
+    "jou_green_gods_cards::pharika_exiles_a_creature_from_either_graveyard_for_its_owners_enchantment_snake"
+  ]
+}

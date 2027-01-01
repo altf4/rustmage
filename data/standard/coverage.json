@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "catalogue_version": "fa1d08d628def2cfc6cd2fc8b568c8ffaa0dc82419d4e3bc54f55a061a77e33c",
+  "catalogue_version": "ffe1aa20ed22f3683c9ef8c9724e6e27753af9effd7bd96d8a13073c2fd50514",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 18132,
-  "token_definitions": 480,
+  "implemented_total": 18244,
+  "token_definitions": 484,
   "emblem_definitions": 68,
   "adventure_definitions": 116,
   "omen_definitions": 13,
@@ -145238,6 +145238,902 @@
       "implementation": "typed_rust",
       "definition": "src/card_definitions/m15/yisan_the_wanderer_bard.rs",
       "set": "m15"
+    },
+    {
+      "name": "Aegis of the Gods",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/aegis_of_the_gods.rs",
+      "set": "jou"
+    },
+    {
+      "name": "Aerial Formation",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/aerial_formation.rs",
+      "set": "jou"
+    },
+    {
+      "name": "Agent of Erebos",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/agent_of_erebos.rs",
+      "set": "jou"
+    },
+    {
+      "name": "Ajani's Presence",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/ajani_s_presence.rs",
+      "set": "jou"
+    },
+    {
+      "name": "Ajani, Mentor of Heroes",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/ajani_mentor_of_heroes.rs",
+      "set": "jou"
+    },
+    {
+      "name": "Akroan Line Breaker",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/akroan_line_breaker.rs",
+      "set": "jou"
+    },
+    {
+      "name": "Armament of Nyx",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/armament_of_nyx.rs",
+      "set": "jou"
+    },
+    {
+      "name": "Athreos, God of Passage",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/athreos_god_of_passage.rs",
+      "set": "jou"
+    },
+    {
+      "name": "Bassara Tower Archer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/bassara_tower_archer.rs",
+      "set": "jou"
+    },
+    {
+      "name": "Battlefield Thaumaturge",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/battlefield_thaumaturge.rs",
+      "set": "jou"
+    },
+    {
+      "name": "Bearer of the Heavens",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/bearer_of_the_heavens.rs",
+      "set": "jou"
+    },
+    {
+      "name": "Bladetusk Boar",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/bladetusk_boar.rs",
+      "set": "jou"
+    },
+    {
+      "name": "Blinding Flare",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/blinding_flare.rs",
+      "set": "jou"
+    },
+    {
+      "name": "Bloodcrazed Hoplite",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/bloodcrazed_hoplite.rs",
+      "set": "jou"
+    },
+    {
+      "name": "Brain Maggot",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/brain_maggot.rs",
+      "set": "jou"
+    },
+    {
+      "name": "Chariot of Victory",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/chariot_of_victory.rs",
+      "set": "jou"
+    },
+    {
+      "name": "Colossal Heroics",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/colossal_heroics.rs",
+      "set": "jou"
+    },
+    {
+      "name": "Consign to Dust",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/consign_to_dust.rs",
+      "set": "jou"
+    },
+    {
+      "name": "Countermand",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/countermand.rs",
+      "set": "jou"
+    },
+    {
+      "name": "Cruel Feeding",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/cruel_feeding.rs",
+      "set": "jou"
+    },
+    {
+      "name": "Crystalline Nautilus",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/crystalline_nautilus.rs",
+      "set": "jou"
+    },
+    {
+      "name": "Cyclops of Eternal Fury",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/cyclops_of_eternal_fury.rs",
+      "set": "jou"
+    },
+    {
+      "name": "Dakra Mystic",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/dakra_mystic.rs",
+      "set": "jou"
+    },
+    {
+      "name": "Daring Thief",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/daring_thief.rs",
+      "set": "jou"
+    },
+    {
+      "name": "Dawnbringer Charioteers",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/dawnbringer_charioteers.rs",
+      "set": "jou"
+    },
+    {
+      "name": "Deicide",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/deicide.rs",
+      "set": "jou"
+    },
+    {
+      "name": "Deserter's Quarters",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/deserter_s_quarters.rs",
+      "set": "jou"
+    },
+    {
+      "name": "Desperate Stand",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/desperate_stand.rs",
+      "set": "jou"
+    },
+    {
+      "name": "Dictate of Erebos",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/dictate_of_erebos.rs",
+      "set": "jou"
+    },
+    {
+      "name": "Dictate of Heliod",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/dictate_of_heliod.rs",
+      "set": "jou"
+    },
+    {
+      "name": "Dictate of Karametra",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/dictate_of_karametra.rs",
+      "set": "jou"
+    },
+    {
+      "name": "Dictate of the Twin Gods",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/dictate_of_the_twin_gods.rs",
+      "set": "jou"
+    },
+    {
+      "name": "Disciple of Deceit",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/disciple_of_deceit.rs",
+      "set": "jou"
+    },
+    {
+      "name": "Doomwake Giant",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/doomwake_giant.rs",
+      "set": "jou"
+    },
+    {
+      "name": "Dreadbringer Lampads",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/dreadbringer_lampads.rs",
+      "set": "jou"
+    },
+    {
+      "name": "Eidolon of Blossoms",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/eidolon_of_blossoms.rs",
+      "set": "jou"
+    },
+    {
+      "name": "Eidolon of Rhetoric",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/eidolon_of_rhetoric.rs",
+      "set": "jou"
+    },
+    {
+      "name": "Eidolon of the Great Revel",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/eidolon_of_the_great_revel.rs",
+      "set": "jou"
+    },
+    {
+      "name": "Extinguish All Hope",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/extinguish_all_hope.rs",
+      "set": "jou"
+    },
+    {
+      "name": "Felhide Petrifier",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/felhide_petrifier.rs",
+      "set": "jou"
+    },
+    {
+      "name": "Fleetfeather Cockatrice",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/fleetfeather_cockatrice.rs",
+      "set": "jou"
+    },
+    {
+      "name": "Forgeborn Oreads",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/forgeborn_oreads.rs",
+      "set": "jou"
+    },
+    {
+      "name": "Gluttonous Cyclops",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/gluttonous_cyclops.rs",
+      "set": "jou"
+    },
+    {
+      "name": "Gnarled Scarhide",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/gnarled_scarhide.rs",
+      "set": "jou"
+    },
+    {
+      "name": "Godhunter Octopus",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/godhunter_octopus.rs",
+      "set": "jou"
+    },
+    {
+      "name": "Godsend",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/godsend.rs",
+      "set": "jou"
+    },
+    {
+      "name": "Goldenhide Ox",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/goldenhide_ox.rs",
+      "set": "jou"
+    },
+    {
+      "name": "Hall of Triumph",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/hall_of_triumph.rs",
+      "set": "jou"
+    },
+    {
+      "name": "Harness by Force",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/harness_by_force.rs",
+      "set": "jou"
+    },
+    {
+      "name": "Hour of Need",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/hour_of_need.rs",
+      "set": "jou"
+    },
+    {
+      "name": "Hubris",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/hubris.rs",
+      "set": "jou"
+    },
+    {
+      "name": "Hydra Broodmaster",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/hydra_broodmaster.rs",
+      "set": "jou"
+    },
+    {
+      "name": "Hypnotic Siren",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/hypnotic_siren.rs",
+      "set": "jou"
+    },
+    {
+      "name": "Interpret the Signs",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/interpret_the_signs.rs",
+      "set": "jou"
+    },
+    {
+      "name": "Iroas, God of Victory",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/iroas_god_of_victory.rs",
+      "set": "jou"
+    },
+    {
+      "name": "Keranos, God of Storms",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/keranos_god_of_storms.rs",
+      "set": "jou"
+    },
+    {
+      "name": "King Macar, the Gold-Cursed",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/king_macar_the_gold_cursed.rs",
+      "set": "jou"
+    },
+    {
+      "name": "Kiora's Dismissal",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/kiora_s_dismissal.rs",
+      "set": "jou"
+    },
+    {
+      "name": "Knowledge and Power",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/knowledge_and_power.rs",
+      "set": "jou"
+    },
+    {
+      "name": "Kruphix, God of Horizons",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/kruphix_god_of_horizons.rs",
+      "set": "jou"
+    },
+    {
+      "name": "Launch the Fleet",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/launch_the_fleet.rs",
+      "set": "jou"
+    },
+    {
+      "name": "Leonin Iconoclast",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/leonin_iconoclast.rs",
+      "set": "jou"
+    },
+    {
+      "name": "Mana Confluence",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/mana_confluence.rs",
+      "set": "jou"
+    },
+    {
+      "name": "Market Festival",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/market_festival.rs",
+      "set": "jou"
+    },
+    {
+      "name": "Master of the Feast",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/master_of_the_feast.rs",
+      "set": "jou"
+    },
+    {
+      "name": "Mogis's Warhound",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/mogis_s_warhound.rs",
+      "set": "jou"
+    },
+    {
+      "name": "Mortal Obstinacy",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/mortal_obstinacy.rs",
+      "set": "jou"
+    },
+    {
+      "name": "Nature's Panoply",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/nature_s_panoply.rs",
+      "set": "jou"
+    },
+    {
+      "name": "Nessian Game Warden",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/nessian_game_warden.rs",
+      "set": "jou"
+    },
+    {
+      "name": "Nightmarish End",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/nightmarish_end.rs",
+      "set": "jou"
+    },
+    {
+      "name": "Nyx Weaver",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/nyx_weaver.rs",
+      "set": "jou"
+    },
+    {
+      "name": "Nyx-Fleece Ram",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/nyx_fleece_ram.rs",
+      "set": "jou"
+    },
+    {
+      "name": "Phalanx Formation",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/phalanx_formation.rs",
+      "set": "jou"
+    },
+    {
+      "name": "Pharika, God of Affliction",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/pharika_god_of_affliction.rs",
+      "set": "jou"
+    },
+    {
+      "name": "Pheres-Band Warchief",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/pheres_band_warchief.rs",
+      "set": "jou"
+    },
+    {
+      "name": "Polymorphous Rush",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/polymorphous_rush.rs",
+      "set": "jou"
+    },
+    {
+      "name": "Prophetic Flamespeaker",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/prophetic_flamespeaker.rs",
+      "set": "jou"
+    },
+    {
+      "name": "Pull from the Deep",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/pull_from_the_deep.rs",
+      "set": "jou"
+    },
+    {
+      "name": "Quarry Colossus",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/quarry_colossus.rs",
+      "set": "jou"
+    },
+    {
+      "name": "Ravenous Leucrocota",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/ravenous_leucrocota.rs",
+      "set": "jou"
+    },
+    {
+      "name": "Revel of the Fallen God",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/revel_of_the_fallen_god.rs",
+      "set": "jou"
+    },
+    {
+      "name": "Reviving Melody",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/reviving_melody.rs",
+      "set": "jou"
+    },
+    {
+      "name": "Riddle of Lightning",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/riddle_of_lightning.rs",
+      "set": "jou"
+    },
+    {
+      "name": "Riptide Chimera",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/riptide_chimera.rs",
+      "set": "jou"
+    },
+    {
+      "name": "Ritual of the Returned",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/ritual_of_the_returned.rs",
+      "set": "jou"
+    },
+    {
+      "name": "Rollick of Abandon",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/rollick_of_abandon.rs",
+      "set": "jou"
+    },
+    {
+      "name": "Rouse the Mob",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/rouse_the_mob.rs",
+      "set": "jou"
+    },
+    {
+      "name": "Sage of Hours",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/sage_of_hours.rs",
+      "set": "jou"
+    },
+    {
+      "name": "Scourge of Fleets",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/scourge_of_fleets.rs",
+      "set": "jou"
+    },
+    {
+      "name": "Setessan Tactics",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/setessan_tactics.rs",
+      "set": "jou"
+    },
+    {
+      "name": "Sightless Brawler",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/sightless_brawler.rs",
+      "set": "jou"
+    },
+    {
+      "name": "Silence the Believers",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/silence_the_believers.rs",
+      "set": "jou"
+    },
+    {
+      "name": "Skybind",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/skybind.rs",
+      "set": "jou"
+    },
+    {
+      "name": "Solidarity of Heroes",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/solidarity_of_heroes.rs",
+      "set": "jou"
+    },
+    {
+      "name": "Spawn of Thraxes",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/spawn_of_thraxes.rs",
+      "set": "jou"
+    },
+    {
+      "name": "Spirespine",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/spirespine.rs",
+      "set": "jou"
+    },
+    {
+      "name": "Spite of Mogis",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/spite_of_mogis.rs",
+      "set": "jou"
+    },
+    {
+      "name": "Spiteful Blow",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/spiteful_blow.rs",
+      "set": "jou"
+    },
+    {
+      "name": "Squelching Leeches",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/squelching_leeches.rs",
+      "set": "jou"
+    },
+    {
+      "name": "Starfall",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/starfall.rs",
+      "set": "jou"
+    },
+    {
+      "name": "Stonewise Fortifier",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/stonewise_fortifier.rs",
+      "set": "jou"
+    },
+    {
+      "name": "Stormchaser Chimera",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/stormchaser_chimera.rs",
+      "set": "jou"
+    },
+    {
+      "name": "Strength from the Fallen",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/strength_from_the_fallen.rs",
+      "set": "jou"
+    },
+    {
+      "name": "Swarmborn Giant",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/swarmborn_giant.rs",
+      "set": "jou"
+    },
+    {
+      "name": "Thassa's Ire",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/thassa_s_ire.rs",
+      "set": "jou"
+    },
+    {
+      "name": "Thoughtrender Lamia",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/thoughtrender_lamia.rs",
+      "set": "jou"
+    },
+    {
+      "name": "Triton Cavalry",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/triton_cavalry.rs",
+      "set": "jou"
+    },
+    {
+      "name": "Twinflame",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/twinflame.rs",
+      "set": "jou"
+    },
+    {
+      "name": "Underworld Coinsmith",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/underworld_coinsmith.rs",
+      "set": "jou"
+    },
+    {
+      "name": "Whitewater Naiads",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/whitewater_naiads.rs",
+      "set": "jou"
+    },
+    {
+      "name": "Wildfire Cerberus",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/wildfire_cerberus.rs",
+      "set": "jou"
+    },
+    {
+      "name": "Worst Fears",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/jou/worst_fears.rs",
+      "set": "jou"
     }
   ]
 }

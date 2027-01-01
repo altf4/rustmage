@@ -2542,6 +2542,39 @@ impl Game {
                 return true;
             }
             let constraint = spec.rule.group_constraint();
+            if let Some(TargetGroupConstraint::SharesCardTypeWithGroup(first)) = constraint {
+                let Some(other) = plan.group(first) else {
+                    return false;
+                };
+                let mut kinds = 0;
+                self.visit_targets_in_world(
+                    world,
+                    other.rule,
+                    actor,
+                    source,
+                    qualification,
+                    |target| {
+                        if let Target::Card(id) = target
+                            && (!exclude_source || id != source.card)
+                        {
+                            kinds |= world.kinds(id);
+                        }
+                        false
+                    },
+                );
+                return kinds != 0
+                    && self.visit_targets_in_world(
+                        world,
+                        spec.rule,
+                        actor,
+                        source,
+                        qualification,
+                        |target| {
+                            matches!(target, Target::Card(id)
+                        if (!exclude_source || id != source.card) && kinds & world.kinds(id) != 0)
+                        },
+                    );
+            }
             if let Some(TargetGroupConstraint::TotalManaValueAtMost(budget)) = constraint {
                 return mana_value_group_available(usize::from(spec.min), budget, |emit| {
                     self.visit_targets_in_world(
@@ -2812,6 +2845,29 @@ impl Game {
             None
         };
         let partners = self.target_partners(&a.item, a.spec, count);
+        // Inspect the *legal* partner pool once. A type represented only by
+        // an untargetable permanent cannot support a first choice.
+        let partner_kinds = if let TargetPlan::Groups(groups) = a.plan {
+            groups
+                .iter()
+                .skip(usize::from(a.group) + 1)
+                .find(|spec| {
+                    spec.rule.group_constraint()
+                        == Some(TargetGroupConstraint::SharesCardTypeWithGroup(a.group))
+                })
+                .map(|spec| {
+                    let mut kinds = 0;
+                    self.visit_item_targets(&a.item, spec.rule, |target| {
+                        if let Target::Card(id) = target {
+                            kinds |= self.current_kinds(id);
+                        }
+                        false
+                    });
+                    kinds
+                })
+        } else {
+            None
+        };
         let mut distinct_values = IdSet::default();
         let mut excluded = IdSet::default();
         let mut distinct_names = std::collections::BTreeSet::new();
@@ -2854,6 +2910,8 @@ impl Game {
             if taken.contains(key)
                 || excluded.contains(key)
                 || partners.as_ref().is_some_and(|p| !p.contains(key))
+                || partner_kinds.is_some_and(|kinds|
+                    !matches!(target, Target::Card(id) if self.current_kinds(id) & kinds != 0))
             {
                 return false;
             }
@@ -3024,6 +3082,11 @@ impl Game {
                 | TargetGroupConstraint::DistinctCardTypeSlots
                 | TargetGroupConstraint::DistinctColorSlots => unreachable!(),
             TargetGroupConstraint::TotalManaValueAtMostX => false,
+            TargetGroupConstraint::SharesCardTypeWithGroup(first_group) => object.zone == Zone::Battlefield
+                && chosen.iter().find(|b| b.group == first_group).is_some_and(|b| {
+                    matches!(b.target, Target::Card(other) if self.same_target_object(*b)
+                        && self.on_battlefield(other) && self.current_kinds(other) & self.current_kinds(id) != 0)
+                }),
             TargetGroupConstraint::ControllerOfPlayerGroup(first_group) => object.zone == Zone::Battlefield
                 && self.target_group_controller(chosen, first_group, None) == Some(object.controller),
             TargetGroupConstraint::GraveyardOwnerOfPlayerGroup(first_group) => object.zone == Zone::Graveyard
@@ -3169,11 +3232,14 @@ impl Game {
                     && item.target_type_lki(before.reference).is_none()
                     && (item.needs_target_relation_lki(TargetGroupConstraint::SharedCreatureType)
                         || before.zone == Zone::Battlefield
-                            && (item
-                                .needs_target_relation_lki(TargetGroupConstraint::SharedCardType)
-                                || item.needs_target_relation_lki(
-                                    TargetGroupConstraint::SharedPermanentType,
-                                )))
+                            && item.reads_target_relation(|constraint| {
+                                matches!(
+                                    constraint,
+                                    TargetGroupConstraint::SharedCardType
+                                        | TargetGroupConstraint::SharesCardTypeWithGroup(_)
+                                        | TargetGroupConstraint::SharedPermanentType
+                                )
+                            }))
                 {
                     let facts = *facts.get_or_insert_with(|| TargetTypeLki {
                         kinds: before.kinds,
@@ -3394,29 +3460,40 @@ impl Game {
                 && self.target_fits_assigned_slot(item, index, group.rule, bound.target)
                     == Some(true);
         }
-        if let Some(mask) = constraint.shared_type_mask() {
+        let partner = match constraint {
+            TargetGroupConstraint::SharesCardTypeWithGroup(group) => Some(group),
+            _ => None,
+        };
+        if let Some(mask) = constraint.shared_type_mask().or(partner.map(|_| u16::MAX)) {
             let Target::Card(id) = bound.target else {
                 return false;
             };
             let kinds = self.current_kinds(id) & mask;
-            return legality_work::rows(&item.targets)
+            let mut others = legality_work::rows(&item.targets)
                 .iter()
-                .filter(|other| other.group == bound.group && other.target != bound.target)
-                .all(|other| {
-                    let Target::Card(other_id) = other.target else {
-                        return false;
+                .filter(|other| {
+                    other.group == partner.unwrap_or(bound.group)
+                        && (partner.is_some() || other.target != bound.target)
+                })
+                .peekable();
+            if partner.is_some() && others.peek().is_none() {
+                return false;
+            }
+            return others.all(|other| {
+                let Target::Card(other_id) = other.target else {
+                    return false;
+                };
+                let other_kinds =
+                    if self.same_target_object(*other) && self.on_battlefield(other_id) {
+                        Some(self.current_kinds(other_id))
+                    } else {
+                        other
+                            .object
+                            .and_then(|object| item.target_type_lki(object))
+                            .map(|facts| facts.kinds)
                     };
-                    let other_kinds =
-                        if self.same_target_object(*other) && self.on_battlefield(other_id) {
-                            Some(self.current_kinds(other_id))
-                        } else {
-                            other
-                                .object
-                                .and_then(|object| item.target_type_lki(object))
-                                .map(|facts| facts.kinds)
-                        };
-                    other_kinds.is_some_and(|other| kinds & other != 0)
-                });
+                other_kinds.is_some_and(|other| kinds & other != 0)
+            });
         }
         if constraint == TargetGroupConstraint::SharedCreatureType {
             let Target::Card(id) = bound.target else {
@@ -4640,6 +4717,7 @@ impl Game {
                     TargetGroupConstraint::DifferentControllers
                     | TargetGroupConstraint::SameController
                     | TargetGroupConstraint::SharedCardType
+                    | TargetGroupConstraint::SharesCardTypeWithGroup(_)
                     | TargetGroupConstraint::SharedPermanentType
                     | TargetGroupConstraint::ControllerOfPlayerGroup(_)
                     | TargetGroupConstraint::AttachedToGroup(_) => Some(Zone::Battlefield),

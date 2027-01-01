@@ -435067,6 +435067,3700 @@
           "released_at": "2014-07-18"
         }
       }
+    },
+    {
+      "facts_sha256": "8455bb86ae10cc07ac2dd04d3a44ea550be7733486c11a36c3faa8815682ba7a",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "c5bfc1b9-a55d-4608-a6f7-bb62cb8dc3c6",
+        "name": "Aegis of the Gods",
+        "layout": "normal",
+        "mana_cost": "{1}{W}",
+        "cmc": 2.0,
+        "type_line": "Enchantment Creature — Human Soldier",
+        "power": "2",
+        "toughness": "1",
+        "colors": [
+          "W"
+        ],
+        "color_identity": [
+          "W"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "7712a7ea87cf576ee2892b755fa8f36dbdbeb03aa260ecce37c9866e25ea17a6",
+        "reference_printing": {
+          "id": "f2b2f381-86a2-42ac-b694-dcde437d574f",
+          "set": "jou",
+          "collector_number": "1",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "4ba7247042444b3c0c7c66854a4f246a1ad113cb60fe64a67d26b8b3bd096bfa",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "b0168b7e-a8b8-4ce3-af12-a43f3818b6a1",
+        "name": "Aerial Formation",
+        "layout": "normal",
+        "mana_cost": "{U}",
+        "cmc": 1.0,
+        "type_line": "Instant",
+        "colors": [
+          "U"
+        ],
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [
+          "Strive"
+        ],
+        "oracle_text_sha256": "da5504d09cf9afbb82204b5ab640fae9802c274f5db6c0485ebdba137fce88f0",
+        "reference_printing": {
+          "id": "fce86785-bc03-451e-8422-8bb53082cc12",
+          "set": "jou",
+          "collector_number": "30",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "af14980d3ddffd01460f18e5aad7981b29df6242ff3c1657a9dce91c1269c2a4",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "3fa5e109-4a67-4523-8183-90e48a906400",
+        "name": "Agent of Erebos",
+        "layout": "normal",
+        "mana_cost": "{3}{B}",
+        "cmc": 4.0,
+        "type_line": "Enchantment Creature — Zombie",
+        "power": "2",
+        "toughness": "2",
+        "colors": [
+          "B"
+        ],
+        "color_identity": [
+          "B"
+        ],
+        "keywords": [
+          "Constellation"
+        ],
+        "oracle_text_sha256": "047997bd1410025870558a57a6fff3fb874ebed1228c580208538558d8e067ec",
+        "reference_printing": {
+          "id": "1e07a595-5579-4d5a-b07c-84239d690459",
+          "set": "jou",
+          "collector_number": "59",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "5054340142df56009f7fccd2aa2e0500ab4ed19e600e6f34801c2eed3127039a",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "925a0b9b-a1fa-4aad-89d9-e2698ac3582f",
+        "name": "Ajani's Presence",
+        "layout": "normal",
+        "mana_cost": "{W}",
+        "cmc": 1.0,
+        "type_line": "Instant",
+        "colors": [
+          "W"
+        ],
+        "color_identity": [
+          "W"
+        ],
+        "keywords": [
+          "Strive"
+        ],
+        "oracle_text_sha256": "ba64d725b96e1b744e2cb78e6602591fd73f5e2a9b763403cc3abdc2e4463c57",
+        "reference_printing": {
+          "id": "e77e2fd5-5c46-4f6b-ac43-ec23fab57a1a",
+          "set": "jou",
+          "collector_number": "2",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "c8cb89898ca05d63e42028db7d206665880312051c2fbd6accf901251f5eafb3",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "a612bd38-069f-4bdc-9aa6-c172435e3841",
+        "name": "Ajani, Mentor of Heroes",
+        "layout": "normal",
+        "mana_cost": "{3}{G}{W}",
+        "cmc": 5.0,
+        "type_line": "Legendary Planeswalker — Ajani",
+        "loyalty": "4",
+        "colors": [
+          "G",
+          "W"
+        ],
+        "color_identity": [
+          "G",
+          "W"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "8cffb00d69c8993b05753a5fea8376e3eac9a9a120f15db801e33aaf3892df01",
+        "reference_printing": {
+          "id": "4a30bcfa-6f95-450f-aea7-885983d7c6a5",
+          "set": "jou",
+          "collector_number": "145",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "bce75a848a57dfe65ccfcd5363275485e0d76d6020be07a6acdb8cf0f182dd4c",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "01443d75-3f86-45c0-81fa-fbf1b3175d4f",
+        "name": "Akroan Line Breaker",
+        "layout": "normal",
+        "mana_cost": "{2}{R}",
+        "cmc": 3.0,
+        "type_line": "Creature — Human Warrior",
+        "power": "2",
+        "toughness": "1",
+        "colors": [
+          "R"
+        ],
+        "color_identity": [
+          "R"
+        ],
+        "keywords": [
+          "Heroic"
+        ],
+        "oracle_text_sha256": "fe12e8abd577b950b148a4d77d53ab69a052cc453bebd601b55b72e09b7e2bf4",
+        "reference_printing": {
+          "id": "a5114db5-b545-43dc-85a3-c0e68ab22a95",
+          "set": "jou",
+          "collector_number": "88",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "e86e92e8ca8261db6edafee255a210168688ca1cb1ced0df1b8a8b5decd8903a",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "1a4d16eb-343e-41ca-9363-90dc79da4769",
+        "name": "Armament of Nyx",
+        "layout": "normal",
+        "mana_cost": "{2}{W}",
+        "cmc": 3.0,
+        "type_line": "Enchantment — Aura",
+        "colors": [
+          "W"
+        ],
+        "color_identity": [
+          "W"
+        ],
+        "keywords": [
+          "Enchant"
+        ],
+        "oracle_text_sha256": "c8992c45bd76171b1bd2021a52fdc477cb8708a4da55f78ce4643025f6f916d8",
+        "reference_printing": {
+          "id": "4203df15-dd44-496b-889a-d7a8fe320330",
+          "set": "jou",
+          "collector_number": "4",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "75f2d36586e1082d1fd13a8b1da7de1e52982457b4c97c8a87b4088250323d9c",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "af206aed-1f58-4f5a-ba42-0e0d1f282940",
+        "name": "Athreos, God of Passage",
+        "layout": "normal",
+        "mana_cost": "{1}{W}{B}",
+        "cmc": 3.0,
+        "type_line": "Legendary Enchantment Creature — God",
+        "power": "5",
+        "toughness": "4",
+        "colors": [
+          "B",
+          "W"
+        ],
+        "color_identity": [
+          "B",
+          "W"
+        ],
+        "keywords": [
+          "Indestructible"
+        ],
+        "oracle_text_sha256": "cd2239e689ac1450b81e85642c906d45c4f18bb99b17e7adbfa879964e1b1f45",
+        "reference_printing": {
+          "id": "52705c53-883e-4b6a-9c08-3fa35f6f17d5",
+          "set": "jou",
+          "collector_number": "146",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "949f71c3ac1535692234f5fbf4cc7c5d9b2d08d408aa79f6022615ee548b38ba",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "39daa265-8d02-4449-9c45-ae8ec2b13e5b",
+        "name": "Bassara Tower Archer",
+        "layout": "normal",
+        "mana_cost": "{G}{G}",
+        "cmc": 2.0,
+        "type_line": "Creature — Human Archer",
+        "power": "2",
+        "toughness": "1",
+        "colors": [
+          "G"
+        ],
+        "color_identity": [
+          "G"
+        ],
+        "keywords": [
+          "Reach",
+          "Hexproof"
+        ],
+        "oracle_text_sha256": "7ab1c5996f14edbbd13124e4b8a8968d5b14f59bf788b65954011087bce86427",
+        "reference_printing": {
+          "id": "95a1e5c2-7f5b-4ae4-83d9-06e334ba57ea",
+          "set": "jou",
+          "collector_number": "117",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "492dc9d099ccae2c353eceb6ec4103e03aede035186909c5e1e16d1558bcc2c9",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "70d2f5f7-f727-48e1-9532-8d365b1c1ae5",
+        "name": "Battlefield Thaumaturge",
+        "layout": "normal",
+        "mana_cost": "{1}{U}",
+        "cmc": 2.0,
+        "type_line": "Creature — Human Wizard",
+        "power": "2",
+        "toughness": "1",
+        "colors": [
+          "U"
+        ],
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [
+          "Heroic"
+        ],
+        "oracle_text_sha256": "6ecd06898a122486244f798560611803f70962daa6edf29bdfd91476006c3cc1",
+        "reference_printing": {
+          "id": "467ffc93-b107-457c-af04-a1b682a4b886",
+          "set": "jou",
+          "collector_number": "31",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "d315d20b10e199bafdd22a3b7317d17005ec33aa033ea0c6d4c24839933f86c7",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "54e86bc8-ff48-49be-902c-4923d59901a7",
+        "name": "Bearer of the Heavens",
+        "layout": "normal",
+        "mana_cost": "{7}{R}",
+        "cmc": 8.0,
+        "type_line": "Creature — Giant",
+        "power": "10",
+        "toughness": "10",
+        "colors": [
+          "R"
+        ],
+        "color_identity": [
+          "R"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "98ad57d15db4857b64488a5a990335a10802f2829983b5e6acf16cb334dc682e",
+        "reference_printing": {
+          "id": "061d9fa5-a8e0-4263-9804-22d648554eba",
+          "set": "jou",
+          "collector_number": "89",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "f3ca2e40e5f7b34030580dec9259d5426c59d8a9a77988cfcc662676ed11fc40",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "f640a102-7ee8-4605-9e15-09938fb229b2",
+        "name": "Bladetusk Boar",
+        "layout": "normal",
+        "mana_cost": "{3}{R}",
+        "cmc": 4.0,
+        "type_line": "Creature — Boar",
+        "power": "3",
+        "toughness": "2",
+        "colors": [
+          "R"
+        ],
+        "color_identity": [
+          "R"
+        ],
+        "keywords": [
+          "Intimidate"
+        ],
+        "oracle_text_sha256": "005a567532085bb2a868a460f23ad57bdb6e5a0190f765c462a8564c69328086",
+        "reference_printing": {
+          "id": "5f157fb0-81ac-4108-aafc-7ee81df965a9",
+          "set": "jou",
+          "collector_number": "90",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "db441b7db2a99647397bcc88d3f8ba3e252f4657986c38316e521e0e1eca205e",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "3c8b0a8a-8f80-4c3e-8f27-fb1df94aa0d4",
+        "name": "Blinding Flare",
+        "layout": "normal",
+        "mana_cost": "{R}",
+        "cmc": 1.0,
+        "type_line": "Sorcery",
+        "colors": [
+          "R"
+        ],
+        "color_identity": [
+          "R"
+        ],
+        "keywords": [
+          "Strive"
+        ],
+        "oracle_text_sha256": "b5ff54428527f5f05f144af271af665c440aa7ac54294c48066be8c4a9e15572",
+        "reference_printing": {
+          "id": "e07f43b6-e07f-4d0c-90d2-e5b0d23ba0f9",
+          "set": "jou",
+          "collector_number": "91",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "cc74b8f7006e36ad0d6a25f161c38747880e228f1b407196fe6821fb4e6596ba",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "b1f441ce-7619-4ab5-ab36-724ed0a76728",
+        "name": "Bloodcrazed Hoplite",
+        "layout": "normal",
+        "mana_cost": "{1}{B}",
+        "cmc": 2.0,
+        "type_line": "Creature — Human Soldier",
+        "power": "2",
+        "toughness": "1",
+        "colors": [
+          "B"
+        ],
+        "color_identity": [
+          "B"
+        ],
+        "keywords": [
+          "Heroic"
+        ],
+        "oracle_text_sha256": "fce072e0e7b5c98bf46552f37dc471cd3fd1d87d411e14d1883b94a58cec3422",
+        "reference_printing": {
+          "id": "f2a6556b-a4f1-4ff5-8e6e-a47618c8c66e",
+          "set": "jou",
+          "collector_number": "61",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "340171f5c7c77686be4d02741cba7520efb17d98d85a746f08795f20ac31afd5",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "419b5b4f-cac7-44bf-b1e2-655b5a5d37b1",
+        "name": "Brain Maggot",
+        "layout": "normal",
+        "mana_cost": "{1}{B}",
+        "cmc": 2.0,
+        "type_line": "Enchantment Creature — Insect",
+        "power": "1",
+        "toughness": "1",
+        "colors": [
+          "B"
+        ],
+        "color_identity": [
+          "B"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "8d4353400e05aa179298f17868836ea6ef952c9a451262ef2975c41680c7dcc0",
+        "reference_printing": {
+          "id": "acdc31d5-6726-453e-94e0-69d2fe9447af",
+          "set": "jou",
+          "collector_number": "62",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "b6d01b8ea07a090dc89332faab7d8a6a41596d37ed33dffcd66652a35e19a083",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "5a40339d-7821-4f37-a957-1a6ebdd993e0",
+        "name": "Chariot of Victory",
+        "layout": "normal",
+        "mana_cost": "{3}",
+        "cmc": 3.0,
+        "type_line": "Artifact — Equipment",
+        "colors": [],
+        "color_identity": [],
+        "keywords": [
+          "Equip"
+        ],
+        "oracle_text_sha256": "aec9a530817a9ac07b2a5aec767dea79845c6581966d3fadcf4b77e9f1ea1976",
+        "reference_printing": {
+          "id": "c2dd03d2-05ef-4929-b973-3dbe49fc7592",
+          "set": "jou",
+          "collector_number": "159",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "e99a99e47a425c9566d6f9aaccb851bb39cc0f4c2e124322ebf53240d37ee64b",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "5b01acaf-bcf4-4ac1-ac62-2f25a45c2589",
+        "name": "Colossal Heroics",
+        "layout": "normal",
+        "mana_cost": "{2}{G}",
+        "cmc": 3.0,
+        "type_line": "Instant",
+        "colors": [
+          "G"
+        ],
+        "color_identity": [
+          "G"
+        ],
+        "keywords": [
+          "Strive"
+        ],
+        "oracle_text_sha256": "484df55e4ebcb3671115f2fe720e87ed2083691e281a6888be31be91f56d694e",
+        "reference_printing": {
+          "id": "c6139443-e31c-4eea-a99e-df9498fe18a8",
+          "set": "jou",
+          "collector_number": "118",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "fb2ae90ba868eab002a740b2cccb9f5dcae0d7d2e9c731178060440da81bf557",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "8ac493f2-9519-44d7-b6ac-8c020ad2cede",
+        "name": "Consign to Dust",
+        "layout": "normal",
+        "mana_cost": "{2}{G}",
+        "cmc": 3.0,
+        "type_line": "Instant",
+        "colors": [
+          "G"
+        ],
+        "color_identity": [
+          "G"
+        ],
+        "keywords": [
+          "Strive"
+        ],
+        "oracle_text_sha256": "b79b41b341fcafd5ae572a08aaacb45cd6b778802fe7c7dd70e05227ccd3ae81",
+        "reference_printing": {
+          "id": "ee28c0ba-7305-4b64-8cb8-3ecd9c284c4a",
+          "set": "jou",
+          "collector_number": "119",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "b85ebf9e6dc2978e32c4e5bfbd3a396c157ffc8bf761eff3a0397a16343ac845",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "43402a6c-9fba-4a80-90b3-14bac05c574b",
+        "name": "Countermand",
+        "layout": "normal",
+        "mana_cost": "{2}{U}{U}",
+        "cmc": 4.0,
+        "type_line": "Instant",
+        "colors": [
+          "U"
+        ],
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [
+          "Mill"
+        ],
+        "oracle_text_sha256": "833d58319d12d1847a4133cdf3ae02cb703b29cf94b38b83282056d8bed94df3",
+        "reference_printing": {
+          "id": "07815e32-0b64-4c2b-84e6-a72336c45cf5",
+          "set": "jou",
+          "collector_number": "33",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "4bf8ffc275c308b031b94e163d3fc5a2a48889a5799f1428bbf877c6a8474dee",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "ef60bb5b-7cf5-4b4d-a725-4531fc0c852a",
+        "name": "Cruel Feeding",
+        "layout": "normal",
+        "mana_cost": "{B}",
+        "cmc": 1.0,
+        "type_line": "Instant",
+        "colors": [
+          "B"
+        ],
+        "color_identity": [
+          "B"
+        ],
+        "keywords": [
+          "Strive"
+        ],
+        "oracle_text_sha256": "40cd0257d8acfc0dff35efa3bea7c425984e9b3637865ef815ea0d7ba87c1fc7",
+        "reference_printing": {
+          "id": "a53624ee-2925-4a56-8706-e278db5d963d",
+          "set": "jou",
+          "collector_number": "64",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "7edaafe01750bd5d10a11582eeb16005f4ada439d3a2d249ac44961f4df358ff",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "77661282-1c98-4f70-b617-c75633ab04c8",
+        "name": "Crystalline Nautilus",
+        "layout": "normal",
+        "mana_cost": "{2}{U}",
+        "cmc": 3.0,
+        "type_line": "Enchantment Creature — Nautilus",
+        "power": "4",
+        "toughness": "4",
+        "colors": [
+          "U"
+        ],
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [
+          "Bestow"
+        ],
+        "oracle_text_sha256": "f8916d0478fbc8dbba5726abc15c2c82b109dd7504ba38937d2744a1c2585453",
+        "reference_printing": {
+          "id": "88a60d25-b97f-40e7-a5ac-c456cee02aeb",
+          "set": "jou",
+          "collector_number": "34",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "35d37bee772ccae3db4c6801d0f700dcc7422e5c0206e0d83eca357e489a9b51",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "f7875f87-d774-4811-a4a7-349ec01bf95b",
+        "name": "Cyclops of Eternal Fury",
+        "layout": "normal",
+        "mana_cost": "{4}{R}{R}",
+        "cmc": 6.0,
+        "type_line": "Enchantment Creature — Cyclops",
+        "power": "5",
+        "toughness": "3",
+        "colors": [
+          "R"
+        ],
+        "color_identity": [
+          "R"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "797a896b5ec3eaa874cb6dd73003146fa35c4296e27be2babf0d3f0b33b85ee6",
+        "reference_printing": {
+          "id": "44a92b7a-7119-45b3-b9ed-5dbf5abca818",
+          "set": "jou",
+          "collector_number": "92",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "b5e4aa255b329f1cc921eb34723b0bea7beedfd21a2a69739c3cb1cd33400dcd",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "63f05280-74de-4fe3-a507-07fb125685c0",
+        "name": "Dakra Mystic",
+        "layout": "normal",
+        "mana_cost": "{U}",
+        "cmc": 1.0,
+        "type_line": "Creature — Merfolk Wizard",
+        "power": "1",
+        "toughness": "1",
+        "colors": [
+          "U"
+        ],
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "99fefc387ce952d4640f8d745495aef88c5630416e7118e1c45adf732180be61",
+        "reference_printing": {
+          "id": "8e5f71ca-e7d9-4f9a-adf1-40353693deea",
+          "set": "jou",
+          "collector_number": "35",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "d9faa863a57494eb508a1e53ddced01800ae5021daf207111ead91504aaaf7af",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "e01289ea-634b-4be5-8b8e-5e1179761a9b",
+        "name": "Daring Thief",
+        "layout": "normal",
+        "mana_cost": "{2}{U}",
+        "cmc": 3.0,
+        "type_line": "Creature — Human Rogue",
+        "power": "2",
+        "toughness": "3",
+        "colors": [
+          "U"
+        ],
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [
+          "Inspired"
+        ],
+        "oracle_text_sha256": "149bc7ac32e81b5f8d4d3cb643e74cb2ef49ee061c4960632f84f32bc77488e6",
+        "reference_printing": {
+          "id": "c9d9378d-e553-48b5-8a23-59a35329eda2",
+          "set": "jou",
+          "collector_number": "36",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "d9eff9af5fb81a4d99c30ce64f2ea2a730077325ff94912205537da6b1bf045b",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "29263d48-cb28-478b-a99e-5a18dbc924f0",
+        "name": "Dawnbringer Charioteers",
+        "layout": "normal",
+        "mana_cost": "{2}{W}{W}",
+        "cmc": 4.0,
+        "type_line": "Creature — Human Soldier",
+        "power": "2",
+        "toughness": "4",
+        "colors": [
+          "W"
+        ],
+        "color_identity": [
+          "W"
+        ],
+        "keywords": [
+          "Flying",
+          "Lifelink",
+          "Heroic"
+        ],
+        "oracle_text_sha256": "bc245faff8f57ac71ba85e27850c6dc21979ccc655c54bf9903a5e8571f22fad",
+        "reference_printing": {
+          "id": "eca7b7d9-8b69-411a-8a1d-9b7d0492e7d0",
+          "set": "jou",
+          "collector_number": "6",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "2e8a7e1d29ef07498caf534e8bf662ac4e5ee7b2897d21815847a81c9394c153",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "e421d2bd-740a-40dd-8a10-205edd4991ee",
+        "name": "Deicide",
+        "layout": "normal",
+        "mana_cost": "{1}{W}",
+        "cmc": 2.0,
+        "type_line": "Instant",
+        "colors": [
+          "W"
+        ],
+        "color_identity": [
+          "W"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "de10b0f6d0a16701c9ff94debc81c2768a650fe79d00aff459f5b1c8c5c7675e",
+        "reference_printing": {
+          "id": "6012964c-eb76-4581-82ae-aec2d36f0d56",
+          "set": "jou",
+          "collector_number": "7",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "a96973d95adc1549d9fa50c198e128ee939ec60e6f6c0bd13378cbcde95dee39",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "aa8e0e77-4bbe-42d3-a3db-034fd114f9d7",
+        "name": "Deserter's Quarters",
+        "layout": "normal",
+        "mana_cost": "{2}",
+        "cmc": 2.0,
+        "type_line": "Artifact",
+        "colors": [],
+        "color_identity": [],
+        "keywords": [],
+        "oracle_text_sha256": "78fd63149539253597ecd797bb0cbf7550ef9738eda4073ce97baabcbce98bef",
+        "reference_printing": {
+          "id": "8f7d3b2d-e06e-4d30-9ed8-2a52aa7e31c6",
+          "set": "jou",
+          "collector_number": "160",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "92743f347f17da04098709fc64943aec9eb741dd8a64f9820085d7f28adf1669",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "f8252564-3e61-4ed5-bef1-6ec22882854b",
+        "name": "Desperate Stand",
+        "layout": "normal",
+        "mana_cost": "{R}{W}",
+        "cmc": 2.0,
+        "type_line": "Sorcery",
+        "colors": [
+          "R",
+          "W"
+        ],
+        "color_identity": [
+          "R",
+          "W"
+        ],
+        "keywords": [
+          "Strive"
+        ],
+        "oracle_text_sha256": "80b5bf21d132b9022d12add72aa5886ff54d3f3d075c30ed542e2c508fb70f07",
+        "reference_printing": {
+          "id": "e8a4fb8d-8ddd-4d1d-92c7-2bf6b0e6c488",
+          "set": "jou",
+          "collector_number": "147",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "10a1c0472a600322fda76af90e0996f9b960c9e93f3836ce18dfa9ebccaec568",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "7c777a41-e40a-4b40-96bf-8ddd5c12924c",
+        "name": "Dictate of Erebos",
+        "layout": "normal",
+        "mana_cost": "{3}{B}{B}",
+        "cmc": 5.0,
+        "type_line": "Enchantment",
+        "colors": [
+          "B"
+        ],
+        "color_identity": [
+          "B"
+        ],
+        "keywords": [
+          "Flash"
+        ],
+        "oracle_text_sha256": "47948e5dadef1c90ee54af0e767f6a144508042ac071e36f6fc79dafc6bf2162",
+        "reference_printing": {
+          "id": "9f06db70-95f9-41eb-8e5f-8bc56fd34c09",
+          "set": "jou",
+          "collector_number": "65",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "333b4e237c24b08c19bcac83ef90166850a633153b38bdfd90bc34030abc8ca3",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "b989279c-665d-4f15-afc1-adf3872a4851",
+        "name": "Dictate of Heliod",
+        "layout": "normal",
+        "mana_cost": "{3}{W}{W}",
+        "cmc": 5.0,
+        "type_line": "Enchantment",
+        "colors": [
+          "W"
+        ],
+        "color_identity": [
+          "W"
+        ],
+        "keywords": [
+          "Flash"
+        ],
+        "oracle_text_sha256": "c1a803a97ca328fa0ef53d7b610bfc6575752b299c12d71d10d767c48bf5edf6",
+        "reference_printing": {
+          "id": "95602d52-988c-472b-ba8e-cf25aa92f1fc",
+          "set": "jou",
+          "collector_number": "8",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "bf15fc96eeaa8ed9844dd690808b8a1a14ecca819608006c2e1414cec428e6f9",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "01cb56d7-f859-46fd-b6c9-40d2c4965b69",
+        "name": "Dictate of Karametra",
+        "layout": "normal",
+        "mana_cost": "{3}{G}{G}",
+        "cmc": 5.0,
+        "type_line": "Enchantment",
+        "colors": [
+          "G"
+        ],
+        "color_identity": [
+          "G"
+        ],
+        "keywords": [
+          "Flash"
+        ],
+        "produced_mana": [
+          "B",
+          "G",
+          "R",
+          "U",
+          "W"
+        ],
+        "oracle_text_sha256": "7f2361323a32c472456ba77fa19dde6054307c5743c1a71a37ba6ecec1f05124",
+        "reference_printing": {
+          "id": "d5114607-df8f-4e44-8ef5-b6af89964bbc",
+          "set": "jou",
+          "collector_number": "121",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "08b1aa4bea0a17e289d926a2d42ca859794cf06c21cc67bf6247aeb3aebca219",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "3d960d33-623a-4415-ae00-f8cffbc15f5a",
+        "name": "Dictate of the Twin Gods",
+        "layout": "normal",
+        "mana_cost": "{3}{R}{R}",
+        "cmc": 5.0,
+        "type_line": "Enchantment",
+        "colors": [
+          "R"
+        ],
+        "color_identity": [
+          "R"
+        ],
+        "keywords": [
+          "Flash",
+          "Double"
+        ],
+        "oracle_text_sha256": "11e403321faa43cce5068d8db99c5bd286cfcd313340e997edd8af649aaee6ed",
+        "reference_printing": {
+          "id": "69cc93f2-8198-45b1-9193-7cfd1cf7ced4",
+          "set": "jou",
+          "collector_number": "93",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "63ceecad7a694cb87a81f130ed1968363bb6312b236ba79ca83039a5f677beff",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "34ace274-8401-4e3c-89cd-75fe2337bf7d",
+        "name": "Disciple of Deceit",
+        "layout": "normal",
+        "mana_cost": "{U}{B}",
+        "cmc": 2.0,
+        "type_line": "Creature — Human Rogue",
+        "power": "1",
+        "toughness": "3",
+        "colors": [
+          "B",
+          "U"
+        ],
+        "color_identity": [
+          "B",
+          "U"
+        ],
+        "keywords": [
+          "Inspired"
+        ],
+        "oracle_text_sha256": "19fe04f6d31b9c2dfe14dada5c6ac958fbc17d2b19a86269c70206ef0c2bbb63",
+        "reference_printing": {
+          "id": "fbfe88fd-9bb9-42af-8134-96fd264b8405",
+          "set": "jou",
+          "collector_number": "148",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "5ae8a04e7975214b4c7c5d09568eb8ecdee7a67fa0f3b290f47a7d1421c7ea56",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "ba069664-9f92-47c7-b556-9e5143a22579",
+        "name": "Doomwake Giant",
+        "layout": "normal",
+        "mana_cost": "{4}{B}",
+        "cmc": 5.0,
+        "type_line": "Enchantment Creature — Giant",
+        "power": "4",
+        "toughness": "6",
+        "colors": [
+          "B"
+        ],
+        "color_identity": [
+          "B"
+        ],
+        "keywords": [
+          "Constellation"
+        ],
+        "oracle_text_sha256": "0ba0a30922b3f63f70e0c2a52bedf9a32998e18eb62aeb386c16b593fc23c4de",
+        "reference_printing": {
+          "id": "b20eabfb-f086-45dd-97e2-b2ed5286bc3c",
+          "set": "jou",
+          "collector_number": "66",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "4526570ac4034287640f1435c4141f8b3af8872204105844d3ebbd352a003cbc",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "e65fa865-3f60-41f2-8b14-b0333c897b93",
+        "name": "Dreadbringer Lampads",
+        "layout": "normal",
+        "mana_cost": "{4}{B}",
+        "cmc": 5.0,
+        "type_line": "Enchantment Creature — Nymph",
+        "power": "4",
+        "toughness": "2",
+        "colors": [
+          "B"
+        ],
+        "color_identity": [
+          "B"
+        ],
+        "keywords": [
+          "Constellation"
+        ],
+        "oracle_text_sha256": "b14d70d766a8410fc443a72ea9841976a8b96a9460178cdf290b9b998436e362",
+        "reference_printing": {
+          "id": "0a2b4819-8aeb-49c0-b40a-3ff280604970",
+          "set": "jou",
+          "collector_number": "67",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "a5be3e3f42ba542836632a93d37817f2f5ec35ce4609cb73d96a103eb6e20195",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "77ccbea1-70af-4194-adad-39a904221c75",
+        "name": "Eidolon of Blossoms",
+        "layout": "normal",
+        "mana_cost": "{2}{G}{G}",
+        "cmc": 4.0,
+        "type_line": "Enchantment Creature — Spirit",
+        "power": "2",
+        "toughness": "2",
+        "colors": [
+          "G"
+        ],
+        "color_identity": [
+          "G"
+        ],
+        "keywords": [
+          "Constellation"
+        ],
+        "oracle_text_sha256": "d311563b238a5b3cc579039fdb694f6de1dee546b6f2e369bdfd5f08c9e1fd5f",
+        "reference_printing": {
+          "id": "8dbb2112-85b9-49cf-9ed5-9273829c34f1",
+          "set": "jou",
+          "collector_number": "122",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "6de0119fab8bfdc371105ca54724d1948e88570fc4d56e5fdcf74090f45aadc1",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "33017203-233e-498e-806e-94b1dccf5c35",
+        "name": "Eidolon of Rhetoric",
+        "layout": "normal",
+        "mana_cost": "{2}{W}",
+        "cmc": 3.0,
+        "type_line": "Enchantment Creature — Spirit",
+        "power": "1",
+        "toughness": "4",
+        "colors": [
+          "W"
+        ],
+        "color_identity": [
+          "W"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "5c1e9c617adbeb4f428a0c6f5ebd2276d0ed082f0b3e5244a3cca07a4e35d379",
+        "reference_printing": {
+          "id": "c3bc8b9e-4d22-41ba-b593-d383fd301ef9",
+          "set": "jou",
+          "collector_number": "10",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "c22f883bfb9ebcf0f35f6c634f1234e2ccc7496f98184402b3a767a1c46025f2",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "2fd7018e-1c36-4d7f-8f72-22f2f7f60c60",
+        "name": "Eidolon of the Great Revel",
+        "layout": "normal",
+        "mana_cost": "{R}{R}",
+        "cmc": 2.0,
+        "type_line": "Enchantment Creature — Spirit",
+        "power": "2",
+        "toughness": "2",
+        "colors": [
+          "R"
+        ],
+        "color_identity": [
+          "R"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "0a463f978537b05b826f962c99d983892fca40c28cf7507dfaec042aaec16abf",
+        "reference_printing": {
+          "id": "a6c10816-e825-452a-90b0-80eb9f20bd6d",
+          "set": "jou",
+          "collector_number": "94",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "d239e1b8225ef9cec3f2a0e905df6e2d432c50244870b11f4fb366a95b252e03",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "c7ca25f3-7a22-477b-8546-4c2597d5d1ff",
+        "name": "Extinguish All Hope",
+        "layout": "normal",
+        "mana_cost": "{4}{B}{B}",
+        "cmc": 6.0,
+        "type_line": "Sorcery",
+        "colors": [
+          "B"
+        ],
+        "color_identity": [
+          "B"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "cd0e497c0a557308ac9b9ddb87ad3582d9e0f304737f58bc70c4b5f99b59e479",
+        "reference_printing": {
+          "id": "6895024f-a04b-46cf-b020-df4487d0c758",
+          "set": "jou",
+          "collector_number": "68",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "d20580ffba0be42a6199f70ea2e81345c1fa486341e5c7f400ccc5ae9c2d682f",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "1ad604ed-c645-4f94-8c5f-8e0ce66a85ff",
+        "name": "Felhide Petrifier",
+        "layout": "normal",
+        "mana_cost": "{2}{B}",
+        "cmc": 3.0,
+        "type_line": "Creature — Minotaur Warrior",
+        "power": "2",
+        "toughness": "3",
+        "colors": [
+          "B"
+        ],
+        "color_identity": [
+          "B"
+        ],
+        "keywords": [
+          "Deathtouch"
+        ],
+        "oracle_text_sha256": "7a2f4b558652dcc994287048fc3c7e73a6c01e5918f109e44fd2711202cec22b",
+        "reference_printing": {
+          "id": "4d6cce01-a0cb-4059-a0ad-fbf7d9b998b8",
+          "set": "jou",
+          "collector_number": "70",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "43f745b959cbb789d7db9021cf8eb6be8daa57e2e169d03c1083f7e0a39b150f",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "d5006683-f1c4-4a18-bf64-2d075372534c",
+        "name": "Fleetfeather Cockatrice",
+        "layout": "normal",
+        "mana_cost": "{3}{G}{U}",
+        "cmc": 5.0,
+        "type_line": "Creature — Cockatrice",
+        "power": "3",
+        "toughness": "3",
+        "colors": [
+          "G",
+          "U"
+        ],
+        "color_identity": [
+          "G",
+          "U"
+        ],
+        "keywords": [
+          "Deathtouch",
+          "Flying",
+          "Monstrosity",
+          "Flash"
+        ],
+        "oracle_text_sha256": "faf5fbc015ce5a4d6b91581b7c01299e640d5a8bbc3c4c7de277ce069f445e51",
+        "reference_printing": {
+          "id": "1139236e-5d71-4fc1-937d-ba1efadee031",
+          "set": "jou",
+          "collector_number": "149",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "074324e8c725d34b79b7d9313430b72807315dae854021fbeb97849e40a27e43",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "8289190c-b180-48e3-b92f-7dccbca61b39",
+        "name": "Forgeborn Oreads",
+        "layout": "normal",
+        "mana_cost": "{2}{R}{R}",
+        "cmc": 4.0,
+        "type_line": "Enchantment Creature — Nymph",
+        "power": "4",
+        "toughness": "2",
+        "colors": [
+          "R"
+        ],
+        "color_identity": [
+          "R"
+        ],
+        "keywords": [
+          "Constellation"
+        ],
+        "oracle_text_sha256": "cb096d5896758e6bd912b1d34105e46a867d72efd780d12fb09729bd5863e16c",
+        "reference_printing": {
+          "id": "b80038ed-4206-4e44-943e-f332e4ce2f14",
+          "set": "jou",
+          "collector_number": "98",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "39998b025a83311f76fe33034142b3456de29e47c3a52a69b5916f86a4b16508",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "35101c6c-0bcc-4b1f-9cb5-a82e4d2f8220",
+        "name": "Gluttonous Cyclops",
+        "layout": "normal",
+        "mana_cost": "{5}{R}",
+        "cmc": 6.0,
+        "type_line": "Creature — Cyclops",
+        "power": "5",
+        "toughness": "4",
+        "colors": [
+          "R"
+        ],
+        "color_identity": [
+          "R"
+        ],
+        "keywords": [
+          "Monstrosity"
+        ],
+        "oracle_text_sha256": "d6f90f2034b1086eb46fdc56acc30d804b590a5a8d48afebc61d2f190fbd1980",
+        "reference_printing": {
+          "id": "e583f6be-3d78-4085-9059-c3c989a4977f",
+          "set": "jou",
+          "collector_number": "99",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "801dfba35205464f4a07f8b5d82630e3c6167ff9d7d6588bf1c90f97dcc82dbc",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "1ef73cc0-fe72-4040-a932-bcd4b1a704a3",
+        "name": "Gnarled Scarhide",
+        "layout": "normal",
+        "mana_cost": "{B}",
+        "cmc": 1.0,
+        "type_line": "Enchantment Creature — Minotaur",
+        "power": "2",
+        "toughness": "1",
+        "colors": [
+          "B"
+        ],
+        "color_identity": [
+          "B"
+        ],
+        "keywords": [
+          "Bestow"
+        ],
+        "oracle_text_sha256": "161f17cf9257ddd2626310c691a11396bf4c372adda7076b3cfe48a07e4c51a0",
+        "reference_printing": {
+          "id": "040af9b9-1e94-4dd1-b347-b54b6b9e0275",
+          "set": "jou",
+          "collector_number": "72",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "e13c19a846337900cb181b5a2652e71a2292ed9e7d0d53ab5711d4ba6a830b34",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "930b48b8-dbd1-4109-9eaa-7d7e9a04fa5b",
+        "name": "Godhunter Octopus",
+        "layout": "normal",
+        "mana_cost": "{5}{U}",
+        "cmc": 6.0,
+        "type_line": "Creature — Octopus",
+        "power": "5",
+        "toughness": "5",
+        "colors": [
+          "U"
+        ],
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "ec7df2b5bc4d755fc5cc986013c23c2d72927adebdce0b578ac9163074d89d96",
+        "reference_printing": {
+          "id": "da106c23-fd1c-461b-9301-159f93ef489b",
+          "set": "jou",
+          "collector_number": "39",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "21da434ac279cbd75ba9b96171151ff277f3c071eb435a563732aee1c856c17a",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "dd91f4f2-ea46-48c5-8a80-0dc4ae5b79c4",
+        "name": "Godsend",
+        "layout": "normal",
+        "mana_cost": "{1}{W}{W}",
+        "cmc": 3.0,
+        "type_line": "Legendary Artifact — Equipment",
+        "colors": [
+          "W"
+        ],
+        "color_identity": [
+          "W"
+        ],
+        "keywords": [
+          "Equip"
+        ],
+        "oracle_text_sha256": "1a6fbff238fa8970ea8627048ffb5d88acebffa6d26e932a016face0d03b03a8",
+        "reference_printing": {
+          "id": "2dcf3975-7f81-4bdd-810d-476f46444b7a",
+          "set": "jou",
+          "collector_number": "12",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "14bd48efbddb613867ebfb7f5219cefc2e36bf4f576bd5c3e5cd5db6645195e9",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "2934233a-b90c-45df-b604-ce462480bbb7",
+        "name": "Goldenhide Ox",
+        "layout": "normal",
+        "mana_cost": "{5}{G}",
+        "cmc": 6.0,
+        "type_line": "Enchantment Creature — Ox",
+        "power": "5",
+        "toughness": "4",
+        "colors": [
+          "G"
+        ],
+        "color_identity": [
+          "G"
+        ],
+        "keywords": [
+          "Constellation"
+        ],
+        "oracle_text_sha256": "41be717e83fed49132b370da7dddd3eddb9a2cfbb1ca7c8f0a799e272c23ab25",
+        "reference_printing": {
+          "id": "d107c72f-483a-4af9-b86f-681669d99c46",
+          "set": "jou",
+          "collector_number": "125",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "55ecb8815e11784b41e306d1f877abed7ca38b7c9bff269d26b151f9bf44074a",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "716632dd-2947-4641-a1db-50e0a2b0b4e8",
+        "name": "Hall of Triumph",
+        "layout": "normal",
+        "mana_cost": "{3}",
+        "cmc": 3.0,
+        "type_line": "Legendary Artifact",
+        "colors": [],
+        "color_identity": [],
+        "keywords": [],
+        "oracle_text_sha256": "ea3d34becaac5536c223f9b75bea59f7f389109ae3d901a412868c8e0daa2e3a",
+        "reference_printing": {
+          "id": "634fd988-5d5c-4637-b7fd-05a41798ead8",
+          "set": "jou",
+          "collector_number": "162",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "131422b22455793d5e257094a513e84d30f00541502821f8458fd802ed887c99",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "8c7e2596-6c21-4ce0-95dc-5b4dccb4090a",
+        "name": "Harness by Force",
+        "layout": "normal",
+        "mana_cost": "{1}{R}{R}",
+        "cmc": 3.0,
+        "type_line": "Sorcery",
+        "colors": [
+          "R"
+        ],
+        "color_identity": [
+          "R"
+        ],
+        "keywords": [
+          "Strive"
+        ],
+        "oracle_text_sha256": "5a74c15fc751154cbba43fffc8d5e54cfe1f5e7398ab58cf360b4a02dde87bdd",
+        "reference_printing": {
+          "id": "9bde89c1-aafa-43d9-adbf-671fa2b52d4f",
+          "set": "jou",
+          "collector_number": "100",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "58321f7804505626f8e610e68ac0a9ae4fb72ea3ada11238b6b3900106a1d408",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "2002dd67-2347-4869-98de-299074206684",
+        "name": "Hour of Need",
+        "layout": "normal",
+        "mana_cost": "{2}{U}",
+        "cmc": 3.0,
+        "type_line": "Instant",
+        "colors": [
+          "U"
+        ],
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [
+          "Strive"
+        ],
+        "all_parts": [
+          {
+            "id": "737b859d-d81e-4da3-a8bf-9a8f23c75a50",
+            "component": "combo_piece",
+            "name": "Hour of Need",
+            "type_line": "Instant"
+          },
+          {
+            "id": "b74f1983-e9ac-47f0-836d-843a53c054cc",
+            "component": "token",
+            "name": "Sphinx",
+            "type_line": "Token Creature — Sphinx"
+          }
+        ],
+        "oracle_text_sha256": "34175cea163b0fa78d14cf42dd33318084b5769072029a3454fd2744b953c2bc",
+        "reference_printing": {
+          "id": "737b859d-d81e-4da3-a8bf-9a8f23c75a50",
+          "set": "jou",
+          "collector_number": "40",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "3b57dd9294eab4ff3b9e46419605112326ce8202aba3a759d551353285a333d5",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "95fbd573-c04c-408a-a8c3-f7e1ad5ddac0",
+        "name": "Hubris",
+        "layout": "normal",
+        "mana_cost": "{1}{U}",
+        "cmc": 2.0,
+        "type_line": "Instant",
+        "colors": [
+          "U"
+        ],
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "74547afadf0d1d2ca86b4a2e37a6059ef9ee7aa5751776eda6d788011946dfb4",
+        "reference_printing": {
+          "id": "05f5b473-edad-43a9-b4e7-b6d3fc877cf2",
+          "set": "jou",
+          "collector_number": "41",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "a6fcd248727d23e9479158e5e273d62ed33bfc2846a06350b10581e1eeb01e83",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "9e4fb4b1-9b28-4a49-b4ac-d5549c08594d",
+        "name": "Hydra Broodmaster",
+        "layout": "normal",
+        "mana_cost": "{4}{G}{G}",
+        "cmc": 6.0,
+        "type_line": "Creature — Hydra",
+        "power": "7",
+        "toughness": "7",
+        "colors": [
+          "G"
+        ],
+        "color_identity": [
+          "G"
+        ],
+        "keywords": [
+          "Monstrosity"
+        ],
+        "all_parts": [
+          {
+            "id": "6b465289-676d-4c34-84d3-ce8daf0fd40e",
+            "component": "combo_piece",
+            "name": "Hydra Broodmaster",
+            "type_line": "Creature — Hydra"
+          },
+          {
+            "id": "9d1af553-ec9f-46fd-9c6d-49436e93e682",
+            "component": "token",
+            "name": "Hydra",
+            "type_line": "Token Creature — Hydra"
+          }
+        ],
+        "oracle_text_sha256": "4330d84dd4eef3d4a7d62901484fe27dccebc578157ad151a9b2e8d47a98c8f1",
+        "reference_printing": {
+          "id": "6b465289-676d-4c34-84d3-ce8daf0fd40e",
+          "set": "jou",
+          "collector_number": "128",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "89dc147c2fdae2a8002d99b5e1fc916802a2903c00031b9d04a74c3fc43bd792",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "54aede54-4f7d-40f5-bad0-2448293e2cf0",
+        "name": "Hypnotic Siren",
+        "layout": "normal",
+        "mana_cost": "{U}",
+        "cmc": 1.0,
+        "type_line": "Enchantment Creature — Siren",
+        "power": "1",
+        "toughness": "1",
+        "colors": [
+          "U"
+        ],
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [
+          "Flying",
+          "Bestow"
+        ],
+        "oracle_text_sha256": "2617f885c6bc2551adef57cc12d0e14fafc51a558d9b9b0a5349fc941513345a",
+        "reference_printing": {
+          "id": "3b2f562f-00d1-41da-a6ac-bc019cce7fe7",
+          "set": "jou",
+          "collector_number": "42",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "c04d272a36400cb4fcee2df1f2aab924a70e363b3689bd1cafbe75ab44c86874",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "834554f6-3b65-44fd-b1d1-8495b740dbfc",
+        "name": "Interpret the Signs",
+        "layout": "normal",
+        "mana_cost": "{5}{U}",
+        "cmc": 6.0,
+        "type_line": "Sorcery",
+        "colors": [
+          "U"
+        ],
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [
+          "Scry"
+        ],
+        "oracle_text_sha256": "d865f3fff6377f5b8f80239b6f1910d3a02e3dba3399a26883683ca1e97412c4",
+        "reference_printing": {
+          "id": "696f2da6-3943-4555-9610-e6b925b3d6bc",
+          "set": "jou",
+          "collector_number": "43",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "1059ef889ba6a2e00445711d961f30d932dad43add27dbd1380bd5f1aa83b419",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "36041cf2-159f-4809-9377-930ac4db545f",
+        "name": "Iroas, God of Victory",
+        "layout": "normal",
+        "mana_cost": "{2}{R}{W}",
+        "cmc": 4.0,
+        "type_line": "Legendary Enchantment Creature — God",
+        "power": "7",
+        "toughness": "4",
+        "colors": [
+          "R",
+          "W"
+        ],
+        "color_identity": [
+          "R",
+          "W"
+        ],
+        "keywords": [
+          "Indestructible"
+        ],
+        "oracle_text_sha256": "5e8845724d01facdd77b63ef51399c2799f2a77fc3eacac06407dae4cb96f974",
+        "reference_printing": {
+          "id": "cacf28cb-feea-4afb-b22e-1b8d50ee66c1",
+          "set": "jou",
+          "collector_number": "150",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "46e5722978a53613ebda6b875f3ca9ce855bab45ccf6153489f6027f48c7e84a",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "2bd6f13a-ae02-426d-8f99-c20c5c08cf55",
+        "name": "Keranos, God of Storms",
+        "layout": "normal",
+        "mana_cost": "{3}{U}{R}",
+        "cmc": 5.0,
+        "type_line": "Legendary Enchantment Creature — God",
+        "power": "6",
+        "toughness": "5",
+        "colors": [
+          "R",
+          "U"
+        ],
+        "color_identity": [
+          "R",
+          "U"
+        ],
+        "keywords": [
+          "Indestructible"
+        ],
+        "oracle_text_sha256": "2258499f7d8fbde005d812d183b7be89a49e4876e57524de1427091b46cca0b8",
+        "reference_printing": {
+          "id": "ab70c262-37a9-4dcd-80bb-d4422368eade",
+          "set": "jou",
+          "collector_number": "151",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "55bdf359ea5aa7a8375916f93bb82b9c47ddb40847c44aff99c254d188b7e54f",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "1ebafd78-269a-4974-88d2-e75b44b744c2",
+        "name": "King Macar, the Gold-Cursed",
+        "layout": "normal",
+        "mana_cost": "{2}{B}{B}",
+        "cmc": 4.0,
+        "type_line": "Legendary Creature — Human Noble",
+        "power": "2",
+        "toughness": "3",
+        "colors": [
+          "B"
+        ],
+        "color_identity": [
+          "B"
+        ],
+        "keywords": [
+          "Inspired"
+        ],
+        "produced_mana": [
+          "B",
+          "G",
+          "R",
+          "U",
+          "W"
+        ],
+        "all_parts": [
+          {
+            "id": "ff5987ab-570a-426c-ae4a-a270fac6b346",
+            "component": "combo_piece",
+            "name": "King Macar, the Gold-Cursed",
+            "type_line": "Legendary Creature — Human Noble"
+          },
+          {
+            "id": "603fa82c-173d-4bbc-95e5-5a3d027679c4",
+            "component": "token",
+            "name": "Gold",
+            "type_line": "Token Artifact — Gold"
+          }
+        ],
+        "oracle_text_sha256": "5beb0f839718e72ebfa19146735c16ee2506a6fa671a34ccd8a0056e3992421b",
+        "reference_printing": {
+          "id": "ff5987ab-570a-426c-ae4a-a270fac6b346",
+          "set": "jou",
+          "collector_number": "74",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "9bf80d0879f05f9418832a6fc1b845dc5455bc0298ecf9a00f0bce3d7227cd80",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "6f866b14-dcdd-4c7d-b935-6db431d83b86",
+        "name": "Kiora's Dismissal",
+        "layout": "normal",
+        "mana_cost": "{U}",
+        "cmc": 1.0,
+        "type_line": "Instant",
+        "colors": [
+          "U"
+        ],
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [
+          "Strive"
+        ],
+        "oracle_text_sha256": "8ddacec16f8c17289a50b413c15089e9f2b89a672f945bd727098056b3a7440f",
+        "reference_printing": {
+          "id": "21b040e5-651b-42ca-b487-66cf1d8180f9",
+          "set": "jou",
+          "collector_number": "44",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "a3b7d2091f3f50aaa257dda308ce3256f977f94ebf1121d98fb02944e2b21acd",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "ed68b5ca-c52a-40e0-89ac-6276a3c4fdeb",
+        "name": "Knowledge and Power",
+        "layout": "normal",
+        "mana_cost": "{4}{R}",
+        "cmc": 5.0,
+        "type_line": "Enchantment",
+        "colors": [
+          "R"
+        ],
+        "color_identity": [
+          "R"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "73e64f7f9388cfe7e7eab63438802f58caa90640a9a85f71c5684ede7cfceff4",
+        "reference_printing": {
+          "id": "7cd48a18-df3d-4381-a7e7-a3e9ae18d4d7",
+          "set": "jou",
+          "collector_number": "101",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "ac1b0a046208d937f1308d9e580f451f424dd3d485478d1c3c2cd5a7dc95997a",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "b2cefcd6-4b81-479c-86ff-1695b836972c",
+        "name": "Kruphix, God of Horizons",
+        "layout": "normal",
+        "mana_cost": "{3}{G}{U}",
+        "cmc": 5.0,
+        "type_line": "Legendary Enchantment Creature — God",
+        "power": "4",
+        "toughness": "7",
+        "colors": [
+          "G",
+          "U"
+        ],
+        "color_identity": [
+          "G",
+          "U"
+        ],
+        "keywords": [
+          "Indestructible"
+        ],
+        "oracle_text_sha256": "5ff630c618b6c36316ac5c2dc45e9afe734d46bcdd790fc038f235d9d95996f9",
+        "reference_printing": {
+          "id": "27427233-da58-45af-ade8-e0727929efaa",
+          "set": "jou",
+          "collector_number": "152",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "818394c0ad361f48db97e6e9224f81bb2c804517999b1d5e7869729b2d39144a",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "3362dec2-b157-4a00-8abf-0d7b5a14c6f8",
+        "name": "Launch the Fleet",
+        "layout": "normal",
+        "mana_cost": "{W}",
+        "cmc": 1.0,
+        "type_line": "Sorcery",
+        "colors": [
+          "W"
+        ],
+        "color_identity": [
+          "W"
+        ],
+        "keywords": [
+          "Strive"
+        ],
+        "all_parts": [
+          {
+            "id": "bc3e52c0-2f79-4537-8f1c-70b68836bac0",
+            "component": "combo_piece",
+            "name": "Launch the Fleet",
+            "type_line": "Sorcery"
+          },
+          {
+            "id": "a58c2fc3-c07f-4f06-a9d5-1d0fe3dbde1f",
+            "component": "token",
+            "name": "Soldier",
+            "type_line": "Token Creature — Soldier"
+          }
+        ],
+        "oracle_text_sha256": "15c7aa37052f53a463a0355054ecc90d65228b1ebe97643edc19f1e46af18299",
+        "reference_printing": {
+          "id": "bc3e52c0-2f79-4537-8f1c-70b68836bac0",
+          "set": "jou",
+          "collector_number": "15",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "055a09eca4f08102a3584b3656944ec3efcaeb2eca27255c67c9f81e9d4675f2",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "14d14ded-8831-47ad-ad90-f6f242cccf03",
+        "name": "Leonin Iconoclast",
+        "layout": "normal",
+        "mana_cost": "{3}{W}",
+        "cmc": 4.0,
+        "type_line": "Creature — Cat Monk",
+        "power": "3",
+        "toughness": "2",
+        "colors": [
+          "W"
+        ],
+        "color_identity": [
+          "W"
+        ],
+        "keywords": [
+          "Heroic"
+        ],
+        "oracle_text_sha256": "963e06820ea7beee1b8a32295844bda0f4f115e87cef71084e52d9ee65f982f9",
+        "reference_printing": {
+          "id": "7dfaa12e-f1d9-4a39-804f-14cdaf382257",
+          "set": "jou",
+          "collector_number": "16",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "b22da19e1f987b66adf1e6630b18231c8bfe34ebca4e4db747322f232b55d3a4",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "d0ee5bdc-2b69-4b73-9a20-ffcc18783b29",
+        "name": "Mana Confluence",
+        "layout": "normal",
+        "mana_cost": "",
+        "cmc": 0.0,
+        "type_line": "Land",
+        "colors": [],
+        "color_identity": [],
+        "keywords": [],
+        "produced_mana": [
+          "B",
+          "G",
+          "R",
+          "U",
+          "W"
+        ],
+        "oracle_text_sha256": "e381b99c0c1ec7115ac2f615ff3c483d2b2cea38791c7cb7b3adddc2180506b4",
+        "reference_printing": {
+          "id": "504a69eb-3c2d-4bb1-b117-252b15acf0c2",
+          "set": "jou",
+          "collector_number": "163",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "6fb5b621a2bc3454f5cd9fb8dfd0cd8636255e701787cfffeac73faecee3db9b",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "15c63f9b-d071-4522-b9f0-a1f441a61b81",
+        "name": "Market Festival",
+        "layout": "normal",
+        "mana_cost": "{3}{G}",
+        "cmc": 4.0,
+        "type_line": "Enchantment — Aura",
+        "colors": [
+          "G"
+        ],
+        "color_identity": [
+          "G"
+        ],
+        "keywords": [
+          "Enchant"
+        ],
+        "produced_mana": [
+          "B",
+          "G",
+          "R",
+          "U",
+          "W"
+        ],
+        "oracle_text_sha256": "04d570ac64efb4655c0f1a649546d2591250aa106f64bca552f37629ea9042b3",
+        "reference_printing": {
+          "id": "c3a70329-ecae-4647-b912-75d936a6c8c5",
+          "set": "jou",
+          "collector_number": "130",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "f77874fc22281c6577bfbc41a746fb405d2af552a3708f656ad3e01b877c3e04",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "01dc86f3-5ebb-4b10-bf68-8fc9f232c724",
+        "name": "Master of the Feast",
+        "layout": "normal",
+        "mana_cost": "{1}{B}{B}",
+        "cmc": 3.0,
+        "type_line": "Enchantment Creature — Demon",
+        "power": "5",
+        "toughness": "5",
+        "colors": [
+          "B"
+        ],
+        "color_identity": [
+          "B"
+        ],
+        "keywords": [
+          "Flying"
+        ],
+        "oracle_text_sha256": "6b549b0eddf48d541142f7628451dcbed179e334dcf357ffb5ab67f5a8e3614b",
+        "reference_printing": {
+          "id": "d528f7a3-0a7b-42e3-8e4f-f1eeab02e23a",
+          "set": "jou",
+          "collector_number": "75",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "798914b805061ae9034519bb4bc7ed233000066488040c7a7abd494445bbb4dc",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "bb87917f-33fb-4024-9317-0992c2f8f55e",
+        "name": "Mogis's Warhound",
+        "layout": "normal",
+        "mana_cost": "{1}{R}",
+        "cmc": 2.0,
+        "type_line": "Enchantment Creature — Dog",
+        "power": "2",
+        "toughness": "2",
+        "colors": [
+          "R"
+        ],
+        "color_identity": [
+          "R"
+        ],
+        "keywords": [
+          "Bestow"
+        ],
+        "oracle_text_sha256": "5ca97f6031014b60c7f558fec84f820eff1fa0a675068ecd0fd15db79119acd0",
+        "reference_printing": {
+          "id": "f2e73e06-d708-41dc-b20c-1f71651230e1",
+          "set": "jou",
+          "collector_number": "104",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "42d760597f0c30477b418c1aeeb972d406b34d501ea48ae3ea997d53b4fa1ac1",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "ea29c489-bd04-4f36-8b59-bccaac153152",
+        "name": "Mortal Obstinacy",
+        "layout": "normal",
+        "mana_cost": "{W}",
+        "cmc": 1.0,
+        "type_line": "Enchantment — Aura",
+        "colors": [
+          "W"
+        ],
+        "color_identity": [
+          "W"
+        ],
+        "keywords": [
+          "Enchant"
+        ],
+        "oracle_text_sha256": "70410df4e9f3b30998f310e0945568d266e47eafe59c23605f247f5a55b18d8e",
+        "reference_printing": {
+          "id": "67652df1-f2cc-44cd-ac66-9722d4cd86e9",
+          "set": "jou",
+          "collector_number": "17",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "3474168176ce79efac83be07354a33b703f1e5a8c4980df5dba8e0d14d42a1c4",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "b3126751-27fe-42d3-a001-33ecee72b528",
+        "name": "Nature's Panoply",
+        "layout": "normal",
+        "mana_cost": "{G}",
+        "cmc": 1.0,
+        "type_line": "Instant",
+        "colors": [
+          "G"
+        ],
+        "color_identity": [
+          "G"
+        ],
+        "keywords": [
+          "Strive"
+        ],
+        "oracle_text_sha256": "ea4973f6c23011677eccab232dba8b079ca70f07d76904639fc022f20b3faea4",
+        "reference_printing": {
+          "id": "32177b9c-eef3-4eea-b623-74bfea1afad6",
+          "set": "jou",
+          "collector_number": "131",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "54d893190c11f37427f4a6506952f6b8e0666ab346988f6772725709ac3933c5",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "b03397e5-56af-47c0-ab9a-746a0c99c568",
+        "name": "Nessian Game Warden",
+        "layout": "normal",
+        "mana_cost": "{3}{G}{G}",
+        "cmc": 5.0,
+        "type_line": "Creature — Beast",
+        "power": "4",
+        "toughness": "5",
+        "colors": [
+          "G"
+        ],
+        "color_identity": [
+          "G"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "02e5f79ffa6913ae1f699f145643b39d17b4f7ef47078e3309e97167f71123b7",
+        "reference_printing": {
+          "id": "5099d18d-c8b5-4706-bc93-40d1bb12988d",
+          "set": "jou",
+          "collector_number": "132",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "62d66f74f2fea879882ffbd2b2962c8f56b8e9c124a1144967e1c545fca3aed8",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "70f5e932-0dc5-4c34-b7be-16cd80ec10b7",
+        "name": "Nightmarish End",
+        "layout": "normal",
+        "mana_cost": "{2}{B}",
+        "cmc": 3.0,
+        "type_line": "Instant",
+        "colors": [
+          "B"
+        ],
+        "color_identity": [
+          "B"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "9fc23f78f2c01c66183e668f9fc0b3ff8fea722b054dda2caff837d41b52cc15",
+        "reference_printing": {
+          "id": "4bab0e0a-7eb9-4422-a1d4-82cc05b4374d",
+          "set": "jou",
+          "collector_number": "76",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "bec970c8668288c25efce379f9534f6ef132d80e5cee9c0b573dc033896720e1",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "6f8bf968-0571-4582-8c04-9791e44d5df0",
+        "name": "Nyx Weaver",
+        "layout": "normal",
+        "mana_cost": "{1}{B}{G}",
+        "cmc": 3.0,
+        "type_line": "Enchantment Creature — Spider",
+        "power": "2",
+        "toughness": "3",
+        "colors": [
+          "B",
+          "G"
+        ],
+        "color_identity": [
+          "B",
+          "G"
+        ],
+        "keywords": [
+          "Reach",
+          "Mill"
+        ],
+        "oracle_text_sha256": "261c877847b9b942974e95c99c13345b29a08289aa2cf357624bc3c0ca45da68",
+        "reference_printing": {
+          "id": "0e8553cc-8f61-4022-97c9-e31183b65059",
+          "set": "jou",
+          "collector_number": "153",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "428b63aa2451e6ef94f3469fc848e9643d2e404cfaaeb8a34fe281a38887076b",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "5a20113c-7ea8-4edf-af9f-148ccd326a88",
+        "name": "Nyx-Fleece Ram",
+        "layout": "normal",
+        "mana_cost": "{1}{W}",
+        "cmc": 2.0,
+        "type_line": "Enchantment Creature — Sheep",
+        "power": "0",
+        "toughness": "5",
+        "colors": [
+          "W"
+        ],
+        "color_identity": [
+          "W"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "b7c386e113dd7d74d6b395aaed72434e8998b71a6b6231992af50e9d6f3e83df",
+        "reference_printing": {
+          "id": "98d13a98-e715-49a8-a59e-a2adfcdec70b",
+          "set": "jou",
+          "collector_number": "18",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "f1345959819f424f3e70f297b46dcbb5e92bd3b1ba2785ab5dd4519b8a88fb7b",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "799e7bb4-b03c-4568-b321-7810868bdcd7",
+        "name": "Phalanx Formation",
+        "layout": "normal",
+        "mana_cost": "{2}{W}",
+        "cmc": 3.0,
+        "type_line": "Instant",
+        "colors": [
+          "W"
+        ],
+        "color_identity": [
+          "W"
+        ],
+        "keywords": [
+          "Strive"
+        ],
+        "oracle_text_sha256": "76c5313c38a46548f7e3966616d7f2dff16499e2219af597c9bea4d1e08d414c",
+        "reference_printing": {
+          "id": "7e9aaba1-e480-4667-b3c9-d5665a3b4806",
+          "set": "jou",
+          "collector_number": "21",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "296a399dea4490a1b6b0032fe058f116de12f11ccd5e610e9fc4d5f70bcf4ef0",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "b7d05d00-1e69-4d11-bff0-c1ca2026aad6",
+        "name": "Pharika, God of Affliction",
+        "layout": "normal",
+        "mana_cost": "{1}{B}{G}",
+        "cmc": 3.0,
+        "type_line": "Legendary Enchantment Creature — God",
+        "power": "5",
+        "toughness": "5",
+        "colors": [
+          "B",
+          "G"
+        ],
+        "color_identity": [
+          "B",
+          "G"
+        ],
+        "keywords": [
+          "Indestructible"
+        ],
+        "all_parts": [
+          {
+            "id": "5910a7f2-71a7-4e85-8feb-4a0da228eb15",
+            "component": "token",
+            "name": "Snake",
+            "type_line": "Token Enchantment Creature — Snake"
+          },
+          {
+            "id": "75ec8548-5790-4eac-8780-cdd126438192",
+            "component": "combo_piece",
+            "name": "Pharika, God of Affliction",
+            "type_line": "Legendary Enchantment Creature — God"
+          }
+        ],
+        "oracle_text_sha256": "5441826c12e65d87d6652424c18e2ba741a60175ac9abb7a026c4977e5be0083",
+        "reference_printing": {
+          "id": "75ec8548-5790-4eac-8780-cdd126438192",
+          "set": "jou",
+          "collector_number": "154",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "3d02d199e393f89958d1dd360dc68161b93e6a69c5d43d09e470212b711ba014",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "79bc9b71-5b04-46b8-a9de-9e9f17936f29",
+        "name": "Pheres-Band Warchief",
+        "layout": "normal",
+        "mana_cost": "{3}{G}",
+        "cmc": 4.0,
+        "type_line": "Creature — Centaur Warrior",
+        "power": "3",
+        "toughness": "3",
+        "colors": [
+          "G"
+        ],
+        "color_identity": [
+          "G"
+        ],
+        "keywords": [
+          "Vigilance",
+          "Trample"
+        ],
+        "oracle_text_sha256": "0ce7f6bc00a689a7020bbad2a0e1f40f6a49a850c9b66b54d2cd08577f5e5259",
+        "reference_printing": {
+          "id": "8456730a-607c-44c0-b18e-0df8f35b0634",
+          "set": "jou",
+          "collector_number": "135",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "577dae535dbbe0644ce22db672fd9cf1fb8cb65110bb9058818d5d2661cb0962",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "3098626a-b786-4f54-83df-51833729c1ec",
+        "name": "Polymorphous Rush",
+        "layout": "normal",
+        "mana_cost": "{2}{U}",
+        "cmc": 3.0,
+        "type_line": "Instant",
+        "colors": [
+          "U"
+        ],
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [
+          "Strive"
+        ],
+        "oracle_text_sha256": "16c565dd011890d36b1e7f9233811962221213aeda2cbd3c1b5cc3f5b6cbcaa9",
+        "reference_printing": {
+          "id": "2ff5f703-339f-430c-b342-77bcc2c63222",
+          "set": "jou",
+          "collector_number": "46",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "2be437448072adeef59b76a216092ee14681a04068d674efd3deb271baaa45c6",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "b290a59a-5752-46bb-90be-9792b57bd467",
+        "name": "Prophetic Flamespeaker",
+        "layout": "normal",
+        "mana_cost": "{1}{R}{R}",
+        "cmc": 3.0,
+        "type_line": "Creature — Human Shaman",
+        "power": "1",
+        "toughness": "3",
+        "colors": [
+          "R"
+        ],
+        "color_identity": [
+          "R"
+        ],
+        "keywords": [
+          "Trample",
+          "Double strike"
+        ],
+        "oracle_text_sha256": "3f3b030f41840ecd6482b0ea8f7913bc075961b303c650dcc195364ec9e3b493",
+        "reference_printing": {
+          "id": "73326c79-f884-42d5-8546-3db46ce4fe52",
+          "set": "jou",
+          "collector_number": "106",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "b7881b0631ebffa34bc33cee41f1a48e110c874f7f3545fc8c40387706828dac",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "1c0a72dc-4756-4d60-b6b4-4c2c69699efd",
+        "name": "Pull from the Deep",
+        "layout": "normal",
+        "mana_cost": "{2}{U}{U}",
+        "cmc": 4.0,
+        "type_line": "Sorcery",
+        "colors": [
+          "U"
+        ],
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "c64a864c33dff946e8656669b82257d164a4aeb4195943c5d4f125599e71af31",
+        "reference_printing": {
+          "id": "a051b622-fa1d-4694-aef7-0fcdd7bff8d2",
+          "set": "jou",
+          "collector_number": "47",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "f44a05b408283875e1fd4c993d583b746a50e285922c464a2c00ec2756814353",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "ad5e2208-df68-4119-b225-a7c133b70359",
+        "name": "Quarry Colossus",
+        "layout": "normal",
+        "mana_cost": "{5}{W}{W}",
+        "cmc": 7.0,
+        "type_line": "Creature — Giant",
+        "power": "5",
+        "toughness": "6",
+        "colors": [
+          "W"
+        ],
+        "color_identity": [
+          "W"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "73794e2ffa31b9caac7ec407323b5ac7805cb5338521cff232316c21a19f7f3a",
+        "reference_printing": {
+          "id": "d921128a-ebfd-4e3c-8728-481a8c3c03f3",
+          "set": "jou",
+          "collector_number": "22",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "0e99246a45a2a96985a68baaf1e1f0e930a41fd1c8276fed448e5cba84e521e1",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "dcc5ca3f-5309-4833-bee4-f2508382ea06",
+        "name": "Ravenous Leucrocota",
+        "layout": "normal",
+        "mana_cost": "{3}{G}",
+        "cmc": 4.0,
+        "type_line": "Creature — Beast",
+        "power": "2",
+        "toughness": "4",
+        "colors": [
+          "G"
+        ],
+        "color_identity": [
+          "G"
+        ],
+        "keywords": [
+          "Vigilance",
+          "Monstrosity"
+        ],
+        "oracle_text_sha256": "706dc9513459fe022508a8fa80feaaedf4ba561dae7d1e054b33a2b50842fcc3",
+        "reference_printing": {
+          "id": "1e91524b-4885-45fc-b22d-f9e5ee55845d",
+          "set": "jou",
+          "collector_number": "136",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "c3ada7f21f0cbb8f0d0a70ed772cc591e4aaf14526ff9228babdacf1c58fc580",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "5d46b8dd-2a4a-4d9f-b4c6-2b45f05081c2",
+        "name": "Revel of the Fallen God",
+        "layout": "normal",
+        "mana_cost": "{3}{R}{R}{G}{G}",
+        "cmc": 7.0,
+        "type_line": "Sorcery",
+        "colors": [
+          "G",
+          "R"
+        ],
+        "color_identity": [
+          "G",
+          "R"
+        ],
+        "keywords": [],
+        "all_parts": [
+          {
+            "id": "831fbc86-e328-4c26-a8b2-35feb24f6430",
+            "component": "token",
+            "name": "Satyr",
+            "type_line": "Token Creature — Satyr"
+          },
+          {
+            "id": "e1d2c774-aab9-4747-af91-da792ed7cfe1",
+            "component": "combo_piece",
+            "name": "Revel of the Fallen God",
+            "type_line": "Sorcery"
+          }
+        ],
+        "oracle_text_sha256": "82198cb9187d7b817ad9a9e396a37cb2c0a31814dc8c3d06abdcd47458941f38",
+        "reference_printing": {
+          "id": "e1d2c774-aab9-4747-af91-da792ed7cfe1",
+          "set": "jou",
+          "collector_number": "155",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "89e7c550bc48d7b68aba73fec959d90d3c8bcdd7e2f2f7a80170ba083c900fbd",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "4834e6f2-1544-4e58-9092-ecc136cc0dee",
+        "name": "Reviving Melody",
+        "layout": "normal",
+        "mana_cost": "{2}{G}",
+        "cmc": 3.0,
+        "type_line": "Sorcery",
+        "colors": [
+          "G"
+        ],
+        "color_identity": [
+          "G"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "5fa15b3c1b52d61ec41c1262f60a4f3c9dbcc7742674e3c0d4c05ba08a82516f",
+        "reference_printing": {
+          "id": "49b152cc-d39f-470e-8b62-e4a833db7b88",
+          "set": "jou",
+          "collector_number": "138",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "12c1bd1ffef2829d43eb0f613b565f96f349e5ed21ad26c2843df6a8a444a72b",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "ea480035-9f1b-40c9-a3a5-ce7cd093dfcf",
+        "name": "Riddle of Lightning",
+        "layout": "normal",
+        "mana_cost": "{3}{R}{R}",
+        "cmc": 5.0,
+        "type_line": "Instant",
+        "colors": [
+          "R"
+        ],
+        "color_identity": [
+          "R"
+        ],
+        "keywords": [
+          "Scry"
+        ],
+        "oracle_text_sha256": "d8bc8699a51f5a72949d77f0f5e96231c33de5ece2dcd651ac349b48e313ce1a",
+        "reference_printing": {
+          "id": "98f4250b-4493-4054-b0b2-465f76f0c2f0",
+          "set": "jou",
+          "collector_number": "107",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "7dff47ee4997296cec24e8ac46728c1d7bdf38f8dbc212a64607618a93430d67",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "718d72c4-ad37-49b6-860a-0b921c0de978",
+        "name": "Riptide Chimera",
+        "layout": "normal",
+        "mana_cost": "{2}{U}",
+        "cmc": 3.0,
+        "type_line": "Enchantment Creature — Chimera",
+        "power": "3",
+        "toughness": "4",
+        "colors": [
+          "U"
+        ],
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [
+          "Flying"
+        ],
+        "oracle_text_sha256": "f7a489e3c6bb40fc67c18ddac2a9aa284b34784125846b7258e9f81aa6f5d2df",
+        "reference_printing": {
+          "id": "e9f88da5-b013-478a-8a0b-da9d1e8eb2c9",
+          "set": "jou",
+          "collector_number": "48",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "d8e6ae55eb800d9211964b04e43121bf7f1a75e38137488f1bdd4fbd873fff85",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "c74e7441-7563-4954-a1d3-3c0463294455",
+        "name": "Ritual of the Returned",
+        "layout": "normal",
+        "mana_cost": "{3}{B}",
+        "cmc": 4.0,
+        "type_line": "Instant",
+        "colors": [
+          "B"
+        ],
+        "color_identity": [
+          "B"
+        ],
+        "keywords": [],
+        "all_parts": [
+          {
+            "id": "20bdf00a-e7f1-42f4-997f-388f3b28bf8f",
+            "component": "combo_piece",
+            "name": "Ritual of the Returned",
+            "type_line": "Instant"
+          },
+          {
+            "id": "95c59642-575f-4356-ae1a-20b90895545b",
+            "component": "token",
+            "name": "Zombie",
+            "type_line": "Token Creature — Zombie"
+          }
+        ],
+        "oracle_text_sha256": "acd2b968a24bc570f51eefb9cb56ba4f705651153db1f726f3ee211426c8aa76",
+        "reference_printing": {
+          "id": "20bdf00a-e7f1-42f4-997f-388f3b28bf8f",
+          "set": "jou",
+          "collector_number": "80",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "28c0e053d8089701e63d9b1bcc7c829a0d0bb16963f92e2cdfeb78f663699c8c",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "ecda721d-ec5d-484b-a834-f4de96083b08",
+        "name": "Rollick of Abandon",
+        "layout": "normal",
+        "mana_cost": "{3}{R}{R}",
+        "cmc": 5.0,
+        "type_line": "Sorcery",
+        "colors": [
+          "R"
+        ],
+        "color_identity": [
+          "R"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "6bdf48a43b0f41bf985b2bfa5ad3a5c42c07f6149143864f267ac346046109b3",
+        "reference_printing": {
+          "id": "3f1a80c4-8119-437d-bf5b-549c5679c90a",
+          "set": "jou",
+          "collector_number": "108",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "dbf234e1feb74272802367438730468041266755a63045d2b9dd48ed8c76bbe0",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "bc8b2b89-7118-4662-beda-9108cd08491b",
+        "name": "Rouse the Mob",
+        "layout": "normal",
+        "mana_cost": "{R}",
+        "cmc": 1.0,
+        "type_line": "Instant",
+        "colors": [
+          "R"
+        ],
+        "color_identity": [
+          "R"
+        ],
+        "keywords": [
+          "Strive"
+        ],
+        "oracle_text_sha256": "b6768c593524a8fde1d418d720ba64dc7944e57c40e59ba1a833435f763f5f18",
+        "reference_printing": {
+          "id": "64a07e7d-e203-4ecd-98bf-f8ef08c38d78",
+          "set": "jou",
+          "collector_number": "109",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "335c11a58647a819fe5c54f991f6caf6b7e1e8de2484110fa42bc43ee181d1b3",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "bdbf70da-af38-4827-9b8b-39f553ebd34a",
+        "name": "Sage of Hours",
+        "layout": "normal",
+        "mana_cost": "{1}{U}",
+        "cmc": 2.0,
+        "type_line": "Creature — Human Wizard",
+        "power": "1",
+        "toughness": "1",
+        "colors": [
+          "U"
+        ],
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [
+          "Heroic"
+        ],
+        "oracle_text_sha256": "dd9779b7bf985e2ac797056fd2a8692925f34b6af85e4bced764e755c17ea213",
+        "reference_printing": {
+          "id": "8cb55caf-fc95-40dc-80af-5144f94333ee",
+          "set": "jou",
+          "collector_number": "50",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "7a0470ddf88ce0d175cad7bac26943b0529f654ccc3c5153dc5b0839c623d0ef",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "57308fc8-8915-4211-a5fd-9363caea9ab9",
+        "name": "Scourge of Fleets",
+        "layout": "normal",
+        "mana_cost": "{5}{U}{U}",
+        "cmc": 7.0,
+        "type_line": "Creature — Kraken",
+        "power": "6",
+        "toughness": "6",
+        "colors": [
+          "U"
+        ],
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "f19aee276b75d47fd4e910f2f8df00b92d55c6328e2c29bdd6c35f4ecc52a174",
+        "reference_printing": {
+          "id": "0aaf1de7-1476-4f8d-b8b3-67675891df23",
+          "set": "jou",
+          "collector_number": "51",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "f4e0104a46fadb0ece567a627d6b55f9163445f63f15a2891dc2ae5c787243f0",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "755e2f3e-bb32-4902-af8d-d80f9899c69f",
+        "name": "Setessan Tactics",
+        "layout": "normal",
+        "mana_cost": "{1}{G}",
+        "cmc": 2.0,
+        "type_line": "Instant",
+        "colors": [
+          "G"
+        ],
+        "color_identity": [
+          "G"
+        ],
+        "keywords": [
+          "Fight",
+          "Strive"
+        ],
+        "oracle_text_sha256": "adffddf012300542fb5b814dfae8191b0cf82cf182b992679fcfed6eab17693b",
+        "reference_printing": {
+          "id": "385a1939-15e5-4f13-b01b-7cdc6835da2a",
+          "set": "jou",
+          "collector_number": "140",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "2c9d8524ef2774e74d53d850905a2ef7ab4e4c32e0f9db3424f51efbcb6f73b1",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "0f7d76a9-3f47-4cfa-882b-1790256d15b2",
+        "name": "Sightless Brawler",
+        "layout": "normal",
+        "mana_cost": "{1}{W}",
+        "cmc": 2.0,
+        "type_line": "Enchantment Creature — Human Warrior",
+        "power": "3",
+        "toughness": "2",
+        "colors": [
+          "W"
+        ],
+        "color_identity": [
+          "W"
+        ],
+        "keywords": [
+          "Bestow"
+        ],
+        "oracle_text_sha256": "04d122401700eee7182ee140926987e4a239a26395a3dfe281b14f19f9e64be1",
+        "reference_printing": {
+          "id": "7e2fcd27-c068-468f-9825-2825c0cf217d",
+          "set": "jou",
+          "collector_number": "24",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "7814ed25bed16380cccbe970ffaeb88c555d1c2048aa2ad5384aed274e4cea46",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "3c2de008-5747-49c0-89c1-83331cb55896",
+        "name": "Silence the Believers",
+        "layout": "normal",
+        "mana_cost": "{2}{B}{B}",
+        "cmc": 4.0,
+        "type_line": "Instant",
+        "colors": [
+          "B"
+        ],
+        "color_identity": [
+          "B"
+        ],
+        "keywords": [
+          "Strive"
+        ],
+        "oracle_text_sha256": "4d3b7de2a331c6eaf410f51db72c6d3a92a83af000f0ecfb612fca7a46519af1",
+        "reference_printing": {
+          "id": "d6dc2bd1-a980-4eab-8bb3-1ce28c3f9ef4",
+          "set": "jou",
+          "collector_number": "82",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "0b314ba6f6de5adeecb78fdfc70c52b3b98a4c621cb7fdd4dea0d6d9618c9649",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "13d34f21-f0ce-4e59-ac3e-6635bf7292d3",
+        "name": "Skybind",
+        "layout": "normal",
+        "mana_cost": "{3}{W}{W}",
+        "cmc": 5.0,
+        "type_line": "Enchantment",
+        "colors": [
+          "W"
+        ],
+        "color_identity": [
+          "W"
+        ],
+        "keywords": [
+          "Constellation"
+        ],
+        "oracle_text_sha256": "adcb270f48a7b15c92092f4d168784507d49a1740454fa100bc52f94f044df93",
+        "reference_printing": {
+          "id": "91e3117a-0955-47fc-81c0-7a662c8c487f",
+          "set": "jou",
+          "collector_number": "25",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "f45f013185d521380fbcd2accc55e9a7fc485dbfab4682b2167fb3a222943ba4",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "3319b2df-7354-44b5-afa1-b9bc4a577254",
+        "name": "Solidarity of Heroes",
+        "layout": "normal",
+        "mana_cost": "{1}{G}",
+        "cmc": 2.0,
+        "type_line": "Instant",
+        "colors": [
+          "G"
+        ],
+        "color_identity": [
+          "G"
+        ],
+        "keywords": [
+          "Double",
+          "Strive"
+        ],
+        "oracle_text_sha256": "d7b67ee46e8fa4aa887ecbe3d6353268e5003f9a7eadec929d32cf77b023b094",
+        "reference_printing": {
+          "id": "9ba88e10-d306-44df-bdbf-f5ba85887fe8",
+          "set": "jou",
+          "collector_number": "141",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "a52a066e7eb6c35698ddccf0e86cf401f8ba3f841d2ebbbddac0076ae194e460",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "52289774-d292-4028-91fb-8826fa004dc8",
+        "name": "Spawn of Thraxes",
+        "layout": "normal",
+        "mana_cost": "{5}{R}{R}",
+        "cmc": 7.0,
+        "type_line": "Creature — Dragon",
+        "power": "5",
+        "toughness": "5",
+        "colors": [
+          "R"
+        ],
+        "color_identity": [
+          "R"
+        ],
+        "keywords": [
+          "Flying"
+        ],
+        "oracle_text_sha256": "be6994d13db580df32c940e2575ebfc5cb74d26388d66a86830187beeecf0660",
+        "reference_printing": {
+          "id": "e13aa40e-c626-486d-8abc-10aa68542c5b",
+          "set": "jou",
+          "collector_number": "112",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "f063a6c0219cc6b20cfb920343d5cc6c83b55a7df2790b59ec8e822deeb1bf66",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "de0edcc8-1595-4dbb-ac8a-46dcd96299cb",
+        "name": "Spirespine",
+        "layout": "normal",
+        "mana_cost": "{2}{G}",
+        "cmc": 3.0,
+        "type_line": "Enchantment Creature — Beast",
+        "power": "4",
+        "toughness": "1",
+        "colors": [
+          "G"
+        ],
+        "color_identity": [
+          "G"
+        ],
+        "keywords": [
+          "Bestow"
+        ],
+        "oracle_text_sha256": "dd281d6a024143fd089efd83df41fc8d0c858e8e5699d54c14dd4f7586625d1d",
+        "reference_printing": {
+          "id": "ac71491f-3027-4257-a18f-ba4de6041feb",
+          "set": "jou",
+          "collector_number": "142",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "cef8ff831fd4e163704a87ca3e320c8f3954339572a38629895af8a42bca3466",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "aab5f76b-1eb0-4fbc-ab01-593161083c16",
+        "name": "Spite of Mogis",
+        "layout": "normal",
+        "mana_cost": "{R}",
+        "cmc": 1.0,
+        "type_line": "Sorcery",
+        "colors": [
+          "R"
+        ],
+        "color_identity": [
+          "R"
+        ],
+        "keywords": [
+          "Scry"
+        ],
+        "oracle_text_sha256": "1467109eb20e02ab666686905e7a7ac4e9c4462279cb84653b4184d44b97c174",
+        "reference_printing": {
+          "id": "5676d255-707e-4621-a0df-3305f999f124",
+          "set": "jou",
+          "collector_number": "113",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "8027726f4eed658c5473121c99aca95d6b14ff37bd5c31f8f1294e6b12fcf241",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "25a20f94-1703-4bcd-862d-f2db7014ba90",
+        "name": "Spiteful Blow",
+        "layout": "normal",
+        "mana_cost": "{4}{B}{B}",
+        "cmc": 6.0,
+        "type_line": "Sorcery",
+        "colors": [
+          "B"
+        ],
+        "color_identity": [
+          "B"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "ef405643bc9490eae1f2178715b2570354175f8d328b081caa62afd6b03f7556",
+        "reference_printing": {
+          "id": "fafaa798-e534-4cd0-b369-9e767a02fe3d",
+          "set": "jou",
+          "collector_number": "83",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "225c2855473b2bd6b72cc56bfe72fae8b4ba3a1b4c4eec4895b7cd0795415c28",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "662a2158-4176-4b4a-be6a-13f4501d22f9",
+        "name": "Squelching Leeches",
+        "layout": "normal",
+        "mana_cost": "{2}{B}{B}",
+        "cmc": 4.0,
+        "type_line": "Creature — Leech",
+        "power": "*",
+        "toughness": "*",
+        "colors": [
+          "B"
+        ],
+        "color_identity": [
+          "B"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "0e09e3e0570322ece8197cfae61dcc105309fc57ea363fc5ab5eb3a27a1184b9",
+        "reference_printing": {
+          "id": "af3fff48-ebc9-4fca-a098-77d973e7d238",
+          "set": "jou",
+          "collector_number": "84",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "50eee49172c06073187053eed87f4f3da9b497b965b08f18486b67a4c66f7a1a",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "b2c840a7-24b4-4ae3-a13f-ed524e18d488",
+        "name": "Starfall",
+        "layout": "normal",
+        "mana_cost": "{4}{R}",
+        "cmc": 5.0,
+        "type_line": "Instant",
+        "colors": [
+          "R"
+        ],
+        "color_identity": [
+          "R"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "3ceba61583105906ac94ff9607ca023bbdfc70f732f91411a4902ef498bc9ba6",
+        "reference_printing": {
+          "id": "13921f0d-f163-4275-b025-045c1ccd99e5",
+          "set": "jou",
+          "collector_number": "114",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "74277a3946fd5ca21d53f58686f1106aba04e29cb2003f2a25337fb3cb01255c",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "ecfa6791-938a-4159-92bf-ff2b0ce69523",
+        "name": "Stonewise Fortifier",
+        "layout": "normal",
+        "mana_cost": "{1}{W}",
+        "cmc": 2.0,
+        "type_line": "Creature — Human Wizard",
+        "power": "2",
+        "toughness": "2",
+        "colors": [
+          "W"
+        ],
+        "color_identity": [
+          "W"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "8fa36fd31cffcabad0ec0dc6fe67a728e0bd33afabfb3c48c3c06c5b9dd1fb3d",
+        "reference_printing": {
+          "id": "4b1cd291-92a0-4f0f-b73a-64fc498da1ef",
+          "set": "jou",
+          "collector_number": "27",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "06b5181d4516ab6a172b79c8edd131ed538ec0fbca09be8127db753ac51c918c",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "fccc57f6-2555-4ab3-b85a-83b524abe892",
+        "name": "Stormchaser Chimera",
+        "layout": "normal",
+        "mana_cost": "{2}{U}{R}",
+        "cmc": 4.0,
+        "type_line": "Creature — Chimera",
+        "power": "2",
+        "toughness": "3",
+        "colors": [
+          "R",
+          "U"
+        ],
+        "color_identity": [
+          "R",
+          "U"
+        ],
+        "keywords": [
+          "Scry",
+          "Flying"
+        ],
+        "oracle_text_sha256": "cca57d367ae9737ab826e345d78402e68150aea8e6bbb756c9085c547b714ccf",
+        "reference_printing": {
+          "id": "db6621dd-7220-4b53-a30f-7dd05b2e0134",
+          "set": "jou",
+          "collector_number": "156",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "1fd016efebc2e2836c90397584691d40611b6d5517ca501315b6db5c4a616240",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "23643af9-00b7-45e1-8471-7031d08bbe30",
+        "name": "Strength from the Fallen",
+        "layout": "normal",
+        "mana_cost": "{1}{G}",
+        "cmc": 2.0,
+        "type_line": "Enchantment",
+        "colors": [
+          "G"
+        ],
+        "color_identity": [
+          "G"
+        ],
+        "keywords": [
+          "Constellation"
+        ],
+        "oracle_text_sha256": "2536e2e262d6fe0e26f048a19b9b5a44bae37e8fd08892089957e7c51d51d3b1",
+        "reference_printing": {
+          "id": "c76b3a8e-3cbb-47c4-9535-dfdeece7ee02",
+          "set": "jou",
+          "collector_number": "143",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "9b93252c9ecc36e20e71249ef9053d1c7b562ebcae690675e561fb143797f134",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "9d09697f-8c5c-4bf9-811f-2f847ee374f0",
+        "name": "Swarmborn Giant",
+        "layout": "normal",
+        "mana_cost": "{2}{G}{G}",
+        "cmc": 4.0,
+        "type_line": "Creature — Giant",
+        "power": "6",
+        "toughness": "6",
+        "colors": [
+          "G"
+        ],
+        "color_identity": [
+          "G"
+        ],
+        "keywords": [
+          "Monstrosity"
+        ],
+        "oracle_text_sha256": "bd59a125e0da890a365411d8c233b6e03080097f1c95517e70d380f4c1c7db03",
+        "reference_printing": {
+          "id": "84a3ddf9-b682-4691-bb1d-abd1d3486f59",
+          "set": "jou",
+          "collector_number": "144",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "86e2751dbf026bce54ed4bb5f23e2f44b9ce34fa5a27dab8147583d417d539ee",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "fb3b365b-eb8c-4695-bfd6-88060ad20741",
+        "name": "Thassa's Ire",
+        "layout": "normal",
+        "mana_cost": "{U}",
+        "cmc": 1.0,
+        "type_line": "Enchantment",
+        "colors": [
+          "U"
+        ],
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "38208077a969c9cec385ffa22cec11d3cb1690986f951e95a3e5d4099e1ab266",
+        "reference_printing": {
+          "id": "4cc6245f-c60f-4674-8c6d-24fe3b78e00e",
+          "set": "jou",
+          "collector_number": "54",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "9e59d056a337447d7e0e774920168785d00b84f8117bd80989172197cdeb2a86",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "d97c4bca-6433-4cb0-b63a-fdf8360fc29c",
+        "name": "Thoughtrender Lamia",
+        "layout": "normal",
+        "mana_cost": "{4}{B}{B}",
+        "cmc": 6.0,
+        "type_line": "Enchantment Creature — Lamia",
+        "power": "5",
+        "toughness": "3",
+        "colors": [
+          "B"
+        ],
+        "color_identity": [
+          "B"
+        ],
+        "keywords": [
+          "Constellation"
+        ],
+        "oracle_text_sha256": "bb0f904eda40743d14757ee1f83a05eee8760415a1bcf1594a544780b29360af",
+        "reference_printing": {
+          "id": "69799971-6e24-4b90-ba72-44c6393fc3c4",
+          "set": "jou",
+          "collector_number": "85",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "62509a9729df5d670f951a0a3c1e18afa95cabb75c6b95757ab975c316907d7d",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "0fd11de4-2dfd-4345-b3cb-d7d65e11c6d9",
+        "name": "Triton Cavalry",
+        "layout": "normal",
+        "mana_cost": "{3}{U}",
+        "cmc": 4.0,
+        "type_line": "Creature — Merfolk Soldier",
+        "power": "2",
+        "toughness": "4",
+        "colors": [
+          "U"
+        ],
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [
+          "Heroic"
+        ],
+        "oracle_text_sha256": "638aef94a58980e47d0131774375b4fc48d501c6014cd88d23a620f0258de907",
+        "reference_printing": {
+          "id": "4b9b6c6b-35f8-4c8a-aa29-ae71d5166121",
+          "set": "jou",
+          "collector_number": "55",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "f22dab27e21eea47b3926ff080e22b6dec08d2260aed497a44b282d1509fa9dc",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "83cf1169-5853-4332-b897-7b17d72d76ab",
+        "name": "Twinflame",
+        "layout": "normal",
+        "mana_cost": "{1}{R}",
+        "cmc": 2.0,
+        "type_line": "Sorcery",
+        "colors": [
+          "R"
+        ],
+        "color_identity": [
+          "R"
+        ],
+        "keywords": [
+          "Strive"
+        ],
+        "all_parts": [
+          {
+            "id": "207128b3-2de3-495a-bf29-eec50c3bd752",
+            "component": "combo_piece",
+            "name": "Twinflame",
+            "type_line": "Sorcery"
+          },
+          {
+            "id": "2115c141-f2fb-4bfd-a8b5-2943bad9f418",
+            "component": "token",
+            "name": "Copy",
+            "type_line": "Token"
+          }
+        ],
+        "oracle_text_sha256": "a28f1c6ca0573300b19af3c9be8d1c00c55172642698dfa1bcc22dca562b9816",
+        "reference_printing": {
+          "id": "207128b3-2de3-495a-bf29-eec50c3bd752",
+          "set": "jou",
+          "collector_number": "115",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "cc745479f8efffba85a5cec00714fcc5ebdf41e0a02eeedf41b5c84e811da6f6",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "ae06e0e5-8a42-4d1f-a629-94152e5f1fe6",
+        "name": "Underworld Coinsmith",
+        "layout": "normal",
+        "mana_cost": "{W}{B}",
+        "cmc": 2.0,
+        "type_line": "Enchantment Creature — Human Cleric",
+        "power": "2",
+        "toughness": "2",
+        "colors": [
+          "B",
+          "W"
+        ],
+        "color_identity": [
+          "B",
+          "W"
+        ],
+        "keywords": [
+          "Constellation"
+        ],
+        "oracle_text_sha256": "d4563ab64496fa68ffda13ede40d32ac1861cd3411babb80de54c8311f9d95bb",
+        "reference_printing": {
+          "id": "ea5346e3-3fe4-47ea-a184-e237091cc4a1",
+          "set": "jou",
+          "collector_number": "157",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "37ad5cc39df56f92a1dd32a76aed2beb464f29a35e767ced4300dd19a84cb386",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "6c73e533-9ed1-4df0-af12-c0174c0b52b9",
+        "name": "Whitewater Naiads",
+        "layout": "normal",
+        "mana_cost": "{3}{U}{U}",
+        "cmc": 5.0,
+        "type_line": "Enchantment Creature — Nymph",
+        "power": "4",
+        "toughness": "4",
+        "colors": [
+          "U"
+        ],
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [
+          "Constellation"
+        ],
+        "oracle_text_sha256": "2fa82764d816a45cd60efe825de6770ae700d6f279882624b63f67c80cbba222",
+        "reference_printing": {
+          "id": "3f61c85c-03cf-411a-aa66-cbe178aeaa02",
+          "set": "jou",
+          "collector_number": "58",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "0698e732f328ae416a4b29d545bc67bfcd885f41239681e6a466962e95aa8cbc",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "2e6be9ad-d726-4598-92a7-1ba7eda317a5",
+        "name": "Wildfire Cerberus",
+        "layout": "normal",
+        "mana_cost": "{4}{R}",
+        "cmc": 5.0,
+        "type_line": "Creature — Dog",
+        "power": "4",
+        "toughness": "3",
+        "colors": [
+          "R"
+        ],
+        "color_identity": [
+          "R"
+        ],
+        "keywords": [
+          "Monstrosity"
+        ],
+        "oracle_text_sha256": "fc249ee4bf281cc269db38983df783853a43d68f49f9b4f5b4a39c765f2a62cb",
+        "reference_printing": {
+          "id": "d7a26c23-abb9-41c3-aea1-bb241093119d",
+          "set": "jou",
+          "collector_number": "116",
+          "released_at": "2014-05-02"
+        }
+      }
+    },
+    {
+      "facts_sha256": "8db1df1422bf64c84b31e0632f64726d7da1a74c4ec537d60771cbadd4a3b643",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Ajou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
+      "facts": {
+        "oracle_id": "face0a43-6604-4508-b511-81ab0bef7b18",
+        "name": "Worst Fears",
+        "layout": "normal",
+        "mana_cost": "{7}{B}",
+        "cmc": 8.0,
+        "type_line": "Sorcery",
+        "colors": [
+          "B"
+        ],
+        "color_identity": [
+          "B"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "4927cd65f93d71e989511d75233396039a833606be236410f1bc71c86cd6c44e",
+        "reference_printing": {
+          "id": "8f4e21ac-4f3e-4a3e-83c0-0a59a1b84020",
+          "set": "jou",
+          "collector_number": "87",
+          "released_at": "2014-05-02"
+        }
+      }
     }
   ]
 }

@@ -430,6 +430,19 @@ impl Game {
             auto_tap::limits::hand_off();
         }
         let originals = std::mem::take(&mut self.state.pending_triggers);
+        // A single counter event can contribute a full counter quantity of
+        // independently targetable triggers. Reject unrepresentable batches
+        // before assigning any of their identities or cloning the packets.
+        let total = originals
+            .iter()
+            .try_fold(originals.len(), |n, item| {
+                n.checked_add(item.additional_triggers)
+            })
+            .capacity("trigger count exhausted");
+        self.state
+            .pending_triggers
+            .try_reserve(total)
+            .capacity("trigger batch allocation exhausted");
         for mut item in originals {
             let extra = std::mem::take(&mut item.additional_triggers);
             for _ in 0..extra {

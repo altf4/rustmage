@@ -1,0 +1,48 @@
+{
+  "name": "@token/jou-satyr",
+  "catalogue_id": 19576,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "7ccc758e04063c8526554d2ff4ea7a860fcc0448e0eee9d28a6d8aadbbc4e242",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage/src/main/java/mage/game/permanent/token/XenagosSatyrToken.java",
+  "java_sha256": "3c69ef066e08305860c37cae445b74564e503072937c873433f85c5dd0b2bc64",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/HasteAbility.java",
+      "sha256": "259dc3ba82dbcd795628254f1b6460092901fb27bf66d4de1158b9e979994fc1"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/release-notes-2014-04-23",
+  "scryfall_reference": {
+    "scryfall_id": "831fbc86-e328-4c26-a8b2-35feb24f6430",
+    "set": "tclb",
+    "collector_number": "46",
+    "uri": "https://scryfall.com/card/tclb/46/satyr?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/831fbc86-e328-4c26-a8b2-35feb24f6430",
+    "type_line": "Token Creature — Satyr",
+    "source_page": "https://api.scryfall.com/cards/831fbc86-e328-4c26-a8b2-35feb24f6430",
+    "response_sha256": "4a7d7b3d29126aff1a0b65546b7aee6fdebcb3d0081d58ce37874b48484a1202",
+    "oracle_text_sha256": "de3b46da4da8a98c381a34e6ef1326411f01962e4bb094b007055b41e1d37ce4"
+  },
+  "complete": true,
+  "rules_tests": [
+    "jou_green_monsters_cards::revel_creates_four_hasty_satyrs_that_can_immediately_attack"
+  ]
+}

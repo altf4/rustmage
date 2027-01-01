@@ -102,7 +102,7 @@ struct Layers {
     recipes: Option<Vec<usize>>,
     named_counters: Option<Vec<usize>>,
     attachments: Option<Rc<linear::IdMap<Vec<CardId>>>>,
-    protection_rows: Option<Rc<linear::IdMap<Vec<usize>>>>,
+    recipient_grants: Option<Rc<RecipientGrants>>,
     animations_by_recipient: Option<ExactRecipientRows>,
     characteristic_attachments: Option<ExactRecipientRows>,
     source_linked_characteristics: Option<ExactRecipientRows>,
@@ -130,10 +130,10 @@ struct Layers {
     battlefield_graveyard_entries: Option<linear::IdSet>,
     ignores_defender: Option<linear::IdSet>,
     cannot_block: Option<linear::IdSet>,
-    static_attack_requirements: Option<Rc<combat_restrictions::StaticAttackRequirements>>,
+    static_combat_requirements: Option<Rc<combat_restrictions::StaticCombatRequirements>>,
     static_block_rules: Option<Rc<blocking::StaticBlockRules>>,
     flying_attack_restrictions: Option<FlyingAttackRestrictions>,
-    target_cost_index: [Option<Rc<target_costs::TargetCostIndex>>; 2],
+    target_cost_index: [Option<Rc<target_costs::TargetCostIndex>>; 4],
     contributors: Option<Rc<characteristic_query::ContributorProviders>>,
     damage_prohibitions: Option<DamageProhibitions>,
     creature_subtype_sources: Option<Rc<CreatureSubtypeSources>>,
@@ -235,7 +235,7 @@ pub(super) fn during_visit<T>(
             recipes: None,
             named_counters: None,
             attachments: None,
-            protection_rows: None,
+            recipient_grants: None,
             animations_by_recipient: None,
             characteristic_attachments: None,
             source_linked_characteristics: None,
@@ -263,10 +263,10 @@ pub(super) fn during_visit<T>(
             battlefield_graveyard_entries: None,
             ignores_defender: None,
             cannot_block: None,
-            static_attack_requirements: None,
+            static_combat_requirements: None,
             static_block_rules: None,
             flying_attack_restrictions: None,
-            target_cost_index: [None, None],
+            target_cost_index: Default::default(),
             contributors: None,
             damage_prohibitions: None,
             creature_subtype_sources: None,
@@ -502,11 +502,26 @@ pub(super) fn contributor_providers<W: CharacteristicWorld + ?Sized>(
 }
 
 pub(super) fn target_cost_index(game: &Game, actor: Player) -> Rc<target_costs::TargetCostIndex> {
-    let seat = actor.index();
+    target_cost_index_for_spell(game, actor, None)
+}
+
+/// The only spell-specific price class in this index is instant or sorcery.
+/// Abilities and other spells share the ordinary rates for this seat.
+pub(super) fn target_cost_index_for_spell(
+    game: &Game,
+    actor: Player,
+    spell: Option<Card>,
+) -> Rc<target_costs::TargetCostIndex> {
+    let instant_sorcery = spell.is_some_and(|card| CastFilter::InstantSorcery.matches(card));
+    let seat = actor.index() + 2 * usize::from(instant_sorcery);
     if let Some(taxes) = current(game, |layers| layers.target_cost_index[seat].clone()).flatten() {
         return taxes;
     }
-    let taxes = Rc::new(target_costs::TargetCostIndex::new(game, actor));
+    let taxes = Rc::new(target_costs::TargetCostIndex::new(
+        game,
+        actor,
+        instant_sorcery,
+    ));
     current(game, |layers| {
         layers.target_cost_index[seat] = Some(Rc::clone(&taxes));
     });
@@ -548,7 +563,12 @@ struct CreatureSubtypeSources {
 fn creature_subtype_sources_for_world<W: CharacteristicWorld + ?Sized>(
     world: &W,
 ) -> Rc<CreatureSubtypeSources> {
-    current(world, |layers| layers.creature_subtype_sources.clone())
+    // A characteristic query and a tap overlay preserve the static
+    // inventory, controllers, entry choices and provider timestamps. Only
+    // share this list, never the result of applying it to a recipient.
+    let owner = world.characteristic_row_owner();
+    owner
+        .and_then(|owner| current_owner(owner, |layers| layers.creature_subtype_sources.clone()))
         .flatten()
         .unwrap_or_else(|| {
             let mut facts = CreatureSubtypeSources {
@@ -621,9 +641,11 @@ fn creature_subtype_sources_for_world<W: CharacteristicWorld + ?Sized>(
                 }
             }
             let facts = Rc::new(facts);
-            current(world, |layers| {
-                layers.creature_subtype_sources = Some(Rc::clone(&facts));
-            });
+            if let Some(owner) = owner {
+                current_owner(owner, |layers| {
+                    layers.creature_subtype_sources = Some(Rc::clone(&facts));
+                });
+            }
             facts
         })
 }
@@ -673,16 +695,16 @@ pub(super) fn creature_subtype_sources<W: CharacteristicWorld + ?Sized>(
     })
 }
 
-pub(super) fn static_attack_requirements(
+pub(super) fn static_combat_requirements(
     game: &Game,
-) -> Rc<combat_restrictions::StaticAttackRequirements> {
-    if let Some(rules) = current(game, |layers| layers.static_attack_requirements.clone()).flatten()
+) -> Rc<combat_restrictions::StaticCombatRequirements> {
+    if let Some(rules) = current(game, |layers| layers.static_combat_requirements.clone()).flatten()
     {
         return rules;
     }
-    let rules = Rc::new(combat_restrictions::StaticAttackRequirements::new(game));
+    let rules = Rc::new(combat_restrictions::StaticCombatRequirements::new(game));
     current(game, |layers| {
-        layers.static_attack_requirements = Some(Rc::clone(&rules));
+        layers.static_combat_requirements = Some(Rc::clone(&rules));
     });
     rules
 }
@@ -756,47 +778,159 @@ pub(super) fn attached_objects<W: CharacteristicWorld + ?Sized>(
     })
 }
 
-/// A target search may inspect every permanent in the same immutable visit.
-/// Index protection grants once by exact recipient, leaving the layer and
-/// source checks to the caller. Never rescan unrelated activation grants.
+/// Immutable row positions, never a cache of layer-six availability. An
+/// Equipment activation belongs to the provider while its bonus applies to
+/// the bearer, so these two lookups intentionally have different keys.
+#[derive(Default)]
+pub(super) struct RecipientGrants {
+    activations: linear::IdMap<Vec<usize>>,
+    controlled_mana: Vec<usize>,
+    protection: linear::IdMap<Vec<usize>>,
+    stats: linear::IdMap<Vec<usize>>,
+    equipment: linear::IdMap<Vec<usize>>,
+    combat: linear::IdMap<Vec<usize>>,
+}
+
+#[cfg(feature = "test-support")]
+thread_local! {
+    static RECIPIENT_GRANT_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
+#[cfg(feature = "test-support")]
+impl Game {
+    pub fn take_recipient_grant_rows() -> usize {
+        RECIPIENT_GRANT_ROWS.replace(0)
+    }
+}
+
+pub(super) fn recipient_grants<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+) -> Option<Rc<RecipientGrants>> {
+    let rows = world
+        .game()
+        .state
+        .self_granted_abilities
+        .as_deref()
+        .filter(|rows| !rows.is_empty())?;
+    let owner = world.characteristic_row_owner();
+    if let Some(index) = owner
+        .and_then(|owner| current_owner(owner, |layers| layers.recipient_grants.clone()))
+        .flatten()
+    {
+        return Some(index);
+    }
+    // Build outside the scope borrow. Projections can read other indexes
+    // when resolving an Equipment's current attachment.
+    #[cfg(feature = "test-support")]
+    RECIPIENT_GRANT_ROWS.set(RECIPIENT_GRANT_ROWS.get().saturating_add(rows.len()));
+    let mut index = RecipientGrants::default();
+    for (position, row) in rows.iter().enumerate() {
+        use SelfGrantedAbilityKind::*;
+        let key = linear::identity(Some(row.recipient));
+        if row.kind.activation().is_some() {
+            index.activations.entry(key).push(position);
+        }
+        match row.kind {
+            ControlledPermanentTapMana { .. } => index.controlled_mana.push(position),
+            ProtectionFrom(_) => index.protection.entry(key).push(position),
+            ControllerHandPower
+            | ControllerLandStats
+            | SourceCounterStats(_)
+            | ControllerArtifactBonus => {
+                index.stats.entry(key).push(position);
+            }
+            EquipAndBoost { .. } => {
+                if let Some(host) = world.object(row.recipient.card).attached_to {
+                    index
+                        .equipment
+                        .entry(linear::identity(Some(host)))
+                        .push(position);
+                }
+            }
+            AttacksEachCombat | CombatDamageAsUnblocked => index.combat.entry(key).push(position),
+            _ => {}
+        }
+    }
+    let index = Rc::new(index);
+    if let Some(owner) = owner {
+        current_owner(owner, |layers| {
+            layers.recipient_grants = Some(Rc::clone(&index))
+        });
+    }
+    Some(index)
+}
+
+fn grant_rows(
+    game: &Game,
+    index: Option<Rc<RecipientGrants>>,
+    select: impl Fn(&RecipientGrants) -> Option<&Vec<usize>>,
+) -> impl Iterator<Item = &self_granted::Row> {
+    let rows = game.state.self_granted_abilities.as_deref();
+    let mut next = 0;
+    std::iter::from_fn(move || {
+        let position = *select(index.as_deref()?)?.get(next)?;
+        next += 1;
+        rows?.get(position)
+    })
+}
+
+/// Each activation keeps acquisition order. Duration and ability loss are
+/// evaluated by the caller in its own layer or payment projection.
+pub(super) fn activation_grants<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    recipient: Option<ObjectRef>,
+) -> impl Iterator<Item = &self_granted::Row> {
+    grant_rows(
+        world.game(),
+        recipient_grants(world),
+        move |index| match recipient {
+            Some(_) => index.activations.get(linear::identity(recipient)),
+            None => Some(&index.controlled_mana),
+        },
+    )
+}
+
+pub(super) fn combat_grants(
+    game: &Game,
+    recipient: ObjectRef,
+) -> impl Iterator<Item = &self_granted::Row> {
+    let key = linear::identity(Some(recipient));
+    grant_rows(game, recipient_grants(game), move |index| {
+        index.combat.get(key)
+    })
+}
+
+pub(super) fn stat_grants(
+    game: &Game,
+    index: Option<Rc<RecipientGrants>>,
+    recipient: ObjectRef,
+    equipment: bool,
+) -> impl Iterator<Item = &self_granted::Row> {
+    let key = linear::identity(Some(recipient));
+    grant_rows(game, index, move |index| {
+        if equipment {
+            index.equipment.get(key)
+        } else {
+            index.stats.get(key)
+        }
+    })
+}
+
 pub(super) fn protection_grants<W: CharacteristicWorld + ?Sized>(
     world: &W,
     recipient: ObjectRef,
 ) -> impl Iterator<Item = (u64, crate::cards::ProtectionQuality)> + '_ {
-    let rows = world.game().state.self_granted_abilities.as_ref();
-    let index = rows.filter(|rows| !rows.is_empty()).map(|rows| {
-        current(world, |layers| layers.protection_rows.clone())
-            .flatten()
-            .unwrap_or_else(|| {
-                let mut index = linear::IdMap::<Vec<usize>>::default();
-                for (position, row) in rows.iter().enumerate() {
-                    if matches!(row.kind, SelfGrantedAbilityKind::ProtectionFrom(_))
-                        && row
-                            .expires_turn
-                            .is_none_or(|turn| turn == world.game().state.turn)
-                    {
-                        index
-                            .entry(linear::identity(Some(row.recipient)))
-                            .push(position);
-                    }
-                }
-                let index = Rc::new(index);
-                current(world, |layers| {
-                    layers.protection_rows = Some(Rc::clone(&index))
-                });
-                index
-            })
-    });
     let key = linear::identity(Some(recipient));
-    let mut next = 0;
-    std::iter::from_fn(move || {
-        let pos = *index.as_ref()?.get(key)?.get(next)?;
-        next += 1;
-        let row = &rows?[pos];
+    grant_rows(world.game(), recipient_grants(world), move |index| {
+        index.protection.get(key)
+    })
+    .filter_map(move |row| {
         let SelfGrantedAbilityKind::ProtectionFrom(quality) = row.kind else {
             unreachable!()
         };
-        Some((row.timestamp, quality))
+        row.expires_turn
+            .is_none_or(|turn| turn == world.game().state.turn)
+            .then_some((row.timestamp, quality))
     })
 }
 

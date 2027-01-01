@@ -1,0 +1,870 @@
+{
+  "decks": [
+    {
+      "id": "fleet",
+      "name": "Launch the Fleet",
+      "size": 60,
+      "cards": [
+        {
+          "name": "Mana Confluence",
+          "oracle_id": "d0ee5bdc-2b69-4b73-9a20-ffcc18783b29",
+          "count": 4
+        },
+        {
+          "name": "Temple of Epiphany",
+          "oracle_id": "79f94050-d850-41ca-b1db-5ae0cf743f0a",
+          "count": 4
+        },
+        {
+          "name": "Temple of Malady",
+          "oracle_id": "dc55421f-dee8-4263-9df0-2365df5f14bb",
+          "count": 4
+        },
+        {
+          "name": "Ajani's Presence",
+          "oracle_id": "925a0b9b-a1fa-4aad-89d9-e2698ac3582f",
+          "count": 4
+        },
+        {
+          "name": "Lagonna-Band Trailblazer",
+          "oracle_id": "09cc0faa-71d7-428b-9fc4-5ba09e244e89",
+          "count": 4
+        },
+        {
+          "name": "Launch the Fleet",
+          "oracle_id": "3362dec2-b157-4a00-8abf-0d7b5a14c6f8",
+          "count": 4
+        },
+        {
+          "name": "Mortal Obstinacy",
+          "oracle_id": "ea29c489-bd04-4f36-8b59-bccaac153152",
+          "count": 4
+        },
+        {
+          "name": "Aerial Formation",
+          "oracle_id": "b0168b7e-a8b8-4ce3-af12-a43f3818b6a1",
+          "count": 4
+        },
+        {
+          "name": "Battlefield Thaumaturge",
+          "oracle_id": "70d2f5f7-f727-48e1-9532-8d365b1c1ae5",
+          "count": 4
+        },
+        {
+          "name": "Hypnotic Siren",
+          "oracle_id": "54aede54-4f7d-40f5-bad0-2448293e2cf0",
+          "count": 4
+        },
+        {
+          "name": "Sage of Hours",
+          "oracle_id": "bdbf70da-af38-4827-9b8b-39f553ebd34a",
+          "count": 4
+        },
+        {
+          "name": "Sigiled Starfish",
+          "oracle_id": "94a4f70a-8aac-412a-99f0-933e3ff87fe0",
+          "count": 4
+        },
+        {
+          "name": "Triton Shorestalker",
+          "oracle_id": "71a60247-17e5-44bd-9fed-f7d550b09ef3",
+          "count": 4
+        },
+        {
+          "name": "War-Wing Siren",
+          "oracle_id": "0e49ec18-f979-4168-b7df-7728f3fe442e",
+          "count": 4
+        },
+        {
+          "name": "Armory of Iroas",
+          "oracle_id": "7ac1aab0-9d2d-4fb7-b0bb-0af3e6d665db",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "horizon",
+      "name": "Over the Horizon",
+      "size": 60,
+      "cards": [
+        {
+          "name": "Mana Confluence",
+          "oracle_id": "d0ee5bdc-2b69-4b73-9a20-ffcc18783b29",
+          "count": 4
+        },
+        {
+          "name": "Temple of Epiphany",
+          "oracle_id": "79f94050-d850-41ca-b1db-5ae0cf743f0a",
+          "count": 4
+        },
+        {
+          "name": "Temple of Malady",
+          "oracle_id": "dc55421f-dee8-4263-9df0-2365df5f14bb",
+          "count": 4
+        },
+        {
+          "name": "Crystalline Nautilus",
+          "oracle_id": "77661282-1c98-4f70-b617-c75633ab04c8",
+          "count": 4
+        },
+        {
+          "name": "Dakra Mystic",
+          "oracle_id": "63f05280-74de-4fe3-a507-07fb125685c0",
+          "count": 4
+        },
+        {
+          "name": "Daring Thief",
+          "oracle_id": "e01289ea-634b-4be5-8b8e-5e1179761a9b",
+          "count": 4
+        },
+        {
+          "name": "Dictate of Kruphix",
+          "oracle_id": "be74a4c1-d569-4203-b28a-3e2ac6a82990",
+          "count": 4
+        },
+        {
+          "name": "Hour of Need",
+          "oracle_id": "2002dd67-2347-4869-98de-299074206684",
+          "count": 4
+        },
+        {
+          "name": "Hubris",
+          "oracle_id": "95fbd573-c04c-408a-a8c3-f7e1ad5ddac0",
+          "count": 4
+        },
+        {
+          "name": "Hypnotic Siren",
+          "oracle_id": "54aede54-4f7d-40f5-bad0-2448293e2cf0",
+          "count": 4
+        },
+        {
+          "name": "Riptide Chimera",
+          "oracle_id": "718d72c4-ad37-49b6-860a-0b921c0de978",
+          "count": 4
+        },
+        {
+          "name": "Sigiled Starfish",
+          "oracle_id": "94a4f70a-8aac-412a-99f0-933e3ff87fe0",
+          "count": 4
+        },
+        {
+          "name": "Triton Shorestalker",
+          "oracle_id": "71a60247-17e5-44bd-9fed-f7d550b09ef3",
+          "count": 4
+        },
+        {
+          "name": "Disciple of Deceit",
+          "oracle_id": "34ace274-8401-4e3c-89cd-75fe2337bf7d",
+          "count": 4
+        },
+        {
+          "name": "Kruphix, God of Horizons",
+          "oracle_id": "b2cefcd6-4b81-479c-86ff-1695b836972c",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "guardian",
+      "name": "Guardians of Nyx",
+      "size": 60,
+      "cards": [
+        {
+          "name": "Mana Confluence",
+          "oracle_id": "d0ee5bdc-2b69-4b73-9a20-ffcc18783b29",
+          "count": 4
+        },
+        {
+          "name": "Temple of Epiphany",
+          "oracle_id": "79f94050-d850-41ca-b1db-5ae0cf743f0a",
+          "count": 4
+        },
+        {
+          "name": "Temple of Malady",
+          "oracle_id": "dc55421f-dee8-4263-9df0-2365df5f14bb",
+          "count": 4
+        },
+        {
+          "name": "Brain Maggot",
+          "oracle_id": "419b5b4f-cac7-44bf-b1e2-655b5a5d37b1",
+          "count": 4
+        },
+        {
+          "name": "Cast into Darkness",
+          "oracle_id": "4160e621-3f13-486b-af17-728ce85f7ea5",
+          "count": 4
+        },
+        {
+          "name": "Feast of Dreams",
+          "oracle_id": "e86870b1-4028-4111-9717-7005f86afe85",
+          "count": 4
+        },
+        {
+          "name": "Gnarled Scarhide",
+          "oracle_id": "1ef73cc0-fe72-4040-a932-bcd4b1a704a3",
+          "count": 4
+        },
+        {
+          "name": "Grim Guardian",
+          "oracle_id": "c1f1babf-13d0-4fc4-b192-127d2d5db7f1",
+          "count": 4
+        },
+        {
+          "name": "Master of the Feast",
+          "oracle_id": "01dc86f3-5ebb-4b10-bf68-8fc9f232c724",
+          "count": 4
+        },
+        {
+          "name": "Nyx Infusion",
+          "oracle_id": "52e3bcc0-0c1f-4846-bf52-4af66b7abd6f",
+          "count": 4
+        },
+        {
+          "name": "Pharika's Chosen",
+          "oracle_id": "b5a26a1b-d2be-406e-a6a9-1993045313b5",
+          "count": 4
+        },
+        {
+          "name": "Returned Reveler",
+          "oracle_id": "f90df69a-d53f-44b1-833a-5223d2e6c296",
+          "count": 4
+        },
+        {
+          "name": "Athreos, God of Passage",
+          "oracle_id": "af206aed-1f58-4f5a-ba42-0e0d1f282940",
+          "count": 4
+        },
+        {
+          "name": "Pharika, God of Affliction",
+          "oracle_id": "b7d05d00-1e69-4d11-bff0-c1ca2026aad6",
+          "count": 4
+        },
+        {
+          "name": "Underworld Coinsmith",
+          "oracle_id": "ae06e0e5-8a42-4d1f-a629-94152e5f1fe6",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "satyrs",
+      "name": "A Hoplite’s Will",
+      "size": 60,
+      "cards": [
+        {
+          "name": "Mana Confluence",
+          "oracle_id": "d0ee5bdc-2b69-4b73-9a20-ffcc18783b29",
+          "count": 4
+        },
+        {
+          "name": "Temple of Epiphany",
+          "oracle_id": "79f94050-d850-41ca-b1db-5ae0cf743f0a",
+          "count": 4
+        },
+        {
+          "name": "Temple of Malady",
+          "oracle_id": "dc55421f-dee8-4263-9df0-2365df5f14bb",
+          "count": 4
+        },
+        {
+          "name": "Akroan Line Breaker",
+          "oracle_id": "01443d75-3f86-45c0-81fa-fbf1b3175d4f",
+          "count": 4
+        },
+        {
+          "name": "Blinding Flare",
+          "oracle_id": "3c8b0a8a-8f80-4c3e-8f27-fb1df94aa0d4",
+          "count": 4
+        },
+        {
+          "name": "Eidolon of the Great Revel",
+          "oracle_id": "2fd7018e-1c36-4d7f-8f72-22f2f7f60c60",
+          "count": 4
+        },
+        {
+          "name": "Flamespeaker's Will",
+          "oracle_id": "3abc09a9-3baa-45ff-b048-53e42d4fa9f2",
+          "count": 4
+        },
+        {
+          "name": "Magma Spray",
+          "oracle_id": "fe16f1ab-58b4-4452-abe4-cbd9addd348f",
+          "count": 4
+        },
+        {
+          "name": "Mogis's Warhound",
+          "oracle_id": "bb87917f-33fb-4024-9317-0992c2f8f55e",
+          "count": 4
+        },
+        {
+          "name": "Prophetic Flamespeaker",
+          "oracle_id": "b290a59a-5752-46bb-90be-9792b57bd467",
+          "count": 4
+        },
+        {
+          "name": "Rouse the Mob",
+          "oracle_id": "bc8b2b89-7118-4662-beda-9108cd08491b",
+          "count": 4
+        },
+        {
+          "name": "Satyr Hoplite",
+          "oracle_id": "ee7dc820-10ee-429a-a1ef-ecd6a11f5608",
+          "count": 4
+        },
+        {
+          "name": "Sigiled Skink",
+          "oracle_id": "4c17f6c3-48d3-4bd0-b0dd-76229d9c5b09",
+          "count": 4
+        },
+        {
+          "name": "Spite of Mogis",
+          "oracle_id": "aab5f76b-1eb0-4fbc-ab01-593161083c16",
+          "count": 4
+        },
+        {
+          "name": "Twinflame",
+          "oracle_id": "83cf1169-5853-4332-b897-7b17d72d76ab",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "hydra",
+      "name": "Broodmaster",
+      "size": 60,
+      "cards": [
+        {
+          "name": "Mana Confluence",
+          "oracle_id": "d0ee5bdc-2b69-4b73-9a20-ffcc18783b29",
+          "count": 4
+        },
+        {
+          "name": "Temple of Epiphany",
+          "oracle_id": "79f94050-d850-41ca-b1db-5ae0cf743f0a",
+          "count": 4
+        },
+        {
+          "name": "Temple of Malady",
+          "oracle_id": "dc55421f-dee8-4263-9df0-2365df5f14bb",
+          "count": 4
+        },
+        {
+          "name": "Bassara Tower Archer",
+          "oracle_id": "39daa265-8d02-4449-9c45-ae8ec2b13e5b",
+          "count": 4
+        },
+        {
+          "name": "Dictate of Karametra",
+          "oracle_id": "01cb56d7-f859-46fd-b6c9-40d2c4965b69",
+          "count": 4
+        },
+        {
+          "name": "Golden Hind",
+          "oracle_id": "82679258-345c-4062-ac62-e94a1e5ace78",
+          "count": 4
+        },
+        {
+          "name": "Hydra Broodmaster",
+          "oracle_id": "9e4fb4b1-9b28-4a49-b4ac-d5549c08594d",
+          "count": 4
+        },
+        {
+          "name": "Market Festival",
+          "oracle_id": "15c63f9b-d071-4522-b9f0-a1f441a61b81",
+          "count": 4
+        },
+        {
+          "name": "Oakheart Dryads",
+          "oracle_id": "60bac6e8-0c72-4665-9b01-d07c99dd1716",
+          "count": 4
+        },
+        {
+          "name": "Ravenous Leucrocota",
+          "oracle_id": "dcc5ca3f-5309-4833-bee4-f2508382ea06",
+          "count": 4
+        },
+        {
+          "name": "Renowned Weaver",
+          "oracle_id": "562684ca-6e3c-47df-9e94-8ff772c25a96",
+          "count": 4
+        },
+        {
+          "name": "Satyr Grovedancer",
+          "oracle_id": "49f3bd5a-9c2a-45b8-aa10-9c6471028a0f",
+          "count": 4
+        },
+        {
+          "name": "Setessan Tactics",
+          "oracle_id": "755e2f3e-bb32-4902-af8d-d80f9899c69f",
+          "count": 4
+        },
+        {
+          "name": "Spirespine",
+          "oracle_id": "de0edcc8-1595-4dbb-ac8a-46dcd96299cb",
+          "count": 4
+        },
+        {
+          "name": "Fleetfeather Cockatrice",
+          "oracle_id": "d5006683-f1c4-4a18-bf64-2d075372534c",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "weaver",
+      "name": "Weaver of Fates",
+      "size": 60,
+      "cards": [
+        {
+          "name": "Mana Confluence",
+          "oracle_id": "d0ee5bdc-2b69-4b73-9a20-ffcc18783b29",
+          "count": 4
+        },
+        {
+          "name": "Temple of Epiphany",
+          "oracle_id": "79f94050-d850-41ca-b1db-5ae0cf743f0a",
+          "count": 4
+        },
+        {
+          "name": "Temple of Malady",
+          "oracle_id": "dc55421f-dee8-4263-9df0-2365df5f14bb",
+          "count": 4
+        },
+        {
+          "name": "Brain Maggot",
+          "oracle_id": "419b5b4f-cac7-44bf-b1e2-655b5a5d37b1",
+          "count": 4
+        },
+        {
+          "name": "Gnarled Scarhide",
+          "oracle_id": "1ef73cc0-fe72-4040-a932-bcd4b1a704a3",
+          "count": 4
+        },
+        {
+          "name": "Grim Guardian",
+          "oracle_id": "c1f1babf-13d0-4fc4-b192-127d2d5db7f1",
+          "count": 4
+        },
+        {
+          "name": "Pharika's Chosen",
+          "oracle_id": "b5a26a1b-d2be-406e-a6a9-1993045313b5",
+          "count": 4
+        },
+        {
+          "name": "Eidolon of Blossoms",
+          "oracle_id": "77ccbea1-70af-4194-adad-39a904221c75",
+          "count": 4
+        },
+        {
+          "name": "Golden Hind",
+          "oracle_id": "82679258-345c-4062-ac62-e94a1e5ace78",
+          "count": 4
+        },
+        {
+          "name": "Kruphix's Insight",
+          "oracle_id": "fadfbceb-4392-4e7e-be29-cbf372135d16",
+          "count": 4
+        },
+        {
+          "name": "Oakheart Dryads",
+          "oracle_id": "60bac6e8-0c72-4665-9b01-d07c99dd1716",
+          "count": 4
+        },
+        {
+          "name": "Renowned Weaver",
+          "oracle_id": "562684ca-6e3c-47df-9e94-8ff772c25a96",
+          "count": 4
+        },
+        {
+          "name": "Strength from the Fallen",
+          "oracle_id": "23643af9-00b7-45e1-8471-7031d08bbe30",
+          "count": 4
+        },
+        {
+          "name": "Nyx Weaver",
+          "oracle_id": "6f8bf968-0571-4582-8c04-9791e44d5df0",
+          "count": 4
+        },
+        {
+          "name": "Pharika, God of Affliction",
+          "oracle_id": "b7d05d00-1e69-4d11-bff0-c1ca2026aad6",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "strive",
+      "name": "United Heroes",
+      "size": 60,
+      "cards": [
+        {
+          "name": "Mana Confluence",
+          "oracle_id": "d0ee5bdc-2b69-4b73-9a20-ffcc18783b29",
+          "count": 4
+        },
+        {
+          "name": "Temple of Epiphany",
+          "oracle_id": "79f94050-d850-41ca-b1db-5ae0cf743f0a",
+          "count": 4
+        },
+        {
+          "name": "Temple of Malady",
+          "oracle_id": "dc55421f-dee8-4263-9df0-2365df5f14bb",
+          "count": 4
+        },
+        {
+          "name": "Aerial Formation",
+          "oracle_id": "b0168b7e-a8b8-4ce3-af12-a43f3818b6a1",
+          "count": 4
+        },
+        {
+          "name": "Battlefield Thaumaturge",
+          "oracle_id": "70d2f5f7-f727-48e1-9532-8d365b1c1ae5",
+          "count": 4
+        },
+        {
+          "name": "Hour of Need",
+          "oracle_id": "2002dd67-2347-4869-98de-299074206684",
+          "count": 4
+        },
+        {
+          "name": "Hypnotic Siren",
+          "oracle_id": "54aede54-4f7d-40f5-bad0-2448293e2cf0",
+          "count": 4
+        },
+        {
+          "name": "Sage of Hours",
+          "oracle_id": "bdbf70da-af38-4827-9b8b-39f553ebd34a",
+          "count": 4
+        },
+        {
+          "name": "Triton Shorestalker",
+          "oracle_id": "71a60247-17e5-44bd-9fed-f7d550b09ef3",
+          "count": 4
+        },
+        {
+          "name": "Bloodcrazed Hoplite",
+          "oracle_id": "b1f441ce-7619-4ab5-ab36-724ed0a76728",
+          "count": 4
+        },
+        {
+          "name": "Cruel Feeding",
+          "oracle_id": "ef60bb5b-7cf5-4b4d-a725-4531fc0c852a",
+          "count": 4
+        },
+        {
+          "name": "Blinding Flare",
+          "oracle_id": "3c8b0a8a-8f80-4c3e-8f27-fb1df94aa0d4",
+          "count": 4
+        },
+        {
+          "name": "Rouse the Mob",
+          "oracle_id": "bc8b2b89-7118-4662-beda-9108cd08491b",
+          "count": 4
+        },
+        {
+          "name": "Satyr Hoplite",
+          "oracle_id": "ee7dc820-10ee-429a-a1ef-ecd6a11f5608",
+          "count": 4
+        },
+        {
+          "name": "Twinflame",
+          "oracle_id": "83cf1169-5853-4332-b897-7b17d72d76ab",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "growth",
+      "name": "Twice the Strength",
+      "size": 60,
+      "cards": [
+        {
+          "name": "Mana Confluence",
+          "oracle_id": "d0ee5bdc-2b69-4b73-9a20-ffcc18783b29",
+          "count": 4
+        },
+        {
+          "name": "Temple of Epiphany",
+          "oracle_id": "79f94050-d850-41ca-b1db-5ae0cf743f0a",
+          "count": 4
+        },
+        {
+          "name": "Temple of Malady",
+          "oracle_id": "dc55421f-dee8-4263-9df0-2365df5f14bb",
+          "count": 4
+        },
+        {
+          "name": "Bloodcrazed Hoplite",
+          "oracle_id": "b1f441ce-7619-4ab5-ab36-724ed0a76728",
+          "count": 4
+        },
+        {
+          "name": "Cruel Feeding",
+          "oracle_id": "ef60bb5b-7cf5-4b4d-a725-4531fc0c852a",
+          "count": 4
+        },
+        {
+          "name": "Gnarled Scarhide",
+          "oracle_id": "1ef73cc0-fe72-4040-a932-bcd4b1a704a3",
+          "count": 4
+        },
+        {
+          "name": "Pharika's Chosen",
+          "oracle_id": "b5a26a1b-d2be-406e-a6a9-1993045313b5",
+          "count": 4
+        },
+        {
+          "name": "Satyr Hoplite",
+          "oracle_id": "ee7dc820-10ee-429a-a1ef-ecd6a11f5608",
+          "count": 4
+        },
+        {
+          "name": "Golden Hind",
+          "oracle_id": "82679258-345c-4062-ac62-e94a1e5ace78",
+          "count": 4
+        },
+        {
+          "name": "Nature's Panoply",
+          "oracle_id": "b3126751-27fe-42d3-a001-33ecee72b528",
+          "count": 4
+        },
+        {
+          "name": "Renowned Weaver",
+          "oracle_id": "562684ca-6e3c-47df-9e94-8ff772c25a96",
+          "count": 4
+        },
+        {
+          "name": "Satyr Grovedancer",
+          "oracle_id": "49f3bd5a-9c2a-45b8-aa10-9c6471028a0f",
+          "count": 4
+        },
+        {
+          "name": "Setessan Tactics",
+          "oracle_id": "755e2f3e-bb32-4902-af8d-d80f9899c69f",
+          "count": 4
+        },
+        {
+          "name": "Solidarity of Heroes",
+          "oracle_id": "3319b2df-7354-44b5-afa1-b9bc4a577254",
+          "count": 4
+        },
+        {
+          "name": "Armory of Iroas",
+          "oracle_id": "7ac1aab0-9d2d-4fb7-b0bb-0af3e6d665db",
+          "count": 4
+        }
+      ]
+    }
+  ],
+  "pairings": [
+    {
+      "p0": "fleet",
+      "p1": "satyrs",
+      "runs": [
+        {
+          "seed": 2014050201,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 2014050201,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 2014050202,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 2014050202,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "horizon",
+      "p1": "hydra",
+      "runs": [
+        {
+          "seed": 2014050203,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 2014050203,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 2014050204,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 2014050204,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "guardian",
+      "p1": "growth",
+      "runs": [
+        {
+          "seed": 2014050205,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 2014050205,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 2014050206,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 2014050206,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "weaver",
+      "p1": "strive",
+      "runs": [
+        {
+          "seed": 2014050207,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 2014050207,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 2014050208,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 2014050208,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "horizon",
+      "p1": "guardian",
+      "runs": [
+        {
+          "seed": 2014050209,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 2014050209,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 2014050210,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 2014050210,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "satyrs",
+      "p1": "weaver",
+      "runs": [
+        {
+          "seed": 2014050211,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 2014050211,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 2014050212,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 2014050212,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "hydra",
+      "p1": "fleet",
+      "runs": [
+        {
+          "seed": 2014050213,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 2014050213,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 2014050214,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 2014050214,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "strive",
+      "p1": "growth",
+      "runs": [
+        {
+          "seed": 2014050215,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 2014050215,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 2014050216,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 2014050216,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    }
+  ]
+}

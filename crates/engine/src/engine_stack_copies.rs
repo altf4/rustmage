@@ -1727,6 +1727,7 @@ impl Game {
             Some(
                 TargetGroupConstraint::SameGraveyard
                     | TargetGroupConstraint::SharedCardType
+                    | TargetGroupConstraint::SharesCardTypeWithGroup(_)
                     | TargetGroupConstraint::SharedPermanentType
                     | TargetGroupConstraint::OtherThanGroup(_)
                     | TargetGroupConstraint::OptionalOtherThanEarlierGroups
@@ -2467,6 +2468,14 @@ impl Game {
             .or_rollback("validated cast spell copy")
             .clone();
         let target_observers = OnceCell::new();
+        if recipients.len() > 1 {
+            ability_target_events::TargetObserverIndex::prepare_ward(
+                self,
+                controller,
+                legality_work::rows(recipients).iter().copied(),
+                &target_observers,
+            );
+        }
         // All copies are placed in one resolution, without priority. The
         // observers enqueue abilities but cannot alter the frozen cohorts.
         let copy_observers = (recipients.len() > 1).then(|| self.spell_copy_observers(controller));
@@ -2480,6 +2489,9 @@ impl Game {
             } else {
                 self.push_targeted_stack_copy(copy);
             }
+        }
+        if let Some(index) = target_observers.get() {
+            index.finish(self);
         }
     }
 

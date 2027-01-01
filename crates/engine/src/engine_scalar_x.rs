@@ -161,7 +161,7 @@ impl Game {
         }
         let base = Self::with_additional_target_mana(base, card, targets.len())?;
         let (per_target_increase, per_target_reduction) =
-            self.per_target_adjustments(actor, targets, None);
+            self.spell_target_adjustments(actor, Some(card), targets, None);
         let extra = (u64::from(payment_symbols) * u64::from(x))
             .checked_add(self.target_spell_increase(actor, id, card, targets))?;
         let mana_value = card.fixed_mana_value() + u64::from(card.x_symbols()) * u64::from(x);

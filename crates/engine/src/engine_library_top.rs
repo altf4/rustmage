@@ -1121,6 +1121,47 @@ impl Game {
         Some(revealed)
     }
 
+    pub(super) fn reveal_top_remember_mana_value(&mut self, item: &SpellView) {
+        let value = self
+            .reveal_exact_top_publicly(item)
+            .map_or(0, |top| self.object_mana_value(top.object.card));
+        self.state.active_resolution_mut().moved_count = Some(value);
+    }
+
+    pub(super) fn reveal_each_library_top(&mut self) {
+        let mut revealed = Vec::with_capacity(2);
+        for player in [self.state.active, self.state.active.other()] {
+            if let Some(id) = self.top_library_card(player) {
+                let object = self.object_ref(id);
+                self.remember_library_top(player, object);
+                self.record_zone_reveal(
+                    self.state.objects[id as usize].card,
+                    player,
+                    Zone::Library,
+                );
+                revealed.push(object);
+            }
+        }
+        self.state.active_resolution_mut().remembered_objects = Some(revealed.into());
+    }
+
+    pub(super) fn put_remembered_library_cards_into_graveyards(&mut self) {
+        let revealed = self.state.active_resolution_mut().remembered_objects.take();
+        let cards: Vec<_> = revealed
+            .iter()
+            .flat_map(|objects| objects.iter())
+            .filter_map(|&object| {
+                (self.object_ref(object.card) == object
+                    && self.state.objects[object.card as usize].zone == Zone::Library)
+                    .then_some(object.card)
+            })
+            .collect();
+        if !cards.is_empty() {
+            let events = self.move_objects_raw(&cards, Zone::Graveyard);
+            self.finish_zone_events(&events, &[]);
+        }
+    }
+
     pub(super) fn reveal_top_land_to_battlefield_else_hand(&mut self, item: &SpellView) {
         let Some(revealed) = self.reveal_exact_top_publicly(item) else {
             return;

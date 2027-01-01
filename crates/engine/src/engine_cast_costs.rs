@@ -339,10 +339,18 @@ impl Announcement {
             .or_rollback("declared costs")
             .target_mana_value = Some(threshold);
     }
-    pub(super) fn add_target_life_costs(&mut self, fees: impl Iterator<Item = u32>) {
-        for amount in fees {
-            self.add_life_cost(amount);
-        }
+    pub(super) fn add_target_life_costs(&mut self, mut fees: impl Iterator<Item = u32>) {
+        let Some(first) = fees.next() else {
+            return;
+        };
+        // Locate the shared mana clause once. Each fee still gets its own
+        // slot, including equal amounts, in the original recipient order.
+        self.add_life_cost(first);
+        let costs = self.cast_costs.as_mut().or_rollback("declared costs");
+        costs.clauses.extend(fees.map(|amount| CastCostRow {
+            clause: CastCostClause::Life(amount),
+            paid: false,
+        }));
     }
     pub(super) fn has_ordered_life_cost(&self) -> bool {
         self.cast_costs.as_ref().is_some_and(|costs| {

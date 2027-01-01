@@ -152,7 +152,7 @@ struct LiveStatIndex {
     bases: Vec<(usize, usize)>,
     bonuses: Vec<(usize, usize)>,
     // Prefixes are split at ordinary bonuses so signed additions stay ordered.
-    other_colors: Option<Box<[[FixedBonuses; 5]; 2]>>,
+    controlled_colors: Option<Box<[[FixedBonuses; 5]; 2]>>,
     keywords: Vec<(usize, usize)>,
     blockers: Vec<(usize, usize)>,
 }
@@ -333,6 +333,7 @@ pub(super) struct CharacteristicQuery<'a, W: CharacteristicWorld + ?Sized = Game
     chosen_stat_sources: OnceCell<Box<[entry_choices::ChoiceRow]>>,
     contributor_providers: Option<std::rc::Rc<ContributorProviders>>,
     live_stat_index: OnceCell<LiveStatIndex>,
+    recipient_grants: OnceCell<Option<std::rc::Rc<ability_evaluation::RecipientGrants>>>,
     attachment_index: OnceCell<Box<linear::IdMap<Vec<CardId>>>>,
     shared_types: OnceCell<Box<SharedTypeCounts>>,
     legendary_creature_counts: [OnceCell<i128>; 2],
@@ -378,6 +379,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
             chosen_stat_sources: OnceCell::new(),
             contributor_providers: None,
             live_stat_index: OnceCell::new(),
+            recipient_grants: OnceCell::new(),
             attachment_index: OnceCell::new(),
             shared_types: OnceCell::new(),
             legendary_creature_counts: Default::default(),
@@ -1508,15 +1510,33 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         (counts[controller.index()] - usize::from(included)) as i128
     }
 
+    pub(super) fn stat_grants(
+        &self,
+        recipient: ObjectRef,
+        equipment: bool,
+    ) -> impl Iterator<Item = &self_granted::Row> {
+        let index = self
+            .recipient_grants
+            .get_or_init(|| ability_evaluation::recipient_grants(self.world));
+        ability_evaluation::stat_grants(self.game, index.clone(), recipient, equipment)
+    }
+
     pub(super) fn attachment_bonus(&self, id: CardId) -> (Stats, Keywords) {
+        self.attachment_effects(id, true)
+    }
+
+    fn attachment_effects(&self, id: CardId, include_stats: bool) -> (Stats, Keywords) {
         let mut keywords = Keywords::NONE;
         if !self.on_battlefield(id) {
             return (Stats::default(), keywords);
         }
-        let mut stats = self.self_granted_equipment_bonus(id);
+        let mut stats = Stats::default();
         let evaluation = self.evaluation.as_ref();
-        if let Some(evaluation) = evaluation {
-            stats += evaluation.equipped_creature_bonus(id);
+        if include_stats {
+            stats = self.self_granted_equipment_bonus(id);
+            if let Some(evaluation) = evaluation {
+                stats += evaluation.equipped_creature_bonus(id);
+            }
         }
         let contributors = self.contributor_providers();
         let sources = self.attachment_sources_for(contributors.as_deref(), id);
@@ -1534,8 +1554,12 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                     }
                     for fragment in group.fragments {
                         match *fragment {
-                            StaticAbilityFragment::AttachmentStats(value) => stats += value,
-                            StaticAbilityFragment::AttachmentBonusForSharedCreatureTypes => {
+                            StaticAbilityFragment::AttachmentStats(value) if include_stats => {
+                                stats += value
+                            }
+                            StaticAbilityFragment::AttachmentBonusForSharedCreatureTypes
+                                if include_stats =>
+                            {
                                 let bonus = self.shared_creature_type_bonus(id, object.controller);
                                 stats += Stats {
                                     power: bonus,
@@ -1551,7 +1575,9 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                                 object.controller,
                             ) != 0 =>
                             {
-                                stats += bonus.stats;
+                                if include_stats {
+                                    stats += bonus.stats;
+                                }
                                 keywords = keywords.union(bonus.keywords);
                             }
                             StaticAbilityFragment::AttachmentKeywords(value) => {
@@ -1673,7 +1699,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         let mut keywords = CharacteristicWorld::intrinsic_keywords(self, id)
             .union(target.gained_keywords)
             .union(CharacteristicWorld::copied_keywords(self, id))
-            .union(self.attachment_bonus(id).1)
+            .union(self.attachment_effects(id, false).1)
             .union(CharacteristicWorld::counter_subtype_keywords(self, id))
             .union(CharacteristicWorld::additional_creature_keywords(self, id))
             .union(CharacteristicWorld::placement_history_keywords(self, id));
@@ -1940,10 +1966,9 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                 }
             }
         }
-        if let Some(rows) = &self.state.self_granted_abilities {
-            for row in rows.iter() {
-                if row.recipient != object
-                    || !row.expires_turn.is_none_or(|turn| turn == self.state.turn)
+        if self.state.self_granted_abilities.is_some() {
+            for row in self.stat_grants(object, false) {
+                if !row.expires_turn.is_none_or(|turn| turn == self.state.turn)
                     || !self.self_grant_available(row.recipient, row.timestamp)
                 {
                     continue;
@@ -2010,6 +2035,21 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
             let Some(roles) = self.roles() else {
                 return index;
             };
+            // A standalone query has no surrounding action-menu index. Resolve
+            // the color of each exact ability origin once for the entire board.
+            let chosen_colors = LazyCell::new(|| {
+                let mut colors = linear::IdMap::<Option<crate::cards::ChoiceColor>>::default();
+                ability_evaluation::during_visit(self.world, || {
+                    for row in legality_work::rows(self.entry_values()) {
+                        if let EntryChoiceValue::Color(color) = row.value
+                            && self.ability_origin(row.object.card) == row.origin
+                        {
+                            *colors.entry(linear::identity(Some(row.object))) = Some(color);
+                        }
+                    }
+                });
+                colors
+            });
             for (position, row) in roles.live_static.iter().enumerate() {
                 legality_work::charge(row.effects.len());
                 // Keep each provider's exclusions together. A mixed source
@@ -2020,6 +2060,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                         || (matches!(
                             effect.recipients,
                             LiveStatRecipients::OtherColoredCreaturesYouControl(_)
+                                | LiveStatRecipients::ChosenColorCreaturesYouControl
                         ) && effect.condition.is_none()
                             && can_sum_fixed(Stats {
                                 power: effect.bonus_power,
@@ -2065,25 +2106,38 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                         }
                     }
                     if effect.bonus_power != 0 || effect.bonus_toughness != 0 {
-                        if group_colors
-                            && let LiveStatRecipients::OtherColoredCreaturesYouControl(color) =
-                                effect.recipients
-                        {
+                        if group_colors {
                             let provider = self.object(row.source.card);
                             if provider.zone == Zone::Battlefield
                                 && self.object_ref(row.source.card) == row.source
                                 && self.live_static_slot_available(row, slot)
                             {
-                                let colors =
-                                    index.other_colors.get_or_insert_with(Default::default);
-                                colors[provider.controller.index()][color.index()].add(
-                                    index.bonuses.len(),
-                                    Stats {
-                                        power: effect.bonus_power,
-                                        toughness: effect.bonus_toughness,
-                                    },
-                                    Some(row.source),
-                                );
+                                let group = match effect.recipients {
+                                    LiveStatRecipients::OtherColoredCreaturesYouControl(color) => {
+                                        Some((color, Some(row.source)))
+                                    }
+                                    LiveStatRecipients::ChosenColorCreaturesYouControl => {
+                                        chosen_colors
+                                            .get(linear::identity(Some(row.source)))
+                                            .copied()
+                                            .flatten()
+                                            .map(|color| (color, None))
+                                    }
+                                    _ => None,
+                                };
+                                if let Some((color, exclude)) = group {
+                                    let colors = index
+                                        .controlled_colors
+                                        .get_or_insert_with(Default::default);
+                                    colors[provider.controller.index()][color.index()].add(
+                                        index.bonuses.len(),
+                                        Stats {
+                                            power: effect.bonus_power,
+                                            toughness: effect.bonus_toughness,
+                                        },
+                                        exclude,
+                                    );
+                                }
                             }
                         } else {
                             index.bonuses.push(id);
@@ -2170,7 +2224,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         if let Some(roles) = self.roles() {
             let index = self.live_stat_index();
             let target = self.object(id);
-            let groups = index.other_colors.as_ref().and_then(|colors| {
+            let groups = index.controlled_colors.as_ref().and_then(|colors| {
                 (target.zone == Zone::Battlefield && self.kinds(id) & 1 != 0)
                     .then(|| (&colors[target.controller.index()], self.world.colors(id)))
             });
@@ -2302,9 +2356,18 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         );
         available
     }
+    #[cfg(feature = "test-support")]
     pub(super) fn static_ward_grants(&self, recipient: CardId) -> Vec<GrantedAbilityView> {
+        self.static_ward_grants_from(recipient, self.world.static_sources())
+    }
+
+    pub(super) fn static_ward_grants_from(
+        &self,
+        recipient: CardId,
+        providers: &[CardId],
+    ) -> Vec<GrantedAbilityView> {
         let mut grants = Vec::new();
-        for &id in self.world.static_sources() {
+        for &id in legality_work::rows(providers) {
             let provider = self.object(id);
             if !(provider.zone == Zone::Battlefield
                 || provider.zone == Zone::Command && provider.card.is_emblem())
@@ -2563,6 +2626,22 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         }
     }
 
+    /// Enumerate exactly the grant rows exposed in the frozen object view,
+    /// retaining the layer-six identities for batch dispatch by slot.
+    pub(super) fn visible_ability_grants(
+        &self,
+        id: CardId,
+    ) -> Option<impl Iterator<Item = &ability_order::GrantedAbilityKey>> {
+        let grants = &self.evaluation.as_ref()?.result.objects[id as usize].grants;
+        Some(grants.iter().filter(|grant| {
+            !matches!(
+                grant.kind,
+                ability_order::GrantedAbilityKind::LinkedExileActivations
+                    | ability_order::GrantedAbilityKind::LinkedExileManaActivations
+            )
+        }))
+    }
+
     pub(super) fn ability_availability(&self, id: CardId) -> Option<Box<AbilityAvailabilityView>> {
         let evaluation = self.evaluation.as_ref()?;
         let object = &evaluation.result.objects[id as usize];
@@ -2574,15 +2653,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         Some(Box::new(AbilityAvailabilityView {
             printed: object.printed,
             printed_keywords: object.printed_keywords,
-            grants: object
-                .grants
-                .iter()
-                .filter(|grant| {
-                    !matches!(grant.kind,
-                        ability_order::GrantedAbilityKind::LinkedExileActivations
-                            | ability_order::GrantedAbilityKind::LinkedExileManaActivations
-                    )
-                })
+            grants: self.visible_ability_grants(id)?
                 .map(|grant| GrantedAbilityView {
                     grantor: grant.source,
                     granting_card: grant.granting_card,
@@ -2633,6 +2704,19 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         }))
     }
     pub(super) fn object_view(&self, id: CardId) -> ObjectView {
+        let origin = if self.object(id).zone == Zone::Battlefield {
+            CharacteristicWorld::provided_origin(self, self.reference(id))
+        } else {
+            None
+        };
+        self.object_view_with_provided_origin(id, origin)
+    }
+
+    pub(super) fn object_view_with_provided_origin(
+        &self,
+        id: CardId,
+        provided_ability_origin: Option<u64>,
+    ) -> ObjectView {
         let obj = self.object(id);
         let definition = if obj.zone == Zone::Stack {
             self.effective_spell_card(id)
@@ -2715,6 +2799,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
             dealt_damage_this_turn: obj.dealt_damage_this_turn(),
             dealt_combat_damage_this_incarnation: obj.incarnation_history.dealt_combat_damage(),
             renowned: obj.incarnation_history.renowned(),
+            monstrous: obj.incarnation_history.monstrous(),
             counters: counters.to_owned(),
             used_abilities: obj.used_abilities,
             loyalty_activated_this_turn: loyalty_usage.used(),
@@ -2765,11 +2850,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
             } else {
                 None
             },
-            provided_ability_origin: if obj.zone == Zone::Battlefield {
-                CharacteristicWorld::provided_origin(self, self.reference(id))
-            } else {
-                None
-            },
+            provided_ability_origin,
             token: if !obj.is_token() {
                 None
             } else if obj.is_copy_token() {

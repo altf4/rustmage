@@ -325,7 +325,7 @@ pub enum LibraryDestination {
     Graveyard,
     Shuffle,
     SecondFromTop,
-    NthFromTop(u16),
+    NthFromTop(u32),
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -590,6 +590,7 @@ define_actions! {
     ChooseGameLossReplacement { source: ObjectRef },
     ChooseGameLossDestination { exile: bool },
     ChooseManaExpiryReplacement { color: ChoiceColor },
+    ChooseColorlessManaExpiryReplacement,
     ChooseMeldOrder { first: ObjectRef },
     ChooseMergeOrder { first: ObjectRef },
     ChooseMutationPlacement { on_top: bool },

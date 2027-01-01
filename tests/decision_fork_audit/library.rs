@@ -519,3 +519,68 @@ fn private_top_pick_reveals_selected_card_before_private_bottom_order() {
     }
     audit.check(&[K::EffectLibrarySelection]);
 }
+
+#[test]
+fn mandatory_first_draw_is_public_at_the_target_choice_in_reconstructed_worlds() {
+    const PROVIDER: CardRules = CardRules {
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[StaticAbilityFragment::RevealFirstOwnTurnDraw {
+                land: 0,
+                nonland: 1,
+            }],
+        }],
+        triggers: &[
+            TriggeredAbility::untargeted(
+                TriggerCondition::RevealedFirstDraw,
+                &[Instruction::draw(1)],
+            ),
+            TriggeredAbility {
+                condition: TriggerCondition::RevealedFirstDraw,
+                targets: TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
+                program: &[Instruction::damage(3)],
+            },
+        ],
+        ..opener(2, 2)
+    };
+    let mut audit = Audit::default();
+    let mut t = Deal::new(&["Quick Study", "Hill Giant"])
+        .rules("Hill Giant", &PROVIDER)
+        .top(&["Bear Cub", "Island"])
+        .start(&mut audit);
+    t.resolve("Quick Study");
+    let known = t.game().observe(P1).known_hand;
+    assert!(known.contains(&t.game().object_ref(t.id("Bear Cub"))));
+    assert!(!known.contains(&t.game().object_ref(t.id("Island"))));
+    t.act(Action::ChooseTarget {
+        target: Target::Player(P1),
+    });
+    t.pass();
+}
+
+#[test]
+fn simultaneous_reveals_remain_public_across_the_optional_library_move() {
+    const TOPS: CardRules = spell(&[
+        RevealEachLibraryTop,
+        Instruction::may(2),
+        PutRememberedLibraryCardsIntoGraveyards,
+        Skip(1),
+        Draw(PlayerSet::Each, AmountValue::Fixed(1)),
+    ]);
+    let mut audit = Audit::default();
+    for accept in [false, true] {
+        let mut trial = Deal::new(&["Opt"])
+            .rules("Opt", &TOPS)
+            .top(&["Island"])
+            .other_top(&["Mountain"])
+            .start(&mut audit);
+        trial.resolve("Opt");
+        for viewer in [P0, P1] {
+            let tops = trial.game().observe(viewer).known_library_top;
+            assert_eq!(tops[0].unwrap().card, Card::Island);
+            assert_eq!(tops[1].unwrap().card, Card::Mountain);
+        }
+        trial.act(Action::ChooseOptional { accept });
+    }
+}

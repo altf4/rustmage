@@ -252,7 +252,7 @@ enum Pick {
     ManaExpiry {
         player: Player,
         mask: u8,
-        color: ChoiceColor,
+        output: usize,
     },
     DiscardLibraryOrder {
         player: Player,
@@ -277,7 +277,7 @@ enum Selection {
     DiscardLibraryOrder(ObjectRef),
     GameLossSource(ObjectRef),
     GameLossDestination(bool),
-    ManaExpiry(ChoiceColor),
+    ManaExpiry(usize),
     Life { source: ObjectRef, ability: u16 },
     MeldOrder { first: ObjectRef },
 }
@@ -947,10 +947,13 @@ impl Game {
                 .components
                 .iter()
                 .any(|&first| emit(Action::ChooseMergeOrder { first })),
-            Request::ManaExpiry { mask, .. } => ChoiceColor::ALL.into_iter().any(|color| {
-                mask & (1 << color.index()) != 0
-                    && emit(Action::ChooseManaExpiryReplacement { color })
-            }),
+            Request::ManaExpiry { mask, .. } => {
+                ChoiceColor::ALL.into_iter().any(|color| {
+                    mask & (1 << color.index()) != 0
+                        && emit(Action::ChooseManaExpiryReplacement { color })
+                }) || (mask & ManaProduction::COLORLESS_MASK != 0
+                    && emit(Action::ChooseColorlessManaExpiryReplacement))
+            }
             Request::LifeLoss(request) => request.effects.iter().any(|effect| {
                 emit(Action::ChooseReplacement {
                     source: effect.source,
@@ -1026,22 +1029,18 @@ impl Game {
         });
         std::panic::resume_unwind(Box::new(request));
     }
-    pub(super) fn select_mana_expiry_replacement(
-        &mut self,
-        player: Player,
-        mask: u8,
-    ) -> ChoiceColor {
+    pub(super) fn select_mana_expiry_replacement(&mut self, player: Player, mask: u8) -> usize {
         if let Some(pick) = self.next_ordered_pick() {
             let Pick::ManaExpiry {
                 player: chooser,
                 mask: choices,
-                color,
+                output,
             } = pick
             else {
                 unreachable!("exact mana expiry replacement replay prefix");
             };
             assert_eq!((chooser, choices), (player, mask));
-            return color;
+            return output;
         }
         std::panic::resume_unwind(Box::new(Request::ManaExpiry { player, mask }));
     }
@@ -2090,11 +2089,8 @@ impl Game {
         self.choose_ordered_event(Selection::GameLossDestination(exile))
     }
 
-    pub(super) fn choose_mana_expiry_replacement(
-        &mut self,
-        color: ChoiceColor,
-    ) -> Result<(), Error> {
-        self.choose_ordered_event(Selection::ManaExpiry(color))
+    pub(super) fn choose_mana_expiry_replacement(&mut self, output: usize) -> Result<(), Error> {
+        self.choose_ordered_event(Selection::ManaExpiry(output))
     }
     pub(super) fn choose_zone_replacement(
         &mut self,
@@ -2168,11 +2164,11 @@ impl Game {
                 source,
                 ability,
             },
-            (Request::ManaExpiry { player, mask }, Selection::ManaExpiry(color)) => {
+            (Request::ManaExpiry { player, mask }, Selection::ManaExpiry(output)) => {
                 Pick::ManaExpiry {
                     player,
                     mask,
-                    color,
+                    output,
                 }
             }
             (Request::MeldOrder(request), Selection::MeldOrder { first }) => Pick::MeldOrder {

@@ -128,13 +128,12 @@ impl Game {
             GrantDuration::UntilCleanup(self.state.turn)
         };
         let mut timestamp = None;
-        for (index, &target) in item.targets.iter().enumerate() {
+        let mut granted = linear::IdSet::default();
+        for &target in &item.targets {
             if let (Target::Card(id), Some(recipient)) = (target.target, target.object)
                 && self.on_battlefield(id)
                 && self.same_target_object(target)
-                && !item.targets[..index]
-                    .iter()
-                    .any(|earlier| earlier.object == Some(recipient))
+                && granted.insert(linear::identity(Some(recipient)))
             {
                 let timestamp = *timestamp.get_or_insert_with(|| self.next_role_timestamp());
                 if definition.self_granted_activation_template(ability) {
@@ -333,6 +332,7 @@ impl Game {
                     SelfGrantedAbilityKind::Activated { .. }
                         | SelfGrantedAbilityKind::AttacksEachCombat
                         | SelfGrantedAbilityKind::CombatDamageAsUnblocked
+                        | SelfGrantedAbilityKind::Intimidate
                         | SelfGrantedAbilityKind::ExileOnLeavingBattlefield
                         | SelfGrantedAbilityKind::ExileOnDeath
                 ) {
@@ -430,11 +430,11 @@ impl Game {
 impl<W: CharacteristicWorld + ?Sized> characteristic_query::CharacteristicQuery<'_, W> {
     pub(super) fn self_granted_equipment_bonus(&self, id: CardId) -> Stats {
         let mut stats = Stats::default();
-        let Some(rows) = &self.game().state.self_granted_abilities else {
+        if self.game().state.self_granted_abilities.is_none() {
             return stats;
-        };
+        }
         let target = self.reference(id);
-        for row in rows.iter() {
+        for row in self.stat_grants(target, true) {
             let SelfGrantedAbilityKind::EquipAndBoost {
                 power, toughness, ..
             } = row.kind
@@ -460,15 +460,14 @@ impl<W: CharacteristicWorld + ?Sized> characteristic_query::CharacteristicQuery<
     }
 
     pub(super) fn self_granted_artifact_bonus(&self, id: CardId) -> Stats {
-        let Some(rows) = &self.game().state.self_granted_abilities else {
+        if self.game().state.self_granted_abilities.is_none() {
             return Stats::default();
-        };
+        }
         let recipient = self.reference(id);
-        let count = rows
-            .iter()
+        let count = self
+            .stat_grants(recipient, false)
             .filter(|row| {
-                row.recipient == recipient
-                    && row.kind == SelfGrantedAbilityKind::ControllerArtifactBonus
+                row.kind == SelfGrantedAbilityKind::ControllerArtifactBonus
                     && row
                         .expires_turn
                         .is_none_or(|turn| turn == self.game().state.turn)

@@ -15,23 +15,21 @@ impl Game {
         sorcery: bool,
         emit: &mut impl FnMut(Action) -> bool,
     ) -> bool {
-        let Some(rows) = &self.state.self_granted_abilities else {
-            return false;
-        };
-        if !rows.iter().any(|row| row.recipient.card == card) {
+        if self.state.self_granted_abilities.is_none() {
             return false;
         }
-        if CharacteristicWorld::activation_prohibited(self, actor, card) {
+        let mut rows = ability_evaluation::activation_grants(self, Some(self.object_ref(card)))
+            .filter(|row| row.expires_turn.is_none_or(|turn| turn == self.state.turn))
+            .peekable();
+        if rows.peek().is_none() || CharacteristicWorld::activation_prohibited(self, actor, card) {
             return false;
         }
         let query = self.characteristic_query();
-        for row in rows.iter().filter(|row| {
-            row.recipient.card == card
-                && row.expires_turn.is_none_or(|turn| turn == self.state.turn)
-        }) {
-            let Some(ability) = row.kind.activation() else {
-                continue;
-            };
+        for row in rows {
+            let ability = row
+                .kind
+                .activation()
+                .or_rollback("indexed activation grant");
             let rules = row.granting_card.activation(ability);
             if self.enchanted_activation_prohibited(actor, rules) {
                 continue;

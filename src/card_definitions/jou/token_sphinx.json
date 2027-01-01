@@ -1,0 +1,48 @@
+{
+  "name": "@token/jou-sphinx",
+  "catalogue_id": 19573,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "bc00e9e3f19d9efffd1da23712089ec4c8f9a8bc8685100cb9594edc0cae2282",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage/src/main/java/mage/game/permanent/token/HourOfNeedSphinxToken.java",
+  "java_sha256": "9c9c59f8921cfe315a2cfaece5b63be1cd0d82ea0cdf41f3c8e1fff3616f541c",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/FlyingAbility.java",
+      "sha256": "09562a8c8f00bf210252fa0449f9e729404937cfabd5d3664527ddc6e10b8ecb"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/release-notes-2014-04-23",
+  "scryfall_reference": {
+    "scryfall_id": "b74f1983-e9ac-47f0-836d-843a53c054cc",
+    "set": "tjou",
+    "collector_number": "1",
+    "uri": "https://scryfall.com/card/tjou/1/sphinx?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/b74f1983-e9ac-47f0-836d-843a53c054cc",
+    "type_line": "Token Creature — Sphinx",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Atjou+lang%3Aen+game%3Apaper&unique=prints&order=set&include_extras=true",
+    "response_sha256": "e62a18b5d3ae6c1506d4878250c6bb585b405e370987d11dfc9efb407b515c7d",
+    "oracle_text_sha256": "75a4c2fe3b9e4d3cd2bd3d7787c7c138adf405fad5c27011227787947baf9b14"
+  },
+  "complete": true,
+  "rules_tests": [
+    "jou_strive_copies_cards::hour_of_need_counts_exiled_creatures_by_their_last_controllers"
+  ]
+}

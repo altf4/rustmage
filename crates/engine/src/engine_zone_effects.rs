@@ -281,23 +281,35 @@ impl Game {
                 + v.len() * std::mem::size_of::<TemporaryControlView>()
         })
     }
-    pub(super) fn return_target_and_attached_auras_to_hand(&mut self, item: &SpellView) {
-        let Some(target) = self
-            .target_batch_cards(&item.targets)
-            .find(|&id| self.on_battlefield(id))
-        else {
+    pub(super) fn distinct_battlefield_targets(&self, item: &SpellView) -> Vec<CardId> {
+        let mut seen = linear::IdSet::default();
+        self.target_batch_cards(&item.targets)
+            .filter(|&id| self.on_battlefield(id) && seen.insert(id))
+            .collect()
+    }
+
+    pub(super) fn move_targets_and_attached_auras(&mut self, item: &SpellView, zone: Zone) {
+        let mut cards = self.distinct_battlefield_targets(item);
+        if cards.is_empty() {
             return;
-        };
-        let recipient = self.object_ref(target);
+        }
+        // Freeze the original recipients. Exclude Equipment and any Aura
+        // attached to an Aura instead of one of the targeted creatures.
+        let targets = linear::IdSet::cards(&cards);
         let query = self.characteristic_query();
-        let auras = self.state.attachment_sources.iter().copied().filter(|&id| {
+        for &id in legality_work::rows(&self.state.attachment_sources) {
             let attachment = &self.state.objects[id as usize];
-            attachment.zone == Zone::Battlefield
-                && attachment.attached_to == Some(recipient)
+            if attachment.zone == Zone::Battlefield
+                && let Some(recipient) = attachment.attached_to
+                && targets.contains(recipient.card)
+                && self.object_ref(recipient.card) == recipient
+                && !targets.contains(id)
                 && ability_world::CharacteristicWorld::is_aura(&query, id)
-        });
-        let cards: Vec<_> = std::iter::once(target).chain(auras).collect();
-        let events = self.move_objects_raw(&cards, Zone::Hand);
+            {
+                cards.push(id);
+            }
+        }
+        let events = self.move_objects_raw(&cards, zone);
         self.finish_zone_events(&events, &[]);
     }
 

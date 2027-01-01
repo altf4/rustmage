@@ -459,3 +459,38 @@ fn bounded_source(audit: &mut Audit) {
     t.finish_payment();
     t.pass();
 }
+
+#[test]
+fn monstrosity_waits_for_counter_order_and_replays_its_public_designation() {
+    const MONSTER: CardRules = CardRules {
+        activated: &[ability(&[Monstrosity(AmountValue::Fixed(3))])],
+        triggers: &[TriggeredAbility::untargeted(
+            TriggerCondition::SelfBecomesMonstrous,
+            &[Instruction::gain_life(1)],
+        )],
+        ..BODY
+    };
+    let mut audit = Audit::default();
+    let mut t = Deal::new(&["Grizzly Bears", "Doubling Season", "Hardened Scales"])
+        .rules("Grizzly Bears", &MONSTER)
+        .start(&mut audit);
+    let source = t.id("Grizzly Bears");
+    t.resolve("Doubling Season");
+    t.resolve("Hardened Scales");
+    t.activate("Grizzly Bears", 0);
+    t.pass();
+    assert_eq!(t.kind(), K::Replacement);
+    assert!(!t.game().object_view(source).monstrous);
+    let scales = t.game().object_ref(t.id("Hardened Scales"));
+    t.act(Action::ChooseReplacement {
+        source: scales,
+        ability: 0,
+    });
+    assert!(t.game().object_view(source).monstrous);
+    assert_eq!(t.game().counter_count(source, CounterKind::PlusOne), 8);
+    assert_eq!(t.game().state.stack.last().unwrap().x, Some(3));
+    t.pass();
+    assert_eq!(t.game().state.players[P0.index()].life, 21);
+    drop(t);
+    audit.check(&[K::Replacement]);
+}
