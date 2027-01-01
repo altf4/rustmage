@@ -7,63 +7,63 @@ use rustmage_core::{
 const PLUS: CounterKind = CounterKind::PlusOne;
 const SCALE: CardRules = CardRules {
     effect: Effect::Creature(3, 4),
-    static_groups: &[
-        StaticAbilityGroup {
-            line: 0,
-            first_layer: AbilityLayer::Modify,
-            fragments: &[StaticAbilityFragment::ScalingModifier(
-                ScalingModifier::source(StatValue::OtherControlledCreaturesWithCounter(PLUS), 1, 1),
-            )],
-        },
-        StaticAbilityGroup {
-            line: 1,
-            first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::CounterKeywords(
-                CounterGrant::plus_one(Keywords::REACH),
-            )],
-        },
-    ],
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Modify,
+        fragments: &[StaticAbilityFragment::ScalingModifier(
+            ScalingModifier::source(StatValue::OtherControlledCreaturesWithCounter(PLUS), 1, 1),
+        )],
+    }],
     ..CardRules::EMPTY
 };
+
+const GRANT: CardRules = CardRules {
+    effect: Effect::Creature(3, 4),
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Ability,
+        fragments: &[StaticAbilityFragment::CounterKeywords(
+            CounterGrant::plus_one(Keywords::REACH),
+        )],
+    }],
+    ..CardRules::EMPTY
+};
+
+fn army(p: Player, n: usize) -> (Game, Vec<CardId>, CardId) {
+    let mut g = scenario(p);
+    let mut ids = Vec::new();
+    for i in 0..n {
+        let id = spawn(&mut g, p, Card::GrizzlyBears, Zone::Battlefield);
+        if i % 2 == 0 {
+            g.add_counter(id, PLUS, 2);
+        }
+        ids.push(id);
+    }
+    let them = spawn(&mut g, p.other(), Card::GrizzlyBears, Zone::Battlefield);
+    g.add_counter(them, PLUS, 1);
+    (g, ids, them)
+}
+
+fn attack_with(g: &mut Game, p: Player, ids: &[CardId]) {
+    for &card in ids {
+        g.state.attackers.push(Attacker {
+            card,
+            defender: Some(CombatDefender::Player(p.other())),
+            blocked: false,
+        });
+    }
+}
 
 #[test]
 fn controlled_counter_stats_share_one_count_per_seat_in_a_borrowed_world() {
     let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &SCALE)]);
     let p = Player::P0;
     for n in [40, 171] {
-        let mut g = scenario(p);
-        let mut ids = Vec::new();
-        for i in 0..n {
-            let id = spawn(&mut g, p, Card::GrizzlyBears, Zone::Battlefield);
-            if i % 2 == 0 {
-                g.add_counter(id, PLUS, 2);
-            }
-            ids.push(id);
-        }
-        let them = spawn(&mut g, p.other(), Card::GrizzlyBears, Zone::Battlefield);
-        g.add_counter(them, PLUS, 1);
+        let (mut g, ids, them) = army(p, n);
         let expected = (n as i128 + 1) / 2;
         for attacking in [false, true] {
             if attacking {
-                for &card in &ids {
-                    g.state.attackers.push(Attacker {
-                        card,
-                        defender: Some(CombatDefender::Player(p.other())),
-                        blocked: false,
-                    });
-                }
-            }
-            Game::limit_next_legality_check(200 * g.state.objects.len());
-            let abilities = g
-                .check_work(|| ability_evaluation::evaluate_abilities(&g))
-                .expect("counter keyword grants must scale with army size");
-            for (i, &id) in ids.iter().enumerate() {
-                assert_eq!(
-                    abilities.result.objects[id as usize]
-                        .keywords
-                        .contains(Keywords::REACH),
-                    i % 2 == 0
-                );
+                attack_with(&mut g, p, &ids);
             }
             Game::take_layered_stat_work();
             Game::limit_next_legality_check(200 * g.state.objects.len());
@@ -94,5 +94,31 @@ fn controlled_counter_stats_share_one_count_per_seat_in_a_borrowed_world() {
         assert_eq!(g.stats(them).power, 5);
         g.move_object(ids[0], Zone::Graveyard);
         assert_eq!(g.stats(them).power, 4);
+    }
+}
+
+#[test]
+fn matching_counter_keywords_share_the_recipient_set_across_providers() {
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &GRANT)]);
+    let p = Player::P0;
+    for n in [40, 171] {
+        let (mut g, ids, _) = army(p, n);
+        for attacking in [false, true] {
+            if attacking {
+                attack_with(&mut g, p, &ids);
+            }
+            Game::limit_next_legality_check(200 * g.state.objects.len());
+            let abilities = g
+                .check_work(|| ability_evaluation::evaluate_abilities(&g))
+                .expect("counter keyword grants must scale with army size");
+            for (i, &id) in ids.iter().enumerate() {
+                assert_eq!(
+                    abilities.result.objects[id as usize]
+                        .keywords
+                        .contains(Keywords::REACH),
+                    i % 2 == 0
+                );
+            }
+        }
     }
 }
