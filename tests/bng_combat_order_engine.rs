@@ -1143,3 +1143,126 @@ fn a_released_copy_can_enlist_only_with_a_hasty_model() {
         assert_eq!(stats(&g, attacker), (2, 3));
     }
 }
+
+// Impersonator has mana value two while copying Bear Cub, so the first
+// Lockdown exiles both. Only the other prison holds the haste provider.
+fn separate_copy_releases(
+    g: &mut Game,
+    provider: &str,
+) -> (ObjectRef, ObjectRef, ObjectRef, CardId) {
+    let bear = put(g, P, "Bear Cub", Zone::Battlefield);
+    let copy = put(g, P, "Clever Impersonator", Zone::Hand);
+    cast(g, copy, None);
+    act(g, Action::Pass);
+    act(g, Action::Pass);
+    let object = Some(g.object_ref(bear));
+    act(g, Action::ChooseEntryCopy { object });
+    settle(g);
+    assert_eq!(g.object_view(copy).name, "Bear Cub");
+    let lock = |g: &mut Game| {
+        let prison = put(g, P, "Temporary Lockdown", Zone::Hand);
+        cast(g, prison, None);
+        settle(g);
+        g.object_ref(prison)
+    };
+    let first = lock(g);
+    assert_eq!(g.object_view(copy).zone, Zone::Exile);
+    let body = put(g, P, provider, Zone::Battlefield);
+    let second = lock(g);
+    assert_eq!(g.object_view(body).zone, Zone::Exile);
+    (first, second, g.object_ref(copy), body)
+}
+
+#[test]
+fn a_released_copy_can_wait_for_a_haste_grant_from_another_release() {
+    let mut g = scenario(P);
+    let (first, second, copy, gallia) =
+        separate_copy_releases(&mut g, "Gallia of the Endless Dance");
+    let model = put(&mut g, P.other(), "Satyr Wayfinder", Zone::Battlefield);
+    let [a, b] = [(); 2].map(|()| put(&mut g, P, "Floodtide Serpent", Zone::Battlefield));
+    let attacker = put(&mut g, P, "Benalish Faithbonder", Zone::Battlefield);
+    let enlist = Action::ChooseEnlist {
+        contributor: Some(copy),
+    };
+    let mut short = g.clone();
+    select_attackers(&mut short, &[a, attacker]);
+    act(&mut short, Action::FinishAttackers);
+    reject(&mut short, enlist.clone());
+
+    select_attackers(&mut g, &[a, b, attacker]);
+    let before = g.snapshot();
+    act(&mut g, Action::FinishAttackers);
+    assert!(g.legal_actions().contains(&enlist));
+    branch(&mut g, enlist);
+    for copy_first in [true, false] {
+        let mut trial = g.clone();
+        if !copy_first {
+            branch(&mut trial, Action::ChooseAttackReturn { object: second });
+        }
+        branch(&mut trial, Action::ChooseAttackReturn { object: first });
+        let object = Some(trial.object_ref(model));
+        branch(&mut trial, Action::ChooseEntryCopy { object });
+        assert_eq!(trial.object_view(copy.card).name, "Satyr Wayfinder");
+        assert_ne!(trial.object_ref(copy.card), copy);
+        if copy_first {
+            let contributor = trial.object_ref(copy.card);
+            reject(&mut trial, Action::PayEnlist { contributor });
+            let mut cancel = trial.clone();
+            branch(&mut cancel, Action::AbortAttackPayment);
+            assert_eq!(cancel.snapshot(), before);
+            branch(&mut trial, Action::ChooseAttackReturn { object: second });
+        }
+        assert!(trial.object_view(copy.card).tapped);
+        assert!(!trial.object_view(model).tapped);
+        assert!(!trial.object_view(gallia).tapped);
+        assert_eq!(stats(&trial, copy.card), (2, 2));
+        assert_eq!(trial.state.attackers.len(), 3);
+    }
+}
+
+#[test]
+fn an_exiled_hasty_model_must_return_before_the_enlisted_copy() {
+    let mut g = scenario(P);
+    let (first, second, copy, goblin) = separate_copy_releases(&mut g, "Raging Goblin");
+    let stale = g.object_ref(goblin);
+    let [a, b] = [(); 2].map(|()| put(&mut g, P, "Floodtide Serpent", Zone::Battlefield));
+    let attacker = put(&mut g, P, "Benalish Faithbonder", Zone::Battlefield);
+    select_attackers(&mut g, &[a, b, attacker]);
+    let before = g.snapshot();
+    act(&mut g, Action::FinishAttackers);
+    let enlist = Action::ChooseEnlist {
+        contributor: Some(copy),
+    };
+    let mut barred = g.clone();
+    put(
+        &mut barred,
+        P.other(),
+        "Authority of the Consuls",
+        Zone::Battlefield,
+    );
+    reject(&mut barred, enlist.clone());
+    assert!(g.legal_actions().contains(&enlist));
+    branch(&mut g, enlist);
+    reject(&mut g, Action::ChooseAttackReturn { object: first });
+    branch(&mut g, Action::ChooseAttackReturn { object: second });
+    branch(&mut g, Action::ChooseAttackReturn { object: first });
+    reject(
+        &mut g,
+        Action::ChooseEntryCopy {
+            object: Some(stale),
+        },
+    );
+    let mut wrong = g.clone();
+    let object = Some(wrong.object_ref(attacker));
+    branch(&mut wrong, Action::ChooseEntryCopy { object });
+    branch(&mut wrong, Action::AbortAttackPayment);
+    assert_eq!(wrong.snapshot(), before);
+    let object = Some(g.object_ref(goblin));
+    branch(&mut g, Action::ChooseEntryCopy { object });
+    assert!(g.object_view(copy.card).tapped);
+    assert_eq!(g.object_view(copy.card).name, "Raging Goblin");
+    assert!(!g.object_view(goblin).tapped);
+    assert_eq!(g.state.attackers.len(), 3);
+    settle(&mut g);
+    assert_eq!(stats(&g, attacker), (2, 3));
+}
