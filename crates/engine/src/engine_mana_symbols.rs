@@ -2,6 +2,7 @@
 //! themselves. Keep a nongeneric restriction after those permissions apply.
 use super::*;
 use mana_lots::{Lot, Purpose};
+use targeting::SpellAlternative;
 
 const SNOW: u8 = 1 << 6;
 const GENERIC: u8 = 1 << 7;
@@ -445,8 +446,117 @@ impl Allocation {
         (lo <= hi).then_some((lo, hi))
     }
 }
+
+/// Only spells with a distinct casting choice need this check. A shortcut
+/// may cover several hybrid assignments, but they must agree on the choice.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+pub(super) struct DirectCastRoutes {
+    costs: legality_work::Rows<(Cost, SpellAlternative)>,
+    supply: Supply,
+    colorless: Option<Box<Supply>>,
+}
+
+impl DirectCastRoutes {
+    pub(super) fn choice(&self, payment: Mana) -> Option<SpellAlternative> {
+        let mut found = None;
+        for &(cost, alternative) in self.costs.iter() {
+            let supply = if cost.contains_colorless() {
+                self.colorless.as_deref().unwrap_or(&self.supply)
+            } else {
+                &self.supply
+            };
+            if supply.accepts(cost, payment.map(u64::from)) {
+                if found.is_some_and(|prior| prior != alternative) {
+                    return None;
+                }
+                found = Some(alternative);
+            }
+        }
+        found
+    }
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
+    fn direct_spell_costs<'a>(
+        &'a self,
+        actor: Player,
+        card: CardId,
+        targets: &'a [BoundTarget],
+        reduction: spell_costs::SpellCostReduction,
+    ) -> impl Iterator<Item = (ManaCost, SpellAlternative)> + 'a {
+        let definition = self.effective_spell_card(card);
+        let first_evoke = targeting::evoke_start(definition);
+        definition
+            .cost_options()
+            .enumerate()
+            .filter_map(move |(index, base)| {
+                let alternative = SpellAlternative::for_base(index, first_evoke);
+                let total = if definition.has_target_cost_modifier() {
+                    self.target_spell_cost(actor, card, base, targets)?
+                } else {
+                    reduction.apply_to_printed(base)
+                };
+                Some((total, alternative))
+            })
+    }
+
+    pub(super) fn direct_cast_routes(
+        &self,
+        actor: Player,
+        card: CardId,
+        targets: &[BoundTarget],
+        purpose: Purpose,
+        reduction: spell_costs::SpellCostReduction,
+    ) -> Option<Box<DirectCastRoutes>> {
+        if self.state.objects[card as usize]
+            .card
+            .evoke_costs()
+            .is_empty()
+        {
+            return None;
+        }
+        // Cache the fixed set of prices and eligible pools once per menu,
+        // independent of the number of ways to distribute generic mana.
+        let purpose = purpose.with_live_characteristics(self, actor);
+        let costs: legality_work::Rows<_> = self
+            .direct_spell_costs(actor, card, targets, reduction)
+            .map(|(total, alternative)| {
+                (
+                    self.payment_symbol_cost(actor, purpose, total, 0),
+                    alternative,
+                )
+            })
+            .collect();
+        let colorless = costs
+            .iter()
+            .any(|(cost, _)| cost.contains_colorless())
+            .then(|| Box::new(self.symbol_supply(actor, purpose.with_colorless_cost(true))));
+        Some(Box::new(DirectCastRoutes {
+            costs,
+            supply: self.symbol_supply(actor, purpose.with_colorless_cost(false)),
+            colorless,
+        }))
+    }
+
+    fn payment_symbol_cost(
+        &self,
+        actor: Player,
+        purpose: Purpose,
+        total: ManaCost,
+        snow: u32,
+    ) -> Cost {
+        let adjusted =
+            cast_origins::payment_requirements(self, actor, purpose, total.colored, total.generic);
+        Cost::adjusted(
+            total.colored,
+            adjusted,
+            snow,
+            adjusted.required[..5] != [0; 5]
+                && cast_origins::spends_snow_as_any_color(self, actor, purpose),
+        )
+    }
+
     /// Direct shortcuts do not encode their chosen hybrid assignment. Check
     /// each legal equivalent and retain the union of matching allocations.
     fn payment_symbol_costs(
@@ -457,20 +567,7 @@ impl Game {
         mut emit: impl FnMut(Cost) -> bool,
     ) -> bool {
         let mut offer = |total: ManaCost, snow: u32| {
-            let adjusted = cast_origins::payment_requirements(
-                self,
-                actor,
-                purpose,
-                total.colored,
-                total.generic,
-            );
-            emit(Cost::adjusted(
-                total.colored,
-                adjusted,
-                snow,
-                adjusted.required[..5] != [0; 5]
-                    && cast_origins::spends_snow_as_any_color(self, actor, purpose),
-            ))
+            emit(self.payment_symbol_cost(actor, purpose, total, snow))
         };
         match *action {
             Action::Cast { card, .. } | Action::BeginCast { card, .. } => {
@@ -487,14 +584,8 @@ impl Game {
                     card,
                     definition.cost_options().any(|cost| cost.generic != 0),
                 );
-                definition.cost_options().any(|base| {
-                    let total = if definition.has_target_cost_modifier() {
-                        self.target_spell_cost(actor, card, base, bound.as_slice())
-                    } else {
-                        Some(reduction.apply_to_printed(base))
-                    };
-                    total.is_some_and(|cost| offer(cost, 0))
-                })
+                self.direct_spell_costs(actor, card, bound.as_slice(), reduction)
+                    .any(|(cost, _)| offer(cost, 0))
             }
             Action::Activate {
                 card,

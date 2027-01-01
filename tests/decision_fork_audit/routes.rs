@@ -122,6 +122,7 @@ pub(super) fn exercise(audit: &mut Audit) {
     rooms(audit);
     library(audit);
     spectacle(audit);
+    evoke(audit);
     crew(audit);
     {
         let name = "Basilica Stalker";
@@ -207,6 +208,44 @@ fn library(audit: &mut Audit) {
     });
     t.act(Action::ChooseLibraryCastPermission { with_counter: true });
 }
+fn evoke(audit: &mut Audit) {
+    // The two Drovers make the ordinary and evoke payments identical.
+    // Reconstruct each choice from play and continue past the entry.
+    for generic in [0, 4] {
+        let mut t = Deal::new(&["Krosan Drover", "Krosan Drover", "Emptiness"]).start(audit);
+        t.resolve("Krosan Drover");
+        t.resolve("Krosan Drover");
+        let card = t.id("Emptiness");
+        t.announce("Emptiness");
+        let payment = [1, 0, 1, 0, 0, 0];
+        let choice = t
+            .game()
+            .observe(P0)
+            .cost_choices
+            .into_iter()
+            .find(|row| {
+                row.cost
+                    == ManaCost {
+                        colored: payment,
+                        generic,
+                    }
+            })
+            .unwrap();
+        assert!(t.game().observe(P1).cost_choices.is_empty());
+        t.act(Action::ChooseSpellCost { cost: choice.index });
+        t.act(Action::PayCosts { payment });
+        assert_eq!(
+            t.game().state.stack.last().unwrap().cast.unwrap().evoked,
+            generic == 0
+        );
+        t.pass();
+        if generic == 0 {
+            t.pass();
+        }
+        assert_eq!(t.game().on_battlefield(card), generic == 4);
+    }
+}
+
 fn spectacle(audit: &mut Audit) {
     const SOURCE: &str = "Appendage Amalgam";
     const LOSS: CardRules = spell(&[Instruction::LoseLife(

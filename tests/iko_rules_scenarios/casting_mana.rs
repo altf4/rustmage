@@ -331,6 +331,60 @@ fn cast_payment(card: CardId, payment: Mana) -> Action {
 }
 
 #[test]
+fn direct_evoke_checks_which_costs_the_mana_can_actually_pay() {
+    let _scope = fixture_rules::activate(&[(Card::HillGiant, &PRODUCER)]);
+    let p = Player::P0;
+    let mut game = scenario(p);
+    game.state.players[p.index()].mana = [0; 6];
+    for _ in 0..2 {
+        put(&mut game, p, "Krosan Drover", Zone::Battlefield);
+        let producer = spawn(&mut game, p, Card::HillGiant, Zone::Battlefield);
+        act(&mut game, direct_mana(producer, 0, WUBRG));
+    }
+    let card = put(&mut game, p, "Aethersnipe", Zone::Hand);
+    // Normal costs {1}{U} and evoke costs {U}{U}. Only the latter can
+    // spend both units of blue mana restricted to nongeneric symbols.
+    let action = cast_payment(card, [0, 2, 0, 0, 0, 0]);
+    let mut direct = game.clone();
+    owned(&mut direct, action.clone());
+    assert!(direct.state.stack.last().unwrap().cast.unwrap().evoked);
+
+    // One unrestricted blue makes the same payment ambiguous.
+    game.state.players[p.index()].mana[1] += 1;
+    reject(&mut game, action);
+    act(&mut game, Action::AnnounceCast { card });
+    assert_eq!(game.observe(p).cost_choices.len(), 2);
+}
+
+#[test]
+fn direct_evoke_shares_one_mana_inventory_across_payment_splits() {
+    let _scope = fixture_rules::activate(&[(Card::HillGiant, &PRODUCER)]);
+    let p = Player::P0;
+    for n in [4, 16] {
+        let mut game = scenario(p);
+        game.state.players[p.index()].mana = [6; 6];
+        for _ in 0..n {
+            let producer = spawn(&mut game, p, Card::HillGiant, Zone::Battlefield);
+            act(&mut game, direct_mana(producer, 0, WUBRG));
+        }
+        let card = put(&mut game, p, "Aethersnipe", Zone::Hand);
+        assert_eq!(game.mana_lots(p).len(), n);
+        Game::take_mana_pool_reads();
+        let actions = game.legal_actions();
+        let reads = Game::take_mana_pool_reads();
+        // Five generic mana across six colors, plus one generic for evoke.
+        assert_eq!(
+            actions
+                .iter()
+                .filter(|a| matches!(a, Action::Cast { card: id, .. } if *id == card))
+                .count(),
+            252 + 6
+        );
+        assert!(reads <= 16 * n, "{reads} reads for {n} lots");
+    }
+}
+
+#[test]
 fn five_color_tap_cannot_pay_generic_even_after_departure_or_with_another_restricted_copy() {
     let _scope = fixture_rules::activate(&[(Card::HillGiant, &PRODUCER)]);
     let p = Player::P0;
