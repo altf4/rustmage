@@ -248,6 +248,69 @@ fn subtype_keywords_and_bonuses_share_work_in_a_characteristic_query() {
 }
 
 #[test]
+fn attacking_keywords_share_recipients_on_idle_and_attacking_boards() {
+    const ATTACKERS: CardRules = CardRules {
+        effect: Effect::Permanent,
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Ability,
+            fragments: &[StaticAbilityFragment::KeywordGrant(KeywordGrant::matching(
+                CreatureFilter {
+                    attacking: true,
+                    ..CreatureFilter::YOURS
+                },
+                Keywords::DEATHTOUCH,
+            ))],
+        }],
+        ..CardRules::EMPTY
+    };
+    let source = Card::from_name("Mirror Box").unwrap();
+    let _rules = fixture_rules::activate(&[(source, &ATTACKERS)]);
+    let p = Player::P0;
+    for (sources, width) in [(1, 171), (40, 171), (171, 40), (171, 171)] {
+        let mut g = scenario(p);
+        let providers: Vec<_> = (0..sources)
+            .map(|_| spawn(&mut g, p, source, Zone::Battlefield))
+            .collect();
+        let idle = put(&mut g, p, "Bear Cub", Zone::Battlefield);
+        let army: Vec<_> = (0..width)
+            .map(|_| put(&mut g, p, "Bear Cub", Zone::Battlefield))
+            .collect();
+        for (attacking, stolen) in [(false, false), (true, false), (true, true)] {
+            if stolen {
+                for &id in &providers {
+                    g.change_controller(g.object_ref(id), p.other());
+                }
+            } else if attacking {
+                for &card in &army {
+                    g.state.attackers.push(Attacker {
+                        card,
+                        defender: Some(CombatDefender::Player(p.other())),
+                        blocked: false,
+                    });
+                }
+            }
+            Game::limit_next_legality_check(150 * g.state.objects.len());
+            g.check_work(|| {
+                let evaluation = ability_evaluation::evaluate_abilities(&g);
+                let has = |id: CardId| {
+                    evaluation.result.objects[id as usize]
+                        .keywords
+                        .contains(Keywords::DEATHTOUCH)
+                };
+                assert!(!has(idle));
+                for &card in &army {
+                    assert_eq!(has(card), attacking && !stolen);
+                }
+            })
+            .unwrap_or_else(|| {
+                panic!("repeated attacking grants from {sources} sources across {width} recipients")
+            });
+        }
+    }
+}
+
+#[test]
 fn other_keywords_follow_controller_and_surviving_grant_order() {
     let p = Player::P0;
     let _rules = fixture_rules::activate(&[(Card::HillGiant, &OTHERS)]);
