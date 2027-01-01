@@ -214,6 +214,7 @@ fn unrelated_or_interleaved_grants_do_not_expand_unpayable_subtype_actions() {
     let p = Player::P0;
     for other in [
         "Satoru Umezawa",
+        "Frondland Felidar",
         "Phenax, God of Deception",
         "Bear Cub",
         "Runeclaw Bear",

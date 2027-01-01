@@ -281,3 +281,42 @@ fn mixed_keyword_and_subtype_sources_share_work_with_a_keyword_reader() {
         ));
     }
 }
+
+#[test]
+fn a_keyword_reader_waits_only_for_providers_that_change_membership() {
+    let p = Player::P0;
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &OTHERS)]);
+    for before in [0, 1, 2, 171] {
+        let mut g = scenario(p);
+        let reader = put(&mut g, p, "Frondland Felidar", Zone::Battlefield);
+        let ally = put(&mut g, p, "Youthful Knight", Zone::Battlefield);
+        for _ in 0..before {
+            spawn(&mut g, p, Card::HillGiant, Zone::Battlefield);
+        }
+        let unconditional = put(&mut g, p, "Phenax, God of Deception", Zone::Battlefield);
+        for _ in before..171 {
+            spawn(&mut g, p, Card::HillGiant, Zone::Battlefield);
+        }
+        let n = g.state.objects.len();
+        Game::limit_next_legality_check(360 * n);
+        let grants = g
+            .check_work(|| g.object_view(ally).abilities.unwrap().grants)
+            .unwrap_or_else(|| {
+                panic!("activation reader revisited all providers with {before} earlier grants")
+            });
+        // The first vigilance grant misses itself. The second covers it,
+        // so the reader with the earliest timestamp can now apply.
+        let expected = if before < 2 {
+            [unconditional, reader]
+        } else {
+            [reader, unconditional]
+        };
+        assert_eq!(
+            grants
+                .iter()
+                .map(|row| row.grantor.card)
+                .collect::<Vec<_>>(),
+            expected
+        );
+    }
+}
