@@ -2649,15 +2649,12 @@ pub(super) trait CharacteristicWorld {
         }
         let mut result = Vec::new();
         self.append_additional_basic_subtype_mana(id, &mut result);
-        result.extend(
-            self.game()
-                .state
-                .self_granted_abilities
-                .as_deref()
-                .into_iter()
-                .flatten()
-                .filter_map(|row| row.tap_mana_grant(self, id)),
-        );
+        if self.game().state.self_granted_abilities.is_some() {
+            result.extend(
+                ability_evaluation::activation_grants(self, None)
+                    .filter_map(|row| row.tap_mana_grant(self, id)),
+            );
+        }
         // Preserve provider order, but only inspect attachments on this
         // incarnation. The same visit index serves all mana recipients.
         let target = self.reference(id);

@@ -502,3 +502,203 @@ fn uniform_creature_discounts_preserve_the_whole_exact_x_domain() {
         assert_eq!(game.object_view(*id).tapped, i < 85);
     }
 }
+
+#[test]
+fn strive_shares_a_bundle_tax_and_reserves_life_before_ranking_mana_savings() {
+    const PROVIDER: CardRules = CardRules {
+        effect: Effect::Permanent,
+        ..DISCOUNT
+    };
+    let equipment = Card::from_name("Short Sword").unwrap();
+    let _scope = fixture_rules::activate(&[(equipment, &PROVIDER), (Card::Divination, &STRIVE)]);
+    let mut game = scenario(P);
+    for _ in 0..3 {
+        spawn(&mut game, P, equipment, Zone::Battlefield);
+    }
+    let tax = put(&mut game, Q, "Kasmina, Enigmatic Mentor", Zone::Battlefield);
+    game.add_counter(tax, CounterKind::Loyalty, 5);
+    let crab = put(&mut game, Q, "Charix, the Raging Isle", Zone::Battlefield);
+    let dragons = (0..12)
+        .map(|_| put(&mut game, Q, "Terror of the Peaks", Zone::Battlefield))
+        .collect::<Vec<_>>();
+    let bear = put(&mut game, Q, "Bear Cub", Zone::Battlefield);
+    let card = spawn(&mut game, P, Card::Divination, Zone::Hand);
+    game.state.players[P.index()].mana = [0, 2, 0, 0, 0, 0];
+    game.state.players[P.index()].life = 4;
+    // The first creature costs one generic mana after the shared tax.
+    // Exactly two can fit by sharing that increase and paying three life once.
+    let mut short = game.clone();
+    short.state.players[P.index()].life = 2;
+    reject(&mut short, Action::AnnounceCast { card });
+    act(&mut game, Action::AnnounceCast { card });
+    Game::take_target_payment_proofs();
+    let menu = game.legal_action_space();
+    let proofs = Game::take_target_payment_proofs();
+    assert!(!menu.manual_actions);
+    assert!(proofs <= 4, "{proofs} proofs for three classes and finish");
+    assert!(!menu.choices.contains(&choose(crab)));
+    assert!(menu.choices.contains(&choose(bear)));
+    assert!(dragons.iter().all(|&id| menu.choices.contains(&choose(id))));
+    reject(&mut game, choose(crab));
+    for [first, second] in [[dragons[0], bear], [bear, dragons[0]]] {
+        let mut branch = game.clone();
+        fork(&mut branch, choose(first));
+        reject(&mut branch, Action::FinishTargets);
+        if first != bear {
+            reject(&mut branch, choose(dragons[1]));
+        }
+        fork(&mut branch, choose(second));
+        act(&mut branch, Action::FinishTargets);
+        pay(&mut branch);
+        crate::support::choose(&mut branch, |a| matches!(a, Action::ChooseCastCost { .. }));
+        settle(&mut branch);
+        assert_eq!(branch.state.players[P.index()].life, 1);
+        assert_eq!(branch.state.players[P.index()].mana, [0; 6]);
+        assert!(branch.object_view(first).tapped && branch.object_view(second).tapped);
+    }
+}
+
+#[test]
+fn mixed_target_prices_keep_interior_x_and_stop_at_the_last_affordable_creature() {
+    let _scope = fixture_rules::activate(&[(Card::HillGiant, &DISCOUNT)]);
+    let mut board = scenario(P);
+    spawn(&mut board, P, Card::HillGiant, Zone::Battlefield);
+    let bears = (0..170)
+        .map(|_| put(&mut board, Q, "Bear Cub", Zone::Battlefield))
+        .collect::<Vec<_>>();
+    let card = put(&mut board, P, "Icy Blast", Zone::Hand);
+    board.state.players[P.index()].mana = U;
+    for (target, life, killian, maximum) in [
+        ("Terror of the Peaks", 20, false, 172),
+        ("Terror of the Peaks", 2, false, 171),
+        ("Charix, the Raging Isle", 20, true, 173),
+        ("Charix, the Raging Isle", 20, false, 171),
+    ] {
+        let mut game = board.clone();
+        game.state.players[P.index()].life = life;
+        if killian {
+            put(&mut game, P, "Killian, Ink Duelist", Zone::Battlefield);
+        }
+        let extra = put(&mut game, Q, target, Zone::Battlefield);
+        act(&mut game, Action::AnnounceCast { card });
+        assert_eq!(
+            game.x_choice().unwrap().intervals,
+            vec![XInterval {
+                minimum: 0,
+                maximum
+            }],
+            "{target} at {life} life, Killian {killian}"
+        );
+        reject(&mut game, Action::ChooseX { value: maximum + 1 });
+        let mut branch = game.clone();
+        fork(&mut branch, Action::ChooseX { value: maximum / 2 });
+        act(&mut game, Action::ChooseX { value: 85 });
+        if maximum == 171 {
+            reject(&mut game, choose(extra));
+        }
+        for &bear in &bears[..85] {
+            act(&mut game, choose(bear));
+        }
+        if game.legal_actions().contains(&Action::FinishTargets) {
+            act(&mut game, Action::FinishTargets);
+        }
+        assert_eq!(game.mana_payment_domain().unwrap().generic, 0);
+        pay(&mut game);
+        assert_eq!(game.state.stack[0].x, Some(85));
+        settle(&mut game);
+        assert_eq!(game.state.players[P.index()].life, life);
+        assert!(!game.object_view(extra).tapped);
+        assert!(bears[..85].iter().all(|&id| game.object_view(id).tapped));
+    }
+}
+
+#[test]
+fn exact_x_can_be_affordable_only_in_the_middle_of_a_large_mixed_board() {
+    const TAX: CardRules = CardRules {
+        effect: Effect::Permanent,
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[StaticAbilityFragment::NoncreatureSpellTax(40)],
+        }],
+        ..CardRules::EMPTY
+    };
+    let sword = Card::from_name("Short Sword").unwrap();
+    let _scope = fixture_rules::activate(&[(Card::HillGiant, &DISCOUNT), (sword, &TAX)]);
+    let mut game = scenario(P);
+    spawn(&mut game, P, Card::HillGiant, Zone::Battlefield);
+    spawn(&mut game, Q, sword, Zone::Battlefield);
+    // Each Witch saves one additional mana after offsetting the X symbol.
+    // The Giant breaks even. At most 20 Elementals fit the remaining savings.
+    for _ in 0..80 {
+        put(&mut game, Q, "Accursed Witch", Zone::Battlefield);
+    }
+    for _ in 0..90 {
+        put(&mut game, Q, "Boreal Elemental", Zone::Battlefield);
+    }
+    let card = put(&mut game, P, "Icy Blast", Zone::Hand);
+    game.state.players[P.index()].mana = U;
+    act(&mut game, Action::AnnounceCast { card });
+    assert_eq!(
+        game.x_choice().unwrap().intervals,
+        vec![XInterval {
+            minimum: 40,
+            maximum: 101
+        }]
+    );
+    reject(&mut game, Action::ChooseX { value: 39 });
+    reject(&mut game, Action::ChooseX { value: 102 });
+    fork(&mut game, Action::ChooseX { value: 70 });
+}
+
+#[test]
+fn copied_strive_dispatches_granted_targets_in_one_metered_attachment_batch() {
+    let aura = Card::from_name("Combat Research").unwrap();
+    let _scope = fixture_rules::activate(&[(aura, &GRANT), (Card::Divination, &STRIVE)]);
+    for width in [40, 171] {
+        for stacked in [false, true] {
+            let mut game = scenario(P);
+            let card = spawn(&mut game, P, Card::Divination, Zone::Hand);
+            announce(&mut game, card, &[]);
+            let mut copy = game.allocate_spell_copy(&game.state.stack[0].clone(), P);
+            // Force the layer-six evaluation even on a sparse board. On the
+            // stacked host it leaves one distinct surviving slot per giver.
+            put(
+                &mut game,
+                P,
+                "Callaphe, Beloved of the Sea",
+                Zone::Battlefield,
+            );
+            let mut expected = Vec::new();
+            let mut recipient = None;
+            for i in 0..width {
+                if i == 0 || !stacked {
+                    let host = put(&mut game, P, "Bear Cub", Zone::Battlefield);
+                    recipient = Some(game.object_ref(host));
+                    copy.targets.push(game.bind_target(Target::Card(host)));
+                }
+                let giver = spawn(&mut game, Q, aura, Zone::Battlefield);
+                game.state.objects[giver as usize].attached_to = recipient;
+                expected.push((recipient.unwrap(), game.object_ref(giver)));
+            }
+            let mut branch = game.clone();
+            let before = ability_evaluation::EVALUATION_COUNT.get();
+            Game::limit_next_legality_check(256 * width);
+            game.check_work(|| branch.push_targeted_stack_copy(copy))
+                .unwrap_or_else(|| {
+                    panic!("repeated attachment reads at {width}, stacked {stacked}")
+                });
+            assert_eq!(ability_evaluation::EVALUATION_COUNT.get() - before, 1);
+            assert_eq!(branch.state.pending_triggers.len(), width);
+            for (packet, (host, giver)) in branch.state.pending_triggers.iter().zip(expected) {
+                assert_eq!(packet.source().unwrap().object, host);
+                assert_eq!(packet.controller, P);
+                let event = packet.attachment_trigger.as_ref().unwrap();
+                assert_eq!((event.recipient, event.grantor), (host, giver));
+                let origin = event.static_origin.unwrap();
+                assert_eq!((origin.provider, origin.ability), (giver, 1));
+                assert_eq!((origin.line, origin.fragment), (1, 0));
+            }
+        }
+    }
+}
