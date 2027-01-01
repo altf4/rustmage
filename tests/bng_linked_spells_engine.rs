@@ -156,3 +156,29 @@ fn a_split_card_has_both_names_in_exile_but_an_adventure_has_only_its_front_name
     assert_eq!(g.object_view(split).zone, Zone::Graveyard);
     assert_eq!(g.object_view(giant).zone, Zone::Stack);
 }
+
+#[test]
+fn the_linked_name_can_counter_a_spell_copy_without_countering_the_original() {
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &LINK)]);
+    let mut g = scenario(P0);
+    let source = put(&mut g, P0, "Grizzly Bears", Zone::Battlefield);
+    put(&mut g, P1, "Shock", Zone::Library);
+    activate(&mut g, source, 0, Target::Player(P1));
+    pair(&mut g);
+    let double = put(&mut g, P0, "Doublecast", Zone::Hand);
+    cast(&mut g, double, None);
+    pair(&mut g);
+    let shock = put(&mut g, P0, "Shock", Zone::Hand);
+    cast(&mut g, shock, Some(Target::Player(P1)));
+    pair(&mut g);
+    act(&mut g, Action::FinishStackTargets);
+    let copy = g.state.stack.last().unwrap();
+    assert!(copy.is_copy);
+    let serial = copy.id;
+    activate(&mut g, source, 1, Target::Stack(serial));
+    pair(&mut g);
+    assert_eq!(g.state.stack.len(), 1);
+    assert_eq!(g.object_view(shock).zone, Zone::Stack);
+    pair(&mut g);
+    assert_eq!(g.state.players[1].life, 18);
+}

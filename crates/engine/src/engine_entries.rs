@@ -3528,10 +3528,7 @@ impl Game {
                         .entries
                         .apply_types(p.controller, &mut p.kind, &mut p.subtypes);
                 }
-                self.stage_counter_placements(
-                    m.split_entry_counters(p),
-                    replacements::ResumeMode::Entry,
-                );
+                self.stage_counter_placements(vec![p], replacements::ResumeMode::Entry);
                 if self.advance_replacements(false) {
                     return true;
                 }

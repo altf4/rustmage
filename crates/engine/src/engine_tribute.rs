@@ -1,7 +1,6 @@
 //! Tribute is an optional as-entry placement by the chosen opponent.
 //! Paying and actually receiving counters are separate facts.
 use super::entries::{EntryBatch, EntryMove};
-use super::replacements::CounterPlacement;
 use super::*;
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -41,24 +40,6 @@ impl EntryMove {
         } else {
             Outcome::Declined
         });
-    }
-
-    /// Run substitutions that depend on who placed the counters separately.
-    /// Both placements belong to one simultaneous entry and are committed once.
-    pub(super) fn split_entry_counters(&self, mut own: CounterPlacement) -> Vec<CounterPlacement> {
-        let Some(Outcome::Paid(n)) = self.tribute else {
-            return vec![own];
-        };
-        own.amount
-            .remove(CounterKind::PlusOne, n)
-            .or_rollback("unmodified tribute");
-        let other = CounterPlacement {
-            placed_by: own.controller.other(),
-            amount: Counters::of(CounterKind::PlusOne, n),
-            phyrexian_life: 0,
-            ..own.clone()
-        };
-        vec![own, other]
     }
 }
 
@@ -136,11 +117,13 @@ impl Game {
         }
         let batch: &EntryBatch = self.state.entry_batch.as_deref()?;
         let movement = &batch.moves[batch.current_entry_keyword()?];
-        let visible = entries::visible_mask(
-            movement,
-            self.information_mask(viewer),
-            &self.state.known_hand,
-        );
+        let visible = (movement.before.zone != Zone::Library
+            || self.may_see_library_top_reference(viewer, movement.before.owner))
+            && entries::visible_mask(
+                movement,
+                self.information_mask(viewer),
+                &self.state.known_hand,
+            );
         Some(EntryTributeChoiceView {
             entrant: visible.then_some(movement.before.reference),
             card: movement.before.card,

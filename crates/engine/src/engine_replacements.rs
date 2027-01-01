@@ -678,8 +678,15 @@ impl CounterReplacement {
             Self::ResolvedPermanent(effect) => CounterReplacementId::Resolved(effect.id),
         }
     }
-    fn apply(self, placement: &mut CounterPlacement) {
-        let spec = match self {
+    fn key(self) -> u128 {
+        match self.id() {
+            CounterReplacementId::Printed(source, slot) => printed_key((source, slot)),
+            CounterReplacementId::Resolved(id) => resolved_key(id),
+        }
+    }
+
+    fn spec(self) -> ReplacementSpec {
+        match self {
             Self::Printed(effect) => effect.spec(),
             Self::Resolved(effect) => ReplacementSpec::Counters {
                 filter: ReplacementFilter::Creature,
@@ -695,8 +702,11 @@ impl CounterReplacement {
                 add: effect.amount,
                 effects_only: false,
             },
-        };
-        modify_counter(spec, placement);
+        }
+    }
+
+    fn apply(self, placement: &mut CounterPlacement) {
+        modify_counter(self.spec(), placement);
     }
     fn action(self) -> Action {
         match self.id() {
@@ -4802,8 +4812,108 @@ impl Game {
             let entrant = self.ghost_entry_preview(&preview)?;
             entrant.printed_abilities_available().then_some(entrant.card)
         });
-        counter_replacements(self, p, used, entering_provider)
+        let Some((own, other)) = self.tribute_placements(p) else {
+            return counter_replacements(self, p, used, entering_provider);
+        };
+        // One entering creature, one event, one set of used replacement IDs.
+        // An effect qualified by the placing player may see just one portion.
+        let mut choices = counter_replacements(self, &own, used, entering_provider);
+        let mut seen = linear::IdSet::default();
+        for choice in &choices {
+            seen.insert(choice.key());
+        }
+        for choice in counter_replacements(self, &other, used, entering_provider) {
+            if !seen.contains(choice.key()) {
+                choices.push(choice);
+            }
+        }
+        choices
     }
+
+    fn tribute_placements(
+        &self,
+        p: &CounterPlacement,
+    ) -> Option<(CounterPlacement, CounterPlacement)> {
+        let index = p.entry_index?;
+        let movement = self.state.entry_batch.as_ref()?.moves.get(index)?;
+        let tribute::Outcome::Paid(n) = movement.tribute? else {
+            return None;
+        };
+        if n == 0 {
+            return None;
+        }
+        let mut own = p.clone();
+        own.amount
+            .remove(CounterKind::PlusOne, n)
+            .or_rollback("tribute share");
+        let other = CounterPlacement {
+            placed_by: p.controller.other(),
+            amount: Counters::of(CounterKind::PlusOne, n),
+            phyrexian_life: 0,
+            ..p.clone()
+        };
+        Some((own, other))
+    }
+
+    fn replace_placement(&mut self, p: &mut CounterPlacement, choice: CounterReplacement) {
+        let Some((mut own, mut other)) = self.tribute_placements(p) else {
+            choice.apply(p);
+            return;
+        };
+        let spec = choice.spec();
+        match spec {
+            // Apply unqualified replacements once to the combined event.
+            // Multiplication scales each share. The additional counter
+            // belongs to the sole placer when only one contributed.
+            ReplacementSpec::Counters { factor, .. }
+            | ReplacementSpec::SelfCounters { factor, .. }
+                if !matches!(choice, CounterReplacement::Resolved(_)) =>
+            {
+                choice.apply(p);
+                let affects_plus_one = match spec {
+                    ReplacementSpec::Counters { kind, .. } => {
+                        kind.is_none_or(|k| k == CounterKind::PlusOne)
+                    }
+                    ReplacementSpec::SelfCounters { kind, .. } => kind == CounterKind::PlusOne,
+                    _ => false,
+                };
+                if affects_plus_one {
+                    other.amount.plus_one = if own.amount.plus_one == 0 {
+                        p.amount.plus_one
+                    } else {
+                        other
+                            .amount
+                            .plus_one
+                            .checked_mul(u64::from(factor))
+                            .capacity("tribute quantity exhausted")
+                    };
+                }
+            }
+            _ => {
+                // Both halves of a payer-specific effect such as Vorinclex
+                // are distinct printed replacement abilities.
+                if counter_replacements(self, &other, &[], None)
+                    .iter()
+                    .any(|c| c.id() == choice.id())
+                {
+                    choice.apply(&mut other);
+                } else {
+                    choice.apply(&mut own);
+                }
+                p.amount = own.amount;
+                p.amount.add(CounterKind::PlusOne, other.amount.plus_one);
+                p.effect = true;
+            }
+        }
+        let index = p.entry_index.or_rollback("tribute entry");
+        self.state
+            .entry_batch
+            .as_mut()
+            .or_rollback("entry batch")
+            .moves[index]
+            .tribute = Some(tribute::Outcome::Paid(other.amount.plus_one));
+    }
+
     fn commit_counter_placements(
         &mut self,
         mut placements: Vec<CounterPlacement>,
@@ -4927,17 +5037,7 @@ impl Game {
                     .as_mut()
                     .or_rollback("owned entry counter batch")
                     .moves[index];
-                if p.placed_by == movement.controller {
-                    movement.counters = p.amount.clone();
-                } else {
-                    // The stable placement order keeps the controller's row
-                    // first even if it was reduced to zero counters.
-                    debug_assert!(matches!(movement.tribute, Some(tribute::Outcome::Paid(_))));
-                    movement.tribute = Some(tribute::Outcome::Paid(p.amount.plus_one));
-                    movement
-                        .counters
-                        .add(CounterKind::PlusOne, p.amount.plus_one);
-                }
+                movement.counters = p.amount.clone();
             } else if self.on_battlefield(p.object.card)
                 && self.object_ref(p.object.card) == p.object
             {
@@ -6419,7 +6519,7 @@ impl Game {
                         else {
                             return false;
                         };
-                        choice.apply(placement);
+                        self.replace_placement(placement, choice);
                         batch.used.push(choice.id());
                         self.state.replacements = Some(state);
                         if self.advance_replacements(false) {
@@ -7603,7 +7703,7 @@ impl Game {
                             batch.used.clear();
                         }
                         [only] => {
-                            only.apply(&mut batch.placements[batch.next]);
+                            self.replace_placement(&mut batch.placements[batch.next], *only);
                             batch.used.push(only.id());
                         }
                         _ => {
@@ -8268,14 +8368,14 @@ impl Game {
         self.state.replacements = Some(state);
         self.advance_replacements(true);
     }
-    fn apply_counter_replacement(&self, batch: &mut CounterBatch, id: CounterReplacementId) {
+    fn apply_counter_replacement(&mut self, batch: &mut CounterBatch, id: CounterReplacementId) {
         let placement = &mut batch.placements[batch.next];
         let choice = self
             .counter_replacements(placement, &batch.used)
             .into_iter()
             .find(|choice| choice.id() == id)
             .or_rollback("offered counter replacement");
-        choice.apply(placement);
+        self.replace_placement(placement, choice);
         batch.used.push(id);
     }
 
