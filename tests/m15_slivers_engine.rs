@@ -250,7 +250,10 @@ fn recipient_owns_entry_target_and_exile_duration_even_after_provider_departure(
         let mut gone = g.clone();
         gone.move_object(entrant, Zone::Exile);
         pass_pair(&mut gone);
-        act(&mut gone, Action::ChooseOptional { accept: true });
+        // The delayed duration has already ended. CR 608.2d leaves no
+        // legal way to accept this optional exile.
+        assert_eq!(gone.state.pending, Pending::Priority);
+        reject(&mut gone, Action::ChooseOptional { accept: true });
         settle(&mut gone);
         assert!(gone.on_battlefield(protected));
         g.move_object(giver, Zone::Exile);
@@ -295,17 +298,23 @@ fn subtype_entry_grants_apply_to_simultaneous_entrants_including_each_provider()
         if let Some(name) = permanent {
             put(&mut branch, p, name, Zone::Battlefield);
         }
-        let events =
-            branch.move_objects_raw(&[first, second, ally, other, unrelated], Zone::Battlefield);
-        branch.finish_zone_events(&events, &[]);
-        let packets = &branch.state.pending_triggers;
-        assert_eq!(
-            packets
-                .iter()
-                .map(|packet| 1 + packet.additional_triggers)
-                .sum::<usize>(),
-            expected
-        );
+        let moves = [first, second, ally, other, unrelated]
+            .map(|id| branch.entry_move(id, Zone::Battlefield, false));
+        branch.stage_entries(moves.into(), None);
+        while matches!(branch.state.pending, Pending::EntryTimestamp { .. }) {
+            choose(&mut branch, |action| {
+                matches!(action, Action::ChooseEntryTimestamp { .. })
+            });
+        }
+        branch.expand_trigger_multiplicity();
+        let packets: Vec<_> = branch
+            .state
+            .stack
+            .iter()
+            .chain(&branch.state.pending_triggers)
+            .chain(&branch.state.ordering_triggers)
+            .collect();
+        assert_eq!(packets.len(), expected);
         for recipient in [first, second, ally] {
             for provider in [first, second] {
                 let count = packets
@@ -316,7 +325,7 @@ fn subtype_entry_grants_apply_to_simultaneous_entrants_including_each_provider()
                                 == branch.object_ref(provider)
                     })
                     .count();
-                assert_eq!(count, usize::from(expected != 0));
+                assert_eq!(count, expected / 6);
             }
         }
     }
