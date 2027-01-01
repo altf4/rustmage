@@ -81,5 +81,8 @@
     "response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
     "oracle_text_sha256": "be6994d13db580df32c940e2575ebfc5cb74d26388d66a86830187beeecf0660"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "jou_library_damage_cards::enter_triggers_count_current_controlled_land_subtypes_including_nonbasics"
+  ]
 }

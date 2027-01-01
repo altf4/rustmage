@@ -91,5 +91,8 @@
     "response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
     "oracle_text_sha256": "d8bc8699a51f5a72949d77f0f5e96231c33de5ece2dcd651ac349b48e313ce1a"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "jou_library_damage_cards::signs_draws_the_revealed_card_while_riddle_leaves_it_in_place"
+  ]
 }
