@@ -121,5 +121,8 @@
     "response_sha256": "56b2c0be533223c346a29e12ef53aff4e6d31e37588e69783646ae456b2dabb1",
     "oracle_text_sha256": "4c06b657d8c82cf1f796fbec7f2391aa5287726d9942b606bf57125ee40f004a"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "bng_white_blue_enchantments_cards::insight_grants_the_bearers_controller_a_tap_cost_then_scry_before_drawing"
+  ]
 }

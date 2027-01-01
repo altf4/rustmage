@@ -76,5 +76,8 @@
     "response_sha256": "56b2c0be533223c346a29e12ef53aff4e6d31e37588e69783646ae456b2dabb1",
     "oracle_text_sha256": "58759e87ead5be1f4ee412dcea8330b8fedc853d025a760cf25936f7b6729db9"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "bng_white_blue_enchantments_cards::sentinel_attack_targets_the_card_then_an_aura_enters_without_targeting_its_bearer"
+  ]
 }

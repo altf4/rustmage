@@ -51,5 +51,8 @@
     "response_sha256": "56b2c0be533223c346a29e12ef53aff4e6d31e37588e69783646ae456b2dabb1",
     "oracle_text_sha256": "646da30220e8d2083ed377765b36c551559e131b4e9123f1df3236404963acfc"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "bng_white_blue_enchantments_cards::plea_reveals_zero_to_two_enchantments_then_shuffles_even_if_nothing_is_found"
+  ]
 }

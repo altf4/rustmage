@@ -91,5 +91,9 @@
     "response_sha256": "56b2c0be533223c346a29e12ef53aff4e6d31e37588e69783646ae456b2dabb1",
     "oracle_text_sha256": "8bc4a17eb5943a6189becb46eb1b6cf1175a7318d2952a1974082d4738e28383"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "bng_white_blue_enchantments_cards::sunbond_uses_each_actual_gain_by_the_bearers_controller_even_after_removal",
+    "bng_white_blue_enchantments_cards::sunbond_sees_lifelink_even_when_the_life_total_drops"
+  ]
 }

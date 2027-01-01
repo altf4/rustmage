@@ -71,5 +71,8 @@
     "response_sha256": "56b2c0be533223c346a29e12ef53aff4e6d31e37588e69783646ae456b2dabb1",
     "oracle_text_sha256": "cb9fcaf2232f2c48304067df6c6c15663611d3d3f09bbb0e2d478748fbfcbe70"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "bng_white_blue_enchantments_cards::astronomer_privately_looks_three_before_the_spell_and_can_decline"
+  ]
 }

@@ -1,2 +1,17 @@
-// Gated Born of the Gods catalogue definition.
-pub(in crate::cards) const RULES: CardRules = CardRules::EMPTY;
+pub(in crate::cards) const RULES: CardRules = CardRules {
+    effect: Effect::Aura(one(TargetRule::CREATURE)),
+    aura: Some(AuraSpec::CREATURE),
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost::TAP,
+        &[Instruction::scry(1), Instruction::draw(1)],
+    )],
+    static_groups: &[StaticAbilityGroup {
+        line: 1,
+        first_layer: AbilityLayer::Ability,
+        fragments: &[StaticAbilityFragment::AttachmentActivation {
+            ability: 0,
+            tap_attachment: false,
+        }],
+    }],
+    ..CardRules::EMPTY
+};
