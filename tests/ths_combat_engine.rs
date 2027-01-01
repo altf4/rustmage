@@ -466,3 +466,35 @@ fn nonflying_block_ban_uses_the_resolving_opponent_and_live_blocker() {
         branch(&mut g, Action::FinishBlockers);
     }
 }
+
+#[test]
+fn satisfied_or_land_restricted_rows_cannot_hide_a_later_required_attacker() {
+    let bear = Card::from_name("Bear Cub").unwrap();
+    let _fixture = fixture_rules::activate(&[(bear, &ISLAND_REQUIRED)]);
+    for earlier_attack in [true, false] {
+        for count in [64, 171] {
+            let mut g = scenario(P);
+            g.state
+                .combat_rules
+                .get_or_insert_default()
+                .require_attack_until_cleanup = [1, 0];
+            for _ in 0..count {
+                if earlier_attack {
+                    let card = put(&mut g, P, "Serra Angel", Zone::Battlefield);
+                    let exact = g.object_ref(card);
+                    g.state.attacked_this_turn.push(exact);
+                } else {
+                    spawn(&mut g, P, bear, Zone::Battlefield);
+                }
+            }
+            let fresh = put(&mut g, P, "Raging Goblin", Zone::Battlefield);
+            g.state.objects[fresh as usize].summoning_sick = true;
+            g.state.pending = Pending::Attackers;
+            g.state.step = Step::Attackers;
+            reject(&mut g, Action::FinishAttackers);
+            act(&mut g, Action::Attack { card: fresh });
+            branch(&mut g, Action::FinishAttackers);
+            assert_eq!(g.state.attackers.len(), 1);
+        }
+    }
+}
