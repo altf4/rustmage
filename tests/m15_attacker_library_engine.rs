@@ -71,8 +71,11 @@ fn owners_partition_stolen_attackers_before_private_ordering_and_simultaneous_re
             act(&mut game, place(id, side));
         }
         assert_eq!(game.actor(), Some(q));
-        assert_eq!(game.observe(q).target_library.unwrap().placements.len(), 4);
+        assert_eq!(game.observe(q).last_attacker_placements.len(), 4);
         act(&mut game, place(stolen, Top));
+        let public = game.observe(p).last_attacker_placements;
+        assert_eq!(public.last(), Some(&(stolen, Top)));
+        assert_eq!(game.observe(q).last_attacker_placements, public);
         assert_eq!(game.actor(), Some(p));
         assert!(ours.iter().all(|r| game.on_battlefield(r.card)));
         assert_eq!(game.observe(p).target_library.unwrap().ordering, Some(Top));
@@ -106,6 +109,8 @@ fn owners_partition_stolen_attackers_before_private_ordering_and_simultaneous_re
         for g in [&mut game, &mut alternate] {
             settle(g);
             assert!(g.on_battlefield(spare));
+            assert_eq!(g.observe(p).last_attacker_placements, public);
+            assert_eq!(g.observe(q).last_attacker_placements, public);
             assert_eq!(g.top_library_card(q), Some(their));
             assert_eq!(g.public_library_top(q), Some(g.object_ref(their)));
             assert_eq!(g.public_library_top(p), None);

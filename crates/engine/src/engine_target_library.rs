@@ -28,7 +28,7 @@ pub(super) enum LibraryChoiceSubject {
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(super) struct AttackerPlacement {
     attackers: legality_work::Rows<ObjectRef>,
-    placements: legality_work::Rows<(ObjectRef, LibraryDestination)>,
+    placed: usize,
     remaining: [legality_work::Rows<ObjectRef>; 4],
     ordered: [legality_work::Rows<ObjectRef>; 4],
     pile: usize,
@@ -37,13 +37,13 @@ pub(super) struct AttackerPlacement {
 impl AttackerPlacement {
     fn next(&self) -> Option<ObjectRef> {
         self.attackers
-            .get(self.placements.len())
+            .get(self.placed)
             .copied()
             .or_else(|| self.remaining.get(self.pile)?.first().copied())
     }
 
     fn ordering(&self) -> Option<LibraryDestination> {
-        (self.placements.len() == self.attackers.len() && self.pile < 4).then_some(
+        (self.placed == self.attackers.len() && self.pile < 4).then_some(
             if self.pile.is_multiple_of(2) {
                 LibraryDestination::Top
             } else {
@@ -53,7 +53,7 @@ impl AttackerPlacement {
     }
 
     fn advance(&mut self) {
-        if self.placements.len() != self.attackers.len() {
+        if self.placed != self.attackers.len() {
             return;
         }
         while self.pile < 4 && self.remaining[self.pile].len() < 2 {
@@ -136,8 +136,6 @@ impl TargetLibraryChoice {
                 LibraryChoiceSubject::DepartedSource(_) => 0,
                 LibraryChoiceSubject::Attackers(group) => {
                     std::mem::size_of::<AttackerPlacement>()
-                        + group.placements.len()
-                            * std::mem::size_of::<(ObjectRef, LibraryDestination)>()
                         + (group.attackers.len()
                             + group
                                 .remaining
@@ -156,9 +154,6 @@ pub struct TargetLibraryView {
     pub source: ObjectRef,
     pub target: ObjectRef,
     pub player: Player,
-    /// Attacker placements already chosen, without private ordering information.
-    #[serde(skip_serializing_if = "Vec::is_empty")]
-    pub placements: Vec<(ObjectRef, LibraryDestination)>,
     /// When present, select the next highest card in the chosen pile.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub ordering: Option<LibraryDestination>,
@@ -622,7 +617,6 @@ impl Game {
             source: f.source,
             target,
             player,
-            placements: group.map_or_else(Vec::new, |g| g.placements.to_vec()),
             ordering: group.and_then(|g| g.ordering()),
             ordered: group
                 .filter(|g| g.ordering().is_some())
@@ -654,6 +648,7 @@ impl Game {
         let Some(first) = group.next() else {
             return false;
         };
+        self.state.last_attacker_placements = None;
         self.state.active_resolution_mut().target_library = Some(Box::new(TargetLibraryChoice {
             source: source.object,
             controller: item.controller,
@@ -689,7 +684,11 @@ impl Game {
             let row = &self.state.objects[object.card as usize];
             let pile = usize::from(row.owner != self.state.active) * 2
                 + usize::from(destination == LibraryDestination::Bottom);
-            group.placements.push((object, destination));
+            self.state
+                .last_attacker_placements
+                .get_or_insert_default()
+                .push((object, destination));
+            group.placed += 1;
             // Tokens choose destinations too, but only physical cards need
             // private ordering. Split merged and melded objects before ordering.
             let meld = self.melded_permanent(object);

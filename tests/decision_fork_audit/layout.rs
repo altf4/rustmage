@@ -55,7 +55,7 @@ check_record!(
         graveyard_type_uses, source_play_uses, outside_play, exiled_copy_grants,
         resolution_free_casts, suspend, miracle, preparations, adventures, plot, warp,
         known_hand, explore_data, last_dice_roll, copied_trigger_groups, manifest,
-        evidence_data, last_target_library_move, players, active, priority, starting, turn,
+        evidence_data, last_target_library_move, last_attacker_placements, players, active, priority, starting, turn,
         step, pending, sba_batch, mulligan_round, stack, resolving, announcing,
         mana_announcement_stack, payment_sequence, last_attempt_outcome, pending_triggers, trigger_multiplicity, ordering_triggers,
         next_stack_id, passes, land_played, continuous_land_plays_used, attack_declared,

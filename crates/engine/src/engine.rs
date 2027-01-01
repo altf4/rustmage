@@ -3699,6 +3699,7 @@ struct State {
     manifest: Option<Box<manifest::ManifestState>>,
     evidence_data: Option<Box<evidence::EvidenceState>>,
     last_target_library_move: Option<Box<TargetLibraryMovement>>,
+    last_attacker_placements: Option<SharedVec<(ObjectRef, LibraryDestination)>>,
     players: [PlayerState; 2],
     rng: Rng,
     search_chance: Option<Box<search_game::SearchChance>>,
@@ -5183,6 +5184,10 @@ pub struct Observation {
     pub equipment_attachment: Option<EquipmentAttachmentView>,
     pub target_library: Option<TargetLibraryView>,
     pub last_target_library_move: Option<TargetLibraryMovement>,
+    /// Most recent public attacker destinations, by pre-move object in declaration
+    /// order. This record contains no information about private library ordering.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub last_attacker_placements: Vec<(ObjectRef, LibraryDestination)>,
     pub recovery_choice: Option<RecoveryChoiceView>,
     pub milled_choice: Option<MilledSelectionView>,
     pub search_choice: Option<SearchChoiceView>,
@@ -5840,6 +5845,7 @@ impl Game {
                 saddle_payment: None,
                 crew: None,
                 last_target_library_move: None,
+                last_attacker_placements: None,
                 players,
                 rng,
                 search_chance,
@@ -19325,6 +19331,10 @@ impl Game {
             equipment_attachment: self.equipment_attachment_view(detail_rows),
             target_library: self.target_library_view(viewer),
             last_target_library_move: s.last_target_library_move.as_deref().copied(),
+            last_attacker_placements: s
+                .last_attacker_placements
+                .as_ref()
+                .map_or_else(Vec::new, |rows| rows.to_vec()),
             optional_wheel_choices: s
                 .resolving
                 .as_ref()
@@ -19908,6 +19918,10 @@ impl Game {
                 .as_ref()
                 .map_or(0, |_| std::mem::size_of::<TargetLibraryMovement>())
             + s.known_hand.len() * std::mem::size_of::<ObjectRef>()
+            + s.last_attacker_placements
+                .as_ref()
+                .map_or(0, SharedVec::len)
+                * std::mem::size_of::<(ObjectRef, LibraryDestination)>()
             + s.explore_data.as_ref().map_or(0, |d| d.bytes())
             + s.manifest.as_ref().map_or(0, |d| d.bytes())
             + s.room_state

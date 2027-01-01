@@ -27,9 +27,12 @@ pub(super) fn exercise(audit: &mut Audit) {
     assert_eq!(t.kind(), K::TargetLibrary);
     let first = attackers[1];
     assert!(t.game().observe(P1).target_library.is_none());
+    let public = t.game().observe(P1).last_attacker_placements;
+    assert_eq!(public.len(), 2);
     t.act(Action::ChooseLibraryDestination {
         object: t.game().object_ref(first),
         destination: LibraryDestination::Top,
     });
     assert_eq!(t.game().top_library_card(P0), Some(first));
+    assert_eq!(t.game().observe(P1).last_attacker_placements, public);
 }
