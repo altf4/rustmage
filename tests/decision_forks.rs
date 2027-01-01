@@ -268,7 +268,9 @@ fn full_game_every_revision_can_be_forked_and_resumed() {
     }
     assert!(DecisionKind::ALL.contains(&DecisionKind::SpendTurnSkip));
     assert!(DecisionKind::ALL.contains(&DecisionKind::GuessManaValue));
-    assert_eq!(DecisionKind::ALL.len(), 161);
+    assert!(DecisionKind::ALL.contains(&DecisionKind::EntryTributeOrder));
+    assert!(DecisionKind::ALL.contains(&DecisionKind::EntryTribute));
+    assert_eq!(DecisionKind::ALL.len(), 163);
 }
 
 #[test]
