@@ -936,6 +936,48 @@ fn a_serpent_can_return_an_enchantment_freed_by_the_previous_attack_payment() {
 }
 
 #[test]
+fn released_enchantments_need_a_legal_entry_before_paying_later_returns() {
+    let mut game = scenario(P);
+    let [first, second, third] =
+        [(); 3].map(|_| put(&mut game, P, "Floodtide Serpent", Zone::Battlefield));
+    let land = put(&mut game, P, "Forest", Zone::Battlefield);
+    let aura = put(&mut game, P, "Wolfwillow Haven", Zone::Hand);
+    cast(&mut game, aura, Some(Target::Card(land)));
+    settle(&mut game);
+    let creature = put(&mut game, P, "Spiteful Returned", Zone::Battlefield);
+    let prison = put(&mut game, P, "Temporary Lockdown", Zone::Hand);
+    cast(&mut game, prison, None);
+    settle(&mut game);
+    for id in [aura, creature] {
+        assert_eq!(game.object_view(id).zone, Zone::Exile);
+    }
+    begin(&mut game);
+    for card in [first, second] {
+        act(&mut game, Action::Attack { card });
+    }
+    let mut no_host = game.clone();
+    no_host.move_object(land, Zone::Hand);
+    reject(&mut no_host, Action::Attack { card: third });
+    let mut prevented = game.clone();
+    put(&mut prevented, Q, "Containment Priest", Zone::Battlefield);
+    reject(&mut prevented, Action::Attack { card: third });
+
+    act(&mut game, Action::Attack { card: third });
+    act(&mut game, Action::FinishAttackers);
+    let object = game.object_ref(prison);
+    branch(&mut game, Action::ChooseAttackReturn { object });
+    let object = game.object_ref(land);
+    branch(&mut game, Action::ChooseAuraAttachment { object });
+    assert_eq!(game.object_view(aura).attached_to, Some(object));
+    for id in [creature, aura] {
+        let object = game.object_ref(id);
+        branch(&mut game, Action::ChooseAttackReturn { object });
+        assert_eq!(game.object_view(id).zone, Zone::Hand);
+    }
+    assert_eq!(game.state.attackers.len(), 3);
+}
+
+#[test]
 fn returning_a_control_aura_must_leave_enough_enchantments_for_later_attack_costs() {
     let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &RETURN_COST)]);
     let mut game = scenario(P);
