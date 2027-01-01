@@ -163,6 +163,15 @@ fn sentinel_attack_targets_the_card_then_an_aura_enters_without_targeting_its_be
         settle(&mut lost);
         assert_eq!(lost.object_view(target).zone, Zone::Exile);
         passes(&mut child);
+        if target == no_host {
+            // The Aura is a legal target, but with no artifact it cannot enter.
+            // CR 608.2d disallows choosing that impossible return.
+            assert_eq!(child.state.pending, Pending::Priority);
+            assert!(child.state.stack.is_empty());
+            assert_eq!(child.object_view(no_host).zone, Zone::Graveyard);
+            reject(&mut child, Action::ChooseOptional { accept: true });
+            continue;
+        }
         let mut decline = child.clone();
         act(&mut decline, Action::ChooseOptional { accept: false });
         settle(&mut decline);
@@ -180,14 +189,7 @@ fn sentinel_attack_targets_the_card_then_an_aura_enters_without_targeting_its_be
             assert_eq!(child.object_view(eidolon).attached_to, None);
             assert!(child.keywords(eidolon).contains(Keywords::DOUBLE_STRIKE));
         }
-        assert_eq!(
-            child.object_view(target).zone,
-            if target == no_host {
-                Zone::Graveyard
-            } else {
-                Zone::Battlefield
-            }
-        );
+        assert_eq!(child.object_view(target).zone, Zone::Battlefield);
     }
 }
 
