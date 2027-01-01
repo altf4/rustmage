@@ -292,6 +292,8 @@ impl TargetObserverIndex {
             {
                 legality_work::charge(1);
                 let condition = ability.condition.event();
+                observes_attachment |= ability.condition.is_granted()
+                    && matches!(condition, TriggerCondition::SelfTargeted { .. });
                 observes_attachment |= matches!(
                     condition,
                     TriggerCondition::AttachedCreatureTargeted { .. }
@@ -401,7 +403,9 @@ impl Game {
             match zone {
                 Zone::Battlefield => {
                     a.condition.origin() != Some(TargetZone::Graveyard)
-                        && matches!(
+                        && (a.condition.is_granted()
+                            && matches!(event, TriggerCondition::SelfTargeted { .. })
+                            || matches!(
                         event,
                         TriggerCondition::CommittedCrime
                             | TriggerCondition::ControlledAbilityTargetsPlayerOrPermanent
@@ -426,7 +430,7 @@ impl Game {
                             | TriggerCondition::OpponentTargetsControlledPermanentOfSubtype(_)
                             | TriggerCondition::OpponentTargetsControlledCreatureOfSubtype(_)
                             | TriggerCondition::OpponentTargetsControllerOrOtherPermanent
-                    )
+                    ))
                 }
                 Zone::Graveyard => {
                     a.condition.origin() == Some(TargetZone::Graveyard)
@@ -483,7 +487,17 @@ impl Game {
             .collect();
         for source in listeners {
             for (index, ability) in source.trigger_templates() {
-                if let TriggerCondition::AttachedCreatureTargeted { spells_only } =
+                if ability.condition.is_granted()
+                    && matches!(
+                        ability.condition.event(),
+                        TriggerCondition::SelfTargeted { .. }
+                    )
+                    && let Some((bearer, grants)) = self.attachment_trigger_source(&source, index)
+                {
+                    for grant in grants {
+                        self.queue_self_targeted(&bearer, index, ability, Some(grant), item);
+                    }
+                } else if let TriggerCondition::AttachedCreatureTargeted { spells_only } =
                     ability.condition.event()
                 {
                     if (!spells_only || item.kind == StackKind::Spell)

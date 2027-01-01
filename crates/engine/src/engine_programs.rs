@@ -3824,6 +3824,13 @@ impl Game {
         }
         let cast_event = stack.and_then(|i| self.state.stack[i].actual_cast_event());
         let name_in_casters_graveyard = std::cell::OnceCell::new();
+        // Heroic asks about one exact object, even if several clauses target
+        // that object. Build one membership index for all such observers.
+        let targeted_objects = std::cell::OnceCell::new();
+        const HEROIC: CastFilter = CastFilter::Targeted {
+            filter: &CastFilter::Any,
+            target: CastTarget::Source,
+        };
         for (source, grant, exact_ability) in self.spell_trigger_sources(caster, false) {
             for (index, ability) in source.trigger_templates_from(grant.as_ref()) {
                 if exact_ability.is_some_and(|exact| index != exact) {
@@ -3975,7 +3982,17 @@ impl Game {
                     )
                     && (!ability.condition.requires_opponents_turn()
                         || self.state.active != source.controller)
-                    && (if filter == CastFilter::PreparedSpell {
+                    && (if filter == HEROIC {
+                        stack.is_some_and(|i| {
+                            self.on_battlefield(source.id)
+                                && self.object_ref(source.id) == source.reference
+                                && targeted_objects
+                                    .get_or_init(|| {
+                                        Self::target_objects(&self.state.stack[i].targets)
+                                    })
+                                    .contains(linear::identity(Some(source.reference)))
+                        })
+                    } else if filter == CastFilter::PreparedSpell {
                         stack.is_some_and(|i| {
                             let spell = &self.state.stack[i];
                             spell
@@ -4032,16 +4049,20 @@ impl Game {
                         let targets = stack
                             .map(|i| self.state.stack[i].targets.as_slice())
                             .unwrap_or(&[]);
-                        let objects = self.cast_semantic_targets(
-                            spell_owner,
-                            filter,
-                            card,
-                            event.mana_value,
-                            caster,
-                            &source,
-                            targets,
-                            spell_traits,
-                        );
+                        let objects = if filter == HEROIC {
+                            vec![source.reference]
+                        } else {
+                            self.cast_semantic_targets(
+                                spell_owner,
+                                filter,
+                                card,
+                                event.mana_value,
+                                caster,
+                                &source,
+                                targets,
+                                spell_traits,
+                            )
+                        };
                         let damage = ability
                             .program
                             .iter()

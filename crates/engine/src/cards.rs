@@ -463,7 +463,7 @@ pub struct GiftSpec {
     pub promised_targets: TargetPlan,
 }
 
-/// A relationship between distinct bindings within one occurrence of target.
+/// A relationship between bindings within or across occurrences of target.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum TargetGroupConstraint {
@@ -478,6 +478,9 @@ pub enum TargetGroupConstraint {
     DistinctColorSlots,
     /// Pair shares at least one current card type, not a subtype or supertype.
     SharedCardType,
+    /// The second of two mandatory singleton permanent targets must share
+    /// a card type with the first. Their base restrictions can differ.
+    SharesCardTypeWithGroup(u16),
     /// Pair shares at least one current permanent type.
     SharedPermanentType,
     /// Two cards or permanents in the same zone that share a creature subtype.

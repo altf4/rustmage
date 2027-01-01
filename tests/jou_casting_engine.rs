@@ -67,3 +67,366 @@ fn strive_keeps_affordable_prefixes_when_more_targets_require_colored_mana() {
         assert!(!branch.object_view(hinata).tapped);
     }
 }
+
+const DISCOUNT: CardRules = CardRules {
+    effect: Effect::Creature(2, 1),
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::ControlledInstantSorceryReductionPerTargetCreature(1)],
+    }],
+    ..CardRules::EMPTY
+};
+const HERO: CardRules = CardRules {
+    effect: Effect::Creature(2, 2),
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SpellCast {
+            relation: CastRelation::You,
+            filter: CastFilter::Targeted {
+                filter: &CastFilter::Any,
+                target: CastTarget::Source,
+            },
+            ordinal: None,
+        },
+        &[Instruction::gain_life(1)],
+    )],
+    ..CardRules::EMPTY
+};
+const PAIR: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Groups(&[TargetSpec::one(TargetRule::Object(ObjectTarget::ANY)); 2]),
+        &[Instruction::gain_life(1)],
+    ),
+    ..CardRules::EMPTY
+};
+const U: Mana = [0, 1, 0, 0, 0, 0];
+
+fn fork(game: &mut Game, action: Action) {
+    let actor = game.actor().unwrap();
+    let index = game
+        .legal_actions()
+        .iter()
+        .position(|a| *a == action)
+        .unwrap();
+    let before = game.snapshot();
+    let mut branch = game.clone();
+    branch.apply_index(actor, game.revision(), index).unwrap();
+    act(game, action.clone());
+    assert_eq!(branch.snapshot(), game.snapshot());
+    branch.restore(&before).unwrap();
+    act(&mut branch, action);
+    assert_eq!(branch.snapshot(), game.snapshot());
+}
+
+fn pass_pair(game: &mut Game) {
+    act(game, Action::Pass);
+    act(game, Action::Pass);
+}
+
+#[test]
+fn per_creature_prices_count_distinct_creatures_and_heroic_sees_one_spell() {
+    let bear = Card::from_name("Bear Cub").unwrap();
+    let _scope = fixture_rules::activate(&[
+        (Card::HillGiant, &DISCOUNT),
+        (bear, &HERO),
+        (Card::Divination, &PAIR),
+    ]);
+    let mut game = scenario(P);
+    let first = spawn(&mut game, P, Card::HillGiant, Zone::Battlefield);
+    let hero = spawn(&mut game, P, bear, Zone::Battlefield);
+    let enemy = spawn(&mut game, Q, bear, Zone::Battlefield);
+    let artifact = put(&mut game, P, "Short Sword", Zone::Battlefield);
+    let hybrid = put(&mut game, Q, "Ornithopter", Zone::Battlefield);
+    let spell = spawn(&mut game, P, Card::Divination, Zone::Hand);
+    game.state.players[P.index()].mana = U;
+    let mut one = game.clone();
+    fork(&mut one, Action::AnnounceCast { card: spell });
+    reject(&mut one, choose(artifact));
+    fork(&mut one, choose(hero));
+    reject(&mut one, choose(hero));
+    reject(&mut one, choose(artifact));
+    for other in [hybrid, first, enemy] {
+        let mut branch = one.clone();
+        fork(&mut branch, choose(other));
+        assert_eq!(branch.mana_payment_domain().unwrap().generic, 0);
+        branch.move_object(first, Zone::Graveyard);
+        pay(&mut branch);
+        settle(&mut branch);
+        assert_eq!(branch.state.players[P.index()].life, 22);
+        assert_eq!(branch.state.players[Q.index()].life, 20);
+    }
+
+    let second = spawn(&mut game, P, Card::HillGiant, Zone::Battlefield);
+    let mut stolen = game.clone();
+    stolen.record_control(stolen.object_ref(second), Q, None);
+    act(&mut stolen, Action::AnnounceCast { card: spell });
+    act(&mut stolen, choose(hero));
+    reject(&mut stolen, choose(hero));
+    fork(&mut game, Action::AnnounceCast { card: spell });
+    fork(&mut game, choose(hero));
+    fork(&mut game, choose(hero));
+    pay(&mut game);
+    assert_eq!(game.state.stack.len(), 2);
+    settle(&mut game);
+    assert_eq!(game.state.players[P.index()].life, 22);
+}
+
+#[test]
+fn auras_and_activations_do_not_get_the_instant_sorcery_reduction() {
+    let _scope = fixture_rules::activate(&[(Card::HillGiant, &DISCOUNT)]);
+    let mut game = scenario(P);
+    spawn(&mut game, P, Card::HillGiant, Zone::Battlefield);
+    put(&mut game, Q, "Bear Cub", Zone::Battlefield);
+    let aura = put(&mut game, P, "Pacifism", Zone::Hand);
+    let card = put(&mut game, P, "Icy Manipulator", Zone::Battlefield);
+    game.state.players[P.index()].mana = [1, 0, 0, 0, 0, 0];
+    reject(&mut game, Action::AnnounceCast { card: aura });
+    game.state.players[P.index()].mana = [0; 6];
+    reject(
+        &mut game,
+        Action::AnnounceActivate {
+            card,
+            ability: 0,
+            counter_payment: Counters::default(),
+        },
+    );
+}
+
+#[test]
+fn wide_strive_shares_price_proofs_and_indexes_exact_heroic_sources() {
+    let bear = Card::from_name("Bear Cub").unwrap();
+    let _scope = fixture_rules::activate(&[
+        (Card::HillGiant, &DISCOUNT),
+        (bear, &HERO),
+        (Card::Divination, &STRIVE),
+    ]);
+    for width in [8usize, 72] {
+        let mut game = scenario(Q);
+        let heroes: Vec<_> = (0..width)
+            .map(|_| spawn(&mut game, Q, bear, Zone::Battlefield))
+            .collect();
+        let untargeted = spawn(&mut game, Q, bear, Zone::Battlefield);
+        for _ in 0..3 {
+            spawn(&mut game, Q, Card::HillGiant, Zone::Battlefield);
+        }
+        let card = spawn(&mut game, Q, Card::Divination, Zone::Hand);
+        game.state.players[Q.index()].mana = [0, width as _, 0, 0, 0, 0];
+        act(&mut game, Action::AnnounceCast { card });
+        for (i, &hero) in heroes.iter().enumerate() {
+            if i == 0 || i == width / 2 {
+                Game::take_target_payment_proofs();
+                Game::limit_next_legality_check(4096 * game.state.objects.len());
+                let menu = game.legal_action_space();
+                assert!(!menu.manual_actions);
+                let proofs = Game::take_target_payment_proofs();
+                assert!(proofs <= 3, "width {width}, {proofs} funding proofs");
+                assert_eq!(
+                    menu.choices
+                        .iter()
+                        .filter(|a| matches!(a, Action::ChooseTarget { .. }))
+                        .count(),
+                    width + 4 - i
+                );
+            }
+            act(&mut game, choose(hero));
+        }
+        reject(&mut game, choose(untargeted));
+        act(&mut game, Action::FinishTargets);
+        pay(&mut game);
+        let sources: std::collections::BTreeSet<_> = game
+            .state
+            .stack
+            .iter()
+            .chain(&game.state.pending_triggers)
+            .chain(&game.state.ordering_triggers)
+            .filter(|s| matches!(s.kind, StackKind::TriggeredAbility { .. }))
+            .map(|s| s.source().unwrap().object.card)
+            .collect();
+        assert_eq!(sources, heroes.into_iter().collect());
+        assert_eq!(game.state.players[Q.index()].mana, [0; 6]);
+    }
+}
+
+#[test]
+fn an_intermediate_strive_prefix_can_be_the_only_affordable_size() {
+    let _scope =
+        fixture_rules::activate(&[(Card::HillGiant, &DISCOUNT), (Card::Divination, &STRIVE)]);
+    let mut game = scenario(Q);
+    for _ in 0..3 {
+        spawn(&mut game, Q, Card::HillGiant, Zone::Battlefield);
+    }
+    let card = spawn(&mut game, Q, Card::Divination, Zone::Hand);
+    game.state.players[Q.index()].mana = U;
+    act(&mut game, Action::AnnounceCast { card });
+    reject(&mut game, Action::FinishTargets);
+    let pick = game
+        .legal_actions()
+        .into_iter()
+        .find(|a| matches!(a, Action::ChooseTarget { .. }))
+        .unwrap();
+    fork(&mut game, pick);
+    assert!(
+        !game
+            .legal_actions()
+            .iter()
+            .any(|a| matches!(a, Action::ChooseTarget { .. }))
+    );
+    act(&mut game, Action::FinishTargets);
+    pay(&mut game);
+    settle(&mut game);
+    assert_eq!(game.state.players[Q.index()].mana, [0; 6]);
+}
+
+const TARGETED: TriggerCondition = TriggerCondition::SelfTargeted {
+    relation: CastRelation::Any,
+    spells_only: false,
+};
+const GRANT: CardRules = CardRules {
+    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE))),
+    aura: Some(AuraSpec::CREATURE),
+    triggers: &[
+        TriggeredAbility::untargeted(TARGETED, &[Instruction::SacrificeSource]),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Granted(&TARGETED),
+            &[Instruction::SacrificeSource],
+        ),
+    ],
+    static_groups: &[StaticAbilityGroup {
+        line: 1,
+        first_layer: AbilityLayer::Ability,
+        fragments: &[StaticAbilityFragment::AttachmentTrigger(1)],
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn granted_target_trigger_uses_bearer_and_survives_loss_of_attachment() {
+    let enchantment = Card::from_name("Combat Research").unwrap();
+    let _scope = fixture_rules::activate(&[(enchantment, &GRANT), (Card::Divination, &PAIR)]);
+    for controller in [P, Q] {
+        let mut game = scenario(P);
+        let host = put(&mut game, controller, "Bear Cub", Zone::Battlefield);
+        let aura = spawn(&mut game, P, enchantment, Zone::Hand);
+        cast(&mut game, aura, Some(Target::Card(host)));
+        settle(&mut game);
+        let mut own = game.clone();
+        let naturalize = put(&mut own, P, "Naturalize", Zone::Hand);
+        cast(&mut own, naturalize, Some(Target::Card(aura)));
+        assert_eq!(own.state.stack.len(), 2);
+        assert_eq!(
+            own.state.stack.last().unwrap().source().unwrap().object,
+            own.object_ref(aura)
+        );
+        settle(&mut own);
+        assert_eq!(own.object_view(host).zone, Zone::Battlefield);
+
+        let mut ability = game.clone();
+        let card = put(&mut ability, P, "Icy Manipulator", Zone::Battlefield);
+        act(
+            &mut ability,
+            Action::AnnounceActivate {
+                card,
+                ability: 0,
+                counter_payment: Counters::default(),
+            },
+        );
+        act(&mut ability, choose(host));
+        pay(&mut ability);
+        assert_eq!(ability.state.stack.last().unwrap().controller, controller);
+        settle(&mut ability);
+        assert_eq!(ability.object_view(host).zone, Zone::Graveyard);
+
+        let card = spawn(&mut game, P, Card::Divination, Zone::Hand);
+        announce(&mut game, card, &[Target::Card(host); 2]);
+        assert_eq!(game.state.stack.len(), 2);
+        let trigger = game.state.stack.last().unwrap();
+        assert_eq!(trigger.source().unwrap().object, game.object_ref(host));
+        assert_eq!(trigger.controller, controller);
+        assert_eq!(
+            trigger.attachment_trigger.as_ref().unwrap().grantor,
+            game.object_ref(aura)
+        );
+        game.move_object(aura, Zone::Graveyard);
+        settle(&mut game);
+        assert_eq!(game.object_view(host).zone, Zone::Graveyard);
+    }
+}
+
+const EXCHANGE: CardRules = CardRules {
+    effect: Effect::Creature(2, 3),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::SelfBecomesUntapped,
+        targets: TargetPlan::Groups(&[
+            TargetSpec::one(TargetRule::Object(ObjectTarget {
+                nonland: true,
+                ..ObjectTarget::YOURS
+            })),
+            TargetSpec::one(TargetRule::Grouped {
+                base: &TargetRule::Object(ObjectTarget::OPPONENTS),
+                constraint: TargetGroupConstraint::SharesCardTypeWithGroup(0),
+            }),
+        ]),
+        program: &[Instruction::may(1), Instruction::ExchangeControlTargets],
+    }],
+    ..CardRules::EMPTY
+};
+const UNTAP: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
+        &[Instruction::Untap(Subject::Targets)],
+    ),
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn untap_exchange_requires_a_targetable_partner_and_both_targets_at_resolution() {
+    let opt = Card::from_name("Opt").unwrap();
+    let _scope = fixture_rules::activate(&[(Card::HillGiant, &EXCHANGE), (opt, &UNTAP)]);
+    let mut game = scenario(P);
+    let thief = spawn(&mut game, P, Card::HillGiant, Zone::Battlefield);
+    game.state.objects[thief as usize].tapped = true;
+    let spell = spawn(&mut game, P, opt, Zone::Hand);
+    let land = put(&mut game, Q, "Darksteel Citadel", Zone::Battlefield);
+    let wrong = put(&mut game, Q, "Forest", Zone::Battlefield);
+    let mut no_pair = game.clone();
+    cast(&mut no_pair, spell, Some(Target::Card(thief)));
+    settle(&mut no_pair);
+    assert!(!no_pair.object_view(thief).tapped);
+
+    let sword = put(&mut game, P, "Short Sword", Zone::Battlefield);
+    let own_land = put(&mut game, P, "Darksteel Citadel", Zone::Battlefield);
+    cast(&mut game, spell, Some(Target::Card(thief)));
+    pass_pair(&mut game);
+    reject(&mut game, choose(thief));
+    reject(&mut game, choose(own_land));
+    fork(&mut game, choose(sword));
+    reject(&mut game, choose(wrong));
+    reject(&mut game, choose(own_land));
+    fork(&mut game, choose(land));
+
+    let mut departed = game.clone();
+    departed.move_object(land, Zone::Graveyard);
+    pass_pair(&mut departed);
+    if departed
+        .legal_actions()
+        .contains(&Action::ChooseOptional { accept: true })
+    {
+        act(&mut departed, Action::ChooseOptional { accept: true });
+    }
+    settle(&mut departed);
+    assert_eq!(departed.object_view(sword).controller, P);
+    pass_pair(&mut game);
+    for accept in [false, true] {
+        let mut branch = game.clone();
+        fork(&mut branch, Action::ChooseOptional { accept });
+        settle(&mut branch);
+        assert_eq!(
+            branch.object_view(sword).controller,
+            if accept { Q } else { P }
+        );
+        assert_eq!(
+            branch.object_view(land).controller,
+            if accept { P } else { Q }
+        );
+    }
+}

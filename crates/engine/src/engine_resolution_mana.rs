@@ -684,31 +684,21 @@ impl Game {
                 TriggerCondition::FirstTargetedByController => {
                     first_for_controller && source.controller == item.controller
                 }
-                TriggerCondition::SelfTargeted {
-                    relation,
-                    spells_only,
-                } => {
-                    (!spells_only || item.kind == StackKind::Spell)
-                        && relation.matches(source.controller, item.controller)
+                TriggerCondition::SelfTargeted { .. } => {
+                    if !ability.condition.is_granted() {
+                        self.queue_self_targeted(&source, index, ability, None, item);
+                    }
+                    continue;
                 }
                 _ => false,
             };
             if matched && self.queue_trigger(&source, index) {
                 let packet = self.state.pending_trigger_mut();
                 packet.refer_sources(item.semantic_stack_reference());
-                let reads_spell = matches!(event, TriggerCondition::SelfTargeted { .. })
-                    && ability.program.iter().any(|op| {
-                        matches!(
-                            op,
-                            Instruction::DamagePlayers(PlayerSet::RelatedStackController, _)
-                                | Instruction::CounterRelatedUnlessDiscard { .. }
-                        )
-                    });
                 if !matches!(
                     event,
                     TriggerCondition::Ward | TriggerCondition::FirstTargetedByEitherPlayer
-                ) && !reads_spell
-                {
+                ) {
                     continue;
                 }
                 packet.related_stack = Some(StackLink {
@@ -814,6 +804,40 @@ impl Game {
             }
         }
     }
+    pub(super) fn queue_self_targeted(
+        &mut self,
+        source: &ObjectView,
+        index: usize,
+        ability: &crate::cards::TriggeredAbility,
+        grant: Option<AttachmentTriggerView>,
+        item: &SpellView,
+    ) {
+        if let TriggerCondition::SelfTargeted {
+            relation,
+            spells_only,
+        } = ability.condition.event()
+            && (!spells_only || item.kind == StackKind::Spell)
+            && !matches!(item.kind, StackKind::InherentRule { .. })
+            && relation.matches(source.controller, item.controller)
+            && self.queue_trigger_from(source, index, grant.map(Box::new))
+        {
+            let packet = self.state.pending_trigger_mut();
+            packet.refer_sources(item.semantic_stack_reference());
+            if ability.program.iter().any(|op| {
+                matches!(
+                    op,
+                    Instruction::DamagePlayers(PlayerSet::RelatedStackController, _)
+                        | Instruction::CounterRelatedUnlessDiscard { .. }
+                )
+            }) {
+                packet.related_stack = Some(StackLink {
+                    id: item.id,
+                    controller: item.controller,
+                });
+            }
+        }
+    }
+
     fn queue_granted_ward(
         &mut self,
         bearer: &ObjectView,
