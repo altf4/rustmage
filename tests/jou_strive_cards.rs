@@ -168,6 +168,13 @@ pub(super) fn verify_cost(
         pay(&mut g);
         assert_eq!(g.state.players[P.index()].mana, [0; 6], "{name} {count}");
         if count == 0 {
+            if name == "Polymorphous Rush" {
+                // The untargeted choice is made even for an empty target list.
+                act(&mut g, Action::Pass);
+                act(&mut g, Action::Pass);
+                let object = g.object_ref(foe);
+                act(&mut g, Action::ChooseEffectObject { object });
+            }
             settle(&mut g);
             assert_eq!(g.object_view(spell).zone, Zone::Graveyard);
         }

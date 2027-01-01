@@ -101,5 +101,8 @@
     "response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
     "oracle_text_sha256": "a28f1c6ca0573300b19af3c9be8d1c00c55172642698dfa1bcc22dca562b9816"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "jou_strive_copies_cards::twinflame_copies_haste_but_exiles_only_the_original_batch_even_if_stolen"
+  ]
 }
