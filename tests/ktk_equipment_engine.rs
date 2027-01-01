@@ -152,3 +152,45 @@ fn granted_group_bonus_uses_nonnegative_current_or_last_bearer_power() {
         }
     }
 }
+
+#[test]
+fn mana_grants_follow_exact_attachment_recipients_in_provider_order() {
+    use rustmage_core::engine::ability_world::CharacteristicWorld;
+    let p = Player::P0;
+    for width in [40, 171] {
+        let mut game = scenario(p);
+        let mut bearers = Vec::new();
+        for _ in 0..width {
+            let host = put(&mut game, p, "Bear Cub", Zone::Battlefield);
+            let giver = put(&mut game, p.other(), "Lotus Ring", Zone::Battlefield);
+            game.state.objects[giver as usize].attached_to = Some(game.object_ref(host));
+            bearers.push((host, game.object_ref(giver)));
+        }
+        let first = bearers[0].0;
+        let last = bearers[width - 1].1;
+        for moved in [false, true] {
+            if moved {
+                game.state.objects[last.card as usize].attached_to = Some(game.object_ref(first));
+            }
+            Game::take_mana_grant_provider_rows();
+            Game::limit_next_legality_check(200 * game.state.objects.len());
+            game.check_work(|| {
+                ability_evaluation::during_visit(&game, || {
+                    for &(host, giver) in &bearers {
+                        let actual = CharacteristicWorld::granted_mana(&game, host);
+                        let rows = actual.iter().map(|grant| grant.source).collect::<Vec<_>>();
+                        if moved && host == first {
+                            assert_eq!(rows, [giver, last]);
+                        } else if moved && giver == last {
+                            assert!(rows.is_empty());
+                        } else {
+                            assert_eq!(rows, [giver]);
+                        }
+                    }
+                })
+            })
+            .expect("unrelated attachments should not be visited per creature");
+            assert!(Game::take_mana_grant_provider_rows() <= width);
+        }
+    }
+}
