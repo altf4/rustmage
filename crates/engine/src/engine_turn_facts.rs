@@ -474,7 +474,7 @@ impl Game {
             .turn_event_history
             .as_ref()
             .is_some_and(|history| {
-                ability_evaluation::blocked(self, object, &history.combat_blockers)
+                ability_evaluation::blocked_this_combat(self, object, &history.combat_blockers)
             })
     }
 
