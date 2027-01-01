@@ -885,6 +885,74 @@ fn exact_x_can_be_payable_only_after_reserving_life_for_the_colored_symbol() {
 }
 
 #[test]
+fn strive_can_mix_one_life_fee_with_an_extra_mana_fee() {
+    const PROVIDER: CardRules = CardRules {
+        effect: Effect::Permanent,
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[
+                StaticAbilityFragment::ControlledInstantSorceryReductionPerTargetCreature(6),
+                StaticAbilityFragment::NoncreatureSpellTax(9),
+            ],
+        }],
+        ..CardRules::EMPTY
+    };
+    const CONTROL: CardRules = CardRules {
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[
+                StaticAbilityFragment::ControlledInstantSorceryReductionPerTargetCreature(5),
+                StaticAbilityFragment::NoncreatureSpellTax(7),
+            ],
+        }],
+        ..PROVIDER
+    };
+    let sword = Card::from_name("Short Sword").unwrap();
+    let land = Card::from_name("Multiversal Passage").unwrap();
+    for (rules, singleton) in [(&PROVIDER, false), (&CONTROL, true)] {
+        let _scope = fixture_rules::activate(&[
+            (sword, rules),
+            (land, &CONFLUENCE),
+            (Card::Divination, &STRIVE),
+        ]);
+        let mut game = scenario(P);
+        spawn(&mut game, P, sword, Zone::Battlefield);
+        for _ in 0..3 {
+            spawn(&mut game, P, land, Zone::Battlefield);
+        }
+        let dragons = [(); 2].map(|_| put(&mut game, Q, "Terror of the Peaks", Zone::Battlefield));
+        let elemental = put(&mut game, Q, "Boreal Elemental", Zone::Battlefield);
+        put(&mut game, Q, "Boreal Elemental", Zone::Battlefield);
+        let card = spawn(&mut game, P, Card::Divination, Zone::Hand);
+        let blue = [0, 2, 0, 0, 0, 0];
+        game.state.players[P.index()].mana = blue;
+        game.state.players[P.index()].life = 6;
+        // A lone Dragon costs {5}{U}, except in the control where a spare
+        // blue mana can help pay {4}{U}. In both cases two Dragons need
+        // seven life, two Elementals need five lands and one of each fits.
+        act(&mut game, Action::AnnounceCast { card });
+        reject(&mut game, Action::FinishTargets);
+        for [first, second] in [[dragons[0], elemental], [elemental, dragons[0]]] {
+            let mut branch = game.clone();
+            fork(&mut branch, choose(first));
+            assert_eq!(
+                branch.legal_actions().contains(&Action::FinishTargets),
+                singleton && first == dragons[0],
+            );
+            if first == dragons[0] {
+                reject(&mut branch, choose(dragons[1]));
+            }
+            fork(&mut branch, choose(second));
+            act(&mut branch, Action::FinishTargets);
+            let locked = branch.observe(P).attempt.unwrap().locked_cost.unwrap();
+            assert_eq!((locked.generic, locked.colored), (3, blue));
+        }
+    }
+}
+
+#[test]
 fn opposing_strive_dispatches_only_real_ward_grants_in_provider_order() {
     const WARD: TriggeredAbility = TriggeredAbility::untargeted(
         TriggerCondition::Granted(&TriggerCondition::Ward),
