@@ -590,6 +590,7 @@ define_actions! {
     ChooseGameLossReplacement { source: ObjectRef },
     ChooseGameLossDestination { exile: bool },
     ChooseManaExpiryReplacement { color: ChoiceColor },
+    ChooseColorlessManaExpiryReplacement,
     ChooseMeldOrder { first: ObjectRef },
     ChooseMergeOrder { first: ObjectRef },
     ChooseMutationPlacement { on_top: bool },

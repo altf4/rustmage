@@ -142,7 +142,13 @@ fn attached_combination_goes_to_land_controller_and_does_not_feed_global_trigger
             production: [0, 0, 0, 0, 0, 2],
         },
     );
-    assert_eq!(g.legal_actions().len(), 15);
+    assert_eq!(
+        g.legal_actions()
+            .iter()
+            .filter(|a| matches!(a, Action::ChooseMana { .. }))
+            .count(),
+        15
+    );
     for first in 0..5 {
         for second in first..5 {
             let mut production = [0; 6];
@@ -156,4 +162,114 @@ fn attached_combination_goes_to_land_controller_and_does_not_feed_global_trigger
             assert_eq!(choice.state.pending, Pending::Priority);
         }
     }
+}
+
+const CONVERSION: CardRules = CardRules {
+    effect: Effect::Permanent,
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::ExpiringManaBecomesColorless],
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn colorless_conversion_preserves_riders_and_only_changes_expiring_mana() {
+    use mana_lots::{ManaRestrictionView, ManaSpellBonusView, Quality};
+
+    let provider = Card::from_name("Short Bow").unwrap();
+    let _rules = fixture_rules::activate(&[(provider, &CONVERSION)]);
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let id = spawn(&mut g, p, provider, Zone::Battlefield);
+    let source = g.object_ref(id);
+    g.state.players[0].mana = [0, 1, 0, 0, 0, 2];
+    let restricted = [2, 0, 0, 0, 0, 0];
+    g.add_mana(p, restricted);
+    let quality = Quality {
+        restriction: ManaRestrictionView::CreatureSpells,
+        spell_bonus: ManaSpellBonusView::Uncounterable,
+        producer: Some(source),
+        ..Quality::ORDINARY
+    };
+    g.add_produced_mana_lot(p, restricted, quality);
+    g.add_combat_red(p, 1);
+    g.clear_step_mana(true, true);
+    assert_eq!(g.state.players[0].mana, [0, 0, 0, 1, 0, 5]);
+    assert_eq!(g.state.players[1].mana, [0; 6]);
+    g.clear_step_mana(false, false);
+    assert_eq!(g.state.players[0].mana, [0, 0, 0, 0, 0, 6]);
+    assert_eq!(
+        g.available_mana(p, mana_lots::Purpose::Other),
+        [0, 0, 0, 0, 0, 4]
+    );
+    let lots = &g.state.mana_lots.as_ref().unwrap().pools[0];
+    assert_eq!(lots.len(), 1);
+    assert_eq!(lots[0].quality, quality);
+    assert_eq!(lots[0].amounts, [0, 0, 0, 0, 0, 2]);
+    g.move_object(id, Zone::Graveyard);
+    assert_eq!(g.state.players[0].mana[5], 6);
+    g.clear_step_mana(false, true);
+    assert_eq!(g.state.players[0].mana, [0; 6]);
+}
+
+#[test]
+fn competing_expiry_replacements_offer_colorless_in_apnap_order() {
+    const OTHER: CardRules = CardRules {
+        effect: Effect::Permanent,
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[
+                StaticAbilityFragment::ExpiringManaBecomesBlack,
+                StaticAbilityFragment::ExpiringManaBecomesRed,
+            ],
+        }],
+        ..CardRules::EMPTY
+    };
+    let card = Card::from_name("Short Bow").unwrap();
+    let other = Card::from_name("Swiftfoot Boots").unwrap();
+    let _rules = fixture_rules::activate(&[(card, &CONVERSION), (other, &OTHER)]);
+    let mut g = scenario(Player::P1);
+    g.state.step = Step::BeginCombat;
+    for p in [Player::P0, Player::P1] {
+        g.state.players[p.index()].mana = [0, 0, 0, 0, 1, 1];
+        spawn(&mut g, p, card, Zone::Battlefield);
+        spawn(&mut g, p, other, Zone::Battlefield);
+    }
+    let mut retained = g.clone();
+    for p in [Player::P0, Player::P1] {
+        retained.state.players[p.index()].mana = [0; 6];
+        retained.add_combat_red(p, 1);
+    }
+    act(&mut retained, Action::Pass);
+    act(&mut retained, Action::Pass);
+    assert_eq!(retained.state.step, Step::Attackers);
+    assert_eq!(retained.state.players[1].mana, [0, 0, 0, 1, 0, 0]);
+
+    let colorless = Action::ChooseColorlessManaExpiryReplacement;
+    let json = serde_json::to_value(&colorless).unwrap();
+    assert_eq!(serde_json::from_value::<Action>(json).unwrap(), colorless);
+    act(&mut g, Action::Pass);
+    act(&mut g, Action::Pass);
+    assert_eq!(g.actor(), Some(Player::P1));
+    reject(
+        &mut g,
+        Action::ChooseManaExpiryReplacement {
+            color: ChoiceColor::Green,
+        },
+    );
+    branch(&mut g, colorless);
+    assert_eq!(g.actor(), Some(Player::P0));
+    branch(
+        &mut g,
+        Action::ChooseManaExpiryReplacement {
+            color: ChoiceColor::Black,
+        },
+    );
+    assert_eq!(g.state.step, Step::Attackers);
+    assert_eq!(g.state.players[0].mana, [0, 0, 2, 0, 0, 0]);
+    assert_eq!(g.state.players[1].mana, [0, 0, 0, 0, 0, 2]);
+    reject(&mut g, Action::ChooseColorlessManaExpiryReplacement);
 }

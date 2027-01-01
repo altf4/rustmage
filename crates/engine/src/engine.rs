@@ -10268,7 +10268,10 @@ impl Game {
                 self.choose_discard_library_order(object)?
             }
             Action::ChooseManaExpiryReplacement { color } => {
-                self.choose_mana_expiry_replacement(color)?
+                self.choose_mana_expiry_replacement(color.index())?
+            }
+            Action::ChooseColorlessManaExpiryReplacement => {
+                self.choose_mana_expiry_replacement(ChoiceColor::ALL.len())?
             }
             Action::ChooseMeldOrder { first } => self.choose_meld_order(first)?,
             Action::ChooseMergeOrder { first } => self.choose_meld_order(first)?,

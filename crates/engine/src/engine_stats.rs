@@ -786,6 +786,7 @@ impl Game {
                 | F::RoomUnlockReduction(_)
                 | F::ExpiringManaBecomesRed
                 | F::ExpiringManaBecomesBlack
+                | F::ExpiringManaBecomesColorless
                 | F::PlotFromLibraryTop
                 | F::TapMana { .. }
                 | F::OtherControlledSubtypeTapManaActivation { .. }

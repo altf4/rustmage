@@ -589,6 +589,7 @@ fn choose(observation: &Observation, actions: &[Action], attempts: &AttackAttemp
             | Action::ChooseGameLossReplacement { .. }
             | Action::ChooseGameLossDestination { .. }
             | Action::ChooseManaExpiryReplacement { .. }
+            | Action::ChooseColorlessManaExpiryReplacement
             | Action::ChooseMeldOrder { .. }
             | Action::ChooseMergeOrder { .. }
             | Action::ChooseMutationPlacement { .. } => 50,

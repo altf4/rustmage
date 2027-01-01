@@ -1081,6 +1081,8 @@ pub enum StaticAbilityFragment {
     ExpiringManaBecomesRed,
     /// This controller's mana that would expire becomes black.
     ExpiringManaBecomesBlack,
+    /// Convert only unspent mana this player would lose, retaining its spending rules.
+    ExpiringManaBecomesColorless,
     NoMaximumHandSize,
     PlayersNoMaximumHandSize,
     MaximumHandSize(u16),
