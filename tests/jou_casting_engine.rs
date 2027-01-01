@@ -690,7 +690,11 @@ fn copied_strive_dispatches_granted_targets_in_one_metered_attachment_batch() {
             }
             let mut branch = game.clone();
             let before = ability_evaluation::EVALUATION_COUNT.get();
-            Game::limit_next_legality_check(256 * width);
+            // A distinct host includes its own frozen object and evaluated
+            // layer slots. A stacked grant needs just the provider and packet.
+            // At 171 hosts a repeated arena walk alone adds 342 units per host.
+            let per_grant = if stacked { 640 } else { 900 };
+            Game::limit_next_legality_check(per_grant * width);
             game.check_work(|| branch.push_targeted_stack_copy(copy))
                 .unwrap_or_else(|| {
                     panic!("repeated attachment reads at {width}, stacked {stacked}")
@@ -700,6 +704,18 @@ fn copied_strive_dispatches_granted_targets_in_one_metered_attachment_batch() {
             for (packet, (host, giver)) in branch.state.pending_triggers.iter().zip(expected) {
                 assert_eq!(packet.source().unwrap().object, host);
                 assert_eq!(packet.controller, P);
+                assert_eq!(
+                    branch.state.objects[host.card as usize].targeted_this_turn_by,
+                    1 << P.index()
+                );
+                assert_eq!(
+                    branch.state.objects[giver.card as usize].targeted_this_turn_by,
+                    0
+                );
+                assert_eq!(
+                    game.state.objects[host.card as usize].targeted_this_turn_by,
+                    0
+                );
                 let event = packet.attachment_trigger.as_ref().unwrap();
                 assert_eq!((event.recipient, event.grantor), (host, giver));
                 let origin = event.static_origin.unwrap();
