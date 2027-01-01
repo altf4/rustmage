@@ -143,6 +143,8 @@ fn abzan_charm_keeps_the_chosen_counter_shares_when_a_target_leaves() {
     reject(&mut g, target(other));
     let mut one = g.clone();
     act(&mut one, Action::FinishTargets);
+    reject(&mut one, Action::AllocateTargetAmount { amount: 1 });
+    act(&mut one, Action::AllocateTargetAmount { amount: 2 });
     pay(&mut one);
     settle(&mut one);
     assert_eq!(one.counter_count(other, PLUS), 2);
@@ -461,8 +463,11 @@ fn secret_plans_draws_on_turning_up_both_clans_but_only_boosts_controlled_face_d
         let card = put(&mut g, P, name, Zone::Hand);
         act(&mut g, Action::AnnounceMorph { card });
         pay(&mut g);
-        assert_eq!(g.observe(Q).face_down_spells[0].underlying, None);
+        let spell = g.observe(Q).face_down_spells[0];
+        assert_eq!(spell.cause, FaceDownCause::Morph);
+        assert_eq!(spell.underlying, None);
         settle(&mut g);
+        let card = spell.object.card;
         let object = g.object_ref(card);
         assert!(g.is_face_down(object));
         assert_eq!(g.object_view(card).colors, 0);
@@ -876,7 +881,7 @@ fn mardu_ascendancy_creates_only_for_nontoken_attackers_and_can_be_sacrificed_be
     order_triggers(&mut g);
     passes(&mut g);
     let defender = CombatDefender::Planeswalker(g.object_ref(walker));
-    act(&mut g, Action::ChooseEntryAttackingDefender { defender });
+    act(&mut g, Action::ChooseMobilizeDefender { defender });
     let first = tokens(&g, "Goblin")[0];
     assert!(
         g.state
@@ -894,7 +899,7 @@ fn mardu_ascendancy_creates_only_for_nontoken_attackers_and_can_be_sacrificed_be
     passes(&mut g);
     act(
         &mut g,
-        Action::ChooseEntryAttackingDefender {
+        Action::ChooseMobilizeDefender {
             defender: CombatDefender::Player(Q),
         },
     );
@@ -911,7 +916,17 @@ fn mardu_ascendancy_creates_only_for_nontoken_attackers_and_can_be_sacrificed_be
             "Goblin",
         );
         assert!(g.object_view(id).tapped);
-        assert!(g.state.attackers.iter().any(|a| a.card == id));
+        let expected = if id == first {
+            defender
+        } else {
+            CombatDefender::Player(Q)
+        };
+        assert!(
+            g.state
+                .attackers
+                .iter()
+                .any(|a| a.card == id && a.defender == Some(expected))
+        );
     }
     g.finish_cleanup();
     assert_eq!(stats(&g, first), (1, 1));
