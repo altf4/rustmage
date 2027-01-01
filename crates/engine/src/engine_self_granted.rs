@@ -128,13 +128,12 @@ impl Game {
             GrantDuration::UntilCleanup(self.state.turn)
         };
         let mut timestamp = None;
-        for (index, &target) in item.targets.iter().enumerate() {
+        let mut granted = linear::IdSet::default();
+        for &target in &item.targets {
             if let (Target::Card(id), Some(recipient)) = (target.target, target.object)
                 && self.on_battlefield(id)
                 && self.same_target_object(target)
-                && !item.targets[..index]
-                    .iter()
-                    .any(|earlier| earlier.object == Some(recipient))
+                && granted.insert(linear::identity(Some(recipient)))
             {
                 let timestamp = *timestamp.get_or_insert_with(|| self.next_role_timestamp());
                 if definition.self_granted_activation_template(ability) {
