@@ -301,7 +301,7 @@ pub(super) struct LayerSixResult {
 pub(super) struct SharedSubtypeActivations {
     pub groups: [std::collections::BTreeMap<(Card, u16), SubtypeActivationGroup>; 2],
     next: usize,
-    ordinary: legality_work::Rows<Vec<usize>>,
+    ordinary: legality_work::Rows<legality_work::Rows<usize>>,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -347,7 +347,11 @@ impl SharedSubtypeActivations {
     }
 
     fn record_ordinary(&mut self, id: CardId, count: usize) {
-        self.ordinary[id as usize].resize(count, self.next);
+        let positions = &mut self.ordinary[id as usize];
+        legality_work::charge(count.saturating_sub(positions.len()));
+        for _ in positions.len()..count {
+            positions.push(self.next);
+        }
     }
 
     pub(super) fn ordered_for<'a>(
@@ -358,7 +362,7 @@ impl SharedSubtypeActivations {
     ) -> Vec<(u128, &'a GrantedAbilityKey)> {
         let mut ordered: Vec<_> = ordinary
             .iter()
-            .zip(legality_work::rows(&self.ordinary[id as usize]))
+            .zip(&self.ordinary[id as usize])
             .map(|(grant, &slot)| ((slot as u128) << 1, grant))
             .collect();
         let groups = &self.groups[actor.index()];
@@ -991,7 +995,7 @@ pub(super) fn apply_layer_six<W: ability_world::CharacteristicWorld + ?Sized>(
         Box::new(SharedSubtypeActivations {
             groups: Default::default(),
             next: 0,
-            ordinary: legality_work::table(Vec::new(), objects.len()).into(),
+            ordinary: legality_work::table(legality_work::Rows::default(), objects.len()).into(),
         })
     });
     let mut removal_cutoff =
