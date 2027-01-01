@@ -998,6 +998,57 @@ fn exact_x_can_trade_life_fees_for_expensive_mana_sources() {
 }
 
 #[test]
+fn exact_x_can_find_a_mixed_life_minimum_on_either_side_of_the_midpoint() {
+    let land = Card::from_name("Multiversal Passage").unwrap();
+    let _scope = fixture_rules::activate(&[(land, &CONFLUENCE)]);
+    // Up to the desired quota, a Dragon replaces a Whale and saves three
+    // Staff activations. Beyond it, each replaces an Elemental and saves
+    // just two lands. Only the minimum point can pay five targets.
+    for quota in [4usize, 1] {
+        let mut game = scenario(P);
+        let lands = 5 + 2 * (5 - quota);
+        for _ in 0..lands {
+            spawn(&mut game, P, land, Zone::Battlefield);
+        }
+        for _ in 0..6 {
+            put(&mut game, P, "Staff of Compleation", Zone::Battlefield);
+        }
+        let dragons = [(); 5].map(|_| put(&mut game, Q, "Terror of the Peaks", Zone::Battlefield));
+        for _ in 0..quota {
+            put(&mut game, Q, "Pursued Whale", Zone::Battlefield);
+        }
+        let elementals = (quota..5)
+            .map(|_| put(&mut game, Q, "Boreal Elemental", Zone::Battlefield))
+            .collect::<Vec<_>>();
+        let card = put(&mut game, P, "Icy Blast", Zone::Hand);
+        game.state.players[P.index()].life = (lands + 3 * quota) as i128;
+        game.state.players[P.index()].mana = U;
+        act(&mut game, Action::AnnounceCast { card });
+        assert_eq!(
+            game.x_choice().unwrap().intervals,
+            vec![XInterval {
+                minimum: 0,
+                maximum: 5
+            }],
+            "quota {quota}"
+        );
+        act(&mut game, Action::ChooseX { value: 5 });
+        for &dragon in &dragons[..quota] {
+            act(&mut game, choose(dragon));
+        }
+        reject(&mut game, choose(dragons[quota]));
+        for elemental in elementals {
+            act(&mut game, choose(elemental));
+        }
+        if game.legal_actions().contains(&Action::FinishTargets) {
+            act(&mut game, Action::FinishTargets);
+        }
+        let locked = game.observe(P).attempt.unwrap().locked_cost.unwrap();
+        assert_eq!((locked.generic, locked.colored), (lands as u32, U));
+    }
+}
+
+#[test]
 fn opposing_strive_dispatches_only_real_ward_grants_in_provider_order() {
     const WARD: TriggeredAbility = TriggeredAbility::untargeted(
         TriggerCondition::Granted(&TriggerCondition::Ward),
