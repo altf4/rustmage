@@ -8,6 +8,35 @@ use rustmage::{
 const AVATAR: &str = "North Wind Avatar";
 const EXTRAPOLATE: &str = "Extrapolate the Impossible";
 
+#[test]
+fn outside_self_fixture_only_overrides_the_selected_spell_while_active() {
+    use rustmage_core::cards::{Effect, Instruction, test_counter_providers as fixtures};
+
+    let spell = Card::from_name(EXTRAPOLATE).unwrap();
+    let ordinary = spell.effect();
+    let land = Card::Forest.effect();
+    assert_eq!(fixtures::outside_self_spell(spell), None);
+    for (activate, templates) in [
+        (
+            fixtures::activate_outside_self as fn() -> fixtures::OutsideSelfGuard,
+            fixtures::OUTSIDE_SELF_EFFECTS,
+        ),
+        (
+            fixtures::activate_outside_self_chain,
+            fixtures::OUTSIDE_SELF_CHAIN,
+        ),
+    ] {
+        let guard = activate();
+        assert!(matches!(
+            spell.effect(),
+            Effect::Spell(_, [Instruction::RevealTwoOutsideCardsWithSelf(actual)]) if *actual == templates
+        ));
+        assert_eq!(Card::Forest.effect(), land);
+        drop(guard);
+        assert_eq!(spell.effect(), ordinary);
+    }
+}
+
 fn decks(spell: &str) -> [Vec<Card>; 2] {
     let mut main = if spell == AVATAR {
         let mut lands = vec![Card::Island; 10];

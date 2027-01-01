@@ -1660,31 +1660,7 @@ impl Game {
                 self.prepare_permanent(event.after);
             }
         }
-        // No zone changes occur while observers are queued. Freeze their
-        // post-event views once instead of rescanning the arena per newcomer.
-        let sources: Vec<_> = if events
-            .iter()
-            .any(|e| e.token_created || e.moved && e.destination == Zone::Battlefield)
-        {
-            self.state
-                .objects
-                .iter()
-                .enumerate()
-                .filter(|(id, o)| {
-                    (matches!(o.zone, Zone::Battlefield | Zone::Command)
-                        && (o.zone == Zone::Battlefield || o.card.is_emblem())
-                        && self.has_trigger(*id as CardId, |_| true))
-                        || (o.zone == Zone::Graveyard
-                            && o.card
-                                .triggers()
-                                .iter()
-                                .any(|a| a.condition.origin() == Some(TargetZone::Graveyard)))
-                })
-                .map(|(i, _)| self.object_view(i as CardId))
-                .collect()
-        } else {
-            Vec::new()
-        };
+        let sources = self.entry_trigger_sources(events);
         self.graveyard_departure_triggers(events, &entry_rules, &sources);
         self.returned_hand_triggers(events);
         let first_batch_trigger = self.state.pending_triggers.len();
@@ -1693,17 +1669,47 @@ impl Game {
         for event in events {
             self.queue_room_entry_unlock(event);
         }
+        // Fresh tokens without counters share one post-entry battlefield.
+        // Mixed moves, redirects and counter placements can change facts
+        // observed by a later trigger, so keep their individual live reads.
+        let token_views: Vec<_> = if events.len() > 1
+            && events.iter().all(|event| {
+                event.token_created
+                    && event.moved
+                    && event.before.zone == Zone::Outside
+                    && event.destination == Zone::Battlefield
+                    && self.on_battlefield(event.after.card)
+                    && self.object_ref(event.after.card) == event.after
+                    && !self.counter_amounts(event.after.card).has_any()
+            }) {
+            ability_evaluation::during_visit(self, || {
+                let query = self.characteristic_query().with_contributor_index();
+                events
+                    .iter()
+                    .map(|e| query.object_view(e.after.card))
+                    .collect()
+            })
+        } else {
+            Vec::new()
+        };
         // One trigger per observing source for the entire simultaneous entry event.
         let mut token_entered = [Vec::new(), Vec::new()];
         let mut exile_creatures = Vec::new();
-        for event in events {
+        for (index, event) in events.iter().enumerate() {
             if event.moved && event.destination == Zone::Battlefield {
-                let entered = self.object_view(event.after.card);
+                let live;
+                let entered = match token_views.get(index) {
+                    Some(view) => view,
+                    None => {
+                        live = self.object_view(event.after.card);
+                        &live
+                    }
+                };
                 if let Some(recipient) = entered.attached_to {
                     self.self_attachment_triggers(entered.reference, recipient);
-                    self.aura_attachment_triggers(&entered, recipient, &sources);
+                    self.aura_attachment_triggers(entered, recipient, &sources);
                 }
-                if entry_rules.suppresses_entrant(&entered) {
+                if entry_rules.suppresses_entrant(entered) {
                     continue;
                 }
                 if entered.is_token() {
@@ -1753,6 +1759,7 @@ impl Game {
                         && event.before.zone != Zone::Battlefield)
             }))
         .then(steps::EntrySubtypeCounts::default);
+        let mut token_views = token_views.into_iter();
         for event in events {
             // These zones are public in the supported rules subset (all exile
             // is face up). Preserve the exact new hand incarnation for both
@@ -1781,19 +1788,21 @@ impl Game {
                 &sources,
                 &entry_rules,
                 entry_counts.as_mut(),
+                token_views.next(),
             );
             if event.moved && event.destination == Zone::Battlefield {
-                let entrant = self.object_view(event.after.card);
                 if self
                     .state
                     .combat_rules
                     .as_ref()
                     .is_some_and(|rules| !rules.turn_callbacks.is_empty())
-                    && !entry_rules.suppresses_entrant(&entrant)
                 {
-                    let first = self.state.pending_triggers.len();
-                    self.entry_turn_callbacks(entrant.kinds, entrant.controller, event.after);
-                    self.observe_entry_triggers(first, &sources);
+                    let entrant = self.object_view(event.after.card);
+                    if !entry_rules.suppresses_entrant(&entrant) {
+                        let first = self.state.pending_triggers.len();
+                        self.entry_turn_callbacks(entrant.kinds, entrant.controller, event.after);
+                        self.observe_entry_triggers(first, &sources);
+                    }
                 }
                 // Entering with counters is a placement event on every entry path,
                 // including raw returns and tokens, exactly once after the whole batch.

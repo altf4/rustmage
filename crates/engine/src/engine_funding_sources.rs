@@ -4,7 +4,7 @@
 //! Excess interactive sources must be used at priority, before declaration.
 use super::*;
 
-const MAX_CLASSES: usize = 64;
+pub(super) const MAX_CLASSES: usize = 64;
 pub(super) const MAX_GRANTS: usize = 16;
 
 pub(super) struct SourceClasses {

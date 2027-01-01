@@ -1096,7 +1096,7 @@ impl FundingState<'_> {
             .iter()
             .position(|resource| resource.id == source.card)
             .unwrap_or_else(|| {
-                let object = self.object(source.card).clone();
+                let object = *self.object(source.card);
                 self.push_resource(Resource {
                     id: source.card,
                     object,
@@ -1625,7 +1625,7 @@ impl FundingState<'_> {
         let index = self.resources.len();
         self.push_resource(Resource {
             id: before.card,
-            object: self.game.state.objects[before.card as usize].clone(),
+            object: self.game.state.objects[before.card as usize],
             attacking: false,
         });
         index
@@ -4115,24 +4115,19 @@ impl Game {
             return Some(complete(object) && emit(Action::ChooseAdditionalCost { object }));
         }
         let mut projections = 0;
-        Some(
-            legality_work::rows(&self.state.objects)
-                .iter()
-                .enumerate()
-                .any(|(id, _)| {
-                    let object = self.object_ref(id as CardId);
-                    if !eligible(object) {
-                        return false;
-                    }
-                    if !independent {
-                        if projections == additional_costs::MAX_COST_GROUP_PROJECTIONS {
-                            legality_work::remaining_actions_manual();
-                        }
-                        projections += 1;
-                    }
-                    complete(object) && emit(Action::ChooseAdditionalCost { object })
-                }),
-        )
+        Some(self.state.objects.rows().enumerate().any(|(id, _)| {
+            let object = self.object_ref(id as CardId);
+            if !eligible(object) {
+                return false;
+            }
+            if !independent {
+                if projections == additional_costs::MAX_COST_GROUP_PROJECTIONS {
+                    legality_work::remaining_actions_manual();
+                }
+                projections += 1;
+            }
+            complete(object) && emit(Action::ChooseAdditionalCost { object })
+        }))
     }
 
     pub(in crate::engine) fn visit_origin_object_cost(

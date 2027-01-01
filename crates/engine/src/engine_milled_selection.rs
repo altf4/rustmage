@@ -180,8 +180,9 @@ impl Game {
         controller: Player,
     ) -> bool {
         let eligible = ability_evaluation::during_visit(self, || {
-            legality_work::rows(&self.state.objects)
-                .iter()
+            self.state
+                .objects
+                .rows()
                 .enumerate()
                 .filter_map(|(index, card)| {
                     let id = index as CardId;

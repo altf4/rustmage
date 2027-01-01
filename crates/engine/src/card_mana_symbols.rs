@@ -176,6 +176,7 @@ pub fn printed_cost(cost: &str) -> Option<PrintedManaCost> {
     Some(result)
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone)]
 pub enum ManaOptions {
     Static(super::ManaCostOptions),
     Printed(std::vec::IntoIter<super::ManaCost>),

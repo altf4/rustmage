@@ -81,13 +81,7 @@ impl Game {
     /// The caller can still name any exact pair using a raw action.
     pub(super) fn manual_combat(&self) -> bool {
         matches!(self.state.pending, Pending::Attackers | Pending::Blockers)
-            && self
-                .state
-                .objects
-                .iter()
-                .filter(|o| o.zone == Zone::Battlefield)
-                .nth(CLASSES)
-                .is_some()
+            && self.state.objects.battlefield().nth(CLASSES).is_some()
     }
 
     // Equality of the on-card record only establishes symmetry if no
@@ -135,9 +129,8 @@ impl Game {
                     && r.harnessed.is_empty()
             })
             && s.objects
-                .iter()
-                .filter(|o| matches!(o.zone, Zone::Battlefield | Zone::Command))
-                .all(|o| o.card.static_ability_groups().is_empty())
+                .providers()
+                .all(|(_, o)| o.card.static_ability_groups().is_empty())
     }
 
     pub(super) fn free_block_witnesses(
@@ -148,8 +141,10 @@ impl Game {
         // Give possible animation effects the same separate search budget
         // as the optimizer. Untapped lands cannot crowd out later creatures.
         let mut extra = 0;
-        let candidates = legality_work::rows(&self.state.objects)
-            .iter()
+        let candidates = self
+            .state
+            .objects
+            .rows()
             .enumerate()
             .filter_map(|(index, object)| {
                 let id = index as CardId;
@@ -361,10 +356,9 @@ impl Game {
         let mut blockers = Groups::default();
         let mut rows: Vec<Vec<CardId>> = Vec::new();
         let mut extra = 0;
-        for (i, b) in s.objects.iter().enumerate() {
+        for (i, b) in s.objects.battlefield() {
             let blocker = i as CardId;
             if pair.is_some_and(|(id, _)| id != blocker)
-                || b.zone != Zone::Battlefield
                 || b.controller != s.active.other()
                 || b.tapped
             {
@@ -434,15 +428,14 @@ impl Game {
         let mut walkers = Vec::new();
         let mut inspected = 0;
         let mut extra = 0;
-        for (i, o) in s.objects.iter().enumerate() {
-            if o.zone != Zone::Battlefield
-                || proposed.is_none()
-                    && !self.combat_candidate(
-                        i as CardId,
-                        64 | crate::cards::BATTLE_KIND,
-                        plain,
-                        &mut extra,
-                    )
+        for (i, o) in s.objects.battlefield() {
+            if proposed.is_none()
+                && !self.combat_candidate(
+                    i as CardId,
+                    64 | crate::cards::BATTLE_KIND,
+                    plain,
+                    &mut extra,
+                )
             {
                 continue;
             }

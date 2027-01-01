@@ -2985,7 +2985,7 @@ impl Game {
         {
             return None;
         }
-        let mut spell = original.clone();
+        let mut spell = *original;
         spell.zone = Zone::Stack;
         spell.controller = controller;
         Some(CastDepartureWorld {
@@ -3487,7 +3487,7 @@ impl ManaInWorld for ManaProduction {
                     })
                     .flatten();
                 let mask = cached.unwrap_or_else(|| {
-                    let mut object = world.object(source).clone();
+                    let mut object = *world.object(source);
                     object.tapped = true;
                     let tapped = SourceTappedWorld {
                         parent: world,
@@ -3537,7 +3537,7 @@ impl ManaInWorld for ManaProduction {
             Self::DistinctCreaturePowers => {
                 // Mana resolves after the source is tapped; power and even creature
                 // status can depend on that tap in either the live or projected world.
-                let mut object = world.object(source).clone();
+                let mut object = *world.object(source);
                 object.tapped = true;
                 let tapped = SourceTappedWorld {
                     parent: world,
@@ -3821,7 +3821,7 @@ fn greatest_creature_power_after_tap<W: CharacteristicWorld + ?Sized>(
     if object.tapped || object.zone != Zone::Battlefield {
         greatest(world, controller)
     } else {
-        let mut object = object.clone();
+        let mut object = *object;
         object.tapped = true;
         let tapped = SourceTappedWorld {
             parent: world,
@@ -3834,7 +3834,7 @@ fn greatest_creature_power_after_tap<W: CharacteristicWorld + ?Sized>(
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 fn power_after_source_tap<W: CharacteristicWorld + ?Sized>(world: &W, source: CardId) -> i128 {
-    let mut object = world.object(source).clone();
+    let mut object = *world.object(source);
     object.tapped = true;
     SourceTappedWorld {
         parent: world,

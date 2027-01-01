@@ -25,6 +25,14 @@ fn follows_first_public_source_move(item: &SpellView) -> bool {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
     pub(super) fn bind_first_public_source_moves(&mut self, events: &[ZoneChange]) {
+        // Do not detach a shared stack for a batch with no possible binding.
+        if !events.iter().any(|event| {
+            event.moved
+                && event.before.zone == Zone::Battlefield
+                && matches!(event.destination, Zone::Graveyard | Zone::Exile)
+        }) {
+            return;
+        }
         fn bind(item: &mut SpellView, events: &[ZoneChange]) {
             if item.source_move.is_some() || !follows_first_public_source_move(item) {
                 return;

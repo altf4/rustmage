@@ -1327,38 +1327,28 @@ impl Game {
         }
         let selected = linear::IdSet::objects(selected);
         let mut projections = 0;
-        Some(
-            legality_work::rows(&self.state.objects)
-                .iter()
-                .enumerate()
-                .any(|(id, object)| {
-                    if object.zone != Zone::Battlefield || object.controller != a.item.controller {
-                        return false;
-                    }
-                    let object = self.object_ref(id as CardId);
-                    if selected.contains(linear::identity(Some(object))) {
-                        return false;
-                    }
-                    let legal = if independent {
-                        valid(object)
-                    } else {
-                        if !self.additional_candidate_for_funding(
-                            spec,
-                            a.item.controller,
-                            source,
-                            object,
-                        ) {
-                            return false;
-                        }
-                        if projections == MAX_COST_GROUP_PROJECTIONS {
-                            legality_work::remaining_actions_manual();
-                        }
-                        projections += 1;
-                        self.additional_choice_available(object)
-                    };
-                    legal && emit(Action::ChooseAdditionalCost { object })
-                }),
-        )
+        Some(self.state.objects.rows().enumerate().any(|(id, object)| {
+            if object.zone != Zone::Battlefield || object.controller != a.item.controller {
+                return false;
+            }
+            let object = self.object_ref(id as CardId);
+            if selected.contains(linear::identity(Some(object))) {
+                return false;
+            }
+            let legal = if independent {
+                valid(object)
+            } else {
+                if !self.additional_candidate_for_funding(spec, a.item.controller, source, object) {
+                    return false;
+                }
+                if projections == MAX_COST_GROUP_PROJECTIONS {
+                    legality_work::remaining_actions_manual();
+                }
+                projections += 1;
+                self.additional_choice_available(object)
+            };
+            legal && emit(Action::ChooseAdditionalCost { object })
+        }))
     }
 
     pub(super) fn visit_cast_material_choices(
@@ -1430,27 +1420,22 @@ impl Game {
         }
         let selected = linear::IdSet::objects(selected);
         let mut projections = 0;
-        Some(
-            legality_work::rows(&self.state.objects)
-                .iter()
-                .enumerate()
-                .any(|(id, _)| {
-                    let object = self.object_ref(id as CardId);
-                    if selected.contains(linear::identity(Some(object))) || !eligible(object) {
-                        return false;
-                    }
-                    if !independent {
-                        if projections == MAX_COST_GROUP_PROJECTIONS {
-                            legality_work::remaining_actions_manual();
-                        }
-                        projections += 1;
-                        if !self.additional_choice_available(object) {
-                            return false;
-                        }
-                    }
-                    emit(Action::ChooseAdditionalCost { object })
-                }),
-        )
+        Some(self.state.objects.rows().enumerate().any(|(id, _)| {
+            let object = self.object_ref(id as CardId);
+            if selected.contains(linear::identity(Some(object))) || !eligible(object) {
+                return false;
+            }
+            if !independent {
+                if projections == MAX_COST_GROUP_PROJECTIONS {
+                    legality_work::remaining_actions_manual();
+                }
+                projections += 1;
+                if !self.additional_choice_available(object) {
+                    return false;
+                }
+            }
+            emit(Action::ChooseAdditionalCost { object })
+        }))
     }
 
     pub(super) fn additional_choice_available(&self, object: ObjectRef) -> bool {
