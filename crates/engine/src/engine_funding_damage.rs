@@ -70,7 +70,7 @@ impl FundingState<'_> {
         death_exile::live_damage_exile(self, history, object)
     }
 
-    pub(super) fn projected_event_game(&self) -> Game {
+    pub(in crate::engine) fn projected_event_game(&self) -> Game {
         let mut game = self.game().clone();
         game.state.day_night = self.day_night;
         if let Some(history) = &self.damage_history {

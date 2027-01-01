@@ -1421,7 +1421,7 @@ impl FundingState<'_> {
         choices
     }
 
-    pub(super) fn cost_departures(
+    pub(in crate::engine) fn cost_departures(
         &self,
         objects: &[ObjectRef],
         requested: Zone,

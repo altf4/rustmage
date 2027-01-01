@@ -517,7 +517,7 @@ impl FundingState<'_> {
             || card.role().is_some()
             || card.has_layer6_provider()
     }
-    pub(super) fn commit_projected_entries(
+    pub(in crate::engine) fn commit_projected_entries(
         &self,
         moves: Vec<entries::EntryMove>,
         order: &[usize],
