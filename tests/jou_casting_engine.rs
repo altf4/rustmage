@@ -748,6 +748,10 @@ fn exact_x_can_reserve_life_for_mana_instead_of_a_cheaper_tempting_target() {
             act(&mut game, choose(bear));
         }
         act(&mut game, choose(crab));
-        assert_eq!(game.mana_payment_domain().unwrap().generic, x + 2);
+        if game.legal_actions().contains(&Action::FinishTargets) {
+            act(&mut game, Action::FinishTargets);
+        }
+        let attempt = game.observe(P).attempt.unwrap();
+        assert_eq!(attempt.locked_cost.unwrap().generic, x + 2);
     }
 }
