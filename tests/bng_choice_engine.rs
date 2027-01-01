@@ -759,3 +759,33 @@ fn delayed_spell_damage_keeps_lifelink_at_departure_even_if_the_grant_changes() 
         );
     }
 }
+
+#[test]
+fn a_delayed_adventure_hit_keeps_the_instants_grants_after_exile() {
+    let front = Card::from_name("Frolicking Familiar").unwrap();
+    let inset = front.adventure_spell().unwrap();
+    let _fixture = fixture_rules::activate(&[(inset, &DELAYED)]);
+    let mut game = scenario(P);
+    let victim = put(&mut game, Q, "Bear Cub", Zone::Battlefield);
+    let spell = spawn(&mut game, P, front, Zone::Hand);
+    act(&mut game, Action::AnnounceAdventure { card: spell });
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(victim),
+        },
+    );
+    pay(&mut game);
+    let grant = put(&mut game, P, "Soulfire Grand Master", Zone::Battlefield);
+    passes(&mut game);
+    assert_eq!(game.object_view(spell).zone, Zone::Exile);
+    assert_eq!(game.state.players[0].life, 22);
+    assert_eq!(game.state.stack.len(), 1);
+    assert_eq!(game.state.stack[0].source.unwrap().card, inset);
+    game.move_object(grant, Zone::Hand);
+    settle(&mut game);
+    assert_eq!(
+        (game.state.players[0].life, game.state.players[1].life),
+        (25, 17)
+    );
+}
