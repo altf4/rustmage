@@ -73,6 +73,7 @@
   },
   "complete": true,
   "rules_tests": [
+    "jou_white_blue_enchantment_cards::constellation_matches_the_source_even_when_it_enters_without_the_enchantment_type",
     "jou_white_blue_enchantment_cards::naiads_protect_a_creature_from_blocks_on_entry_and_another_enchantment_until_cleanup",
     "jou_white_blue_enchantment_cards::siren_gains_control_in_time_for_the_stolen_naiads_constellation"
   ]

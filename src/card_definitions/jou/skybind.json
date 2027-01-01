@@ -68,6 +68,7 @@
   },
   "complete": true,
   "rules_tests": [
+    "jou_white_blue_enchantment_cards::constellation_matches_the_source_even_when_it_enters_without_the_enchantment_type",
     "jou_white_blue_enchantment_cards::skybind_can_exile_a_land_or_borrowed_creature_and_returns_only_the_original_exile"
   ]
 }

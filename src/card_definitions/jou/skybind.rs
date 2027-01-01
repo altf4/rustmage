@@ -1,7 +1,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::YOUR_ENCHANTMENT_ENTERS,
+        condition: TriggerCondition::SELF_OR_YOUR_ENCHANTMENT_ENTERS,
         targets: one(TargetRule::Filtered {
             base: &TargetRule::PERMANENT,
             predicate: &TargetPredicate::WithoutKinds(ENCHANTMENT_KIND),

@@ -451,3 +451,40 @@ fn deicide_exiles_the_enchantment_then_uses_the_exiled_card_and_former_controlle
     assert_eq!(g.object_view(other).zone, Zone::Hand);
     assert_eq!(g.object_view(spell).zone, Zone::Graveyard);
 }
+
+#[test]
+fn constellation_matches_the_source_even_when_it_enters_without_the_enchantment_type() {
+    use rustmage_core::cards::authored::CardRules;
+    // Isolate the printed source clause from the type filter on other entrants.
+    // Give an ordinary creature the actual triggered ability, without changing its types.
+    static CASES: std::sync::LazyLock<[CardRules; 2]> = std::sync::LazyLock::new(|| {
+        ["Skybind", "Whitewater Naiads"].map(|name| CardRules {
+            effect: Effect::Creature(2, 2),
+            triggers: Card::from_name(name).unwrap().triggers(),
+            ..CardRules::EMPTY
+        })
+    });
+    for (i, rules) in CASES.iter().enumerate() {
+        let _guard = fixture_rules::activate(&[(Card::GrizzlyBears, rules)]);
+        let mut g = scenario(P);
+        let bearer = put(&mut g, P, "Grizzly Bears", Zone::Hand);
+        let recipient = put(&mut g, Q, "Hill Giant", Zone::Battlefield);
+        cast(&mut g, bearer, None);
+        pair(&mut g);
+        assert!(
+            g.legal_actions().contains(&target(recipient)),
+            "case {i} missed its own entry"
+        );
+        act(&mut g, target(recipient));
+        settle(&mut g);
+        if i == 0 {
+            assert_eq!(g.object_view(recipient).zone, Zone::Exile);
+        } else {
+            assert!(g.keywords(recipient).contains(Keywords::CANT_BE_BLOCKED));
+        }
+        let other = put(&mut g, P, "Bear Cub", Zone::Hand);
+        cast(&mut g, other, None);
+        settle(&mut g);
+        assert!(g.on_battlefield(other));
+    }
+}
