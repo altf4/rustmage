@@ -826,19 +826,55 @@ fn independent_grants(
     Some(order.into_iter())
 }
 
-/// With only additive grants, a single-keyword reader cannot resolve while
-/// another effect can still make a recipient qualify. Evaluate the shared
-/// grants once if no reader writes a watched keyword. A reader that adds
-/// an ordered ability can move past a different grant, so keep dependency
-/// ordering whenever that would be observable in a frozen view.
-fn independent_keyword_readers(
+/// All members of a cohort gain the keyword at its first grant except,
+/// possibly, that grant's own source. Only the first grant which reaches
+/// that one exception can change membership again.
+#[derive(Clone, Copy, Default)]
+struct FirstKeywordGrant {
+    first: Option<(usize, Option<CardId>)>,
+    exception: Option<usize>,
+}
+
+impl FirstKeywordGrant {
+    fn record(&mut self, slot: usize, exclude: Option<CardId>) {
+        if let Some((_, Some(id))) = self.first {
+            if exclude != Some(id) {
+                self.exception.get_or_insert(slot);
+            }
+        } else if self.first.is_none() {
+            self.first = Some((slot, exclude));
+        }
+    }
+
+    fn for_recipient(self, id: CardId) -> Option<usize> {
+        let (first, exclude) = self.first?;
+        if exclude == Some(id) {
+            self.exception
+        } else {
+            Some(first)
+        }
+    }
+}
+
+struct WatchedKeyword {
+    keyword: Keywords,
+    creatures: [FirstKeywordGrant; 2],
+    with_counter: [FirstKeywordGrant; 2],
+}
+
+/// With only additive grants a single-keyword reader waits until the last
+/// change in its qualifying recipients. After that, redundant grants cannot
+/// delay it. Preserve the timestamp order of all newly released readers,
+/// including where their visible abilities fall among unrelated grants.
+fn independent_keyword_readers<W: ability_world::CharacteristicWorld + ?Sized>(
+    world: &W,
     effects: &[LayerSixEffect],
     objects: &[LayerSixObject],
 ) -> Option<Vec<usize>> {
     let mut watched = Keywords::NONE;
     let mut ordinary = Keywords::NONE;
-    let mut grantors = 0;
-    let mut conditional_ability = false;
+    let mut changes = Vec::new();
+    let mut shared = false;
     legality_work::layer_six_dependency_rows(effects.len());
     for effect in legality_work::rows(effects) {
         if !effect.active(objects) {
@@ -848,37 +884,109 @@ fn independent_keyword_readers(
             LayerSixAction::PlusOneKeywords(_)
             | LayerSixAction::CreatureKeywords {
                 prohibit: false, ..
-            } => {}
-            LayerSixAction::SubtypeActivation { .. } => grantors += 1,
+            } => shared = true,
+            LayerSixAction::SubtypeActivation { .. } => {}
             LayerSixAction::GrantEach(rows) => {
-                let mut conditional = false;
-                let mut grants = false;
                 for row in legality_work::rows(rows) {
-                    if !row.mana.is_empty() {
-                        return None;
-                    }
                     match row.condition {
                         GrantCondition::Always => {}
                         GrantCondition::Keyword(keyword) if keyword.is_single_keyword() => {
-                            watched = watched.union(keyword);
-                            conditional = true;
+                            if !watched.contains(keyword) {
+                                watched = watched.union(keyword);
+                                changes.push(WatchedKeyword {
+                                    keyword,
+                                    creatures: Default::default(),
+                                    with_counter: Default::default(),
+                                });
+                            }
                         }
                         _ => return None,
                     }
                     ordinary = ordinary.union(row.keywords);
-                    grants |= !row.abilities.is_empty();
                 }
-                conditional_ability |= conditional && grants;
-                grantors += usize::from(grants);
             }
             _ => return None,
         }
     }
-    if ordinary.intersects(watched) || conditional_ability && grantors > 1 {
+    // A change from another reader or an ordinary, per-recipient effect
+    // needs the full dependency calculation.
+    if ordinary.intersects(watched) {
         return None;
     }
     let mut order: Vec<_> = (0..effects.len()).collect();
     linear::order(&mut order, |&i| u128::from(effects[i].timestamp));
+    if !shared {
+        return Some(order);
+    }
+    // There is at most one entry per keyword bit, independent of board size.
+    for (slot, &i) in legality_work::rows(&order).iter().enumerate() {
+        let effect = &effects[i];
+        let (actor, keywords, exclude, counter) = match effect.action {
+            LayerSixAction::CreatureKeywords {
+                player,
+                keywords,
+                exclude,
+                ..
+            } => (player, keywords, exclude, false),
+            LayerSixAction::PlusOneKeywords(grant) => {
+                let source = effect.provider.or_rollback("counter keyword source");
+                let controller = world.object(source).controller;
+                if grant.own_turn && world.game().state.active != controller {
+                    continue;
+                }
+                (
+                    controller,
+                    grant.keywords,
+                    grant.other.then_some(source),
+                    true,
+                )
+            }
+            _ => continue,
+        };
+        legality_work::charge(changes.len());
+        for change in &mut changes {
+            if keywords.contains(change.keyword) {
+                let rows = if counter {
+                    &mut change.with_counter
+                } else {
+                    &mut change.creatures
+                };
+                rows[actor.index()].record(slot, exclude);
+            }
+        }
+    }
+    let mut position = legality_work::table(0u128, effects.len());
+    for (slot, &i) in legality_work::rows(&order).iter().enumerate() {
+        // Even positions retain the original timestamp order. An earlier
+        // reader waiting on that position goes immediately after it.
+        position[i] = (slot as u128) << 1;
+        for row in legality_work::rows(effects[i].grants()) {
+            let GrantCondition::Keyword(keyword) = row.condition else {
+                continue;
+            };
+            let id = row.recipient;
+            let object = &objects[id as usize];
+            if object.keywords.contains(keyword)
+                || object.prohibited_keywords.intersects(keyword)
+                || world.object(id).zone != Zone::Battlefield
+                || world.kinds(id) & 1 == 0
+            {
+                continue;
+            }
+            let change = legality_work::rows(&changes)
+                .iter()
+                .find(|row| row.keyword == keyword)?;
+            let seat = world.object(id).controller.index();
+            let earliest = change.creatures[seat].for_recipient(id);
+            let counted = change.with_counter[seat]
+                .for_recipient(id)
+                .filter(|_| world.counter_count(id, CounterKind::PlusOne) != 0);
+            if let Some(first) = earliest.into_iter().chain(counted).min() {
+                position[i] = position[i].max(((first as u128) << 1) | 1);
+            }
+        }
+    }
+    linear::order(&mut order, |&i| position[i]);
     Some(order)
 }
 
@@ -1000,11 +1108,10 @@ pub(super) fn apply_layer_six<W: ability_world::CharacteristicWorld + ?Sized>(
     });
     let mut removal_cutoff =
         legality_work::table(0usize, if share_activations { objects.len() } else { 0 });
-    if shared_keywords
-        && keyword_readers
-        && let Some(order) = independent_keyword_readers(effects, &objects)
-    {
-        apply_shared_keywords(world, &mut objects, effects, order.clone());
+    if keyword_readers && let Some(order) = independent_keyword_readers(world, effects, &objects) {
+        if shared_keywords {
+            apply_shared_keywords(world, &mut objects, effects, order.clone());
+        }
         independent = Some(order.into_iter());
         // Only the ordinary rows are left to apply in the forward pass.
         shared_keywords = false;

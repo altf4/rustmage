@@ -214,8 +214,10 @@ that grants a keyword only to other creatures. A second distinct provider
 can cover that exclusion. At a removal, preserve later grants and block
 earlier grants of the removed keywords on that recipient. Finish with a
 single pass over the creatures. A single-keyword condition can read
-this shared result when grants only add keywords, readers do not change
-watched keywords and changing the order cannot reorder visible abilities.
+this shared result when grants only add keywords and readers cannot change
+a watched keyword. Record the first applicable grant and the first one
+covering its excluded source. Resume a reader after the last change in
+its qualifying recipients, in timestamp order among other waiting readers.
 Keep individual grants for counted instances and other dependencies.
 
 Fixed bonuses for a single controlled creature subtype can share a sum
