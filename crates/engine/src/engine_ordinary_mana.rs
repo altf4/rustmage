@@ -12,6 +12,17 @@ pub(super) fn life_costs_simple<W: ability_world::CharacteristicWorld + ?Sized>(
     world: &W,
     actor: Player,
 ) -> bool {
+    independent_life_payments(world, actor, false)
+}
+
+/// A locked bill can exclude a lethal-loss replacement if every prefix,
+/// including the entire bill, leaves life above zero. An open mana search
+/// has no such bound on the cost of further activations.
+pub(super) fn independent_life_payments<W: ability_world::CharacteristicWorld + ?Sized>(
+    world: &W,
+    actor: Player,
+    nonlethal: bool,
+) -> bool {
     !world.static_sources().iter().any(|&id| {
         let source = world.object(id);
         source.zone == Zone::Battlefield
@@ -19,9 +30,11 @@ pub(super) fn life_costs_simple<W: ability_world::CharacteristicWorld + ?Sized>(
                 StaticAbilityFragment::OpponentLifeLossDoubleOnOwnTurn => {
                     source.controller != actor && source.controller == world.game().state.active
                 }
-                StaticAbilityFragment::ReplaceLifePaymentWithLibraryExile
-                | StaticAbilityFragment::TransformOnLethalLifeLoss { .. } => {
+                StaticAbilityFragment::ReplaceLifePaymentWithLibraryExile => {
                     source.controller == actor
+                }
+                StaticAbilityFragment::TransformOnLethalLifeLoss { .. } => {
+                    !nonlethal && source.controller == actor
                 }
                 _ => false,
             })

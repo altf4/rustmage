@@ -1050,13 +1050,16 @@ fn exact_x_can_find_a_mixed_life_minimum_on_either_side_of_the_midpoint() {
 
 #[test]
 fn many_target_life_fees_are_affordable_together_but_paid_separately() {
-    for width in [17u32, 40, 171] {
+    for (width, with_angel) in [(17u32, false), (17, true), (40, false), (171, false)] {
         let mut game = scenario(P);
+        // The last fee leaves one life, so the Angel cannot replace it.
+        let angel = with_angel.then(|| put(&mut game, P, "Enduring Angel", Zone::Battlefield));
+        let x = width + u32::from(with_angel);
         let dragons = (0..width)
             .map(|_| put(&mut game, Q, "Terror of the Peaks", Zone::Battlefield))
             .collect::<Vec<_>>();
         let card = put(&mut game, P, "Icy Blast", Zone::Hand);
-        game.state.players[P.index()].mana = [0, 1, 0, 0, 0, width];
+        game.state.players[P.index()].mana = [0, 1, 0, 0, 0, x];
         let fees = 3 * i128::from(width);
         game.state.players[P.index()].life = fees + 1;
         let mut short = game.clone();
@@ -1067,7 +1070,7 @@ fn many_target_life_fees_are_affordable_together_but_paid_separately() {
             game.x_choice().unwrap().intervals,
             vec![XInterval {
                 minimum: 0,
-                maximum: width
+                maximum: x
             }],
         );
         act(&mut short, Action::AnnounceCast { card });
@@ -1075,11 +1078,11 @@ fn many_target_life_fees_are_affordable_together_but_paid_separately() {
             short.x_choice().unwrap().intervals,
             vec![XInterval {
                 minimum: 0,
-                maximum: width - 1
+                maximum: x - 1
             }],
         );
-        reject(&mut short, Action::ChooseX { value: width });
-        if width == 17 {
+        reject(&mut short, Action::ChooseX { value: x });
+        if width == 17 && !with_angel {
             let mut prohibited = scenario(P);
             put(&mut prohibited, Q, "Karn's Sylex", Zone::Battlefield);
             for _ in 0..width {
@@ -1099,7 +1102,10 @@ fn many_target_life_fees_are_affordable_together_but_paid_separately() {
             reject(&mut prohibited, Action::ChooseX { value: 1 });
         }
 
-        fork(&mut game, Action::ChooseX { value: width });
+        fork(&mut game, Action::ChooseX { value: x });
+        if let Some(angel) = angel {
+            act(&mut game, choose(angel));
+        }
         for &dragon in &dragons {
             act(&mut game, choose(dragon));
         }
@@ -1136,8 +1142,13 @@ fn many_target_life_fees_are_affordable_together_but_paid_separately() {
                 1 + 3 * i128::from(clause - 1)
             );
         }
-        assert_eq!(game.state.stack[0].targets.len(), width as usize);
+        assert_eq!(game.state.stack[0].targets.len(), x as usize);
         settle(&mut game);
+        if let Some(angel) = angel {
+            let view = game.object_view(angel);
+            assert_eq!(view.name, "Enduring Angel");
+            assert!(view.tapped);
+        }
         assert!(dragons.iter().all(|&id| game.object_view(id).tapped));
     }
 }
