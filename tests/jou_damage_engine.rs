@@ -277,6 +277,7 @@ fn stat_and_attack_grants_follow_recipients_without_rescanning_unrelated_fight_g
                     AnimationDuration::EndOfTurn,
                 );
             }
+            Game::take_recipient_grant_rows();
             Game::limit_next_legality_check(300 * game.state.objects.len());
             game.check_work(|| {
                 ability_evaluation::during_visit(&game, || {
@@ -298,6 +299,7 @@ fn stat_and_attack_grants_follow_recipients_without_rescanning_unrelated_fight_g
                 });
             })
             .expect("stat and attack checks share one metered grant pass");
+            assert_eq!(Game::take_recipient_grant_rows(), grants + 5);
         }
     }
 }

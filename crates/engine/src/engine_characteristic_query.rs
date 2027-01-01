@@ -333,6 +333,7 @@ pub(super) struct CharacteristicQuery<'a, W: CharacteristicWorld + ?Sized = Game
     chosen_stat_sources: OnceCell<Box<[entry_choices::ChoiceRow]>>,
     contributor_providers: Option<std::rc::Rc<ContributorProviders>>,
     live_stat_index: OnceCell<LiveStatIndex>,
+    recipient_grants: OnceCell<Option<std::rc::Rc<ability_evaluation::RecipientGrants>>>,
     attachment_index: OnceCell<Box<linear::IdMap<Vec<CardId>>>>,
     shared_types: OnceCell<Box<SharedTypeCounts>>,
     legendary_creature_counts: [OnceCell<i128>; 2],
@@ -378,6 +379,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
             chosen_stat_sources: OnceCell::new(),
             contributor_providers: None,
             live_stat_index: OnceCell::new(),
+            recipient_grants: OnceCell::new(),
             attachment_index: OnceCell::new(),
             shared_types: OnceCell::new(),
             legendary_creature_counts: Default::default(),
@@ -1508,15 +1510,33 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         (counts[controller.index()] - usize::from(included)) as i128
     }
 
+    pub(super) fn stat_grants(
+        &self,
+        recipient: ObjectRef,
+        equipment: bool,
+    ) -> impl Iterator<Item = &self_granted::Row> {
+        let index = self
+            .recipient_grants
+            .get_or_init(|| ability_evaluation::recipient_grants(self.world));
+        ability_evaluation::stat_grants(self.game, index.clone(), recipient, equipment)
+    }
+
     pub(super) fn attachment_bonus(&self, id: CardId) -> (Stats, Keywords) {
+        self.attachment_effects(id, true)
+    }
+
+    fn attachment_effects(&self, id: CardId, include_stats: bool) -> (Stats, Keywords) {
         let mut keywords = Keywords::NONE;
         if !self.on_battlefield(id) {
             return (Stats::default(), keywords);
         }
-        let mut stats = self.self_granted_equipment_bonus(id);
+        let mut stats = Stats::default();
         let evaluation = self.evaluation.as_ref();
-        if let Some(evaluation) = evaluation {
-            stats += evaluation.equipped_creature_bonus(id);
+        if include_stats {
+            stats = self.self_granted_equipment_bonus(id);
+            if let Some(evaluation) = evaluation {
+                stats += evaluation.equipped_creature_bonus(id);
+            }
         }
         let contributors = self.contributor_providers();
         let sources = self.attachment_sources_for(contributors.as_deref(), id);
@@ -1534,8 +1554,12 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                     }
                     for fragment in group.fragments {
                         match *fragment {
-                            StaticAbilityFragment::AttachmentStats(value) => stats += value,
-                            StaticAbilityFragment::AttachmentBonusForSharedCreatureTypes => {
+                            StaticAbilityFragment::AttachmentStats(value) if include_stats => {
+                                stats += value
+                            }
+                            StaticAbilityFragment::AttachmentBonusForSharedCreatureTypes
+                                if include_stats =>
+                            {
                                 let bonus = self.shared_creature_type_bonus(id, object.controller);
                                 stats += Stats {
                                     power: bonus,
@@ -1551,7 +1575,9 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                                 object.controller,
                             ) != 0 =>
                             {
-                                stats += bonus.stats;
+                                if include_stats {
+                                    stats += bonus.stats;
+                                }
                                 keywords = keywords.union(bonus.keywords);
                             }
                             StaticAbilityFragment::AttachmentKeywords(value) => {
@@ -1673,7 +1699,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         let mut keywords = CharacteristicWorld::intrinsic_keywords(self, id)
             .union(target.gained_keywords)
             .union(CharacteristicWorld::copied_keywords(self, id))
-            .union(self.attachment_bonus(id).1)
+            .union(self.attachment_effects(id, false).1)
             .union(CharacteristicWorld::counter_subtype_keywords(self, id))
             .union(CharacteristicWorld::additional_creature_keywords(self, id))
             .union(CharacteristicWorld::placement_history_keywords(self, id));
@@ -1940,10 +1966,9 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                 }
             }
         }
-        if let Some(rows) = &self.state.self_granted_abilities {
-            for row in rows.iter() {
-                if row.recipient != object
-                    || !row.expires_turn.is_none_or(|turn| turn == self.state.turn)
+        if self.state.self_granted_abilities.is_some() {
+            for row in self.stat_grants(object, false) {
+                if !row.expires_turn.is_none_or(|turn| turn == self.state.turn)
                     || !self.self_grant_available(row.recipient, row.timestamp)
                 {
                     continue;

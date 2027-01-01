@@ -244,20 +244,14 @@ impl Game {
         {
             return true;
         }
-        let has_recipient_grant = self
-            .state
-            .self_granted_abilities
-            .as_ref()
-            .is_some_and(|rows| {
-                rows.iter().any(|row| {
-                    row.recipient.card == attacker
-                        && row.kind == SelfGrantedAbilityKind::CombatDamageAsUnblocked
-                        && row.expires_turn.is_none_or(|turn| turn == self.state.turn)
-                        && self
-                            .characteristic_query()
-                            .self_grant_available(row.recipient, row.timestamp)
-                })
-            });
+        let recipient = self.object_ref(attacker);
+        let has_recipient_grant = ability_evaluation::combat_grants(self, recipient).any(|row| {
+            row.kind == SelfGrantedAbilityKind::CombatDamageAsUnblocked
+                && row.expires_turn.is_none_or(|turn| turn == self.state.turn)
+                && self
+                    .characteristic_query()
+                    .self_grant_available(recipient, row.timestamp)
+        });
         has_recipient_grant
             || self.state.static_sources.iter().copied().any(|source| {
                 self.state.objects[source as usize].controller == controller
