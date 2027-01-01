@@ -1034,7 +1034,7 @@ fn opposing_strive_dispatches_only_real_ward_grants_in_provider_order() {
             }
             let mut branch = game.clone();
             let before = ability_evaluation::EVALUATION_COUNT.get();
-            Game::limit_next_legality_check(512 * width);
+            Game::limit_next_legality_check((if ward { 1750 } else { 920 }) * width);
             game.check_work(|| branch.push_targeted_stack_copy(copy))
                 .unwrap_or_else(|| panic!("repeated Ward reads at width {width}, ward {ward}"));
             assert_eq!(ability_evaluation::EVALUATION_COUNT.get() - before, 1);

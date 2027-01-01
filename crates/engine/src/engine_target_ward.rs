@@ -14,27 +14,163 @@ struct WardGrant {
     slot: Option<usize>,
 }
 
-fn supplies_static_ward(card: Card) -> bool {
-    use crate::cards::StaticAbilityFragment::*;
-    card.static_fragments().any(|fragment| {
-        let ability = match *fragment {
-            SourceConditionalWard { ability, .. }
-            | ConditionalWard { ability, .. }
-            | CounterBearingPermanentWard { ability, .. }
-            | ControlledPermanentWard { ability, .. }
-            | OwnTurnSourceAndKindCreatureWard { ward: ability, .. }
-            | ControlledTransformedKeywordsAndWard { ward: ability, .. }
-            | ControlledCreatureTrigger { ability, .. }
-            | ControlledArtifactCreatureTrigger { ability } => ability,
-            _ => return false,
-        };
-        card.triggers()
-            .get(usize::from(ability))
-            .is_some_and(|trigger| {
-                trigger.condition.is_granted()
-                    && trigger.condition.event() == TriggerCondition::Ward
-            })
-    })
+/// In the absence of layer-six rows, group grants by the part of their
+/// predicate shared by all providers. Source exclusions, grant identity and
+/// registration order still come from the normal per-provider query.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum WardRecipients {
+    Controlled(crate::cards::ControlledPermanentFilter),
+    Matching(crate::cards::CountFilter),
+    WithCounters,
+    Creature { nontoken: bool },
+    CreatureOfKind(u16),
+    Transformed,
+}
+
+impl WardRecipients {
+    fn includes(self, game: &Game, controller: Player, bearer: &ObjectView) -> bool {
+        let id = bearer.id;
+        match self {
+            Self::Controlled(filter) => game.controlled_permanent_matches(id, controller, filter),
+            Self::Matching(filter) => Game::count_object_matches(
+                filter,
+                bearer.reference,
+                controller,
+                id,
+                &game.state.objects[id as usize],
+                &|_| bearer.granted_subtypes,
+                &|_, _| bearer.kinds,
+            ),
+            Self::WithCounters => {
+                bearer.controller == controller && game.counter_amounts(id).has_any()
+            }
+            Self::Creature { nontoken } => {
+                bearer.controller == controller
+                    && bearer.is_creature()
+                    && (!nontoken || !game.is_token(id))
+            }
+            Self::CreatureOfKind(kinds) => {
+                bearer.controller == controller && bearer.is_creature() && bearer.kinds & kinds != 0
+            }
+            Self::Transformed => bearer.controller == controller && game.is_transformed(id),
+        }
+    }
+}
+
+#[derive(Default)]
+struct StaticWards {
+    order: linear::IdIndex,
+    source: linear::IdSet,
+    groups: Vec<(Player, WardRecipients, Vec<CardId>)>,
+}
+
+impl StaticWards {
+    fn record(&mut self, game: &Game, id: CardId, position: usize, layered: bool) {
+        use crate::cards::StaticAbilityFragment::*;
+        let provider = &game.state.objects[id as usize];
+        for fragment in provider.card.static_fragments() {
+            let (ability, recipients) = match *fragment {
+                SourceConditionalWard { ability, .. } => (ability, None),
+                ConditionalWard {
+                    ability,
+                    condition,
+                    mut filter,
+                } => {
+                    if layered || game.value(condition, id) != 0 {
+                        filter.other = false;
+                        (ability, Some(WardRecipients::Matching(filter)))
+                    } else {
+                        continue;
+                    }
+                }
+                CounterBearingPermanentWard { ability, condition } => {
+                    if !layered && game.value(condition, id) == 0 {
+                        continue;
+                    }
+                    (ability, Some(WardRecipients::WithCounters))
+                }
+                ControlledPermanentWard {
+                    ability, filter, ..
+                } => (ability, Some(WardRecipients::Controlled(filter))),
+                OwnTurnSourceAndKindCreatureWard { kinds, ward, .. } => {
+                    if provider.controller != game.state.active {
+                        continue;
+                    }
+                    (ward, Some(WardRecipients::CreatureOfKind(kinds)))
+                }
+                ControlledTransformedKeywordsAndWard { ward, .. } => {
+                    (ward, Some(WardRecipients::Transformed))
+                }
+                ControlledCreatureTrigger {
+                    ability, nontoken, ..
+                } => (ability, Some(WardRecipients::Creature { nontoken })),
+                ControlledArtifactCreatureTrigger { ability } => (
+                    ability,
+                    Some(WardRecipients::CreatureOfKind(crate::cards::ARTIFACT_KIND)),
+                ),
+                _ => continue,
+            };
+            if !provider
+                .card
+                .triggers()
+                .get(usize::from(ability))
+                .is_some_and(|trigger| {
+                    trigger.condition.is_granted()
+                        && trigger.condition.event() == TriggerCondition::Ward
+                })
+            {
+                continue;
+            }
+            self.order.insert(u128::from(id), position);
+            // The surviving grants themselves identify all candidate sources.
+            if layered {
+                return;
+            }
+            if matches!(
+                fragment,
+                SourceConditionalWard { .. } | OwnTurnSourceAndKindCreatureWard { .. }
+            ) {
+                self.source.insert(id);
+            }
+            let Some(recipients) = recipients else {
+                continue;
+            };
+            legality_work::charge(self.groups.len());
+            if let Some((_, _, group)) = self
+                .groups
+                .iter_mut()
+                .find(|(player, filter, _)| *player == provider.controller && *filter == recipients)
+            {
+                if group.last() != Some(&id) {
+                    group.push(id);
+                }
+            } else {
+                self.groups
+                    .push((provider.controller, recipients, vec![id]));
+            }
+        }
+    }
+
+    fn candidates(&self, game: &Game, bearer: &ObjectView, ids: &mut Vec<CardId>) {
+        if bearer.abilities.is_none() {
+            if self.source.contains(bearer.id) {
+                ids.push(bearer.id);
+            }
+            for (controller, filter, providers) in legality_work::rows(&self.groups) {
+                if filter.includes(game, *controller, bearer) {
+                    ids.extend_from_slice(legality_work::rows(providers));
+                }
+            }
+        }
+        if ids.len() > 1 {
+            linear::order(ids, |&id| {
+                self.order
+                    .get(u128::from(id))
+                    .or_rollback("Ward provider order") as u128
+            });
+            ids.dedup();
+        }
+    }
 }
 
 impl TargetObserverIndex {
@@ -92,16 +228,16 @@ impl TargetObserverIndex {
                 }
             }
         }
-        let mut providers = Vec::new();
+        let query = game.characteristic_query().with_contributor_index();
+        let layered = query.visible_ability_grants(targets[0].card).is_some();
+        let mut providers = StaticWards::default();
         let mut can_suppress = false;
-        for &id in game.state.static_sources.iter() {
+        for (position, &id) in game.state.static_sources.iter().enumerate() {
             let source = &game.state.objects[id as usize];
             if source.zone == Zone::Battlefield
                 || source.zone == Zone::Command && source.card.is_emblem()
             {
-                if supplies_static_ward(source.card) {
-                    providers.push(id);
-                }
+                providers.record(game, id, position, layered);
                 can_suppress |= source.controller == actor
                     && source.card.static_fragments().any(|fragment| {
                         matches!(
@@ -129,7 +265,7 @@ impl TargetObserverIndex {
 
         let mut index = Self::collect(game, &givers);
         let mut ward = Box::<WardIndex>::default();
-        let query = game.characteristic_query().with_contributor_index();
+        let mut candidates = Vec::new();
         // The only suppression condition on a live opponent-controlled
         // recipient is its creature type. Check the providers once.
         if can_suppress
@@ -153,9 +289,7 @@ impl TargetObserverIndex {
             }
             let temporary = temporary.get(key);
             let attached = attached.get(key);
-            if temporary.is_none() && providers.is_empty() && attached.is_none() {
-                continue;
-            }
+            candidates.clear();
             let mut by_time = linear::IdIndex::default();
             let mut by_provider = linear::IdIndex::default();
             if let Some(abilities) = &bearer.abilities {
@@ -163,6 +297,9 @@ impl TargetObserverIndex {
                     if let Some(ability) = row.ability
                         && row.static_rule.is_none()
                     {
+                        if providers.order.get(u128::from(row.grantor.card)).is_some() {
+                            candidates.push(row.grantor.card);
+                        }
                         by_time.insert(
                             (u128::from(row.timestamp) << 16) | u128::from(ability),
                             slot,
@@ -173,6 +310,10 @@ impl TargetObserverIndex {
                         );
                     }
                 }
+            }
+            providers.candidates(game, bearer, &mut candidates);
+            if temporary.is_none() && candidates.is_empty() && attached.is_none() {
+                continue;
             }
             let out = ward.grants.entry(key);
             // Preserve the original order: temporary rows, static provider
@@ -195,7 +336,7 @@ impl TargetObserverIndex {
                     });
                 }
             }
-            for grant in query.static_ward_grants_from(id, &providers) {
+            for grant in query.static_ward_grants_from(id, &candidates) {
                 let ability = grant.ability.or_rollback("static Ward trigger");
                 let slot =
                     by_provider.get(TargetGrantIndex::instance_key(grant.grantor.card, ability));
