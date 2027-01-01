@@ -160,7 +160,7 @@ fn turning_the_whole_merge_up_restores_the_previously_concealed_tokens_abilities
             .try_observe(P.other())
             .unwrap()
             .known_hand
-            .contains(&green)
+            .contains(&special.object_ref(green))
     );
 }
 

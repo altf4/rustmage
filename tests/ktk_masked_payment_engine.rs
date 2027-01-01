@@ -45,7 +45,15 @@ pub(super) fn compare_sacrifice(
             let projected = CharacteristicQuery::in_world(next).object_view(id);
             let mut live = game.clone();
             let moved = live.move_object(id, Zone::Graveyard);
-            assert_eq!(moved.after, next.reference(id));
+            assert_eq!(live.object_ref(id), next.reference(id));
+            if was_token {
+                assert_eq!(moved.after, next.reference(id));
+            } else {
+                // The receipt follows the surviving physical mutator.
+                let top = game.observe(Player::P0).merged_permanents[0].components[0].object;
+                assert_eq!(moved.after, next.reference(top.card));
+                assert_eq!(live.object_ref(top.card), moved.after);
+            }
             assert_eq!(moved.before.is_token(), was_token);
             assert_eq!(moved.before.name, "");
             assert_eq!(live.object_view(id).card, original);
