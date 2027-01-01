@@ -86,5 +86,8 @@
     "response_sha256": "1ec52dba7d1a041e01185fb736204ae826b325f1fa88f7107fd31894df380cf5",
     "oracle_text_sha256": "827198b10c657b2fbd59b22c6b4226d46a82f660c3514599d9e426e1b01b5df9"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m15_white_blue_cards::soul_of_ravnica_counts_distinct_colors_of_all_controlled_permanents_on_resolution"
+  ]
 }

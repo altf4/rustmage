@@ -136,5 +136,8 @@
     "response_sha256": "1ec52dba7d1a041e01185fb736204ae826b325f1fa88f7107fd31894df380cf5",
     "oracle_text_sha256": "3dc132a2578db56a7d92c4d6c912e4e79d179d7b1b12a0cdfae80dd148460452"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m15_white_blue_cards::spirit_bonds_may_pay_once_per_nontoken_entry_then_sacrifice_a_spirit_for_another_creature"
+  ]
 }

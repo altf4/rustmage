@@ -76,5 +76,8 @@
     "response_sha256": "1ec52dba7d1a041e01185fb736204ae826b325f1fa88f7107fd31894df380cf5",
     "oracle_text_sha256": "c15d97b0873ce792b019743d260e535dec47cd77f310c6e53f7341dc33ecf26e"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m15_white_blue_cards::return_to_the_ranks_requires_exactly_x_distinct_small_creatures_and_returns_remaining_targets"
+  ]
 }

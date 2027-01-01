@@ -111,5 +111,8 @@
     "response_sha256": "1ec52dba7d1a041e01185fb736204ae826b325f1fa88f7107fd31894df380cf5",
     "oracle_text_sha256": "e9264a035071308a43375657d542c47dc5dcb9b6c19c1a1cbf617a9393edac6d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m15_white_blue_cards::river_marshal_and_murk_lurker_check_our_land_types_but_can_activate_without_them"
+  ]
 }

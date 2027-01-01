@@ -126,5 +126,8 @@
     "response_sha256": "1ec52dba7d1a041e01185fb736204ae826b325f1fa88f7107fd31894df380cf5",
     "oracle_text_sha256": "081619fb648d2a56e582dd2aa9c42436093b7d6c5a9e2cf890a05deaa4052b5b"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m15_white_blue_cards::paragons_boost_only_other_controlled_creatures_of_the_color_and_grant_a_temporary_keyword"
+  ]
 }

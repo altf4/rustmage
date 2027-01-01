@@ -51,5 +51,8 @@
     "response_sha256": "1ec52dba7d1a041e01185fb736204ae826b325f1fa88f7107fd31894df380cf5",
     "oracle_text_sha256": "ae38efee6d95ca7b460e28cdc85a22f46be536544d3d174bdde3a7e3cda1bde8"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m15_white_blue_cards::devouring_light_can_use_a_blocking_convoker_and_rechecks_combat_status"
+  ]
 }
