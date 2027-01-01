@@ -966,13 +966,17 @@ fn wide_control_return_menu_bounds_projections_and_accepts_an_exact_late_proposa
 fn disjoint_lures_require_both_ground_and_flying_blockers_beyond_the_score_table() {
     let aura = Card::from_name("Pacifism").unwrap();
     let _rules = fixture_rules::activate(&[(aura, &LURE)]);
-    for (pikers, cubs) in [(7, 1), (1, 64)] {
+    for (pikers, cubs, menace) in [(7, 1, false), (1, 64, false), (7, 2, true), (1, 64, true)] {
         let mut game = scenario(P);
         let mut attackers: Vec<_> = (0..pikers)
             .map(|_| put(&mut game, P, "Goblin Piker", Zone::Battlefield))
             .collect();
         let ground = put(&mut game, P, "Skyscythe Engulfer", Zone::Battlefield);
         let flying = put(&mut game, P, "Wind Drake", Zone::Battlefield);
+        if menace {
+            let mace = put(&mut game, P, "Ravager's Mace", Zone::Battlefield);
+            assert!(game.attach_equipment(game.object_ref(mace), game.object_ref(ground)));
+        }
         for target in [ground, flying] {
             let source = spawn(&mut game, P, aura, Zone::Battlefield);
             game.state.objects[source as usize].attached_to = Some(game.object_ref(target));
@@ -1049,4 +1053,32 @@ fn opposing_block_chooser_must_also_satisfy_the_lure_with_the_last_defender() {
     branch(&mut game, block(blockers[64], lure));
     branch(&mut game, Action::FinishBlockers);
     assert_eq!(game.observe(Q).blocks.len(), 65);
+}
+
+#[test]
+fn a_blocker_with_an_extra_slot_must_satisfy_both_lures_outside_the_score_table() {
+    let aura = Card::from_name("Pacifism").unwrap();
+    let _rules = fixture_rules::activate(&[(aura, &LURE)]);
+    let mut game = scenario(P);
+    let mut attackers: Vec<_> = (0..7)
+        .map(|_| put(&mut game, P, "Goblin Piker", Zone::Battlefield))
+        .collect();
+    let [first, second] = [(); 2].map(|_| {
+        let target = put(&mut game, P, "Hill Giant", Zone::Battlefield);
+        let source = spawn(&mut game, P, aura, Zone::Battlefield);
+        game.state.objects[source as usize].attached_to = Some(game.object_ref(target));
+        attackers.push(target);
+        target
+    });
+    let defender = put(&mut game, Q, "Trueheart Duelist", Zone::Battlefield);
+    combat(&mut game, &attackers);
+    branch(&mut game, block(defender, first));
+    reject(&mut game, Action::FinishBlockers);
+    reject(&mut game, block(defender, first));
+    branch(&mut game, block(defender, second));
+    branch(&mut game, Action::FinishBlockers);
+    assert_eq!(
+        game.state.blocks.as_slice(),
+        &[(defender, first), (defender, second)]
+    );
 }
