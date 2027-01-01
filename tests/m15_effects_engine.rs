@@ -487,3 +487,96 @@ fn coin_loss_damages_only_the_original_source_and_replays_after_departure() {
     }
     assert_eq!(seen, [true; 2]);
 }
+
+const LINKED_DAMAGE: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Groups(&[
+            TargetSpec::one(TargetRule::Union(&[
+                TargetRule::PLAYER,
+                TargetRule::PLANESWALKER,
+            ])),
+            TargetSpec::up_to(
+                1,
+                TargetRule::Grouped {
+                    base: &TargetRule::CREATURE,
+                    constraint: TargetGroupConstraint::ControllerOfPlayerGroup(0),
+                },
+            ),
+        ]),
+        &[
+            Instruction::DamageByGroup { first: 1, other: 1 },
+            Instruction::SelectGroup(1),
+            Instruction::prevent_blocking(Subject::Targets),
+        ],
+    ),
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn linked_damage_uses_the_chosen_walkers_current_or_departed_controller() {
+    let _rules = fixture_rules::activate(&[(Card::Divination, &LINKED_DAMAGE)]);
+    let mut game = scenario(P);
+    let spell = spawn(&mut game, P, Card::Divination, Zone::Hand);
+    let walker = put(
+        &mut game,
+        P,
+        "Ajani, Adversary of Tyrants",
+        Zone::Battlefield,
+    );
+    game.add_counter(walker, CounterKind::Loyalty, 5);
+    game.change_controller(game.object_ref(walker), Q);
+    let own = put(&mut game, P, "Grizzly Bears", Zone::Battlefield);
+    let other = put(&mut game, Q, "Hill Giant", Zone::Battlefield);
+    let target = |id| Action::ChooseTarget {
+        target: Target::Card(id),
+    };
+    act(&mut game, Action::AnnounceCast { card: spell });
+    let mut player = game.clone();
+    act(
+        &mut player,
+        Action::ChooseTarget {
+            target: Target::Player(P),
+        },
+    );
+    reject(&mut player, target(other));
+    act(&mut player, target(own));
+    pay(&mut player);
+    settle(&mut player);
+    assert_eq!(player.state.players[P.index()].life, 19);
+    assert_eq!(player.object_view(own).damage, 1);
+    act(&mut game, target(walker));
+    reject(&mut game, target(own));
+    assert!(game.legal_actions().contains(&target(other)));
+    let mut omit = game.clone();
+    act(&mut omit, Action::FinishTargets);
+    pay(&mut omit);
+    settle(&mut omit);
+    assert_eq!(omit.counter_count(walker, CounterKind::Loyalty), 4);
+    assert_eq!(omit.object_view(other).damage, 0);
+
+    choose_and_restore(&mut game, target(other));
+    pay(&mut game);
+    let mut stolen = game.clone();
+    stolen.change_controller(stolen.object_ref(walker), P);
+    settle(&mut stolen);
+    assert_eq!(stolen.counter_count(walker, CounterKind::Loyalty), 4);
+    assert_eq!(stolen.object_view(other).damage, 0);
+    assert!(stolen.can_block_pair(other, own));
+
+    let mut departed = game.clone();
+    departed.move_object(walker, Zone::Graveyard);
+    departed.move_object(walker, Zone::Battlefield);
+    departed.set_counters(walker, Counters::of(CounterKind::Loyalty, 5));
+    settle(&mut departed);
+    assert_eq!(departed.counter_count(walker, CounterKind::Loyalty), 5);
+    assert_eq!(departed.object_view(other).damage, 1);
+    assert!(!departed.can_block_pair(other, own));
+
+    game.add_counter(other, CounterKind::Shield, 1);
+    settle(&mut game);
+    assert_eq!(game.counter_count(walker, CounterKind::Loyalty), 4);
+    assert_eq!(game.object_view(other).damage, 0);
+    assert!(!game.can_block_pair(other, own));
+    game.finish_cleanup();
+    assert!(!game.keywords(other).contains(Keywords::CANT_BLOCK));
+}
