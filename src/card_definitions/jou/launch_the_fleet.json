@@ -76,5 +76,8 @@
     "response_sha256": "672857f76a79d54985447a7dd630114515c0a01d265a0c25f8e2c056e9b4e034",
     "oracle_text_sha256": "15c7aa37052f53a463a0355054ecc90d65228b1ebe97643edc19f1e46af18299"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "jou_strive_grants_cards::fleet_grants_stack_on_declared_attackers_and_armory_counts_only_its_bearer"
+  ]
 }
