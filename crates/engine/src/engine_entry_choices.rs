@@ -806,7 +806,7 @@ impl ActivationLocks {
     pub(super) fn collect<W: CharacteristicWorld + ?Sized>(world: &W) -> Self {
         use crate::cards::StaticAbilityFragment::NamedActivationsProhibited;
         let mut locks = Self::default();
-        for row in legality_work::rows(world.entry_values()) {
+        for row in world.entry_values() {
             let EntryChoiceValue::CardName(chosen) = row.value else {
                 continue;
             };
@@ -849,7 +849,7 @@ impl ActivationLocks {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
     pub(super) fn named_activation_prohibited(&self, id: CardId) -> bool {
-        if self.entry_values().is_empty() {
+        if self.entry_rows().is_none() {
             return false;
         }
         let locks = ability_evaluation::activation_locks(self);

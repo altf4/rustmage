@@ -1577,7 +1577,7 @@ pub(super) trait CharacteristicWorld {
             })
     }
     fn activation_prohibited(&self, actor: Player, id: CardId) -> bool {
-        if !self.entry_values().is_empty()
+        if self.entry_rows().is_some()
             && ability_evaluation::activation_locks(self).prohibits_all(self, id)
         {
             return true;
