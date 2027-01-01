@@ -251,7 +251,11 @@ fn each_entry_chooser_observes_the_other_players_prior_answer() {
             forks::branch(&mut trial, answer);
             let actor = if tribute_first { P0 } else { P1 };
             assert_eq!(trial.actor(), Some(actor));
-            trial.observe(actor).entry_tribute
+            let view = trial.observe(actor).entry_tribute.unwrap();
+            assert_eq!(view.paid, tribute_first.then_some(yes));
+            assert_eq!(view.pending_plus_one, u64::from(yes));
+            assert_eq!(view.riot_haste, !tribute_first && !yes);
+            view
         });
         assert_ne!(answers[0], answers[1], "tribute first: {tribute_first}");
     }

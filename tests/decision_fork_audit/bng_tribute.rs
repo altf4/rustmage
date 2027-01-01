@@ -62,9 +62,14 @@ pub(super) fn exercise(audit: &mut Audit) {
         t.act(Action::ChooseEntryTributeOrder { tribute_first });
         if tribute_first {
             t.act(Action::ChooseEntryTribute { pay: true });
+            let observed = t.game().observe(P0).entry_tribute.unwrap();
+            assert_eq!((observed.paid, observed.pending_plus_one), (Some(true), 2));
         }
         t.act(Action::ChooseEntryRiot { counter: true });
         if !tribute_first {
+            let observed = t.game().observe(P1).entry_tribute.unwrap();
+            assert_eq!((observed.paid, observed.pending_plus_one), (None, 1));
+            assert!(!observed.riot_haste);
             t.act(Action::ChooseEntryTribute { pay: true });
         }
         assert_eq!(t.game().counter_count(id, CounterKind::PlusOne), 3);
