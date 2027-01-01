@@ -157,7 +157,7 @@ impl Game {
     }
 
     fn duplicate_hidden_slot(&mut self, original: ObjectRef, generation: u64) -> ObjectRef {
-        let mut card = self.state.objects[original.card as usize].clone();
+        let mut card = self.state.objects[original.card as usize];
         debug_assert_eq!(card.generation, original.generation);
         // The new generation cannot disclose the old object's movement history.
         card.generation = generation;

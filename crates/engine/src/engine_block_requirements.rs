@@ -476,7 +476,7 @@ impl Game {
             if subtype_priority && !has_qualified {
                 continue;
             }
-            for (i, o) in legality_work::rows(&self.state.objects).iter().enumerate() {
+            for (i, o) in self.state.objects.rows().enumerate() {
                 if paid.is_some_and(|allowed| !allowed.permits(i as CardId))
                     || o.zone != Zone::Battlefield
                     || o.tapped

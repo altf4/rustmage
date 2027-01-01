@@ -385,7 +385,7 @@ impl Game {
                 }
             }
             // A threshold also matters before the restricted producer has been tapped.
-            for object in &self.state.objects {
+            for object in self.state.objects.iter() {
                 for ability in object.card.activations() {
                     if let Some(ManaProduction::Tagged { quality, .. }) = ability.mana_production()
                         && let crate::cards::ManaRestriction::SpellManaValueAtLeast(minimum) =

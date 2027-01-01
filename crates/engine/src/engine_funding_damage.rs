@@ -103,7 +103,7 @@ impl FundingState<'_> {
             self.plus_one_counter_recipients,
         );
         for r in &self.resources {
-            game.state.objects[r.id as usize] = r.object.clone();
+            game.state.objects[r.id as usize] = r.object;
         }
         for player in [self.actor, self.actor.other()] {
             let state = &mut game.state.players[player.index()];
@@ -142,7 +142,7 @@ impl FundingState<'_> {
                     object.controller,
                 );
             }
-            r.object = object.clone();
+            r.object = *object;
         }
         next.citys_blessing = result
             .state
@@ -210,7 +210,7 @@ impl FundingState<'_> {
             }
             next.push_resource(Resource {
                 id: index as CardId,
-                object: object.clone(),
+                object: *object,
                 attacking: false,
             });
         }

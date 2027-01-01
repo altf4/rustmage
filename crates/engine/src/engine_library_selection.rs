@@ -2883,7 +2883,11 @@ impl Game {
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-fn exact_library_card(objects: &[Object], owner: Player, object: ObjectRef) -> bool {
+fn exact_library_card(
+    objects: &legality_work::object_store::Table,
+    owner: Player,
+    object: ObjectRef,
+) -> bool {
     objects.get(object.card as usize).is_some_and(|card| {
         card.generation == object.generation
             && card.zone == Zone::Library

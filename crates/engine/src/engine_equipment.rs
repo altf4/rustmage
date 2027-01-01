@@ -4,7 +4,7 @@ use crate::cards::{StaticAbilityFragment, TriggeredAbility};
 
 /// Phasing preserves the source's latest attachment, including a move since the trigger.
 pub(super) fn current_or_last_attachment(
-    objects: &[Object],
+    objects: &legality_work::object_store::Table,
     source: ObjectRef,
     last_attachment: Option<ObjectRef>,
 ) -> Option<ObjectRef> {

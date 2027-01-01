@@ -193,7 +193,7 @@ impl Game {
         let characteristics = std::cell::OnceCell::new();
         let mut legends: [std::collections::BTreeMap<&'static str, Vec<ObjectRef>>; 2] =
             std::array::from_fn(|_| std::collections::BTreeMap::new());
-        for (index, object) in self.state.objects.iter().enumerate() {
+        for (index, object) in self.state.objects.sba_candidates() {
             let id = index as CardId;
             if object.is_token()
                 && !matches!(
@@ -385,7 +385,7 @@ impl Game {
             [Player::P0, Player::P1]
                 .into_iter()
                 .any(|player| self.needs_start_engines(player))
-                || self.state.objects.iter().enumerate().any(|(id, object)| {
+                || self.state.objects.battlefield().any(|(id, object)| {
                     self.battle_protector_update(id as CardId, object).is_some()
                 })
                 || self.collect_sba_batch().changes_state()
@@ -414,8 +414,7 @@ impl Game {
             let protectors: Vec<_> = ability_evaluation::during_visit(self, || {
                 self.state
                     .objects
-                    .iter()
-                    .enumerate()
+                    .battlefield()
                     .filter_map(|(id, object)| self.battle_protector_update(id as CardId, object))
                     .collect()
             });
@@ -486,13 +485,8 @@ impl Game {
             // The check consumes this interval's deathtouch history, even when
             // indestructible prevents destruction. New entrants start clear.
             // Preserve shared hot rows when there is no history to consume.
-            if self
-                .state
-                .objects
-                .iter()
-                .any(|object| object.deathtouch_since_sba)
-            {
-                for object in &mut self.state.objects {
+            if self.state.objects.has_deathtouch_history() {
+                for object in self.state.objects.iter_mut() {
                     object.deathtouch_since_sba = false;
                 }
             }

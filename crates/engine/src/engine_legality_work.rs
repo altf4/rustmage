@@ -7,6 +7,9 @@
 use super::*;
 use std::cell::Cell;
 
+#[path = "engine_object_store.rs"]
+pub(super) mod object_store;
+
 // The constant pays for the fixed alphabets and the combat tables. Extra
 // work scales with input records, never a balance, X or a counter value.
 const FIXED: usize = 262_144;

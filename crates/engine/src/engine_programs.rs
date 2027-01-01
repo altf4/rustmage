@@ -19957,7 +19957,7 @@ impl Game {
                 }
                 Instruction::LoseLifeForOwnGraveyardSize(set) => {
                     let mut counts = [0i128; 2];
-                    for card in &self.state.objects {
+                    for card in self.state.objects.iter() {
                         if card.zone == Zone::Graveyard && card.is_card() {
                             counts[card.owner.index()] += 1;
                         }

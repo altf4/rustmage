@@ -81,7 +81,7 @@ fn attachment_matches(aura: &Object, source: ObjectRef, recipient: ObjectRef) ->
 pub(super) fn controllers<W: super::ability_world::CharacteristicWorld + ?Sized>(
     world: &W,
 ) -> Vec<ControlBase> {
-    let object = |id| world.object(id).clone();
+    let object = |id| *world.object(id);
     let Some(state) = world.controls() else {
         return Vec::new();
     };

@@ -1302,7 +1302,7 @@ impl Game {
         // Preserve actual identities even if an earlier reversed event had created
         // an object. Inert copy slots represent those now unused allocations.
         while self.state.objects.len() < id as usize {
-            let mut empty = self.state.objects[0].clone();
+            let mut empty = self.state.objects[0];
             empty.zone = Zone::Outside;
             empty.copy_kind = CopyKind::Card;
             empty.generation = 0;

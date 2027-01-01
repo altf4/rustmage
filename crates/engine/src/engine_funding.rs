@@ -961,7 +961,7 @@ fn source_obligations<W: CharacteristicWorld + ?Sized>(
         object.zone == ability.source_zone() && object.generation == source.generation
     });
     if let Some(object) = current {
-        let mut ready_object = object.clone();
+        let mut ready_object = *object;
         if slot.is_some() {
             ready_object.used_abilities = 0;
         }
@@ -1230,7 +1230,7 @@ impl<'g> FundingState<'g> {
             if !present && include(id, object) {
                 self.push_resource(Resource {
                     id,
-                    object: object.clone(),
+                    object: *object,
                     attacking,
                 });
             }
@@ -1388,10 +1388,7 @@ impl<'g> FundingState<'g> {
         // mana abilities. Looking up every grant, link, attachment or combat
         // participant for every candidate would multiply independent lists.
         let inheritance_possible = inherited_activations::has_provider(game);
-        let life_replacement_possible = game.state.objects.iter().any(|object| {
-            if !matches!(object.zone, Zone::Battlefield | Zone::Command) {
-                return false;
-            }
+        let life_replacement_possible = game.state.objects.providers().any(|(_, object)| {
             object.card.static_fragments().any(|fragment| {
                 matches!(
                     fragment,
@@ -1400,7 +1397,7 @@ impl<'g> FundingState<'g> {
                 )
             })
         });
-        let mut include = legality_work::table(false, game.state.objects.len());
+        let mut include = legality_work::object_store::ExtraRows::new(game.state.objects.len());
         for link in game
             .state
             .borrowed_links
@@ -1408,23 +1405,23 @@ impl<'g> FundingState<'g> {
             .flat_map(|links| links.iter())
         {
             if link.shared {
-                include[link.exiled.card as usize] = true;
+                include.insert(link.exiled.card as usize);
             }
         }
         for reference in game
             .enlist_contributors()
             .chain(game.chosen_attack_exertions())
         {
-            include[reference.card as usize] = true;
+            include.insert(reference.card as usize);
         }
         if let Some(request) = game.plot_payment() {
-            include[request.object.card as usize] = true;
+            include.insert(request.object.card as usize);
         }
         if let Some((r, _)) = goal.reserve {
-            include[r.card as usize] = true;
+            include.insert(r.card as usize);
         }
         if let Some((r, ..)) = &goal.source {
-            include[r.card as usize] = true;
+            include.insert(r.card as usize);
         }
         let mut attacking = legality_work::table(false, game.state.objects.len());
         let mut unblocked = legality_work::table(false, game.state.objects.len());
@@ -1436,10 +1433,9 @@ impl<'g> FundingState<'g> {
         let resources: Vec<_> = game
             .state
             .objects
-            .iter()
-            .enumerate()
+            .funding_rows(&include, life_replacement_possible)
             .filter(|(id, object)| {
-                include[*id]
+                include.contains(*id)
                     || object.zone == Zone::Battlefield
                     || object.zone == Zone::Command && object.card.is_emblem()
                     || object.zone == Zone::Library && life_replacement_possible && object.is_card()
@@ -1459,7 +1455,7 @@ impl<'g> FundingState<'g> {
                 Resource {
                     id: id as CardId,
                     attacking: attacking[id],
-                    object: object.clone(),
+                    object: *object,
                 }
             })
             .collect();
@@ -1784,7 +1780,7 @@ impl<'g> FundingState<'g> {
                                     attacking: ability_world::CharacteristicWorld::attacking(
                                         self, r.card,
                                     ),
-                                    object: o.clone(),
+                                    object: *o,
                                 })
                             },
                             ability_world::CharacteristicWorld::subtypes(self, r.card),
@@ -5526,8 +5522,10 @@ impl Game {
         if !world.fixed_payment_inventory(FundingState::only_tap_mana) {
             return None;
         }
-        let count = legality_work::rows(&self.state.objects)
-            .iter()
+        let count = self
+            .state
+            .objects
+            .rows()
             .enumerate()
             .filter(|(id, object)| {
                 *id != source.id as usize
@@ -5568,8 +5566,10 @@ impl Game {
         }
         let query = self.characteristic_query();
         let actor = a.item.controller;
-        let count = legality_work::rows(&self.state.objects)
-            .iter()
+        let count = self
+            .state
+            .objects
+            .rows()
             .enumerate()
             .filter(|(id, object)| {
                 object.zone == Zone::Battlefield
@@ -5587,24 +5587,21 @@ impl Game {
             return false;
         }
         let query = self.characteristic_query();
-        legality_work::rows(&self.state.objects)
-            .iter()
-            .enumerate()
-            .all(|(id, object)| {
-                if object.zone != Zone::Battlefield || object.controller != a.item.controller {
-                    return true;
-                }
-                let kinds = query.kinds(id as CardId);
-                kinds & crate::cards::CREATURE_KIND == 0
-                    || (kinds & crate::cards::LAND_KIND == 0
-                        && object
-                            .card
-                            .activations()
-                            .iter()
-                            .all(|ability| ability.mana_production().is_none())
-                        && ability_world::CharacteristicWorld::granted_mana(self, id as CardId)
-                            .is_empty())
-            })
+        self.state.objects.rows().enumerate().all(|(id, object)| {
+            if object.zone != Zone::Battlefield || object.controller != a.item.controller {
+                return true;
+            }
+            let kinds = query.kinds(id as CardId);
+            kinds & crate::cards::CREATURE_KIND == 0
+                || (kinds & crate::cards::LAND_KIND == 0
+                    && object
+                        .card
+                        .activations()
+                        .iter()
+                        .all(|ability| ability.mana_production().is_none())
+                    && ability_world::CharacteristicWorld::granted_mana(self, id as CardId)
+                        .is_empty())
+        })
     }
 
     pub(super) fn can_fund_sacrifice_group(
@@ -8156,7 +8153,7 @@ impl FundingState<'_> {
         {
             return false;
         }
-        for object in &state.objects {
+        for object in state.objects.iter() {
             let card = object.card;
             // Include dormant definitions that could become available after
             // another source taps. Sacrifice grants and borrowed slots can

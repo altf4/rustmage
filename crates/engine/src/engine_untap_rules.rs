@@ -770,7 +770,7 @@ impl Game {
             && !self.has_untap_rules()
         {
             let mut count = 0;
-            for object in &mut self.state.objects {
+            for object in self.state.objects.iter_mut() {
                 if object.zone == Zone::Battlefield && object.controller == active && object.untap()
                 {
                     count += 1;

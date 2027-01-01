@@ -722,7 +722,7 @@ impl Game {
                         && self.state.objects.get(id).is_some_and(|old| {
                             old.zone != o.zone || old.generation != o.generation
                         }))
-                    .then_some((id as CardId, o.clone()))
+                    .then_some((id as CardId, *o))
                 })
                 .collect::<Vec<_>>();
         let restored_spell = self

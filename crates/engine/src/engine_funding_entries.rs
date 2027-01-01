@@ -383,7 +383,7 @@ impl FundingState<'_> {
             seed.push_resource(Resource {
                 id: movement.before.id,
                 attacking: false,
-                object: seed.game.state.objects[movement.before.id as usize].clone(),
+                object: seed.game.state.objects[movement.before.id as usize],
             });
         }
         let order: Vec<usize> = if Self::entry_has_timestamp(movement) {

@@ -685,10 +685,7 @@ pub(super) fn attached_objects<W: CharacteristicWorld + ?Sized>(
         .flatten()
         .unwrap_or_else(|| {
             let mut index = linear::IdMap::<Vec<CardId>>::default();
-            for (i, _) in legality_work::rows(&world.game().state.objects)
-                .iter()
-                .enumerate()
-            {
+            for (i, _) in world.game().state.objects.rows().enumerate() {
                 let id = i as CardId;
                 let attachment = world.object(id);
                 if attachment.zone == Zone::Battlefield
@@ -1026,7 +1023,7 @@ pub(super) fn hand_kinds(world: &Game, player: Player) -> u16 {
     #[cfg(feature = "test-support")]
     HAND_KIND_ROWS.set(HAND_KIND_ROWS.get() + world.state.objects.len());
     let mut kinds = [0; 2];
-    for (index, object) in legality_work::rows(&world.state.objects).iter().enumerate() {
+    for (index, object) in world.state.objects.rows().enumerate() {
         if object.zone == Zone::Hand && object.is_card() {
             kinds[object.owner.index()] |= world.current_kinds(index as CardId);
         }

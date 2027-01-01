@@ -71,13 +71,7 @@ impl Game {
     /// The caller can still name any exact pair using a raw action.
     pub(super) fn manual_combat(&self) -> bool {
         matches!(self.state.pending, Pending::Attackers | Pending::Blockers)
-            && self
-                .state
-                .objects
-                .iter()
-                .filter(|o| o.zone == Zone::Battlefield)
-                .nth(CLASSES)
-                .is_some()
+            && self.state.objects.battlefield().nth(CLASSES).is_some()
     }
 
     // Equality of the on-card record only establishes symmetry if no
@@ -112,9 +106,8 @@ impl Game {
                     && r.harnessed.is_empty()
             })
             && s.objects
-                .iter()
-                .filter(|o| matches!(o.zone, Zone::Battlefield | Zone::Command))
-                .all(|o| o.card.static_ability_groups().is_empty())
+                .providers()
+                .all(|(_, o)| o.card.static_ability_groups().is_empty())
     }
 
     pub(super) fn visit_block_pairs(
@@ -151,10 +144,9 @@ impl Game {
         let mut blockers = Groups::default();
         let mut rows: Vec<Vec<CardId>> = Vec::new();
         let mut extra = 0;
-        for (i, b) in s.objects.iter().enumerate() {
+        for (i, b) in s.objects.battlefield() {
             let blocker = i as CardId;
             if pair.is_some_and(|(id, _)| id != blocker)
-                || b.zone != Zone::Battlefield
                 || b.controller != s.active.other()
                 || b.tapped
                 || pair.is_none() && !self.combat_candidate(blocker, 1, plain, &mut extra)
@@ -218,15 +210,14 @@ impl Game {
         let mut walkers = Vec::new();
         let mut inspected = 0;
         let mut extra = 0;
-        for (i, o) in s.objects.iter().enumerate() {
-            if o.zone != Zone::Battlefield
-                || proposed.is_none()
-                    && !self.combat_candidate(
-                        i as CardId,
-                        64 | crate::cards::BATTLE_KIND,
-                        plain,
-                        &mut extra,
-                    )
+        for (i, o) in s.objects.battlefield() {
+            if proposed.is_none()
+                && !self.combat_candidate(
+                    i as CardId,
+                    64 | crate::cards::BATTLE_KIND,
+                    plain,
+                    &mut extra,
+                )
             {
                 continue;
             }

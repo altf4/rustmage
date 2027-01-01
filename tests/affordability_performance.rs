@@ -3284,3 +3284,158 @@ fn priority_activations_share_only_the_unmodified_characteristics() {
     assert!(actions.contains(&Action::TapMana { card: forest }));
     assert!(reads <= 2, "{reads} full evaluations for four activations");
 }
+
+#[test]
+fn object_store_keeps_clean_blocks_shared_on_point_writes() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let land = put(&mut game, p, "Forest", Zone::Battlefield);
+    for _ in 0..96 {
+        put(&mut game, p, "Forest", Zone::Library);
+    }
+    let far = put(&mut game, p, "Grizzly Bears", Zone::Battlefield);
+    let original = game.observe(p).objects;
+    let saved = game.snapshot();
+    let mut child = game.clone();
+    let shared = |other: &Game, id: CardId| {
+        std::ptr::eq(
+            &other.state.objects[id as usize],
+            &game.state.objects[id as usize],
+        )
+    };
+    assert!(shared(&child, land) && shared(&child, far));
+    child.state.objects[land as usize].tapped = true;
+    assert!(!shared(&child, land));
+    assert!(shared(&child, far), "a point write copied unrelated rows");
+    assert!(child.observe(p).objects[0].tapped);
+    assert_eq!(game.observe(p).objects, original);
+    child.restore(&saved).unwrap();
+    assert_eq!(child.observe(p).objects, original);
+    assert!(shared(&child, land) && shared(&child, far));
+}
+
+#[test]
+fn object_indexes_refresh_changed_rows_across_forks_and_zone_moves() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    for _ in 0..14 {
+        put(&mut game, p, "Forest", Zone::Library);
+    }
+    let neighbor = put(&mut game, p.other(), "Forest", Zone::Hand);
+    let left = put(&mut game, p, "Forest", Zone::Battlefield);
+    let right = put(&mut game, p.other(), "Island", Zone::Hand);
+    assert_eq!([left, right], [31, 32]);
+    let saved = game.snapshot();
+    let parent = game.observe(p).objects;
+    assert_eq!(parent.len(), 1);
+    assert_eq!(game.snapshot(), saved);
+    let mut child = game.clone();
+    Game::take_indexed_object_work();
+    child.state.objects[neighbor as usize].owner = p;
+    child.state.objects[left as usize].zone = Zone::Hand;
+    child.state.objects[left as usize].tapped = true;
+    child.state.objects.get_mut(right as usize).unwrap().zone = Zone::Graveyard;
+    assert_eq!(child.hand_count(p), 2);
+    assert_eq!(child.hand_count(p.other()), 0);
+    assert_eq!(Game::take_indexed_object_work(), 3);
+    let visible = child.observe(p.other());
+    assert_eq!(visible.objects, [child.object_view(right)]);
+    assert_eq!(visible.players[p.index()].hand_count, 2);
+    assert_eq!(
+        child.observe(p).objects,
+        [
+            child.object_view(neighbor),
+            child.object_view(left),
+            child.object_view(right)
+        ]
+    );
+    assert_eq!(game.observe(p).objects, parent);
+    assert_eq!(Game::take_indexed_object_work(), 0);
+    child.restore(&saved).unwrap();
+    assert_eq!(child.observe(p).objects, parent);
+    assert_eq!(child.observe(p.other()).objects.len(), 3);
+    assert_eq!(child.snapshot(), saved);
+}
+
+#[test]
+fn object_indexes_track_partial_blocks_pop_reuse_and_bulk_edits() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    for i in 16..161 {
+        let card = put(&mut game, p, "Forest", Zone::Hand);
+        assert_eq!(card as usize, i);
+    }
+    let saved = game.snapshot();
+    let view = game.observe(p);
+    assert_eq!(view.objects.len(), 145);
+    assert_eq!(view.players[0].hand_count, 145);
+    for expected in (126..161).rev() {
+        game.state.objects.pop().unwrap();
+        assert_eq!(game.hand_count(p), expected - 16);
+    }
+    for slot in 126..=128 {
+        assert_eq!(
+            put(&mut game, p.other(), "Island", Zone::Graveyard) as usize,
+            slot
+        );
+    }
+    for row in game.state.objects.iter_mut().skip(16).take(110) {
+        row.zone = Zone::Graveyard;
+    }
+    let after = game.observe(p.other());
+    assert_eq!(after.objects.len(), 113);
+    assert_eq!(after.players[0].hand_count, 0);
+    for (i, row) in after.objects.iter().enumerate() {
+        assert_eq!(row.id as usize, i + 16);
+        assert_eq!(row, &game.object_view(row.id));
+    }
+    game.restore(&saved).unwrap();
+    assert_eq!(game.observe(p).objects, view.objects);
+    assert!(game.observe(p.other()).objects.is_empty());
+    assert_eq!(game.snapshot(), saved);
+}
+
+#[test]
+fn indexed_hand_counts_charge_the_same_pass_on_cold_and_warm_reads() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    put(&mut game, p, "Forest", Zone::Hand);
+    let rows = game.state.objects.len();
+    for _ in 0..2 {
+        Game::limit_next_legality_check(rows - 1);
+        assert_eq!(game.check_work(|| game.hand_count(p)), None);
+        Game::limit_next_legality_check(rows);
+        assert_eq!(game.check_work(|| game.hand_count(p)), Some(1));
+    }
+}
+
+#[test]
+fn indexed_funding_merges_a_reserved_library_card_in_slot_order() {
+    use rustmage_core::cards::{AdditionalCost, EffectChoiceKind, SacrificeFilter};
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let before = put(&mut game, p, "Forest", Zone::Battlefield);
+    for _ in 0..15 {
+        put(&mut game, p, "Island", Zone::Library);
+    }
+    let top = put(&mut game, p, "Grizzly Bears", Zone::Library);
+    let after = put(&mut game, p, "Forest", Zone::Battlefield);
+    let mut goal = spell_goal(p, [0; 6], 0);
+    let ids = |goal: &FundingGoal| {
+        FundingState::from_game(&game, goal)
+            .resources
+            .iter()
+            .map(|r| r.id)
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(ids(&goal), [before, after]);
+    goal.reserve = Some((
+        game.object_ref(top),
+        AdditionalCost {
+            kind: EffectChoiceKind::Sacrifice,
+            filter: SacrificeFilter::ANY,
+        },
+    ));
+    assert_eq!(ids(&goal), [before, top, after]);
+    assert_eq!(game.observe(p.other()).objects.len(), 2);
+}
