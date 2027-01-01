@@ -1478,6 +1478,8 @@ pub enum StaticAbilityFragment {
     },
     /// A layer-7c bonus to the source controller's current legendary creatures.
     ControlledLegendaryCreatureBonus(Stats),
+    /// Each controlled legendary creature counts all the others, excluding itself.
+    ControlledLegendaryCreatureBonusPerOther(Stats),
     /// A layer-7c bonus to other legendary creatures controlled by this source's controller.
     OtherControlledLegendaryCreatureBonus(Stats),
     /// A layer-7c bonus to other creatures of this controller with no effective colors.

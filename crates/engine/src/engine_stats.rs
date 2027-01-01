@@ -993,6 +993,7 @@ impl Game {
                 | F::ControlledCreatureBonusPerSubtype { .. }
                 | F::NontokenCreatureBonusPerSameName
                 | F::ControlledLegendaryCreatureBonus(_)
+                | F::ControlledLegendaryCreatureBonusPerOther(_)
                 | F::OtherControlledLegendaryCreatureBonus(_)
                 | F::OtherControlledColorlessCreatureBonus(_)
                 | F::ControlledMulticoloredCreatureBonus { .. }

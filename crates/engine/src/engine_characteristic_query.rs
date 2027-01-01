@@ -45,6 +45,7 @@ struct StatProviderIndex {
     shared: Vec<(usize, CardId)>,
     // Fixed modifiers shared by the face-down creatures of each controller.
     face_down: Option<Box<[FixedBonuses; 2]>>,
+    legendary: Option<Box<[FixedBonuses; 2]>>,
     other_subtypes: Option<Box<[SubtypeBonuses; 2]>>,
     // Each local source keeps its position relative to the shared providers.
     local_positions: linear::IdMap<Vec<(usize, CardId)>>,
@@ -121,6 +122,20 @@ impl FixedBonuses {
 // Keep signed and unusually large modifiers in their original checked loop.
 fn can_sum_fixed(stats: Stats) -> bool {
     u32::try_from(stats.power).is_ok() && u32::try_from(stats.toughness).is_ok()
+}
+
+// Only a controller-wide quantity is constant across all of these recipients.
+// The 'other' form excludes the recipient, even if the provider is animated.
+fn legendary_scale(fragment: &StaticAbilityFragment) -> Option<(Stats, bool)> {
+    use StaticAbilityFragment::*;
+    match *fragment {
+        ControlledLegendaryCreatureScaling {
+            value: StatValue::LegendaryCreaturesYouControl,
+            stats,
+        } => Some((stats, false)),
+        ControlledLegendaryCreatureBonusPerOther(stats) => Some((stats, true)),
+        _ => None,
+    }
 }
 
 // Only a single exact subtype predicate can be grouped this way. Unions
@@ -281,6 +296,7 @@ fn supplies_additive_stats(fragment: &StaticAbilityFragment) -> bool {
             | StaticAbilityFragment::ControlledCreatureBonusPerSubtype { .. }
             | StaticAbilityFragment::NontokenCreatureBonusPerSameName
             | StaticAbilityFragment::ControlledLegendaryCreatureBonus(_)
+            | StaticAbilityFragment::ControlledLegendaryCreatureBonusPerOther(_)
             | StaticAbilityFragment::OtherControlledLegendaryCreatureBonus(_)
             | StaticAbilityFragment::ControlledLegendaryCreatureScaling { .. }
     )
@@ -518,6 +534,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                     fragment,
                     StaticAbilityFragment::ControlledFaceDownCreatureBonus(bonus) if can_sum_fixed(*bonus)
                 ) || other_subtype_bonus(fragment).is_some()
+                    || legendary_scale(fragment).is_some_and(|(stats, _)| can_sum_fixed(stats))
                 {
                     fixed_bonus = true;
                     false
@@ -572,6 +589,14 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                             let totals = index.other_subtypes.get_or_insert_with(Default::default);
                             let group = totals[object.controller.index()].entry(kind).or_default();
                             group.add(slot, bonus, Some(reference));
+                        } else if let Some((stats, other)) = legendary_scale(fragment)
+                            && (object.zone == Zone::Command
+                                || self.continuous_group_available(reference, i, group))
+                        {
+                            let bonus =
+                                self.legendary_bonus(reference, object.controller, stats, other);
+                            let totals = index.legendary.get_or_insert_with(Default::default);
+                            totals[object.controller.index()].add(slot, bonus, None);
                         }
                     }
                 }
@@ -848,12 +873,30 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                 count
             });
         }
-        if self.stat_providers.get().is_some_and(Option::is_some)
-            && value == StatValue::LegendaryCreaturesYouControl
-        {
+        if value == StatValue::LegendaryCreaturesYouControl {
             *self.legendary_creature_counts[owner.index()].get_or_init(evaluate)
         } else {
             evaluate()
+        }
+    }
+    fn legendary_bonus(
+        &self,
+        source: ObjectRef,
+        owner: Player,
+        stats: Stats,
+        other: bool,
+    ) -> Stats {
+        let count = self.stat_value(StatValue::LegendaryCreaturesYouControl, source, owner);
+        let multiplier = (count - i128::from(other)).max(0);
+        Stats {
+            power: stats
+                .power
+                .checked_mul(multiplier)
+                .capacity("power exhausted"),
+            toughness: stats
+                .toughness
+                .checked_mul(multiplier)
+                .capacity("toughness exhausted"),
         }
     }
     /// Only for static grants evaluated from the source and its controller.
@@ -1143,6 +1186,11 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                 && start < end
             {
                 let seat = object.controller.index();
+                if let Some(bonuses) = &index.legendary
+                    && self.legendary(id)
+                {
+                    *stats += bonuses[seat].between(start, end, self.reference(id));
+                }
                 if let Some(bonuses) = &index.face_down
                     && *face_down
                 {
@@ -1395,6 +1443,13 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                                 toughness: count,
                             };
                         }
+                    }
+                    if let Some((bonus, other)) = legendary_scale(fragment) {
+                        if object.controller == self.object(id).controller && self.legendary(id) {
+                            stats +=
+                                self.legendary_bonus(reference, object.controller, bonus, other);
+                        }
+                        continue;
                     }
                     let legendary_bonus = match *fragment {
                         StaticAbilityFragment::ControlledLegendaryCreatureBonus(bonus)
