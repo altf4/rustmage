@@ -310,6 +310,97 @@ fn enchanted_creature_cannot_pay_beam_return() {
 }
 
 #[test]
+fn scotty_requires_a_payable_countersculpt_route_before_announcing() {
+    let actor = Player::P1;
+    // Cost 0 beholds Jace. Cost 1 pays one extra generic mana instead.
+    for (with_jace, lands, route) in [
+        (true, &["Plains", "Plains"][..], None),
+        (false, &["Plains", "Plains", "Plains"], None),
+        (false, &["Island", "Island"], None),
+        (true, &["Island", "Island"], Some(0)),
+        (false, &["Island", "Island", "Plains"], Some(1)),
+    ] {
+        let mut game = scenario(actor);
+        let scotty = put(
+            &mut game,
+            actor,
+            "Scotty, Miracle Worker",
+            Zone::Battlefield,
+        );
+        let jace = with_jace.then(|| {
+            let id = put(
+                &mut game,
+                actor,
+                "The Theorist, Jace Beleren",
+                Zone::Battlefield,
+            );
+            game.add_counter(id, CounterKind::Loyalty, 3);
+            game.object_ref(id)
+        });
+        let spell = put(&mut game, actor, "Countersculpt", Zone::Graveyard);
+        let target = put(&mut game, actor, "Divination", Zone::Hand);
+        let sources: Vec<_> = lands
+            .iter()
+            .map(|land| put(&mut game, actor, land, Zone::Battlefield))
+            .collect();
+        cast(&mut game, target, None);
+        game.state.players[actor.index()].mana = [0; 6];
+        let beam = Action::AnnounceBeamMeUp {
+            card: spell,
+            face: CastFace::Normal,
+            cost: ManaCost {
+                colored: [0, 2, 0, 0, 0, 0],
+                generic: 0,
+            },
+            flash_surcharge: false,
+            provider: Some(game.object_ref(scotty)),
+        };
+        // Scotty cannot pay his own return cost, even with enough mana.
+        assert!(!game.legal_actions().contains(&beam));
+        reject(&mut game, beam.clone());
+        let giant = put(&mut game, actor, "Hill Giant", Zone::Battlefield);
+        let returned = game.object_ref(giant);
+        let actions = game.legal_actions();
+        let Some(cost) = route else {
+            assert!(
+                !actions.contains(&beam),
+                "Jace={with_jace}, lands={lands:?}"
+            );
+            reject(&mut game, beam);
+            continue;
+        };
+
+        let index = actions.iter().position(|a| a == &beam).unwrap();
+        let mut indexed = game.clone();
+        indexed.apply_index(actor, game.revision(), index).unwrap();
+        act(&mut game, beam);
+        assert_eq!(game.snapshot(), indexed.snapshot());
+        let view = game.observe(actor);
+        assert!(!view.manual_actions);
+        let choice = Action::ChooseSpellCost { cost };
+        assert_eq!(view.actions, [Action::Concede, choice.clone()]);
+        act(&mut game, choice);
+        act(
+            &mut game,
+            Action::ChooseTarget {
+                target: Target::Spell(target),
+            },
+        );
+        for card in sources {
+            act(&mut game, Action::TapMana { card });
+        }
+        pay_beam(&mut game, returned);
+        if let Some(object) = jace {
+            clause(&mut game, |row| row == CastCostClause::Additional);
+            act(&mut game, Action::ChooseAdditionalCost { object });
+        }
+        assert_eq!(game.object_view(giant).zone, Zone::Hand);
+        assert_eq!(game.object_view(spell).zone, Zone::Stack);
+        assert_eq!(game.state.players[actor.index()].mana, [0; 6]);
+    }
+}
+
+#[test]
 fn granted_beam_keeps_printed_x_and_uses_the_declared_value() {
     let _rules = fixture_rules::activate(&[
         (Card::from_name("Exsanguinate").unwrap(), &X_SORCERY),
