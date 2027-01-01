@@ -43,6 +43,7 @@ pub(super) fn record_creature_stat_walk() {
 #[derive(Default)]
 struct StatProviderIndex {
     shared: Vec<(usize, CardId)>,
+    controlled: Option<Box<[FixedBonuses; 2]>>,
     // Fixed modifiers shared by the face-down creatures of each controller.
     face_down: Option<Box<[FixedBonuses; 2]>>,
     legendary: Option<Box<[FixedBonuses; 2]>>,
@@ -136,6 +137,21 @@ fn legendary_scale(fragment: &StaticAbilityFragment) -> Option<(Stats, bool)> {
         ControlledLegendaryCreatureBonusPerOther(stats) => Some((stats, true)),
         _ => None,
     }
+}
+
+// A single, unconditional controller filter has the same value for every
+// creature on that side. Exclude the exact provider for "other" bonuses.
+fn controlled_bonus(fragment: &StaticAbilityFragment) -> Option<(Stats, bool)> {
+    let StaticAbilityFragment::CreatureGroupBonus {
+        filters: [filter],
+        stats,
+    } = fragment
+    else {
+        return None;
+    };
+    (matches!(*filter, CreatureFilter::YOURS | CreatureFilter::OTHER_YOURS)
+        && can_sum_fixed(*stats))
+    .then_some((*stats, filter.other))
 }
 
 // Only a single exact subtype predicate can be grouped this way. Unions
@@ -538,6 +554,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                     fragment,
                     StaticAbilityFragment::ControlledFaceDownCreatureBonus(bonus) if can_sum_fixed(*bonus)
                 ) || other_subtype_bonus(fragment).is_some()
+                    || controlled_bonus(fragment).is_some()
                     || legendary_scale(fragment).is_some_and(|(stats, _)| can_sum_fixed(stats))
                 {
                     fixed_bonus = true;
@@ -586,6 +603,16 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                         {
                             let totals = index.face_down.get_or_insert_with(Default::default);
                             totals[object.controller.index()].add(slot, *bonus, None);
+                        } else if let Some((bonus, other)) = controlled_bonus(fragment)
+                            && (object.zone == Zone::Command
+                                || self.continuous_group_available(reference, i, group))
+                        {
+                            let totals = index.controlled.get_or_insert_with(Default::default);
+                            totals[object.controller.index()].add(
+                                slot,
+                                bonus,
+                                other.then_some(reference),
+                            );
                         } else if let Some((kind, bonus)) = other_subtype_bonus(fragment)
                             && (object.zone == Zone::Command
                                 || self.continuous_group_available(reference, i, group))
@@ -1190,6 +1217,9 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                 && start < end
             {
                 let seat = object.controller.index();
+                if let Some(bonuses) = &index.controlled {
+                    *stats += bonuses[seat].between(start, end, self.reference(id));
+                }
                 if let Some(bonuses) = &index.legendary
                     && self.legendary(id)
                 {

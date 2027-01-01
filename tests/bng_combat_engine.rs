@@ -1102,6 +1102,7 @@ fn linked_aura_host_checks_share_the_power_query_for_the_board() {
             if expected {
                 put(&mut game, P, "Nyxborn Courser", Zone::Battlefield);
             }
+            Game::take_layered_stat_work();
             Game::limit_next_legality_check(250 * game.state.objects.len());
             let eligible = game
                 .check_work(|| {
@@ -1111,7 +1112,68 @@ fn linked_aura_host_checks_share_the_power_query_for_the_board() {
                 })
                 .expect("share one query across possible Aura hosts");
             assert_eq!(eligible, expected);
+            let (visits, _) = Game::take_layered_stat_work();
+            assert!(
+                visits <= 3 * game.state.objects.len(),
+                "{visits} provider visits"
+            );
         }
+    }
+}
+
+#[test]
+fn fixed_controlled_bonuses_preserve_other_and_follow_the_live_controller() {
+    for n in [40, 171] {
+        let mut game = scenario(P);
+        let anthem = put(&mut game, P, "Glorious Anthem", Zone::Battlefield);
+        let marshals: Vec<_> = (0..n)
+            .map(|_| put(&mut game, P, "Benalish Marshal", Zone::Battlefield))
+            .collect();
+        let courser = put(&mut game, P, "Nyxborn Courser", Zone::Battlefield);
+        let enemy = put(&mut game, Q, "Bear Cub", Zone::Battlefield);
+        let before = game.snapshot();
+        for attacking in [false, true] {
+            if attacking {
+                for &card in &marshals {
+                    game.state.attackers.push(Attacker {
+                        card,
+                        defender: Some(CombatDefender::Player(Q)),
+                        blocked: false,
+                    });
+                }
+            }
+            Game::take_layered_stat_work();
+            Game::limit_next_legality_check(250 * game.state.objects.len());
+            game.check_work(|| {
+                let query = game.characteristic_query();
+                for &id in &marshals {
+                    assert_eq!(query.stats(id).power, 3 + n);
+                }
+                assert_eq!(query.stats(courser).toughness, 5 + n);
+                assert_eq!(query.stats(enemy).power, 2);
+            })
+            .expect("one index per immutable board");
+            assert!(Game::take_layered_stat_work().0 <= 3 * game.state.objects.len());
+        }
+        game.change_controller(game.object_ref(anthem), Q);
+        game.remove_abilities_exact(
+            &[game.object_ref(marshals[0])],
+            game.object_ref(enemy),
+            Q,
+            AnimationDuration::EndOfTurn,
+        );
+        let query = game.characteristic_query().with_stat_provider_index();
+        assert_eq!(query.stats(courser).power, n + 1);
+        assert_eq!(query.stats(marshals[1]).power, n + 1);
+        assert_eq!(query.stats(enemy).power, 3);
+        game.restore(&before).unwrap();
+        assert_eq!(
+            game.characteristic_query()
+                .with_stat_provider_index()
+                .stats(courser)
+                .power,
+            n + 3
+        );
     }
 }
 

@@ -18,6 +18,7 @@ const EXCHANGE: CardRules = CardRules {
 pub(super) fn exercise(audit: &mut Audit) {
     attack_return(audit);
     ordered_attack_costs(audit);
+    enlist_after_release(audit);
     face_down_exchange(audit);
     let mut t = Deal::new(&["Shock"])
         .other(&["Grizzly Bears"])
@@ -124,6 +125,52 @@ fn ordered_attack_costs(audit: &mut Audit) {
     assert!(t.game().object_view(contributor.card).tapped);
     assert_eq!(t.game().observe(P0).exerted_this_turn, [attacker]);
     assert_eq!(t.game().stats(card).power, 4);
+}
+
+fn enlist_after_release(audit: &mut Audit) {
+    let mut t = Deal::new(&[
+        "Monastery Swiftspear",
+        "Temporary Lockdown",
+        "Floodtide Serpent",
+        "Benalish Faithbonder",
+    ])
+    .begin(audit);
+    t.open();
+    t.mana();
+    t.cast("Monastery Swiftspear", None);
+    t.pass();
+    let swift = t.id("Monastery Swiftspear");
+    t.cast("Temporary Lockdown", None);
+    t.pass(); // Prowess
+    t.pass(); // Lockdown
+    t.pass(); // Entry trigger
+    assert_eq!(t.game().object_view(swift).zone, Zone::Exile);
+    for name in ["Floodtide Serpent", "Benalish Faithbonder"] {
+        t.cast(name, None);
+        t.pass();
+    }
+    t.main_phase(3);
+    t.until(K::Attackers);
+    let enlisting = t.id("Benalish Faithbonder");
+    for card in [t.id("Floodtide Serpent"), enlisting] {
+        t.act(Action::Attack { card });
+    }
+    t.act(Action::FinishAttackers);
+    let contributor = t.game().object_ref(swift);
+    t.act(Action::ChooseEnlist {
+        contributor: Some(contributor),
+    });
+    t.reject(Action::PayEnlist { contributor });
+    t.reject(Action::ChooseAttackReturn {
+        object: t.game().object_ref(t.id(STARTER)),
+    });
+    t.act(Action::ChooseAttackReturn {
+        object: t.game().object_ref(t.id("Temporary Lockdown")),
+    });
+    t.until(K::Blockers);
+    assert_ne!(t.game().object_ref(swift), contributor);
+    assert!(t.game().object_view(swift).tapped);
+    assert_eq!(t.game().stats(enlisting).power, 2);
 }
 
 fn face_down_exchange(audit: &mut Audit) {

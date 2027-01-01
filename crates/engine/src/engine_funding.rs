@@ -8783,7 +8783,7 @@ impl Game {
                 let world = state.get_or_init(|| FundingState::from_game(self, goal));
                 if !world.cost_departures(&[object], Zone::Hand, &mut |next| {
                     ability_evaluation::during_visit(next, || {
-                        self.enlist_payable_in(next, goal.actor)
+                        self.enlist_payable_after_return(next, goal.actor, due - 1, object)
                             && Self::enough_attack_returns(next, goal.actor, due - 1, Some(object))
                     })
                 }) {
@@ -8835,7 +8835,8 @@ impl Game {
             // the final return, settle the remaining costs together.
             for contributor in self.enlist_contributors() {
                 // Linked reservations cannot be tapped while still in exile.
-                if self.on_battlefield(contributor.card) && emit(Action::PayEnlist { contributor }) {
+                if self.on_battlefield(contributor.card) && emit(Action::PayEnlist { contributor })
+                {
                     return true;
                 }
             }
