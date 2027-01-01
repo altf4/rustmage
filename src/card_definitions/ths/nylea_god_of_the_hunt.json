@@ -116,5 +116,9 @@
     "response_sha256": "de0cabc8d2c49cedd1b9ccc25f75e02f507df2d28ab14815a44f08400dc1db03",
     "oracle_text_sha256": "a4a5ca5715a923ca06a8b82ef9c1ed670adbe5684a1d382cc97227cefb4fb564"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ths_green_gold_devotion_cards::nylea_grants_trample_below_five_and_stops_attacking_when_devotion_falls",
+    "ths_green_gold_devotion_cards::removing_the_bow_revises_lethal_damage_even_when_nylea_stops_being_a_creature"
+  ]
 }

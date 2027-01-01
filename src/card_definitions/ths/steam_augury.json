@@ -51,5 +51,8 @@
     "response_sha256": "a9c47d1b74e07cc07a420b13ef74926d557b5915c56fcf3e18e5c229a8b0753e",
     "oracle_text_sha256": "1eda0501bc731bd3b7899e9d239b61f94947e54d92c8ce4b75f69c255bb60b78"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ths_green_gold_permanents_cards::steam_augury_publicly_splits_five_or_fewer_and_the_opponent_can_choose_an_empty_pile"
+  ]
 }

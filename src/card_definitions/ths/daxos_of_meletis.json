@@ -96,5 +96,8 @@
     "response_sha256": "a9c47d1b74e07cc07a420b13ef74926d557b5915c56fcf3e18e5c229a8b0753e",
     "oracle_text_sha256": "d1ce0fb3c2712afd96d1d6f4bb759d5e50c9cc1b457d465875ddc5a2f7d5d0f2"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ths_green_gold_combat_cards::daxos_restricts_large_blockers_and_only_casts_the_exact_hit_this_turn"
+  ]
 }

@@ -46,5 +46,10 @@
     "response_sha256": "de0cabc8d2c49cedd1b9ccc25f75e02f507df2d28ab14815a44f08400dc1db03",
     "oracle_text_sha256": "39f1b2789c75c3cd94f467c96ef7be586747fc23e81488631d7d909160829df7"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ths_green_gold_combat_cards::warriors_lesson_rewards_combat_hits_on_players_only_and_the_hearth_prevents_them",
+    "ths_green_gold_combat_cards::a_lesson_triggers_twice_for_double_strike_but_never_for_hitting_a_walker",
+    "ths_green_gold_combat_cards::the_hearth_stops_trample_over_a_blocker_without_preventing_either_creatures_damage"
+  ]
 }

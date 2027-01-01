@@ -76,5 +76,8 @@
     "response_sha256": "a9c47d1b74e07cc07a420b13ef74926d557b5915c56fcf3e18e5c229a8b0753e",
     "oracle_text_sha256": "61fbc7bd3929d0b1ed9589a92135d738efde0848958d7f73de966a5670958514"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ths_green_gold_permanents_cards::flamecast_wheel_pays_and_sacrifices_before_its_three_damage_and_never_tracks_a_blink"
+  ]
 }

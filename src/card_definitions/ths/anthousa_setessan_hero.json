@@ -86,5 +86,8 @@
     "response_sha256": "de0cabc8d2c49cedd1b9ccc25f75e02f507df2d28ab14815a44f08400dc1db03",
     "oracle_text_sha256": "0a5a9a91897e2c8cfa2f68da44be778b33ec9e148c2797dac5450a1145e66b92"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ths_green_gold_combat_cards::anthousa_targets_up_to_three_of_her_own_lands_without_giving_them_haste"
+  ]
 }

@@ -71,5 +71,8 @@
     "response_sha256": "a9c47d1b74e07cc07a420b13ef74926d557b5915c56fcf3e18e5c229a8b0753e",
     "oracle_text_sha256": "789fd777210cfa7d262d30537c64800e1042c0adf83f74da9504ab8bbaf2f766"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ths_green_gold_exile_cards::ashen_rider_exiles_on_death_even_while_its_first_trigger_waits"
+  ]
 }
