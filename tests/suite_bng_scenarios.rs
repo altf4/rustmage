@@ -12,6 +12,7 @@ mod bng_black_red_inspired_cards;
 mod bng_black_red_spells_cards;
 mod bng_choice_engine;
 mod bng_combat_engine;
+mod bng_combat_order_engine;
 mod bng_deployment_engine;
 mod bng_green_aura_cards;
 mod bng_green_cost_cards;
