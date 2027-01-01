@@ -76,5 +76,8 @@
     "response_sha256": "1ec52dba7d1a041e01185fb736204ae826b325f1fa88f7107fd31894df380cf5",
     "oracle_text_sha256": "3c8ec842d7386759df97832fe014dd7982aeceb5cca4627210f8451e02b20faa"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m15_white_blue_cards::kitefins_tap_an_opposing_target_for_self_and_each_friendly_token"
+  ]
 }

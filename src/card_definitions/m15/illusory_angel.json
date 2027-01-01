@@ -66,5 +66,9 @@
     "response_sha256": "1ec52dba7d1a041e01185fb736204ae826b325f1fa88f7107fd31894df380cf5",
     "oracle_text_sha256": "52820f8e226417c05f7f39fec3240af11fb1f4677a1c5e0c000633b3f2a5931f"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m15_white_blue_cards::illusory_angel_requires_its_controller_to_have_cast_even_a_countered_spell",
+    "m15_white_blue_cards::master_keeps_the_choice_secret_and_only_offers_an_eligible_wrongly_guessed_card"
+  ]
 }

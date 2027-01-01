@@ -66,5 +66,8 @@
     "response_sha256": "1ec52dba7d1a041e01185fb736204ae826b325f1fa88f7107fd31894df380cf5",
     "oracle_text_sha256": "a33d889b8c0418b1d4425677dda6592c1f8aacb822bd4f9c7d202fda0d37d667"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m15_white_blue_cards::flashing_in_the_gryff_suppresses_its_own_entry_and_the_opponents_but_leaves_older_triggers"
+  ]
 }

@@ -81,5 +81,8 @@
     "response_sha256": "1ec52dba7d1a041e01185fb736204ae826b325f1fa88f7107fd31894df380cf5",
     "oracle_text_sha256": "30b87598fc42bda294ed4f4be471ec5a94e2b1b8e9008ea5e3419d8aa9b8f659"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m15_white_blue_cards::seraph_counts_current_creatures_including_itself_only_on_the_battlefield"
+  ]
 }

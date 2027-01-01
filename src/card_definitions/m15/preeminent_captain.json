@@ -66,5 +66,8 @@
     "response_sha256": "1ec52dba7d1a041e01185fb736204ae826b325f1fa88f7107fd31894df380cf5",
     "oracle_text_sha256": "2b01de9f58eb584098375195176d1be87c56fc0fb0d851ab0116ebef195d8447"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m15_white_blue_cards::captain_can_send_a_soldier_at_a_different_defender_without_a_second_declared_attacker"
+  ]
 }

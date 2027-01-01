@@ -116,5 +116,8 @@
     "response_sha256": "1ec52dba7d1a041e01185fb736204ae826b325f1fa88f7107fd31894df380cf5",
     "oracle_text_sha256": "6a6149d700dfeb870b72c4b27a613071e7e7c96fcf7497058a0f06325e52e7e6"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m15_white_blue_cards::boonweaver_searches_the_selected_zones_privately_and_attaches_to_the_exact_giant"
+  ]
 }

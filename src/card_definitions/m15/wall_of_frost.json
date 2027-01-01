@@ -61,5 +61,8 @@
     "response_sha256": "1ec52dba7d1a041e01185fb736204ae826b325f1fa88f7107fd31894df380cf5",
     "oracle_text_sha256": "4535fb99b3163ee856e6eb82515d905600800059bc324ec9088dac3a31998d02"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m15_white_blue_cards::walls_gain_only_for_combat_damage_even_if_lethal_or_freeze_only_the_blocked_creature"
+  ]
 }
