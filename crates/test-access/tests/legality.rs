@@ -1429,6 +1429,11 @@ fn scan(root: &Path) -> BTreeSet<String> {
             "commit_projected_entries",
             "include",
         ),
+        (
+            "engine_funding_entries.rs",
+            "commit_projected_entries",
+            "during_visit",
+        ),
         ("engine_funding_entries.rs", "include", "insert"),
         ("engine_linear.rs", "order", "charge"),
         ("engine_mana_lots.rs", "mana_lot_spend_range", "check_work"),
