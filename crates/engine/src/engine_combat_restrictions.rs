@@ -302,6 +302,10 @@ impl StaticCombatRequirements {
         // protect that player and their planeswalkers. Keep the full
         // reference so a re-entered creature cannot inherit the edge.
         if aura_controllers != [false; 2] {
+            // Every creature the opponent enchants loses the same player
+            // and walker routes. A Battle can still supply a legal attack.
+            let actor = game.state.active;
+            let has_battle = std::cell::LazyCell::new(|| game.attackable_battles(actor).len() != 0);
             for &id in legality_work::rows(&game.state.attachment_sources) {
                 let aura = &game.state.objects[id as usize];
                 let seat = aura.controller.index();
@@ -314,6 +318,13 @@ impl StaticCombatRequirements {
                     *rules
                         .aura_protection
                         .entry(linear::identity(Some(enchanted))) |= 1 << seat;
+                    if aura.controller == actor.other()
+                        && game.object_ref(enchanted.card) == enchanted
+                        && game.state.objects[enchanted.card as usize].controller == actor
+                        && !*has_battle
+                    {
+                        rules.cannot_attack_now.insert(enchanted.card);
+                    }
                 }
             }
         }
@@ -1522,6 +1533,24 @@ impl Game {
         })
     }
 
+    // Walk the protector table once. A scan of the table per candidate
+    // would make a battlefield with many Sieges quadratic.
+    pub(super) fn attackable_battles(&self, actor: Player) -> linear::IdSet {
+        let mut ids = linear::IdSet::default();
+        if let Some(rows) = &self.state.battle_protectors {
+            for &(battle, protector) in legality_work::rows(rows) {
+                if protector == actor.other()
+                    && self.on_battlefield(battle.card)
+                    && self.object_ref(battle.card) == battle
+                    && self.current_kinds(battle.card) & BATTLE_KIND != 0
+                {
+                    ids.insert(battle.card);
+                }
+            }
+        }
+        ids
+    }
+
     fn specific_attack_inventory(
         &self,
         actor: Player,
@@ -1558,8 +1587,10 @@ impl Game {
         // search separately so neither kind can crowd the other out.
         let mut preferred_attackers = [Vec::new(), Vec::new()];
         let mut other_attackers = [Vec::new(), Vec::new()];
-        let mut preferred_defenders = Vec::new();
-        let mut other_defenders = Vec::new();
+        let mut required = Vec::new();
+        let mut optional = Vec::new();
+        let mut battles = Vec::new();
+        let attackable = self.attackable_battles(actor);
         let mut overflowed = false;
         let query = self.characteristic_query();
         let restrictions = ability_evaluation::static_combat_requirements(self);
@@ -1586,26 +1617,26 @@ impl Game {
                     other_attackers[exclusive].push(id);
                 }
             }
-            if kinds & BATTLE_KIND != 0 && self.battle_can_be_attacked_by(reference, actor) {
-                push_attack_candidate(
-                    &mut other_defenders,
-                    CombatDefender::Battle(reference),
-                    &mut overflowed,
-                );
+            if attackable.contains(id) {
+                push_attack_candidate(&mut battles, reference, &mut overflowed);
             }
             if kinds & PLANESWALKER_KIND != 0 && object.controller == actor.other() {
                 let candidates = if required_walkers.contains(linear::identity(Some(reference))) {
-                    &mut preferred_defenders
+                    &mut required
                 } else {
-                    &mut other_defenders
+                    &mut optional
                 };
-                push_attack_candidate(
-                    candidates,
-                    CombatDefender::Planeswalker(reference),
-                    &mut overflowed,
-                );
+                push_attack_candidate(candidates, reference, &mut overflowed);
             }
         }
+        // Battles and planeswalkers have different protection and taxes.
+        // A full inventory of one cannot displace the other.
+        overflowed |= required.len() + optional.len() > COMBATANTS;
+        let walkers: Vec<_> = required
+            .into_iter()
+            .chain(optional)
+            .take(COMBATANTS)
+            .collect();
         // A restriction on attacks against a player can still leave a
         // legal Battle or planeswalker. Only creatures with an actual route
         // may occupy a slot in either bounded search.
@@ -1614,11 +1645,12 @@ impl Game {
             legality_work::charge(candidates.len());
             candidates.retain(|&id| {
                 self.can_attack_defender(id, player)
-                    || preferred_defenders
+                    || battles
                         .iter()
-                        .chain(&other_defenders)
-                        .take(COMBATANTS)
-                        .any(|&defender| {
+                        .copied()
+                        .map(CombatDefender::Battle)
+                        .chain(walkers.iter().copied().map(CombatDefender::Planeswalker))
+                        .any(|defender| {
                             legality_work::charge(1);
                             self.can_attack_defender(id, defender)
                         })
@@ -1692,29 +1724,16 @@ impl Game {
             overflowed |= preferred.len() + others.len() > COMBATANTS;
             attackers.extend(preferred.into_iter().chain(others).take(COMBATANTS));
         }
-        let complete =
-            !overflowed && preferred_defenders.len() + other_defenders.len() <= COMBATANTS;
-        let mut inventory = SpecificAttackInventory {
+        SpecificAttackInventory {
             attackers,
             first_exclusive,
-            walkers: Vec::new(),
-            battles: Vec::new(),
-            complete,
-        };
-        for defender in preferred_defenders
-            .into_iter()
-            .chain(other_defenders)
-            .take(COMBATANTS)
-        {
-            match defender {
-                CombatDefender::Battle(reference) => inventory.battles.push(reference),
-                CombatDefender::Planeswalker(reference) => inventory
-                    .walkers
-                    .push((reference, self.planeswalker_attack_limited(reference))),
-                CombatDefender::Player(_) => unreachable!("player is not an inventory row"),
-            }
+            walkers: walkers
+                .into_iter()
+                .map(|r| (r, self.planeswalker_attack_limited(r)))
+                .collect(),
+            battles,
+            complete: !overflowed,
         }
-        inventory
     }
 
     /// Reserve part of the existing suggestion budget for each search.

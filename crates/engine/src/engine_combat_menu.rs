@@ -459,39 +459,31 @@ impl Game {
         let s = &self.state;
         let mut battles = Vec::new();
         let mut walkers = Vec::new();
-        let mut inspected = 0;
+        let attackable = self.attackable_battles(actor);
         let mut extra = 0;
         for (i, o) in s.objects.battlefield() {
-            if proposed.is_none()
-                && !self.combat_candidate(
-                    i as CardId,
-                    64 | crate::cards::BATTLE_KIND,
-                    plain,
-                    &mut extra,
-                )
-            {
-                continue;
-            }
             let id = i as CardId;
             let r = self.object_ref(id);
-            let battle = proposed
-                .is_none_or(|a| matches!(a,Action::AttackBattle{defender,..} if *defender==r));
-            let walker = o.controller == actor.other()
+            // Keep separate limits so a full row of protected walkers
+            // never hides a legal Siege, or vice versa.
+            let battle = battles.len() < CLASSES
+                && attackable.contains(id)
+                && proposed
+                    .is_none_or(|a| matches!(a,Action::AttackBattle{defender,..} if *defender==r));
+            let walker = walkers.len() < CLASSES
+                && o.controller == actor.other()
                 && proposed.is_none_or(
                     |a| matches!(a,Action::AttackPlaneswalker{defender,..} if *defender==r),
-                );
-            if !battle && !walker {
-                continue;
-            }
-            if inspected == CLASSES {
-                break;
-            }
-            inspected += 1;
-            if battle && self.battle_can_be_attacked_by(r, actor) {
+                )
+                && (proposed.is_some() || self.combat_candidate(id, 64, plain, &mut extra));
+            if battle {
                 battles.push(CombatDefender::Battle(r));
             }
             if walker && self.current_kinds(id) & 64 != 0 && self.attack_slot_free(r, None) {
                 walkers.push(CombatDefender::Planeswalker(r));
+            }
+            if walkers.len() == CLASSES && battles.len() == attackable.len().min(CLASSES) {
+                break;
             }
         }
         (battles, walkers)
