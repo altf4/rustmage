@@ -122,6 +122,139 @@ fn a_departed_source_preserves_the_changed_word_and_counts_lands_at_resolution()
 }
 
 #[test]
+fn a_land_word_controls_manual_and_planned_bonus_mana_but_preserves_the_green_symbol() {
+    let _rules = rules();
+    let mut g = scenario(P);
+    let nissa = put(&mut g, P, "Nissa, Who Shakes the World", Zone::Battlefield);
+    g.add_counter(nissa, CounterKind::Loyalty, 5);
+    change(&mut g, nissa);
+    branch(
+        &mut g,
+        Action::ReplaceLandWord {
+            from: BasicLandType::Forest,
+            to: BasicLandType::Island,
+        },
+    );
+    let island = put(&mut g, P, "Island", Zone::Battlefield);
+    let bear = put(&mut g, P, "Bear Cub", Zone::Hand);
+    g.state.players[0].mana = [0; 6];
+    assert!(
+        g.legal_actions()
+            .contains(&Action::AnnounceCast { card: bear })
+    );
+    let mut manual = g.clone();
+    branch(&mut manual, Action::TapMana { card: island });
+    assert_eq!(manual.state.players[0].mana, [0, 1, 0, 0, 1, 0]);
+    let forest = put(&mut manual, P, "Forest", Zone::Battlefield);
+    branch(&mut manual, Action::TapMana { card: forest });
+    assert_eq!(manual.state.players[0].mana, [0, 1, 0, 0, 2, 0]);
+    branch(&mut g, Action::AnnounceCast { card: bear });
+    branch(&mut g, Action::TapMana { card: island });
+    pay(&mut g);
+    settle(&mut g);
+    assert!(g.on_battlefield(bear));
+    assert_eq!(g.state.players[0].mana, [0; 6]);
+}
+
+#[test]
+fn a_discard_cost_reads_both_words_on_the_activation_source_during_payment() {
+    let _rules = rules();
+    let mut g = scenario(P);
+    let device = put(&mut g, P, "Chandra's Regulator", Zone::Battlefield);
+    change(&mut g, device);
+    branch(
+        &mut g,
+        Action::ReplaceColorWord {
+            from: ChoiceColor::Red,
+            to: ChoiceColor::Green,
+        },
+    );
+    change(&mut g, device);
+    branch(
+        &mut g,
+        Action::ReplaceLandWord {
+            from: BasicLandType::Mountain,
+            to: BasicLandType::Island,
+        },
+    );
+    let red = put(&mut g, P, "Hill Giant", Zone::Hand);
+    let mountain = put(&mut g, P, "Mountain", Zone::Hand);
+    reject(&mut g, crate::activation(device, 0));
+    let bear = put(&mut g, P, "Grizzly Bears", Zone::Hand);
+    let island = put(&mut g, P, "Island", Zone::Hand);
+    branch(&mut g, crate::activation(device, 0));
+    for card in [red, mountain] {
+        let object = g.object_ref(card);
+        reject(&mut g, Action::ChooseAdditionalCost { object });
+    }
+    for card in [bear, island] {
+        let mut choice = g.clone();
+        let object = g.object_ref(card);
+        branch(&mut choice, Action::ChooseAdditionalCost { object });
+        crate::pay_if_pending(&mut choice);
+        settle(&mut choice);
+        assert_eq!(choice.object_view(card).zone, Zone::Graveyard);
+    }
+}
+
+#[test]
+fn spell_discounts_check_the_providers_current_color_word() {
+    let _rules = rules();
+    let mut g = scenario(P);
+    let crystal = put(&mut g, P, "The Fire Crystal", Zone::Battlefield);
+    let drake = put(&mut g, P, "Wind Drake", Zone::Hand);
+    let giant = put(&mut g, P, "Hill Giant", Zone::Hand);
+    let mut original = g.clone();
+    original.state.players[0].mana = [0, 1, 0, 2, 0, 0];
+    assert!(
+        original
+            .legal_actions()
+            .contains(&Action::AnnounceCast { card: giant })
+    );
+    change(&mut g, crystal);
+    branch(
+        &mut g,
+        Action::ReplaceColorWord {
+            from: ChoiceColor::Red,
+            to: ChoiceColor::Blue,
+        },
+    );
+    g.state.players[0].mana = [0, 1, 0, 2, 0, 0];
+    reject(&mut g, Action::AnnounceCast { card: giant });
+    g.state.players[0].mana = [0, 1, 0, 1, 0, 0];
+    branch(&mut g, Action::AnnounceCast { card: drake });
+    pay(&mut g);
+    settle(&mut g);
+    assert_eq!(g.state.players[0].mana, [0; 6]);
+}
+
+#[test]
+fn damage_replacement_uses_the_sources_actual_color_against_the_providers_new_word() {
+    let _rules = rules();
+    let mut g = scenario(P);
+    let firemage = put(&mut g, P, "Jaya, Venerated Firemage", Zone::Battlefield);
+    g.add_counter(firemage, CounterKind::Loyalty, 5);
+    change(&mut g, firemage);
+    branch(
+        &mut g,
+        Action::ReplaceColorWord {
+            from: ChoiceColor::Red,
+            to: ChoiceColor::Black,
+        },
+    );
+    let spell = put(&mut g, P, "Lava Axe", Zone::Hand);
+    cast(&mut g, spell, Some(Target::Player(Q)));
+    settle(&mut g);
+    assert_eq!(g.state.players[1].life, 15);
+    let target = put(&mut g, Q, "Hill Giant", Zone::Battlefield);
+    let spell = put(&mut g, P, "Sorin's Thirst", Zone::Hand);
+    cast(&mut g, spell, Some(Target::Card(target)));
+    settle(&mut g);
+    assert_eq!(g.object_view(target).zone, Zone::Graveyard);
+    assert_eq!(g.state.players[0].life, 22);
+}
+
+#[test]
 fn a_text_change_on_a_spell_observer_affects_each_word_in_its_own_domain() {
     let _rules = rules();
     let mut g = scenario(P);

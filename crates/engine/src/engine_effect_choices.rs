@@ -1950,6 +1950,10 @@ impl Game {
         {
             return false;
         }
+        let words = self.state.resolving.as_ref().map_or_else(
+            || self.text_at(choice.source),
+            |resolution| resolution.item.words(),
+        );
         if !choice.kind.cost_matches_any(
             o.card,
             kinds,
@@ -1961,6 +1965,8 @@ impl Game {
             || ability_world::CharacteristicWorld::colors(self, object.card),
             || ability_world::CharacteristicWorld::legendary(self, object.card),
             || self.is_suspected(object.card),
+            |mask| words.colors(mask),
+            |name| words.subtype(name),
         ) {
             return false;
         }

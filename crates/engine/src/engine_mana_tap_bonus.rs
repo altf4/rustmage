@@ -240,11 +240,14 @@ impl ManaTapBonus {
                     } if provider.controller == actor
                         && land_kind.is_some()
                         && if live {
-                            world
-                                .subtypes(permanent.card)
-                                .has(object.card, land_type.name())
+                            world.subtypes(permanent.card).has(
+                                object.card,
+                                provider.text_changes.land_type(land_type).name(),
+                            )
                         } else {
-                            self.basic_land_types & (1 << land_type.index()) != 0
+                            self.basic_land_types
+                                & (1 << provider.text_changes.land_type(land_type).index())
+                                != 0
                         } =>
                     {
                         (Some(ManaProduction::Fixed(mana)), 0, 0)

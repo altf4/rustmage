@@ -1221,6 +1221,7 @@ impl FundingState<'_> {
                 || additional_costs::legendary_name_match(self, self.actor, r.card))
             && Game::additional_object_matches(
                 spec,
+                self.game().text_at(source),
                 self.actor,
                 o,
                 r == source,

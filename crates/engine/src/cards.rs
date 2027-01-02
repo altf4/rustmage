@@ -4152,15 +4152,17 @@ impl EffectChoiceKind {
         colors: impl Fn() -> u8,
         legendary: impl Fn() -> bool,
         suspected: impl Fn() -> bool,
+        color_words: impl Fn(u8) -> u8,
+        subtype_word: impl Fn(&'static str) -> &'static str,
     ) -> bool {
         match self {
             Self::SacrificeCreatureCost { except_subtype } => {
                 kinds & CREATURE_KIND != 0
-                    && except_subtype.is_none_or(|name| !subtypes.has(card, name))
+                    && except_subtype.is_none_or(|name| !subtypes.has(card, subtype_word(name)))
             }
-            Self::SacrificeColorsAndCount(mask) => colors() & mask != 0,
+            Self::SacrificeColorsAndCount(mask) => colors() & color_words(mask) != 0,
             Self::SacrificeCreaturesExceptSubtype(subtype) => {
-                kinds & CREATURE_KIND != 0 && !subtypes.has(card, subtype)
+                kinds & CREATURE_KIND != 0 && !subtypes.has(card, subtype_word(subtype))
             }
             Self::FilteredCost { any, .. } | Self::RememberPermanentsMatching(any) => {
                 any.iter().any(|predicate| match predicate {
@@ -4168,12 +4170,14 @@ impl EffectChoiceKind {
                     CostMatch::Kinds(mask) => kinds & mask != 0,
                     CostMatch::AllKinds(mask) => kinds & mask == *mask,
                     CostMatch::OtherKinds(mask) => !is_source && kinds & mask != 0,
-                    CostMatch::Color(color) => colors() & (1 << color.index()) != 0,
+                    CostMatch::Color(color) => colors() & color_words(1 << color.index()) != 0,
                     CostMatch::ColorCount(count) => count.matches(colors()),
-                    CostMatch::WithoutSubtype(name) => !subtypes.has(card, name),
+                    CostMatch::WithoutSubtype(name) => !subtypes.has(card, subtype_word(name)),
                     CostMatch::Token => token,
-                    CostMatch::TokenWithSubtype(name) => token && subtypes.has(card, name),
-                    CostMatch::Subtype(name) => subtypes.has(card, name),
+                    CostMatch::TokenWithSubtype(name) => {
+                        token && subtypes.has(card, subtype_word(name))
+                    }
+                    CostMatch::Subtype(name) => subtypes.has(card, subtype_word(name)),
                     CostMatch::Legendary => legendary(),
                     CostMatch::Historic => historic(kinds, &legendary, |t| subtypes.has(card, t)),
                     CostMatch::Suspected => suspected(),
@@ -15324,9 +15328,37 @@ impl CastFilter {
         has_any_keyword: impl Fn(Keywords) -> bool + Copy,
         legendary: impl Fn() -> bool,
     ) -> bool {
+        self.matches_with_color_words(
+            card,
+            mana_value,
+            kinds,
+            has_subtype,
+            has_any_keyword,
+            legendary,
+            |mask| mask,
+        )
+    }
+
+    #[doc(hidden)]
+    #[allow(clippy::too_many_arguments)]
+    pub fn matches_with_color_words(
+        self,
+        card: Card,
+        mana_value: u64,
+        kinds: u16,
+        has_subtype: impl Fn(&str) -> bool + Copy,
+        has_any_keyword: impl Fn(Keywords) -> bool + Copy,
+        legendary: impl Fn() -> bool,
+        color_words: impl Fn(u8) -> u8,
+    ) -> bool {
         predicates::evaluate(
             self,
-            |f| f.clause(card, mana_value),
+            |f| match f {
+                Self::Colors { filter, mask } => {
+                    predicates::Term::Require(card.colors() & color_words(mask) != 0, *filter)
+                }
+                _ => f.clause(card, mana_value),
+            },
             |filter| match filter {
                 Self::Any => true,
                 Self::Permanent => nonland_permanent(kinds),

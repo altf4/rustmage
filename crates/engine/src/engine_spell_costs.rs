@@ -1199,7 +1199,7 @@ impl Game {
                         value.toughness > value.power
                     }
                 }
-                _ => rule.filter.matches_characteristics_with_legendary(
+                _ => rule.filter.matches_with_color_words(
                     definition,
                     mana_value,
                     kinds,
@@ -1213,9 +1213,10 @@ impl Game {
                                     query.proposed_spell_keywords(actor, definition, subtypes)
                                 }
                             })
-                            .intersects(wanted)
+                            .intersects(object.text_changes.keywords(wanted))
                     },
                     || self.spell_face_legendary(world.reference(id), definition),
+                    |mask| object.text_changes.colors(mask),
                 ),
             }) && match rule.turn {
                 CostTurn::Any => true,

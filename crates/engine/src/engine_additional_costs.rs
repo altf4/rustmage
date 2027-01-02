@@ -613,6 +613,7 @@ impl Game {
         }
         Self::additional_object_matches(
             spec,
+            world.game().text_at(source),
             actor,
             o,
             source == object,
@@ -634,6 +635,7 @@ impl Game {
     )]
     pub(super) fn additional_object_matches(
         spec: AdditionalCost,
+        words: TextChanges,
         actor: Player,
         o: &Object,
         is_source: bool,
@@ -668,6 +670,8 @@ impl Game {
             colors,
             legendary,
             suspected,
+            |mask| words.colors(mask),
+            |name| words.subtype(name),
         ) {
             return false;
         }

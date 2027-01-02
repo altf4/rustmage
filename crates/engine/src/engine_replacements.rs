@@ -3430,18 +3430,18 @@ impl Game {
                     ReplacementSpec::OtherControlledColorDamagePlus { color, .. } => {
                         event.source.controller == object.controller
                             && event.source.reference != source
-                            && event.source.facts.has_color(color)
+                            && event.source.facts.has_color(object.text_changes.color(color))
                     }
                     ReplacementSpec::ControlledColorSpellOrPlaneswalkerDamagePlus { color, .. } => {
                         event.source.controller == object.controller
-                            && event.source.facts.has_color(color)
+                            && event.source.facts.has_color(object.text_changes.color(color))
                             && event.source.facts.instant_sorcery_spell_or_planeswalker()
                     }
                     ReplacementSpec::NoncombatDamageToOpponentAtLeastSourcePower { color } => {
                         !event.combat
                             && event.target == Target::Player(object.controller.other())
                             && event.source.controller == object.controller
-                            && event.source.facts.has_color(color)
+                            && event.source.facts.has_color(object.text_changes.color(color))
                             && self.is_creature(id)
                             && event.amount < self.stats(id).power
                     }

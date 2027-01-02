@@ -883,6 +883,11 @@ fn reserve_obligations<W: CharacteristicWorld + ?Sized>(
                         .is_some_and(|(source, ..)| o.attached_to == Some(*source)))
                 && Game::additional_object_matches(
                     spec,
+                    goal.source
+                        .as_ref()
+                        .map_or_else(TextChanges::default, |(source, ..)| {
+                            world.game().text_at(*source)
+                        }),
                     goal.actor,
                     o,
                     goal.source
@@ -1788,6 +1793,11 @@ impl<'g> FundingState<'g> {
                             || additional_costs::legendary_name_match(self, goal.actor, r.card))
                         && Game::additional_object_matches(
                             *spec,
+                            goal.source
+                                .as_ref()
+                                .map_or_else(TextChanges::default, |(source, ..)| {
+                                    self.game().text_at(*source)
+                                }),
                             goal.actor,
                             o,
                             goal.source.as_ref().is_some_and(|(source, ..)| source == r),
