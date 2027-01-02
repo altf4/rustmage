@@ -54,3 +54,38 @@ fn linked_exile_filters_the_hand_card_before_offering_a_private_choice() {
     assert_eq!(g.object_view(split).zone, Zone::Exile);
     assert_eq!(g.observe(Q).linked_exile[0].exiled, g.object_ref(split));
 }
+
+#[test]
+fn declining_optional_hand_exile_conceals_whether_an_instant_was_available() {
+    const SOURCE: CardRules = CardRules {
+        effect: Effect::Creature(1, 1),
+        triggers: &[CHOOSE_INSTANT],
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &SOURCE)]);
+    let mut reference = None;
+    for (name, eligible) in [("Shock", true), ("Divination", false)] {
+        let mut g = scenario(P);
+        let source = put(&mut g, P, "Hill Giant", Zone::Hand);
+        let hidden = put(&mut g, P, name, Zone::Hand);
+        cast(&mut g, source, None);
+        crate::passes(&mut g);
+        crate::passes(&mut g);
+        assert!(
+            matches!(g.state.pending, Pending::EffectChoice { player: P, .. }),
+            "{name}"
+        );
+        assert_eq!(
+            g.observe(P).effect_choice.unwrap().candidates.len(),
+            usize::from(eligible)
+        );
+        assert!(g.observe(Q).effect_choice.is_none());
+        let before = serde_json::to_value(g.observe(Q)).unwrap();
+        branch(&mut g, Action::DeclineEffectPayment);
+        assert_eq!(g.object_view(hidden).zone, Zone::Hand);
+        assert!(g.observe(Q).linked_exile.is_empty());
+        let after = serde_json::to_value(g.observe(Q)).unwrap();
+        let trace = (before, after);
+        assert_eq!(&trace, reference.get_or_insert_with(|| trace.clone()));
+    }
+}
