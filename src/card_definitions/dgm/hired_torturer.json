@@ -116,5 +116,8 @@
     "response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
     "oracle_text_sha256": "777e21f4493922d24f5ee45e4a216a312ff1c92c1332fe474a81fe8ae9b8a396"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "dgm_mono_black_cards::torturer_taps_to_drain_an_opponent_even_empty_and_replays_only_the_random_reveal"
+  ]
 }

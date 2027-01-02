@@ -77,6 +77,9 @@ fn renounce_chooses_in_turn_order_then_sacrifices_both_multicolored_permanents()
     let own = put(&mut g, P, "Nivix Cyclops", Battlefield);
     act(&mut g, Action::Pass);
     cast(&mut g, spell, None);
+    assert_eq!(g.state.stack.len(), 2);
+    passes(&mut g);
+    assert_eq!(stats(&g, own), (4, 4));
     passes(&mut g);
     assert_eq!(g.actor(), Some(Q));
     let sac = |g: &Game, id| Action::Sacrifice {
