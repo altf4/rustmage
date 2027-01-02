@@ -1,0 +1,75 @@
+{
+  "name": "Trouble",
+  "catalogue_id": 20068,
+  "oracle_id": "97759579-b676-46e8-b566-fcad10751920",
+  "facts_sha256": "17421870fc11764d7190c381706102bff65d94a94b4de81cd684ce6b7afd3f78",
+  "physical_metadata_sha256": "4f5d3f407d93025373c802e9a841a41fd81536ba95f99b01418cb076b45ed4fd",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/t/ToilTrouble.java",
+  "java_sha256": "1109b0baaeaa0ddf39d36f88393ebad6376d763cf51542c6097f091554e2509e",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/dynamicvalue/common/CardsInTargetHandCount.java",
+      "sha256": "7be4c1d4c9a288778a18b2d6ea1c5d4b55c6605392e0cbd6b8850d514ca6bd12"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageTargetEffect.java",
+      "sha256": "92a79e273683635fa00ad89fa36b3792b6ac1c6b050d879025d0b0dc97f20f25"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardTargetEffect.java",
+      "sha256": "1d131bf3ff4ac75e46660190098938610581d961ad6d8f39e553c9c200f7a467"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/LoseLifeTargetEffect.java",
+      "sha256": "cb540577a835c69b5b4bd5182c58715215e03ee165d349a7d19d388c03224e37"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/SplitCard.java",
+      "sha256": "c3ef91c49ed0a4c64334851d2a5f1ed3eb3e60b1d4aab43c17fe1b01a82bd3c1"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SpellAbilityType.java",
+      "sha256": "d1c1d311389b1c51a17edd80f893bb4e4ecf72b1c5ef6cd3b547d58d3679b8ef"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/TargetPlayer.java",
+      "sha256": "36179d4a02c9e6216c0844db52d312bde0be07181238041064691b98d92a6eba"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/rules",
+  "scryfall_reference": {
+    "scryfall_id": "15bb3454-e3bb-4af9-9e93-461e210c26b7",
+    "set": "dgm",
+    "collector_number": "133",
+    "uri": "https://scryfall.com/card/dgm/133/toil-trouble?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/15bb3454-e3bb-4af9-9e93-461e210c26b7",
+    "type_line": "Sorcery",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+    "oracle_text_sha256": "fe173714970e67ae2147d9170c4ab7f6b36b850cdfc0ffc10f3d519308bba249"
+  },
+  "complete": false,
+  "oracle_face": {
+    "oracle_id": "97759579-b676-46e8-b566-fcad10751920",
+    "index": 1,
+    "sha256": "ed24a1ca1cf5471270e6e669adeb98d854b91dfc413f597f4dfc89f13c64c11a"
+  }
+}

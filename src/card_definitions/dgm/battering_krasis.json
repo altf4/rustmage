@@ -1,0 +1,60 @@
+{
+  "name": "Battering Krasis",
+  "catalogue_id": 19969,
+  "oracle_id": "3d0c1301-4fa7-4245-a13f-f613188eb638",
+  "facts_sha256": "05c0555a954cd5dc79b316bf8b4e96c52138102756616d11196f365f36c62fd7",
+  "physical_metadata_sha256": "71afccf4868256bc38de62d89dc6048bbcff5c5438416ca7b13f0cc7b93c0bc0",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/b/BatteringKrasis.java",
+  "java_sha256": "3fcfd33fc7a357bd1d21f01a7cf6907fb955354c0a30484fbe6a7b8c9a13ebb6",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/EvolveAbility.java",
+      "sha256": "45b783000395b9c77421dad33a72b7bf48fb9d9b5a1fa1dfd6901e1cd952d809"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/TrampleAbility.java",
+      "sha256": "a0e3aeaa0f5ede614d3fdaef33117e209fbcace32a90015732d65d6d5ef8133c"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/rules",
+  "scryfall_reference": {
+    "scryfall_id": "5d9aa740-9adf-412a-b6ec-0b9bb1b4618b",
+    "set": "dgm",
+    "collector_number": "41",
+    "uri": "https://scryfall.com/card/dgm/41/battering-krasis?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/5d9aa740-9adf-412a-b6ec-0b9bb1b4618b",
+    "type_line": "Creature — Shark Beast",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+    "oracle_text_sha256": "6a541766997ffe2cdb487f6dae4d0568703dcc5fc57dfd5611b8b3eba7e72516"
+  },
+  "complete": false
+}

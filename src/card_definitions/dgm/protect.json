@@ -1,0 +1,65 @@
+{
+  "name": "Protect",
+  "catalogue_id": 20037,
+  "oracle_id": "2e0cd5a5-3aee-4b32-873a-e5a40bfba3e9",
+  "facts_sha256": "4183fb841137b83b8ac501ac8b3c0fe782aff1ba1b4da6764af14cf56d326a9c",
+  "physical_metadata_sha256": "6ebd68bef013c27e15dcebf37517da82c6b89d03f115c0d59757699561416f22",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/p/ProtectServe.java",
+  "java_sha256": "357943e11ce595127d919ab32bae9c960e917e6c7c4b871b45d2f8ac1291c68c",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostTargetEffect.java",
+      "sha256": "a5c11133fd9545d40641b3a8dad43238f557c33d1371f210bc8bb351697fffe9"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/SplitCard.java",
+      "sha256": "c3ef91c49ed0a4c64334851d2a5f1ed3eb3e60b1d4aab43c17fe1b01a82bd3c1"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SpellAbilityType.java",
+      "sha256": "d1c1d311389b1c51a17edd80f893bb4e4ecf72b1c5ef6cd3b547d58d3679b8ef"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/rules",
+  "scryfall_reference": {
+    "scryfall_id": "9b8acd7d-f3e2-4358-91ab-40901b68d64c",
+    "set": "dgm",
+    "collector_number": "131",
+    "uri": "https://scryfall.com/card/dgm/131/protect-serve?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/9b8acd7d-f3e2-4358-91ab-40901b68d64c",
+    "type_line": "Instant",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+    "oracle_text_sha256": "27d15edc04c9df26f7b0b1517705e04e552964f0365435a9affd54863582ba61"
+  },
+  "complete": false,
+  "oracle_face": {
+    "oracle_id": "2e0cd5a5-3aee-4b32-873a-e5a40bfba3e9",
+    "index": 0,
+    "sha256": "40a04cf35027ebc37c2d45f9587d9747110e971e9cc295b5ce2eb0892d778091"
+  }
+}

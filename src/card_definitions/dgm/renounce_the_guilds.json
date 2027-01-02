@@ -1,0 +1,55 @@
+{
+  "name": "Renounce the Guilds",
+  "catalogue_id": 20049,
+  "oracle_id": "c854f9e8-6a1c-4515-9912-3847978bf5d5",
+  "facts_sha256": "5079b321d482a826a4e5ec87010c29711ffbec57f0ef0ef3d9797b5695481913",
+  "physical_metadata_sha256": "72d22127869cc26aaefd237d024f9e08f8a9d84cd8b80a05d5e4c35ab2fa6baa",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/r/RenounceTheGuilds.java",
+  "java_sha256": "b9f816ce636ca0a270890a9a186bb5216208131ec0d26d90ee30d0a7460aab8b",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/SacrificeAllEffect.java",
+      "sha256": "edfea847c85bbbee218fd9e81bc9c2d310ce3bc2221d31eef237e9c66accfc62"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/common/FilterControlledPermanent.java",
+      "sha256": "c92e4575c58b761ac506eb2bac05cdf956faa0bd4ab56c812dc1fe3f09a431af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/predicate/mageobject/MulticoloredPredicate.java",
+      "sha256": "ede92cce9b393cf72ebad797b96bfc682caee5678ee09db33673ed7e4cb0f167"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/rules",
+  "scryfall_reference": {
+    "scryfall_id": "bc9acc14-24e0-4c03-a09a-2afee351f2cc",
+    "set": "dgm",
+    "collector_number": "5",
+    "uri": "https://scryfall.com/card/dgm/5/renounce-the-guilds?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/bc9acc14-24e0-4c03-a09a-2afee351f2cc",
+    "type_line": "Instant",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+    "oracle_text_sha256": "a8429cab436df1ae7033d8fe5cff0c56fb7eadd681fb01551d2325d5e12bd286"
+  },
+  "complete": false
+}

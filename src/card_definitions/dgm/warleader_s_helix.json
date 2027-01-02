@@ -1,0 +1,55 @@
+{
+  "name": "Warleader's Helix",
+  "catalogue_id": 20078,
+  "oracle_id": "b1ea88f5-162b-4f08-bec3-be1f06dec392",
+  "facts_sha256": "d5a780fdec68f90c2a8472422c0d930d96ecbbecdf3a919937ccd4502eec5823",
+  "physical_metadata_sha256": "c964d9d3a7fdb9f891ed2c1428d3cc38969510c1d7c0d93e592a98df278bd54c",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/w/WarleadersHelix.java",
+  "java_sha256": "72cf44667557189ef895b3ab673f5ece4720c7abaa9c94784ade2a805a60de7d",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageTargetEffect.java",
+      "sha256": "92a79e273683635fa00ad89fa36b3792b6ac1c6b050d879025d0b0dc97f20f25"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/GainLifeEffect.java",
+      "sha256": "26f9a577e4c05bdc220b36536a5ec882a66ba7b0cee1acde0539e06590723029"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetAnyTarget.java",
+      "sha256": "94f28b8a4a9908ef9b7599805c0ac39faf0aae249231969cd51373db206ebf34"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/rules",
+  "scryfall_reference": {
+    "scryfall_id": "81e474ac-54f7-43f9-8af9-2f1adf258b15",
+    "set": "dgm",
+    "collector_number": "116",
+    "uri": "https://scryfall.com/card/dgm/116/warleaders-helix?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/81e474ac-54f7-43f9-8af9-2f1adf258b15",
+    "type_line": "Instant",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+    "oracle_text_sha256": "dbe0000ddae3ca29ed5eb823f6771d02d6b0c3fa933b5ebf76c31c8ae5fa8e42"
+  },
+  "complete": false
+}

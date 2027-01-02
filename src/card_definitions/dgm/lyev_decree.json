@@ -1,0 +1,50 @@
+{
+  "name": "Lyev Decree",
+  "catalogue_id": 20020,
+  "oracle_id": "ace64875-ca4b-45c7-8b46-29ef2f2629dd",
+  "facts_sha256": "3190bc13a3df954456b61543dd983d2d073bea6fb07f3ea4e5540060ef201821",
+  "physical_metadata_sha256": "7b2a5c686c0adbc8594f58f87003fa22ca0325f058852ee0c165c6f76d3a8e32",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/l/LyevDecree.java",
+  "java_sha256": "a37386dd2999ab88f739afd51b6768228fe16a3cf4fe2bf0a36f2b42f39f16c6",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DetainTargetEffect.java",
+      "sha256": "9ef886314a283f983d58e6cd3971d277d2be7dc889a5a2e3718177487d30003a"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetOpponentsCreaturePermanent.java",
+      "sha256": "4bf6d716acf0d6de0efaa5f057664a490a6d79a3a34bc879b43aad817ca5308a"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/rules",
+  "scryfall_reference": {
+    "scryfall_id": "773cf2aa-4337-4d14-8a8e-ff8b1fdec1b5",
+    "set": "dgm",
+    "collector_number": "3",
+    "uri": "https://scryfall.com/card/dgm/3/lyev-decree?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/773cf2aa-4337-4d14-8a8e-ff8b1fdec1b5",
+    "type_line": "Sorcery",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+    "oracle_text_sha256": "03664093cde47e036892cb889d23cb5866c04a4a26109f6cd0e9dc112b1325ef"
+  },
+  "complete": false
+}

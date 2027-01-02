@@ -1,0 +1,55 @@
+{
+  "name": "Species Gorger",
+  "catalogue_id": 20062,
+  "oracle_id": "0e741c79-5ea4-457d-a7d3-b11154459246",
+  "facts_sha256": "b634c04853b7245584ec66376a5cf6ffe91a2a1cb32ebf484c31af6b16400890",
+  "physical_metadata_sha256": "f3f25d274ebcb66551f97f0f2cf08636112fed905e8f2ba18dffc08a17ef7118",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/s/SpeciesGorger.java",
+  "java_sha256": "dea67edaf0881b7a8aec7f1181a6822f1b2f95301bea54d87949a70baf2140ad",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ReturnToHandChosenControlledPermanentEffect.java",
+      "sha256": "cd5116fb484980f9f071850ceebac76fb441d1c4ff4c991107cc60f42c8e628d"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/triggers/BeginningOfUpkeepTriggeredAbility.java",
+      "sha256": "19d54f1b78cb52ba734fba0b70e19280b8b342d8bfa9a8e49aaeb96edccd8732"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "c37c0bf0ea99fe000c8262cedbb3375bd188ca48267e45eafd0eee2a34d3b105"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/rules",
+  "scryfall_reference": {
+    "scryfall_id": "e0087a98-55cf-4c8b-a180-fb0d9c336eb2",
+    "set": "dgm",
+    "collector_number": "105",
+    "uri": "https://scryfall.com/card/dgm/105/species-gorger?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/e0087a98-55cf-4c8b-a180-fb0d9c336eb2",
+    "type_line": "Creature — Frog Beast",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+    "oracle_text_sha256": "89f607fbbf603692a45e130e1491e7d6837e58da412ae3cb64689d9708d5eba0"
+  },
+  "complete": false
+}

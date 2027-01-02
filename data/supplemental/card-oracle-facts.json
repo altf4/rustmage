@@ -450091,6 +450091,3560 @@
           "released_at": "2013-07-19"
         }
       }
+    },
+    {
+      "facts_sha256": "2fcbb7f02c7498bbc8d61c771cfcb434fd1f4e4e459cf5d3d986e9ec3fc84880",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+      "facts": {
+        "oracle_id": "eb62aa4b-c11b-4195-ae85-cff8f78ce17b",
+        "name": "Advent of the Wurm",
+        "layout": "normal",
+        "mana_cost": "{1}{G}{G}{W}",
+        "cmc": 4.0,
+        "type_line": "Instant",
+        "colors": [
+          "G",
+          "W"
+        ],
+        "color_identity": [
+          "G",
+          "W"
+        ],
+        "keywords": [],
+        "all_parts": [
+          {
+            "id": "54d5e60d-559d-49e0-a65e-80db721b142a",
+            "component": "token",
+            "name": "Wurm",
+            "type_line": "Token Creature — Wurm"
+          },
+          {
+            "id": "f40284e6-01a1-4372-a92c-940e5732607e",
+            "component": "combo_piece",
+            "name": "Advent of the Wurm",
+            "type_line": "Instant"
+          }
+        ],
+        "oracle_text_sha256": "1ab888010ceda3557b4b13854dc05f4410d50df548f7a400aa452facd85badf6",
+        "reference_printing": {
+          "id": "f40284e6-01a1-4372-a92c-940e5732607e",
+          "set": "dgm",
+          "collector_number": "51",
+          "released_at": "2013-05-03"
+        }
+      }
+    },
+    {
+      "facts_sha256": "374341a244f154ff59ee63a487e380dd82ae0e2a2a4be48527940a6cfb9bc673",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+      "facts": {
+        "oracle_id": "b980bf11-9e12-4ee9-83c1-45706d9ae344",
+        "name": "Aetherling",
+        "layout": "normal",
+        "mana_cost": "{4}{U}{U}",
+        "cmc": 6.0,
+        "type_line": "Creature — Shapeshifter",
+        "power": "4",
+        "toughness": "5",
+        "colors": [
+          "U"
+        ],
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "5f140534b768ba3278a639f60b53a432183059b280ab7e2000a383b6bc14ca4c",
+        "reference_printing": {
+          "id": "9c93313b-cf43-47e9-a911-717b4d14b0b5",
+          "set": "dgm",
+          "collector_number": "11",
+          "released_at": "2013-05-03"
+        }
+      }
+    },
+    {
+      "facts_sha256": "c61ed0af1db9c8d035d8bc4926b9a2dd89fb905af3b8020db7d03b29bd4d676a",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+      "facts": {
+        "oracle_id": "57ad3c3a-6ac7-4a35-bc07-00f6ea0988c5",
+        "name": "Alive // Well",
+        "layout": "split",
+        "mana_cost": "{3}{G} // {W}",
+        "cmc": 5.0,
+        "type_line": "Sorcery // Sorcery",
+        "colors": [
+          "G",
+          "W"
+        ],
+        "color_identity": [
+          "G",
+          "W"
+        ],
+        "keywords": [
+          "Fuse"
+        ],
+        "card_faces": [
+          {
+            "name": "Alive",
+            "mana_cost": "{3}{G}",
+            "type_line": "Sorcery",
+            "oracle_text_sha256": "9496fa311a13f5ee2ac8cfd99d3006ab640ade948523a5f3205a9341b92cc984"
+          },
+          {
+            "name": "Well",
+            "mana_cost": "{W}",
+            "type_line": "Sorcery",
+            "oracle_text_sha256": "ff3b6d3d933b2667e5f75936da60a6fe09b0e9f28af01cd163139d3db629b0da"
+          }
+        ],
+        "all_parts": [
+          {
+            "id": "db84415e-048a-4cfc-9121-5ae17a412198",
+            "component": "combo_piece",
+            "name": "Alive // Well",
+            "type_line": "Sorcery // Sorcery"
+          },
+          {
+            "id": "5f657b65-67fc-4b7d-bc9e-840190f69362",
+            "component": "token",
+            "name": "Centaur",
+            "type_line": "Token Creature — Centaur"
+          }
+        ],
+        "reference_printing": {
+          "id": "db84415e-048a-4cfc-9121-5ae17a412198",
+          "set": "dgm",
+          "collector_number": "121",
+          "released_at": "2013-05-03"
+        }
+      }
+    },
+    {
+      "facts_sha256": "b7f945f8f9fc4757eeb5ed9a10c3286a25bbf43d678e334cf7522c4c9ac9d394",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+      "facts": {
+        "oracle_id": "a0593a5b-6f76-4eb3-a1b1-9794d2d36c92",
+        "name": "Armed // Dangerous",
+        "layout": "split",
+        "mana_cost": "{1}{R} // {3}{G}",
+        "cmc": 6.0,
+        "type_line": "Sorcery // Sorcery",
+        "colors": [
+          "G",
+          "R"
+        ],
+        "color_identity": [
+          "G",
+          "R"
+        ],
+        "keywords": [
+          "Fuse"
+        ],
+        "card_faces": [
+          {
+            "name": "Armed",
+            "mana_cost": "{1}{R}",
+            "type_line": "Sorcery",
+            "oracle_text_sha256": "29fe0d867df028e0563a5edf2332c4f753f338036202ba1e56a59bd0da890bb6"
+          },
+          {
+            "name": "Dangerous",
+            "mana_cost": "{3}{G}",
+            "type_line": "Sorcery",
+            "oracle_text_sha256": "a3e05774ecdf82c90e081315ed29039c51eb992cab0fe4e8cb80bddb8b500123"
+          }
+        ],
+        "reference_printing": {
+          "id": "ff7f4fc2-6f76-44e7-a30b-7166a0d10d2a",
+          "set": "dgm",
+          "collector_number": "122",
+          "released_at": "2013-05-03"
+        }
+      }
+    },
+    {
+      "facts_sha256": "86eede0faee241dc9f78055bf60d17e85ff500169c77a13c2cdc1ca7cc4d3594",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+      "facts": {
+        "oracle_id": "4317f4f1-d339-4940-b46e-659641035595",
+        "name": "Ascended Lawmage",
+        "layout": "normal",
+        "mana_cost": "{2}{W}{U}",
+        "cmc": 4.0,
+        "type_line": "Creature — Vedalken Wizard",
+        "power": "3",
+        "toughness": "2",
+        "colors": [
+          "U",
+          "W"
+        ],
+        "color_identity": [
+          "U",
+          "W"
+        ],
+        "keywords": [
+          "Flying",
+          "Hexproof"
+        ],
+        "oracle_text_sha256": "46981467c7916ac8e5ccc8c826eb60fa9454f5ae60666701f44494d5f7365e30",
+        "reference_printing": {
+          "id": "b1f00799-80ce-431e-97bb-8bb4e0e8ba49",
+          "set": "dgm",
+          "collector_number": "53",
+          "released_at": "2013-05-03"
+        }
+      }
+    },
+    {
+      "facts_sha256": "05c0555a954cd5dc79b316bf8b4e96c52138102756616d11196f365f36c62fd7",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+      "facts": {
+        "oracle_id": "3d0c1301-4fa7-4245-a13f-f613188eb638",
+        "name": "Battering Krasis",
+        "layout": "normal",
+        "mana_cost": "{2}{G}",
+        "cmc": 3.0,
+        "type_line": "Creature — Shark Beast",
+        "power": "2",
+        "toughness": "1",
+        "colors": [
+          "G"
+        ],
+        "color_identity": [
+          "G"
+        ],
+        "keywords": [
+          "Evolve",
+          "Trample"
+        ],
+        "oracle_text_sha256": "6a541766997ffe2cdb487f6dae4d0568703dcc5fc57dfd5611b8b3eba7e72516",
+        "reference_printing": {
+          "id": "5d9aa740-9adf-412a-b6ec-0b9bb1b4618b",
+          "set": "dgm",
+          "collector_number": "41",
+          "released_at": "2013-05-03"
+        }
+      }
+    },
+    {
+      "facts_sha256": "c5bdbb4d739db063b66aa68f0e5d2a71c7d8c33e04df531e27cdd35a759ad334",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+      "facts": {
+        "oracle_id": "5b8472c8-a7e7-46f2-aecf-e954082a5ef5",
+        "name": "Beck // Call",
+        "layout": "split",
+        "mana_cost": "{G}{U} // {4}{W}{U}",
+        "cmc": 8.0,
+        "type_line": "Sorcery // Sorcery",
+        "colors": [
+          "G",
+          "U",
+          "W"
+        ],
+        "color_identity": [
+          "G",
+          "U",
+          "W"
+        ],
+        "keywords": [
+          "Fuse"
+        ],
+        "card_faces": [
+          {
+            "name": "Beck",
+            "mana_cost": "{G}{U}",
+            "type_line": "Sorcery",
+            "oracle_text_sha256": "8f96476e1173abbc2eb876fcd9dcade74fb517c88deeb8315eff3a3a6758ede0"
+          },
+          {
+            "name": "Call",
+            "mana_cost": "{4}{W}{U}",
+            "type_line": "Sorcery",
+            "oracle_text_sha256": "509ded2edaaeb8a7ad6f16f1b143da70d1faa68f0bdb2367ccb30fbd974676df"
+          }
+        ],
+        "all_parts": [
+          {
+            "id": "a01d6540-9eaf-4e08-a62d-682551ee78e9",
+            "component": "combo_piece",
+            "name": "Beck // Call",
+            "type_line": "Sorcery // Sorcery"
+          },
+          {
+            "id": "456832f6-60b5-46d7-b37e-4fb44e60e792",
+            "component": "token",
+            "name": "Bird",
+            "type_line": "Token Creature — Bird"
+          }
+        ],
+        "reference_printing": {
+          "id": "a01d6540-9eaf-4e08-a62d-682551ee78e9",
+          "set": "dgm",
+          "collector_number": "123",
+          "released_at": "2013-05-03"
+        }
+      }
+    },
+    {
+      "facts_sha256": "96f2ef1345048cae90f46beaca1b86a8dffc79a532c443fe3c2adbe5821b6901",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+      "facts": {
+        "oracle_id": "cfe82e0f-7ac0-4de3-b1b3-a2d519b00bbd",
+        "name": "Blast of Genius",
+        "layout": "normal",
+        "mana_cost": "{4}{U}{R}",
+        "cmc": 6.0,
+        "type_line": "Sorcery",
+        "colors": [
+          "R",
+          "U"
+        ],
+        "color_identity": [
+          "R",
+          "U"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "148d282621d69e948c2f011a6f25f338e45fd1119ffaa9623a1abb2b7d87f080",
+        "reference_printing": {
+          "id": "b2ff592c-bd35-4947-ba17-8b6170d5388e",
+          "set": "dgm",
+          "collector_number": "55",
+          "released_at": "2013-05-03"
+        }
+      }
+    },
+    {
+      "facts_sha256": "b1dd1743522722aa87d4259b45cf634a816e262074b087bdf5d487bae7c5d646",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+      "facts": {
+        "oracle_id": "92e2f982-f8b9-4c3b-ab50-14c025370e5c",
+        "name": "Blaze Commando",
+        "layout": "normal",
+        "mana_cost": "{3}{R}{W}",
+        "cmc": 5.0,
+        "type_line": "Creature — Minotaur Soldier",
+        "power": "5",
+        "toughness": "3",
+        "colors": [
+          "R",
+          "W"
+        ],
+        "color_identity": [
+          "R",
+          "W"
+        ],
+        "keywords": [],
+        "all_parts": [
+          {
+            "id": "aae7bdfe-fe14-4a18-b2b0-16e9175a0441",
+            "component": "token",
+            "name": "Soldier",
+            "type_line": "Token Creature — Soldier"
+          },
+          {
+            "id": "5e179f0d-2965-44e4-8483-67b330a8608c",
+            "component": "combo_piece",
+            "name": "Blaze Commando",
+            "type_line": "Creature — Minotaur Soldier"
+          }
+        ],
+        "oracle_text_sha256": "a1113efd255bcd63231bda2210621e1b1d2f68125e2cbad1507ae83c5cc2517e",
+        "reference_printing": {
+          "id": "5e179f0d-2965-44e4-8483-67b330a8608c",
+          "set": "dgm",
+          "collector_number": "56",
+          "released_at": "2013-05-03"
+        }
+      }
+    },
+    {
+      "facts_sha256": "64b6390b5c9a56b027e0d518d0c298437f8c1c8d5698af273efe58c08253054f",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+      "facts": {
+        "oracle_id": "326adf88-3f6d-4bc2-aafa-dd55c6c95784",
+        "name": "Blood Baron of Vizkopa",
+        "layout": "normal",
+        "mana_cost": "{3}{W}{B}",
+        "cmc": 5.0,
+        "type_line": "Creature — Vampire",
+        "power": "4",
+        "toughness": "4",
+        "colors": [
+          "B",
+          "W"
+        ],
+        "color_identity": [
+          "B",
+          "W"
+        ],
+        "keywords": [
+          "Lifelink",
+          "Protection"
+        ],
+        "oracle_text_sha256": "27c32ce1442131054d3ca8fb9785478570cc5b9e4605c92b8f852a7f7fd5153a",
+        "reference_printing": {
+          "id": "e4edad09-bf7b-40e9-ac2a-100da8a43274",
+          "set": "dgm",
+          "collector_number": "57",
+          "released_at": "2013-05-03"
+        }
+      }
+    },
+    {
+      "facts_sha256": "b631bdcf09634365bc6581d703d9beecd111b5f45080187509d7e3ab3929134f",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+      "facts": {
+        "oracle_id": "af66da4b-2f36-4dd2-a5c6-18e6023c5aba",
+        "name": "Blood Scrivener",
+        "layout": "normal",
+        "mana_cost": "{1}{B}",
+        "cmc": 2.0,
+        "type_line": "Creature — Zombie Wizard",
+        "power": "2",
+        "toughness": "1",
+        "colors": [
+          "B"
+        ],
+        "color_identity": [
+          "B"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "d1b0d798eb3f5279eb8c96103785bd54814906a6ad650aebff9acadbd2e8bfee",
+        "reference_printing": {
+          "id": "9ea8179a-d3c9-4cdc-a5b5-68cc73279050",
+          "set": "dgm",
+          "collector_number": "22",
+          "released_at": "2013-05-03"
+        }
+      }
+    },
+    {
+      "facts_sha256": "52c6a211b370f917bf88c619e959e849b64e2cdac3b4c82ef2ec10a1ff8a48a2",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+      "facts": {
+        "oracle_id": "cf5bf1ef-e40b-4fb5-8148-d4ca7a307501",
+        "name": "Boros Battleshaper",
+        "layout": "normal",
+        "mana_cost": "{5}{R}{W}",
+        "cmc": 7.0,
+        "type_line": "Creature — Minotaur Soldier",
+        "power": "5",
+        "toughness": "5",
+        "colors": [
+          "R",
+          "W"
+        ],
+        "color_identity": [
+          "R",
+          "W"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "8e2121f102a4802d9d9c4c0236c7024d7252e95ed6931767e2aa074c9e690b8e",
+        "reference_printing": {
+          "id": "6c43e449-acf2-4e94-b7cf-8c84d70191da",
+          "set": "dgm",
+          "collector_number": "58",
+          "released_at": "2013-05-03"
+        }
+      }
+    },
+    {
+      "facts_sha256": "f520e94010d7eabae4e4b2c0b88c1f6ad200e6c6fdb1112bedf4f656891854d3",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+      "facts": {
+        "oracle_id": "043370fd-9cfe-47ce-8019-e915cee1ae95",
+        "name": "Breaking // Entering",
+        "layout": "split",
+        "mana_cost": "{U}{B} // {4}{B}{R}",
+        "cmc": 8.0,
+        "type_line": "Sorcery // Sorcery",
+        "colors": [
+          "B",
+          "R",
+          "U"
+        ],
+        "color_identity": [
+          "B",
+          "R",
+          "U"
+        ],
+        "keywords": [
+          "Mill",
+          "Fuse"
+        ],
+        "card_faces": [
+          {
+            "name": "Breaking",
+            "mana_cost": "{U}{B}",
+            "type_line": "Sorcery",
+            "oracle_text_sha256": "12bcc9786d371e22de8bbb34fba678bfc87737e538ef4c362d00f305a8dc1a2b"
+          },
+          {
+            "name": "Entering",
+            "mana_cost": "{4}{B}{R}",
+            "type_line": "Sorcery",
+            "oracle_text_sha256": "a3ee5e4e751eba5d4ee1dcef6a2d62106a31f987d023e86d3d765e990489925b"
+          }
+        ],
+        "reference_printing": {
+          "id": "66724f4e-59dd-4c70-b09b-49947320e6d1",
+          "set": "dgm",
+          "collector_number": "124",
+          "released_at": "2013-05-03"
+        }
+      }
+    },
+    {
+      "facts_sha256": "b5b409be478dbc74653067036a87e3c31bc62aa9c84558290a7f524da3e3be3a",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+      "facts": {
+        "oracle_id": "fc7cda6f-7e5e-4a56-8d67-ffdea7edf269",
+        "name": "Bred for the Hunt",
+        "layout": "normal",
+        "mana_cost": "{1}{G}{U}",
+        "cmc": 3.0,
+        "type_line": "Enchantment",
+        "colors": [
+          "G",
+          "U"
+        ],
+        "color_identity": [
+          "G",
+          "U"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "070b1431cd942681866add0228a59da6cb1bf830ad83aca54ba8f9f21d77b079",
+        "reference_printing": {
+          "id": "4258a536-2275-45e8-8833-e921ca15c5a7",
+          "set": "dgm",
+          "collector_number": "59",
+          "released_at": "2013-05-03"
+        }
+      }
+    },
+    {
+      "facts_sha256": "6093658ab34a92af9c3e532d0bc73537fc796ae77cfb5242d013ed2ee7ee6140",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+      "facts": {
+        "oracle_id": "16f03175-9c57-4058-9c9d-9c4936e4c324",
+        "name": "Bronzebeak Moa",
+        "layout": "normal",
+        "mana_cost": "{2}{G}{W}",
+        "cmc": 4.0,
+        "type_line": "Creature — Bird",
+        "power": "2",
+        "toughness": "2",
+        "colors": [
+          "G",
+          "W"
+        ],
+        "color_identity": [
+          "G",
+          "W"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "b7167363911c993895b82192d70cfd5789a60e9cd5b0137be4e528429bcac675",
+        "reference_printing": {
+          "id": "291c0ebc-d489-42c7-8d8a-9216c333412f",
+          "set": "dgm",
+          "collector_number": "60",
+          "released_at": "2013-05-03"
+        }
+      }
+    },
+    {
+      "facts_sha256": "69c34ec4d3f768566b11dc5c52e32d9f98dd9f4894e99464970f574ff0fc1212",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+      "facts": {
+        "oracle_id": "7d8e20e5-6456-43f5-9188-263b54c0a923",
+        "name": "Carnage Gladiator",
+        "layout": "normal",
+        "mana_cost": "{2}{B}{R}",
+        "cmc": 4.0,
+        "type_line": "Creature — Skeleton Warrior",
+        "power": "4",
+        "toughness": "2",
+        "colors": [
+          "B",
+          "R"
+        ],
+        "color_identity": [
+          "B",
+          "R"
+        ],
+        "keywords": [
+          "Regenerate"
+        ],
+        "oracle_text_sha256": "1042987e04a382c51128a64b16f9d59c5d40d47c8e23afefce81fee4760d08aa",
+        "reference_printing": {
+          "id": "20bde6c1-917c-4860-a8d0-a9d7c461f8d2",
+          "set": "dgm",
+          "collector_number": "61",
+          "released_at": "2013-05-03"
+        }
+      }
+    },
+    {
+      "facts_sha256": "5a51b61b3396c1ca8078692bff8c97e65a3197a896358cb936abba8d006ad7ec",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+      "facts": {
+        "oracle_id": "a7df5dc0-2564-4288-bc53-59affd896f79",
+        "name": "Catch // Release",
+        "layout": "split",
+        "mana_cost": "{1}{U}{R} // {4}{R}{W}",
+        "cmc": 9.0,
+        "type_line": "Sorcery // Sorcery",
+        "colors": [
+          "R",
+          "U",
+          "W"
+        ],
+        "color_identity": [
+          "R",
+          "U",
+          "W"
+        ],
+        "keywords": [
+          "Fuse"
+        ],
+        "card_faces": [
+          {
+            "name": "Catch",
+            "mana_cost": "{1}{U}{R}",
+            "type_line": "Sorcery",
+            "oracle_text_sha256": "3d82673cc6584181d1d67c906b4eaab8c411310adc9f9408c8a1ff83ea0bc26b"
+          },
+          {
+            "name": "Release",
+            "mana_cost": "{4}{R}{W}",
+            "type_line": "Sorcery",
+            "oracle_text_sha256": "99e0eee28b63338409b2ca5cc063587f31702bdf3f165455aa34ce9c5d2108e9"
+          }
+        ],
+        "reference_printing": {
+          "id": "29968873-56f3-4528-ab0b-f11dd67dd162",
+          "set": "dgm",
+          "collector_number": "125",
+          "released_at": "2013-05-03"
+        }
+      }
+    },
+    {
+      "facts_sha256": "6fdfdeb20badc29a2f2af257eeafd6ebf15f9fccdbf54ab32a040ba52c4293aa",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+      "facts": {
+        "oracle_id": "464d5db8-5da1-4ced-aebf-33b3b6cb5bb2",
+        "name": "Council of the Absolute",
+        "layout": "normal",
+        "mana_cost": "{2}{W}{U}",
+        "cmc": 4.0,
+        "type_line": "Creature — Human Advisor",
+        "power": "2",
+        "toughness": "4",
+        "colors": [
+          "U",
+          "W"
+        ],
+        "color_identity": [
+          "U",
+          "W"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "5b0f08cc9e3fcf167d880017152b00b7b5a686a6fa0723f3c429395c9d826202",
+        "reference_printing": {
+          "id": "da18a6a5-0042-40ae-bd33-a6d5a65a9944",
+          "set": "dgm",
+          "collector_number": "62",
+          "released_at": "2013-05-03"
+        }
+      }
+    },
+    {
+      "facts_sha256": "ec90cf634d7a45b052920fa8373408dbb6f3ea0ad684739a6a0b8e3be47755e0",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+      "facts": {
+        "oracle_id": "ce00e0d0-c6f4-4fe8-97c3-7279b06d8fdb",
+        "name": "Crypt Incursion",
+        "layout": "normal",
+        "mana_cost": "{2}{B}",
+        "cmc": 3.0,
+        "type_line": "Instant",
+        "colors": [
+          "B"
+        ],
+        "color_identity": [
+          "B"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "19a8ead74496e73bb27a74079815d88ab6ea97f64c435b8e43b8846ed00d0d9c",
+        "reference_printing": {
+          "id": "c3b71cc5-0a81-4cab-bae3-49335c04aaaa",
+          "set": "dgm",
+          "collector_number": "23",
+          "released_at": "2013-05-03"
+        }
+      }
+    },
+    {
+      "facts_sha256": "3df25f73c0f700381713410471ef33b4d26d13e0a1a2eb896a3d63fdd2c67243",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+      "facts": {
+        "oracle_id": "506667b1-7922-4959-a5b3-0f8abe8c3615",
+        "name": "Deadbridge Chant",
+        "layout": "normal",
+        "mana_cost": "{4}{B}{G}",
+        "cmc": 6.0,
+        "type_line": "Enchantment",
+        "colors": [
+          "B",
+          "G"
+        ],
+        "color_identity": [
+          "B",
+          "G"
+        ],
+        "keywords": [
+          "Mill"
+        ],
+        "oracle_text_sha256": "95a01bb4b7792d0d8b475443495575b830a694ed34f9cae91ca1d9789aea48b9",
+        "reference_printing": {
+          "id": "26417a58-b0c9-49fa-956c-794ee1c09a4f",
+          "set": "dgm",
+          "collector_number": "63",
+          "released_at": "2013-05-03"
+        }
+      }
+    },
+    {
+      "facts_sha256": "b6d1eacab9cbd71224a6710b099dc1b7f319bfbedfbf1bbf0d981431a042f055",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+      "facts": {
+        "oracle_id": "6130f22d-7901-4f9f-b777-27bb0dacc063",
+        "name": "Debt to the Deathless",
+        "layout": "normal",
+        "mana_cost": "{X}{W}{W}{B}{B}",
+        "cmc": 4.0,
+        "type_line": "Sorcery",
+        "colors": [
+          "B",
+          "W"
+        ],
+        "color_identity": [
+          "B",
+          "W"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "6cb42cdcdeb3759740ee459227eef973d3e576530702bce8f2de2c1c3bdfc588",
+        "reference_printing": {
+          "id": "610e5a91-857b-4121-8b75-dbbea27aa0aa",
+          "set": "dgm",
+          "collector_number": "64",
+          "released_at": "2013-05-03"
+        }
+      }
+    },
+    {
+      "facts_sha256": "c6341a78260622f84cdab2550bd40839fd64d6bdf817835dec56b9a82533be55",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+      "facts": {
+        "oracle_id": "eba21e3b-e2b2-4e0b-82e3-f0849943fd89",
+        "name": "Down // Dirty",
+        "layout": "split",
+        "mana_cost": "{3}{B} // {2}{G}",
+        "cmc": 7.0,
+        "type_line": "Sorcery // Sorcery",
+        "colors": [
+          "B",
+          "G"
+        ],
+        "color_identity": [
+          "B",
+          "G"
+        ],
+        "keywords": [
+          "Fuse"
+        ],
+        "card_faces": [
+          {
+            "name": "Down",
+            "mana_cost": "{3}{B}",
+            "type_line": "Sorcery",
+            "oracle_text_sha256": "824ad3e37d83c361dc75301711a1101241cbe8830c34bde54d1d30aee82230fe"
+          },
+          {
+            "name": "Dirty",
+            "mana_cost": "{2}{G}",
+            "type_line": "Sorcery",
+            "oracle_text_sha256": "b8d227e738c777aafdd420abaabb0cd7052664b2d14a01443292171e2bc12eaf"
+          }
+        ],
+        "reference_printing": {
+          "id": "c35c63c1-6344-4d8c-8f7d-cd253d12f9ae",
+          "set": "dgm",
+          "collector_number": "126",
+          "released_at": "2013-05-03"
+        }
+      }
+    },
+    {
+      "facts_sha256": "b6ce0b89b16f06d1129aed1ad3c720206cc8d80ce7cd57ca20f3b0281b3f153c",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+      "facts": {
+        "oracle_id": "b02d24fd-62b4-4f78-96af-57f88c98c5c8",
+        "name": "Dragonshift",
+        "layout": "normal",
+        "mana_cost": "{1}{U}{R}",
+        "cmc": 3.0,
+        "type_line": "Instant",
+        "colors": [
+          "R",
+          "U"
+        ],
+        "color_identity": [
+          "R",
+          "U"
+        ],
+        "keywords": [
+          "Overload"
+        ],
+        "oracle_text_sha256": "313ca474cb99c1b9e2b166dab8e00a9be8818df3d02fac7da8603c92c46a9366",
+        "reference_printing": {
+          "id": "6c046e4e-810c-4123-bb1a-4f97e0cd43d1",
+          "set": "dgm",
+          "collector_number": "66",
+          "released_at": "2013-05-03"
+        }
+      }
+    },
+    {
+      "facts_sha256": "45916d046e763f45bdae3c3f20c580eb04c0d2f0726b312409698bb928176d72",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+      "facts": {
+        "oracle_id": "38a71429-e673-4de4-80a8-f59e5cf98acc",
+        "name": "Emmara Tandris",
+        "layout": "normal",
+        "mana_cost": "{5}{G}{W}",
+        "cmc": 7.0,
+        "type_line": "Legendary Creature — Elf Shaman",
+        "power": "5",
+        "toughness": "7",
+        "colors": [
+          "G",
+          "W"
+        ],
+        "color_identity": [
+          "G",
+          "W"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "e17a3f3ea181e71056c7fa746f977e9c8ba11b6bd4ca64f1a3d9614d296169cd",
+        "reference_printing": {
+          "id": "c7c91a0a-2f14-4131-8ca7-1d0046a8edd2",
+          "set": "dgm",
+          "collector_number": "68",
+          "released_at": "2013-05-03"
+        }
+      }
+    },
+    {
+      "facts_sha256": "555fc2fada10e1cbf6e8e2f692584bffe10bcbed3eef26282d47875a8435e6fe",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+      "facts": {
+        "oracle_id": "524249cd-68d9-472a-89cd-5872641ca6de",
+        "name": "Exava, Rakdos Blood Witch",
+        "layout": "normal",
+        "mana_cost": "{2}{B}{R}",
+        "cmc": 4.0,
+        "type_line": "Legendary Creature — Human Cleric",
+        "power": "3",
+        "toughness": "3",
+        "colors": [
+          "B",
+          "R"
+        ],
+        "color_identity": [
+          "B",
+          "R"
+        ],
+        "keywords": [
+          "First strike",
+          "Haste",
+          "Unleash"
+        ],
+        "oracle_text_sha256": "1f8ddc7f34eb3d287f06e2800c118e3710c8574c813ea8fea8f13993a703514c",
+        "reference_printing": {
+          "id": "6cb72a64-89e7-4b0e-a3d3-1309829071d2",
+          "set": "dgm",
+          "collector_number": "69",
+          "released_at": "2013-05-03"
+        }
+      }
+    },
+    {
+      "facts_sha256": "c1eb3d4dd163f6f8464f774f3534e1b3f144df07bce595d1f77cc3df8f9f6adc",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+      "facts": {
+        "oracle_id": "e4b1ef6a-6f05-472e-aaed-1c24dd6605c7",
+        "name": "Far // Away",
+        "layout": "split",
+        "mana_cost": "{1}{U} // {2}{B}",
+        "cmc": 5.0,
+        "type_line": "Instant // Instant",
+        "colors": [
+          "B",
+          "U"
+        ],
+        "color_identity": [
+          "B",
+          "U"
+        ],
+        "keywords": [
+          "Fuse"
+        ],
+        "card_faces": [
+          {
+            "name": "Far",
+            "mana_cost": "{1}{U}",
+            "type_line": "Instant",
+            "oracle_text_sha256": "aacd7df9c1203c750453da691a46a0bf838a3f9d2f760108b50efea86f40dc70"
+          },
+          {
+            "name": "Away",
+            "mana_cost": "{2}{B}",
+            "type_line": "Instant",
+            "oracle_text_sha256": "85cf2ec8eeeec9b05a2ddd085d826ceab14937266f80c776b36453e652b2f6ce"
+          }
+        ],
+        "reference_printing": {
+          "id": "d13cdb71-a499-41db-84e6-95f84650c524",
+          "set": "dgm",
+          "collector_number": "127",
+          "released_at": "2013-05-03"
+        }
+      }
+    },
+    {
+      "facts_sha256": "321d6c0ef4adbf8a54150c19d557e9edcc047962079fa65a295f1081a4cf3a90",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+      "facts": {
+        "oracle_id": "beebed34-3a9b-4b51-aacb-1e85d76cf326",
+        "name": "Feral Animist",
+        "layout": "normal",
+        "mana_cost": "{1}{R}{G}",
+        "cmc": 3.0,
+        "type_line": "Creature — Goblin Shaman",
+        "power": "2",
+        "toughness": "1",
+        "colors": [
+          "G",
+          "R"
+        ],
+        "color_identity": [
+          "G",
+          "R"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "249ad8da12273481b2402ff12e7dd53bbfac4674f475a8cc0909726ab53c984d",
+        "reference_printing": {
+          "id": "108a9ef2-c74a-450b-8148-4fdf9f09843f",
+          "set": "dgm",
+          "collector_number": "70",
+          "released_at": "2013-05-03"
+        }
+      }
+    },
+    {
+      "facts_sha256": "78bdd155c69fafb5e4c9e180acb2af667b6f33b5d666b2f2f3fca57add6cf2f5",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+      "facts": {
+        "oracle_id": "0741151a-fec0-4ed3-9295-0d0f56d24165",
+        "name": "Flesh // Blood",
+        "layout": "split",
+        "mana_cost": "{3}{B}{G} // {R}{G}",
+        "cmc": 7.0,
+        "type_line": "Sorcery // Sorcery",
+        "colors": [
+          "B",
+          "G",
+          "R"
+        ],
+        "color_identity": [
+          "B",
+          "G",
+          "R"
+        ],
+        "keywords": [
+          "Fuse"
+        ],
+        "card_faces": [
+          {
+            "name": "Flesh",
+            "mana_cost": "{3}{B}{G}",
+            "type_line": "Sorcery",
+            "oracle_text_sha256": "3633aa92ec53bde42cd13a5717cb63699751b66488e0a6bb6326f4fb056b3882"
+          },
+          {
+            "name": "Blood",
+            "mana_cost": "{R}{G}",
+            "type_line": "Sorcery",
+            "oracle_text_sha256": "67e0c4dd0334bd0a95306b2b1bf530eada016b10b065dd6c9f938e4c3dbda6f5"
+          }
+        ],
+        "reference_printing": {
+          "id": "02b40fe4-901a-4832-8d52-a6bb5cc07b63",
+          "set": "dgm",
+          "collector_number": "128",
+          "released_at": "2013-05-03"
+        }
+      }
+    },
+    {
+      "facts_sha256": "ea7f69007e45d98650255cd24357bb9e834d4b01f197f587e629692c5a86d2f1",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+      "facts": {
+        "oracle_id": "99bba323-b5a4-4ff3-8ad1-2a19ed119069",
+        "name": "Fluxcharger",
+        "layout": "normal",
+        "mana_cost": "{2}{U}{R}",
+        "cmc": 4.0,
+        "type_line": "Creature — Weird",
+        "power": "1",
+        "toughness": "5",
+        "colors": [
+          "R",
+          "U"
+        ],
+        "color_identity": [
+          "R",
+          "U"
+        ],
+        "keywords": [
+          "Flying"
+        ],
+        "oracle_text_sha256": "f4f832bf68e13a94515033231b70a226bc279c04ccc93e787653f9a63ae7edfb",
+        "reference_printing": {
+          "id": "7c58f6ed-2544-4b58-8dc0-a0a37b9547e6",
+          "set": "dgm",
+          "collector_number": "71",
+          "released_at": "2013-05-03"
+        }
+      }
+    },
+    {
+      "facts_sha256": "ade807e3b9a8adaa8c088af7dc93223cdf93e395acbd28cf79d180e1f13847c3",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+      "facts": {
+        "oracle_id": "103d9ad0-d655-4bd5-a899-e9f8869e333d",
+        "name": "Gaze of Granite",
+        "layout": "normal",
+        "mana_cost": "{X}{B}{B}{G}",
+        "cmc": 3.0,
+        "type_line": "Sorcery",
+        "colors": [
+          "B",
+          "G"
+        ],
+        "color_identity": [
+          "B",
+          "G"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "2f8ae62fbdb91f533245305a2f25a520365feab7daef1dc6da6406dc85106222",
+        "reference_printing": {
+          "id": "96c9ac10-d114-4aa5-87ac-f1069cde8e40",
+          "set": "dgm",
+          "collector_number": "72",
+          "released_at": "2013-05-03"
+        }
+      }
+    },
+    {
+      "facts_sha256": "1aacb8de40ca2280260143565187fa916dad641daaf91a25bc7c2d1e6caa6f48",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+      "facts": {
+        "oracle_id": "67a82d5e-a9dc-4e8c-9d23-c6d6aa1e57d1",
+        "name": "Give // Take",
+        "layout": "split",
+        "mana_cost": "{2}{G} // {2}{U}",
+        "cmc": 6.0,
+        "type_line": "Sorcery // Sorcery",
+        "colors": [
+          "G",
+          "U"
+        ],
+        "color_identity": [
+          "G",
+          "U"
+        ],
+        "keywords": [
+          "Fuse"
+        ],
+        "card_faces": [
+          {
+            "name": "Give",
+            "mana_cost": "{2}{G}",
+            "type_line": "Sorcery",
+            "oracle_text_sha256": "5b37257cb9143f3e64b488555cd73463dc60fcb2e08953ad40acad11e349b672"
+          },
+          {
+            "name": "Take",
+            "mana_cost": "{2}{U}",
+            "type_line": "Sorcery",
+            "oracle_text_sha256": "db2167fe80db03a65604e54b25a3f3da1b046139e8ca5f6ccbd66c9547dcaca4"
+          }
+        ],
+        "reference_printing": {
+          "id": "9af07d28-45a2-45d6-b1cb-0858c609a881",
+          "set": "dgm",
+          "collector_number": "129",
+          "released_at": "2013-05-03"
+        }
+      }
+    },
+    {
+      "facts_sha256": "89e8dc89ca8b92c8471f661cf15c582bac03586d281b5c911302014805b0687e",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+      "facts": {
+        "oracle_id": "19f23d9e-0c05-4028-9c64-60b9a20020f9",
+        "name": "Gleam of Battle",
+        "layout": "normal",
+        "mana_cost": "{4}{R}{W}",
+        "cmc": 6.0,
+        "type_line": "Enchantment",
+        "colors": [
+          "R",
+          "W"
+        ],
+        "color_identity": [
+          "R",
+          "W"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "9f8f6346afdc2f490e8d84e8e1692c146fac2374b77792f9522c465c5c40522e",
+        "reference_printing": {
+          "id": "e5f0feef-1a71-4c8c-9fd1-f5cbe718a988",
+          "set": "dgm",
+          "collector_number": "73",
+          "released_at": "2013-05-03"
+        }
+      }
+    },
+    {
+      "facts_sha256": "47896c37918b3b65190fcad875ce394ecd7c2691c36525f4694a2698a4e2dcff",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+      "facts": {
+        "oracle_id": "4760bb87-56e9-47eb-b5ec-6fa4dd19156e",
+        "name": "Goblin Test Pilot",
+        "layout": "normal",
+        "mana_cost": "{1}{U}{R}",
+        "cmc": 3.0,
+        "type_line": "Creature — Goblin Pilot Wizard",
+        "power": "0",
+        "toughness": "2",
+        "colors": [
+          "R",
+          "U"
+        ],
+        "color_identity": [
+          "R",
+          "U"
+        ],
+        "keywords": [
+          "Flying"
+        ],
+        "oracle_text_sha256": "c52d6db9d01ed585b8c0be1041a9342f0ac431e8632c547e617d8d08d910af55",
+        "reference_printing": {
+          "id": "a8dbb9aa-1bf8-447d-a96c-33e2248bfb01",
+          "set": "dgm",
+          "collector_number": "74",
+          "released_at": "2013-05-03"
+        }
+      }
+    },
+    {
+      "facts_sha256": "2079dcfc86a0abaccf117d83288510ab3d199a1a18f943ddb399ead2b53d3740",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+      "facts": {
+        "oracle_id": "a9edb891-1a38-4b8a-8539-c459e8a52315",
+        "name": "Gruul War Chant",
+        "layout": "normal",
+        "mana_cost": "{2}{R}{G}",
+        "cmc": 4.0,
+        "type_line": "Enchantment",
+        "colors": [
+          "G",
+          "R"
+        ],
+        "color_identity": [
+          "G",
+          "R"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "74397e98e252ba82c7b9fc4d22b4c21de5cab776ba1656fd441dc57866beac86",
+        "reference_printing": {
+          "id": "df383a6a-5eb1-48e8-a5f3-f4731ddb871b",
+          "set": "dgm",
+          "collector_number": "75",
+          "released_at": "2013-05-03"
+        }
+      }
+    },
+    {
+      "facts_sha256": "257e52dce6a2cfbd7a1cc074299b107b387530171bbdea26eec46eeef7be51d6",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+      "facts": {
+        "oracle_id": "496c852b-ec62-4320-afbb-e19f534954c9",
+        "name": "Haunter of Nightveil",
+        "layout": "normal",
+        "mana_cost": "{3}{U}{B}",
+        "cmc": 5.0,
+        "type_line": "Creature — Spirit",
+        "power": "3",
+        "toughness": "4",
+        "colors": [
+          "B",
+          "U"
+        ],
+        "color_identity": [
+          "B",
+          "U"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "67c20425cc1b4069c8d1c1329a4abd7802aa75ffb3c5d22160c15b4161a61db6",
+        "reference_printing": {
+          "id": "438683f5-adfa-42ae-a6fb-c4649a8a30ab",
+          "set": "dgm",
+          "collector_number": "76",
+          "released_at": "2013-05-03"
+        }
+      }
+    },
+    {
+      "facts_sha256": "be54cfdc0e933277d34346d37466e55040544c30d702c13163b0f929ce286fef",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+      "facts": {
+        "oracle_id": "a50737d7-dd2d-40da-817c-f913f76b5011",
+        "name": "Hidden Strings",
+        "layout": "normal",
+        "mana_cost": "{1}{U}",
+        "cmc": 2.0,
+        "type_line": "Sorcery",
+        "colors": [
+          "U"
+        ],
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [
+          "Cipher"
+        ],
+        "oracle_text_sha256": "42eaa5610bd58aa455a23768d48a5c319818e86bed41fbbf733ea252f277efcf",
+        "reference_printing": {
+          "id": "216e8047-6f54-49ce-bf86-27dc8fc8c8f7",
+          "set": "dgm",
+          "collector_number": "12",
+          "released_at": "2013-05-03"
+        }
+      }
+    },
+    {
+      "facts_sha256": "d743281b847eafed6ca56b8b26b2020b86a25184faee4291b28fbcad8bb114ff",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+      "facts": {
+        "oracle_id": "b1ad2fd3-9f39-49e7-92c5-57ab0e1da5b7",
+        "name": "Hired Torturer",
+        "layout": "normal",
+        "mana_cost": "{2}{B}",
+        "cmc": 3.0,
+        "type_line": "Creature — Human Rogue",
+        "power": "2",
+        "toughness": "3",
+        "colors": [
+          "B"
+        ],
+        "color_identity": [
+          "B"
+        ],
+        "keywords": [
+          "Defender"
+        ],
+        "oracle_text_sha256": "777e21f4493922d24f5ee45e4a216a312ff1c92c1332fe474a81fe8ae9b8a396",
+        "reference_printing": {
+          "id": "62e9f79e-6606-4c9b-838c-eda5d8cc612c",
+          "set": "dgm",
+          "collector_number": "25",
+          "released_at": "2013-05-03"
+        }
+      }
+    },
+    {
+      "facts_sha256": "114140d92d735690a516ccee8157ca922efdb77aa58412ae646a3a90cd1c54c4",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+      "facts": {
+        "oracle_id": "d23b514f-3081-45da-a2cf-7ed3cf49dc24",
+        "name": "Jelenn Sphinx",
+        "layout": "normal",
+        "mana_cost": "{3}{W}{U}",
+        "cmc": 5.0,
+        "type_line": "Creature — Sphinx",
+        "power": "1",
+        "toughness": "5",
+        "colors": [
+          "U",
+          "W"
+        ],
+        "color_identity": [
+          "U",
+          "W"
+        ],
+        "keywords": [
+          "Flying",
+          "Vigilance"
+        ],
+        "oracle_text_sha256": "1a32c946731db5c99bd7bfb047807cf7f6a7a62ae7e03f66c16c82b88794e1a8",
+        "reference_printing": {
+          "id": "533c89eb-d7c6-4945-9689-2f2c0e428b84",
+          "set": "dgm",
+          "collector_number": "77",
+          "released_at": "2013-05-03"
+        }
+      }
+    },
+    {
+      "facts_sha256": "1177aa33462b2cbf0b9607cfabdc31d86fd38fe81994ffd37cc2929d51df8031",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+      "facts": {
+        "oracle_id": "e9e18a5a-d265-456f-a049-fa4b7e223263",
+        "name": "Korozda Gorgon",
+        "layout": "normal",
+        "mana_cost": "{3}{B}{G}",
+        "cmc": 5.0,
+        "type_line": "Creature — Gorgon",
+        "power": "2",
+        "toughness": "5",
+        "colors": [
+          "B",
+          "G"
+        ],
+        "color_identity": [
+          "B",
+          "G"
+        ],
+        "keywords": [
+          "Deathtouch"
+        ],
+        "oracle_text_sha256": "f29eb186ba454156bcf0fd5e4bde9404fe993a25c2e0ff2f59b2e7e8e1621117",
+        "reference_printing": {
+          "id": "7006e5b9-d6a3-43ce-904b-b2ac0fea67e5",
+          "set": "dgm",
+          "collector_number": "78",
+          "released_at": "2013-05-03"
+        }
+      }
+    },
+    {
+      "facts_sha256": "c08d75606de7590642157fd4eb526082fa19056dc27a3ce26f029279caacf75a",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+      "facts": {
+        "oracle_id": "66e2e816-5197-4151-a6c0-352c34c2eec7",
+        "name": "Krasis Incubation",
+        "layout": "normal",
+        "mana_cost": "{2}{G}{U}",
+        "cmc": 4.0,
+        "type_line": "Enchantment — Aura",
+        "colors": [
+          "G",
+          "U"
+        ],
+        "color_identity": [
+          "G",
+          "U"
+        ],
+        "keywords": [
+          "Enchant"
+        ],
+        "oracle_text_sha256": "7b96f6ed3bde494727c13d485fdf1dfeb65405a74c2db8b540ce66ff3818c002",
+        "reference_printing": {
+          "id": "8da986da-e8ee-4b53-8bbd-9285d0f7f3cb",
+          "set": "dgm",
+          "collector_number": "79",
+          "released_at": "2013-05-03"
+        }
+      }
+    },
+    {
+      "facts_sha256": "e236027cd8c6c2b9558b21f64103649127c74a64d85b3d867c4459cb9e9e4320",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+      "facts": {
+        "oracle_id": "55df6fa3-3d24-46d5-b325-099336c3f0fd",
+        "name": "Lavinia of the Tenth",
+        "layout": "normal",
+        "mana_cost": "{3}{W}{U}",
+        "cmc": 5.0,
+        "type_line": "Legendary Creature — Human Soldier",
+        "power": "4",
+        "toughness": "4",
+        "colors": [
+          "U",
+          "W"
+        ],
+        "color_identity": [
+          "U",
+          "W"
+        ],
+        "keywords": [
+          "Protection",
+          "Detain"
+        ],
+        "oracle_text_sha256": "ecc824b470de40dc9e55219069099a0800b7746babedc5b9a6fc6277f43b2e69",
+        "reference_printing": {
+          "id": "813f1967-c048-4e6e-9720-216773fde47e",
+          "set": "dgm",
+          "collector_number": "80",
+          "released_at": "2013-05-03"
+        }
+      }
+    },
+    {
+      "facts_sha256": "c932a80c9f13c15709f9078a6dde1e9bf82c150660de7d400fb917d5bf365fb5",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+      "facts": {
+        "oracle_id": "7b23bceb-1b82-4c9c-b7c1-8e8ef4643fb0",
+        "name": "Legion's Initiative",
+        "layout": "normal",
+        "mana_cost": "{R}{W}",
+        "cmc": 2.0,
+        "type_line": "Enchantment",
+        "colors": [
+          "R",
+          "W"
+        ],
+        "color_identity": [
+          "R",
+          "W"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "21fce1e10e0c4cbc74144debe4f48c173c642b67add21c81e64d6d603b441d80",
+        "reference_printing": {
+          "id": "672051a6-d232-4546-842a-369d412c38d2",
+          "set": "dgm",
+          "collector_number": "81",
+          "released_at": "2013-05-03"
+        }
+      }
+    },
+    {
+      "facts_sha256": "3190bc13a3df954456b61543dd983d2d073bea6fb07f3ea4e5540060ef201821",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+      "facts": {
+        "oracle_id": "ace64875-ca4b-45c7-8b46-29ef2f2629dd",
+        "name": "Lyev Decree",
+        "layout": "normal",
+        "mana_cost": "{1}{W}",
+        "cmc": 2.0,
+        "type_line": "Sorcery",
+        "colors": [
+          "W"
+        ],
+        "color_identity": [
+          "W"
+        ],
+        "keywords": [
+          "Detain"
+        ],
+        "oracle_text_sha256": "03664093cde47e036892cb889d23cb5866c04a4a26109f6cd0e9dc112b1325ef",
+        "reference_printing": {
+          "id": "773cf2aa-4337-4d14-8a8e-ff8b1fdec1b5",
+          "set": "dgm",
+          "collector_number": "3",
+          "released_at": "2013-05-03"
+        }
+      }
+    },
+    {
+      "facts_sha256": "ff6bd970be03465756c3e3a95fa31bf8bb2f7be65f3cdc8987f9e1958e9fc786",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+      "facts": {
+        "oracle_id": "d135c457-9be5-4a6e-a6fb-5b35cfb70cb0",
+        "name": "Master of Cruelties",
+        "layout": "normal",
+        "mana_cost": "{3}{B}{R}",
+        "cmc": 5.0,
+        "type_line": "Creature — Demon",
+        "power": "1",
+        "toughness": "4",
+        "colors": [
+          "B",
+          "R"
+        ],
+        "color_identity": [
+          "B",
+          "R"
+        ],
+        "keywords": [
+          "First strike",
+          "Deathtouch"
+        ],
+        "oracle_text_sha256": "0a24c1d7c5cd85e1c90c675e1b89b2ed2171cb82cc79ad3127f94de330616e28",
+        "reference_printing": {
+          "id": "7b4d8ab5-252c-4727-817d-6f18cbaedd91",
+          "set": "dgm",
+          "collector_number": "82",
+          "released_at": "2013-05-03"
+        }
+      }
+    },
+    {
+      "facts_sha256": "64c7673504388e7d6c310a63623ba6bcfe946bdfa847011d4e18ece6d6ef3a33",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+      "facts": {
+        "oracle_id": "ed8ec935-3359-42a1-8ac6-cac6f0e7f905",
+        "name": "Maw of the Obzedat",
+        "layout": "normal",
+        "mana_cost": "{3}{W}{B}",
+        "cmc": 5.0,
+        "type_line": "Creature — Thrull",
+        "power": "3",
+        "toughness": "3",
+        "colors": [
+          "B",
+          "W"
+        ],
+        "color_identity": [
+          "B",
+          "W"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "b486935595648c816c6f2dc382b88a0c9a58dae7d2bdbf5a9ac99ff5dc10c03f",
+        "reference_printing": {
+          "id": "cd1131c6-04da-4c4d-ab61-874ac5be7087",
+          "set": "dgm",
+          "collector_number": "83",
+          "released_at": "2013-05-03"
+        }
+      }
+    },
+    {
+      "facts_sha256": "0bc9c5432b0387130225eab6d5b42d342f7fa97b837b73a628b2e8466149e77a",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+      "facts": {
+        "oracle_id": "095d9719-0db6-43de-8e4f-a0035a4c65ed",
+        "name": "Melek, Izzet Paragon",
+        "layout": "normal",
+        "mana_cost": "{4}{U}{R}",
+        "cmc": 6.0,
+        "type_line": "Legendary Creature — Weird Wizard",
+        "power": "2",
+        "toughness": "4",
+        "colors": [
+          "R",
+          "U"
+        ],
+        "color_identity": [
+          "R",
+          "U"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "f35d61efaed79bca6f7cd9a5637a06c80332902c07ee1914419357cbeb019844",
+        "reference_printing": {
+          "id": "3e892d86-f443-4846-8049-40ec6b8c22b4",
+          "set": "dgm",
+          "collector_number": "84",
+          "released_at": "2013-05-03"
+        }
+      }
+    },
+    {
+      "facts_sha256": "5c7a87a201affc89050867ee4e6d3b94cb38e054431b790824b694f5ed18700a",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+      "facts": {
+        "oracle_id": "e3172ac0-213c-4da4-8b7a-8f84bc237cde",
+        "name": "Mending Touch",
+        "layout": "normal",
+        "mana_cost": "{G}",
+        "cmc": 1.0,
+        "type_line": "Instant",
+        "colors": [
+          "G"
+        ],
+        "color_identity": [
+          "G"
+        ],
+        "keywords": [
+          "Regenerate"
+        ],
+        "oracle_text_sha256": "0d33725a37d81c9f0d1982f2e10fc3938fd58b6fef8cb199b8a157f36c5d943a",
+        "reference_printing": {
+          "id": "c042c7ee-0e74-4ca5-bbb9-2898b0576f0a",
+          "set": "dgm",
+          "collector_number": "44",
+          "released_at": "2013-05-03"
+        }
+      }
+    },
+    {
+      "facts_sha256": "33f6f4b30103d639bf17e1366bd57814a7165346e80249c8751a7c5b6a954575",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+      "facts": {
+        "oracle_id": "469da932-8186-4e54-a858-cfc72c4ded96",
+        "name": "Mirko Vosk, Mind Drinker",
+        "layout": "normal",
+        "mana_cost": "{3}{U}{B}",
+        "cmc": 5.0,
+        "type_line": "Legendary Creature — Vampire",
+        "power": "2",
+        "toughness": "4",
+        "colors": [
+          "B",
+          "U"
+        ],
+        "color_identity": [
+          "B",
+          "U"
+        ],
+        "keywords": [
+          "Flying"
+        ],
+        "oracle_text_sha256": "557d710193387b6ba755235337745df3325da8ecba79680585daa74044ca6260",
+        "reference_printing": {
+          "id": "d37cdd3e-4303-4391-aff4-4a543e65a836",
+          "set": "dgm",
+          "collector_number": "85",
+          "released_at": "2013-05-03"
+        }
+      }
+    },
+    {
+      "facts_sha256": "c8c8bc67942c47773810736220f31e1e2daa6efd13f09b69728533b34976ff5a",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+      "facts": {
+        "oracle_id": "ee3b72ac-35b6-45d0-bb50-5a5899b291b1",
+        "name": "Morgue Burst",
+        "layout": "normal",
+        "mana_cost": "{4}{B}{R}",
+        "cmc": 6.0,
+        "type_line": "Sorcery",
+        "colors": [
+          "B",
+          "R"
+        ],
+        "color_identity": [
+          "B",
+          "R"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "6c23ad01df55cb9928ef19549710eebd655ef08e3829796bd387f12d34e6f9ec",
+        "reference_printing": {
+          "id": "7b3c2909-87ab-4027-9b56-58a2abae3fa3",
+          "set": "dgm",
+          "collector_number": "86",
+          "released_at": "2013-05-03"
+        }
+      }
+    },
+    {
+      "facts_sha256": "53853bec011b48ad962e7f59737e6f52cebab0010b7bc4e4b53b5d631721d9f9",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+      "facts": {
+        "oracle_id": "f8dab16e-1d50-443e-9431-8b6f1cf61c9c",
+        "name": "Notion Thief",
+        "layout": "normal",
+        "mana_cost": "{2}{U}{B}",
+        "cmc": 4.0,
+        "type_line": "Creature — Human Rogue",
+        "power": "3",
+        "toughness": "1",
+        "colors": [
+          "B",
+          "U"
+        ],
+        "color_identity": [
+          "B",
+          "U"
+        ],
+        "keywords": [
+          "Flash"
+        ],
+        "oracle_text_sha256": "1935c22369c25450061fce97c4d27f6f4d0f911a955f14020cd6b571b1621f42",
+        "reference_printing": {
+          "id": "728e660b-ad8b-49d2-a7e5-6588e496519b",
+          "set": "dgm",
+          "collector_number": "88",
+          "released_at": "2013-05-03"
+        }
+      }
+    },
+    {
+      "facts_sha256": "9c9e98b640de5d137ccd36949b73634ee271848c9aae18b811e1a6c47b6c65d2",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+      "facts": {
+        "oracle_id": "f3be91ce-e99b-4a51-a0f7-a000fd9d0e14",
+        "name": "Obzedat's Aid",
+        "layout": "normal",
+        "mana_cost": "{3}{W}{B}",
+        "cmc": 5.0,
+        "type_line": "Sorcery",
+        "colors": [
+          "B",
+          "W"
+        ],
+        "color_identity": [
+          "B",
+          "W"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "8935f6a82cbe20d6cddd036e3dff75ec293abd097e352326ab4b211a47a475cb",
+        "reference_printing": {
+          "id": "b846ba99-81ba-424a-98eb-f9f69c40f984",
+          "set": "dgm",
+          "collector_number": "89",
+          "released_at": "2013-05-03"
+        }
+      }
+    },
+    {
+      "facts_sha256": "8fed4527198e3f5abdb1e91f18fbc9fc5a0e7821d953a4c87fa657b37f552605",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+      "facts": {
+        "oracle_id": "3673219d-d2b5-43ad-b0c8-58b583491158",
+        "name": "Plasm Capture",
+        "layout": "normal",
+        "mana_cost": "{G}{G}{U}{U}",
+        "cmc": 4.0,
+        "type_line": "Instant",
+        "colors": [
+          "G",
+          "U"
+        ],
+        "color_identity": [
+          "G",
+          "U"
+        ],
+        "keywords": [],
+        "produced_mana": [
+          "B",
+          "G",
+          "R",
+          "U",
+          "W"
+        ],
+        "oracle_text_sha256": "bb7e6f822da32a432412b8e1c94233de0ad3b0163d0bc2bcfe95bd07d6b6b0ac",
+        "reference_printing": {
+          "id": "0ffe8485-d5fb-47cc-af53-6e0fd062b7a2",
+          "set": "dgm",
+          "collector_number": "91",
+          "released_at": "2013-05-03"
+        }
+      }
+    },
+    {
+      "facts_sha256": "d11cc99d9ff0c23c18a2aa4803b72a57ff9ba5ac4850d22587862e16135e8341",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+      "facts": {
+        "oracle_id": "f5a95092-fb71-4b55-bc54-782bd1c603e1",
+        "name": "Pontiff of Blight",
+        "layout": "normal",
+        "mana_cost": "{4}{B}{B}",
+        "cmc": 6.0,
+        "type_line": "Creature — Zombie Cleric",
+        "power": "2",
+        "toughness": "7",
+        "colors": [
+          "B"
+        ],
+        "color_identity": [
+          "B"
+        ],
+        "keywords": [
+          "Extort"
+        ],
+        "oracle_text_sha256": "8b325e6a5ad88b39ef0408aa829d3a2fc15df1d2ca8698c17d0523f9cbbde58f",
+        "reference_printing": {
+          "id": "72e5291f-9281-4cb7-9158-54b7cb336b93",
+          "set": "dgm",
+          "collector_number": "27",
+          "released_at": "2013-05-03"
+        }
+      }
+    },
+    {
+      "facts_sha256": "21e1685b1741ee46d1d69b5118e4c07e02fbd7209c51119596ba3bfc2b578bcb",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+      "facts": {
+        "oracle_id": "8586169f-cb8c-4424-ba64-a7c1cc00680e",
+        "name": "Possibility Storm",
+        "layout": "normal",
+        "mana_cost": "{3}{R}{R}",
+        "cmc": 5.0,
+        "type_line": "Enchantment",
+        "colors": [
+          "R"
+        ],
+        "color_identity": [
+          "R"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "2e75ef44ce80c87a682b73bf775b1d623cec6d43e4456de68aa2fa8c4afc263d",
+        "reference_printing": {
+          "id": "858aa831-b491-4f1e-bb56-33eeca14771d",
+          "set": "dgm",
+          "collector_number": "34",
+          "released_at": "2013-05-03"
+        }
+      }
+    },
+    {
+      "facts_sha256": "4acf8891171ca5ef35f34ee6cfc2af03f07107ba7af5762a554f031286889f12",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+      "facts": {
+        "oracle_id": "c41e8a99-e4a8-4323-a59d-265266e29fa9",
+        "name": "Profit // Loss",
+        "layout": "split",
+        "mana_cost": "{1}{W} // {2}{B}",
+        "cmc": 5.0,
+        "type_line": "Instant // Instant",
+        "colors": [
+          "B",
+          "W"
+        ],
+        "color_identity": [
+          "B",
+          "W"
+        ],
+        "keywords": [
+          "Fuse"
+        ],
+        "card_faces": [
+          {
+            "name": "Profit",
+            "mana_cost": "{1}{W}",
+            "type_line": "Instant",
+            "oracle_text_sha256": "900ed4982dd7ea3ec71fc4666cf741ab69076152c097f08bec6738fc360eaf05"
+          },
+          {
+            "name": "Loss",
+            "mana_cost": "{2}{B}",
+            "type_line": "Instant",
+            "oracle_text_sha256": "c21c8900f3d899597d5a9b759e4b555ae3f761a322808d98ce74417d1b11159b"
+          }
+        ],
+        "reference_printing": {
+          "id": "0eb3ce46-ddd2-43b3-9e45-019ae91df686",
+          "set": "dgm",
+          "collector_number": "130",
+          "released_at": "2013-05-03"
+        }
+      }
+    },
+    {
+      "facts_sha256": "2b7ea385e847bf4dcae9d3be5dc5582819b3dd493e7249161369c7904e4b31c6",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+      "facts": {
+        "oracle_id": "88929ea9-900f-4dbb-b16c-cf3bad4e410c",
+        "name": "Progenitor Mimic",
+        "layout": "normal",
+        "mana_cost": "{4}{G}{U}",
+        "cmc": 6.0,
+        "type_line": "Creature — Shapeshifter",
+        "power": "0",
+        "toughness": "0",
+        "colors": [
+          "G",
+          "U"
+        ],
+        "color_identity": [
+          "G",
+          "U"
+        ],
+        "keywords": [],
+        "all_parts": [
+          {
+            "id": "3ad76314-b5d5-4353-86aa-e899e0d757a5",
+            "component": "combo_piece",
+            "name": "Progenitor Mimic",
+            "type_line": "Creature — Shapeshifter"
+          },
+          {
+            "id": "2115c141-f2fb-4bfd-a8b5-2943bad9f418",
+            "component": "token",
+            "name": "Copy",
+            "type_line": "Token"
+          }
+        ],
+        "oracle_text_sha256": "017b7aaf4033d55c786e6a3f63ef276e8426af1d57894455570515f9528a5249",
+        "reference_printing": {
+          "id": "3ad76314-b5d5-4353-86aa-e899e0d757a5",
+          "set": "dgm",
+          "collector_number": "92",
+          "released_at": "2013-05-03"
+        }
+      }
+    },
+    {
+      "facts_sha256": "4183fb841137b83b8ac501ac8b3c0fe782aff1ba1b4da6764af14cf56d326a9c",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+      "facts": {
+        "oracle_id": "2e0cd5a5-3aee-4b32-873a-e5a40bfba3e9",
+        "name": "Protect // Serve",
+        "layout": "split",
+        "mana_cost": "{2}{W} // {1}{U}",
+        "cmc": 5.0,
+        "type_line": "Instant // Instant",
+        "colors": [
+          "U",
+          "W"
+        ],
+        "color_identity": [
+          "U",
+          "W"
+        ],
+        "keywords": [
+          "Fuse"
+        ],
+        "card_faces": [
+          {
+            "name": "Protect",
+            "mana_cost": "{2}{W}",
+            "type_line": "Instant",
+            "oracle_text_sha256": "27d15edc04c9df26f7b0b1517705e04e552964f0365435a9affd54863582ba61"
+          },
+          {
+            "name": "Serve",
+            "mana_cost": "{1}{U}",
+            "type_line": "Instant",
+            "oracle_text_sha256": "6b33eb1cb993fc772feb601b24ba435075d13f59f4b736b5876a27c611da2dc1"
+          }
+        ],
+        "reference_printing": {
+          "id": "9b8acd7d-f3e2-4358-91ab-40901b68d64c",
+          "set": "dgm",
+          "collector_number": "131",
+          "released_at": "2013-05-03"
+        }
+      }
+    },
+    {
+      "facts_sha256": "138100499a76bcccc65698aa288a9b8fe83cd352548ec9e4956d130ca85bd1b0",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+      "facts": {
+        "oracle_id": "9b271430-f53d-42d6-a547-2f286dd9bcb6",
+        "name": "Putrefy",
+        "layout": "normal",
+        "mana_cost": "{1}{B}{G}",
+        "cmc": 3.0,
+        "type_line": "Instant",
+        "colors": [
+          "B",
+          "G"
+        ],
+        "color_identity": [
+          "B",
+          "G"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "ef9194337b0108d3b0a0f091dd76dba2018362b49c8428697bb86a7456c18139",
+        "reference_printing": {
+          "id": "0d43a0b6-2a5c-4959-96ee-6e570949dfed",
+          "set": "dgm",
+          "collector_number": "93",
+          "released_at": "2013-05-03"
+        }
+      }
+    },
+    {
+      "facts_sha256": "94c5ae077d01958d072c5580569b269a2c22b4c9fdd0322ac16dc09df55fe0c3",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+      "facts": {
+        "oracle_id": "a1e71473-3eba-4d29-87e2-7f14acab2ccd",
+        "name": "Pyrewild Shaman",
+        "layout": "normal",
+        "mana_cost": "{2}{R}",
+        "cmc": 3.0,
+        "type_line": "Creature — Goblin Shaman",
+        "power": "3",
+        "toughness": "1",
+        "colors": [
+          "R"
+        ],
+        "color_identity": [
+          "R"
+        ],
+        "keywords": [
+          "Bloodrush"
+        ],
+        "oracle_text_sha256": "6cabe93ecf4b7c9ad9ddf09f7d2017d27d9fbae70150f9b43b09fd988570687f",
+        "reference_printing": {
+          "id": "8c6f6e45-f613-420d-83d2-d93c643265ee",
+          "set": "dgm",
+          "collector_number": "36",
+          "released_at": "2013-05-03"
+        }
+      }
+    },
+    {
+      "facts_sha256": "959626fe80295325c1f4b6d53e40efb6c0b26d18547a219d9353a3034e472577",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+      "facts": {
+        "oracle_id": "0715167b-00b1-45a4-94a0-60d4097a1428",
+        "name": "Rakdos Drake",
+        "layout": "normal",
+        "mana_cost": "{2}{B}",
+        "cmc": 3.0,
+        "type_line": "Creature — Drake",
+        "power": "1",
+        "toughness": "2",
+        "colors": [
+          "B"
+        ],
+        "color_identity": [
+          "B"
+        ],
+        "keywords": [
+          "Flying",
+          "Unleash"
+        ],
+        "oracle_text_sha256": "181471c60c2f3110483581ffec69449e4c855cf3af0bfbabb9477e2a4b1e2ecb",
+        "reference_printing": {
+          "id": "b9c1bfd7-b8b2-4db7-9ea7-a2d643a83589",
+          "set": "dgm",
+          "collector_number": "28",
+          "released_at": "2013-05-03"
+        }
+      }
+    },
+    {
+      "facts_sha256": "eaf8ac2c1e208d5cb17a51b9854652abb5696a62e76c52e956e92dcc4befef76",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+      "facts": {
+        "oracle_id": "75ed6946-e7b1-4bf8-a05c-62a2ba5a6c79",
+        "name": "Ral Zarek",
+        "layout": "normal",
+        "mana_cost": "{2}{U}{R}",
+        "cmc": 4.0,
+        "type_line": "Legendary Planeswalker — Ral",
+        "loyalty": "4",
+        "colors": [
+          "R",
+          "U"
+        ],
+        "color_identity": [
+          "R",
+          "U"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "c13dbae919a40cb92fd14669b5b8626bb25c7772082f82397d1a05bbf9a6cfd8",
+        "reference_printing": {
+          "id": "fcdbb062-0b0b-4b4c-b4db-dd149f744baa",
+          "set": "dgm",
+          "collector_number": "94",
+          "released_at": "2013-05-03"
+        }
+      }
+    },
+    {
+      "facts_sha256": "b405a15b3c0dd09a79ba4d80a43e3da336ec894f8ebb8730f17d700d1096f4c9",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+      "facts": {
+        "oracle_id": "44c7c6bb-2592-4d7c-8485-1815093e70be",
+        "name": "Ready // Willing",
+        "layout": "split",
+        "mana_cost": "{1}{G}{W} // {1}{W}{B}",
+        "cmc": 6.0,
+        "type_line": "Instant // Instant",
+        "colors": [
+          "B",
+          "G",
+          "W"
+        ],
+        "color_identity": [
+          "B",
+          "G",
+          "W"
+        ],
+        "keywords": [
+          "Fuse"
+        ],
+        "card_faces": [
+          {
+            "name": "Ready",
+            "mana_cost": "{1}{G}{W}",
+            "type_line": "Instant",
+            "oracle_text_sha256": "6d34707b17650cec10133a4405fe60b73e24861f4b672459b09be488b6812995"
+          },
+          {
+            "name": "Willing",
+            "mana_cost": "{1}{W}{B}",
+            "type_line": "Instant",
+            "oracle_text_sha256": "f3b29af0539cad11460d8de73dc021242962f10676e3d6ca263a2f178b1029e2"
+          }
+        ],
+        "reference_printing": {
+          "id": "22081f95-dc8e-41ed-b609-b6a22ee5428b",
+          "set": "dgm",
+          "collector_number": "132",
+          "released_at": "2013-05-03"
+        }
+      }
+    },
+    {
+      "facts_sha256": "f9240873554146b3493c829686bcc8a24479d5b6e4bbbf929188087a2a2e66dd",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+      "facts": {
+        "oracle_id": "aa97eb3d-8b8d-418b-8615-839812d60fe0",
+        "name": "Reap Intellect",
+        "layout": "normal",
+        "mana_cost": "{X}{2}{U}{B}",
+        "cmc": 4.0,
+        "type_line": "Sorcery",
+        "colors": [
+          "B",
+          "U"
+        ],
+        "color_identity": [
+          "B",
+          "U"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "914017c6a6ff7fe99a44009bbbf8cb30bb0029898b98b7f9b22b44d36f9a5cba",
+        "reference_printing": {
+          "id": "c6297df2-c67a-4054-9617-5c6202c76de8",
+          "set": "dgm",
+          "collector_number": "95",
+          "released_at": "2013-05-03"
+        }
+      }
+    },
+    {
+      "facts_sha256": "c359b9a7693ab1557b0886b5b6aa029de1c5b21322bf7c1532c188f470aae323",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+      "facts": {
+        "oracle_id": "3966bd03-a98e-43b6-a0c0-10d4d81c173c",
+        "name": "Render Silent",
+        "layout": "normal",
+        "mana_cost": "{W}{U}{U}",
+        "cmc": 3.0,
+        "type_line": "Instant",
+        "colors": [
+          "U",
+          "W"
+        ],
+        "color_identity": [
+          "U",
+          "W"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "289d282cebdf358e37417a94a7eddc67993fef1df617f124a06d6694af810990",
+        "reference_printing": {
+          "id": "e3f3d6e4-0abe-4042-a7f6-0395683e8582",
+          "set": "dgm",
+          "collector_number": "96",
+          "released_at": "2013-05-03"
+        }
+      }
+    },
+    {
+      "facts_sha256": "e3766e40cd91c894443b624652fec467efd91c9b663265f78d4ac0466f4359b2",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+      "facts": {
+        "oracle_id": "7b7e622c-815a-44a0-88ff-62bbe8dd5582",
+        "name": "Renegade Krasis",
+        "layout": "normal",
+        "mana_cost": "{1}{G}{G}",
+        "cmc": 3.0,
+        "type_line": "Creature — Beast Mutant",
+        "power": "3",
+        "toughness": "2",
+        "colors": [
+          "G"
+        ],
+        "color_identity": [
+          "G"
+        ],
+        "keywords": [
+          "Evolve"
+        ],
+        "oracle_text_sha256": "4298fb7517341aaaf9195decf4602b284e93c2f578724876d5ef68a6af2fed4e",
+        "reference_printing": {
+          "id": "23b68921-0c34-4d92-83c3-21542f62c7f6",
+          "set": "dgm",
+          "collector_number": "47",
+          "released_at": "2013-05-03"
+        }
+      }
+    },
+    {
+      "facts_sha256": "5079b321d482a826a4e5ec87010c29711ffbec57f0ef0ef3d9797b5695481913",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+      "facts": {
+        "oracle_id": "c854f9e8-6a1c-4515-9912-3847978bf5d5",
+        "name": "Renounce the Guilds",
+        "layout": "normal",
+        "mana_cost": "{1}{W}",
+        "cmc": 2.0,
+        "type_line": "Instant",
+        "colors": [
+          "W"
+        ],
+        "color_identity": [
+          "W"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "a8429cab436df1ae7033d8fe5cff0c56fb7eadd681fb01551d2325d5e12bd286",
+        "reference_printing": {
+          "id": "bc9acc14-24e0-4c03-a09a-2afee351f2cc",
+          "set": "dgm",
+          "collector_number": "5",
+          "released_at": "2013-05-03"
+        }
+      }
+    },
+    {
+      "facts_sha256": "61c223942b6cf497f1880d5ec65aef0a5efb6adffc5d89e6475aa48e45e7e963",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+      "facts": {
+        "oracle_id": "aeca0661-8b71-4085-81e9-bb0884fc9831",
+        "name": "Restore the Peace",
+        "layout": "normal",
+        "mana_cost": "{1}{W}{U}",
+        "cmc": 3.0,
+        "type_line": "Instant",
+        "colors": [
+          "U",
+          "W"
+        ],
+        "color_identity": [
+          "U",
+          "W"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "9e78c553ebf760e956922467443c0c918459a42398801d281666c765b46a40e4",
+        "reference_printing": {
+          "id": "105902f6-99d0-4bee-9dfd-87a92ac04d91",
+          "set": "dgm",
+          "collector_number": "97",
+          "released_at": "2013-05-03"
+        }
+      }
+    },
+    {
+      "facts_sha256": "c42cebcc988e02f4536294feaa28d5b20bb8e672e0ead1da7123e0d2668c7404",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+      "facts": {
+        "oracle_id": "f7b2c135-1b99-4b69-89d9-3fef25b509d4",
+        "name": "Rot Farm Skeleton",
+        "layout": "normal",
+        "mana_cost": "{2}{B}{G}",
+        "cmc": 4.0,
+        "type_line": "Creature — Plant Skeleton",
+        "power": "4",
+        "toughness": "1",
+        "colors": [
+          "B",
+          "G"
+        ],
+        "color_identity": [
+          "B",
+          "G"
+        ],
+        "keywords": [
+          "Mill"
+        ],
+        "oracle_text_sha256": "e7610c039fc8a298f0413b1ea9e2ba7db99ec50cf2ea738a6871760bd9e7626a",
+        "reference_printing": {
+          "id": "ef5af2dd-75c7-402c-be9a-3d0d4290520c",
+          "set": "dgm",
+          "collector_number": "98",
+          "released_at": "2013-05-03"
+        }
+      }
+    },
+    {
+      "facts_sha256": "febd5d8fe28dfc4ea7228dc700f476dd7783171c6a2b3b5cab0dcaaf48c9b9a3",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+      "facts": {
+        "oracle_id": "185db9c7-3936-473c-9220-ae255527aaf9",
+        "name": "Rubblebelt Maaka",
+        "layout": "normal",
+        "mana_cost": "{3}{R}",
+        "cmc": 4.0,
+        "type_line": "Creature — Cat",
+        "power": "3",
+        "toughness": "3",
+        "colors": [
+          "R"
+        ],
+        "color_identity": [
+          "R"
+        ],
+        "keywords": [
+          "Bloodrush"
+        ],
+        "oracle_text_sha256": "8c5ec06c78fa912da72899a63a34699c1704f53b4545c109ecdb5bfe052e5ac7",
+        "reference_printing": {
+          "id": "bc802d62-6559-45b9-ad11-de5887aece2b",
+          "set": "dgm",
+          "collector_number": "38",
+          "released_at": "2013-05-03"
+        }
+      }
+    },
+    {
+      "facts_sha256": "d50676088d0eed1975747ce9367287ac866e3016c6856aeedeb62d5cee597e22",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+      "facts": {
+        "oracle_id": "6ed13a89-4284-4c01-8099-75e2d68c8c63",
+        "name": "Ruric Thar, the Unbowed",
+        "layout": "normal",
+        "mana_cost": "{4}{R}{G}",
+        "cmc": 6.0,
+        "type_line": "Legendary Creature — Ogre Warrior",
+        "power": "6",
+        "toughness": "6",
+        "colors": [
+          "G",
+          "R"
+        ],
+        "color_identity": [
+          "G",
+          "R"
+        ],
+        "keywords": [
+          "Reach",
+          "Vigilance"
+        ],
+        "oracle_text_sha256": "05a2b57c9cc3eb0551be0312e95b721a4d7d9d9547c54a9b56161836168002a8",
+        "reference_printing": {
+          "id": "84dd3586-7c3b-4f9c-a1eb-7745b75339b0",
+          "set": "dgm",
+          "collector_number": "99",
+          "released_at": "2013-05-03"
+        }
+      }
+    },
+    {
+      "facts_sha256": "c8b1a0569dd036ecd05721f116ed67680420e51127ee460b7a03d6dcabec3833",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+      "facts": {
+        "oracle_id": "fa8e5291-1a50-4c05-820c-8ae756364d33",
+        "name": "Savageborn Hydra",
+        "layout": "normal",
+        "mana_cost": "{X}{R}{G}",
+        "cmc": 2.0,
+        "type_line": "Creature — Hydra",
+        "power": "0",
+        "toughness": "0",
+        "colors": [
+          "G",
+          "R"
+        ],
+        "color_identity": [
+          "G",
+          "R"
+        ],
+        "keywords": [
+          "Double strike"
+        ],
+        "oracle_text_sha256": "68c79e6d4f028f9cf580b97148b4b0cf1160a177718d06ac874fd6d967d9e6bf",
+        "reference_printing": {
+          "id": "2f2b73cd-6179-4885-9d92-1782d0b492c1",
+          "set": "dgm",
+          "collector_number": "100",
+          "released_at": "2013-05-03"
+        }
+      }
+    },
+    {
+      "facts_sha256": "a01da6f7bdecec3d89f5535b941b21eade9bd01ed7a87f9a09f379b3ab4408a8",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+      "facts": {
+        "oracle_id": "1c2c2329-fdae-4894-a43f-41fd91cfd2a8",
+        "name": "Scab-Clan Giant",
+        "layout": "normal",
+        "mana_cost": "{4}{R}{G}",
+        "cmc": 6.0,
+        "type_line": "Creature — Giant Warrior",
+        "power": "4",
+        "toughness": "5",
+        "colors": [
+          "G",
+          "R"
+        ],
+        "color_identity": [
+          "G",
+          "R"
+        ],
+        "keywords": [
+          "Fight"
+        ],
+        "oracle_text_sha256": "00b5a3b89faf4118eeb1b86ed7bec0b14a4c44d535dd22115db8cf9f5f99db52",
+        "reference_printing": {
+          "id": "a8e360ae-4c78-47a9-81d4-1849cfa518b7",
+          "set": "dgm",
+          "collector_number": "101",
+          "released_at": "2013-05-03"
+        }
+      }
+    },
+    {
+      "facts_sha256": "608c6d8e4e2d67d572f93c07137b27e7ac7178b5a4bfc74a587d8df41f44dd98",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+      "facts": {
+        "oracle_id": "a34c4d5c-6ecb-4da2-8734-a2f3d35cfe8b",
+        "name": "Scion of Vitu-Ghazi",
+        "layout": "normal",
+        "mana_cost": "{3}{W}{W}",
+        "cmc": 5.0,
+        "type_line": "Creature — Elemental",
+        "power": "4",
+        "toughness": "4",
+        "colors": [
+          "W"
+        ],
+        "color_identity": [
+          "W"
+        ],
+        "keywords": [
+          "Populate"
+        ],
+        "all_parts": [
+          {
+            "id": "3cd20865-0a9a-4a72-92f9-77c8d6384b46",
+            "component": "combo_piece",
+            "name": "Scion of Vitu-Ghazi",
+            "type_line": "Creature — Elemental"
+          },
+          {
+            "id": "456832f6-60b5-46d7-b37e-4fb44e60e792",
+            "component": "token",
+            "name": "Bird",
+            "type_line": "Token Creature — Bird"
+          }
+        ],
+        "oracle_text_sha256": "ecd0bce99a8e0f6684003ed1ef5bb87aee610e955887d420ddcd277a58fb939b",
+        "reference_printing": {
+          "id": "3cd20865-0a9a-4a72-92f9-77c8d6384b46",
+          "set": "dgm",
+          "collector_number": "7",
+          "released_at": "2013-05-03"
+        }
+      }
+    },
+    {
+      "facts_sha256": "5b555d68478b423e41300766143859c381c46ed49a289393f8b5dcf2abff9ce4",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+      "facts": {
+        "oracle_id": "0441a901-31ce-419f-a898-e9a9ad4ab351",
+        "name": "Showstopper",
+        "layout": "normal",
+        "mana_cost": "{1}{B}{R}",
+        "cmc": 3.0,
+        "type_line": "Instant",
+        "colors": [
+          "B",
+          "R"
+        ],
+        "color_identity": [
+          "B",
+          "R"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "336762d6f5eead2d5db0da76e44095fb012218eada33319c8b091a7913063dee",
+        "reference_printing": {
+          "id": "2fd1f68b-3f16-484e-95c9-5cfa8da218c9",
+          "set": "dgm",
+          "collector_number": "102",
+          "released_at": "2013-05-03"
+        }
+      }
+    },
+    {
+      "facts_sha256": "ebe6a2e4e71e294c4307e7b676e4b2186ad79411c6a2ea8ea2c35d10fc44662d",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+      "facts": {
+        "oracle_id": "6bef2904-1ebe-4e7e-879a-79f4968174fb",
+        "name": "Sin Collector",
+        "layout": "normal",
+        "mana_cost": "{1}{W}{B}",
+        "cmc": 3.0,
+        "type_line": "Creature — Human Cleric",
+        "power": "2",
+        "toughness": "1",
+        "colors": [
+          "B",
+          "W"
+        ],
+        "color_identity": [
+          "B",
+          "W"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "0dea398aa43400939398cc273fa4010292dc47aca1a9bc9b0d1b810a3cb23aa1",
+        "reference_printing": {
+          "id": "305a3feb-df49-486c-a3b4-ff2721d60019",
+          "set": "dgm",
+          "collector_number": "103",
+          "released_at": "2013-05-03"
+        }
+      }
+    },
+    {
+      "facts_sha256": "b90324a0ca271d2f0177df7d6200d8352a0172ecc698e4fd561b6944b92c683e",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+      "facts": {
+        "oracle_id": "6ee431f3-64ec-4015-8f5a-9c2ac6004ebd",
+        "name": "Sinister Possession",
+        "layout": "normal",
+        "mana_cost": "{B}",
+        "cmc": 1.0,
+        "type_line": "Enchantment — Aura",
+        "colors": [
+          "B"
+        ],
+        "color_identity": [
+          "B"
+        ],
+        "keywords": [
+          "Enchant"
+        ],
+        "oracle_text_sha256": "c2585d06cdfae1f013273f95c2dcaa1a6bbe8a9cce2404dd755528c71c07442b",
+        "reference_printing": {
+          "id": "7f54c15b-fec0-49a6-8a49-d1af4eeee40e",
+          "set": "dgm",
+          "collector_number": "29",
+          "released_at": "2013-05-03"
+        }
+      }
+    },
+    {
+      "facts_sha256": "bfb2f2b4ff1aea82367a7a69feabc48caa35445d609e9d9045f00d08c709e969",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+      "facts": {
+        "oracle_id": "b55d8cd6-037d-4d7c-90ec-51249d34b02e",
+        "name": "Sire of Insanity",
+        "layout": "normal",
+        "mana_cost": "{4}{B}{R}",
+        "cmc": 6.0,
+        "type_line": "Creature — Demon",
+        "power": "6",
+        "toughness": "4",
+        "colors": [
+          "B",
+          "R"
+        ],
+        "color_identity": [
+          "B",
+          "R"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "fa33ea783431da0743509efd94b3c56baaa1748dc007ac5ff806607924fa7026",
+        "reference_printing": {
+          "id": "3665cfb7-51b6-4083-8eae-fbd3fa6c3554",
+          "set": "dgm",
+          "collector_number": "104",
+          "released_at": "2013-05-03"
+        }
+      }
+    },
+    {
+      "facts_sha256": "74d5a447e7d29e11f11fe707f3a529686ffebbdb4436364ba56ebe156715cf3c",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+      "facts": {
+        "oracle_id": "153a4c11-e75f-46d7-b684-17d500ea13e6",
+        "name": "Skylasher",
+        "layout": "normal",
+        "mana_cost": "{1}{G}",
+        "cmc": 2.0,
+        "type_line": "Creature — Insect",
+        "power": "2",
+        "toughness": "2",
+        "colors": [
+          "G"
+        ],
+        "color_identity": [
+          "G"
+        ],
+        "keywords": [
+          "Reach",
+          "Protection",
+          "Flash"
+        ],
+        "oracle_text_sha256": "3b2f4f9fce38a840e69e35239136e58fa3971bf97d05dd10fd122ade2a7e1dc8",
+        "reference_printing": {
+          "id": "4f4c2069-deb1-4e56-8069-170c4f495944",
+          "set": "dgm",
+          "collector_number": "49",
+          "released_at": "2013-05-03"
+        }
+      }
+    },
+    {
+      "facts_sha256": "b634c04853b7245584ec66376a5cf6ffe91a2a1cb32ebf484c31af6b16400890",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+      "facts": {
+        "oracle_id": "0e741c79-5ea4-457d-a7d3-b11154459246",
+        "name": "Species Gorger",
+        "layout": "normal",
+        "mana_cost": "{3}{G}{U}",
+        "cmc": 5.0,
+        "type_line": "Creature — Frog Beast",
+        "power": "6",
+        "toughness": "6",
+        "colors": [
+          "G",
+          "U"
+        ],
+        "color_identity": [
+          "G",
+          "U"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "89f607fbbf603692a45e130e1491e7d6837e58da412ae3cb64689d9708d5eba0",
+        "reference_printing": {
+          "id": "e0087a98-55cf-4c8b-a180-fb0d9c336eb2",
+          "set": "dgm",
+          "collector_number": "105",
+          "released_at": "2013-05-03"
+        }
+      }
+    },
+    {
+      "facts_sha256": "d52488ef32812890eac588489dc034dbd34372f8ec7230b3500d2f90e23f99db",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+      "facts": {
+        "oracle_id": "8951d797-6356-4f27-a6de-e013216274d6",
+        "name": "Tajic, Blade of the Legion",
+        "layout": "normal",
+        "mana_cost": "{2}{R}{W}",
+        "cmc": 4.0,
+        "type_line": "Legendary Creature — Human Soldier",
+        "power": "2",
+        "toughness": "2",
+        "colors": [
+          "R",
+          "W"
+        ],
+        "color_identity": [
+          "R",
+          "W"
+        ],
+        "keywords": [
+          "Indestructible",
+          "Battalion"
+        ],
+        "oracle_text_sha256": "45e3e1957eb52e8409147a0da875d31f6f79180b1435e7e7cd4089c79fc27918",
+        "reference_printing": {
+          "id": "be5717c1-338e-446c-aa7e-93e79e4abb72",
+          "set": "dgm",
+          "collector_number": "107",
+          "released_at": "2013-05-03"
+        }
+      }
+    },
+    {
+      "facts_sha256": "a677db09ced76005a5ba0db0c1261162587916378641a498901775ff5da349a4",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+      "facts": {
+        "oracle_id": "98b283dc-96a6-45a3-8a3f-11458497f358",
+        "name": "Teysa, Envoy of Ghosts",
+        "layout": "normal",
+        "mana_cost": "{5}{W}{B}",
+        "cmc": 7.0,
+        "type_line": "Legendary Creature — Human Advisor",
+        "power": "4",
+        "toughness": "4",
+        "colors": [
+          "B",
+          "W"
+        ],
+        "color_identity": [
+          "B",
+          "W"
+        ],
+        "keywords": [
+          "Vigilance",
+          "Protection"
+        ],
+        "all_parts": [
+          {
+            "id": "ef77c8eb-aa24-46d5-8036-6651c7602383",
+            "component": "token",
+            "name": "Spirit",
+            "type_line": "Token Creature — Spirit"
+          },
+          {
+            "id": "cbd8183c-6967-4332-b822-02b82c14ef2d",
+            "component": "combo_piece",
+            "name": "Teysa, Envoy of Ghosts",
+            "type_line": "Legendary Creature — Human Advisor"
+          }
+        ],
+        "oracle_text_sha256": "491cf43b1ebdb3643eed36d042b2e8f7727f06ff113e4dee7018c7ac1e474a6e",
+        "reference_printing": {
+          "id": "cbd8183c-6967-4332-b822-02b82c14ef2d",
+          "set": "dgm",
+          "collector_number": "108",
+          "released_at": "2013-05-03"
+        }
+      }
+    },
+    {
+      "facts_sha256": "8d8ce5d05a3ed3b9bced09974853786f512e9347363577a59263d3bcd707f41b",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+      "facts": {
+        "oracle_id": "8778ddbe-9aba-4a45-a22a-5453fefef952",
+        "name": "Thrashing Mossdog",
+        "layout": "normal",
+        "mana_cost": "{3}{G}",
+        "cmc": 4.0,
+        "type_line": "Creature — Plant Dog",
+        "power": "3",
+        "toughness": "3",
+        "colors": [
+          "G"
+        ],
+        "color_identity": [
+          "G"
+        ],
+        "keywords": [
+          "Scavenge",
+          "Reach"
+        ],
+        "oracle_text_sha256": "dfca9a81c6b551175f920e6aa5bcddb1a07295e462b83dc1b77c3d7cc146b45c",
+        "reference_printing": {
+          "id": "ffd0d63a-d947-4ce4-8e34-5c1521955b18",
+          "set": "dgm",
+          "collector_number": "50",
+          "released_at": "2013-05-03"
+        }
+      }
+    },
+    {
+      "facts_sha256": "17421870fc11764d7190c381706102bff65d94a94b4de81cd684ce6b7afd3f78",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+      "facts": {
+        "oracle_id": "97759579-b676-46e8-b566-fcad10751920",
+        "name": "Toil // Trouble",
+        "layout": "split",
+        "mana_cost": "{2}{B} // {2}{R}",
+        "cmc": 6.0,
+        "type_line": "Sorcery // Sorcery",
+        "colors": [
+          "B",
+          "R"
+        ],
+        "color_identity": [
+          "B",
+          "R"
+        ],
+        "keywords": [
+          "Fuse"
+        ],
+        "card_faces": [
+          {
+            "name": "Toil",
+            "mana_cost": "{2}{B}",
+            "type_line": "Sorcery",
+            "oracle_text_sha256": "03a45b5041ee05ee8b7c8da12802c630da086404ed064b03600ef0491dd05eba"
+          },
+          {
+            "name": "Trouble",
+            "mana_cost": "{2}{R}",
+            "type_line": "Sorcery",
+            "oracle_text_sha256": "fe173714970e67ae2147d9170c4ab7f6b36b850cdfc0ffc10f3d519308bba249"
+          }
+        ],
+        "reference_printing": {
+          "id": "15bb3454-e3bb-4af9-9e93-461e210c26b7",
+          "set": "dgm",
+          "collector_number": "133",
+          "released_at": "2013-05-03"
+        }
+      }
+    },
+    {
+      "facts_sha256": "e450c1c8abac45fa294f4163ffc8f26819cbe32a15f4d5d3379e12d6cd9442dc",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+      "facts": {
+        "oracle_id": "3b5b926b-ee8f-4c7a-8737-1de7d18ca60d",
+        "name": "Trait Doctoring",
+        "layout": "normal",
+        "mana_cost": "{U}",
+        "cmc": 1.0,
+        "type_line": "Sorcery",
+        "colors": [
+          "U"
+        ],
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [
+          "Cipher"
+        ],
+        "oracle_text_sha256": "bc585ec78fbf8b9961f296402422e6b58a6a57b2f99a5d31d67724f29490b6b1",
+        "reference_printing": {
+          "id": "e21a7981-5940-4b75-907f-7600a742f946",
+          "set": "dgm",
+          "collector_number": "18",
+          "released_at": "2013-05-03"
+        }
+      }
+    },
+    {
+      "facts_sha256": "5dc7cffbc1c6a3adab99f8c0b1588244111783ab99d03eb9bbeb84641ae28942",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+      "facts": {
+        "oracle_id": "874e0b54-bc24-4887-abe1-1ecfd3a3abae",
+        "name": "Trostani's Summoner",
+        "layout": "normal",
+        "mana_cost": "{5}{G}{W}",
+        "cmc": 7.0,
+        "type_line": "Creature — Elf Shaman",
+        "power": "1",
+        "toughness": "1",
+        "colors": [
+          "G",
+          "W"
+        ],
+        "color_identity": [
+          "G",
+          "W"
+        ],
+        "keywords": [],
+        "all_parts": [
+          {
+            "id": "f4035134-a162-4651-86c5-ae006b6e0e20",
+            "component": "token",
+            "name": "Knight",
+            "type_line": "Token Creature — Knight"
+          },
+          {
+            "id": "1921fa4e-2256-4ef1-b2fe-874f9fbbcdf3",
+            "component": "combo_piece",
+            "name": "Trostani's Summoner",
+            "type_line": "Creature — Elf Shaman"
+          },
+          {
+            "id": "d3f65365-03a7-48a4-9e9e-018330966124",
+            "component": "token",
+            "name": "Rhino",
+            "type_line": "Token Creature — Rhino"
+          },
+          {
+            "id": "5f657b65-67fc-4b7d-bc9e-840190f69362",
+            "component": "token",
+            "name": "Centaur",
+            "type_line": "Token Creature — Centaur"
+          }
+        ],
+        "oracle_text_sha256": "d9e64c424445572b0239e8a5a03b302e2a92f8d1f16418f9969d93a6b16a69df",
+        "reference_printing": {
+          "id": "1921fa4e-2256-4ef1-b2fe-874f9fbbcdf3",
+          "set": "dgm",
+          "collector_number": "110",
+          "released_at": "2013-05-03"
+        }
+      }
+    },
+    {
+      "facts_sha256": "f72a6bd77848334b505d019cbb697bdf47ce095f67ce0760d3e3d22ca3255538",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+      "facts": {
+        "oracle_id": "41841bbf-1c51-494b-b299-c997cce88e44",
+        "name": "Turn // Burn",
+        "layout": "split",
+        "mana_cost": "{2}{U} // {1}{R}",
+        "cmc": 5.0,
+        "type_line": "Instant // Instant",
+        "colors": [
+          "R",
+          "U"
+        ],
+        "color_identity": [
+          "R",
+          "U"
+        ],
+        "keywords": [
+          "Fuse"
+        ],
+        "card_faces": [
+          {
+            "name": "Turn",
+            "mana_cost": "{2}{U}",
+            "type_line": "Instant",
+            "oracle_text_sha256": "3bddb36c2919dc519960013731dd29dd551e8472129ebd914d8ed19ea5f04b70"
+          },
+          {
+            "name": "Burn",
+            "mana_cost": "{1}{R}",
+            "type_line": "Instant",
+            "oracle_text_sha256": "4bb29a832b508d2a2a2263f29d969973a559673559839a8760da37639a595dae"
+          }
+        ],
+        "reference_printing": {
+          "id": "8d7fdd59-6d76-4a0c-ac75-816345ef4a39",
+          "set": "dgm",
+          "collector_number": "134",
+          "released_at": "2013-05-03"
+        }
+      }
+    },
+    {
+      "facts_sha256": "845fa52707c1493a5e331f048a3ccf94cb2e582832b86ea65af0c4562127e1f9",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+      "facts": {
+        "oracle_id": "b6b83b88-0660-4227-895e-78ac43d01b66",
+        "name": "Varolz, the Scar-Striped",
+        "layout": "normal",
+        "mana_cost": "{1}{B}{G}",
+        "cmc": 3.0,
+        "type_line": "Legendary Creature — Troll Warrior",
+        "power": "2",
+        "toughness": "2",
+        "colors": [
+          "B",
+          "G"
+        ],
+        "color_identity": [
+          "B",
+          "G"
+        ],
+        "keywords": [
+          "Regenerate"
+        ],
+        "oracle_text_sha256": "14b07f52b15494891850131ce0b9286388fd2a3951a0a0ed2f06bb8b77345995",
+        "reference_printing": {
+          "id": "4c3ae3db-c14a-4ffc-805c-a3a51da9370d",
+          "set": "dgm",
+          "collector_number": "112",
+          "released_at": "2013-05-03"
+        }
+      }
+    },
+    {
+      "facts_sha256": "0f05b7588976ccea8329ad45ea6561d2885b127af290b643fb83bc3b581ccf57",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+      "facts": {
+        "oracle_id": "5cbbb3f3-63a4-4983-81ea-8c405b10e63f",
+        "name": "Voice of Resurgence",
+        "layout": "normal",
+        "mana_cost": "{G}{W}",
+        "cmc": 2.0,
+        "type_line": "Creature — Elemental",
+        "power": "2",
+        "toughness": "2",
+        "colors": [
+          "G",
+          "W"
+        ],
+        "color_identity": [
+          "G",
+          "W"
+        ],
+        "keywords": [],
+        "all_parts": [
+          {
+            "id": "07246783-d475-4f61-99ac-e2b574072349",
+            "component": "combo_piece",
+            "name": "Voice of Resurgence",
+            "type_line": "Creature — Elemental"
+          },
+          {
+            "id": "5bfb1440-d4c1-42cf-a777-ee1644dbbac7",
+            "component": "token",
+            "name": "Elemental",
+            "type_line": "Token Creature — Elemental"
+          }
+        ],
+        "oracle_text_sha256": "9fac095bfc9d18ae010941214955b9d22b3ee57ce6e77734d4eec02790595b70",
+        "reference_printing": {
+          "id": "07246783-d475-4f61-99ac-e2b574072349",
+          "set": "dgm",
+          "collector_number": "114",
+          "released_at": "2013-05-03"
+        }
+      }
+    },
+    {
+      "facts_sha256": "8ed85c58743f8003b5a1a5d00d453a2943fa666d2f6f4b5f20c6f6f327c6a2be",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+      "facts": {
+        "oracle_id": "3001f971-c4db-4176-89b5-e7f4a8890c0f",
+        "name": "Vorel of the Hull Clade",
+        "layout": "normal",
+        "mana_cost": "{1}{G}{U}",
+        "cmc": 3.0,
+        "type_line": "Legendary Creature — Human Merfolk",
+        "power": "1",
+        "toughness": "4",
+        "colors": [
+          "G",
+          "U"
+        ],
+        "color_identity": [
+          "G",
+          "U"
+        ],
+        "keywords": [
+          "Double"
+        ],
+        "oracle_text_sha256": "3c4928012698269d984cfeca666e10692257d11e608746f3be4b1024580a5251",
+        "reference_printing": {
+          "id": "db0665d4-d974-4d5e-ba29-7bf40cbbe29c",
+          "set": "dgm",
+          "collector_number": "115",
+          "released_at": "2013-05-03"
+        }
+      }
+    },
+    {
+      "facts_sha256": "77bbad57b2e265c87348aedf44d5704360db8dc45b459cae96edb34a3b65ed66",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+      "facts": {
+        "oracle_id": "211868ca-662b-4054-bf50-c9e16bb58c49",
+        "name": "Wake the Reflections",
+        "layout": "normal",
+        "mana_cost": "{W}",
+        "cmc": 1.0,
+        "type_line": "Sorcery",
+        "colors": [
+          "W"
+        ],
+        "color_identity": [
+          "W"
+        ],
+        "keywords": [
+          "Populate"
+        ],
+        "oracle_text_sha256": "381da6f6ab355446903b9cad42aa990319209b2aeabc58a8b77dc2d492e0002c",
+        "reference_printing": {
+          "id": "3db0074c-95cf-4d15-8fe1-7282803ec757",
+          "set": "dgm",
+          "collector_number": "10",
+          "released_at": "2013-05-03"
+        }
+      }
+    },
+    {
+      "facts_sha256": "d5a780fdec68f90c2a8472422c0d930d96ecbbecdf3a919937ccd4502eec5823",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+      "facts": {
+        "oracle_id": "b1ea88f5-162b-4f08-bec3-be1f06dec392",
+        "name": "Warleader's Helix",
+        "layout": "normal",
+        "mana_cost": "{2}{R}{W}",
+        "cmc": 4.0,
+        "type_line": "Instant",
+        "colors": [
+          "R",
+          "W"
+        ],
+        "color_identity": [
+          "R",
+          "W"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "dbe0000ddae3ca29ed5eb823f6771d02d6b0c3fa933b5ebf76c31c8ae5fa8e42",
+        "reference_printing": {
+          "id": "81e474ac-54f7-43f9-8af9-2f1adf258b15",
+          "set": "dgm",
+          "collector_number": "116",
+          "released_at": "2013-05-03"
+        }
+      }
+    },
+    {
+      "facts_sha256": "bf4d16ec9f16bd509edcc0d01d60fe2d55d0290f836e3349a42fc60f8db5723a",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+      "facts": {
+        "oracle_id": "f45fdef0-15b1-472b-9485-465c49a48a85",
+        "name": "Warped Physique",
+        "layout": "normal",
+        "mana_cost": "{U}{B}",
+        "cmc": 2.0,
+        "type_line": "Instant",
+        "colors": [
+          "B",
+          "U"
+        ],
+        "color_identity": [
+          "B",
+          "U"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "f3c8749af1603cf49cab982f8bddc7697cc224df25e640c1f1bb9b3449b44483",
+        "reference_printing": {
+          "id": "134802b2-7c5c-4eda-a879-b29bc06faaed",
+          "set": "dgm",
+          "collector_number": "117",
+          "released_at": "2013-05-03"
+        }
+      }
+    },
+    {
+      "facts_sha256": "4a7ae71d83291a2dd25f1cbe219da70b32ee531ab678e14ae64b0082a828e93a",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+      "facts": {
+        "oracle_id": "2c46bc05-1133-4eaf-8865-eb8a1d880bd9",
+        "name": "Weapon Surge",
+        "layout": "normal",
+        "mana_cost": "{R}",
+        "cmc": 1.0,
+        "type_line": "Instant",
+        "colors": [
+          "R"
+        ],
+        "color_identity": [
+          "R"
+        ],
+        "keywords": [
+          "Overload"
+        ],
+        "oracle_text_sha256": "8c000ad33971710acf24b3a951396e05c8321e3c11088df3415ebc9b3e5998f9",
+        "reference_printing": {
+          "id": "f28df164-8bff-4428-b7dd-2974c288f1d3",
+          "set": "dgm",
+          "collector_number": "40",
+          "released_at": "2013-05-03"
+        }
+      }
+    },
+    {
+      "facts_sha256": "65b82aa4557c9706e82a7439cc70e618d0349a2924e8ce8e3e6a13b9231a0196",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+      "facts": {
+        "oracle_id": "9842734c-1eac-4509-a731-4c22017ae586",
+        "name": "Wear // Tear",
+        "layout": "split",
+        "mana_cost": "{1}{R} // {W}",
+        "cmc": 3.0,
+        "type_line": "Instant // Instant",
+        "colors": [
+          "R",
+          "W"
+        ],
+        "color_identity": [
+          "R",
+          "W"
+        ],
+        "keywords": [
+          "Fuse"
+        ],
+        "card_faces": [
+          {
+            "name": "Wear",
+            "mana_cost": "{1}{R}",
+            "type_line": "Instant",
+            "oracle_text_sha256": "9bff5bf903ae316039af230b1a7a19633569c224219eaa9c7bf4ad43d28bd011"
+          },
+          {
+            "name": "Tear",
+            "mana_cost": "{W}",
+            "type_line": "Instant",
+            "oracle_text_sha256": "ee91fff1399b88c25872bd9a994f56a615c55e18451493e4337561d2e761a560"
+          }
+        ],
+        "reference_printing": {
+          "id": "d169a3b2-18ae-4414-98ef-d879676fdcc0",
+          "set": "dgm",
+          "collector_number": "135",
+          "released_at": "2013-05-03"
+        }
+      }
+    },
+    {
+      "facts_sha256": "5b8863a0f78a1061dc28fdd3a16eb64ff34ddf56a4f3ea22af8d88d728734ba0",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+      "facts": {
+        "oracle_id": "e5b11e43-fc7c-4cea-a44a-8af3f124e29e",
+        "name": "Woodlot Crawler",
+        "layout": "normal",
+        "mana_cost": "{U}{B}",
+        "cmc": 2.0,
+        "type_line": "Creature — Insect",
+        "power": "2",
+        "toughness": "1",
+        "colors": [
+          "B",
+          "U"
+        ],
+        "color_identity": [
+          "B",
+          "U"
+        ],
+        "keywords": [
+          "Landwalk",
+          "Protection",
+          "Forestwalk"
+        ],
+        "oracle_text_sha256": "c5fd88df0bb14ea2774f9c63a196ecffdc1ec95372109fefe22d28186517dd16",
+        "reference_printing": {
+          "id": "11f1e6fe-e959-4030-9925-9ccc27040275",
+          "set": "dgm",
+          "collector_number": "118",
+          "released_at": "2013-05-03"
+        }
+      }
+    },
+    {
+      "facts_sha256": "68e41bfe10f7d9613828e4888f68db643129f03d380b755c25846dc6ff16648c",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+      "facts": {
+        "oracle_id": "6543b60c-12b0-4e69-9074-6a2b468c5234",
+        "name": "Zhur-Taa Ancient",
+        "layout": "normal",
+        "mana_cost": "{3}{R}{G}",
+        "cmc": 5.0,
+        "type_line": "Creature — Beast",
+        "power": "7",
+        "toughness": "5",
+        "colors": [
+          "G",
+          "R"
+        ],
+        "color_identity": [
+          "G",
+          "R"
+        ],
+        "keywords": [],
+        "produced_mana": [
+          "B",
+          "G",
+          "R",
+          "U",
+          "W"
+        ],
+        "oracle_text_sha256": "ba8dcae2b358456c921dcd8cb15ab68f99060f69dd0fc51bfb89a1244e38b27f",
+        "reference_printing": {
+          "id": "2076308f-0f4e-4b31-9e75-c2965942e7d1",
+          "set": "dgm",
+          "collector_number": "119",
+          "released_at": "2013-05-03"
+        }
+      }
+    },
+    {
+      "facts_sha256": "3b1d4279568258c365c660ad5bf2793b6672840df474cceb576dd533f1c98b78",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+      "facts": {
+        "oracle_id": "5979310e-38c8-489f-ab9e-2723af98a3a5",
+        "name": "Zhur-Taa Druid",
+        "layout": "normal",
+        "mana_cost": "{R}{G}",
+        "cmc": 2.0,
+        "type_line": "Creature — Human Druid",
+        "power": "1",
+        "toughness": "1",
+        "colors": [
+          "G",
+          "R"
+        ],
+        "color_identity": [
+          "G",
+          "R"
+        ],
+        "keywords": [],
+        "produced_mana": [
+          "G"
+        ],
+        "oracle_text_sha256": "24a6e8162297fc8675cc7236f6aedbdedbe3ceaeaeaa9c2486fba58676740683",
+        "reference_printing": {
+          "id": "fd565782-8b2f-4b9f-a62d-4af60af20a82",
+          "set": "dgm",
+          "collector_number": "120",
+          "released_at": "2013-05-03"
+        }
+      }
     }
   ]
 }
