@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "a028093c7ac8d1b04c5280eac5f4084bf73777ba10817060c71841eb93fbd725",
+  "catalogue_version": "1ee1950232d319ad2ee4f121004a07d7f0c9af0c93f60a5eaaa42efc9092af2b",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 18652,
+  "implemented_total": 18674,
   "token_definitions": 499,
   "emblem_definitions": 72,
   "adventure_definitions": 116,
@@ -148874,16 +148874,16 @@
     {
       "name": "Alive // Well",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dgm/alive_well.rs",
       "set": "dgm"
     },
     {
       "name": "Armed // Dangerous",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dgm/armed_dangerous.rs",
       "set": "dgm"
     },
@@ -148906,8 +148906,8 @@
     {
       "name": "Beck // Call",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dgm/beck_call.rs",
       "set": "dgm"
     },
@@ -148954,8 +148954,8 @@
     {
       "name": "Breaking // Entering",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dgm/breaking_entering.rs",
       "set": "dgm"
     },
@@ -148986,16 +148986,16 @@
     {
       "name": "Catch // Release",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dgm/catch_release.rs",
       "set": "dgm"
     },
     {
       "name": "Council of the Absolute",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dgm/council_of_the_absolute.rs",
       "set": "dgm"
     },
@@ -149010,8 +149010,8 @@
     {
       "name": "Deadbridge Chant",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dgm/deadbridge_chant.rs",
       "set": "dgm"
     },
@@ -149114,8 +149114,8 @@
     {
       "name": "Goblin Test Pilot",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dgm/goblin_test_pilot.rs",
       "set": "dgm"
     },
@@ -149338,8 +149338,8 @@
     {
       "name": "Ral Zarek",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dgm/ral_zarek.rs",
       "set": "dgm"
     },
@@ -149386,8 +149386,8 @@
     {
       "name": "Restore the Peace",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dgm/restore_the_peace.rs",
       "set": "dgm"
     },
@@ -149410,24 +149410,24 @@
     {
       "name": "Ruric Thar, the Unbowed",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dgm/ruric_thar_the_unbowed.rs",
       "set": "dgm"
     },
     {
       "name": "Savageborn Hydra",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dgm/savageborn_hydra.rs",
       "set": "dgm"
     },
     {
       "name": "Scab-Clan Giant",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dgm/scab_clan_giant.rs",
       "set": "dgm"
     },
@@ -149442,8 +149442,8 @@
     {
       "name": "Showstopper",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dgm/showstopper.rs",
       "set": "dgm"
     },
@@ -149490,16 +149490,16 @@
     {
       "name": "Tajic, Blade of the Legion",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dgm/tajic_blade_of_the_legion.rs",
       "set": "dgm"
     },
     {
       "name": "Teysa, Envoy of Ghosts",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dgm/teysa_envoy_of_ghosts.rs",
       "set": "dgm"
     },
@@ -149530,8 +149530,8 @@
     {
       "name": "Trostani's Summoner",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dgm/trostani_s_summoner.rs",
       "set": "dgm"
     },
@@ -149554,16 +149554,16 @@
     {
       "name": "Voice of Resurgence",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dgm/voice_of_resurgence.rs",
       "set": "dgm"
     },
     {
       "name": "Vorel of the Hull Clade",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dgm/vorel_of_the_hull_clade.rs",
       "set": "dgm"
     },
@@ -149610,24 +149610,24 @@
     {
       "name": "Woodlot Crawler",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dgm/woodlot_crawler.rs",
       "set": "dgm"
     },
     {
       "name": "Zhur-Taa Ancient",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dgm/zhur_taa_ancient.rs",
       "set": "dgm"
     },
     {
       "name": "Zhur-Taa Druid",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dgm/zhur_taa_druid.rs",
       "set": "dgm"
     }
