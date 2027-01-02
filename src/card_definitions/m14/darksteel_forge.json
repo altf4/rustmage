@@ -61,5 +61,8 @@
     "response_sha256": "20164c99bb5f5c6a64b9fefdc27ffaa73f11c8b79a7d2574cd852ffc9b61d2bd",
     "oracle_text_sha256": "9bbfd7286ecfe9a066bdac39a40b641fbc66ad8ea449c7b423bf5fae8a2cdbf3"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m14_colorless_board_cards::forge_protects_itself_a_land_and_lethally_damaged_artifacts_until_exiled"
+  ]
 }

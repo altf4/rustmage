@@ -66,5 +66,8 @@
     "response_sha256": "20164c99bb5f5c6a64b9fefdc27ffaa73f11c8b79a7d2574cd852ffc9b61d2bd",
     "oracle_text_sha256": "323afd4ee120789f538fe14683dcdb73aba8af81727e6638d839aa074bac1979"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m14_colorless_utility_cards::mutavault_can_pay_for_itself_and_becomes_a_summoning_sick_sliver_land"
+  ]
 }

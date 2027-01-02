@@ -91,5 +91,8 @@
     "response_sha256": "20164c99bb5f5c6a64b9fefdc27ffaa73f11c8b79a7d2574cd852ffc9b61d2bd",
     "oracle_text_sha256": "cb3435e4d57b68e45e4da7bd27d9e7cd6c0e818b3a3d2a0a0d028da2313fbc50"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m14_colorless_exchange_cards::cauldron_demands_a_live_friendly_newt_only_for_the_drain"
+  ]
 }

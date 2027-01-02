@@ -106,5 +106,8 @@
     "response_sha256": "20164c99bb5f5c6a64b9fefdc27ffaa73f11c8b79a7d2574cd852ffc9b61d2bd",
     "oracle_text_sha256": "4ea51a888fb25fb6b60357cf6c54877ed395e51b24f1c43c683cae986d89e695"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m14_green_growth_cards::savage_summoning_protects_itself_and_the_next_horde_cast_through_a_counterspell"
+  ]
 }

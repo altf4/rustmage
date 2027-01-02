@@ -96,5 +96,8 @@
     "response_sha256": "20164c99bb5f5c6a64b9fefdc27ffaa73f11c8b79a7d2574cd852ffc9b61d2bd",
     "oracle_text_sha256": "a2af6fcec5b1734d238b75dba1c5fc37a628bbd0f1a70531a4d3faf6c8e92d4d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m14_colorless_board_cards::gauntlet_adds_two_per_red_hit_including_a_departed_planeswalker"
+  ]
 }

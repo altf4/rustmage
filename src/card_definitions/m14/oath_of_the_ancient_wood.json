@@ -66,5 +66,8 @@
     "response_sha256": "20164c99bb5f5c6a64b9fefdc27ffaa73f11c8b79a7d2574cd852ffc9b61d2bd",
     "oracle_text_sha256": "1de300df2896f02b57ae0f1b205aceff249b4d4677426ea28313757d093cc428"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m14_green_growth_cards::oath_targets_on_entry_then_chooses_whether_to_put_the_counter"
+  ]
 }

@@ -46,5 +46,9 @@
     "response_sha256": "20164c99bb5f5c6a64b9fefdc27ffaa73f11c8b79a7d2574cd852ffc9b61d2bd",
     "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
   },
-  "complete": false
+  "has_rules_abilities": false,
+  "complete": true,
+  "rules_tests": [
+    "m14_green_combat_cards::double_green_tusker_is_a_beast_for_advocate"
+  ]
 }

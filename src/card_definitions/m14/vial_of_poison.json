@@ -81,5 +81,8 @@
     "response_sha256": "20164c99bb5f5c6a64b9fefdc27ffaa73f11c8b79a7d2574cd852ffc9b61d2bd",
     "oracle_text_sha256": "213322ab1f604653a7a5c40a8db3e5e8bd65ade6933dfc4faf2bbc76aa95b1aa"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m14_colorless_utility_cards::vial_needs_no_tap_can_help_an_enemy_and_makes_a_single_point_lethal"
+  ]
 }

@@ -126,5 +126,9 @@
     "response_sha256": "20164c99bb5f5c6a64b9fefdc27ffaa73f11c8b79a7d2574cd852ffc9b61d2bd",
     "oracle_text_sha256": "314340ef2dba0268bdff5d4c0d9d969ebfe0c1de3c3baed23f45b41b5fc0eae4"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m14_green_growth_cards::vastwood_distributes_all_its_last_counters_without_targeting_or_none",
+    "m14_green_growth_cards::vastwood_uses_lki_before_state_based_cancellation_of_opposite_counters"
+  ]
 }

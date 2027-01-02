@@ -81,5 +81,9 @@
     "response_sha256": "20164c99bb5f5c6a64b9fefdc27ffaa73f11c8b79a7d2574cd852ffc9b61d2bd",
     "oracle_text_sha256": "57c5cb32827ef552c14ff0f9ede12e44fd6810518cf4ed8a58c307cbdeef461c"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m14_green_growth_cards::savage_summoning_protects_itself_and_the_next_horde_cast_through_a_counterspell",
+    "m14_green_growth_cards::kalonian_attack_doubles_only_current_friendly_creatures_plus_counters"
+  ]
 }

@@ -121,5 +121,8 @@
     "response_sha256": "20164c99bb5f5c6a64b9fefdc27ffaa73f11c8b79a7d2574cd852ffc9b61d2bd",
     "oracle_text_sha256": "578d184d74849539f2464804c0951755d2e59f6e85df44c2895c422c771712fc"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m14_green_combat_cards::trollhide_grants_the_bearer_a_regeneration_shield_that_outlasts_the_aura"
+  ]
 }

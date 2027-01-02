@@ -76,5 +76,8 @@
     "response_sha256": "b8e711163952f71ae4610e75478c1f0e975820f0f7c746c0af37545198a2e780",
     "oracle_text_sha256": "ff918e1eded515e118efdcd690bd3ea557ead23dddf665c10468c93287e77f93"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m14_green_combat_cards::flashing_the_alpha_can_pump_itself_or_an_enemy_for_one_turn"
+  ]
 }

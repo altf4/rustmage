@@ -96,5 +96,8 @@
     "response_sha256": "20164c99bb5f5c6a64b9fefdc27ffaa73f11c8b79a7d2574cd852ffc9b61d2bd",
     "oracle_text_sha256": "91aa2caed3d1a1970eda0daa0d97bab5082750b70609576fc20ef93aa93d89a8"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m14_colorless_board_cards::door_counts_kindred_and_changeling_casts_even_when_the_spell_is_countered"
+  ]
 }

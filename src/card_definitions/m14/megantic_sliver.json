@@ -66,5 +66,8 @@
     "response_sha256": "20164c99bb5f5c6a64b9fefdc27ffaa73f11c8b79a7d2574cd852ffc9b61d2bd",
     "oracle_text_sha256": "e39dda469ba623ba18f1f468bdaceb6a942d52e3e3568e6e09f41e82a5fa21c6"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m14_green_growth_cards::megantic_stacks_with_predatory_on_all_friendly_sliver_creatures"
+  ]
 }

@@ -101,5 +101,8 @@
     "response_sha256": "20164c99bb5f5c6a64b9fefdc27ffaa73f11c8b79a7d2574cd852ffc9b61d2bd",
     "oracle_text_sha256": "14225991d2c8897810f3a3d9a6163e491ca4ec366326e9ede69c8ae87b68a37c"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m14_colorless_board_cards::guardian_checks_the_defended_object_and_keeps_the_change_only_this_incarnation"
+  ]
 }

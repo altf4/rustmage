@@ -71,5 +71,8 @@
     "response_sha256": "20164c99bb5f5c6a64b9fefdc27ffaa73f11c8b79a7d2574cd852ffc9b61d2bd",
     "oracle_text_sha256": "5fa16c29a9714b509d74debd9fa7f4c3254905a3b2713a1ee6936585a73c7bba"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m14_green_growth_cards::wurm_counts_life_gained_before_entry_even_if_it_was_all_lost"
+  ]
 }

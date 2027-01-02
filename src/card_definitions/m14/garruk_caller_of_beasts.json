@@ -96,5 +96,10 @@
     "response_sha256": "b8e711163952f71ae4610e75478c1f0e975820f0f7c746c0af37545198a2e780",
     "oracle_text_sha256": "c85f3b5fbc6798b24f2846426750f68807253d65e10c9cd8c3a39ade96e78afa"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m14_green_library_cards::garruk_reveals_five_takes_every_creature_and_orders_the_other_cards",
+    "m14_green_library_cards::garruk_can_decline_or_deploy_a_green_multicolored_creature_without_casting",
+    "m14_green_library_cards::emblem_can_decline_or_search_before_the_spell_even_if_the_walker_is_gone"
+  ]
 }

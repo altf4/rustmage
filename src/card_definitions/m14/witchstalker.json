@@ -106,5 +106,8 @@
     "response_sha256": "20164c99bb5f5c6a64b9fefdc27ffaa73f11c8b79a7d2574cd852ffc9b61d2bd",
     "oracle_text_sha256": "466cfad9e17bf6c92b45127e6b3162b2b10859453e1d1e2e6e91fde2ec382995"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m14_green_combat_cards::witchstalker_checks_opposing_cast_color_and_turn_once_before_resolution"
+  ]
 }

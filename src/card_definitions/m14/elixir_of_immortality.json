@@ -91,5 +91,8 @@
     "response_sha256": "20164c99bb5f5c6a64b9fefdc27ffaa73f11c8b79a7d2574cd852ffc9b61d2bd",
     "oracle_text_sha256": "277dc92a87e339917aa422d6cf752a1947285196601b3534c0e3fe70f1c5984b"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m14_colorless_exchange_cards::elixir_moves_to_its_owner_and_only_the_activators_graveyard_follows"
+  ]
 }

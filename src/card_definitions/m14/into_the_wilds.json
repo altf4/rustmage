@@ -81,5 +81,8 @@
     "response_sha256": "20164c99bb5f5c6a64b9fefdc27ffaa73f11c8b79a7d2574cd852ffc9b61d2bd",
     "oracle_text_sha256": "4626f68b1567a86362a0335842ba6c209f8e50206281672985fbb19ba6b4fa4f"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m14_green_library_cards::wilds_privately_leaves_or_deploys_the_top_land_without_spending_a_land_play"
+  ]
 }

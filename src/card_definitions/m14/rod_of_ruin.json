@@ -71,5 +71,9 @@
     "response_sha256": "20164c99bb5f5c6a64b9fefdc27ffaa73f11c8b79a7d2574cd852ffc9b61d2bd",
     "oracle_text_sha256": "f5ddf04be04680400984d045eb75c29acc7ddc89cebcae4630a18bfc46aa3af1"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m14_colorless_board_cards::gauntlet_adds_two_per_red_hit_including_a_departed_planeswalker",
+    "m14_colorless_board_cards::rod_targets_either_player_a_creature_a_walker_or_a_battle"
+  ]
 }

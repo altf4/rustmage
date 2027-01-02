@@ -71,5 +71,9 @@
     "response_sha256": "20164c99bb5f5c6a64b9fefdc27ffaa73f11c8b79a7d2574cd852ffc9b61d2bd",
     "oracle_text_sha256": "e6b70e068fb8bd2f4288d45e5aef2a31efff113876cf4f3c38b5b82367195d9f"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m14_colorless_utility_cards::resonator_copies_a_friendly_trigger_with_a_new_target_and_preserves_the_original",
+    "m14_colorless_utility_cards::resonator_gives_elite_arcanist_two_links_one_exact_price_and_two_free_casts"
+  ]
 }

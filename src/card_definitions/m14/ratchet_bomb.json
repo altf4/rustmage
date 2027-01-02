@@ -86,5 +86,8 @@
     "response_sha256": "20164c99bb5f5c6a64b9fefdc27ffaa73f11c8b79a7d2574cd852ffc9b61d2bd",
     "oracle_text_sha256": "6e0e4ee03ef53ab0ccdf50c8815736aabb4680351752dd62782f56e113524f65"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m14_colorless_board_cards::bomb_uses_its_last_charge_total_across_both_sides_and_excludes_lands"
+  ]
 }

@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "86c6b998cdecbe2822555a6ffdb17bac845f06dbe1f26ad26e9d4351bd6ec8da",
+  "catalogue_version": "ac94b022515aac22ddfee26fa387a2b6f2c5a2f6f073b4381350983b43215959",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 18486,
+  "implemented_total": 18519,
   "token_definitions": 495,
   "emblem_definitions": 72,
   "adventure_definitions": 116,
@@ -148178,8 +148178,8 @@
     {
       "name": "Bramblecrush",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m14/bramblecrush.rs",
       "set": "m14"
     },
@@ -148194,16 +148194,16 @@
     {
       "name": "Briarpack Alpha",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m14/briarpack_alpha.rs",
       "set": "m14"
     },
     {
       "name": "Bubbling Cauldron",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m14/bubbling_cauldron.rs",
       "set": "m14"
     },
@@ -148258,8 +148258,8 @@
     {
       "name": "Darksteel Forge",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m14/darksteel_forge.rs",
       "set": "m14"
     },
@@ -148290,40 +148290,40 @@
     {
       "name": "Door of Destinies",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m14/door_of_destinies.rs",
       "set": "m14"
     },
     {
       "name": "Elite Arcanist",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m14/elite_arcanist.rs",
       "set": "m14"
     },
     {
       "name": "Elixir of Immortality",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m14/elixir_of_immortality.rs",
       "set": "m14"
     },
     {
       "name": "Encroaching Wastes",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m14/encroaching_wastes.rs",
       "set": "m14"
     },
     {
       "name": "Enlarge",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m14/enlarge.rs",
       "set": "m14"
     },
@@ -148362,16 +148362,16 @@
     {
       "name": "Garruk's Horde",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m14/garruk_s_horde.rs",
       "set": "m14"
     },
     {
       "name": "Garruk, Caller of Beasts",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m14/garruk_caller_of_beasts.rs",
       "set": "m14"
     },
@@ -148402,16 +148402,16 @@
     {
       "name": "Guardian of the Ages",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m14/guardian_of_the_ages.rs",
       "set": "m14"
     },
     {
       "name": "Howl of the Night Pack",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m14/howl_of_the_night_pack.rs",
       "set": "m14"
     },
@@ -148442,8 +148442,8 @@
     {
       "name": "Into the Wilds",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m14/into_the_wilds.rs",
       "set": "m14"
     },
@@ -148466,16 +148466,16 @@
     {
       "name": "Kalonian Hydra",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m14/kalonian_hydra.rs",
       "set": "m14"
     },
     {
       "name": "Kalonian Tusker",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m14/kalonian_tusker.rs",
       "set": "m14"
     },
@@ -148506,16 +148506,16 @@
     {
       "name": "Manaweft Sliver",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m14/manaweft_sliver.rs",
       "set": "m14"
     },
     {
       "name": "Megantic Sliver",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m14/megantic_sliver.rs",
       "set": "m14"
     },
@@ -148538,16 +148538,16 @@
     {
       "name": "Mutavault",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m14/mutavault.rs",
       "set": "m14"
     },
     {
       "name": "Oath of the Ancient Wood",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m14/oath_of_the_ancient_wood.rs",
       "set": "m14"
     },
@@ -148586,8 +148586,8 @@
     {
       "name": "Pyromancer's Gauntlet",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m14/pyromancer_s_gauntlet.rs",
       "set": "m14"
     },
@@ -148602,24 +148602,24 @@
     {
       "name": "Ratchet Bomb",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m14/ratchet_bomb.rs",
       "set": "m14"
     },
     {
       "name": "Ring of Three Wishes",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m14/ring_of_three_wishes.rs",
       "set": "m14"
     },
     {
       "name": "Rod of Ruin",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m14/rod_of_ruin.rs",
       "set": "m14"
     },
@@ -148634,8 +148634,8 @@
     {
       "name": "Savage Summoning",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m14/savage_summoning.rs",
       "set": "m14"
     },
@@ -148706,8 +148706,8 @@
     {
       "name": "Strionic Resonator",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m14/strionic_resonator.rs",
       "set": "m14"
     },
@@ -148746,8 +148746,8 @@
     {
       "name": "Trading Post",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m14/trading_post.rs",
       "set": "m14"
     },
@@ -148762,8 +148762,8 @@
     {
       "name": "Trollhide",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m14/trollhide.rs",
       "set": "m14"
     },
@@ -148778,24 +148778,24 @@
     {
       "name": "Vastwood Hydra",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m14/vastwood_hydra.rs",
       "set": "m14"
     },
     {
       "name": "Vial of Poison",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m14/vial_of_poison.rs",
       "set": "m14"
     },
     {
       "name": "Voracious Wurm",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m14/voracious_wurm.rs",
       "set": "m14"
     },
@@ -148826,16 +148826,16 @@
     {
       "name": "Witchstalker",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m14/witchstalker.rs",
       "set": "m14"
     },
     {
       "name": "Woodborn Behemoth",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m14/woodborn_behemoth.rs",
       "set": "m14"
     },

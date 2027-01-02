@@ -61,5 +61,8 @@
     "response_sha256": "20164c99bb5f5c6a64b9fefdc27ffaa73f11c8b79a7d2574cd852ffc9b61d2bd",
     "oracle_text_sha256": "39153de219020e92f45dc1522587c5b14aece3918ccfabb180baa730cc6bf9a0"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m14_green_library_cards::howl_counts_forests_at_resolution_and_the_behemoth_tracks_land_control"
+  ]
 }

@@ -121,5 +121,9 @@
     "response_sha256": "20164c99bb5f5c6a64b9fefdc27ffaa73f11c8b79a7d2574cd852ffc9b61d2bd",
     "oracle_text_sha256": "912e4b4a34f7d5f3e58385646e3b695831c2f7beb20bd66f724c0f90cba7e3a4"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m14_colorless_exchange_cards::trading_post_discards_privately_and_pays_life_before_the_goat_exists",
+    "m14_colorless_exchange_cards::post_targets_before_sacrificing_and_can_itself_buy_a_draw"
+  ]
 }

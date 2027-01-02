@@ -76,5 +76,8 @@
     "response_sha256": "20164c99bb5f5c6a64b9fefdc27ffaa73f11c8b79a7d2574cd852ffc9b61d2bd",
     "oracle_text_sha256": "9f534f820291041edbb586857e56a92aaca9e4b5c8e914d2349ad3ed8e194f1f"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m14_green_growth_cards::manaweft_grants_the_five_colors_and_funds_a_real_spell_with_haste"
+  ]
 }

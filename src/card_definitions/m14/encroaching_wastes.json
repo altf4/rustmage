@@ -81,5 +81,8 @@
     "response_sha256": "20164c99bb5f5c6a64b9fefdc27ffaa73f11c8b79a7d2574cd852ffc9b61d2bd",
     "oracle_text_sha256": "eacd600f4bdf74e2cd7a744f46907d990c06cb7c0854ac162cd2cb7287c73874"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m14_colorless_utility_cards::wastes_can_target_itself_and_nonbasics_of_either_controller_but_cannot_fund_itself"
+  ]
 }

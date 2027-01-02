@@ -131,5 +131,8 @@
     "response_sha256": "b8e711163952f71ae4610e75478c1f0e975820f0f7c746c0af37545198a2e780",
     "oracle_text_sha256": "2984606d7fd635c3077af12b0778a60eb6f8eb59e3732b2cf3b8a13b101e7c66"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m14_white_blue_imprint_cards::arcanist_decline_and_split_instant_imprint_both_fix_the_payment_in_advance"
+  ]
 }

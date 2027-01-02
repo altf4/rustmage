@@ -81,5 +81,8 @@
     "response_sha256": "20164c99bb5f5c6a64b9fefdc27ffaa73f11c8b79a7d2574cd852ffc9b61d2bd",
     "oracle_text_sha256": "4ae5bdf5798bec8ce07826c9c5b33d9fde956248d70d77e96dccb80e746e767e"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m14_colorless_exchange_cards::ring_has_three_mandatory_private_searches_even_on_the_other_turn"
+  ]
 }

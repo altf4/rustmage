@@ -71,5 +71,8 @@
     "response_sha256": "9b483cfac8a53222367ac7f478461a15f0c003ccd16e8f15c01c06b030cb25e0",
     "oracle_text_sha256": "1b2e9706c94c442c30f05c303a896fcca10a5218077aae86919c150009e12e8d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m14_green_library_cards::emblem_can_decline_or_search_before_the_spell_even_if_the_walker_is_gone"
+  ]
 }

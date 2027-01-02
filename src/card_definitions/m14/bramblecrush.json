@@ -51,5 +51,8 @@
     "response_sha256": "b8e711163952f71ae4610e75478c1f0e975820f0f7c746c0af37545198a2e780",
     "oracle_text_sha256": "616a5563cf63c5e08e974ce7c280b438c3d275f7ea6417782929d212b7b75bfc"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m14_green_combat_cards::bramblecrush_rechecks_noncreature_status_after_mutavault_animates"
+  ]
 }
