@@ -7013,7 +7013,8 @@ impl Game {
     /// Implicit tokens from keyword actions keep their defined characteristics.
     pub(super) fn stage_described_tokens(
         &mut self,
-        item: &SpellView,
+        player: Player,
+        words: TextChanges,
         token: Card,
         amount: u128,
         tapped: bool,
@@ -7022,16 +7023,12 @@ impl Game {
         if amount == 0 {
             return;
         }
-        if let Some(recipe) = item.words().token_recipe(token) {
+        if let Some(recipe) = words.token_recipe(token) {
             self.stage_copy_token_batch(TokenBatch::copy(
-                item.controller,
-                recipe,
-                amount,
-                tapped,
-                completion,
+                player, recipe, amount, tapped, completion,
             ));
         } else {
-            self.stage_token_creation(item.controller, token, amount, tapped, completion);
+            self.stage_token_creation(player, token, amount, tapped, completion);
         }
     }
 
