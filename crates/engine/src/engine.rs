@@ -3567,6 +3567,8 @@ struct State {
     dungeons: Option<Box<dungeons::DungeonState>>,
     bound_sources: Option<SharedVec<CardId>>,
     zone_rules: Option<Box<zone_replacements::ZoneState>>,
+    // Public facts from one action do not register any zone replacements.
+    zone_reveals: Option<SharedVec<ZoneRevealView>>,
     mana_lots: Option<Box<mana_lots::ManaState>>,
     controls: Option<Box<continuous_control::ControlState>>,
     #[allow(clippy::box_collection)]
@@ -5782,6 +5784,7 @@ impl Game {
                 mana_lots: None,
                 linked_choices: None,
                 zone_rules: None,
+                zone_reveals: None,
                 controls: None,
                 temporary_controls: None,
                 casting_prohibited: false,
@@ -19866,6 +19869,9 @@ impl Game {
                     + rows.len() * std::mem::size_of::<(ObjectRef, Player)>()
             })
             + s.zone_rules.as_ref().map_or(0, |r| r.bytes())
+            + s.zone_reveals
+                .as_ref()
+                .map_or(0, |rows| rows.len() * std::mem::size_of::<ZoneRevealView>())
             + self.temporary_control_bytes()
             + self.control_bytes()
             + self_granted::owned_bytes(&s.self_granted_abilities)
