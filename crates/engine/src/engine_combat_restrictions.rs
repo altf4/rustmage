@@ -1755,12 +1755,7 @@ impl Game {
 
     /// Prove a better declaration by adding or reassigning one exact walker
     /// attack. Score every existing route before limiting alternative probes.
-    fn specific_attack_route_improves(
-        &self,
-        actor: Player,
-        chosen: &[Attacker],
-        has_tax: bool,
-    ) -> bool {
+    fn specific_attack_route_improves(&self, actor: Player, chosen: &[Attacker]) -> bool {
         let mut positions = legality_work::table(None, self.state.objects.len());
         let mut occupied = linear::IdSet::default();
         let mut player_attacks = 0u32;
@@ -1817,7 +1812,11 @@ impl Game {
         let exclusive = ability_evaluation::static_combat_requirements(self);
         let locked = matches!(chosen, [sole] if exclusive.only_alone.contains(sole.card));
         let chosen_tax = std::cell::OnceCell::new();
-        let mut alternative = has_tax.then(|| legality_work::rows(chosen).to_vec());
+        // A free declaration can have a priced alternative. Check every
+        // potential tax source before considering a new route compulsory.
+        let mut alternative = self
+            .has_attack_tax_provider()
+            .then(|| legality_work::rows(chosen).to_vec());
         legality_work::charge(candidates.len());
         candidates
             .into_iter()
@@ -2930,10 +2929,10 @@ impl Game {
         // When alternatives are incomplete, rely on an all-free alternative
         // or one that extends the exact submitted declaration without a tax.
         // A speculative additional attacker could tap a needed mana source.
-        let has_tax = partial && self.attack_payment_required();
+        let payment_due = partial && self.attack_payment_required();
         let alternative = self.maximum_attack_requirements(
             actor,
-            if has_tax { &[] } else { chosen },
+            if payment_due { &[] } else { chosen },
             false,
             company,
             defender_requirements,
@@ -2945,10 +2944,10 @@ impl Game {
         if !partial {
             return true;
         }
-        if self.specific_attack_route_improves(actor, chosen, has_tax) {
+        if self.specific_attack_route_improves(actor, chosen) {
             return false;
         }
-        if has_tax {
+        if payment_due {
             return true;
         }
         // Already submitted attackers do not consume space in the bounded
