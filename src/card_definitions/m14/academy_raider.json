@@ -71,5 +71,9 @@
     "response_sha256": "b8e711163952f71ae4610e75478c1f0e975820f0f7c746c0af37545198a2e780",
     "oracle_text_sha256": "77db522d7d76ba203d14f4e0af7c155009f008e5e414ec06d6867adbc8527f17"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m14_black_red_combat_cards::intimidate_blocks_by_color_or_artifact_but_the_tyrant_also_checks_power_on_defense",
+    "m14_black_red_combat_cards::raider_rummages_once_per_player_hit_and_the_reaver_makes_the_victim_discard"
+  ]
 }

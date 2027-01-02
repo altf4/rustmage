@@ -71,5 +71,8 @@
     "response_sha256": "b8e711163952f71ae4610e75478c1f0e975820f0f7c746c0af37545198a2e780",
     "oracle_text_sha256": "70aaa9c6110b06c0e4fbbe804e4bed468f2e0423df6c75a294e232161f55da32"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m14_black_red_combat_cards::sliver_lords_count_only_friendly_creatures_and_every_attack_grant_has_its_own_source"
+  ]
 }

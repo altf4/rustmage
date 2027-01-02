@@ -76,5 +76,8 @@
     "response_sha256": "b8e711163952f71ae4610e75478c1f0e975820f0f7c746c0af37545198a2e780",
     "oracle_text_sha256": "76e83bf3390d0e88f75460bc30ebc86956421a42fec50d6ab2c66ea361476a90"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m14_black_red_combat_cards::diplomats_require_able_attackers_on_either_turn_including_late_haste"
+  ]
 }
