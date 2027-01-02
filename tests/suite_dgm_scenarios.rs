@@ -29,6 +29,7 @@ mod dgm_turn_engine;
 mod dgm_words_cast_engine;
 mod dgm_words_event_engine;
 mod dgm_words_live_engine;
+mod dgm_words_review;
 #[path = "support/otj_e_l.rs"]
 mod flows;
 #[path = "support/iko.rs"]

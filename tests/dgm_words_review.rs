@@ -1,0 +1,149 @@
+use crate::{
+    dgm_text_engine::{change, rules},
+    flows,
+    forks::branch,
+    passes,
+    support::*,
+};
+use Player::{P0 as P, P1 as Q};
+use Zone::{Battlefield, Graveyard, Hand};
+use rustmage_core::{cards::*, engine::*};
+fn replace(g: &mut Game, id: CardId, from: ChoiceColor, to: ChoiceColor) {
+    change(g, id);
+    branch(g, Action::ReplaceColorWord { from, to });
+}
+
+#[test]
+fn a_spell_discount_reads_changed_colors_after_life_loss() {
+    let _rules = rules();
+    let mut g = scenario(P);
+    let rowan = put(&mut g, P, "Rowan, Scion of War", Battlefield);
+    replace(&mut g, rowan, ChoiceColor::Red, ChoiceColor::Green);
+    let red = put(&mut g, P, "Hill Giant", Hand);
+    let green = put(&mut g, P, "Grizzly Bears", Hand);
+    let damage = put(&mut g, P, "Lava Axe", Hand);
+    cast(&mut g, damage, Some(Target::Player(P)));
+    settle(&mut g);
+    flows::announce_activation(&mut g, rowan, 0);
+    crate::pay_if_pending(&mut g);
+    settle(&mut g);
+    g.state.players[0].mana = [0, 0, 0, 0, 1, 0];
+    assert!(
+        g.legal_actions()
+            .contains(&Action::AnnounceCast { card: green })
+    );
+    g.state.players[0].mana = [0, 0, 0, 1, 0, 0];
+    reject(&mut g, Action::AnnounceCast { card: red });
+}
+
+#[test]
+fn a_walkers_changed_dragon_form_applies_to_both_walkers_until_cleanup() {
+    let _rules = rules();
+    let mut g = scenario(P);
+    let sarkhan = put(&mut g, P, "Sarkhan the Masterless", Battlefield);
+    let other = put(&mut g, P, "Ajani, Caller of the Pride", Battlefield);
+    for walker in [sarkhan, other] {
+        g.set_counters(walker, Counters::of(CounterKind::Loyalty, 4));
+    }
+    replace(&mut g, sarkhan, ChoiceColor::Red, ChoiceColor::Blue);
+    flows::announce_activation(&mut g, sarkhan, 0);
+    crate::pay_if_pending(&mut g);
+    settle(&mut g);
+    for walker in [sarkhan, other] {
+        assert_eq!(stats(&g, walker), (4, 4));
+        assert_eq!(g.object_view(walker).colors, colors::BLUE);
+    }
+    g.finish_cleanup();
+    assert_eq!(g.object_view(other).colors, colors::WHITE);
+}
+
+#[test]
+fn the_last_chapters_color_bonus_survives_its_sources_departure() {
+    let _rules = rules();
+    let mut g = scenario(P);
+    let flame = put(&mut g, P, "The Flame of Keld", Battlefield);
+    g.set_counters(flame, Counters::of(CounterKind::Lore, 2));
+    replace(&mut g, flame, ChoiceColor::Red, ChoiceColor::Black);
+    flows::start_step(&mut g, Step::Main1);
+    settle(&mut g);
+    assert_eq!(g.object_view(flame).zone, Graveyard);
+    let target = put(&mut g, Q, "Colossal Dreadmaw", Battlefield);
+    let thirst = put(&mut g, P, "Sorin's Thirst", Hand);
+    cast(&mut g, thirst, Some(Target::Card(target)));
+    settle(&mut g);
+    assert_eq!(g.object_view(target).damage, 4);
+}
+
+#[test]
+fn sharing_the_sources_actual_color_is_not_a_printed_color_word() {
+    let _rules = rules();
+    let mut g = scenario(P);
+    let walker = put(&mut g, P, "Kasmina, Enigma Sage", Battlefield);
+    g.set_counters(walker, Counters::of(CounterKind::Loyalty, 9));
+    let blue = put(&mut g, P, "Divination", Zone::Library);
+    let red = put(&mut g, P, "Lava Axe", Zone::Library);
+    replace(&mut g, walker, ChoiceColor::Blue, ChoiceColor::Red);
+    flows::announce_activation(&mut g, walker, 2);
+    crate::pay_if_pending(&mut g);
+    passes(&mut g);
+    assert!(g.observe(Q).search_choice.is_none());
+    assert!(
+        g.legal_actions()
+            .contains(&Action::ChooseSearch { card: blue })
+    );
+    reject(&mut g, Action::ChooseSearch { card: red });
+    branch(&mut g, Action::ChooseSearch { card: blue });
+}
+
+fn concealed(g: &mut Game, name: &str) -> ObjectRef {
+    let id = put(g, P, name, Zone::Library);
+    let entry = g
+        .face_down_entry(g.object_ref(id), P, FaceDownCause::Morph, false)
+        .unwrap();
+    g.stage_entries(vec![entry], None);
+    assert!(!g.advance_entries());
+    g.object_ref(id)
+}
+
+#[test]
+fn changing_a_concealed_source_word_updates_the_reveal_cost_without_public_identity() {
+    let _rules = rules();
+    let mut g = scenario(P);
+    let object = concealed(&mut g, "Temur Charger");
+    let red = put(&mut g, P, "Lava Axe", Hand);
+    let green = put(&mut g, P, "Grizzly Bears", Hand);
+    replace(&mut g, object.card, ChoiceColor::Green, ChoiceColor::Red);
+    let action = |reveal| Action::TurnFaceUpRevealing { object, reveal };
+    let wrong = action(g.object_ref(green));
+    let right = action(g.object_ref(red));
+    reject(&mut g, wrong);
+    branch(&mut g, right);
+    assert_eq!(stats(&g, object.card), (3, 1));
+}
+
+#[test]
+fn a_changed_color_on_an_aura_is_used_to_preview_the_proposed_face_up_creature() {
+    let _rules = rules();
+    for (name, allowed) in [("Horde Ambusher", true), ("Temur Charger", false)] {
+        let mut g = scenario(P);
+        let object = concealed(&mut g, name);
+        let aura = put(&mut g, Q, "Ray of Frost", Battlefield);
+        g.state.objects[aura as usize].attached_to = Some(object);
+        replace(&mut g, aura, ChoiceColor::Red, ChoiceColor::Green);
+        let reveal = put(
+            &mut g,
+            P,
+            if allowed { "Lava Axe" } else { "Grizzly Bears" },
+            Hand,
+        );
+        let action = Action::TurnFaceUpRevealing {
+            object,
+            reveal: g.object_ref(reveal),
+        };
+        if allowed {
+            branch(&mut g, action);
+        } else {
+            reject(&mut g, action);
+        }
+    }
+}
