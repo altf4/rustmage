@@ -1239,7 +1239,7 @@ fn scan(root: &Path) -> BTreeSet<String> {
         (
             "engine_ability_order.rs",
             "apply_layer_six",
-            "receives_subtype_activation",
+            "receives_shared_activation",
         ),
         ("engine_ability_order.rs", "ordered_for", "order"),
         ("engine_ability_order.rs", "record_ordinary", "charge"),

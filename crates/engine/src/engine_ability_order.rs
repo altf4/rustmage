@@ -454,7 +454,7 @@ pub(super) enum ActivationRecipients {
 }
 
 impl ActivationRecipients {
-    fn matches<W: ability_world::CharacteristicWorld + ?Sized>(
+    fn receives_shared_activation<W: ability_world::CharacteristicWorld + ?Sized>(
         self,
         world: &W,
         id: CardId,
@@ -1648,7 +1648,7 @@ pub(super) fn apply_layer_six<W: ability_world::CharacteristicWorld + ?Sized>(
                     .enumerate()
                     .map(|(i, &cutoff)| {
                         let id = i as CardId;
-                        if group.recipients.matches(world, id, seat) {
+                        if group.recipients.receives_shared_activation(world, id, seat) {
                             cutoff
                         } else {
                             usize::MAX

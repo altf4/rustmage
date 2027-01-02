@@ -72,10 +72,20 @@ struct ExileSearch {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl ExileSearch {
-    fn offers(&self, object: ObjectRef) -> bool {
-        // Ordered tree lookup by exact incarnation, independent of pick order.
+    fn charge_descent(&self) {
+        // Both a lookup and the first step of an ordered traversal descend
+        // the tree. A truncated menu must fund direct validation of its first row.
         legality_work::charge((usize::BITS - self.remaining.len().leading_zeros()) as usize);
+    }
+
+    fn offers(&self, object: ObjectRef) -> bool {
+        self.charge_descent();
         self.remaining.contains(&object)
+    }
+
+    fn candidates(&self) -> impl Iterator<Item = ObjectRef> + '_ {
+        self.charge_descent();
+        self.remaining.iter().copied()
     }
 
     fn bytes(&self) -> usize {
@@ -685,7 +695,7 @@ impl Game {
                 choice
                     .exile_search
                     .iter()
-                    .flat_map(|search| search.remaining.iter().copied())
+                    .flat_map(|search| search.candidates())
                     .filter(|&object| {
                         legality_work::charge(1);
                         self.object_ref(object.card) == object
