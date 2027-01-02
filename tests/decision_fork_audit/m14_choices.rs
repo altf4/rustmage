@@ -86,3 +86,38 @@ fn random_hand_publication_reconstructs_the_chosen_incarnation_on_the_sample_str
     drop(t);
     audit.check(&[K::Priority]);
 }
+
+#[test]
+fn resolution_color_replays_the_exact_protection_recipients() {
+    const PROTECT: CardRules = spell(&[
+        Instruction::ChooseColor,
+        Instruction::AffectBattlefieldGroup {
+            group: BattlefieldGroup::YOUR_CREATURES,
+            predicates: &[TargetPredicate::Colors(colors::WHITE)],
+            effect: BattlefieldGroupEffect::GrantChosenColorProtection,
+        },
+    ]);
+    let mut audit = Audit::default();
+    let mut t = Deal::new(&["Opt", "Savannah Lions", "Grizzly Bears"])
+        .rules("Opt", &PROTECT)
+        .start(&mut audit);
+    t.resolve("Savannah Lions");
+    t.resolve("Grizzly Bears");
+    t.resolve("Opt");
+    t.reject(Action::Pass);
+    t.act(Action::ChooseResolutionColor {
+        color: ChoiceColor::Red,
+    });
+    assert!(
+        t.game()
+            .keywords(t.id("Savannah Lions"))
+            .contains(Keywords::PROTECTION_RED)
+    );
+    assert!(
+        !t.game()
+            .keywords(t.id("Grizzly Bears"))
+            .contains(Keywords::PROTECTION_RED)
+    );
+    drop(t);
+    audit.check(&[K::ResolutionColor]);
+}

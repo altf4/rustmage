@@ -1030,6 +1030,8 @@ pub enum StaticAbilityFragment {
     CannotBeTargetedByOpposingArtifactAbilities,
     /// Spells and abilities controlled by this permanent's controller may still target it.
     CannotBeTargetedByOpposingAbilities,
+    /// Restrict the opposing spell itself, including Aura spells and multicolored spells.
+    CannotBeTargetedByOpposingSpellsOfColors(u8),
     /// Opposing spells or opposing ability sources must have this color to target the permanent.
     CannotBeTargetedByOpposingSourcesWithoutColor(ChoiceColor),
     /// Any spell or ability source must have this color to target the permanent.

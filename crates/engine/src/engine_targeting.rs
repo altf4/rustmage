@@ -3933,15 +3933,21 @@ impl Game {
         controller: Player,
         source: ObjectRef,
         qualification: Option<TargetSourceCharacteristics<'_>>,
+        pool: &TargetPool,
     ) -> bool {
         use crate::cards::StaticAbilityFragment::{
             CannotBeTargetedByOpposingAbilities, CannotBeTargetedByOpposingArtifactAbilities,
-            CannotBeTargetedByOpposingSourcesWithoutColor, CannotBeTargetedBySourcesWithoutColor,
+            CannotBeTargetedByOpposingSourcesWithoutColor,
+            CannotBeTargetedByOpposingSpellsOfColors, CannotBeTargetedBySourcesWithoutColor,
         };
         let object = world.object(id);
         if object.zone != Zone::Battlefield {
             return false;
         }
+        // Cast proposals carry the proposed face and stack items carry the actual face.
+        // Preflight of an activation has no spell, even if its source also has a spell on the stack.
+        let opposing_spell =
+            controller != object.controller && qualification.is_some_and(|q| q.spell.is_some());
         let restrictions = || {
             world
                 .recipe(id)
@@ -3954,7 +3960,8 @@ impl Game {
                             | CannotBeTargetedByOpposingArtifactAbilities
                             | CannotBeTargetedByOpposingSourcesWithoutColor(_)
                             | CannotBeTargetedBySourcesWithoutColor(_)
-                    )
+                    ) || opposing_spell
+                        && matches!(fragment, CannotBeTargetedByOpposingSpellsOfColors(_))
                 })
         };
         if restrictions().next().is_none() {
@@ -3976,6 +3983,14 @@ impl Game {
         restrictions().any(|fragment| {
             let blocks = match *fragment {
                 CannotBeTargetedByOpposingAbilities => ability && controller != object.controller,
+                CannotBeTargetedByOpposingSpellsOfColors(mask) => {
+                    // Share one color read with any turn-wide targeting prohibition.
+                    *pool
+                        .spell_targeting_colors
+                        .get_or_init(|| source_qualities().map_or(0, |(colors, _)| colors))
+                        & mask
+                        != 0
+                }
                 CannotBeTargetedByOpposingArtifactAbilities if ability && opposing_source => {
                     qualities
                         .get_or_init(source_qualities)
@@ -5345,7 +5360,14 @@ impl Game {
                 let Some(obj) = lookup(id) else {
                     return false;
                 };
-                if self.source_restriction_blocks(world, id, controller, source, qualification) {
+                if self.source_restriction_blocks(
+                    world,
+                    id,
+                    controller,
+                    source,
+                    qualification,
+                    pool,
+                ) {
                     return false;
                 }
                 let battlefield_keywords =

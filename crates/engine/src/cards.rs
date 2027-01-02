@@ -5045,6 +5045,8 @@ pub enum BattlefieldGroupEffect {
         keywords: Keywords,
     },
     Grant(Keywords),
+    /// Grant protection from the color chosen earlier in this resolution.
+    GrantChosenColorProtection,
     GrantForIncarnation(Keywords),
     GrantUntilNextTurn(Keywords),
     /// These are removable abilities even for flags that normally change the combat rules.
