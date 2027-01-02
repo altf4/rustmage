@@ -1761,22 +1761,24 @@ impl Game {
             return o.zone == Zone::Hand
                 && o.is_card()
                 && match choice.kind.payment_kind() {
-                    // Hand costs use the same typed characteristics and filters as
-                    // announced discard costs, including artifact lands in hand.
-                    EffectChoiceKind::Discard => match choice.kind {
-                        EffectChoiceKind::DiscardOneMatchingOr { filter, .. } => {
-                            self.card_search_filter_matches(filter, player, object.card)
+                    // Match the card in hand, including both halves of a split
+                    // card, before exposing any legal selection to the chooser.
+                    EffectChoiceKind::Discard | EffectChoiceKind::ExileFromHand => {
+                        match choice.kind {
+                            EffectChoiceKind::DiscardOneMatchingOr { filter, .. } => {
+                                self.card_search_filter_matches(filter, player, object.card)
+                            }
+                            _ => self.resolution_payment_candidate(
+                                AdditionalCost {
+                                    kind: choice.kind,
+                                    filter: choice.filter,
+                                },
+                                player,
+                                choice.source,
+                                object,
+                            ),
                         }
-                        _ => self.resolution_payment_candidate(
-                            AdditionalCost {
-                                kind: choice.kind,
-                                filter: choice.filter,
-                            },
-                            player,
-                            choice.source,
-                            object,
-                        ),
-                    },
+                    }
                     EffectChoiceKind::HandCreature => o.card.is_creature(),
                     EffectChoiceKind::HandCreatureAttacking { maximum } => {
                         o.card.is_creature()
@@ -1795,7 +1797,6 @@ impl Game {
                             .max(0)
                                 <= i128::from(maximum_total_stats)
                     }
-                    EffectChoiceKind::ExileFromHand => o.is_card(),
                     EffectChoiceKind::HandCreatureAndLand => {
                         match choice.selected[player.index()].as_slice() {
                             [] => o.card.is_creature() || o.card.is_land(),
