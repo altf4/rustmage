@@ -3524,7 +3524,7 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
                 {
                     (production, false)
                 }
-                _ => (world.static_tap_mana(source, id, *fragment)?, false),
+                _ => (world.static_tap_mana(source, id, *fragment, None)?, false),
             };
             return Some(LayerSixGrant {
                 recipient: id,

@@ -471,11 +471,16 @@ fn subtype_mana_visits_only_matching_providers_after_one_index_pass() {
                     .check_work(|| ability_evaluation::evaluate_abilities(&g))
                     .expect("bounded layer-six evaluation");
                 Game::take_mana_grant_provider_rows();
+                let before = ability_evaluation::EVALUATION_COUNT.get();
                 Game::limit_next_legality_check(budget);
                 g.check_work(|| {
                     let query = g.characteristic_query();
                     for (i, &id) in army.iter().chain(&sources).chain([&rival]).enumerate() {
                         let grants = query.mana_grants(id);
+                        if i == 0 {
+                            // No other recipient's grants are materialized.
+                            assert_eq!(Game::take_mana_grant_provider_rows(), providers);
+                        }
                         let expected = if i < recipients { &sources[..] } else { &[] };
                         assert_eq!(
                             layers.result.objects[id as usize].mana.len(),
@@ -493,11 +498,9 @@ fn subtype_mana_visits_only_matching_providers_after_one_index_pass() {
                     "mana query exhausted {budget} units with {width} creatures, {providers} providers, {recipients} recipients, attacking={attacking} after {} provider visits",
                     Game::take_mana_grant_provider_rows()
                 ));
+                assert_eq!(ability_evaluation::EVALUATION_COUNT.get(), before);
                 let visited = Game::take_mana_grant_provider_rows();
-                assert!(
-                    visited <= providers + emitted,
-                    "{visited} provider visits for {providers} sources and {emitted} grants"
-                );
+                assert_eq!(visited + providers, emitted);
                 if !attacking && emitted <= width {
                     Game::take_mana_grant_provider_rows();
                     let actions = g.legal_actions();

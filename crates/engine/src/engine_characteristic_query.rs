@@ -269,17 +269,14 @@ impl ActivationProviders {
         &self,
         world: &(impl CharacteristicWorld + ?Sized),
         id: CardId,
+        creature_types: Option<GrantedSubtypes>,
     ) -> std::borrow::Cow<'_, [(usize, CardId)]> {
         use std::borrow::Cow;
         let mut rows = Cow::Borrowed(legality_work::rows(&self.tap_mana));
-        if self.creature_tap_mana.is_empty()
-            || world.object(id).zone != Zone::Battlefield
-            || world.kinds(id) & crate::cards::CREATURE_KIND == 0
-        {
+        let Some(subtypes) = creature_types else {
             return rows;
-        }
+        };
         let seat = world.object(id).controller.index();
-        let subtypes = world.subtypes(id);
         for (&(controller, subtype), providers) in &self.creature_tap_mana {
             legality_work::charge(1);
             if seat != controller || !subtypes.has(world.definition(id), subtype) {
@@ -669,7 +666,7 @@ pub(super) struct CharacteristicQuery<'a, W: CharacteristicWorld + ?Sized = Game
     world: &'a W,
     game: &'a Game,
     evaluation: Option<std::rc::Rc<AbilityEvaluation>>,
-    mana_layers: OnceCell<std::rc::Rc<AbilityEvaluation>>,
+    mana_layers: OnceCell<Option<std::rc::Rc<AbilityEvaluation>>>,
     attackers: OnceCell<linear::IdIndex>,
     source_terms: RefCell<linear::IdMap<Vec<(StatValue, i128)>>>,
     read_stat_sources: std::cell::Cell<bool>,
@@ -1013,20 +1010,24 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
 
     pub(super) fn mana_grants(&self, id: CardId) -> Vec<ability_order::GrantedManaAbility> {
         let providers = self.index_contributors();
-        // Standalone callers have no visit cache for subtype and removal
-        // facts. One lazy layer pass qualifies every matching recipient.
-        // Menu and funding visits already share those facts in their world.
-        let layers = self.evaluation.as_deref().or_else(|| {
-            (providers.activations.has_creature_taps()
-                && self.world.contributor_providers().is_none())
-            .then(|| {
-                self.mana_layers
-                    .get_or_init(|| ability_evaluation::evaluate_abilities(self.world))
-                    .as_ref()
+        // Only removal and linked mana require timestamp order. Other grants
+        // keep the menu's attachment and registry order, even if an unrelated
+        // ability required a full layer evaluation for this query.
+        let layers = self.mana_layers.get_or_init(|| {
+            self.world.mana_needs_layers().then(|| {
+                self.evaluation
+                    .clone()
+                    .unwrap_or_else(|| ability_evaluation::evaluate_abilities(self.world))
             })
         });
+        // A standalone query has no visit cache for type providers. Share its
+        // type census while emitting grants only for the requested recipient.
+        let census = (layers.is_none()
+            && providers.activations.has_creature_taps()
+            && self.world.contributor_providers().is_none())
+        .then(|| self.shared_creature_types().grants.as_slice());
         self.world
-            .granted_mana_with_layers(id, layers, Some(providers))
+            .granted_mana_with_layers(id, layers.as_deref(), Some(providers), census)
     }
     pub(super) fn visit_shared_mana_recipes(
         &self,
