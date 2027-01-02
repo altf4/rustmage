@@ -1914,6 +1914,7 @@ impl Game {
                     | TriggerCondition::NonmanaBattlefieldAbilityActivatedBy { .. }
                     | TriggerCondition::ControlledStackItemCounteredSpell
                     | TriggerCondition::ManaAbilityResolved
+                    | TriggerCondition::NonbasicLandTappedForMana
                     | TriggerCondition::EnchantedPlayerCastsChosenName
                     | TriggerCondition::EnchantedPlayerCastsNonfirstOrCopiesSpell
                     | TriggerCondition::InstantSorceryCastOrCopied(_)

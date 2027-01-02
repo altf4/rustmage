@@ -16080,6 +16080,8 @@ pub enum TriggerCondition {
     CreatureAbilityActivated,
     /// A mana ability of the exact permanent resolved.
     ManaAbilityResolved,
+    /// A nonbasic land's mana ability with a tap-symbol cost produced mana.
+    NonbasicLandTappedForMana,
     /// Once per actual activation with at least one creature or player target.
     AbilityActivatedTargetingCreatureOrPlayer,
     /// The controller completed a ninjutsu activation from hand.

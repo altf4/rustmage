@@ -920,6 +920,11 @@ impl Game {
         let observing = self.state.activation_observers.is_some();
         if observing {
             self.mana_ability_resolved(source, mana_amount(replaced));
+            // CR 106.12a counts the primary ability once, after replacement.
+            // Its tap receipt survives a sacrifice paid before production.
+            if replaced != [0; 6] && receipt.base.land_at_tap == Some(LandAtTap::Nonbasic) {
+                self.nonbasic_land_tapped_for_mana(actor, source);
+            }
         }
         self.finish_mana_tap_bonus(actor, receipt, replaced);
     }

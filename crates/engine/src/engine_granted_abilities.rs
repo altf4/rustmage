@@ -267,6 +267,7 @@ impl Game {
                             | TriggerCondition::ControlledStackItemCounteredSpell
                             | TriggerCondition::InstantSorceryCastOrCopied(_)
                             | TriggerCondition::SpellCastUsingSourceMana(_)
+                            | TriggerCondition::NonbasicLandTappedForMana
                             | TriggerCondition::SpellCastOrLandPlayed
                             | TriggerCondition::SpellCastOrLandPlayedBy(_)
                             | TriggerCondition::SpellCastOrLandPlayedSharingLinkedType(_)
