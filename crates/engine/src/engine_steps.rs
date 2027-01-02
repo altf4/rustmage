@@ -839,7 +839,7 @@ impl Game {
             return self.other_controlled_subtypes_at_least(
                 item.controller,
                 entering,
-                subtype,
+                item.words().subtype(subtype),
                 minimum,
             ) && self.trigger_guards_hold(
                 condition,

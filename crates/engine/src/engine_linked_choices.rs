@@ -1381,7 +1381,9 @@ impl Game {
             return;
         }
         let _ = i128::try_from(size).capacity("linked token base size exhausted");
-        let recipe = CopyRecipe::new(token).with_sampled_size(copies::SampledTokenSize::new(size));
+        let recipe = item
+            .described_token(token)
+            .with_sampled_size(copies::SampledTokenSize::new(size));
         let players: Vec<_> = [self.state.active, self.state.active.other()]
             .into_iter()
             .filter(|p| owners & (1 << p.index()) != 0)

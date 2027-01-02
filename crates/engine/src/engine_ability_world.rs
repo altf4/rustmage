@@ -2925,6 +2925,7 @@ pub(super) trait CharacteristicWorld {
                 target.controller == provider.controller && self.enchanted(id)
             }
             LiveStatRecipients::CreaturesOfSubtypeWhileAttachedToBasic { subtype, land_type } => {
+                let land_type = provider.text_changes.subtype(land_type);
                 self.subtypes(id).has(self.definition(id), subtype)
                     && provider.attached_to.is_some_and(|land| {
                         self.attachment_link(source, land)

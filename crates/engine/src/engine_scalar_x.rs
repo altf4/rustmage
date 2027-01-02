@@ -1241,7 +1241,7 @@ impl Game {
             ),
             AmountValue::CastSpellManaSymbols(color) => {
                 item.cast_event.as_ref().map_or(0, |event| {
-                    u128::from(event.card.mana_symbols_of_color(color))
+                    u128::from(event.card.mana_symbols_of_color(item.words().color(color)))
                 })
             }
             AmountValue::SpellColors => item.cast_event.as_ref().map_or(0, |event| {

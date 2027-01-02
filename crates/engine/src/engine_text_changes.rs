@@ -338,4 +338,13 @@ impl SpellView {
         self.source
             .map_or_else(TextChanges::default, |source| source.text_changes)
     }
+
+    /// Explicitly described tokens can take additional copiable values
+    /// such as a size sampled during resolution. Keyword tokens use their
+    /// fixed recipe and copies start from the actual model instead.
+    pub(super) fn described_token(&self, token: Card) -> CopyRecipe {
+        self.words()
+            .token_recipe(token)
+            .unwrap_or_else(|| CopyRecipe::new(token))
+    }
 }

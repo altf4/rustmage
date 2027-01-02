@@ -2298,6 +2298,7 @@ impl Game {
                             && source.attached_to_player == Some(entered.controller)
                     }
                     TriggerCondition::SubtypeEntersYouWithOthers { subtype, minimum } => {
+                        let subtype = source.text_changes.subtype(subtype);
                         yours
                             && entered.has_subtype(subtype)
                             && self.other_controlled_subtypes_at_least(
@@ -3277,6 +3278,10 @@ impl Game {
                 }
                 CastFilter::Colors { filter, mask } => linear::Term::Require(
                     card.colors() & source.text_changes.colors(mask) != 0,
+                    *filter,
+                ),
+                CastFilter::ManaSymbols { filter, color } => linear::Term::Require(
+                    card.mana_symbols_of_color(source.text_changes.color(color)) > 0,
                     *filter,
                 ),
                 _ => f.clause(card, mana_value),
@@ -15095,7 +15100,7 @@ impl Game {
                 }
                 Instruction::CreateSizedAttackingToken { token, size } => {
                     if let Some(size) = self.resolved_stat_value(&item, size) {
-                        let recipe = CopyRecipe::new(token)
+                        let recipe = item.described_token(token)
                             .with_sampled_size(copies::SampledTokenSize::signed(size));
                         self.stage_attacking_token_recipe(item.controller, recipe);
                     }
@@ -15300,6 +15305,12 @@ impl Game {
                 }
                 Instruction::CreateCopyWithExceptionsAndDelayedSacrifice(exceptions) => {
                     if let Some(recipe) = self.recipe_for_subject(&item, Subject::Targets) {
+                        // Only the added characteristics are described by this ability.
+                        let exceptions = CopyExceptions {
+                            add_colors: item.words().colors(exceptions.add_colors),
+                            add_keywords: item.words().keywords(exceptions.add_keywords),
+                            ..exceptions
+                        };
                         self.stage_copy_creation_inner(
                             item.controller,
                             recipe.with_exceptions(exceptions),
@@ -18857,14 +18868,14 @@ impl Game {
                 Instruction::CreateSizedTokenBatch { token, size_and_count } => {
                     let amount = self.item_amount(size_and_count, &item);
                     if amount != 0 {
-                        let recipe = CopyRecipe::new(token)
+                        let recipe = item.described_token(token)
                             .with_sampled_size(copies::SampledTokenSize::new(amount));
                         self.stage_copy_creation(item.controller, recipe, amount);
                     }
                 }
                 Instruction::CreateSizedToken { token, size } => {
                     let size = self.item_amount(size, &item);
-                    self.create_sized_token(item.controller, token, size);
+                    self.create_token_with_sampled_base(item.controller, item.described_token(token), copies::SampledTokenSize::new(size));
                 }
                 Instruction::CreateTappedSizedToken { token, size } => {
                     let size = self.item_amount(size, &item);
@@ -18877,7 +18888,7 @@ impl Game {
                             tapped: true,
                         },
                         Some(
-                            CopyRecipe::new(token)
+                            item.described_token(token)
                                 .with_sampled_size(copies::SampledTokenSize::new(size)),
                         ),
                     );
@@ -18885,7 +18896,7 @@ impl Game {
                 Instruction::CreateSizedTokenThenDamageController { token, size } => {
                     let size = self.item_amount(size, &item);
                     let amount = i128::try_from(size).capacity("sized token damage exhausted");
-                    let recipe = CopyRecipe::new(token)
+                    let recipe = item.described_token(token)
                         .with_sampled_size(copies::SampledTokenSize::new(size));
                     self.stage_copy_creation_inner(
                         item.controller,
@@ -18901,7 +18912,7 @@ impl Game {
                     });
                     if let Some(player) = player {
                         let size = self.item_amount(size, &item);
-                        self.create_sized_token(player, token, size);
+                        self.create_token_with_sampled_base(player, item.described_token(token), copies::SampledTokenSize::new(size));
                     }
                 }
                 Instruction::CreateTokenSizedFromSourcePower {
@@ -18913,7 +18924,7 @@ impl Game {
                         .signed_source_power(&item)
                         .checked_mul(i128::from(multiplier))
                         .capacity("copiable token size exhausted");
-                    let recipe = CopyRecipe::new(token)
+                    let recipe = item.described_token(token)
                         .with_sampled_size(copies::SampledTokenSize::signed(size));
                     self.stage_copy_creation_inner(
                         item.controller,
@@ -18921,7 +18932,7 @@ impl Game {
                         1,
                         replacements::TokenCompletion::Keywords {
                             source: item.source.ok_or("powered token source")?.object,
-                            keywords,
+                            keywords: item.words().keywords(keywords),
                         },
                     );
                 }
@@ -18941,7 +18952,7 @@ impl Game {
                     {
                         size = size.with_toughness(i128::from(toughness));
                     }
-                    let recipe = CopyRecipe::new(token).with_sampled_size(size);
+                    let recipe = item.described_token(token).with_sampled_size(size);
                     self.stage_copy_creation_inner(
                         item.controller,
                         recipe,
@@ -18963,7 +18974,7 @@ impl Game {
                     let size = item.sacrificed_power.as_deref().copied().unwrap_or(0);
                     self.create_token_with_sampled_base(
                         item.controller,
-                        token,
+                        item.described_token(token),
                         copies::SampledTokenSize::signed(size),
                     );
                 }
@@ -18971,7 +18982,7 @@ impl Game {
                     let size = item.sacrificed_toughness.as_deref().copied().unwrap_or(0);
                     self.create_token_with_sampled_base(
                         item.controller,
-                        token,
+                        item.described_token(token),
                         copies::SampledTokenSize::signed(size),
                     );
                 }
@@ -18983,7 +18994,7 @@ impl Game {
                     };
                     self.create_token_with_sampled_base(
                         item.controller,
-                        token,
+                        item.described_token(token),
                         copies::SampledTokenSize::signed(*power),
                     );
                 }

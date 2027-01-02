@@ -302,6 +302,11 @@ impl Game {
                 filters
                     .iter()
                     .any(|&filter| {
+                        let filter = BattlefieldFilter {
+                            subtype: filter.subtype.map(|name| item.words().subtype(name)),
+                            without: item.words().keywords(filter.without),
+                            ..filter
+                        };
                         if filter.without == Keywords::NONE {
                             self.battlefield_filter_matches(filter, item.controller, id)
                         } else {
