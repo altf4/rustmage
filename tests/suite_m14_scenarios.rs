@@ -9,7 +9,9 @@ mod support;
 
 mod m14_casting_grants_engine;
 mod m14_choices_engine;
+mod m14_emblem_engine;
 mod m14_grants_combat_engine;
+mod m14_grants_mana_engine;
 
 fn passes(game: &mut Game) {
     support::act(game, Action::Pass);
