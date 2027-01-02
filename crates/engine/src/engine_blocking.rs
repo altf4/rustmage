@@ -391,6 +391,9 @@ impl Game {
             StaticAbilityFragment::CannotBlockAttackersWithPowerAtLeast(minimum) => {
                 attacker_stats.get_or_init(|| self.stats(attacker)).power >= minimum
             }
+            StaticAbilityFragment::CannotBlockAttackersWithPowerAtMost(maximum) => {
+                attacker_stats.get_or_init(|| self.stats(attacker)).power <= maximum
+            }
             _ => false,
         }) {
             return true;

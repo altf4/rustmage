@@ -1038,6 +1038,8 @@ pub enum StaticAbilityFragment {
     CannotBlockArtifactCreatures,
     /// This source cannot block an attacker at or above the live power floor.
     CannotBlockAttackersWithPowerAtLeast(i128),
+    /// Check the attacker's power only when declaring this source as a blocker.
+    CannotBlockAttackersWithPowerAtMost(i128),
     /// Opposing creatures with even mana values cannot be declared as blockers.
     OpponentBlockersMustHaveOddManaValue,
     /// Opponents' creatures can be targeted through hexproof and their ward doesn't trigger.
