@@ -1125,6 +1125,7 @@ impl Game {
                 let required = &rules.required_types[actor.index()];
                 legality_work::charge(required.len());
                 rules.permits_defender(id, actor.other())
+                    && !(rules.only_alone.contains(id) && rules.company.contains(id))
                     && required.iter().all(|&kind| self.has_subtype(id, kind))
             }
     }
@@ -1582,7 +1583,7 @@ impl Game {
                 if required_attackers.contains(linear::identity(Some(reference))) {
                     preferred_attackers[exclusive].push(id);
                 } else {
-                    push_attack_candidate(&mut other_attackers[exclusive], id, &mut overflowed);
+                    other_attackers[exclusive].push(id);
                 }
             }
             if kinds & BATTLE_KIND != 0 && self.battle_can_be_attacked_by(reference, actor) {
@@ -1605,6 +1606,24 @@ impl Game {
                 );
             }
         }
+        // A restriction on attacks against a player can still leave a
+        // legal Battle or planeswalker. Only creatures with an actual route
+        // may occupy a slot in either bounded search.
+        let player = CombatDefender::Player(actor.other());
+        for candidates in preferred_attackers.iter_mut().chain(&mut other_attackers) {
+            legality_work::charge(candidates.len());
+            candidates.retain(|&id| {
+                self.can_attack_defender(id, player)
+                    || preferred_defenders
+                        .iter()
+                        .chain(&other_defenders)
+                        .take(COMBATANTS)
+                        .any(|&defender| {
+                            legality_work::charge(1);
+                            self.can_attack_defender(id, defender)
+                        })
+            });
+        }
         // The source inventory deliberately over-approximates subtype-wide
         // requirements. Rank the actual requirements before limiting either
         // the suggested choices or the assignment search. The stable radix
@@ -1616,7 +1635,6 @@ impl Game {
         {
             let (player_tax, walker_tax) = self.attack_controller_taxes(actor.other());
             let preference = self.player_attack_preference(actor);
-            let player = CombatDefender::Player(actor.other());
             // Multiple effects may point to the same walker. A single
             // attacker can satisfy only one destination's requirements.
             let mut pairs = linear::IdMap::<usize>::default();
