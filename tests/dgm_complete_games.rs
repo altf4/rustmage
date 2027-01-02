@@ -356,7 +356,21 @@ impl<'a> Resolution<'a> {
                     let new = exact(self.after, old.reference)?;
                     if self.name == "Weapon Surge" {
                         assert!(new.keywords.contains(Keywords::FIRST_STRIKE));
-                        assert_eq!((new.power, new.toughness), (old.power + 1, old.toughness));
+                        // Layer 7d swaps the stats after the layer 7c bonus.
+                        // Fluxcharger can switch in response to the cast.
+                        let delta = if self
+                            .before
+                            .power_toughness_switches
+                            .contains(&old.reference)
+                        {
+                            (0, 1)
+                        } else {
+                            (1, 0)
+                        };
+                        assert_eq!(
+                            (new.power - old.power, new.toughness - old.toughness),
+                            delta
+                        );
                     } else {
                         assert!(
                             new.has_subtype("Dragon") && new.keywords.contains(Keywords::FLYING)
