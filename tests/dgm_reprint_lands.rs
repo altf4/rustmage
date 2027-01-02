@@ -135,6 +135,10 @@ fn activate_maze(g: &mut Game, card: CardId) {
         assert_eq!(view.stack.len(), 1);
         assert_eq!(view.stack[0].controller, P);
         assert_eq!(view.stack[0].source.unwrap().object, object);
+        assert!(
+            view.stack[0].source_tapped,
+            "the tap cost preceded the return"
+        );
         assert!(view.search_choice.is_none());
     }
 }
