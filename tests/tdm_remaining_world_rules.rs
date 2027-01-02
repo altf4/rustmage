@@ -1843,6 +1843,63 @@ fn prevention_callback_can_read_both_the_damage_actor_and_its_latest_controller(
 }
 
 #[test]
+fn object_turn_facts_are_independent_and_expire_together() {
+    for seats in 0..4 {
+        for dealt in 0..3 {
+            for damaged in [false, true] {
+                for exerted in [false, true] {
+                    let mut facts = ObjectTurnHistory::EMPTY;
+                    if exerted {
+                        facts.record_exertion();
+                    }
+                    if seats & 1 != 0 {
+                        facts.record_target(Player::P0);
+                    }
+                    if dealt == 2 {
+                        facts.record_damage_dealt(true);
+                    }
+                    if damaged {
+                        facts.record_damage_received();
+                    }
+                    if dealt != 0 {
+                        // A later noncombat event cannot erase prior combat damage.
+                        facts.record_damage_dealt(false);
+                    }
+                    if seats & 2 != 0 {
+                        facts.record_target(Player::P1);
+                    }
+                    assert_eq!(facts.targeted_by(), seats);
+                    assert_eq!(facts.damaged(), damaged);
+                    assert_eq!(facts.dealt_damage(), dealt != 0);
+                    assert_eq!(facts.dealt_combat_damage_to_creature(), dealt == 2);
+                    assert_eq!(facts.exerted(), exerted);
+                }
+            }
+        }
+    }
+
+    let mut g = scenario(Player::P0);
+    let id = put(&mut g, Player::P0, "Hill Giant", Zone::Battlefield);
+    let facts = &mut g.state.objects[id as usize].turn_history;
+    facts.record_target(Player::P1);
+    facts.record_exertion();
+    facts.record_damage_received();
+    facts.record_damage_dealt(true);
+    let mut branch = g.clone();
+    branch.move_object(id, Zone::Hand);
+    assert_eq!(
+        branch.state.objects[id as usize].turn_history,
+        ObjectTurnHistory::EMPTY
+    );
+    assert!(g.object_view(id).damaged_this_turn);
+    g.finish_cleanup();
+    assert_eq!(
+        g.state.objects[id as usize].turn_history,
+        ObjectTurnHistory::EMPTY
+    );
+}
+
+#[test]
 fn source_prevention_layout_matches_the_integrated_shared_state_budget() {
     // Pending Endure keeps one checked amount and a flag for sampled Spirit size.
     assert_eq!(

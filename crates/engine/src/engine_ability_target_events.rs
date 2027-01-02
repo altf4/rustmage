@@ -1330,10 +1330,11 @@ impl Game {
         // groups. Every first-target test therefore reads the prior history.
         // Commit the new bits in a single mutable borrow of the shared arena.
         if !history_updates.is_empty() {
-            let bit = 1 << item.controller.index();
             let objects = &mut *self.state.objects;
             for &id in legality_work::rows(&history_updates) {
-                objects[id as usize].targeted_this_turn_by |= bit;
+                objects[id as usize]
+                    .turn_history
+                    .record_target(item.controller);
             }
         }
         if let Some(index) = local_observers.get() {

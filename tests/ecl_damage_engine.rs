@@ -87,7 +87,7 @@ fn wither_noncombat_counter_replacements_do_not_multiply_lifelink() {
                 if doubled { 6 } else { 3 }
             );
             assert_eq!(g.object_view(foe).damage, 0);
-            assert!(g.state.objects[foe as usize].damaged_this_turn);
+            assert!(g.state.objects[foe as usize].turn_history.damaged());
             assert_eq!(g.state.players[p.index()].life, 23);
             assert_eq!(g.state.players[p.other().index()].life, 20);
         }
@@ -140,7 +140,10 @@ fn wither_prevention_and_counter_prohibition_have_different_damage_results() {
         drain(&mut g);
         assert_eq!(g.counter_count(foe, CounterKind::MinusOne), 0);
         assert_eq!(g.object_view(foe).damage, 0);
-        assert_eq!(g.state.objects[foe as usize].damaged_this_turn, !shield);
+        assert_eq!(
+            g.state.objects[foe as usize].turn_history.damaged(),
+            !shield
+        );
         assert_eq!(
             g.state.players[p.index()].life,
             if shield { 20 } else { 23 }

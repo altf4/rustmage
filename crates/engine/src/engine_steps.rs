@@ -150,8 +150,12 @@ fn attached_creature_dealt_no_combat_damage_to_creature<W: CharacteristicWorld +
     source: ObjectRef,
     attachment_lki: Option<ObjectRef>,
 ) -> bool {
-    attached_creature(world, source, attachment_lki)
-        .is_some_and(|id| !world.object(id).dealt_combat_damage_to_creature_this_turn())
+    attached_creature(world, source, attachment_lki).is_some_and(|id| {
+        !world
+            .object(id)
+            .turn_history
+            .dealt_combat_damage_to_creature()
+    })
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]

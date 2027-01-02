@@ -663,14 +663,16 @@ impl Game {
         let target_index = observers.unwrap_or(&local);
         self.enchanted_creature_targeted(item, reference, aura_spell, target_index);
         let bit = 1 << item.controller.index();
-        let history = self.state.objects[id as usize].targeted_this_turn_by;
+        let history = self.state.objects[id as usize].turn_history.targeted_by();
         let first_for_controller = history & bit == 0;
         let first_this_turn = history == 0;
         if first_for_controller {
             if let Some(updates) = history_updates {
                 updates.push(id);
             } else {
-                self.state.objects[id as usize].targeted_this_turn_by |= bit;
+                self.state.objects[id as usize]
+                    .turn_history
+                    .record_target(item.controller);
             }
         }
         let direct;

@@ -483,8 +483,7 @@ check_record!(
         card, copy_kind, owner, controller, zone, generation, phased_out_under,
         phased_out_indirectly, tapped, summoning_sick, flashback, entered_from_cast_spell,
         entered_kicked,
-        cast_marker, damage, damaged_this_turn, damage_dealt_this_turn,
-        targeted_this_turn_by, exerted_this_turn,
+        cast_marker, damage, turn_history,
         incarnation_history,
         deathtouch_since_sba, growth, gained_keywords, text_changes, counters, used_abilities, loyalty_usage,
         class_level, attached_to, attached_to_player

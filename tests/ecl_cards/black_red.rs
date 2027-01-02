@@ -951,7 +951,7 @@ fn wither_noncombat_uses_counter_replacements_but_lifelink_uses_damage_amount() 
                 if doubling { 6 } else { 3 }
             );
             assert_eq!(g.state.objects[foe as usize].damage, 0);
-            assert!(g.state.objects[foe as usize].damaged_this_turn);
+            assert!(g.state.objects[foe as usize].turn_history.damaged());
             assert_eq!(g.state.players[p.index()].life, 23);
             assert_eq!(g.state.players[p.other().index()].life, 20);
         }
@@ -1024,7 +1024,7 @@ fn wither_ignores_indestructible_at_zero_toughness_and_prevention_stops_all_resu
     g.advance_replacements(false);
     assert_eq!(g.counter_count(protected, CounterKind::MinusOne), 0);
     assert_eq!(g.state.objects[protected as usize].damage, 0);
-    assert!(!g.state.objects[protected as usize].damaged_this_turn);
+    assert!(!g.state.objects[protected as usize].turn_history.damaged());
 }
 #[test]
 fn wither_damage_results_survive_owned_counter_replacement_choices() {
@@ -1063,7 +1063,7 @@ fn wither_damage_results_survive_owned_counter_replacement_choices() {
     settle(&mut g);
     assert_eq!(g.counter_count(foe, CounterKind::MinusOne), 12);
     assert_eq!(g.state.objects[foe as usize].damage, 0);
-    assert!(g.state.objects[foe as usize].damaged_this_turn);
+    assert!(g.state.objects[foe as usize].turn_history.damaged());
 }
 #[test]
 fn wither_death_trigger_uses_departed_sources_last_known_keyword() {
@@ -5574,7 +5574,7 @@ fn soul_immolation_untargeted_simultaneous_damage_respects_protection_and_indest
         settle(&mut g);
         assert_eq!(g.state.players[p.other().index()].life, 18);
         assert_eq!(g.state.objects[protected as usize].damage, 0);
-        assert!(!g.state.objects[protected as usize].damaged_this_turn);
+        assert!(!g.state.objects[protected as usize].turn_history.damaged());
         assert_eq!(g.state.objects[indestructible as usize].damage, 2);
         assert!(g.on_battlefield(indestructible));
         assert_eq!(g.object_view(hexproof).zone, Zone::Graveyard);
