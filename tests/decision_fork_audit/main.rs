@@ -54,6 +54,7 @@ mod dgm_fuse;
 mod dgm_graveyard;
 mod dgm_library;
 mod dgm_links;
+mod dgm_random;
 mod dgm_sacrifice;
 mod dom_black_red;
 mod dom_blue_gold;
@@ -543,6 +544,13 @@ fn dgm_combat_graveyard_and_mill_costs() {
         K::Blockers,
         K::ResolutionMana,
     ]);
+}
+
+#[test]
+fn dgm_random_announcement() {
+    let mut audit = Audit::default();
+    dgm_random::exercise(&mut audit);
+    audit.check(&[K::Priority]);
 }
 
 #[test]

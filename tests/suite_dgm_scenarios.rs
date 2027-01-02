@@ -17,6 +17,7 @@ mod dgm_library_engine;
 mod dgm_library_engine_miracle;
 mod dgm_library_engine_moves;
 mod dgm_links_engine;
+mod dgm_random_engine;
 mod dgm_sacrifice_engine;
 mod dgm_text_engine;
 #[path = "support/otj_e_l.rs"]
