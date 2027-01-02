@@ -843,6 +843,36 @@ fn auras_cannot_hide_a_required_attack_when_only_a_late_creature_has_a_defender(
 }
 
 #[test]
+fn occupied_walker_slots_do_not_rescan_every_declaration_per_defender() {
+    let mut g = scenario(P);
+    put(&mut g, Q, "Mirror Box", Zone::Battlefield);
+    for _ in 0..2048 {
+        let walker = put(&mut g, Q, "The Eternal Wanderer", Zone::Battlefield);
+        g.add_counter(walker, CounterKind::Loyalty, 5);
+        let card = put(&mut g, P, "Bear Cub", Zone::Battlefield);
+        let defender = Some(CombatDefender::Planeswalker(g.object_ref(walker)));
+        g.state.selected_attackers.push(Attacker {
+            card,
+            defender,
+            blocked: false,
+        });
+    }
+    let fresh = put(&mut g, P, "Bear Cub", Zone::Battlefield);
+    g.state.step = Step::Attackers;
+    g.state.pending = Pending::Attackers;
+    Game::limit_next_legality_check(512 * g.state.objects.len());
+    assert_eq!(
+        g.legal_actions(),
+        [
+            Action::Concede,
+            Action::FinishAttackers,
+            Action::CancelAttackDeclaration,
+            attack(fresh)
+        ]
+    );
+}
+
+#[test]
 fn ranking_enchanted_attackers_reads_each_aura_once() {
     let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &SOLO)]);
     let mut g = scenario(P);
