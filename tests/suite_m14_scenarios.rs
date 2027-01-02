@@ -8,6 +8,8 @@ mod forks;
 mod support;
 
 mod m14_casting_grants_engine;
+mod m14_casting_mill_engine;
+mod m14_choices_color_engine;
 mod m14_choices_engine;
 mod m14_emblem_engine;
 mod m14_grants_combat_engine;
