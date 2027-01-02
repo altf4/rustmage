@@ -10,6 +10,7 @@ mod dgm_draw_engine_regression;
 mod dgm_events_engine;
 mod dgm_events_engine_regression;
 mod dgm_fuse_engine;
+mod dgm_graveyard_engine;
 mod dgm_graveyard_engine_regression;
 mod dgm_groups_engine;
 mod dgm_library_engine;

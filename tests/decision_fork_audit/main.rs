@@ -51,8 +51,10 @@ mod dgm_creatures;
 mod dgm_draw;
 mod dgm_events;
 mod dgm_fuse;
+mod dgm_graveyard;
 mod dgm_library;
 mod dgm_links;
+mod dgm_sacrifice;
 mod dom_black_red;
 mod dom_blue_gold;
 mod dom_green;
@@ -526,6 +528,28 @@ fn dgm_fuse_casts() {
     let mut audit = Audit::default();
     dgm_fuse::exercise(&mut audit);
     audit.check(&[K::Priority, K::Targets, K::PayCosts, K::ResolutionCasts]);
+}
+
+#[test]
+fn dgm_combat_graveyard_and_mill_costs() {
+    let mut audit = Audit::default();
+    dgm_graveyard::exercise(&mut audit);
+    audit.check(&[
+        K::CastCosts,
+        K::ActivationCost,
+        K::Targets,
+        K::PayCosts,
+        K::Attackers,
+        K::Blockers,
+        K::ResolutionMana,
+    ]);
+}
+
+#[test]
+fn dgm_simultaneous_sacrifice() {
+    let mut audit = Audit::default();
+    dgm_sacrifice::exercise(&mut audit);
+    audit.check(&[K::EffectChoice]);
 }
 
 #[test]
