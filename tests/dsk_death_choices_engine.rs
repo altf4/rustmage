@@ -119,6 +119,74 @@ fn mandatory_untargeted_return_chooses_either_graveyard_and_stages_the_new_contr
 }
 
 #[test]
+fn mandatory_graveyard_returns_skip_prohibited_entries() {
+    const CREATURE_OR_LAND: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::NONE,
+            &[Instruction::ChooseGraveyardPermanentReturnAtMost {
+                kinds: CREATURE_KIND | LAND_KIND,
+                amount: AmountValue::Fixed(4),
+            }],
+        ),
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[
+        (Card::from_name("Opt").unwrap(), &EITHER_GRAVEYARD),
+        (Card::Divination, &CREATURE_OR_LAND),
+    ]);
+    let player = Player::P0;
+    let opponent = player.other();
+    for provider in [
+        "Soulless Jailer",
+        "Grafdigger's Cage",
+        "Weathered Runestone",
+        "Kunoros, Hound of Athreos",
+    ] {
+        let mut game = scenario(player);
+        put(&mut game, opponent, provider, Zone::Battlefield);
+        let own = put(&mut game, player, "Bear Cub", Zone::Graveyard);
+        let other = put(&mut game, opponent, "Hill Giant", Zone::Graveyard);
+        let land = put(&mut game, player, "Forest", Zone::Graveyard);
+        let creatures = [own, other].map(|card| game.object_ref(card));
+        let spell = put(&mut game, player, "Opt", Zone::Hand);
+        cast(&mut game, spell, None);
+        pass_pair(&mut game);
+        assert_eq!(game.state.pending, Pending::Priority, "{provider}");
+        assert_eq!(game.object_view(spell).zone, Zone::Graveyard);
+        assert!(game.observe(player).effect_choice.is_none());
+
+        let mixed = put(&mut game, player, "Divination", Zone::Hand);
+        cast(&mut game, mixed, None);
+        pass_pair(&mut game);
+        if provider == "Soulless Jailer" {
+            assert_eq!(game.state.pending, Pending::Priority);
+            assert_eq!(game.object_view(land).zone, Zone::Graveyard);
+        } else {
+            let object = game.object_ref(land);
+            assert_eq!(game.state.pending, Pending::EffectChoice { player });
+            assert_eq!(
+                game.observe(player).effect_choice.unwrap().candidates,
+                [object]
+            );
+            reject(
+                &mut game,
+                Action::SelectGraveyardReturn {
+                    object: creatures[0],
+                },
+            );
+            reject(&mut game, Action::FinishGraveyardReturn);
+            act(&mut game, Action::SelectGraveyardReturn { object });
+            settle(&mut game);
+            assert_eq!(game.object_view(land).zone, Zone::Battlefield);
+        }
+        for object in creatures {
+            assert_eq!(game.object_ref(object.card), object);
+            assert_eq!(game.object_view(object.card).zone, Zone::Graveyard);
+        }
+    }
+}
+
+#[test]
 fn exact_departing_source_uses_the_shared_counter_gate_even_when_noncreature() {
     let fixture = Card::from_name("Short Bow").unwrap();
     let _rules = fixture_rules::activate(&[(fixture, &COUNTER_DEPARTURE)]);
