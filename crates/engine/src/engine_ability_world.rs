@@ -2618,9 +2618,10 @@ pub(super) trait CharacteristicWorld {
         layers: Option<&ability_evaluation::AbilityEvaluation>,
         providers: Option<&characteristic_query::ContributorProviders>,
     ) -> Vec<ability_order::GrantedManaAbility> {
-        // Animation grants only keywords. It cannot remove a provider's printed
-        // ability or change a mana grant, so only removal needs layer-six order.
-        if self.has_ability_removal()
+        // Reuse a shared subtype evaluation if one was requested. Otherwise
+        // only removal and linked effects need layer-six order.
+        if layers.is_some() && providers.is_some_and(|index| index.activations.has_creature_taps())
+            || self.has_ability_removal()
             || returned_auras::has_rows(self)
             || self.roles().is_some_and(|roles| {
                 roles.source_linked_effects.iter().any(|row| {
@@ -2639,6 +2640,7 @@ pub(super) trait CharacteristicWorld {
             };
             let mut result = evaluation.result.objects[id as usize].mana.to_vec();
             if evaluation.result.objects[id as usize].printed_mana
+                && result.iter().any(|grant| grant.subtype_derived)
                 && self.kinds(id) & 2 != 0
                 && !(!self.definition(id).is_land()
                     && evaluation.result.objects[id as usize].printed_mana

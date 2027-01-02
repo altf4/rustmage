@@ -297,6 +297,10 @@ impl ActivationProviders {
         }
         rows
     }
+
+    pub(super) fn has_creature_taps(&self) -> bool {
+        !self.creature_tap_mana.is_empty()
+    }
 }
 
 impl ContributorProviders {
@@ -665,6 +669,7 @@ pub(super) struct CharacteristicQuery<'a, W: CharacteristicWorld + ?Sized = Game
     world: &'a W,
     game: &'a Game,
     evaluation: Option<std::rc::Rc<AbilityEvaluation>>,
+    mana_layers: OnceCell<std::rc::Rc<AbilityEvaluation>>,
     attackers: OnceCell<linear::IdIndex>,
     source_terms: RefCell<linear::IdMap<Vec<(StatValue, i128)>>>,
     read_stat_sources: std::cell::Cell<bool>,
@@ -716,6 +721,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
             world,
             game: world.game(),
             evaluation: ability_evaluation::evaluate_if_needed(world),
+            mana_layers: OnceCell::new(),
             attackers: OnceCell::new(),
             source_terms: Default::default(),
             read_stat_sources: std::cell::Cell::new(false),
@@ -1006,11 +1012,21 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
     }
 
     pub(super) fn mana_grants(&self, id: CardId) -> Vec<ability_order::GrantedManaAbility> {
-        self.world.granted_mana_with_layers(
-            id,
-            self.evaluation.as_deref(),
-            Some(self.index_contributors()),
-        )
+        let providers = self.index_contributors();
+        // Standalone callers have no visit cache for subtype and removal
+        // facts. One lazy layer pass qualifies every matching recipient.
+        // Menu and funding visits already share those facts in their world.
+        let layers = self.evaluation.as_deref().or_else(|| {
+            (providers.activations.has_creature_taps()
+                && self.world.contributor_providers().is_none())
+            .then(|| {
+                self.mana_layers
+                    .get_or_init(|| ability_evaluation::evaluate_abilities(self.world))
+                    .as_ref()
+            })
+        });
+        self.world
+            .granted_mana_with_layers(id, layers, Some(providers))
     }
     pub(super) fn visit_shared_mana_recipes(
         &self,
