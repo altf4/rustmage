@@ -842,12 +842,13 @@ impl TargetRule {
     }
 }
 
-/// Exact color cardinality, independent of which colors are present.
+/// Color cardinality, independent of which colors are present.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize)]
 pub enum ColorCount {
     Exactly(u8),
     OtherThan(u8),
+    AtLeast(u8),
 }
 
 /// Choose whether the color condition applies once to the exiled card or to each proposed spell.
@@ -934,6 +935,7 @@ impl ColorCount {
         match self {
             Self::Exactly(count) => colors.count_ones() == u32::from(count),
             Self::OtherThan(count) => colors.count_ones() != u32::from(count),
+            Self::AtLeast(count) => colors.count_ones() >= u32::from(count),
         }
     }
 }
@@ -11952,6 +11954,34 @@ impl Instruction {
             players,
             filter,
             amount: AmountValue::Fixed(amount),
+            optional_skip: None,
+        }
+    }
+
+    /// Each affected player sacrifices the required number of multicolored permanents if able.
+    pub const fn sacrifice_multicolored(players: PlayerSet, amount: u16) -> Self {
+        Self::ChooseObjects {
+            kind: EffectChoiceKind::FilteredCost {
+                action: CostAction::Sacrifice,
+                any: &[CostMatch::ColorCount(ColorCount::AtLeast(2))],
+            },
+            players,
+            filter: SacrificeFilter::ANY,
+            amount: AmountValue::Fixed(amount),
+            optional_skip: None,
+        }
+    }
+
+    /// One distinct permanent per specified type, with as many types filled as possible.
+    pub const fn sacrifice_distinct_types(players: PlayerSet, kinds: u16) -> Self {
+        Self::ChooseObjects {
+            kind: EffectChoiceKind::SacrificeDistinctCardTypes(kinds),
+            players,
+            filter: SacrificeFilter {
+                kinds,
+                ..SacrificeFilter::ANY
+            },
+            amount: AmountValue::Fixed(kinds.count_ones() as u16),
             optional_skip: None,
         }
     }

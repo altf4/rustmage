@@ -152,6 +152,9 @@ struct EffectPicks<'a> {
     graveyard_exile_allowed: bool,
     library_search_prohibited: bool,
     sacrificed_creature_groups: u8,
+    available_types: u16,
+    prohibited_by_cause: bool,
+    sacrifice_query: std::cell::OnceCell<Box<characteristic_query::CharacteristicQuery<'a>>>,
     spent: u64,
     power: i128,
     ordered_creature_query: Option<Box<characteristic_query::CharacteristicQuery<'a>>>,
@@ -362,6 +365,14 @@ impl Game {
         let chosen = &choice.selected[player.index()];
         let mut picks = EffectPicks {
             selected: linear::IdSet::objects(chosen),
+            available_types: match choice.kind {
+                K::SacrificeDistinctCardTypes(slots) | K::ReturnGraveyardTypesToHand(slots) => {
+                    self.available_distinct_types(chosen, slots)
+                }
+                _ => 0,
+            },
+            prohibited_by_cause: discard_events::is_discard_or_sacrifice(choice.kind)
+                && self.resolution_discard_or_sacrifice_prohibited(player),
             power: choice.negative_power_totals[player.index()],
             ordered_creature_query: matches!(
                 choice.kind,
@@ -633,13 +644,13 @@ impl Game {
         )
     }
 
-    fn indexed_effect_candidate(
-        &self,
+    fn indexed_effect_candidate<'a>(
+        &'a self,
         choice: &EffectChoice,
         player: Player,
         object: ObjectRef,
         enforce_sacrifice_prohibition: bool,
-        picks: &EffectPicks<'_>,
+        picks: &EffectPicks<'a>,
     ) -> bool {
         if let Some(candidates) = &choice.frozen_candidates {
             return self.on_battlefield(object.card)
@@ -673,9 +684,7 @@ impl Game {
                 _ => unreachable!(),
             };
         }
-        if discard_events::is_discard_or_sacrifice(choice.kind)
-            && self.resolution_discard_or_sacrifice_prohibited(player)
-        {
+        if picks.prohibited_by_cause {
             return false;
         }
         if matches!(
@@ -1297,11 +1306,10 @@ impl Game {
                 && self.graveyard_return_kind_matches(object, 1)
                 && current == Some(self.object_mana_value(object.card));
         }
-        if let EffectChoiceKind::ReturnGraveyardTypesToHand(slots) = choice.kind {
+        if let EffectChoiceKind::ReturnGraveyardTypesToHand(_) = choice.kind {
             return o.owner == player
-                && self.graveyard_return_kind_matches(object, slots)
-                && !picks.contains(object)
-                && self.fits_distinct_types(&choice.selected[player.index()], object, slots);
+                && self.graveyard_return_kind_matches(object, picks.available_types)
+                && !picks.contains(object);
         }
         if choice.kind == EffectChoiceKind::ReturnDistinctManaValuesToHand {
             return o.owner == player
@@ -1855,13 +1863,10 @@ impl Game {
         {
             return false;
         }
-        if let EffectChoiceKind::SacrificeDistinctCardTypes(slots) = choice.kind {
-            if o.zone != Zone::Battlefield || kinds & slots == 0 {
-                return false;
-            }
-            if !self.fits_distinct_types(&choice.selected[player.index()], object, slots) {
-                return false;
-            }
+        if matches!(choice.kind, EffectChoiceKind::SacrificeDistinctCardTypes(_))
+            && (o.zone != Zone::Battlefield || kinds & picks.available_types == 0)
+        {
+            return false;
         }
         if matches!(choice.kind, EffectChoiceKind::SacrificeMatchingCardTypes(mask) if kinds & mask == 0)
         {
@@ -1888,13 +1893,16 @@ impl Game {
                 | EffectChoiceKind::SacrificeDifferentNames(_)
                 | EffectChoiceKind::SacrificeOrDiscard { .. }
         ) && enforce_sacrifice_prohibition
-            && self.sacrifice_prohibited(object.card)
+            && picks
+                .sacrifice_query
+                .get_or_init(|| Box::new(self.characteristic_query()))
+                .sacrifice_is_prohibited(object.card)
         {
             return false;
         }
         o.zone == Zone::Battlefield
             && f.matches_kinds_and_token(kinds, o.is_token())
-            && self.keywords(object.card).contains(f.keywords)
+            && (f.keywords == Keywords::NONE || self.keywords(object.card).contains(f.keywords))
             && (!f.source_only || object == choice.source)
             && (!f.other || object != choice.source)
             && self.matches_sacrifice_subtypes(object.card, o.card, f)
@@ -2732,18 +2740,33 @@ impl Game {
             && !CharacteristicWorld::legendary(self, object.card)
     }
 
-    // Reassign multi-type picks when a later card needs their first matching slot.
-    // Callers have already checked the new object's zone, identity and types.
-    fn fits_distinct_types(&self, selected: &[ObjectRef], object: ObjectRef, slots: u16) -> bool {
+    /// A new pick can occupy any slot the previous picks can leave free. An
+    /// augmenting path can then extend this matching to the maximum quota
+    /// without dropping any selected object. Check once per type per prefix.
+    fn available_distinct_types(&self, selected: &[ObjectRef], slots: u16) -> u16 {
         if selected.is_empty() {
-            return true;
+            return slots;
         }
-        let masks: Vec<_> = selected
-            .iter()
-            .chain(std::iter::once(&object))
-            .map(|card| self.current_kinds(card.card) & slots)
-            .collect();
-        card_type_assignment::distinct_type_assignment(&masks)
+        if selected.len() >= slots.count_ones() as usize {
+            return 0;
+        }
+        let mut masks = [0u16; u16::BITS as usize];
+        for (mask, object) in masks.iter_mut().zip(selected) {
+            *mask = self.current_kinds(object.card) & slots;
+        }
+        let mut available = 0;
+        let mut remaining = slots;
+        while remaining != 0 {
+            let slot = 1u16 << remaining.trailing_zeros();
+            remaining &= remaining - 1;
+            let others = masks[..selected.len()]
+                .iter()
+                .map(|&mask| u64::from(mask & !slot));
+            if linear::filled_slots(others, selected.len()) == selected.len() {
+                available |= slot;
+            }
+        }
+        available
     }
 
     fn graveyard_return_kind_matches(&self, object: ObjectRef, kinds: u16) -> bool {
@@ -3709,12 +3732,15 @@ impl Game {
             if let EffectChoiceKind::SacrificeDistinctCardTypes(slots)
             | EffectChoiceKind::ReturnGraveyardTypesToHand(slots) = kind
             {
-                let masks: Vec<_> = self
-                    .effect_candidates(&choice, player)
-                    .map(|object| self.current_kinds(object.card) & slots)
-                    .collect();
-                choice.required[player.index()] =
-                    amount.min(card_type_assignment::maximum_distinct_type_count(&masks));
+                // Stream the initial matching and stop when every requested
+                // slot has a witness, even on a board with many duplicate masks.
+                let limit = amount.min(slots.count_ones()) as usize;
+                choice.required[player.index()] = ability_evaluation::during_visit(self, || {
+                    let masks = self
+                        .effect_candidates(&choice, player)
+                        .map(|object| u64::from(self.current_kinds(object.card) & slots));
+                    linear::filled_slots(masks, limit) as u32
+                });
                 continue;
             }
             if matches!(kind, EffectChoiceKind::ExileOnePerGraveyardLinked { .. }) {
@@ -3762,11 +3788,13 @@ impl Game {
                 EffectChoiceKind::TransformPermanent(_)
                 | EffectChoiceKind::OrderTransformations(_)
                 | EffectChoiceKind::EnteringAuraRecipient { .. }
-                | EffectChoiceKind::SacrificeColorsAndCount(_) => {
-                    ability_evaluation::during_visit(self, || {
-                        self.effect_candidates(&choice, player).count()
-                    })
-                }
+                | EffectChoiceKind::SacrificeColorsAndCount(_)
+                | EffectChoiceKind::FilteredCost {
+                    action: crate::cards::CostAction::Sacrifice,
+                    ..
+                } => ability_evaluation::during_visit(self, || {
+                    self.effect_candidates(&choice, player).count()
+                }),
                 _ => self.effect_candidates(&choice, player).count(),
             };
             if matches!(
