@@ -680,6 +680,46 @@ fn an_unrelated_subtype_does_not_hide_the_best_lone_attacker() {
 }
 
 #[test]
+fn detained_creatures_share_the_combat_lock_index_for_a_raw_declaration() {
+    const LOCK: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::NONE,
+            &[Instruction::DetainOpposingNonlands {
+                maximum_mana_value: 4,
+            }],
+        ),
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[
+        (Card::GrizzlyBears, &SOLO),
+        (Card::from_name("Opt").unwrap(), &LOCK),
+    ]);
+    let mut g = scenario(P);
+    let mut cub = 0;
+    for _ in 0..1024 {
+        cub = put(&mut g, P, "Bear Cub", Zone::Battlefield);
+    }
+    let spell = put(&mut g, Q, "Opt", Zone::Hand);
+    act(&mut g, Action::Pass);
+    cast(&mut g, spell, None);
+    settle(&mut g);
+    let late = put(&mut g, P, "Grizzly Bears", Zone::Battlefield);
+    g.state.step = Step::Attackers;
+    g.state.pending = Pending::Attackers;
+    assert!(g.combat_restricted(cub, true) && g.combat_restricted(cub, false));
+    assert!(!g.combat_restricted(late, true));
+    let action = Action::FinishAttackers;
+    Game::limit_next_legality_check(512 * g.state.objects.len());
+    assert_eq!(
+        g.check_work(|| g.visit_requested_actions(Some(&action), |a| a == action)),
+        Some(true)
+    );
+    g.move_object(cub, Zone::Hand);
+    g.move_object(cub, Zone::Battlefield);
+    assert!(!g.combat_restricted(cub, true) && !g.combat_restricted(cub, false));
+}
+
+#[test]
 fn ranking_many_individual_attack_requirements_uses_one_index() {
     let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &SOLO)]);
     let mut g = scenario(P);
