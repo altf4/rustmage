@@ -185,6 +185,67 @@ fn main_phase_cast_uses_only_the_casters_matching_grants() {
 }
 
 #[test]
+fn only_the_chosen_face_consumes_the_grant_and_a_bounced_spell_leaves_no_receipt() {
+    let _rules = grants();
+    let mut g = scenario(P);
+    g.state.step = Step::Upkeep;
+    grant(&mut g, "Opt");
+    grant(&mut g, "Shock");
+    let giant = put(&mut g, P, "Bonecrusher Giant", Zone::Hand);
+    branch(&mut g, Action::AnnounceAdventure { card: giant });
+    branch(
+        &mut g,
+        Action::ChooseTarget {
+            target: Target::Player(Q),
+        },
+    );
+    pay_branch(&mut g);
+    assert!(g.observe(P).uncounterable_spell_ids.is_empty());
+    settle(&mut g);
+    assert_eq!(g.object_view(giant).zone, Zone::Exile);
+    let grants = g.observe(P).players[0].turn_cast_grants.unwrap();
+    assert!(grants.next_sorcery_flash);
+    assert_eq!(grants.next_uncounterable_creature_flash_counters, 1);
+    let split = put(&mut g, P, "Thrash // Threat", Zone::Hand);
+    branch(
+        &mut g,
+        Action::AnnounceSplit {
+            card: split,
+            half: SplitHalf::Right,
+            method: CastMethod::Normal,
+            flash_surcharge: false,
+        },
+    );
+    pay_branch(&mut g);
+    let grants = g.observe(P).players[0].turn_cast_grants.unwrap();
+    assert!(!grants.next_sorcery_flash);
+    assert_eq!(grants.next_uncounterable_creature_flash_counters, 1);
+    settle(&mut g);
+    let token = g.controlled_token_ids(P).next().unwrap();
+    assert_eq!(g.counter_count(token, CounterKind::PlusOne), 0);
+    branch(&mut g, Action::AnnounceExile { card: giant });
+    pay_branch(&mut g);
+    let spell = g.object_ref(giant);
+    let view = g.observe(Q);
+    assert_eq!(view.cast_entry_counters[0].spell, spell);
+    assert!(view.players[0].turn_cast_grants.is_none());
+    let bounce = put(&mut g, Q, "Unsubstantiate", Zone::Hand);
+    act(&mut g, Action::Pass);
+    cast(&mut g, bounce, Some(Target::Spell(giant)));
+    settle(&mut g);
+    assert_eq!(g.object_view(giant).zone, Zone::Hand);
+    let view = g.observe(P);
+    assert!(view.cast_entry_counters.is_empty() && view.uncounterable_spell_ids.is_empty());
+    reject(&mut g, Action::AnnounceCast { card: giant });
+    g.state.step = Step::Main1;
+    cast(&mut g, giant, None);
+    assert_ne!(g.object_ref(giant), spell);
+    assert!(g.observe(Q).uncounterable_spell_ids.is_empty());
+    settle(&mut g);
+    assert_eq!(g.counter_count(giant, CounterKind::PlusOne), 0);
+}
+
+#[test]
 fn temporary_flash_checks_share_a_linear_budget_across_hand_faces() {
     let _rules = grants();
     for n in [4, 40, 171] {
