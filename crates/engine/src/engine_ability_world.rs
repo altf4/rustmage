@@ -2946,7 +2946,7 @@ pub(super) trait CharacteristicWorld {
             }
             LiveStatRecipients::ColoredCreaturesYouControl(color) => {
                 target.controller == provider.controller
-                    && self.colors(id) & (1 << color.index()) != 0
+                    && self.colors(id) & (1 << provider.text_changes.color(color).index()) != 0
             }
             LiveStatRecipients::OtherColoredCreaturesYouControl(color) => {
                 target.controller == provider.controller

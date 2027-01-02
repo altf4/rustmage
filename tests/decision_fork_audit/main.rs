@@ -54,8 +54,10 @@ mod dgm_fuse;
 mod dgm_graveyard;
 mod dgm_library;
 mod dgm_links;
+mod dgm_names;
 mod dgm_random;
 mod dgm_sacrifice;
+mod dgm_turn;
 mod dom_black_red;
 mod dom_blue_gold;
 mod dom_green;
@@ -544,6 +546,20 @@ fn dgm_combat_graveyard_and_mill_costs() {
         K::Blockers,
         K::ResolutionMana,
     ]);
+}
+
+#[test]
+fn dgm_linked_private_searches() {
+    let mut audit = Audit::default();
+    dgm_names::exercise(&mut audit);
+    audit.check(&[K::EffectChoice, K::Targets]);
+}
+
+#[test]
+fn dgm_delayed_groups() {
+    let mut audit = Audit::default();
+    dgm_turn::exercise(&mut audit);
+    audit.check(&[K::EntryUnleash, K::Targets, K::Attackers, K::PayCosts]);
 }
 
 #[test]

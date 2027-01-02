@@ -2837,7 +2837,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                             {
                                 let group = match effect.recipients {
                                     LiveStatRecipients::ColoredCreaturesYouControl(color) => {
-                                        Some((color, None))
+                                        Some((provider.text_changes.color(color), None))
                                     }
                                     LiveStatRecipients::OtherColoredCreaturesYouControl(color) => {
                                         Some((provider.text_changes.color(color), Some(row.source)))

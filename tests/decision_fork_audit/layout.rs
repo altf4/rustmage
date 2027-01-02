@@ -703,7 +703,7 @@ check_record!(
     switch [],
     replay [
         variable_discard, discarded, kind, filter, amount, source, required, selected,
-        frozen_candidates, skip_to, greatest_value, negative_power_totals, discard_mana_value_life,
+        frozen_candidates, exile_search, skip_to, greatest_value, negative_power_totals, discard_mana_value_life,
         hand_defender, entry_life_bonus, hand_entry_filter, equipment_recipient, blight_copy_attacking
     ]
 );
