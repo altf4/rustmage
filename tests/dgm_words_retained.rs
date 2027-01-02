@@ -99,6 +99,11 @@ fn lilianas_emblem_grants_four_black_mana_to_islands_after_cleanup() {
         let action = four(g.object_ref(id));
         reject(&mut g, action);
     }
+    let mut direct = g.clone();
+    branch(&mut direct, four(g.object_ref(island)));
+    pay(&mut direct);
+    assert_eq!(direct.state.players[0].mana, [0, 0, 4, 0, 0, 0]);
+    assert!(direct.object_view(island).tapped);
     let spell = put(&mut g, P, "Accursed Spirit", Hand);
     branch(&mut g, Action::AnnounceCast { card: spell });
     let action = four(g.object_ref(island));

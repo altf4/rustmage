@@ -653,6 +653,35 @@ fn a_required_singleton_remains_available_after_a_full_group_of_volunteers() {
 }
 
 #[test]
+fn an_unrelated_subtype_does_not_hide_the_best_lone_attacker() {
+    check_stronger_lone_attacker("Skeletal Swarming");
+}
+
+#[test]
+fn a_universal_requirement_does_not_hide_a_second_individual_requirement() {
+    check_stronger_lone_attacker("@token/m21-pirate");
+}
+
+fn check_stronger_lone_attacker(provider: &str) {
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &SOLO)]);
+    let mut g = scenario(P);
+    let giver = put(&mut g, P, provider, Zone::Battlefield);
+    g.state.objects[giver as usize].tapped = true;
+    let volunteers = (0..64)
+        .map(|_| put(&mut g, P, "Grizzly Bears", Zone::Battlefield))
+        .collect::<Vec<_>>();
+    g.begin_step(Step::BeginCombat);
+    let sole = put(&mut g, P, "Grizzly Bears", Zone::Battlefield);
+    g.require_created_attacks_this_combat(&[g.object_ref(sole)]);
+    attackers(&mut g);
+    reject(&mut g, Action::FinishAttackers);
+    reject(&mut g, attack(volunteers[0]));
+    assert_eq!(g.legal_actions(), [Action::Concede, attack(sole)]);
+    branch(&mut g, attack(sole));
+    branch(&mut g, Action::FinishAttackers);
+}
+
+#[test]
 fn oversized_singleton_alternatives_share_a_bounded_menu_in_battlefield_order() {
     let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &SOLO)]);
     let mut g = scenario(P);
