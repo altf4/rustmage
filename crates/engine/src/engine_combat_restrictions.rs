@@ -2225,7 +2225,7 @@ impl Game {
         {
             return true;
         }
-        let declarable_score = |chosen: &[Attacker], extending| {
+        let declarable_score = |chosen: &[Attacker], extending: bool| {
             if !extending && !taxed && specific {
                 return free_score();
             }
