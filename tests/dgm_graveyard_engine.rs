@@ -255,6 +255,30 @@ fn scavenge_grants_share_eligibility_and_readiness_before_expanding_payable_acti
 }
 
 #[test]
+fn scavenge_target_search_skips_graveyard_lands_before_the_first_creature() {
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &PROVIDER)]);
+    let mut g = scenario(P);
+    let card = put(&mut g, P, "Bear Cub", Zone::Graveyard);
+    // Only the providers are legal targets. Even one raw request would
+    // multiply these lists if it checked land and graveyard targeting
+    // prohibitions before ruling out off-battlefield cards.
+    for _ in 0..384 {
+        put(&mut g, P, "Forest", Zone::Graveyard);
+    }
+    for _ in 0..383 {
+        put(&mut g, P, "Hill Giant", Zone::Battlefield);
+    }
+    let last = put(&mut g, P, "Hill Giant", Zone::Battlefield);
+    let request = grant(&g, card, last);
+    g.state.players[P.index()].mana = [0, 0, 0, 0, 1, 1];
+    Game::limit_next_legality_check(300 * g.state.objects.len());
+    assert_eq!(
+        g.check_work(|| g.visit_requested_actions(Some(&request), |action| action == request)),
+        Some(true)
+    );
+}
+
+#[test]
 fn scavenge_and_unearth_keep_exact_grants_in_order_across_suppression_and_control_changes() {
     let _rules = fixture_rules::activate(&[(Card::HillGiant, &PROVIDER)]);
     let mut g = scenario(P);
