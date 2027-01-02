@@ -152,7 +152,7 @@ fn detain_checks_live_nonlands_once_and_blocks_attack_manual_mana_and_funding_un
     let _rules = rules();
     let mut g = scenario(Q);
     let elf = put(&mut g, Q, "Llanowar Elves", Battlefield);
-    let giant = put(&mut g, Q, "Hill Giant", Battlefield);
+    let piker = put(&mut g, Q, "Riot Piker", Battlefield);
     let big = put(&mut g, Q, "Colossal Dreadmaw", Battlefield);
     let land = put(&mut g, Q, "Forest", Battlefield);
     let ally = put(&mut g, P, "Bear Cub", Battlefield);
@@ -169,7 +169,7 @@ fn detain_checks_live_nonlands_once_and_blocks_attack_manual_mana_and_funding_un
     assert_eq!(g.object_view(spell).zone, Graveyard);
     let rows = g.source_linked_effect_views().unwrap();
     assert_eq!(rows.len(), 4);
-    for card in [elf, giant] {
+    for card in [elf, piker] {
         assert_eq!(
             rows.iter()
                 .filter(|row| row.recipient == g.object_ref(card))
@@ -192,7 +192,7 @@ fn detain_checks_live_nonlands_once_and_blocks_attack_manual_mana_and_funding_un
     blink.state.objects[elf as usize].summoning_sick = false;
     branch(&mut blink, Action::TapMana { card: elf });
     crate::flows::advance(&mut g, |g| g.state.pending == Pending::Attackers);
-    for card in [elf, giant] {
+    for card in [elf, piker] {
         reject(&mut g, Action::Attack { card });
     }
     assert!(g.legal_actions().contains(&Action::Attack { card: big }));
@@ -202,4 +202,11 @@ fn detain_checks_live_nonlands_once_and_blocks_attack_manual_mana_and_funding_un
     });
     act(&mut g, Action::Pass);
     branch(&mut g, Action::TapMana { card: elf });
+    crate::flows::advance(&mut g, |g| g.state.pending == Pending::Attackers);
+    act(&mut g, Action::FinishAttackers);
+    crate::flows::advance(&mut g, |g| g.state.pending == Pending::Attackers);
+    assert_eq!(g.state.active, Q);
+    reject(&mut g, Action::FinishAttackers);
+    branch(&mut g, Action::Attack { card: piker });
+    act(&mut g, Action::FinishAttackers);
 }
