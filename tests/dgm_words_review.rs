@@ -46,7 +46,7 @@ fn a_generic_basic_land_type_search_has_no_individual_word_to_change() {
     let island = put(&mut g, P, "Island", Zone::Library);
     let untyped = put(&mut g, P, "Cavern of Souls", Zone::Library);
     let gardener = put(&mut g, P, "Nervous Gardener", Hand);
-    announce_hand_disguise(&mut g, gardener);
+    let gardener = announce_hand_disguise(&mut g, gardener).card;
     pay(&mut g);
     settle(&mut g);
     change(&mut g, gardener);
