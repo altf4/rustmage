@@ -210,3 +210,39 @@ fn temporary_flash_checks_share_a_linear_budget_across_hand_faces() {
         .expect("one timing check per proposed face");
     }
 }
+
+#[test]
+fn uncounterable_spell_projection_and_pruning_visit_the_stack_once() {
+    for n in [4usize, 40, 171] {
+        let mut g = scenario(P);
+        let spell = put(&mut g, P, "Divination", Zone::Hand);
+        cast(&mut g, spell, None);
+        let mut item = g.state.stack.pop().unwrap();
+        for index in 1..=n {
+            item.id = index as u64;
+            g.state.stack.push(item.clone());
+        }
+        let mut expected = Vec::new();
+        for id in (1..=2 * n as u64).rev().step_by(2) {
+            g.mark_spell_uncounterable(id);
+            if id <= n as u64 {
+                expected.push(id);
+            }
+        }
+        let mut copy = g.clone();
+        Game::limit_next_legality_check(12 * n);
+        let view = g.check_work(|| g.uncounterable_spell_ids_view());
+        Game::limit_next_legality_check(12 * n);
+        let pruned = g.check_work(|| copy.prune_uncounterable_spell_ids());
+        assert_eq!((view, pruned), (Some(expected.clone()), Some(())), "n={n}");
+        assert_eq!(
+            copy.state
+                .uncounterable_spell_ids
+                .as_deref()
+                .unwrap()
+                .as_slice(),
+            expected
+        );
+        assert_eq!(g.state.uncounterable_spell_ids.as_deref().unwrap().len(), n);
+    }
+}
