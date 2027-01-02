@@ -201,6 +201,48 @@ fn one_scavenge_provider_reuses_target_and_payment_checks_across_matching_cards(
     }
 }
 
+fn distinct_scavenge_recipients(payable: bool) {
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &PROVIDER)]);
+    let mut g = scenario(P);
+    // One price, eighty distinct cards and a single legal target at the end.
+    let cards: Vec<_> = Card::ALL
+        .into_iter()
+        .filter(|card| card.is_creature() && card.info().mana_cost == "{1}{G}")
+        .take(80)
+        .map(|card| spawn(&mut g, P, card, Zone::Graveyard))
+        .collect();
+    assert_eq!(cards.len(), 80);
+    let provider = put(&mut g, P, "Hill Giant", Zone::Battlefield);
+    g.state.players[P.index()].mana = if payable { [0, 0, 0, 0, 1, 1] } else { [0; 6] };
+    Game::limit_next_legality_check(300 * g.state.objects.len());
+    let menu = g.legal_action_space();
+    assert!(
+        !menu.manual_actions,
+        "repeated scans for distinct cards, payable={payable}"
+    );
+    let actual: Vec<_> = menu
+        .choices
+        .into_iter()
+        .filter(|action| matches!(action, Action::AnnounceGraveyardGrant { .. }))
+        .collect();
+    let expected: Vec<_> = cards
+        .into_iter()
+        .filter(|_| payable)
+        .map(|card| grant(&g, card, provider))
+        .collect();
+    assert_eq!(actual, expected);
+}
+
+#[test]
+fn distinct_scavenge_cards_with_an_unpayable_price_share_the_failure() {
+    distinct_scavenge_recipients(false);
+}
+
+#[test]
+fn distinct_scavenge_cards_with_a_payable_price_keep_their_own_identity() {
+    distinct_scavenge_recipients(true);
+}
+
 #[test]
 fn scavenge_grants_share_eligibility_and_readiness_before_expanding_payable_actions() {
     let _rules = fixture_rules::activate(&[(Card::HillGiant, &PROVIDER)]);
