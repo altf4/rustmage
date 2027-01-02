@@ -146,6 +146,89 @@ fn the_last_enchanted_equipment_must_be_exact_but_the_bearer_can_change() {
     assert!(g.on_battlefield(other));
 }
 
+const PREVENT: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[Instruction::PreventChosenSourceDamageThisTurn],
+    ),
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn the_upkeep_trigger_keeps_the_exact_departed_equipment_as_a_damage_source() {
+    let _fixture = fixture_rules::activate(&[
+        (Card::from_name("Dark Favor").unwrap(), &CURSE),
+        (Card::Shock, &PREVENT),
+    ]);
+    let (mut g, aura, gear, body) = enchanted();
+    let bounce = put(&mut g, P, "Disperse", Hand);
+    let destroy = put(&mut g, P, "Smelt", Hand);
+    let shield = put(&mut g, P, "Shock", Hand);
+    upkeep(&mut g, gear, body);
+    let equipment = g.object_ref(gear);
+    cast(&mut g, bounce, Some(Target::Card(aura)));
+    passes(&mut g);
+    assert_eq!(g.object_view(aura).zone, Hand);
+    cast(&mut g, destroy, Some(Target::Card(gear)));
+    passes(&mut g);
+    assert_eq!(g.object_view(gear).zone, Graveyard);
+    assert_eq!(g.state.stack.len(), 1);
+    let graveyard = g.object_ref(gear);
+    assert_ne!(equipment, graveyard);
+
+    // CR 609.7a allows the object referenced by the trigger, only while
+    // that trigger is pending. The card in the graveyard is a new object.
+    for pending in [false, true] {
+        let mut line = g.clone();
+        if !pending {
+            settle(&mut line);
+        }
+        cast(&mut line, shield, None);
+        passes(&mut line);
+        let choices = line.observe(P).damage_source_choice.unwrap().candidates;
+        assert_eq!(choices.contains(&equipment), pending);
+        reject(&mut line, Action::ChooseDamageSource { source: graveyard });
+        let action = Action::ChooseDamageSource { source: equipment };
+        if pending {
+            branch(&mut line, action);
+            settle(&mut line);
+            assert!(line.on_battlefield(body));
+        } else {
+            reject(&mut line, action);
+        }
+    }
+}
+
+#[test]
+fn a_phased_out_aura_refers_to_its_last_equipment_after_moving_in_response() {
+    let _fixture = fixture_rules::activate(&[
+        (Card::from_name("Dark Favor").unwrap(), &CURSE),
+        (Card::Shock, &PREVENT),
+    ]);
+    let (mut g, aura, gear, body) = enchanted();
+    let next = put(&mut g, P, "Rabbit Battery", Battlefield);
+    let shield = put(&mut g, P, "Shock", Hand);
+    upkeep(&mut g, gear, body);
+    let old = g.object_ref(gear);
+    let latest = g.object_ref(next);
+    g.reattach_battlefield_aura(g.object_ref(aura), latest);
+    assert_eq!(g.object_view(aura).attached_to, Some(latest));
+    g.phase_out_batch(&[aura]);
+    assert_eq!(g.object_view(aura).zone, Zone::PhasedOut);
+    for id in [gear, next] {
+        g.move_object(id, Graveyard);
+    }
+    cast(&mut g, shield, None);
+    passes(&mut g);
+    let choices = g.observe(P).damage_source_choice.unwrap().candidates;
+    assert!(choices.contains(&latest));
+    assert!(!choices.contains(&old));
+    reject(&mut g, Action::ChooseDamageSource { source: old });
+    branch(&mut g, Action::ChooseDamageSource { source: latest });
+    settle(&mut g);
+    assert!(g.on_battlefield(body));
+}
+
 const TOKEN: Card = Card::DrakeToken;
 const OBSERVER: CardRules = CardRules {
     effect: Effect::Creature(1, 3),
