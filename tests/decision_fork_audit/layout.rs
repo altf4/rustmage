@@ -69,7 +69,7 @@ check_record!(
         graveyard_cast_permissions, embalm_abilities, turn_cast_grants, uncounterable_spell_ids,
         graveyard_type_uses, source_play_uses, outside_play, exiled_copy_grants,
         resolution_free_casts, suspend, miracle, preparations, adventures, plot, warp,
-        known_hand, explore_data, last_dice_roll, copied_trigger_groups, manifest,
+        known_hand, zone_reveals, explore_data, last_dice_roll, copied_trigger_groups, manifest,
         evidence_data, library_movements, players, active, priority, starting, turn,
         step, pending, sba_batch, mulligan_round, stack, resolving, announcing,
         mana_announcement_stack, payment_sequence, last_attempt_outcome, pending_triggers, trigger_multiplicity, ordering_triggers,
@@ -337,7 +337,7 @@ check_record!(
     zone_replacements::ZoneState,
     switch [choice],
     replay [
-        dream_exiles, replay, reveals, exile_on_exit, graveyard_exile_spells,
+        dream_exiles, replay, exile_on_exit, graveyard_exile_spells,
         graveyard_bottom_spells, plot_spells, spell_resolution_returns
     ]
 );

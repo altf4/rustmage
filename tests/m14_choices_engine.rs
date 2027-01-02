@@ -187,10 +187,17 @@ fn turn_shield_follows_a_permanent_spell_and_prevents_every_recipient_until_clea
 #[test]
 fn each_combat_hit_reveals_one_random_card_and_restores_the_rng_and_public_evidence() {
     let _fixture = fixture_rules::activate(&[(Card::HillGiant, &SPY)]);
-    for n in [0, 1, 6] {
+    for n in [0, 1, 2, 6] {
         let mut g = scenario(P);
         let source = spawn(&mut g, P, Card::HillGiant, Battlefield);
-        let cards: Vec<_> = (0..n).map(|_| put(&mut g, Q, "Swamp", Hand)).collect();
+        let cards: Vec<_> = (0..n)
+            .map(|i| put(&mut g, Q, if i == 0 { "Island" } else { "Swamp" }, Hand))
+            .collect();
+        if n == 2 {
+            for &id in &cards {
+                g.remember_public_hand(g.object_ref(id));
+            }
+        }
         attack(&mut g, source);
         for remaining in [17, 14] {
             advance(&mut g, |g| {
@@ -207,12 +214,22 @@ fn each_combat_hit_reveals_one_random_card_and_restores_the_rng_and_public_evide
                 }
             }
             act(&mut g, Action::Pass);
+            assert!(g.observe(P).zone_reveals.is_empty());
             let before = g.snapshot();
             branch(&mut g, Action::Pass);
             let after = g.snapshot();
             assert_eq!(g.state.rng, expected.state.rng);
             for viewer in [P, Q] {
-                assert_eq!(g.observe(viewer).known_hand, known);
+                let view = g.observe(viewer);
+                assert_eq!(view.known_hand, known);
+                assert_eq!(view.zone_reveals.len(), sample.len());
+                if let Some(&id) = sample.first() {
+                    let hit = view.zone_reveals[0];
+                    assert_eq!(
+                        (hit.card, hit.from, hit.owner),
+                        (g.object_view(id).card, Hand, Q)
+                    );
+                }
             }
             for &id in &cards {
                 assert_eq!(g.object_view(id).zone, Hand);

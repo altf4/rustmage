@@ -82,6 +82,13 @@ fn random_hand_publication_reconstructs_the_chosen_incarnation_on_the_sample_str
     assert_eq!(seen.len(), 1);
     assert_eq!(t.game().observe(P1).known_hand, seen);
     assert_eq!(t.game().object_view(seen[0].card).zone, Zone::Hand);
+    for viewer in [P0, P1] {
+        let revealed = t.game().observe(viewer).zone_reveals;
+        assert_eq!(revealed.len(), 1);
+        assert_eq!(revealed[0].from, Zone::Hand);
+        assert_eq!(revealed[0].owner, P1);
+        assert_eq!(revealed[0].card, t.game().object_view(seen[0].card).card);
+    }
     assert_ne!(before, t.game().state.rng);
     drop(t);
     audit.check(&[K::Priority]);

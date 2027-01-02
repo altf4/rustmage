@@ -792,10 +792,8 @@ impl Game {
         }
         self.state.rng = current.rng;
         self.state.search_chance.clone_from(&current.search_chance);
-        zone_replacements::preserve_irreversible_reveals(
-            &mut self.state.zone_rules,
-            current.zone_rules.as_deref(),
-        );
+        // Restoring the proposal cannot conceal an irreversible reveal.
+        self.state.zone_reveals = current.zone_reveals.clone();
         self.refresh_controllers();
         self.prune_linked_exiles();
     }

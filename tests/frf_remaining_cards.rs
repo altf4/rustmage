@@ -831,6 +831,16 @@ fn friendly_fire_reveals_one_card_and_hits_both_the_creature_and_its_current_con
         .filter(|&id| view.known_hand.contains(&g.object_ref(id)))
         .collect();
     assert_eq!(hits.len(), 1);
+    assert!(empty.observe(P).zone_reveals.is_empty());
+    for viewer in [P, Q] {
+        let reveals = g.observe(viewer).zone_reveals;
+        assert_eq!(reveals.len(), 1);
+        let hit = reveals[0];
+        assert_eq!(
+            (hit.card, hit.from, hit.owner),
+            (g.object_view(hits[0]).card, Zone::Hand, Q)
+        );
+    }
     let n = if hits[0] == cards[0] { 2 } else { 4 };
     assert_eq!(g.object_view(creature).damage, n);
     assert_eq!(g.state.players[1].life, 20 - n);
