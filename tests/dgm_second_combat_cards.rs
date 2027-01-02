@@ -88,6 +88,8 @@ fn showstopper_grants_only_the_current_team_and_uses_the_dying_creatures_control
     let enemy = put(&mut g, Q, "Bear Cub", Battlefield);
     let spell = put(&mut g, P, "Showstopper", Hand);
     cast(&mut g, spell, None);
+    passes(&mut g);
+    branch(&mut g, Action::DeclineResolutionMana); // Tithe Drinker’s extort
     settle(&mut g);
     let late = put(&mut g, P, "Hill Giant", Battlefield);
     g.change_controller(g.object_ref(dealer), Q);
