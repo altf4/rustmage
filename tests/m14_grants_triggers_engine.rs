@@ -369,11 +369,15 @@ fn copied_target_batches_share_discovery_and_keep_each_opposing_grant_distinct()
                 let before = ability_evaluation::EVALUATION_COUNT.get();
                 Game::take_relation_reads();
                 Game::take_creature_subtype_provider_rows();
+                Game::take_type_reads();
                 Game::limit_next_legality_check(500 * size + 64 * emitted);
                 g.check_work(|| child.push_targeted_stack_copy(copy.clone()))
                     .unwrap_or_else(||panic!("target grants repeated at {width}, {providers} providers, {recipients} recipients, attacking {attacking}"));
                 assert_eq!(ability_evaluation::EVALUATION_COUNT.get() - before, 1);
                 assert_eq!(Game::take_creature_grant_rows(), (size, emitted));
+                // There are no animations or type replacements in this
+                // batch. A single pass indexes all provider timestamps.
+                assert_eq!(Game::take_type_reads(), providers);
                 let subtype_visits = Game::take_creature_subtype_provider_rows();
                 assert!(
                     subtype_visits >= emitted && subtype_visits <= 4 * emitted,

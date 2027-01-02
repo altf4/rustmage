@@ -2210,8 +2210,10 @@ pub(super) fn provider_time<W: CharacteristicWorld + ?Sized>(
     if rows.is_empty() {
         return None;
     }
+    // Borrowed queries and tap overlays preserve the role rows. Each
+    // applicable type grant needs one exact lookup in their owner's index.
     exact_reference_row(
-        world.layer_owner(),
+        world.characteristic_row_owner(),
         || rows.iter(),
         |i| &rows[i],
         source,
