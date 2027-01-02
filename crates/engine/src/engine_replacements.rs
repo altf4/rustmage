@@ -368,6 +368,7 @@ pub struct PreventionDamageShieldView {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub mandatory_target: Option<BoundTarget>,
     pub from_white_spell: bool,
+    pub cause_spell_colors: u8,
 }
 /// A resolved effect preventing damage to its controller or their current creatures this turn.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -1309,7 +1310,7 @@ struct DamageBatch {
     events: legality_work::Rows<DamageEvent>,
     /// Exact resolving instruction which owns the player-damage result.
     remembering: Option<u64>,
-    from_white_spell: bool,
+    cause_spell_colors: u8,
     heals: legality_work::Rows<ObjectRef>,
     damage_counters: legality_work::Rows<DamageCounterReceipt>,
     replacement_counter_placements: legality_work::Rows<CounterPlacement>,
@@ -1317,7 +1318,7 @@ struct DamageBatch {
     prevention_triggers: Option<SharedVec<DamagePreventionReceipt>>,
     prevented_for_tokens: Option<SharedVec<(u64, u128)>>,
     prevented_for_damage: Option<SharedVec<(u64, i128)>>,
-    reflected_damage: Option<SharedVec<(DamageEvent, bool)>>,
+    reflected_damage: Option<SharedVec<(DamageEvent, u8)>>,
     /// A fresh, single-hit batch awaiting its source controller's decision.
     optional_damage_recipient: Option<ObjectRef>,
     /// Retire each whole-event shield after all simultaneous recipients.
@@ -1337,12 +1338,12 @@ enum DamageCounterReceipt {
     OncePerSource(DamageSourceCounterView),
 }
 impl DamageBatch {
-    fn ordered(events: Vec<DamageEvent>, remembering: Option<u64>, from_white_spell: bool) -> Self {
+    fn ordered(events: Vec<DamageEvent>, remembering: Option<u64>, cause_spell_colors: u8) -> Self {
         Self {
             paused: None,
             events: events.into(),
             remembering,
-            from_white_spell,
+            cause_spell_colors,
             heals: Default::default(),
             damage_counters: Default::default(),
             replacement_counter_placements: Default::default(),
@@ -1573,7 +1574,7 @@ impl DamageBatch {
                 .as_ref()
                 .map_or(0, |rows| rows.len() * std::mem::size_of::<(u64, i128)>())
             + self.reflected_damage.as_ref().map_or(0, |rows| {
-                rows.len() * std::mem::size_of::<(DamageEvent, bool)>()
+                rows.len() * std::mem::size_of::<(DamageEvent, u8)>()
             })
             + self.whole_event_shields.as_ref().map_or(0, |rows| {
                 rows.len() * std::mem::size_of::<(u64, DamageEvent)>()
@@ -3127,7 +3128,7 @@ impl Game {
             return;
         };
         let source = self.program_damage_source(item);
-        let from_white_spell = self.white_instant_or_sorcery(item);
+        let cause_spell_colors = self.instant_or_sorcery_colors(item);
         let roles = self.state.roles.get_or_insert_default();
         let id = roles.next_acquisition();
         roles
@@ -3138,7 +3139,8 @@ impl Game {
                 source,
                 recipient,
                 mandatory_target: None,
-                from_white_spell,
+                from_white_spell: cause_spell_colors & crate::cards::colors::WHITE != 0,
+                cause_spell_colors,
             });
     }
 
@@ -3159,12 +3161,14 @@ impl Game {
         let Some(&target) = item.targets.iter().find(|bound| bound.group == 1) else {
             return;
         };
+        let cause_spell_colors = self.instant_or_sorcery_colors(item);
         let row = PreventionDamageShieldView {
             id,
             source: self.program_damage_source(item),
             recipient: recipient.object.or_rollback("protected creature"),
             mandatory_target: Some(target),
-            from_white_spell: self.white_instant_or_sorcery(item),
+            from_white_spell: cause_spell_colors & crate::cards::colors::WHITE != 0,
+            cause_spell_colors,
         };
         self.state
             .roles
@@ -3220,7 +3224,7 @@ impl Game {
             combat: false,
             preventable: true,
         };
-        let mut batch = DamageBatch::ordered(vec![event], None, shield.from_white_spell);
+        let mut batch = DamageBatch::ordered(vec![event], None, shield.cause_spell_colors);
         if shield.mandatory_target.is_none() {
             batch.optional_damage_recipient = Some(shield.recipient);
         }
@@ -3521,7 +3525,7 @@ impl Game {
                         ..
                     } => {
                         event.source.controller == object.controller
-                            && (event.source.facts.colors & colors != 0
+                            && (event.source.facts.colors & object.text_changes.colors(colors) != 0
                                 || event.source.facts.kinds & kinds != 0)
                             && self.damage_recipient_controller(event) != object.controller
                     }
@@ -4766,7 +4770,7 @@ impl Game {
         if self.damage_replacement_candidates_exist(&[event]) {
             self.stage_damage_in_mode(&[event], None, ResumeMode::ManaEffects);
         } else {
-            self.commit_damage_batch(&[event], None, false);
+            self.commit_damage_batch(&[event], None, 0);
         }
     }
 
@@ -4776,8 +4780,11 @@ impl Game {
         remembering: Option<u64>,
         resume: ResumeMode,
     ) {
-        let from_white_spell =
-            resume == ResumeMode::Program && self.resolving_white_spell_causes_life_gain();
+        let cause_spell_colors = if resume == ResumeMode::Program {
+            self.resolving_cause_colors()
+        } else {
+            0
+        };
         let state = self.state.replacements.get_or_insert_with(|| {
             Box::new(ReplacementState {
                 work: VecDeque::new(),
@@ -4824,7 +4831,7 @@ impl Game {
         state.work.push_back(Work::Damage(DamageBatch::ordered(
             events,
             remembering,
-            from_white_spell,
+            cause_spell_colors,
         )));
     }
     fn counter_replacements(
@@ -7584,15 +7591,16 @@ impl Game {
                         // before priority. The new hit has its own prevention
                         // and replacement choices and uses the original spell.
                         if let Some(hits) = batch.reflected_damage {
-                            for (hit, from_white_spell) in hits.into_iter().rev() {
+                            for (hit, cause_spell_colors) in hits.into_iter().rev() {
                                 state.work.push_front(Work::Damage(DamageBatch::ordered(
                                     vec![hit],
                                     None,
-                                    from_white_spell,
+                                    cause_spell_colors,
                                 )));
                             }
                         }
-                        let results = self.prepare_damage_results(&events, batch.from_white_spell);
+                        let results =
+                            self.prepare_damage_results(&events, batch.cause_spell_colors);
                         let mut placements = self.wither_damage_counters(&events);
                         placements.extend(batch.replacement_counter_placements);
                         let player_events = self.toxic_combat_counters(&events);
@@ -8026,7 +8034,7 @@ impl Game {
                 state.work.push_front(Work::Damage(DamageBatch::ordered(
                     events,
                     None,
-                    self.resolving_white_spell_causes_life_gain(),
+                    self.resolving_cause_colors(),
                 )));
             }
             return;
@@ -8509,7 +8517,7 @@ impl Game {
         id: u64,
         event: &DamageEvent,
         prevented: i128,
-    ) -> Option<(DamageEvent, bool)> {
+    ) -> Option<(DamageEvent, u8)> {
         self.record_mana_damage_step(cast_rollback_mana::ManaDamageStep::ConsumePrevention {
             id,
             event: *event,

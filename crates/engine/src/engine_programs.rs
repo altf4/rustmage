@@ -700,7 +700,7 @@ impl Game {
                 lifelink_events: 0,
                 order,
             });
-            self.commit_and_observe_loss_plans_caused_by(&plans, order, false);
+            self.commit_and_observe_loss_plans_caused_by(&plans, order, 0);
         } else {
             self.commit_and_observe_loss_plans(&plans, order);
         }
@@ -708,14 +708,18 @@ impl Game {
 
     /// Pay a life cost, as distinct from an instruction that causes life loss.
     pub(super) fn pay_life(&mut self, player: Player, amount: i128) {
-        self.pay_life_caused_by(player, amount, false);
+        self.pay_life_caused_by(player, amount, 0);
     }
 
     pub(super) fn pay_life_for_item(&mut self, item: &SpellView, amount: i128) {
-        self.pay_life_caused_by(item.controller, amount, self.white_instant_or_sorcery(item));
+        self.pay_life_caused_by(
+            item.controller,
+            amount,
+            self.instant_or_sorcery_colors(item),
+        );
     }
 
-    fn pay_life_caused_by(&mut self, player: Player, amount: i128, from_white_spell: bool) {
+    fn pay_life_caused_by(&mut self, player: Player, amount: i128, cause_spell_colors: u8) {
         if amount <= 0 {
             return;
         }
@@ -736,7 +740,7 @@ impl Game {
                 self.apply_single_loss_plan_caused_by(
                     player,
                     receipt.loss.clone(),
-                    from_white_spell,
+                    cause_spell_colors,
                 );
                 // Mana rollback restores the original observed trigger packets.
                 return;
@@ -792,7 +796,7 @@ impl Game {
         }
         let plan = self.plan_life_loss(player, amount, 0);
         self.record_cast_mana_life_payment(player, amount, plan.clone(), None);
-        self.apply_single_loss_plan_caused_by(player, plan, from_white_spell);
+        self.apply_single_loss_plan_caused_by(player, plan, cause_spell_colors);
         // The paid amount survives a replacement that changes the resulting
         // life loss. Replacing the payment itself already returned above.
         self.life_paid_event(player, amount);
@@ -1323,10 +1327,10 @@ impl Game {
         &mut self,
         player: Player,
         amount: i128,
-        from_white_spell: bool,
+        cause_spell_colors: u8,
     ) {
         if let Some(first) = self.gain_life_unobserved(player, amount) {
-            self.observe_life_gain(player, amount, first, from_white_spell);
+            self.observe_life_gain(player, amount, first, cause_spell_colors);
         }
     }
 
@@ -1355,7 +1359,7 @@ impl Game {
         player: Player,
         amount: i128,
         first: bool,
-        from_white_spell: bool,
+        cause_spell_colors: u8,
     ) {
         let sources = self.indexed_trigger_sources(&self.state.life_sources);
         for (source, grant) in sources {
@@ -1370,7 +1374,10 @@ impl Game {
                     } => (!first_only || first) && (!own_turn || self.state.active == player),
                     TriggerCondition::LifeGainedOrLostOwnTurn => self.state.active == player,
                     TriggerCondition::SelfEntersOrYouGainLife => true,
-                    TriggerCondition::LifeGainedFromWhiteInstantSorcery => from_white_spell,
+                    TriggerCondition::LifeGainedFromWhiteInstantSorcery => {
+                        cause_spell_colors & source.text_changes.colors(crate::cards::colors::WHITE)
+                            != 0
+                    }
                     _ => false,
                 };
                 if matched && self.queue_trigger_from(&source, index, grant.map(Box::new)) {
@@ -4944,6 +4951,7 @@ impl Game {
                     }
                 }
                 if let TriggerCondition::CreatureAttacksYou { colors } = ability.condition.event() {
+                    let colors = source.text_changes.colors(colors);
                     for attacker in declared {
                         if self.state.objects[attacker.card as usize].controller == actor
                             && ability_world::CharacteristicWorld::colors(self, attacker.card)
@@ -5451,8 +5459,12 @@ impl Game {
                                     _
                                 )
                                 | TriggerCondition::SelfBlocksOrBecomesBlockedByEquippedCreature
-                        ) && self.block_pair_event_matches(event, other, &mut equipped)
-                        {
+                        ) && self.block_pair_event_matches(
+                            event,
+                            other,
+                            self.text_at(grant.grantor),
+                            &mut equipped,
+                        ) {
                             self.queue_block_subject(
                                 source,
                                 index,
@@ -5724,20 +5736,25 @@ impl Game {
         &self,
         event: TriggerCondition,
         other: CardId,
+        words: TextChanges,
         equipped: &mut Option<linear::IdSet>,
     ) -> bool {
         match event {
             TriggerCondition::SelfBlocksOrBecomesBlockedByCreatureWithKeyword(keyword) => {
-                self.keywords(other).contains(keyword)
+                self.keywords(other).contains(words.keywords(keyword))
             }
             TriggerCondition::SelfBlocksOrBecomesBlockedByCreatureWithoutColor(color) => {
-                ability_world::CharacteristicWorld::colors(self, other) & (1 << color.index()) == 0
+                ability_world::CharacteristicWorld::colors(self, other)
+                    & (1 << words.color(color).index())
+                    == 0
             }
             TriggerCondition::SelfBecomesBlockedByArtifactCreature => {
                 self.current_kinds(other) & 16 != 0
             }
             TriggerCondition::SelfBecomesBlockedByCreatureWithColor(color) => {
-                ability_world::CharacteristicWorld::colors(self, other) & (1 << color.index()) != 0
+                ability_world::CharacteristicWorld::colors(self, other)
+                    & (1 << words.color(color).index())
+                    != 0
             }
             TriggerCondition::SelfBlocksOrBecomesBlockedByEquippedCreature => equipped
                 .get_or_insert_with(|| {
@@ -5786,7 +5803,7 @@ impl Game {
         for (index, ability) in source.trigger_templates() {
             let event = ability.condition.event();
             if observes(ability)
-                && self.block_pair_event_matches(event, other, equipped)
+                && self.block_pair_event_matches(event, other, source.text_changes, equipped)
                 && self.queue_block_subject(
                     &source,
                     index,

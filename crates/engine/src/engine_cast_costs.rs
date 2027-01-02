@@ -652,7 +652,7 @@ impl Game {
                 self.commit_forage(
                     a.item.controller,
                     &selected,
-                    self.white_instant_or_sorcery(&a.item),
+                    self.instant_or_sorcery_colors(&a.item),
                 );
                 if self.state.entry_batch.is_some() || self.state.replacements.is_some() {
                     return true;
@@ -914,9 +914,9 @@ impl Game {
                 self.discard_batch(&[object.card], None);
             }
             CastCostClause::OriginSacrificeCreature(_) => {
-                let from_white_spell =
-                    self.white_instant_or_sorcery(&self.state.active_announcement().item);
-                self.sacrifice_payment_batch_caused_by(&[(actor, object.card)], from_white_spell);
+                let cause_spell_colors =
+                    self.instant_or_sorcery_colors(&self.state.active_announcement().item);
+                self.sacrifice_payment_batch_caused_by(&[(actor, object.card)], cause_spell_colors);
             }
             CastCostClause::OriginGraveyardExile { .. } => {
                 self.move_object_as_exile_cost(object.card, actor);
@@ -954,9 +954,9 @@ impl Game {
         let active = costs.active.take().or_rollback("active");
         costs.clauses[usize::from(active)].paid = true;
         let player = a.item.controller;
-        let from_white_spell =
-            self.white_instant_or_sorcery(&self.state.active_announcement().item);
-        self.sacrifice_payment_batch_caused_by(&[(player, object.card)], from_white_spell);
+        let cause_spell_colors =
+            self.instant_or_sorcery_colors(&self.state.active_announcement().item);
+        self.sacrifice_payment_batch_caused_by(&[(player, object.card)], cause_spell_colors);
         self.finish_after_departure_cost();
     }
 

@@ -1598,7 +1598,7 @@ impl Game {
             events,
             death_sources,
             craft_payer,
-            self.resolving_white_spell_causes_life_gain(),
+            self.resolving_cause_colors(),
         );
     }
 
@@ -1607,7 +1607,7 @@ impl Game {
         events: &[ZoneChange],
         death_sources: &[ObjectView],
         craft_payer: Option<Player>,
-        from_white_spell: bool,
+        cause_spell_colors: u8,
     ) {
         self.remember_affected_creatures_departing(events);
         self.refresh_continuous_designations();
@@ -1644,7 +1644,7 @@ impl Game {
         // Keep one gain event per actual linked exile, even for the same controller.
         for (player, amount) in events.iter().filter_map(|event| event.linked_exile_life) {
             let gain = self.plan_life_gain(player, i128::from(amount));
-            self.commit_life_gain_plan_caused_by(player, &gain, from_white_spell);
+            self.commit_life_gain_plan_caused_by(player, &gain, cause_spell_colors);
         }
         self.queue_earthbend_returns(events);
         self.record_entry_turn_facts(events);

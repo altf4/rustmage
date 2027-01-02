@@ -579,7 +579,7 @@ impl Game {
                 if !losses.iter().all(|plan| self.retained_loss_possible(plan)) {
                     return false;
                 }
-                self.commit_and_observe_loss_plans_caused_by(losses, *order, false);
+                self.commit_and_observe_loss_plans_caused_by(losses, *order, 0);
                 for _ in 0..*lifelink_events {
                     // Read the completed lifelink receipts in their original
                     // commit order, after the simultaneous life replacements.
@@ -596,7 +596,7 @@ impl Game {
                     if !self.retained_life_gain_possible(&gain.plan) {
                         return false;
                     }
-                    self.commit_life_gain_plan_caused_by(gain.player, &gain.plan, false);
+                    self.commit_life_gain_plan_caused_by(gain.player, &gain.plan, 0);
                 }
             }
             ManaDamageStep::ExcessControllers(controllers) => {
@@ -946,7 +946,7 @@ impl Game {
                 if let Some(selection) = &evidence {
                     self.commit_evidence(selection, source, None);
                 } else if let Some(selection) = &forage {
-                    self.commit_forage(event.actor, selection, false);
+                    self.commit_forage(event.actor, selection, 0);
                 } else if sacrifice && let Some((_, selection)) = additional {
                     self.sacrifice_payment_batch(&[(event.actor, selection.objects()[0].card)]);
                 }
@@ -983,7 +983,7 @@ impl Game {
             {
                 return false;
             }
-            self.sacrifice_batch_caused(&[(event.actor, source.card)], Some(event.actor), false);
+            self.sacrifice_batch_caused(&[(event.actor, source.card)], Some(event.actor), 0);
         }
         if event.gain_followup != 0 {
             // Retaining a mana ability retains its original condition and replacement order.

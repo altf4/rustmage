@@ -1,7 +1,7 @@
 //! Real replacement choices and the deterministic part of a projected life gain.
 use super::ability_world::CharacteristicWorld;
 use super::*;
-use crate::cards::{ChoiceColor, StaticAbilityFragment};
+use crate::cards::StaticAbilityFragment;
 
 pub(super) enum ExchangedStat {
     Power,
@@ -272,7 +272,7 @@ impl Game {
             self.lose_life_unobserved(player, plans[index].lost);
             first_gains[index] = self.gain_life_unobserved(player, plans[index].gained);
         }
-        let from_white_spell = self.resolving_white_spell_causes_life_gain();
+        let cause_spell_colors = self.resolving_cause_colors();
         for plan in order.map(|player| &plans[player.index()]) {
             for &(source, face) in &plan.transforms {
                 if face.is_some() {
@@ -286,7 +286,7 @@ impl Game {
                     player,
                     plans[player.index()].gained,
                     first,
-                    from_white_spell,
+                    cause_spell_colors,
                 );
             }
         }
@@ -392,9 +392,11 @@ impl Game {
         }
     }
 
-    pub(super) fn white_instant_or_sorcery(&self, item: &SpellView) -> bool {
+    /// Freeze the causing spell's colors. The observer can have a different
+    /// color word by the time a damage shield or replacement grants life.
+    pub(super) fn instant_or_sorcery_colors(&self, item: &SpellView) -> u8 {
         let Some(source) = item.source.filter(|_| item.kind == StackKind::Spell) else {
-            return false;
+            return 0;
         };
         let (kinds, colors) = if self.object_ref(source.id) == source.object
             && self.state.objects[source.id as usize].zone == Zone::Stack
@@ -406,22 +408,21 @@ impl Game {
         } else {
             (source.facts.kinds, source.facts.colors)
         };
-        kinds & (4 | 8) != 0 && colors & (1 << ChoiceColor::White.index()) != 0
+        if kinds & (4 | 8) != 0 { colors } else { 0 }
     }
 
-    pub(super) fn resolving_white_spell_causes_life_gain(&self) -> bool {
-        self.state.announcing.is_none()
-            && self.state.activation_payment.is_none()
-            && self
-                .state
-                .resolving
-                .as_ref()
-                .is_some_and(|resolution| self.white_instant_or_sorcery(&resolution.item))
+    pub(super) fn resolving_cause_colors(&self) -> u8 {
+        if self.state.announcing.is_some() || self.state.activation_payment.is_some() {
+            return 0;
+        }
+        self.state.resolving.as_ref().map_or(0, |resolution| {
+            self.instant_or_sorcery_colors(&resolution.item)
+        })
     }
 
     pub(super) fn gain_life_from_mana_ability(&mut self, player: Player, base: i128) {
         let amount = self.plan_life_gain(player, base);
-        self.commit_life_gain_plan_caused_by(player, &amount, false);
+        self.commit_life_gain_plan_caused_by(player, &amount, 0);
     }
 
     pub(super) fn gain_life(&mut self, player: Player, base: i128) {
@@ -451,25 +452,21 @@ impl Game {
     }
 
     pub(super) fn commit_life_gain_plan(&mut self, player: Player, plan: &LifeGainPlan) {
-        self.commit_life_gain_plan_caused_by(
-            player,
-            plan,
-            self.resolving_white_spell_causes_life_gain(),
-        );
+        self.commit_life_gain_plan_caused_by(player, plan, self.resolving_cause_colors());
     }
 
     pub(super) fn commit_life_gain_plan_caused_by(
         &mut self,
         player: Player,
         plan: &LifeGainPlan,
-        from_white_spell: bool,
+        cause_spell_colors: u8,
     ) {
         match plan {
             LifeGainPlan::Gain(amount) => {
-                self.commit_life_gain_caused_by(player, *amount, from_white_spell)
+                self.commit_life_gain_caused_by(player, *amount, cause_spell_colors)
             }
             LifeGainPlan::Converted(loss) => {
-                self.apply_single_loss_plan_caused_by(player, loss.clone(), from_white_spell)
+                self.apply_single_loss_plan_caused_by(player, loss.clone(), cause_spell_colors)
             }
         }
     }

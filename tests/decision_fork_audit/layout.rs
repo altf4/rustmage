@@ -255,7 +255,7 @@ check_record!(
 check_record!(
     DamageResults,
     switch [],
-    replay [gains, from_white_spell, excess_recipients, excess_damage_controllers]
+    replay [gains, cause_spell_colors, excess_recipients, excess_damage_controllers]
 );
 
 check_record!(
@@ -866,7 +866,7 @@ check_record!(
 // consumed only after the final assignment on the current branch.
 check_record!(SacrificePilesView, switch [], replay [controller, remaining, piles]);
 check_record!(PreventionDamageShieldView, switch [], replay [
-    id, source, recipient, mandatory_target, from_white_spell
+    id, source, recipient, mandatory_target, from_white_spell, cause_spell_colors
 ]);
 
 check_record!(
@@ -931,7 +931,7 @@ check_record!(
         damage_mills, prevention_triggers,
         prevented_for_tokens, prevented_for_damage, reflected_damage, optional_damage_recipient, whole_event_shields,
         used_preventions, chosen_player_redirection, redirect_recipients,
-        order, next, used, from_white_spell]
+        order, next, used, cause_spell_colors]
 );
 
 check_record!(

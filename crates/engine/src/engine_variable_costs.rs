@@ -246,7 +246,7 @@ impl Game {
                     .sacrifice_cost_outcome_and_power_caused_by(
                         &sacrifices,
                         captures_power.then_some(&mut total_power),
-                        self.white_instant_or_sorcery(&a.item),
+                        self.instant_or_sorcery_colors(&a.item),
                         Some(&mut a.item),
                     )
                     .or_rollback("legal ranged sacrifice cost");

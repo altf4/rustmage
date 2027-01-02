@@ -2098,13 +2098,13 @@ impl Game {
                 )
             }));
             let sacrifices: Vec<_> = group.iter().map(|r| (a.item.controller, r.card)).collect();
-            let from_white_spell = self.white_instant_or_sorcery(&a.item);
+            let cause_spell_colors = self.instant_or_sorcery_colors(&a.item);
             if records_sacrifice_outcome(a) {
                 let paid = self
                     .sacrifice_cost_outcome_and_power_caused_by(
                         &sacrifices,
                         None,
-                        from_white_spell,
+                        cause_spell_colors,
                         Some(&mut a.item),
                     )
                     .or_rollback("legal sacrifice group");
@@ -2114,12 +2114,12 @@ impl Game {
                 EffectChoiceKind::SacrificePermanents(_)
             ) {
                 assert!(
-                    self.sacrifice_cost_batch_events_caused_by(&sacrifices, from_white_spell)
+                    self.sacrifice_cost_batch_events_caused_by(&sacrifices, cause_spell_colors)
                         .is_some(),
                     "legal group sacrifice cost"
                 );
             } else {
-                self.sacrifice_payment_batch_caused_by(&sacrifices, from_white_spell);
+                self.sacrifice_payment_batch_caused_by(&sacrifices, cause_spell_colors);
             }
             a.additional_paid = true;
             return;
@@ -2262,7 +2262,7 @@ impl Game {
                 self.commit_forage(
                     a.item.controller,
                     selection,
-                    self.white_instant_or_sorcery(&a.item),
+                    self.instant_or_sorcery_colors(&a.item),
                 );
             }
             a.additional_paid = true;
@@ -2707,13 +2707,13 @@ impl Game {
                 }) {
                     a.item.sacrificed_power = Some(Box::new(self.stats(object.card).power));
                 }
-                let from_white_spell = self.white_instant_or_sorcery(&a.item);
+                let cause_spell_colors = self.instant_or_sorcery_colors(&a.item);
                 if records_sacrifice_outcome(a) {
                     let paid = self
                         .sacrifice_cost_outcome_and_power_caused_by(
                             &[(a.item.controller, object.card)],
                             None,
-                            from_white_spell,
+                            cause_spell_colors,
                             Some(&mut a.item),
                         )
                         .or_rollback("legal sacrifice cost");
@@ -2721,7 +2721,7 @@ impl Game {
                 } else {
                     self.sacrifice_payment_batch_caused_by(
                         &[(a.item.controller, object.card)],
-                        from_white_spell,
+                        cause_spell_colors,
                     );
                 }
             }

@@ -2983,7 +2983,7 @@ pub struct CounterPlacementView {
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct DamageResults {
     gains: legality_work::Rows<life_gain::DamageLifelink>,
-    from_white_spell: bool,
+    cause_spell_colors: u8,
     excess_recipients: legality_work::Rows<ExcessDamageRecipient>,
     excess_damage_controllers: u8,
 }
@@ -13915,15 +13915,15 @@ impl Game {
     }
 
     fn sacrifice_payment_batch(&mut self, sacrifices: &[(Player, CardId)]) {
-        self.sacrifice_payment_batch_caused_by(sacrifices, false);
+        self.sacrifice_payment_batch_caused_by(sacrifices, 0);
     }
 
     fn sacrifice_payment_batch_caused_by(
         &mut self,
         sacrifices: &[(Player, CardId)],
-        from_white_spell: bool,
+        cause_spell_colors: u8,
     ) {
-        self.sacrifice_batch_caused(sacrifices, None, from_white_spell);
+        self.sacrifice_batch_caused(sacrifices, None, cause_spell_colors);
     }
 
     fn sacrifice_effect_batch_outcome(
@@ -13935,18 +13935,14 @@ impl Game {
             .resolving
             .as_ref()
             .map(|resolution| resolution.item.controller);
-        self.sacrifice_batch_caused(
-            sacrifices,
-            cause,
-            self.resolving_white_spell_causes_life_gain(),
-        )
+        self.sacrifice_batch_caused(sacrifices, cause, self.resolving_cause_colors())
     }
 
     fn sacrifice_batch_caused(
         &mut self,
         sacrifices: &[(Player, CardId)],
         cause: Option<Player>,
-        from_white_spell: bool,
+        cause_spell_colors: u8,
     ) -> Vec<ZoneChange> {
         // Effects do as much as possible; prohibited permanents remain put.
         // All permitted sacrifices still share one frozen replacement boundary.
@@ -13968,7 +13964,7 @@ impl Game {
         if permitted.is_empty() {
             return Vec::new();
         }
-        self.sacrifice_cost_batch_events_caused_by(&permitted, from_white_spell)
+        self.sacrifice_cost_batch_events_caused_by(&permitted, cause_spell_colors)
             .or_rollback("legal sacrifice batch")
     }
 
@@ -14149,7 +14145,7 @@ impl Game {
         self.sacrifice_cost_outcome_and_power_caused_by(
             sacrifices,
             None,
-            self.resolving_white_spell_causes_life_gain(),
+            self.resolving_cause_colors(),
             None,
         )
     }
@@ -14158,7 +14154,7 @@ impl Game {
         &mut self,
         sacrifices: &[(Player, CardId)],
         total_power: Option<&mut i128>,
-        from_white_spell: bool,
+        cause_spell_colors: u8,
         payment: Option<&mut SpellView>,
     ) -> Option<PaidAdditionalCostView> {
         let suspected: Vec<_> = if self.state.suspected.is_some() {
@@ -14172,7 +14168,7 @@ impl Game {
         } else {
             Vec::new()
         };
-        let events = self.sacrifice_cost_batch_events_caused_by(sacrifices, from_white_spell)?;
+        let events = self.sacrifice_cost_batch_events_caused_by(sacrifices, cause_spell_colors)?;
         let creature_types = payment
             .as_deref()
             .is_some_and(additional_costs::records_sacrificed_creature_types);
@@ -14248,16 +14244,13 @@ impl Game {
         &mut self,
         sacrifices: &[(Player, CardId)],
     ) -> Option<Vec<ZoneChange>> {
-        self.sacrifice_cost_batch_events_caused_by(
-            sacrifices,
-            self.resolving_white_spell_causes_life_gain(),
-        )
+        self.sacrifice_cost_batch_events_caused_by(sacrifices, self.resolving_cause_colors())
     }
 
     fn sacrifice_cost_batch_events_caused_by(
         &mut self,
         sacrifices: &[(Player, CardId)],
-        from_white_spell: bool,
+        cause_spell_colors: u8,
     ) -> Option<Vec<ZoneChange>> {
         self.refresh_continuous_designations();
         if sacrifices.iter().any(|&(actor, id)| {
@@ -14307,7 +14300,7 @@ impl Game {
         self.food_sacrifice_triggers(&events, &sources);
         self.record_own_sacrifices(&events);
         self.observe_emerge_sacrifices(&events);
-        self.finish_zone_events_caused_by(&events, &sources, None, from_white_spell);
+        self.finish_zone_events_caused_by(&events, &sources, None, cause_spell_colors);
         Some(events)
     }
 
@@ -16995,11 +16988,7 @@ impl Game {
         {
             self.stage_damage_replacements(events, remembering);
         } else {
-            self.commit_damage_batch(
-                events,
-                remembering,
-                self.resolving_white_spell_causes_life_gain(),
-            );
+            self.commit_damage_batch(events, remembering, self.resolving_cause_colors());
         }
     }
 
@@ -17124,18 +17113,18 @@ impl Game {
         &mut self,
         events: &[DamageEvent],
         remembering: Option<u64>,
-        from_white_spell: bool,
+        cause_spell_colors: u8,
     ) {
         let dealt = self.sample_damage_prevention(events, false);
         let events = dealt.as_deref().unwrap_or(events);
-        let results = self.prepare_damage_results(events, from_white_spell);
+        let results = self.prepare_damage_results(events, cause_spell_colors);
         self.commit_unprevented_damage_batch(events, remembering, &results);
     }
 
     fn prepare_damage_results(
         &mut self,
         events: &[DamageEvent],
-        from_white_spell: bool,
+        cause_spell_colors: u8,
     ) -> DamageResults {
         // Lifelink is simultaneous with the other damage results. Freeze
         // per-source gains after prevention, and settle their replacement
@@ -17188,7 +17177,7 @@ impl Game {
                 .into_iter()
                 .map(|result| result.or_rollback("settled damage lifelink"))
                 .collect(),
-            from_white_spell,
+            cause_spell_colors,
             excess_recipients: excess_recipients.into(),
             excess_damage_controllers,
         }
@@ -17356,7 +17345,7 @@ impl Game {
         self.commit_and_observe_loss_plans_caused_by(
             &plans,
             [Player::P0, Player::P1],
-            results.from_white_spell,
+            results.cause_spell_colors,
         );
         for (gain, amount) in results.gains.iter().zip(life_amounts) {
             let plan = match amount {
@@ -17374,7 +17363,7 @@ impl Game {
             self.commit_life_gain_plan_caused_by(
                 gain.event.player,
                 &plan,
-                results.from_white_spell,
+                results.cause_spell_colors,
             );
         }
         self.record_combat_and_excess_damage(events);

@@ -1101,7 +1101,7 @@ impl Game {
         id: u64,
         event: &DamageEvent,
         prevented: i128,
-    ) -> Option<(DamageEvent, bool)> {
+    ) -> Option<(DamageEvent, u8)> {
         assert!(prevented > 0 && prevented <= event.amount && event.preventable);
         let state = self
             .state
@@ -1141,7 +1141,7 @@ impl Game {
                     combat: false,
                     preventable: true,
                 };
-                return Some((hit, self.white_instant_or_sorcery(&item)));
+                return Some((hit, self.instant_or_sorcery_colors(&item)));
             }
         };
         item.damage_event = Some(DamageTriggerView {
