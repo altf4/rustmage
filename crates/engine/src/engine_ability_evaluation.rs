@@ -5793,6 +5793,10 @@ pub enum GrantedStaticRule {
 pub struct GrantedAbilityView {
     pub grantor: ObjectRef,
     pub granting_card: Card,
+    /// Words frozen when the ability was created, independent of any
+    /// temporary changes to the present grantor or recipient.
+    #[serde(skip_serializing_if = "TextChanges::is_empty")]
+    pub created_with_words: TextChanges,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub ability: Option<u16>,
     #[serde(skip_serializing_if = "Option::is_none")]

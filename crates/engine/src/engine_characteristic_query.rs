@@ -3203,6 +3203,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                         grants.push(GrantedAbilityView {
                             grantor: source,
                             granting_card: self.object(id).card,
+                            created_with_words: TextChanges::default(),
                             ability: Some(ability),
                             static_rule: None,
                             conditional_self_death: false,
@@ -3440,6 +3441,12 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                 .map(|grant| GrantedAbilityView {
                     grantor: grant.source,
                     granting_card: grant.granting_card,
+                    created_with_words: if matches!(grant.kind, ability_order::GrantedAbilityKind::ActivatedTemplate(_))
+                        && returned_auras::has_rows(self.world) {
+                        returned_auras::activation_words(self.world, grant.source, grant.timestamp)
+                    } else {
+                        TextChanges::default()
+                    },
                     ability: match grant.kind {
                         ability_order::GrantedAbilityKind::ActivatedTemplate(index)
                         | ability_order::GrantedAbilityKind::TriggeredTemplate(index)
