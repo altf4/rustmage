@@ -834,6 +834,7 @@ fn reserve_obligations<W: CharacteristicWorld + ?Sized>(
     world: &W,
     goal: &FundingGoal,
     object: Option<&Object>,
+    words: impl FnOnce(ObjectRef) -> TextChanges,
     keywords: impl FnOnce(CardId) -> Keywords,
 ) -> bool {
     goal.reserve.is_none_or(|(reference, spec)| {
@@ -885,9 +886,7 @@ fn reserve_obligations<W: CharacteristicWorld + ?Sized>(
                     spec,
                     goal.source
                         .as_ref()
-                        .map_or_else(TextChanges::default, |(source, ..)| {
-                            world.game().text_at(*source)
-                        }),
+                        .map_or_else(TextChanges::default, |(source, ..)| words(*source)),
                     goal.actor,
                     o,
                     goal.source
@@ -1796,7 +1795,7 @@ impl<'g> FundingState<'g> {
                             goal.source
                                 .as_ref()
                                 .map_or_else(TextChanges::default, |(source, ..)| {
-                                    self.game().text_at(*source)
+                                    self.cost_words(*source)
                                 }),
                             goal.actor,
                             o,
@@ -1859,9 +1858,13 @@ impl<'g> FundingState<'g> {
                     && (spec.kind.payment_kind() != EffectChoiceKind::DiscardMatchingLegendary
                         || additional_costs::legendary_name_match(self, goal.actor, r.card))
             })
-            && reserve_obligations(self, goal, reserve.map(|r| &r.object), |_| {
-                self.keywords(reserve.or_rollback("reserved resource"))
-            })
+            && reserve_obligations(
+                self,
+                goal,
+                reserve.map(|r| &r.object),
+                |source| self.cost_words(source),
+                |_| self.keywords(reserve.or_rollback("reserved resource")),
+            )
             && source_obligations(
                 self,
                 goal,
@@ -6098,26 +6101,30 @@ impl Game {
         let reserve = goal
             .reserve
             .and_then(|(r, _)| self.state.objects.get(r.card as usize));
-        if !reserve_obligations(self, &goal, reserve, |card| self.keywords(card))
-            || !source_obligations(
-                self,
-                &goal,
-                object,
-                goal.source
-                    .as_ref()
-                    .map_or(CounterAmounts::default(), |(r, ..)| {
-                        self.counter_amounts(r.card)
-                    }),
-                object.map_or(0, |o| {
-                    self.object_kinds(goal.source.as_ref().or_rollback("object source").0.card, o)
+        if !reserve_obligations(
+            self,
+            &goal,
+            reserve,
+            |source| self.announced_cost_words(source),
+            |card| self.keywords(card),
+        ) || !source_obligations(
+            self,
+            &goal,
+            object,
+            goal.source
+                .as_ref()
+                .map_or(CounterAmounts::default(), |(r, ..)| {
+                    self.counter_amounts(r.card)
                 }),
-                self.state.players[goal.actor.index()].life,
-                self.mana_activation_life_increase_for_goal(&goal),
-                self.exhaust_reuse_authorized_for_goal(&goal),
-                self.self_granted_goal(&goal),
-                goal.source_tap_committed(self),
-            )
-        {
+            object.map_or(0, |o| {
+                self.object_kinds(goal.source.as_ref().or_rollback("object source").0.card, o)
+            }),
+            self.state.players[goal.actor.index()].life,
+            self.mana_activation_life_increase_for_goal(&goal),
+            self.exhaust_reuse_authorized_for_goal(&goal),
+            self.self_granted_goal(&goal),
+            goal.source_tap_committed(self),
+        ) {
             return false;
         }
         let adjusted = cast_origins::payment_goal(self, &goal, purpose);
@@ -7155,6 +7162,13 @@ impl Game {
                 cost_source.card,
                 self.purpose_for_item(&a.item),
             ),
+            StackKind::ActivatedAbility { .. }
+                if a.item.borrowed_slot.is_some() && a.additional_cost().is_some() =>
+            {
+                let mut proposal = a.clone();
+                proposal.total_cost = Some(cost);
+                self.activation_packet_fundable(&proposal)
+            }
             StackKind::ActivatedAbility { ability } => self.activation_can_fund(
                 FundingGoal {
                     reserve: None,

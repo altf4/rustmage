@@ -39,6 +39,9 @@ pub(super) struct CostContext {
     actor: Player,
     life_cost_kind: life_loss::CostKind,
     source: ObjectRef,
+    // A borrowed activation is priced before it becomes the live
+    // announcement. Keep its frozen text in this projected world.
+    words: TextChanges,
     source_tap_reserved: bool,
     /// Preserve the declared sacrifice group after binding its X to a fixed count.
     activation_sacrifice_x: bool,
@@ -247,6 +250,7 @@ impl CostContext {
                     a.cost_options().next()
                 }),
             source: a.item.source?.object,
+            words: a.item.words(),
             clauses: c.clauses.as_slice().into(),
             active: c.active,
             casualty: a.casualty.as_deref().cloned().unwrap_or_default(),
@@ -1126,6 +1130,13 @@ impl FundingState<'_> {
             object.controller = self.actor;
         }
     }
+    pub(super) fn cost_words(&self, source: ObjectRef) -> TextChanges {
+        self.cast_costs
+            .as_ref()
+            .filter(|c| c.source == source)
+            .map_or_else(|| self.game.announced_cost_words(source), |c| c.words)
+    }
+
     pub(super) fn cost_object(
         &self,
         spec: AdditionalCost,
@@ -1221,7 +1232,7 @@ impl FundingState<'_> {
                 || additional_costs::legendary_name_match(self, self.actor, r.card))
             && Game::additional_object_matches(
                 spec,
-                self.game().text_at(source),
+                self.cost_words(source),
                 self.actor,
                 o,
                 r == source,
@@ -3160,7 +3171,7 @@ impl FundingState<'_> {
                             world,
                             spec,
                             c.actor,
-                            c.source,
+                            (c.source, c.words),
                             world.reference(resource.id),
                             additional_costs::CandidatePurpose::FundingPreview,
                         )
@@ -3902,6 +3913,7 @@ impl Game {
             actor: goal.actor,
             life_cost_kind: goal.activation_life_cost_kind(),
             source: *source,
+            words: self.announced_cost_words(*source),
             source_tap_reserved: goal.reserves_source_tap(*source),
             activation_sacrifice_x: false,
             source_counter_reservation: Counters::default(),
@@ -4146,7 +4158,7 @@ impl Game {
                             &query,
                             spec,
                             a.item.controller,
-                            source,
+                            (source, a.item.words()),
                             object,
                             additional_costs::CandidatePurpose::Announcement,
                         )
@@ -4867,6 +4879,7 @@ impl Game {
                         generic: attempt.generic,
                     }),
                     source,
+                    words: self.announced_cost_words(source),
                     source_tap_reserved: false,
                     activation_sacrifice_x: false,
                     source_counter_reservation: Counters::default(),
@@ -4931,6 +4944,7 @@ impl Game {
             actor: goal.actor,
             life_cost_kind: goal.life_cost_kind(purpose),
             source,
+            words: self.announced_cost_words(source),
             source_tap_reserved: goal.reserves_source_tap(source),
             activation_sacrifice_x: false,
             source_counter_reservation: Counters::default(),

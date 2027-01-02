@@ -397,6 +397,47 @@ impl Game {
             .map_or(&[][..], |rows| rows.as_slice());
         materials.accepts(selected.len()) && self.cast_cost_group_fundable(selected, true)
     }
+    // The source is still the permanent paying the cost. Its acquired
+    // activation, however, carries the donor's words through announcement.
+    pub(super) fn announced_cost_words(&self, source: ObjectRef) -> TextChanges {
+        self.state
+            .announcing
+            .as_ref()
+            .and_then(|a| a.item.source)
+            .filter(|s| s.object == source)
+            .map_or_else(|| self.text_at(source), |s| s.text_changes)
+    }
+
+    // Payment can run after the announcement has left the game state.
+    pub(super) fn chosen_cost_candidate(
+        &self,
+        a: &Announcement,
+        spec: AdditionalCost,
+        object: ObjectRef,
+    ) -> bool {
+        let source = a
+            .item
+            .source
+            .or_rollback("cost announcement has object source");
+        self.additional_candidate_in_world(
+            self,
+            spec,
+            a.item.controller,
+            (source.object, source.text_changes),
+            object,
+            CandidatePurpose::Announcement,
+        )
+    }
+
+    pub(super) fn resolution_cost_words(&self, source: ObjectRef) -> TextChanges {
+        self.state
+            .resolving
+            .as_ref()
+            .and_then(|r| r.item.source)
+            .filter(|s| s.object == source)
+            .map_or_else(|| self.text_at(source), |s| s.text_changes)
+    }
+
     pub(super) fn resolution_payment_candidate(
         &self,
         spec: AdditionalCost,
@@ -408,7 +449,7 @@ impl Game {
             self,
             spec,
             actor,
-            source,
+            (source, self.resolution_cost_words(source)),
             object,
             CandidatePurpose::Resolution,
         )
@@ -424,7 +465,7 @@ impl Game {
             self,
             spec,
             actor,
-            source,
+            (source, self.announced_cost_words(source)),
             object,
             CandidatePurpose::Announcement,
         )
@@ -442,7 +483,7 @@ impl Game {
             self,
             spec,
             actor,
-            source,
+            (source, self.announced_cost_words(source)),
             object,
             CandidatePurpose::FundingPreview,
         )
@@ -466,7 +507,7 @@ impl Game {
         world: &W,
         spec: AdditionalCost,
         actor: Player,
-        source: ObjectRef,
+        (source, words): (ObjectRef, TextChanges),
         object: ObjectRef,
         purpose: CandidatePurpose,
     ) -> bool {
@@ -613,7 +654,7 @@ impl Game {
         }
         Self::additional_object_matches(
             spec,
-            world.game().text_at(source),
+            words,
             actor,
             o,
             source == object,
@@ -1366,7 +1407,7 @@ impl Game {
                 &query,
                 spec,
                 a.item.controller,
-                source,
+                (source, a.item.words()),
                 object,
                 CandidatePurpose::Announcement,
             )
@@ -1458,7 +1499,7 @@ impl Game {
                             &query,
                             spec,
                             actor,
-                            source,
+                            (source, a.item.words()),
                             object,
                             CandidatePurpose::Announcement,
                         )
@@ -1855,16 +1896,11 @@ impl Game {
                 .additional_group
                 .as_deref()
                 .or_rollback("selected discard group");
-            let source = a
-                .item
-                .source
-                .or_rollback("cost has an object source")
-                .object;
             assert_eq!(group.len(), amount);
             let mut used = linear::IdSet::default();
             assert!(legality_work::rows(group).iter().all(|&object| {
                 used.insert(linear::identity(Some(object)))
-                    && self.additional_candidate(spec, a.item.controller, source, object)
+                    && self.chosen_cost_candidate(a, spec, object)
             }));
             assert!(discard_group_matches(self, spec.kind, group));
             let cards = group.iter().map(|object| object.card).collect::<Vec<_>>();
@@ -1951,12 +1987,7 @@ impl Game {
                 .or_rollback("selected behold group");
             assert_eq!(group.len(), usize::from(amount));
             for &object in group {
-                assert!(self.additional_candidate(
-                    spec,
-                    a.item.controller,
-                    a.item.source.or_rollback("additional cost source").object,
-                    object
-                ));
+                assert!(self.chosen_cost_candidate(a, spec, object));
                 if self.state.objects[object.card as usize].zone == Zone::Hand {
                     self.remember_public_hand(object);
                 }
@@ -1970,13 +2001,11 @@ impl Game {
                 |group| group.to_vec(),
             );
             assert!(materials.accepts(selected.len()));
-            let source = a.item.source.or_rollback("craft source").object;
-            assert!(selected.iter().all(|&object| self.additional_candidate(
-                spec,
-                a.item.controller,
-                source,
-                object
-            )));
+            assert!(
+                selected
+                    .iter()
+                    .all(|&object| self.chosen_cost_candidate(a, spec, object))
+            );
             assert!(craft::material_group_matches(self, materials, &selected));
             let events = self.move_objects_raw(
                 &selected
@@ -2009,17 +2038,11 @@ impl Game {
                 .as_deref()
                 .or_rollback("additional cost group");
             assert!(self.graveyard_symbol_total(group, color) >= u128::from(minimum));
-            assert!(group.iter().all(|&r| {
-                self.additional_candidate(
-                    spec,
-                    a.item.controller,
-                    a.item
-                        .source
-                        .or_rollback("cost announcement has object source")
-                        .object,
-                    r,
-                )
-            }));
+            assert!(
+                group
+                    .iter()
+                    .all(|&r| self.chosen_cost_candidate(a, spec, r))
+            );
             let events = self.move_objects_raw(
                 &group.iter().map(|r| r.card).collect::<Vec<_>>(),
                 Zone::Exile,
@@ -2086,17 +2109,11 @@ impl Game {
                 .as_ref()
                 .or_rollback("selected sacrifice group");
             assert_eq!(group.len(), amount);
-            assert!(group.iter().all(|&r| {
-                self.additional_candidate(
-                    spec,
-                    a.item.controller,
-                    a.item
-                        .source
-                        .or_rollback("cost announcement has object source")
-                        .object,
-                    r,
-                )
-            }));
+            assert!(
+                group
+                    .iter()
+                    .all(|&r| self.chosen_cost_candidate(a, spec, r))
+            );
             let sacrifices: Vec<_> = group.iter().map(|r| (a.item.controller, r.card)).collect();
             let cause_spell_colors = self.instant_or_sorcery_colors(&a.item);
             if records_sacrifice_outcome(a) {
@@ -2129,14 +2146,13 @@ impl Game {
                 .additional_group
                 .as_deref()
                 .or_rollback("selected hand exile cost");
-            let source = a.item.source.or_rollback("spell source").object;
             assert_eq!(group.len(), count as usize);
             assert!(
                 group
                     .iter()
                     .enumerate()
                     .all(|(i, &r)| !group[..i].contains(&r)
-                        && self.additional_candidate(spec, a.item.controller, source, r))
+                        && self.chosen_cost_candidate(a, spec, r))
             );
             a.item.paid_additional_cost = Some(Box::new(self.pay_exile_cost_group(a, group, None)));
             a.additional_paid = true;
@@ -2160,8 +2176,7 @@ impl Game {
             assert_eq!(group.len(), amount as usize);
             let mut used = linear::IdSet::default();
             assert!(legality_work::rows(group).iter().all(|&r| {
-                used.insert(linear::identity(Some(r)))
-                    && self.additional_candidate(spec, a.item.controller, source, r)
+                used.insert(linear::identity(Some(r))) && self.chosen_cost_candidate(a, spec, r)
             }));
             assert!(named_exile_group_matches(self, spec.kind, group));
             let mut cards = group.iter().map(|r| r.card).collect::<Vec<_>>();
@@ -2210,15 +2225,7 @@ impl Game {
             assert_eq!(group.len(), amount as usize);
             assert!(group.iter().all(|&r| {
                 !tap_cost_reserves_source(&self.funding_goal(a), r)
-                    && self.additional_candidate(
-                        spec,
-                        a.item.controller,
-                        a.item
-                            .source
-                            .or_rollback("cost announcement has object source")
-                            .object,
-                        r,
-                    )
+                    && self.chosen_cost_candidate(a, spec, r)
             }));
             if a.item.program().is_some_and(|(_, program)| {
                 program.iter().any(|instruction| {
@@ -2282,15 +2289,7 @@ impl Game {
         }
         let object = a.additional.or_rollback("additional cost selected");
         assert!(
-            self.additional_candidate(
-                spec,
-                a.item.controller,
-                a.item
-                    .source
-                    .or_rollback("cost announcement has object source")
-                    .object,
-                object
-            ),
+            self.chosen_cost_candidate(a, spec, object),
             "unpaid additional cost"
         );
         a.additional_paid = true;

@@ -465,6 +465,23 @@ impl Game {
         let Some((source, index, counters, definition, slot, ..)) = goal.source.as_ref() else {
             unreachable!("activation source");
         };
+        if let Some(slot) = slot {
+            // Rebuild the same acquired packet used by announcement. Its
+            // object pays the costs and its descriptor supplies the words.
+            let Some(descriptor) = borrowed_activations::abilities(self, source.card)
+                .into_iter()
+                .find(|d| {
+                    d.source == *source
+                        && d.slot == *slot
+                        && d.definition == *definition
+                        && d.ability == *index
+                })
+            else {
+                return false;
+            };
+            let packet = self.borrowed_activation_packet(goal.actor, descriptor);
+            return self.initial_activation_packet_target_fundable(&packet, counters);
+        }
         let ability = definition.activation(*index);
         if ability.loyalty_target_value_base().is_some()
             || ability.counter_target_ceiling().is_some()
@@ -474,13 +491,11 @@ impl Game {
         {
             let mut packet = self.activation_packet(goal.actor, source.card, *index);
             packet.set_source_definition(*definition);
-            packet.borrowed_slot = *slot;
             return self.initial_activation_packet_target_fundable(&packet, counters);
         }
         if ability.declares_target_value_x() {
             let mut packet = self.activation_packet(goal.actor, source.card, *index);
             packet.set_source_definition(*definition);
-            packet.borrowed_slot = *slot;
             let proposal = self.payment_announcement(packet, counters.clone(), None, None);
             return !self.target_value_x_intervals(&proposal).is_empty();
         }
@@ -504,7 +519,6 @@ impl Game {
         {
             let mut packet = self.activation_packet(goal.actor, source.card, *index);
             packet.set_source_definition(*definition);
-            packet.borrowed_slot = *slot;
             let mut proposal = self.payment_announcement(packet, counters.clone(), None, None);
             proposal.plan = plan;
             let minimum = ability.minimum_x();
@@ -626,6 +640,11 @@ impl Game {
             return self.activation_exact_target_fundable(a, extra, finished);
         }
         let test = |base: ManaCost| {
+            if a.item.borrowed_slot.is_some() && a.additional_cost().is_some() {
+                let mut proposal = a.clone();
+                proposal.total_cost = Some(base);
+                return self.activation_packet_fundable(&proposal);
+            }
             let free = a.activation_cost_route == ActivationCostRoute::FirstEquipZero;
             let goal = FundingGoal {
                 actor: a.item.controller,

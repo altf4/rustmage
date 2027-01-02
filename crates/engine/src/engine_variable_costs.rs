@@ -207,8 +207,7 @@ impl Game {
         }
         let mut used = linear::IdSet::default();
         assert!(selected.iter().all(|&r| {
-            used.insert(linear::identity(Some(r)))
-                && self.additional_candidate(spec, a.item.controller, source, r)
+            used.insert(linear::identity(Some(r))) && self.chosen_cost_candidate(a, spec, r)
         }));
         if self.object_ref(source.card) == source && self.on_battlefield(source.card) {
             a.item.source.as_mut().or_rollback("object source").facts =

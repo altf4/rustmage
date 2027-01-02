@@ -1160,7 +1160,7 @@ impl Game {
                     &query,
                     required,
                     payer,
-                    source,
+                    (source, self.resolution_cost_words(source)),
                     object,
                     additional_costs::CandidatePurpose::Resolution,
                 )
