@@ -927,6 +927,8 @@ impl Game {
         let mut selected = Vec::new();
         self.select_random_hand_cards(player, 1, &mut selected);
         let card = selected.pop()?;
+        // A repeat reveal still has a public result even when hand knowledge is unchanged.
+        self.record_zone_reveal(self.state.objects[card as usize].card, player, Zone::Hand);
         self.remember_public_hand(self.object_ref(card));
         Some(card)
     }
