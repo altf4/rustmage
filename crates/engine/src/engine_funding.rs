@@ -2068,7 +2068,13 @@ impl<'g> FundingState<'g> {
         }
         keywords
     }
-    fn guard_available(&self, mut guard: ActivationGuard, source: CardId, actor: Player) -> bool {
+    fn guard_available(
+        &self,
+        mut guard: ActivationGuard,
+        source: CardId,
+        actor: Player,
+        words: TextChanges,
+    ) -> bool {
         while let ActivationGuard::OncePerIncarnation(inner) = guard {
             guard = *inner;
         }
@@ -2081,7 +2087,6 @@ impl<'g> FundingState<'g> {
                     .contains(keyword)
             }
             ActivationGuard::SourceHasColor(color) => {
-                let words = self.object(source).text_changes;
                 CharacteristicWorld::colors(self, source) & (1 << words.color(color).index()) != 0
             }
             ActivationGuard::SourcePowerAtLeast(minimum) => {
@@ -2188,17 +2193,14 @@ impl<'g> FundingState<'g> {
             ActivationGuard::SubtypeEnteredUnderYourControl(types) => {
                 self.game.subtype_entered_under_control(actor, types)
             }
-            ActivationGuard::ControlSubtypeAny(types) => {
-                let words = self.object(source).text_changes;
-                self.resources.iter().any(|r| {
-                    r.object.zone == Zone::Battlefield
-                        && r.object.controller == actor
-                        && types.iter().any(|s| {
-                            self.granted_subtypes(r.id)
-                                .has(r.object.card, words.subtype(s))
-                        })
-                })
-            }
+            ActivationGuard::ControlSubtypeAny(types) => self.resources.iter().any(|r| {
+                r.object.zone == Zone::Battlefield
+                    && r.object.controller == actor
+                    && types.iter().any(|s| {
+                        self.granted_subtypes(r.id)
+                            .has(r.object.card, words.subtype(s))
+                    })
+            }),
         }
     }
     fn mana_activations(&self, id: CardId) -> impl Iterator<Item = FundingManaActivation> {
@@ -2423,7 +2425,14 @@ impl<'g> FundingState<'g> {
                         q
                     }
                 });
-                recipe.visit_at_start_with_fixed_choice(self, id, late, |production| {
+                let words = if key.self_grant.is_some() {
+                    TextChanges::default()
+                } else if let Some(grantor) = granted.filter(|_| ability.is_some()) {
+                    self.object(grantor.card).text_changes
+                } else {
+                    object.text_changes
+                };
+                recipe.visit_at_start_with_fixed_choice(self, id, words, late, |production| {
                     moves.push(FundingMove {
                         resource,
                         proof: moves.len(),
@@ -2451,7 +2460,7 @@ impl<'g> FundingState<'g> {
                             || !matches!(recipe.base(), ManaProduction::Fixed(_)))
                         .then(|| {
                             Box::new(mana_output::ManaOutput::new(
-                                self, recipe, production, key, goal.actor, quality,
+                                self, recipe, words, production, key, goal.actor, quality,
                             ))
                         }),
                     });
@@ -2524,7 +2533,7 @@ impl<'g> FundingState<'g> {
                         ActivationCostRoute::Printed,
                         extra_life,
                     )
-                    || !self.guard_available(ability.guard, id, goal.actor)
+                    || !self.guard_available(ability.guard, id, goal.actor, TextChanges::default())
                     || giver.activation_snow_cost(index) != 0
                     || !query.self_grant_available(source, row.timestamp)
                     || self.self_grant_activation_used(
@@ -2565,7 +2574,7 @@ impl<'g> FundingState<'g> {
           || ability.cost.life!=0 && !simple_life
           || i128::from(ability.cost.life)+i128::from(extra_life)>self.life.max(0)
           || !life_loss::activation_payment_allowed(self,ability,ActivationCostRoute::Printed,extra_life)
-          || !self.guard_available(ability.guard,id,goal.actor)
+          || !self.guard_available(ability.guard,id,goal.actor,self.object(grant.source.card).text_changes)
           || giver.activation_snow_cost(index)!=0
           || proposed.is_some_and(|a|!matches!(a,Action::AnnounceGrantedManaTemplate{source:r,grantor,ability,..} if *r==source && *grantor==grant.source && *ability==index))
        {continue;}
@@ -2650,7 +2659,7 @@ impl<'g> FundingState<'g> {
                         ActivationCostRoute::Printed,
                         extra_life,
                     )
-                    || !self.guard_available(ability.guard, id, goal.actor)
+                    || !self.guard_available(ability.guard, id, goal.actor, object.text_changes)
                     || !Game::object_activation_available_with_kinds(
                         self,
                         id,
@@ -5187,7 +5196,20 @@ impl<'g> FundingState<'g> {
                             && object.generation == source.generation
                             && *pending == index
                     })
-                    || !self.guard_available(ability.guard, resource.id, goal.actor)
+                    || !self.guard_available(
+                        ability.guard,
+                        resource.id,
+                        goal.actor,
+                        if let Some(descriptor) = borrowed {
+                            descriptor.words
+                        } else if let Some(grant) = template {
+                            self.object(grant.source.card).text_changes
+                        } else if self_grant.is_some() {
+                            TextChanges::default()
+                        } else {
+                            object.text_changes
+                        },
+                    )
                     || !Game::object_activation_available_with_kinds(
                         self,
                         resource.id,

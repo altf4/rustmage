@@ -379,9 +379,25 @@ impl Game {
 
     pub(super) fn activation_guard_available(
         &self,
+        guard: ActivationGuard,
+        source: CardId,
+        actor: Player,
+    ) -> bool {
+        guard == ActivationGuard::Always
+            || self.activation_guard_in_text(
+                guard,
+                source,
+                actor,
+                self.state.objects[source as usize].text_changes,
+            )
+    }
+
+    pub(super) fn activation_guard_in_text(
+        &self,
         mut guard: ActivationGuard,
         source: CardId,
         actor: Player,
+        words: TextChanges,
     ) -> bool {
         while let ActivationGuard::OncePerIncarnation(inner) = guard {
             guard = *inner;
@@ -393,7 +409,6 @@ impl Game {
                 !self.keywords(source).contains(keyword)
             }
             ActivationGuard::SourceHasColor(color) => {
-                let words = self.state.objects[source as usize].text_changes;
                 ability_world::CharacteristicWorld::colors(self, source)
                     & (1 << words.color(color).index())
                     != 0
@@ -501,12 +516,7 @@ impl Game {
                 self.subtype_entered_under_control(actor, types)
             }
             ActivationGuard::ControlSubtypeAny(types) => {
-                ability_evaluation::controls_subtype_in_text(
-                    self,
-                    actor,
-                    types,
-                    self.state.objects[source as usize].text_changes,
-                )
+                ability_evaluation::controls_subtype_in_text(self, actor, types, words)
             }
         }
     }
@@ -808,6 +818,10 @@ impl Game {
         let origin = self.copied_grant_origin(grantor);
         let mut item = self.activation_packet(actor, source.card, ability);
         item.set_source_definition(giver);
+        item.source
+            .as_mut()
+            .or_rollback("mana template source")
+            .text_changes = self.text_at(grantor);
         item.source_ability_origin = origin;
         item.attachment_trigger = Some(Box::new(AttachmentTriggerView {
             grantor,
@@ -850,6 +864,7 @@ impl Game {
                 if grant.production.visit_at_start_with_fixed_choice(
                     self,
                     card,
+                    object.text_changes,
                     grant.sacrifice || requires_payment,
                     |production| {
                         if !requires_payment {
@@ -900,6 +915,7 @@ impl Game {
                 card,
                 grant.granting_card,
                 ability,
+                packet.words(),
                 |production| {
                     self.mana_packet_fundable(&packet, Counters::default(), production)
                         && emit(Action::AnnounceGrantedManaTemplate {
@@ -1079,6 +1095,7 @@ impl Game {
                                 card,
                                 object.card,
                                 index as u16,
+                                object.text_changes,
                                 |production| {
                                     emit(Action::AnnounceMana {
                                         card,
@@ -1251,6 +1268,7 @@ impl Game {
                                     card,
                                     object.card,
                                     index as u16,
+                                    object.text_changes,
                                     |production| {
                                         emit(Action::ActivateMana {
                                             card,

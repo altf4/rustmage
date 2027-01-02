@@ -14034,6 +14034,7 @@ impl Game {
                     self.lose_life(item.controller, i128::from(loss));
                 }
                 Instruction::RecoverMilled { filter, .. } => {
+                    let filter = item.words().milled_filter(filter);
                     if self
                         .recovery_candidates(item.controller, filter)
                         .next()

@@ -1,12 +1,17 @@
 //! A word change on a permanent follows its own abilities into casting and payment.
 use crate::{
     activation,
-    dgm_text_engine::{change, rules},
+    dgm_text_engine::{WORDS, change, rules},
     forks::branch,
+    passes, pay_if_pending,
     support::*,
 };
 use Player::{P0 as P, P1 as Q};
-use rustmage_core::{cards::*, engine::*};
+use rustmage_core::{
+    cards::{authored::CardRules, *},
+    engine::*,
+};
+use std::sync::OnceLock;
 
 fn island_to_forest(g: &mut Game, id: CardId) {
     change(g, id);
@@ -195,4 +200,217 @@ fn source_color_change_and_activation_guard_read_the_same_changed_word() {
     }
     assert_eq!(g.state.players[0].cards_drawn_this_turn, 3);
     assert_eq!(g.state.players[0].mana, [0; 6]);
+}
+
+#[test]
+fn a_graveyard_borrower_cannot_rewrite_the_borrowed_verge_condition() {
+    let _rules = rules();
+    let mut g = scenario(P);
+    let card = put(&mut g, P, "Mirran Safehouse", Zone::Battlefield);
+    let land = put(&mut g, Q, "Gloomlake Verge", Zone::Graveyard);
+    let action = Action::AnnounceGraveyardBorrowedMana {
+        card,
+        graveyard: g.object_ref(land),
+        ability: 1,
+        counter_payment: Counters::default(),
+        production: [0, 0, 1, 0, 0, 0],
+    };
+    island_to_forest(&mut g, card);
+    put(&mut g, P, "Forest", Zone::Battlefield);
+    reject(&mut g, action.clone());
+    put(&mut g, P, "Island", Zone::Battlefield);
+    g.state.players[0].mana = [0; 6];
+    branch(&mut g, action);
+    pay_if_pending(&mut g);
+    assert_eq!(g.state.players[0].mana, [0, 0, 1, 0, 0, 0]);
+}
+
+fn inherited_slot(g: &Game, source: CardId, donor: CardId, ability: u16) -> u64 {
+    g.observe(P)
+        .inherited_abilities
+        .into_iter()
+        .find(|row| {
+            row.source == g.object_ref(source)
+                && row.donor == g.object_ref(donor)
+                && row.ability == ability
+        })
+        .unwrap()
+        .slot
+}
+
+#[test]
+fn inherited_devotion_uses_the_donors_word_before_and_after_the_tap() {
+    let _rules = rules();
+    let mut g = scenario(P);
+    let marvin = put(&mut g, P, "Marvin, Murderous Mimic", Zone::Battlefield);
+    let donor = put(&mut g, P, "Karametra's Acolyte", Zone::Battlefield);
+    for _ in 0..2 {
+        put(&mut g, P, "Wind Drake", Zone::Battlefield);
+    }
+    change(&mut g, donor);
+    branch(
+        &mut g,
+        Action::ReplaceColorWord {
+            from: ChoiceColor::Green,
+            to: ChoiceColor::Blue,
+        },
+    );
+    let slot = inherited_slot(&g, marvin, donor, 0);
+    change(&mut g, marvin);
+    branch(
+        &mut g,
+        Action::ReplaceColorWord {
+            from: ChoiceColor::Green,
+            to: ChoiceColor::Red,
+        },
+    );
+    assert_eq!(slot, inherited_slot(&g, marvin, donor, 0));
+    let source = g.object_ref(marvin);
+    let action = |production| Action::AnnounceInheritedMana {
+        source,
+        slot,
+        counter_payment: Counters::default(),
+        production,
+    };
+    g.state.players[0].mana = [0; 6];
+    reject(&mut g, action([0, 0, 0, 0, 1, 0]));
+    branch(&mut g, action([0, 0, 0, 0, 2, 0]));
+    pay_if_pending(&mut g);
+    assert_eq!(g.state.players[0].mana, [0, 0, 0, 0, 2, 0]);
+    assert!(g.object_view(marvin).tapped);
+    assert!(!g.object_view(donor).tapped);
+}
+
+#[test]
+fn reflected_mana_distinguishes_changed_and_printed_producers_in_one_inventory() {
+    let _rules = rules();
+    let mut g = scenario(P);
+    let vitalist = put(&mut g, P, "Naga Vitalist", Zone::Battlefield);
+    put(&mut g, P, "Forest", Zone::Battlefield);
+    put(&mut g, P, "Cabal Stronghold", Zone::Battlefield);
+    let land = put(&mut g, P, "Cabal Stronghold", Zone::Battlefield);
+    let black = Action::ActivateMana {
+        card: vitalist,
+        ability: 0,
+        counter_payment: Counters::default(),
+        payment: [0; 6],
+        production: [0, 0, 1, 0, 0, 0],
+    };
+    reject(&mut g, black.clone());
+    change(&mut g, land);
+    branch(
+        &mut g,
+        Action::ReplaceLandWord {
+            from: BasicLandType::Swamp,
+            to: BasicLandType::Forest,
+        },
+    );
+    g.state.players[0].mana = [0; 6];
+    branch(&mut g, black);
+    assert_eq!(g.state.players[0].mana, [0, 0, 1, 0, 0, 0]);
+}
+
+// Reuse the two printed entry programs on a tap ability so that the donor
+// can already have changed text when the ability goes on the stack.
+fn picker_rules() -> fixture_rules::Guard {
+    static TAPS: OnceLock<[ActivatedAbility; 2]> = OnceLock::new();
+    static RULES: OnceLock<CardRules> = OnceLock::new();
+    let picker = RULES.get_or_init(|| CardRules {
+        effect: Effect::Creature(2, 1),
+        activated: TAPS.get_or_init(|| {
+            ["Airlift Chaplain", "Tezzeret's Gatebreaker"].map(|name| {
+                ActivatedAbility::tap(Card::from_name(name).unwrap().triggers()[0].program)
+            })
+        }),
+        ..CardRules::EMPTY
+    });
+    fixture_rules::activate(&[
+        (Card::Shock, &WORDS),
+        (Card::from_name("Goblin Piker").unwrap(), picker),
+    ])
+}
+
+fn activate_picker(g: &mut Game, ability: u16, change_word: Action) {
+    let marvin = put(g, P, "Marvin, Murderous Mimic", Zone::Battlefield);
+    let donor = put(g, P, "Goblin Piker", Zone::Battlefield);
+    change(g, donor);
+    branch(g, change_word);
+    let action = Action::AnnounceInheritedAbility {
+        source: g.object_ref(marvin),
+        slot: inherited_slot(g, marvin, donor, ability),
+        counter_payment: Counters::default(),
+    };
+    branch(g, action);
+    pay_if_pending(g);
+    g.move_object(donor, Zone::Hand);
+    g.move_object(marvin, Zone::Hand);
+    passes(g);
+}
+
+#[test]
+fn recovery_exposes_the_changed_land_filter_and_preserves_the_creature_alternative() {
+    let _rules = picker_rules();
+    let mut g = scenario(P);
+    let old = put(&mut g, P, "Plains", Zone::Library);
+    let island = put(&mut g, P, "Island", Zone::Library);
+    let bear = put(&mut g, P, "Bear Cub", Zone::Library);
+    activate_picker(
+        &mut g,
+        0,
+        Action::ReplaceLandWord {
+            from: BasicLandType::Plains,
+            to: BasicLandType::Island,
+        },
+    );
+    for viewer in [P, Q] {
+        let view = g.observe(viewer).recovery_choice.unwrap();
+        assert!(matches!(
+            view.filter,
+            MilledFilter::SubtypeOrKindsAtMost {
+                subtype: "Island",
+                ..
+            }
+        ));
+        assert_eq!(view.candidates.len(), 2);
+        assert!(view.candidates.contains(&g.object_ref(island)));
+        assert!(view.candidates.contains(&g.object_ref(bear)));
+    }
+    let take = |card| Action::RecoverMilled {
+        object: Some(g.object_ref(card)),
+    };
+    let forged = take(old);
+    let allowed = take(island);
+    reject(&mut g, forged);
+    branch(&mut g, allowed);
+    assert_eq!(g.object_view(island).zone, Zone::Hand);
+    assert_eq!(g.object_view(old).zone, Zone::Graveyard);
+}
+
+#[test]
+fn private_library_choice_keeps_the_changed_color_and_unchanged_artifact_clause() {
+    let _rules = picker_rules();
+    let mut g = scenario(P);
+    let old = put(&mut g, P, "Wind Drake", Zone::Library);
+    let card = put(&mut g, P, "Hill Giant", Zone::Library);
+    let artifact = put(&mut g, P, "Candy Trail", Zone::Library);
+    activate_picker(
+        &mut g,
+        1,
+        Action::ReplaceColorWord {
+            from: ChoiceColor::Blue,
+            to: ChoiceColor::Red,
+        },
+    );
+    let view = g.observe(P).library_selection.unwrap();
+    assert!(!view.public && g.observe(Q).library_selection.is_none());
+    assert_eq!(view.candidates.len(), 2);
+    assert!(view.candidates.contains(&g.object_ref(card)));
+    assert!(view.candidates.contains(&g.object_ref(artifact)));
+    reject(&mut g, Action::SelectLibrary { card: old });
+    branch(&mut g, Action::SelectLibrary { card });
+    if g.legal_actions().contains(&Action::FinishLibrarySelection) {
+        branch(&mut g, Action::FinishLibrarySelection);
+    }
+    assert_eq!(g.object_view(card).zone, Zone::Hand);
+    assert_eq!(g.object_view(old).zone, Zone::Library);
 }

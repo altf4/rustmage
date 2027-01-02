@@ -3356,11 +3356,19 @@ pub(super) trait ManaInWorld {
         source: CardId,
         controller: Player,
     ) -> Self;
+    fn in_world_with_words<W: CharacteristicWorld + ?Sized>(
+        self,
+        world: &W,
+        source: CardId,
+        controller: Player,
+        words: TextChanges,
+    ) -> Self;
     fn nonreflecting_mana_in_world<W: CharacteristicWorld + ?Sized>(
         self,
         world: &W,
         source: CardId,
         controller: Player,
+        words: TextChanges,
     ) -> Self;
 }
 
@@ -3387,6 +3395,21 @@ impl ManaInWorld for ManaProduction {
         source: CardId,
         controller: Player,
     ) -> Self {
+        let words = match self.base() {
+            Self::ChoiceStat { .. } | Self::CountSubtype { .. } => {
+                world.object(source).text_changes
+            }
+            _ => TextChanges::default(),
+        };
+        self.in_world_with_words(world, source, controller, words)
+    }
+    fn in_world_with_words<W: CharacteristicWorld + ?Sized>(
+        self,
+        world: &W,
+        source: CardId,
+        controller: Player,
+        words: TextChanges,
+    ) -> Self {
         if let Self::BasicLandManaColors = self.base() {
             return reflected_mana::land_color(world, controller, true);
         }
@@ -3411,13 +3434,14 @@ impl ManaInWorld for ManaProduction {
                 with_plus_one,
             );
         }
-        self.nonreflecting_mana_in_world(world, source, controller)
+        self.nonreflecting_mana_in_world(world, source, controller, words)
     }
     fn nonreflecting_mana_in_world<W: CharacteristicWorld + ?Sized>(
         self,
         world: &W,
         source: CardId,
         controller: Player,
+        words: TextChanges,
     ) -> Self {
         match self.base() {
             Self::Tagged { .. } => unreachable!("mana tags were removed by base"),
@@ -3578,11 +3602,17 @@ impl ManaInWorld for ManaProduction {
                 }
             }
             Self::ChoiceStat { colors, amount } => {
-                let amount = world.game().stat_value_in_world(
+                let amount = world.game().stat_with_words(
                     world,
                     *amount,
                     world.reference(source),
                     controller,
+                    &|| {
+                        world
+                            .game()
+                            .craft_material_power(world, world.reference(source))
+                    },
+                    words,
                 );
                 let amount = u32::try_from(amount.max(0)).capacity("mana representation exhausted");
                 if amount == 0 {
@@ -3651,6 +3681,7 @@ impl ManaInWorld for ManaProduction {
                 Self::Fixed(mana)
             }
             Self::CountSubtype { color, subtype } => {
+                let subtype = words.subtype(subtype);
                 let count = world
                     .game()
                     .state

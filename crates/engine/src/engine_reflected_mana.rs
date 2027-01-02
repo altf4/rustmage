@@ -201,6 +201,7 @@ impl TypeFacts {
         controller: Player,
         source: CardId,
         statistic: &'static StatValue,
+        words: TextChanges,
     ) -> bool {
         if matches!(statistic, StatValue::CreaturesOfChosenType) {
             let Some(EntryChoiceValue::CreatureType(kind)) =
@@ -226,12 +227,21 @@ impl TypeFacts {
             return present[kind.index()];
         }
         let evaluate = || {
-            world
-                .game()
-                .stat_value_in_world(world, *statistic, world.reference(source), controller)
-                > 0
+            world.game().stat_with_words(
+                world,
+                *statistic,
+                world.reference(source),
+                controller,
+                &|| {
+                    world
+                        .game()
+                        .craft_material_power(world, world.reference(source))
+                },
+                words,
+            ) > 0
         };
-        if controller_statistic(*statistic) {
+        // The address alone identifies the unmodified printed expression.
+        if words.is_empty() && controller_statistic(*statistic) {
             *self
                 .controller_statistics
                 .entry(std::ptr::from_ref(statistic).addr())
@@ -297,6 +307,7 @@ impl TypeFacts {
         controller: Player,
         source: CardId,
         recipe: ManaProduction,
+        words: TextChanges,
     ) -> u8 {
         let when = |active: bool, mask| if active { mask } else { 0 };
         match recipe {
@@ -330,7 +341,7 @@ impl TypeFacts {
                     .fold(0, |mask, colors| mask | colors)
             }),
             ManaProduction::Devotion => *self.devotion.get_or_init(|| {
-                mana_mask(recipe.nonreflecting_mana_in_world(world, source, controller))
+                mana_mask(recipe.nonreflecting_mana_in_world(world, source, controller, words))
             }),
             ManaProduction::TapSourcePowerChoice { mask } => when(world.power(source) > 0, mask),
             ManaProduction::TapGreatestControlledCreaturePower { colors } => when(
@@ -367,10 +378,11 @@ impl TypeFacts {
             ManaProduction::LinkedExileCardColor => self.linked_mana_colors(world, source),
             ManaProduction::CraftMaterialColors => self.crafted_mana_colors(world, source),
             ManaProduction::ChoiceStat { colors, amount } => when(
-                self.positive_stat(world, controller, source, amount),
+                self.positive_stat(world, controller, source, amount, words),
                 colors,
             ),
             ManaProduction::CountSubtype { color, subtype } => {
+                let subtype = words.subtype(subtype);
                 let present = *self.subtype_presence.entry(subtype).or_insert_with(|| {
                     controlled_permanents(world, controller)
                         .any(|id| world.subtypes(id).has(world.definition(id), subtype))
@@ -386,7 +398,7 @@ impl TypeFacts {
                 });
                 when(produces_mana, 1 << color.index())
             }
-            _ => mana_mask(recipe.nonreflecting_mana_in_world(world, source, controller)),
+            _ => mana_mask(recipe.nonreflecting_mana_in_world(world, source, controller, words)),
         }
     }
 }
@@ -430,7 +442,7 @@ fn collect_types<W: CharacteristicWorld + ?Sized>(world: &W, controller: Player)
         let gate = world.subtypes(id).has(card, "Gate");
         let basic = card.is_basic_land();
         let mut land_types = query.intrinsic_mana(id).map_or(0, |color| 1 << color);
-        let mut include = |recipe: ManaProduction| {
+        let mut include = |recipe: ManaProduction, words: TextChanges| {
             let base = recipe.base();
             match base {
                 ManaProduction::ControlledLandManaTypes {
@@ -463,7 +475,7 @@ fn collect_types<W: CharacteristicWorld + ?Sized>(world: &W, controller: Player)
                     types.gates_reflect_opponent |= gate;
                     types.basics_reflect_opponent |= basic;
                 }
-                _ => land_types |= facts.production_mask(world, controller, id, base),
+                _ => land_types |= facts.production_mask(world, controller, id, base, words),
             }
         };
         if query.printed_mana_abilities_available(id) {
@@ -478,9 +490,12 @@ fn collect_types<W: CharacteristicWorld + ?Sized>(world: &W, controller: Player)
                     // CR 106.7 ignores whether the activation costs can
                     // currently be paid, including removing counters.
                     if let Some((_, mask)) = ability.variable_counter_mana() {
-                        include(ManaProduction::Combination { mask, amount: 1 });
+                        include(
+                            ManaProduction::Combination { mask, amount: 1 },
+                            object.text_changes,
+                        );
                     } else {
-                        include(recipe);
+                        include(recipe, object.text_changes);
                     }
                 }
             }
@@ -490,30 +505,38 @@ fn collect_types<W: CharacteristicWorld + ?Sized>(world: &W, controller: Player)
             for &(timestamp, recipe) in grants {
                 legality_work::charge(1);
                 if query.self_grant_available(recipient, timestamp) {
-                    include(recipe);
+                    include(recipe, TextChanges::default());
                 }
             }
         }
         for grant in legality_work::rows(&layers.result.objects[id as usize].mana) {
-            include(grant.production);
+            let words = if matches!(
+                grant.origin,
+                Some(ability_order::ManaGrantOrigin::Static { .. })
+            ) {
+                world.object(grant.source.card).text_changes
+            } else {
+                TextChanges::default()
+            };
+            include(grant.production, words);
         }
         for (grant, ability) in query.mana_templates(id) {
             legality_work::charge(1);
             if let Some(recipe) = grant.granting_card.activation(ability).mana_production() {
-                include(recipe);
+                include(recipe, world.object(grant.source.card).text_changes);
             }
         }
-        query.visit_shared_mana_recipes(id, &mut include);
+        query.visit_shared_mana_recipes(id, |recipe| include(recipe, TextChanges::default()));
         if card.borrows_activations() {
             for ability in legality_work::rows(&borrowed_activations::local_abilities(world, id)) {
                 if let Some(recipe) = ability.mana_production() {
-                    include(recipe);
+                    include(recipe, ability.words);
                 }
             }
         }
         for ability in legality_work::rows(&layers.result.objects[id as usize].inherited) {
             if let Some(recipe) = ability.mana_production() {
-                include(recipe);
+                include(recipe, ability.words);
             }
         }
         types.all |= land_types;

@@ -6448,6 +6448,7 @@ impl Game {
             announcement.mana_output = Some(Box::new(mana_output::ManaOutput::new(
                 self,
                 recipe,
+                announcement.item.words(),
                 selected,
                 instance,
                 announcement.item.controller,

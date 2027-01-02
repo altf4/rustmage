@@ -311,6 +311,9 @@ pub struct GraveyardBorrowedAbilityView {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) struct Descriptor {
+    // Evaluated with the donor's layer-three text. This does not participate in
+    // slot identity, so changing a word never resets a once-per-turn limit.
+    pub words: TextChanges,
     pub source: ObjectRef,
     pub grantor: Option<ObjectRef>,
     pub donor: ObjectRef,
@@ -676,6 +679,7 @@ fn inventory_with_shared<W: CharacteristicWorld + ?Sized>(
             }
             let slot = 0;
             result.push(Descriptor {
+                words: TextChanges::default(),
                 source: recipient,
                 grantor,
                 donor: link.exiled,
@@ -703,6 +707,7 @@ fn inventory_with_shared<W: CharacteristicWorld + ?Sized>(
                 }
                 let slot = 0;
                 result.push(Descriptor {
+                    words: TextChanges::default(),
                     source: recipient,
                     grantor,
                     donor: link.exiled,
@@ -723,6 +728,7 @@ fn inventory_with_shared<W: CharacteristicWorld + ?Sized>(
         if !card.card.is_land() && card.card.mana_color().is_some() {
             let slot = 0;
             result.push(Descriptor {
+                words: TextChanges::default(),
                 source: recipient,
                 grantor,
                 donor: link.exiled,
@@ -1173,6 +1179,10 @@ impl Game {
         let mut item = self.activation_packet(actor, descriptor.source.card, descriptor.ability);
         item.attachment_trigger = descriptor.attachment.map(Box::new);
         item.set_source_definition(descriptor.definition);
+        item.source
+            .as_mut()
+            .or_rollback("borrowed activation source")
+            .text_changes = descriptor.words;
         if descriptor.inherited.is_some() {
             item.source_quantity_lki = None;
             item.source_transform = descriptor
@@ -1389,7 +1399,7 @@ impl Game {
             {
                 continue;
             }
-            if !self.activation_guard_available(ability.guard, card, actor)
+            if !self.activation_guard_in_text(ability.guard, card, actor, descriptor.words)
                 || (descriptor.mana_production().is_none()
                     && (self.nonmana_actions_prohibited()
                         || self.named_activation_prohibited(card)
@@ -1421,6 +1431,7 @@ impl Game {
                             card,
                             descriptor.definition,
                             descriptor.ability,
+                            descriptor.words,
                             |production| {
                                 if !self.mana_packet_fundable(
                                     &packet,

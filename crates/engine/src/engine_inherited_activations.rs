@@ -116,6 +116,7 @@ impl Acquisition {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy)]
 struct Template {
+    words: TextChanges,
     definition: Card,
     ability: u16,
     origin: DonorAbility,
@@ -154,6 +155,7 @@ impl AbilityFilter {
 impl Template {
     fn new(definition: Card, ability: u16, origin: DonorAbility) -> Self {
         Self {
+            words: TextChanges::default(),
             definition,
             ability,
             origin,
@@ -272,6 +274,7 @@ pub(super) fn seed_merged_activations<W: CharacteristicWorld + ?Sized>(
         let inherited = &mut objects[id as usize].inherited;
         let mut add = |definition, ability, origin| {
             let mut descriptor = BorrowedDescriptor {
+                words: world.object(id).text_changes,
                 source,
                 grantor: None,
                 donor: source,
@@ -598,6 +601,11 @@ impl DonorInventory {
                 DonorAbility::Retained(origin),
             ));
         }
+        // Printed and retained abilities belong to the donor's copiable text.
+        let words = world.object(id).text_changes;
+        for template in &mut printed {
+            template.words = words;
+        }
         let self_granted: legality_work::Rows<(u64, Template)> = world
             .game()
             .state
@@ -770,6 +778,9 @@ impl DonorInventory {
                         })
                     });
                     Some(Template {
+                        words: grant.fragment.map_or_else(TextChanges::default, |_| {
+                            world.object(grant.source.card).text_changes
+                        }),
                         attachment,
                         ..Template::new(
                             grant.granting_card,
@@ -821,6 +832,11 @@ impl DonorInventory {
                         Card::GRANTED_TAP_MANA
                     };
                     Some(Template {
+                        words: if matches!(origin, ManaGrantOrigin::Static { .. }) {
+                            world.object(mana.source.card).text_changes
+                        } else {
+                            TextChanges::default()
+                        },
                         mana: Some(mana.production),
                         ..Template::new(
                             self.definition,
@@ -835,6 +851,7 @@ impl DonorInventory {
                 .any(&mut emit)
             || state.inherited.iter().any(|ability| {
                 emit(Template {
+                    words: ability.words,
                     mana: ability.mana,
                     attachment: ability.attachment,
                     ..Template::new(
@@ -989,6 +1006,7 @@ impl DonorInventories {
                         return false;
                     }
                     let mut ability = BorrowedDescriptor {
+                        words: template.words,
                         source,
                         grantor: None,
                         donor,

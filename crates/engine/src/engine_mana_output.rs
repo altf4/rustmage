@@ -63,6 +63,8 @@ pub(super) enum ManaOutputChoice {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct ManaOutput {
     pub recipe: ManaProduction,
+    /// A donor or grantor can leave while the mana ability's costs are paid.
+    pub words: TextChanges,
     pub choice: Option<ManaOutputChoice>,
     pub instance: mana_announcements::ManaActivationKey,
     pub controller: Player,
@@ -77,6 +79,7 @@ impl ManaOutput {
     pub(super) fn new<W: CharacteristicWorld + ?Sized>(
         world: &W,
         recipe: ManaProduction,
+        words: TextChanges,
         selected: Mana,
         instance: mana_announcements::ManaActivationKey,
         controller: Player,
@@ -129,6 +132,7 @@ impl ManaOutput {
         };
         Self {
             recipe,
+            words,
             choice,
             instance,
             controller,
@@ -237,7 +241,7 @@ impl ManaOutput {
             ManaProduction::LinkedExileCardColor => {
                 ManaProduction::linked_exile_card_color(world, source, self.instance.source_origin)
             }
-            recipe => recipe.in_world_for_controller(world, source.card, self.controller),
+            recipe => recipe.in_world_with_words(world, source.card, self.controller, self.words),
         }
     }
     pub(super) fn unselected_split<W: CharacteristicWorld + ?Sized>(
@@ -310,6 +314,7 @@ pub(super) trait ManaAtStart {
         self,
         world: &W,
         source: CardId,
+        words: TextChanges,
         late_fixed: bool,
         emit: impl FnMut(Mana) -> bool,
     ) -> bool;
@@ -377,6 +382,7 @@ impl ManaAtStart for ManaProduction {
         self,
         world: &W,
         source: CardId,
+        words: TextChanges,
         late_fixed: bool,
         mut emit: impl FnMut(Mana) -> bool,
     ) -> bool {
@@ -384,10 +390,13 @@ impl ManaAtStart for ManaProduction {
             return emit([0; 6]);
         }
         let mut zero = false;
-        if self.in_world(world, source).visit(|mana| {
-            zero |= mana == [0; 6];
-            emit(mana)
-        }) {
+        if self
+            .in_world_with_words(world, source, world.object(source).controller, words)
+            .visit(|mana| {
+                zero |= mana == [0; 6];
+                emit(mana)
+            })
+        {
             return true;
         }
         let late_dynamic = matches!(
@@ -406,7 +415,13 @@ impl ManaAtStart for ManaProduction {
         source: CardId,
         selected: Mana,
     ) -> bool {
-        self.visit_at_start_with_fixed_choice(world, source, true, |mana| mana == selected)
+        self.visit_at_start_with_fixed_choice(
+            world,
+            source,
+            world.object(source).text_changes,
+            true,
+            |mana| mana == selected,
+        )
     }
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -646,6 +661,7 @@ impl Game {
         source: CardId,
         definition: Card,
         index: u16,
+        words: TextChanges,
         emit: impl FnMut(Mana) -> bool,
     ) -> bool {
         let late_fixed = matches!(
@@ -666,7 +682,7 @@ impl Game {
         // Pure tap-only fixed mana has no intervening information choice and
         // retains its original concrete action set. Real costs retain a full
         // late color/allocation route after those costs have been paid.
-        production.visit_at_start_with_fixed_choice(self, source, late_fixed, emit)
+        production.visit_at_start_with_fixed_choice(self, source, words, late_fixed, emit)
     }
     pub(super) fn mana_output(&self, item: &SpellView, selected: Mana) -> Option<Box<ManaOutput>> {
         let recipe = self.announced_mana_recipe(item, Some(selected))?;
@@ -682,6 +698,7 @@ impl Game {
         Some(Box::new(ManaOutput::new(
             self,
             recipe,
+            item.words(),
             selected,
             instance,
             item.controller,

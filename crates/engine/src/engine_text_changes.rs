@@ -4,7 +4,9 @@
 //! change. Apply a substitution only when reading a word on the permanent.
 //! A new copy reads the original recipe and uses its own substitutions.
 use super::*;
-use crate::cards::{BasicLandType, ChoiceColor, CountFilter, SearchFilter, StatValue};
+use crate::cards::{
+    BasicLandType, ChoiceColor, CountFilter, MilledFilter, SearchFilter, StatValue,
+};
 
 /// Five three-bit outputs in WUBRG order. All supported text effects expire
 /// together, so we can compose each new substitution into the previous map.
@@ -97,6 +99,25 @@ impl TextChanges {
             return self.land_type(kind).name();
         }
         subtype
+    }
+
+    pub(super) fn milled_filter(self, filter: MilledFilter) -> MilledFilter {
+        match filter {
+            MilledFilter::SubtypeOrKindsAtMost {
+                subtype,
+                kinds,
+                maximum,
+            } => MilledFilter::SubtypeOrKindsAtMost {
+                subtype: self.subtype(subtype),
+                kinds,
+                maximum,
+            },
+            MilledFilter::KindsOrSubtype { kinds, subtype } => MilledFilter::KindsOrSubtype {
+                kinds,
+                subtype: self.subtype(subtype),
+            },
+            other => other,
+        }
     }
 
     pub(super) fn search_leaf(self, filter: SearchFilter) -> SearchFilter {

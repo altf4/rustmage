@@ -10,6 +10,14 @@ use rustmage_core::{
     engine::*,
 };
 
+pub(crate) const WORDS: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Single(TargetSpec::one(TargetRule::PERMANENT)),
+        &[Instruction::ChangeTargetTextUntilCleanup],
+    ),
+    ..CardRules::EMPTY
+};
+
 pub(crate) fn rules() -> fixture_rules::Guard {
     const EMITTER: CardRules = CardRules {
         effect: Effect::Creature(2, 1),
@@ -27,13 +35,6 @@ pub(crate) fn rules() -> fixture_rules::Guard {
             )]),
             ActivatedAbility::tap(&[Instruction::NextRedOrGreenCreatureFreeThisTurn]),
         ],
-        ..CardRules::EMPTY
-    };
-    const WORDS: CardRules = CardRules {
-        effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::PERMANENT)),
-            &[Instruction::ChangeTargetTextUntilCleanup],
-        ),
         ..CardRules::EMPTY
     };
     const TYPE: CardRules = CardRules {
