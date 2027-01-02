@@ -285,6 +285,7 @@ fn attached_instruction(instruction: &Instruction) -> bool {
         Instruction::ChangeSingleCastSpellTargetToAttached
         | Instruction::CreateNonlegendaryEquippedCopyWithKeywords(_)
         | Instruction::FightAttached
+        | Instruction::DestroyEnchantedEquipmentBearer
         | Instruction::AttachEquipmentToAttached { .. }
         | Instruction::SacrificeSourceIfAttachedCounters { .. }
         | Instruction::ExileAndCaptureAttachedCopy
