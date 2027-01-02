@@ -57,6 +57,7 @@ struct Maze {
     receipts: Vec<Value>,
     mulligans: [u8; 2],
     costs: BTreeMap<u64, Paid>,
+    cipher_copy: Option<ObjectRef>,
 }
 
 type Event = (&'static str, Value);
@@ -418,16 +419,20 @@ impl Maze {
                 && let Some(cast) = packet.cast
                 && cast.origin == Zone::Exile
             {
+                let copy = self.cipher_copy.take().expect("chose the exiled copy");
+                assert_eq!(copy.card, source.card);
+                assert_ne!(copy, source);
                 assert_eq!(cast.method, CastMethod::Free);
                 assert_eq!(cast.payment, [0; 6]);
                 assert_eq!(packet.targets.len(), 2);
+                assert!(packet.targets.iter().all(|target| target.object.is_some()));
                 assert_ne!(packet.targets[0].object, packet.targets[1].object);
                 self.note(
                     coverage,
                     before,
                     (
                         COPY,
-                        json!({"card":source,"id":packet.id,
+                        json!({"exiled_copy":copy,"card":source,"id":packet.id,
                     "targets":packet.targets,"payment":cast.payment}),
                     ),
                 );
@@ -802,6 +807,22 @@ impl Mechanics for Maze {
         if *action == Action::Mulligan {
             self.mulligans[before.viewer.index()] += 1;
         }
+        if let Action::CastExiledDuringResolution { object: copy, .. } = *action
+            && let Some(row) = exact(before, copy)
+            && row.name == "Hidden Strings"
+        {
+            assert!(self.seen.contains(CIPHER));
+            assert_eq!(row.zone, Zone::Exile);
+            assert!(
+                before
+                    .resolution_free_casts
+                    .as_ref()
+                    .unwrap()
+                    .remaining
+                    .contains(&copy)
+            );
+            self.cipher_copy = Some(copy);
+        }
         if let Some(end) = after.outcome {
             assert!(after.actor.is_none() && after.actions.is_empty());
             let lost = |p: Player| after.players[p.index()].life <= 0;
@@ -876,8 +897,8 @@ fn dragons_maze_complete_games_exercise_all_ten_guilds() {
     assert_eq!(coverage.cast_colors, colors::ALL);
     assert!(coverage.private_branches > 0);
     let required = [
-        BATTALION, BLOODRUSH, CIPHER, DETAIN, EVOLVE, EXTORT, OVERLOAD, POPULATE, SCAVENGE,
-        UNLEASH, FUSE, GATES,
+        BATTALION, BLOODRUSH, CIPHER, COPY, DETAIN, EVOLVE, EXTORT, OVERLOAD, POPULATE, SCAVENGE,
+        UNLEASH, FUSE, GATES, VOICE, WURM,
     ];
     let missing: Vec<_> = required
         .into_iter()
