@@ -154,6 +154,7 @@ fn a_departed_walkers_combat_hit_qualifies_but_only_when_red_and_controlled() {
         g.apply_damage_batch(&[make(Target::Player(Q)), make(Target::Card(survivor))]);
         g.advance_replacements(true);
         g.give_priority();
+        g.prepare_triggers();
         let amount = if applies { 3 } else { 1 };
         assert_eq!(g.state.players[1].life, 20 - amount, "{name}");
         assert_eq!(g.object_view(survivor).damage, amount, "{name}");

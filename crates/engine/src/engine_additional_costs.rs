@@ -1288,29 +1288,68 @@ impl Game {
         emit: &mut dyn FnMut(Action) -> bool,
     ) -> Option<bool> {
         let a = self.state.announcing.as_ref()?;
-        a.sacrifice_count_x_filter()?;
         let source = a.item.source?.object;
         let spec = a.additional_cost()?;
-        let EffectChoiceKind::SacrificePermanents(amount) = spec.kind else {
+        let EffectChoiceKind::SacrificePermanents(amount) = spec.kind.payment_kind() else {
             return None;
         };
-        let costs = a.cast_costs.as_ref()?;
         let selected = a
             .additional_group
             .as_deref()
             .map_or(&[][..], |group| group.as_slice());
-        let unpaid = || {
-            legality_work::rows(&costs.clauses)
-                .iter()
-                .filter(|row| !row.paid)
+        // Fixed sacrifice activations with no other source payments have the
+        // same completion for every legal next pick when none of the creatures
+        // can affect how the mana is produced. Keep exact projection otherwise.
+        let fixed = if let StackKind::ActivatedAbility { ability } = a.item.kind
+            && a.cast_costs.is_none()
+            && a.activation_cost_route == ActivationCostRoute::Printed
+            && a.item.borrowed_slot.is_none()
+            && matches!(
+                spec.kind,
+                EffectChoiceKind::FilteredCost { .. } | EffectChoiceKind::SacrificePermanents(_)
+            ) {
+            let cost = a.item.source?.card.activation(ability).cost;
+            cost == ActivationCost {
+                generic: cost.generic,
+                colored: cost.colored,
+                mana_component: cost.mana_component,
+                additional: Some(spec),
+                ..ActivationCost::ZERO
+            } && self.sacrifice_count_group_preserves_mana(a, spec.filter)
+        } else {
+            false
         };
-        let independent = unpaid().all(|row| row.clause == CastCostClause::Additional)
-            || (unpaid().all(|row| {
-                matches!(
-                    row.clause,
-                    CastCostClause::Mana | CastCostClause::Additional
+        let independent = if fixed {
+            true
+        } else {
+            let filter = a.sacrifice_count_x_filter()?;
+            let costs = a.cast_costs.as_ref()?;
+            let unpaid = || {
+                legality_work::rows(&costs.clauses)
+                    .iter()
+                    .filter(|row| !row.paid)
+            };
+            unpaid().all(|row| row.clause == CastCostClause::Additional)
+                || (unpaid().all(|row| {
+                    matches!(
+                        row.clause,
+                        CastCostClause::Mana | CastCostClause::Additional
+                    )
+                }) && self.sacrifice_count_group_preserves_mana(a, filter))
+        };
+        let funded = || {
+            if fixed {
+                self.group_cost_fundable(
+                    self.funding_goal(a),
+                    self.purpose_for_item(&a.item),
+                    spec,
+                    source,
+                    selected,
                 )
-            }) && self.sacrifice_count_group_preserves_mana(a));
+            } else {
+                self.cast_cost_group_fundable(selected, false)
+            }
+        };
         if selected.len() >= amount as usize {
             return Some(false);
         }
@@ -1320,13 +1359,13 @@ impl Game {
                 if (object.card as usize) < self.state.objects.len()
                     && !legality_work::rows(selected).contains(object)
                     && (if independent {
-                        valid(*object) && self.cast_cost_group_fundable(selected, false)
+                        valid(*object) && funded()
                     } else {
                         self.additional_choice_available(*object)
                     })
                     && emit(Action::ChooseAdditionalCost { object: *object })));
         }
-        if independent && !self.cast_cost_group_fundable(selected, false) {
+        if independent && !funded() {
             return Some(false);
         }
         let selected = linear::IdSet::objects(selected);
