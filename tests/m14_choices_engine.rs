@@ -92,6 +92,55 @@ fn a_waiting_death_ability_exposes_the_departed_spell_as_a_source() {
 }
 
 #[test]
+fn a_waiting_death_ability_omits_the_unwatched_fighter() {
+    let _fixture = fixture_rules::activate(&[(Card::Shock, &SHIELD)]);
+    let mut g = scenario(P);
+    let fighter = put(&mut g, P, "Bear Cub", Battlefield);
+    let incidental = g.object_ref(fighter);
+    let watched = put(&mut g, Q, "Hill Giant", Battlefield);
+    let fight = put(&mut g, P, "Time to Feed", Hand);
+    act(&mut g, Action::AnnounceCast { card: fight });
+    choose_targets(&mut g, &[Target::Card(watched), Target::Card(fighter)]);
+    pay(&mut g);
+    let source = g.object_ref(fight);
+    settle(&mut g);
+    assert_eq!(g.object_view(fighter).zone, Graveyard);
+    assert_eq!(g.object_view(watched).damage, 2);
+
+    for filtered in [false, true] {
+        let mut line = g.clone();
+        if filtered {
+            let card = put(&mut line, P, "Circle of Protection: Green", Battlefield);
+            act(
+                &mut line,
+                Action::AnnounceActivate {
+                    card,
+                    ability: 0,
+                    counter_payment: Counters::default(),
+                },
+            );
+            pay(&mut line);
+        } else {
+            let shield = put(&mut line, P, "Shock", Hand);
+            cast(&mut line, shield, None);
+        }
+        passes(&mut line);
+        let choices = line.observe(P).damage_source_choice.unwrap().candidates;
+        assert!(choices.contains(&source));
+        assert_eq!(choices.contains(&g.object_ref(watched)), !filtered);
+        assert!(!choices.contains(&incidental));
+        reject(&mut line, Action::ChooseDamageSource { source: incidental });
+        branch(&mut line, Action::ChooseDamageSource { source });
+        settle(&mut line);
+        let removal = put(&mut line, P, "Lightning Strike", Hand);
+        cast(&mut line, removal, Some(Target::Card(watched)));
+        settle(&mut line);
+        assert_eq!(line.object_view(watched).zone, Graveyard);
+        assert_eq!(line.state.players[0].life, 23);
+    }
+}
+
+#[test]
 fn turn_shield_follows_a_permanent_spell_and_prevents_every_recipient_until_cleanup() {
     let _fixture = fixture_rules::activate(&[(Card::Shock, &SHIELD)]);
     let mut g = scenario(P);
