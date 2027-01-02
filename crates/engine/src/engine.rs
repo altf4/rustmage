@@ -7781,6 +7781,12 @@ impl Game {
                     .choice
                     .as_ref()
                     .or_rollback("pending choice");
+                if choice.has_exile_search()
+                    && let Some(&Action::SelectResolutionExile { object }) = proposed
+                {
+                    return self.effect_choice_candidate(choice, player, object)
+                        && emit(Action::SelectResolutionExile { object });
+                }
                 if choice.kind == EffectChoiceKind::ReturnGraveyardSourceFaceUpOrDown {
                     return emit(Action::ChooseGraveyardSourceReturn { face_down: false })
                         || emit(Action::ChooseGraveyardSourceReturn { face_down: true })
@@ -8066,6 +8072,7 @@ impl Game {
                         | EffectChoiceKind::ExileBlockingOpponentLinked(_)
                         | EffectChoiceKind::CoverUpGraveyardCard
                         | EffectChoiceKind::CoverUpSearch { .. }
+                        | EffectChoiceKind::ExileRevealedNonlands { .. }
                         | EffectChoiceKind::NamedSearch { .. }
                         | EffectChoiceKind::CopyExiledTriggerCreature
                         | EffectChoiceKind::ExileGraveyardCreaturesReflexive { .. } => {
@@ -13214,6 +13221,11 @@ impl Game {
                 match choice.kind {
                     kind if kind.ordered_permanent_choice() => {
                         if self.finish_ordered_permanent_choice(actor) {
+                            return Ok(());
+                        }
+                    }
+                    EffectChoiceKind::ExileRevealedNonlands { owner } => {
+                        if self.finish_revealed_nonland_selection(owner) {
                             return Ok(());
                         }
                     }

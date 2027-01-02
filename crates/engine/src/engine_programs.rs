@@ -13868,6 +13868,11 @@ impl Game {
                 Instruction::ExileTargetRevealHandAndExileNameIfSubtype(subtype) => {
                     self.exile_target_reveal_hand_and_exile_name_if_subtype(&item, subtype);
                 }
+                Instruction::RevealTargetHandExileNonlandsAndSearch(amount) => {
+                    if self.start_hand_exile_and_search(&item, amount) {
+                        return Ok(());
+                    }
+                }
                 Instruction::RevealTargetHandExileNonland
                 | Instruction::ExileNonlandFromRevealedHandOrGraveyard
                 | Instruction::ExileRevealedNonlandOrAnyGraveyardCard

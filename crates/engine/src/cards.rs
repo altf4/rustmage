@@ -3336,6 +3336,10 @@ pub enum EffectChoiceKind {
     /// Targeted player chooses a creature to exile with their graveyard.
     ExileCreatureAndGraveyard,
     CoverUpGraveyardCard,
+    /// Select up to the stated number of nonlands from a publicly revealed hand.
+    ExileRevealedNonlands {
+        owner: Player,
+    },
     /// Optional combined search of an opponent's graveyard, hand and library.
     NamedSearch {
         owner: Player,
@@ -3861,6 +3865,7 @@ impl EffectChoiceKind {
                 | Self::DeployAnyRememberedExiles { .. }
                 | Self::ReturnUpToPermanentsToHand { .. }
                 | Self::BottomHandRememberCount
+                | Self::ExileRevealedNonlands { .. }
                 | Self::ExileGraveyardCreaturesReflexive { .. }
                 | Self::ExileOnePerGraveyardLinked { .. }
                 | Self::SaddleRider(SaddleRiderEffect::ReturnAnyToHand)
@@ -9297,6 +9302,9 @@ pub enum Instruction {
     /// Reveal the targeted player's entire hand, then exile one nonland if able.
     /// The packet controller chooses; any land type excludes a card from selection.
     RevealTargetHandExileNonland,
+    /// Reveal and exile up to this many nonlands. Search separately for each
+    /// actual exile's names, then shuffle once even if no cards were exiled.
+    RevealTargetHandExileNonlandsAndSearch(AmountValue),
     /// Exile the target, then reveal its former controller’s hand and exile name matches
     /// if the legal target had this subtype immediately before the attempted move.
     ExileTargetRevealHandAndExileNameIfSubtype(&'static str),
@@ -12242,6 +12250,7 @@ impl Instruction {
             | Self::ExileOwnCardsOrControlledPermanentsRepeated(value)
             | Self::ExileSourceAndMatchingBattlefieldAndGraveyards { maximum: value, .. }
             | Self::ExileTargetTopPlayFree(value)
+            | Self::RevealTargetHandExileNonlandsAndSearch(value)
             | Self::ExileTargetTopCastFreeUpTo(value)
             | Self::ExileTopCastFree { amount: value, .. }
             | Self::ExileTopChoosePlay { amount: value, .. }
