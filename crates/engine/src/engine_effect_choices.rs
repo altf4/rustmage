@@ -3619,9 +3619,10 @@ impl Game {
         }
         // Unfiltered affordability follows the public hand count. A typed
         // restriction makes eligibility private, so retain its phase and quota.
-        let private_optional_discard = kind == EffectChoiceKind::Discard
-            && optional_skip.is_some()
-            && filter != SacrificeFilter::ANY;
+        let private_optional_hand_payment = optional_skip.is_some()
+            && filter != SacrificeFilter::ANY
+            && (kind == EffectChoiceKind::Discard
+                || kind.payment_kind() == EffectChoiceKind::ExileFromHand);
         let mut prohibited = false;
         for player in self.program_players(players, item) {
             if discard_events::is_discard_or_sacrifice(kind)
@@ -3850,7 +3851,7 @@ impl Game {
             // Optional private choices always present the same actor/phase,
             // even with no eligible card. The player can decline without revealing
             // whether their hidden hand contains a matching card.
-            let private_choice = private_optional_discard
+            let private_choice = private_optional_hand_payment
                 || matches!(
                     kind,
                     EffectChoiceKind::SacrificeOrDiscard { .. }

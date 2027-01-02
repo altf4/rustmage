@@ -75,6 +75,30 @@ fn private_imprint_fixed_payment_and_public_copy_reconstruct_in_sequence() {
         ..CardRules::EMPTY
     };
     let mut audit = Audit::default();
+    {
+        let mut forced = Deal::new(&["Hill Giant", "Divination"])
+            .rules("Hill Giant", &IMPRINT)
+            .start(&mut audit);
+        forced.resolve("Hill Giant");
+        forced.pass();
+        assert_eq!(forced.kind(), K::EffectChoice);
+        assert!(
+            forced
+                .game()
+                .observe(P0)
+                .effect_choice
+                .unwrap()
+                .candidates
+                .is_empty()
+        );
+        forced.act(Action::DeclineEffectPayment);
+        forced.announce_ability("Hill Giant", 0);
+        forced.finish_payment();
+        assert_eq!(forced.game().state.stack.last().unwrap().x, Some(0));
+        forced.pass();
+        assert_eq!(forced.kind(), K::Priority);
+        assert!(forced.game().observe(P1).linked_exile.is_empty());
+    }
     let mut t = Deal::new(&["Hill Giant", "Shock", "Think Twice"])
         .rules("Hill Giant", &IMPRINT)
         .start(&mut audit);
