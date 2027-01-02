@@ -6,6 +6,7 @@ use rustmage_core::{
 };
 
 const fn named_cost(action: CostAction) -> ActivatedAbility {
+    const PROGRAM: &[Instruction] = &[Instruction::gain_life(1)];
     ActivatedAbility::untargeted(
         ActivationCost {
             additional: Some(AdditionalCost {
@@ -17,7 +18,7 @@ const fn named_cost(action: CostAction) -> ActivatedAbility {
             }),
             ..ActivationCost::mana(ManaCost::BLACK)
         },
-        &[Instruction::gain_life(1)],
+        PROGRAM,
     )
 }
 
