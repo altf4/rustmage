@@ -122,6 +122,15 @@ fn only_the_next_creature_spell_from_foreign_exile_gets_both_counters_and_protec
     let row = g.observe(Q).players[0].turn_cast_grants.unwrap();
     assert_eq!(row.next_uncounterable_creature_flash_counters, 2);
     assert!(row.next_sorcery_flash);
+    for viewer in [P, Q] {
+        let view = serde_json::to_value(g.observe(viewer)).unwrap();
+        let grants = &view["players"][0]["turn_cast_grants"];
+        assert_eq!(grants["next_uncounterable_creature_flash_counters"], 2);
+        assert_eq!(grants["next_sorcery_flash"], true);
+        assert_eq!(view["schema"], OBSERVATION_SCHEMA);
+        // Schema 284 predates the two one-shot permissions.
+        assert!(view["schema"].as_u64().unwrap() > 284);
+    }
     let mut expired = g.clone();
     expired.finish_cleanup();
     assert!(expired.observe(P).players[0].turn_cast_grants.is_none());
