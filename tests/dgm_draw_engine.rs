@@ -369,3 +369,64 @@ fn a_skipped_draw_still_completes_the_enclosing_loss_then_rechecks_the_empty_han
     assert!(!game.state.players[p.index()].attempted_empty_draw);
     assert_eq!(game.state.pending, Pending::Priority);
 }
+
+#[test]
+fn each_skip_preserves_the_one_shot_for_the_next_draw_choice() {
+    let p = Player::P0;
+    let q = p.other();
+    let mut game = scenario(p);
+    for player in [p, q] {
+        for id in game.state.players[player.index()].library.clone() {
+            game.move_object(id, Zone::Exile);
+        }
+    }
+    let skip = put(&mut game, p, "Living Conundrum", Zone::Battlefield);
+    let source = put(&mut game, q, "Hill Giant", Zone::Battlefield);
+    let skip = game.object_ref(skip);
+    let source = game.object_ref(source);
+    game.replace_next_draw_with_top_exile_play(p, source);
+    draw_spell(&mut game, p, "Rowdy Research");
+    for _ in 0..3 {
+        let choice = game.observe(p).draw_replacement.unwrap();
+        assert_eq!(choice.skip_empty_sources, [skip]);
+        assert_eq!(choice.exile_sources, [source]);
+        branch(
+            &mut game,
+            Action::ChooseSkipEmptyDrawReplacement { source: skip },
+        );
+    }
+    assert_eq!(game.state.pending, Pending::Priority);
+    assert!(!game.state.players[p.index()].attempted_empty_draw);
+    let card = put(&mut game, p, "Forest", Zone::Library);
+    game.draw_many_interruptible(p, 1);
+    assert_eq!(game.object_view(card).zone, Zone::Exile);
+    assert_eq!(draws(&game, p), 0);
+}
+
+#[test]
+fn forced_redirects_coalesce_only_after_the_recipient_runs_out_of_draws() {
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &REDIRECT)]);
+    let p = Player::P1;
+    let q = p.other();
+    let mut game = scenario(p);
+    put(&mut game, q, "Hill Giant", Zone::Battlefield);
+    put(&mut game, q, "Living Conundrum", Zone::Battlefield);
+    let size = game.state.players[q.index()].library.len();
+    let finished = game
+        .check_work(|| {
+            let mut fork = game.clone();
+            fork.draw_many_interruptible(p, u128::MAX);
+            fork
+        })
+        .expect("redirected skipped draws must take bounded work");
+    assert_eq!(finished.hand_count(q), size);
+    assert_eq!((draws(&finished, p), draws(&finished, q)), (0, size as u64));
+    assert!(
+        finished
+            .state
+            .players
+            .iter()
+            .all(|s| !s.attempted_empty_draw)
+    );
+    assert_eq!(finished.state.pending, Pending::Priority);
+}
