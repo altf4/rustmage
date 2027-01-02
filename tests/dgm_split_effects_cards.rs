@@ -348,7 +348,7 @@ fn wear_and_tear_destroy_separate_types_and_a_single_shielded_dual_type_twice() 
         (Both, [1, 0, 0, 1, 0, 1]),
     ] {
         let mut g = scenario(Q);
-        let artifact = put(&mut g, Q, "Candy Trail", Battlefield);
+        let artifact = put(&mut g, Q, "Ornithopter", Battlefield);
         let enchantment = put(&mut g, P, "Omniscience", Battlefield);
         let targets = [Object(artifact), Object(enchantment)];
         let chosen = match half {
@@ -390,7 +390,7 @@ fn wear_and_tear_destroy_separate_types_and_a_single_shielded_dual_type_twice() 
 fn wear_and_tear_reject_reversed_roles() {
     let mut g = scenario(P);
     let card = put(&mut g, P, "Wear // Tear", Hand);
-    let artifact = put(&mut g, Q, "Candy Trail", Battlefield);
+    let artifact = put(&mut g, Q, "Ornithopter", Battlefield);
     let enchantment = put(&mut g, Q, "Omniscience", Battlefield);
     act(&mut g, split_action(card, Both));
     reject(&mut g, target_card(enchantment));
