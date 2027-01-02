@@ -1353,7 +1353,19 @@ impl Game {
         if selected.len() >= amount as usize {
             return Some(false);
         }
-        let valid = |object| self.additional_candidate(spec, a.item.controller, source, object);
+        // The payment world does not change during this visit. Cache the
+        // sacrifice prohibitions by controller and cohort across all materials.
+        let query = self.characteristic_query();
+        let valid = |object| {
+            self.additional_candidate_in_world(
+                &query,
+                spec,
+                a.item.controller,
+                source,
+                object,
+                CandidatePurpose::Announcement,
+            )
+        };
         if let Some(action) = proposed {
             return Some(matches!(action, Action::ChooseAdditionalCost { object }
                 if (object.card as usize) < self.state.objects.len()

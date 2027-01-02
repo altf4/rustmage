@@ -143,6 +143,30 @@ fn single_named_cost_rejects_a_creature_of_the_same_subtype_and_a_stale_payment(
 }
 
 #[test]
+fn only_the_live_name_matters_for_a_material_that_lost_its_abilities() {
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &GROUP)]);
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let [source, member, ..] =
+        [(); 6].map(|_| spawn(&mut g, p, Card::GrizzlyBears, Zone::Battlefield));
+    let group = activate(source, 0);
+    assert!(g.legal_actions().contains(&group));
+    for (name, eligible) in [("Witness Protection", false), ("Mystic Subdual", true)] {
+        let aura = put(&mut g, p, name, Zone::Hand);
+        cast(&mut g, aura, Some(Target::Card(member)));
+        settle(&mut g);
+        let menu = g.legal_actions();
+        assert_eq!(menu.contains(&group), eligible);
+        assert!(!menu.contains(&activate(member, 0)));
+        if !eligible {
+            reject(&mut g, group.clone());
+        }
+        g.move_object(aura, Zone::Graveyard);
+        assert!(g.legal_actions().contains(&group));
+    }
+}
+
+#[test]
 fn independent_sacrifice_materials_share_one_payment_projection() {
     let _rules = fixture_rules::activate(&[(Card::HillGiant, &GROUP)]);
     let p = Player::P0;
@@ -163,9 +187,16 @@ fn independent_sacrifice_materials_share_one_payment_projection() {
         let budget = 4096 + 256 * g.state.objects.len();
         for _ in 0..6 {
             Game::take_choice_checks();
+            Game::take_sacrifice_prohibition_provider_rows();
             Game::limit_next_legality_check(budget);
             let menu = g.legal_action_space();
             assert!(!menu.manual_actions, "width {width}");
+            // A single six-member witness and one shared current-state pass.
+            let providers = Game::take_sacrifice_prohibition_provider_rows();
+            assert!(
+                providers <= 7 * g.state.objects.len(),
+                "{providers} at {width}"
+            );
             assert_eq!(
                 Game::take_choice_checks(),
                 0,

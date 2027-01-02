@@ -62,6 +62,23 @@ fn a_command_zone_provider_adds_a_second_mana_ability_to_current_swamps() {
         assert!(direct.state.stack.is_empty());
 
         branch(&mut game, cast);
+        let before = game.snapshot();
+        let attempt = game.observe(p).attempt.unwrap().attempt_id;
+        let revision = game.revision();
+        let options = Default::default();
+        let plan = game
+            .plan_mana_payment(p, revision, attempt, &options)
+            .unwrap();
+        assert!(matches!(
+            plan.status,
+            AutoTapStatus::InsufficientSupportedMana | AutoTapStatus::NeedsDecision
+        ));
+        assert!(plan.actions.is_empty());
+        assert_eq!(
+            game.auto_pay_mana(p, revision, attempt, &options).unwrap(),
+            plan
+        );
+        assert_eq!(game.snapshot(), before);
         branch(&mut game, four);
         pay(&mut game);
         if matches!(game.state.pending, Pending::PayCosts { .. }) {
