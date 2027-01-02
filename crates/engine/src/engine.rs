@@ -2077,6 +2077,32 @@ impl SpellView {
             .with_event_effects(world, self.controller, source)
     }
 
+    /// Freeze the exact source after paying its costs, including a tap that
+    /// preceded a zone change while the announcement was outside GameState.
+    fn remember_departed_source(&mut self, before: &ObjectView) {
+        let Some(source) = self
+            .source
+            .as_mut()
+            .filter(|s| s.object == before.reference)
+        else {
+            return;
+        };
+        let definition = source.card;
+        source.facts = DamageFacts::from_view(before);
+        self.source_keywords = before.keywords;
+        self.source_tapped = before.tapped;
+        self.source_attachment = before.attached_to;
+        self.source_attached_player = before.attached_to_player;
+        if self.needs_source_copy_lki() {
+            let recipe = before
+                .copy_recipe
+                .unwrap_or_else(|| CopyRecipe::new(before.card));
+            self.source_copy_recipe = (recipe.definition != definition
+                || recipe.needs_source_snapshot())
+            .then(|| Box::new(recipe));
+        }
+    }
+
     pub(super) fn remember_source_types_at_departure(&mut self, before: &ObjectView) -> bool {
         if let Some(source) = &mut self.source
             && source.object == before.reference
@@ -15748,28 +15774,7 @@ impl Game {
                     {
                         item.remember_departed_controller(&before);
                     }
-                    if item
-                        .source
-                        .is_some_and(|source| source.object == before.reference)
-                    {
-                        item.source_keywords = before.keywords;
-                        item.source_tapped = before.tapped;
-                        item.source_attachment = before.attached_to;
-                        item.source_attached_player = before.attached_to_player;
-                        item.source.as_mut().or_rollback("matched source").facts =
-                            DamageFacts::from_view(&before);
-                        // Opt-in copy continuations read the last battlefield blueprint,
-                        // not the blueprint from when the ability originally triggered.
-                        if item.needs_source_copy_lki() {
-                            let recipe = before
-                                .copy_recipe
-                                .unwrap_or_else(|| CopyRecipe::new(before.card));
-                            item.source_copy_recipe = (recipe.definition
-                                != item.source.or_rollback("matched source").card
-                                || recipe.needs_source_snapshot())
-                            .then(|| Box::new(recipe));
-                        }
-                    }
+                    item.remember_departed_source(&before);
                 });
             }
             if let Some(data) = &mut self.state.evidence_data {

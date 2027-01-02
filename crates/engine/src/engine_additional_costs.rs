@@ -2672,11 +2672,8 @@ impl Game {
             }
             EffectChoiceKind::ReturnToHand => {
                 let event = self.move_object(object.card, Zone::Hand);
-                // The payment announcement is outside the stack while this cost
-                // commits. Remember the host at departure, even after a recast.
-                if event.moved && a.item.source.is_some_and(|source| source.object == object) {
-                    a.item.source_attachment = event.before.attached_to;
-                    a.item.source_attached_player = event.before.attached_to_player;
+                if event.moved {
+                    a.item.remember_departed_source(&event.before);
                 }
             }
             EffectChoiceKind::Sacrifice => {
