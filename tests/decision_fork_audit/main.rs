@@ -46,6 +46,7 @@ mod components;
 mod counters;
 mod departures;
 mod dgm_combat;
+mod dgm_creatures;
 mod dgm_draw;
 mod dgm_fuse;
 mod dom_black_red;
@@ -253,6 +254,7 @@ macro_rules! families {
     }
 }
 families! {
+    dgm_creatures: [EntryUnleash],
     bfz_processor: [ProcessExile],
     bng_tribute: [EntryTributeOrder, EntryTribute],
     ktk_turns: [SpendTurnSkip],

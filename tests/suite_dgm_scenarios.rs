@@ -1,7 +1,9 @@
 use rustmage as _;
+use rustmage_core::cards::Counters;
 use rustmage_core::engine::{Action, CardId, Game, Target};
 
 mod dgm_combat_engine;
+mod dgm_creatures_engine;
 mod dgm_draw_engine;
 mod dgm_draw_engine_regression;
 mod dgm_events_engine_regression;
@@ -24,6 +26,14 @@ fn pay_if_pending(game: &mut Game) {
         rustmage_core::engine::Pending::PayCosts { .. }
     ) {
         support::pay(game);
+    }
+}
+
+fn activation(card: CardId, ability: u16) -> Action {
+    Action::AnnounceActivate {
+        card,
+        ability,
+        counter_payment: Counters::default(),
     }
 }
 
