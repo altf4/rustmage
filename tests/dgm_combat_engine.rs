@@ -592,7 +592,10 @@ fn required_pairs_beat_a_full_inventory_of_exclusive_attackers_in_either_order()
             .get_or_insert_with(Default::default)
             .require_all_attack_until_next_turn[P.index()] = 1;
         attackers(&mut g);
-        assert_eq!(g.legal_actions(), [attack(cubs[0]), attack(cubs[1])]);
+        assert_eq!(
+            g.legal_actions(),
+            [Action::Concede, attack(cubs[0]), attack(cubs[1])]
+        );
         reject(&mut g, attack(solos[0]));
         reject(&mut g, attack(solos[63]));
         branch(&mut g, attack(cubs[1]));
@@ -600,4 +603,58 @@ fn required_pairs_beat_a_full_inventory_of_exclusive_attackers_in_either_order()
         branch(&mut g, attack(cubs[0]));
         branch(&mut g, Action::FinishAttackers);
     }
+}
+
+#[test]
+fn a_required_singleton_remains_available_after_a_full_group_of_volunteers() {
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &SOLO)]);
+    let mut g = scenario(P);
+    let cubs = (0..64)
+        .map(|_| put(&mut g, P, "Bear Cub", Zone::Battlefield))
+        .collect::<Vec<_>>();
+    g.begin_step(Step::BeginCombat);
+    let solo = put(&mut g, P, "Grizzly Bears", Zone::Battlefield);
+    g.require_created_attacks_this_combat(&[g.object_ref(solo)]);
+    attackers(&mut g);
+    assert_eq!(g.legal_actions(), [Action::Concede, attack(solo)]);
+    reject(&mut g, attack(cubs[0]));
+    reject(&mut g, attack(cubs[63]));
+    branch(&mut g, attack(solo));
+    branch(&mut g, Action::FinishAttackers);
+}
+
+#[test]
+fn oversized_singleton_alternatives_share_a_bounded_menu_in_battlefield_order() {
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &SOLO)]);
+    let mut g = scenario(P);
+    let solos = (0..171)
+        .map(|_| put(&mut g, P, "Grizzly Bears", Zone::Battlefield))
+        .collect::<Vec<_>>();
+    let first = put(&mut g, P, "Bear Cub", Zone::Battlefield);
+    g.state
+        .combat_rules
+        .get_or_insert_default()
+        .require_all_attack_until_next_turn[P.index()] = 1;
+    attackers(&mut g);
+    let expected = std::iter::once(Action::Concede)
+        .chain(solos[..63].iter().copied().chain([first]).map(attack))
+        .collect::<Vec<_>>();
+    let budget = 512 * g.state.objects.len();
+    Game::limit_next_legality_check(budget);
+    assert_eq!(g.legal_actions(), expected);
+    let mut tied = g.clone();
+    act(&mut tied, attack(*solos.last().unwrap()));
+    branch(&mut tied, Action::FinishAttackers);
+
+    let second = put(&mut g, P, "Bear Cub", Zone::Battlefield);
+    Game::limit_next_legality_check(budget);
+    assert_eq!(
+        g.legal_actions(),
+        [Action::Concede, attack(first), attack(second)]
+    );
+    reject(&mut g, attack(*solos.last().unwrap()));
+    branch(&mut g, attack(first));
+    reject(&mut g, Action::FinishAttackers);
+    branch(&mut g, attack(second));
+    branch(&mut g, Action::FinishAttackers);
 }
