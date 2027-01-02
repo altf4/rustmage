@@ -233,9 +233,21 @@ impl<'a> Resolution<'a> {
                     if new.hand_count == old.hand_count {
                         return None;
                     }
-                    assert_eq!(new.hand_count, old.hand_count + 1);
-                    assert_eq!(new.library_count + 1, old.library_count);
-                    json!({"hand":[old.hand_count,new.hand_count]})
+                    // With an empty hand, each Scrivener can replace the first
+                    // draw once. Later draws see the card already in hand.
+                    let replacements = if old.hand_count == 0 {
+                        creatures(self.before, p)
+                            .filter(|o| o.name == "Blood Scrivener")
+                            .count()
+                    } else {
+                        0
+                    };
+                    let drawn = 1 + replacements;
+                    assert_eq!(new.hand_count, old.hand_count + drawn);
+                    assert_eq!(new.library_count + drawn, old.library_count);
+                    assert_eq!(new.life, old.life - replacements as i128);
+                    json!({"hand":[old.hand_count,new.hand_count],
+                           "scriveners":replacements,"life":[old.life,new.life]})
                 };
                 (GATES, json!({"gates":gates,"reward":reward}))
             }
@@ -332,6 +344,13 @@ impl<'a> Resolution<'a> {
         Some(match self.name {
             "Weapon Surge" | "Dragonshift" if cast.method == CastMethod::Overload => {
                 assert!(self.packet.targets.is_empty());
+                let (total, blue, red) = if self.name == "Weapon Surge" {
+                    (2, 0, 1)
+                } else {
+                    (7, 2, 2)
+                };
+                assert_eq!(cast.payment.iter().sum::<u32>(), total);
+                assert!(cast.payment[1] >= blue && cast.payment[3] >= red);
                 let mut group = Vec::new();
                 for old in creatures(self.before, controller) {
                     let new = exact(self.after, old.reference)?;
