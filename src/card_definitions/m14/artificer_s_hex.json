@@ -91,5 +91,8 @@
     "response_sha256": "b8e711163952f71ae4610e75478c1f0e975820f0f7c746c0af37545198a2e780",
     "oracle_text_sha256": "be859b1f8d51e06f32fe7cb9bc042dd8a15ac646dff2b34cd21b4dbec1bf7d01"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m14_black_red_auras_cards::hex_requires_a_bearer_at_both_checks_and_destroys_the_current_one_without_targeting"
+  ]
 }

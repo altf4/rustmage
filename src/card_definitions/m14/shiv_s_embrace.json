@@ -121,5 +121,8 @@
     "response_sha256": "b8e711163952f71ae4610e75478c1f0e975820f0f7c746c0af37545198a2e780",
     "oracle_text_sha256": "e8c37afdf6cc10294ec3de1f22da4ffff282adbcc4486666caa29d1b1f7982d4"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m14_black_red_auras_cards::embrace_belongs_to_the_aura_controller_and_pumps_the_current_or_last_exact_bearer"
+  ]
 }
