@@ -3731,7 +3731,6 @@ impl Game {
         }
         self.commit_suspend_cast(stack);
         self.consume_resolution_cast_quota(caster, stack);
-        self.consume_next_spell_uncounterable(caster, stack);
         let first_trigger = self.state.pending_triggers.len();
         let spell_owner = stack.and_then(|i| {
             self.state.stack[i]
@@ -3755,6 +3754,7 @@ impl Game {
         );
         let spell_subtypes =
             spell_source.map_or_else(GrantedSubtypes::default, |id| self.granted_subtypes(id));
+        self.consume_next_spell_grants(caster, stack, cast_kinds);
         self.consume_turn_cast_grants(
             caster,
             card,
@@ -20338,6 +20338,12 @@ impl Game {
                 }
                 Instruction::GrantSorceryFlashThisTurn => {
                     self.grant_sorcery_flash_this_turn(item.controller);
+                }
+                Instruction::GrantNextSorceryFlashThisTurn => {
+                    self.grant_next_sorcery_flash(item.controller);
+                }
+                Instruction::GrantNextCreatureFlashUncounterableAndEntryCounter => {
+                    self.grant_next_creature_flash_uncounterable_and_entry_counter(item.controller);
                 }
                 Instruction::GrantCastAsThoughFlash { kinds, duration } => {
                     self.grant_cast_as_though_flash(item.controller, kinds, duration);

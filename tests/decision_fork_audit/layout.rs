@@ -395,6 +395,7 @@ check_record!(
         next_instant_sorcery_generic_reduction, face_down_generic_reduction,
         next_red_or_green_creature_free, free_hand_cast, next_spell_uncounterable,
         controlled_spells_uncounterable, cast_spell_uncounterable_kinds, sorcery_flash,
+        next_sorcery_flash, next_uncounterable_creature_flash_counters,
         flash_until_cleanup, flash_until_next_turn, spell_kinds_prohibited_until_end_of_next_turn,
         spell_kinds_prohibited_this_turn,
         noncreature_prohibited_players_until_next_turn,

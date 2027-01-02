@@ -8663,6 +8663,11 @@ pub enum Instruction {
     },
     /// The resolving controller may cast their sorcery spells as though they had flash until cleanup.
     GrantSorceryFlashThisTurn,
+    /// Only the next sorcery cast by this player before cleanup has this timing permission.
+    GrantNextSorceryFlashThisTurn,
+    /// The next creature cast this turn gets instant timing, cannot be countered,
+    /// and enters with an extra +1/+1 counter for each such grant.
+    GrantNextCreatureFlashUncounterableAndEntryCounter,
     /// Cast matching spell kinds as though they had flash. A zero mask permits all spells.
     GrantCastAsThoughFlash {
         kinds: u16,
