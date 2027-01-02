@@ -291,9 +291,25 @@ fn a_missing_or_illegal_aura_recipient_skips_the_offer_but_retains_actual_tokens
         if blink {
             g.move_object(aura, Battlefield);
             g.reattach_battlefield_aura(g.object_ref(aura), g.object_ref(host));
+            // The new incarnation generates its own trigger. Decline only that
+            // move so the first trigger must leave this Aura where it is.
+            g.prepare_triggers();
+            assert_eq!(g.state.stack.len(), 2);
+            assert_eq!(g.state.stack[1].entering_object, Some(g.object_ref(aura)));
+            assert_ne!(g.state.stack[0].entering_object, Some(g.object_ref(aura)));
+            passes(&mut g);
+            let offer = g.observe(P).effect_choice.unwrap();
+            assert_eq!(
+                offer.kind,
+                EffectChoiceKind::EnteringAuraRecipient {
+                    aura: g.object_ref(aura)
+                }
+            );
+            assert_eq!(offer.candidates, tokens(&g));
+            branch(&mut g, Action::ChooseOptional { accept: false });
         }
         settle(&mut g);
-        assert_eq!(tokens(&g).len(), 1);
+        assert_eq!(tokens(&g).len(), if blink { 2 } else { 1 });
         if blink {
             assert_eq!(g.object_view(aura).attached_to, Some(g.object_ref(host)));
         }
