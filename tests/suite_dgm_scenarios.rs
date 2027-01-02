@@ -4,6 +4,7 @@ use rustmage_core::engine::{Action, CardId, Game, Target};
 
 mod dgm_casts_engine;
 mod dgm_combat_engine;
+mod dgm_copies_engine;
 mod dgm_creatures_engine;
 mod dgm_draw_engine;
 mod dgm_draw_engine_regression;

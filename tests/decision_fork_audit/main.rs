@@ -47,6 +47,7 @@ mod counters;
 mod departures;
 mod dgm_casts;
 mod dgm_combat;
+mod dgm_copies;
 mod dgm_creatures;
 mod dgm_draw;
 mod dgm_events;
@@ -510,6 +511,19 @@ fn dgm_overload_and_spell_names() {
     let mut audit = Audit::default();
     dgm_casts::exercise(&mut audit);
     audit.check(&[K::Priority, K::EntryValue, K::PayCosts]);
+}
+
+#[test]
+fn dgm_return_and_entry_copy() {
+    let mut audit = Audit::default();
+    dgm_copies::exercise(&mut audit);
+    audit.check(&[
+        K::Targets,
+        K::AdditionalCost,
+        K::PayCosts,
+        K::EntryCopy,
+        K::OrderTriggers,
+    ]);
 }
 
 #[test]
