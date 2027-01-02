@@ -14,6 +14,66 @@ fn replace(g: &mut Game, id: CardId, from: ChoiceColor, to: ChoiceColor) {
 }
 
 #[test]
+fn conditional_protection_uses_changed_words_on_fast_and_layered_boards() {
+    let _rules = rules();
+    for layered in [false, true] {
+        let mut g = scenario(P);
+        let familiar = put(&mut g, P, "Mystic Familiar", Battlefield);
+        for _ in 0..6 {
+            put(&mut g, P, "Forest", Graveyard);
+        }
+        if layered {
+            let bear = put(&mut g, P, "Bear Cub", Battlefield);
+            let object = g.object_ref(bear);
+            g.remove_abilities_exact(&[object], object, P, AnimationDuration::Permanent);
+        }
+        assert_eq!(g.keywords(familiar).protection_colors(), 0);
+        replace(&mut g, familiar, ChoiceColor::Black, ChoiceColor::Red);
+        settle(&mut g);
+        assert_eq!(stats(&g, familiar), (2, 3));
+        assert_eq!(
+            g.keywords(familiar).protection_colors(),
+            colors::RED,
+            "layered={layered}"
+        );
+    }
+}
+
+#[test]
+fn a_generic_basic_land_type_search_has_no_individual_word_to_change() {
+    let _rules = rules();
+    let mut g = scenario(P);
+    let island = put(&mut g, P, "Island", Zone::Library);
+    let untyped = put(&mut g, P, "Cavern of Souls", Zone::Library);
+    let gardener = put(&mut g, P, "Nervous Gardener", Hand);
+    announce_hand_disguise(&mut g, gardener);
+    pay(&mut g);
+    settle(&mut g);
+    change(&mut g, gardener);
+    branch(
+        &mut g,
+        Action::ReplaceLandWord {
+            from: BasicLandType::Island,
+            to: BasicLandType::Forest,
+        },
+    );
+    let object = g.object_ref(gardener);
+    branch(
+        &mut g,
+        Action::BeginFaceUp {
+            object,
+            cost: ManaCost::GREEN,
+        },
+    );
+    choose(&mut g, |a| matches!(a, Action::PayFaceUp { .. }));
+    passes(&mut g);
+    reject(&mut g, Action::ChooseSearch { card: untyped });
+    branch(&mut g, Action::ChooseSearch { card: island });
+    act(&mut g, Action::FinishSearch);
+    assert_eq!(g.object_view(island).zone, Hand);
+}
+
+#[test]
 fn a_spell_discount_reads_changed_colors_after_life_loss() {
     let _rules = rules();
     let mut g = scenario(P);
