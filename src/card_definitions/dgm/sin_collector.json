@@ -71,5 +71,8 @@
     "response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
     "oracle_text_sha256": "0dea398aa43400939398cc273fa4010292dc47aca1a9bc9b0d1b810a3cb23aa1"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "dgm_second_library_cards::sin_collector_reveals_the_hand_but_must_take_an_instant_or_sorcery"
+  ]
 }

@@ -101,5 +101,8 @@
     "response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
     "oracle_text_sha256": "914017c6a6ff7fe99a44009bbbf8cb30bb0029898b98b7f9b22b44d36f9a5cba"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "dgm_second_library_cards::reap_intellect_exiles_up_to_x_then_searches_each_name_across_three_zones"
+  ]
 }

@@ -96,5 +96,8 @@
     "response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
     "oracle_text_sha256": "017b7aaf4033d55c786e6a3f63ef276e8426af1d57894455570515f9528a5249"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "dgm_second_library_cards::progenitor_mimic_copies_entry_text_and_only_the_nontoken_repeats_it"
+  ]
 }

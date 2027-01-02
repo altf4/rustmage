@@ -96,5 +96,8 @@
     "response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
     "oracle_text_sha256": "289d282cebdf358e37417a94a7eddc67993fef1df617f124a06d6694af810990"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "dgm_second_library_cards::render_silent_allows_responses_and_land_plays_but_no_further_spells_this_turn"
+  ]
 }

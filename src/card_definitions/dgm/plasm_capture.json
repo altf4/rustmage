@@ -81,5 +81,8 @@
     "response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
     "oracle_text_sha256": "bb7e6f822da32a432412b8e1c94233de0ad3b0163d0bc2bcfe95bd07d6b6b0ac"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "dgm_second_library_cards::plasm_capture_counts_x_and_waits_for_its_controllers_first_main_phase"
+  ]
 }
