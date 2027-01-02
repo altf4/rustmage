@@ -293,6 +293,46 @@ fn scavenge_rechecks_protection_and_the_price_of_the_next_legal_target() {
 }
 
 #[test]
+fn scavenge_distinguishes_identical_grantors_with_different_protection() {
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &PROVIDER)]);
+    let mut g = scenario(P);
+    let red = put(&mut g, P, "Goblin Piker", Zone::Graveyard);
+    let green = put(&mut g, P, "Bear Cub", Zone::Graveyard);
+    let both = put(&mut g, P, "Burning-Tree Emissary", Zone::Graveyard);
+    let first = put(&mut g, P, "Hill Giant", Zone::Battlefield);
+    let last = put(&mut g, P, "Hill Giant", Zone::Battlefield);
+    g.grant_keyword_effects(&[first], g.object_ref(first), Keywords::PROTECTION_GREEN);
+    g.grant_keyword_effects(&[last], g.object_ref(last), Keywords::PROTECTION_RED);
+    g.state.players[P.index()].mana = [0, 0, 0, 1, 1, 0];
+    let grants: Vec<_> = g
+        .legal_actions()
+        .into_iter()
+        .filter(|a| matches!(a, Action::AnnounceGraveyardGrant { .. }))
+        .collect();
+    assert_eq!(
+        grants,
+        [
+            grant(&g, red, first),
+            grant(&g, red, last),
+            grant(&g, green, first),
+            grant(&g, green, last),
+        ]
+    );
+    let illegal = grant(&g, both, first);
+    reject(&mut g, illegal);
+    // A grantor can supply the ability even when it cannot be the target.
+    for (card, legal, blocked) in [(red, first, last), (green, last, first)] {
+        let mut play = g.clone();
+        act(&mut play, grant(&g, card, blocked));
+        reject(&mut play, target_card(blocked));
+        act(&mut play, target_card(legal));
+        pay(&mut play);
+        settle(&mut play);
+        assert_eq!(play.counter_count(legal, CounterKind::PlusOne), 2);
+    }
+}
+
+#[test]
 fn scavenge_checks_restricted_mana_against_the_actual_graveyard_creature() {
     let _rules = fixture_rules::activate(&[(Card::HillGiant, &PROVIDER)]);
     let mut g = scenario(P);

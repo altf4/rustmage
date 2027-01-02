@@ -18,7 +18,7 @@ fn granted_counter_payment(ability: &ActivatedAbility) -> Counters {
 struct ScavengeChecks {
     by_source: std::collections::BTreeMap<(Card, u16, DamageFacts), bool>,
     exile_prohibited: Option<bool>,
-    target: Option<Target>,
+    creatures: std::collections::BTreeMap<u8, legality_work::Rows<Target>>,
 }
 
 impl ScavengeChecks {
@@ -53,6 +53,41 @@ impl ScavengeChecks {
             .then_some(false)
     }
 
+    fn scavenge_target_available(&mut self, game: &Game, packet: &SpellView) -> bool {
+        // One immutable visit has at most 32 color masks. Even a failed
+        // search can reuse the creatures left after color protection. Read
+        // each permanent separately, including otherwise identical grantors.
+        let colors = CharacteristicWorld::colors(game, packet.target_source().card);
+        let candidates = self.creatures.entry(colors).or_insert_with(|| {
+            game.state
+                .objects
+                .battlefield()
+                .filter_map(|(slot, object)| {
+                    let id = slot as CardId;
+                    (game.object_kinds(id, object) & crate::cards::CREATURE_KIND != 0
+                        && game.keywords(id).protection_colors() & colors == 0)
+                        .then_some(Target::Card(id))
+                })
+                .collect()
+        });
+        for slot in 0..candidates.len() {
+            // A previous success is only a hint. Subtypes, mana value and
+            // other source qualities must still pass the actual target rule.
+            if game.visit_requested_item_targets(
+                packet,
+                TargetRule::CREATURE,
+                Some(candidates[slot]),
+                |_| true,
+            ) {
+                if slot != 0 {
+                    candidates.swap(0, slot);
+                }
+                return true;
+            }
+        }
+        false
+    }
+
     fn scavenge_ready(&mut self, game: &Game, packet: &SpellView, index: u16) -> bool {
         let source = packet.source.or_rollback("scavenge source");
         let key = (source.card, index, source.facts);
@@ -60,20 +95,8 @@ impl ScavengeChecks {
             return ready;
         }
         let payment = self.ordinary_payment(game, packet, index);
-        // A successful target is only a hint. Test it against this card's
-        // colors, types and other qualities, then search if it fails.
         let ready = payment != Some(false)
-            && (self.target.is_some_and(|target| {
-                game.visit_requested_item_targets(
-                    packet,
-                    TargetRule::CREATURE,
-                    Some(target),
-                    |_| true,
-                )
-            }) || game.visit_item_targets(packet, TargetRule::CREATURE, |target| {
-                self.target = Some(target);
-                true
-            }))
+            && self.scavenge_target_available(game, packet)
             && payment.unwrap_or_else(|| {
                 game.initial_activation_packet_target_fundable(packet, &Counters::default())
             });
