@@ -967,6 +967,7 @@ impl TokenCompletion {
 pub(super) struct FrozenTokenSource {
     player: Player,
     effect: ReplacementEffectView,
+    words: TextChanges,
     attached: Option<Box<CopyRecipe>>,
 }
 
@@ -1078,15 +1079,21 @@ impl TokenBatch {
         }
     }
 
-    fn replace_token_recipes(&mut self, token: Card) {
-        self.replace_embalmed_group();
-        for group in &mut self.groups {
-            group.token = token;
+    // An empty recipe list represents an entire batch of printed tokens.
+    // Materialize its parallel rows only when a replacement needs exceptions.
+    fn prepare_token_recipes(&mut self, replacement: Option<CopyRecipe>) {
+        if replacement.is_some() && self.recipes.is_empty() {
+            self.recipes = legality_work::table(None, self.groups.len()).into();
         }
-        self.recipes.fill(None);
     }
 
-    fn replace_matching_token_recipes(&mut self, kinds: u16, token: Card) {
+    fn replace_matching_token_recipes(
+        &mut self,
+        kinds: u16,
+        token: Card,
+        replacement: Option<CopyRecipe>,
+    ) {
+        self.prepare_token_recipes(replacement);
         for index in 0..self.groups.len() {
             if self.group_matches_kinds(index, kinds) {
                 if index == 0 {
@@ -1094,7 +1101,7 @@ impl TokenBatch {
                 }
                 self.groups[index].token = token;
                 if let Some(recipe) = self.recipes.get_mut(index) {
-                    *recipe = None;
+                    *recipe = replacement;
                 }
             }
         }
@@ -6212,6 +6219,7 @@ impl Game {
             sources.push(FrozenTokenSource {
                 player,
                 effect,
+                words: self.text_at(effect.source),
                 attached: attached.map(Box::new),
             });
         });
@@ -6295,6 +6303,26 @@ impl Game {
         }
         out
     }
+    fn replacement_token_recipe(
+        &self,
+        batch: &TokenBatch,
+        choice: ReplacementEffectView,
+        token: Card,
+    ) -> Option<CopyRecipe> {
+        let words = match &batch.frozen {
+            Some(sources) => {
+                sources
+                    .printed
+                    .iter()
+                    .find(|row| row.effect == choice)
+                    .or_rollback("frozen token replacement")
+                    .words
+            }
+            None => self.text_at(choice.source),
+        };
+        words.token_recipe(token)
+    }
+
     fn modify_tokens(&self, choice: TokenReplacement, b: &mut TokenBatch) {
         b.used.push(choice);
         b.effect = true;
@@ -6336,6 +6364,7 @@ impl Game {
             | ReplacementSpec::AddArtifactToken(token)
             | ReplacementSpec::AddTokenForSubtype { token, .. }
             | ReplacementSpec::AddCreatureToken(token)) => {
+                let replacement = self.replacement_token_recipe(b, choice, token);
                 // The addition inherits the tapped instruction from its qualified creation.
                 let tapped = if let ReplacementSpec::AddTokenForSubtype { subtype, .. } = addition {
                     b.first_group_with_subtype(subtype)
@@ -6355,7 +6384,7 @@ impl Game {
                 if let Some(index) = b.groups.iter().enumerate().position(|(index, g)| {
                     g.token == token
                         && g.tapped == tapped
-                        && b.recipes.get(index).is_none_or(Option::is_none)
+                        && b.recipes.get(index).copied().flatten() == replacement
                 }) {
                     let g = &mut b.groups[index];
                     g.amount = g
@@ -6363,23 +6392,28 @@ impl Game {
                         .checked_add(1)
                         .capacity("replacement token quantity exhausted");
                 } else {
+                    b.prepare_token_recipes(replacement);
                     b.groups.push(TokenGroupView {
                         token,
                         amount: 1,
                         tapped,
                     });
                     if !b.recipes.is_empty() {
-                        b.recipes.push(None);
+                        b.recipes.push(replacement);
                     }
                 }
             }
-            ReplacementSpec::ReplaceArtifactTokens(token) => {
-                b.replace_matching_token_recipes(16, token);
+            spec @ (ReplacementSpec::ReplaceArtifactTokens(token)
+            | ReplacementSpec::ReplaceCreatureTokens(token)
+            | ReplacementSpec::ReplaceTokens(token)) => {
+                let kinds = match spec {
+                    ReplacementSpec::ReplaceArtifactTokens(_) => 16,
+                    ReplacementSpec::ReplaceCreatureTokens(_) => 1,
+                    _ => 0,
+                };
+                let replacement = self.replacement_token_recipe(b, choice, token);
+                b.replace_matching_token_recipes(kinds, token, replacement);
             }
-            ReplacementSpec::ReplaceCreatureTokens(token) => {
-                b.replace_matching_token_recipes(1, token);
-            }
-            ReplacementSpec::ReplaceTokens(token) => b.replace_token_recipes(token),
             _ => unreachable!(),
         }
     }
@@ -9457,7 +9491,8 @@ impl Game {
         let choice = batch.optional.take().or_rollback("optional");
         batch.offered = None;
         if let Some(token) = replacement {
-            batch.replace_token_recipes(token);
+            let recipe = self.replacement_token_recipe(batch, choice, token);
+            batch.replace_matching_token_recipes(0, token, recipe);
             batch.effect = true;
             batch.used.push(TokenReplacement::Printed(choice));
         } else if accept {

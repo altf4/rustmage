@@ -17,6 +17,44 @@ fn replace(g: &mut Game, source: CardId, from: ChoiceColor, to: ChoiceColor) {
 }
 
 #[test]
+fn replacement_tokens_use_the_replacing_permanents_words_and_remain_that_color() {
+    let _rules = rules();
+    for (provider, word, maker, token, count, power) in [
+        (
+            "Divine Visitation",
+            ChoiceColor::White,
+            "Sworn Companions",
+            5569,
+            2,
+            4,
+        ),
+        (
+            "Draconic Visitor",
+            ChoiceColor::Red,
+            "Novice Inspector",
+            5288,
+            1,
+            5,
+        ),
+    ] {
+        let mut g = scenario(P);
+        let source = put(&mut g, P, provider, Battlefield);
+        replace(&mut g, source, word, ChoiceColor::Blue);
+        let spell = put(&mut g, P, maker, Hand);
+        cast(&mut g, spell, None);
+        settle(&mut g);
+        let tokens = flows::tokens(&g, P, Card::from_catalogue_id(token));
+        assert_eq!(tokens.len(), count, "{provider}");
+        g.move_object(source, Graveyard);
+        for id in tokens {
+            assert_eq!(g.object_view(id).colors, colors::BLUE, "{provider}");
+            assert_eq!(stats(&g, id), (power, power));
+            assert!(g.keywords(id).contains(Keywords::FLYING));
+        }
+    }
+}
+
+#[test]
 fn a_delayed_copy_uses_the_changed_color_at_mana_production_even_after_departure() {
     let _rules = rules();
     let mut g = scenario(P);

@@ -993,6 +993,12 @@ check_record!(
 );
 
 check_record!(
+    replacements::FrozenTokenSource,
+    switch [],
+    replay [player, effect, words, attached]
+);
+
+check_record!(
     replacements::TokenBatch,
     switch [],
     replay [first_this_turn, optional, offered, frozen, recipes, player, original_player, groups, effect, used, completion]
