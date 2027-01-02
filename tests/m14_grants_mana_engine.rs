@@ -277,6 +277,49 @@ fn land_tap_damage_requires_actual_primary_mana_and_keeps_the_departing_land() {
 }
 
 #[test]
+fn katilda_and_lotus_ring_keep_attachment_first_in_queries_and_the_menu() {
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let katilda = put(&mut g, p, "Katilda, Dawnhart Prime", Zone::Battlefield);
+    let human = put(&mut g, p, "Glory Seeker", Zone::Battlefield);
+    let ring = put(&mut g, p, "Lotus Ring", Zone::Battlefield);
+    assert!(g.attach_equipment(g.object_ref(ring), g.object_ref(human)));
+    g.state.players[0].mana = [0; 6];
+    let mut menu = g
+        .legal_actions()
+        .into_iter()
+        .filter_map(|action| match action {
+            Action::TapGrantedMana { card, grantor, .. } if card == human => Some(grantor),
+            _ => None,
+        })
+        .collect::<Vec<_>>();
+    menu.dedup();
+    assert_eq!(menu, [g.object_ref(ring), g.object_ref(katilda)]);
+    let query = || g.characteristic_query().mana_grants(human);
+    let visited = ability_evaluation::during_visit(&g, query);
+    assert_eq!(
+        visited.iter().map(|row| row.source).collect::<Vec<_>>(),
+        menu
+    );
+    assert!(visited[0].sacrifice && !visited[1].sacrifice);
+    assert_eq!(query(), visited);
+    for (source, amount) in [(ring, 3), (katilda, 1)] {
+        let mut line = g.clone();
+        let production = [amount, 0, 0, 0, 0, 0];
+        branch(
+            &mut line,
+            Action::TapGrantedMana {
+                card: human,
+                grantor: g.object_ref(source),
+                production,
+            },
+        );
+        assert_eq!(line.state.players[0].mana, production);
+        assert_eq!(line.on_battlefield(human), source == katilda);
+    }
+}
+
+#[test]
 fn subtype_mana_keeps_registry_order_across_multiple_types_and_shared_providers() {
     const SHARED: CardRules = CardRules {
         static_groups: &[StaticAbilityGroup {
