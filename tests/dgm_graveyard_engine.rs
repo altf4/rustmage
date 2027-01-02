@@ -221,6 +221,51 @@ fn scavenge_grants_share_eligibility_and_readiness_before_expanding_payable_acti
 }
 
 #[test]
+fn scavenge_and_unearth_keep_exact_grants_in_order_across_suppression_and_control_changes() {
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &PROVIDER)]);
+    let mut g = scenario(P);
+    let own = put(&mut g, P, "Bronze Sable", Zone::Graveyard);
+    let theirs = put(&mut g, Q, "Bronze Sable", Zone::Graveyard);
+    let first = put(&mut g, P, "Hill Giant", Zone::Battlefield);
+    let visible = |game: &Game, id| {
+        game.object_view(id)
+            .abilities
+            .into_iter()
+            .flat_map(|abilities| abilities.grants)
+            .map(|grant| grant.grantor)
+            .collect::<Vec<_>>()
+    };
+    g.state.players[P.index()].mana = [0; 6];
+    assert!(g.object_has_rules_abilities(own));
+    assert!(additional_costs::has_craft_activated_ability(&g, own));
+    assert_eq!(visible(&g, own), [g.object_ref(first)]);
+    assert!(visible(&g, theirs).is_empty());
+    let original = grant(&g, own, first);
+    reject(&mut g, original.clone());
+
+    let unearth = put(&mut g, P, "Mishra, Tamer of Mak Fawa", Zone::Battlefield);
+    let last = put(&mut g, P, "Hill Giant", Zone::Battlefield);
+    let order = [first, unearth, last];
+    assert_eq!(visible(&g, own), order.map(|id| g.object_ref(id)));
+    g.state.players[P.index()].mana = [8; 6];
+    let actions = |game: &Game| {
+        game.legal_actions()
+            .into_iter()
+            .filter(|a| matches!(a, Action::AnnounceGraveyardGrant { .. }))
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(actions(&g), order.map(|id| grant(&g, own, id)));
+
+    let source = g.object_ref(first);
+    g.remove_abilities_exact(&[source], source, P, AnimationDuration::Permanent);
+    g.change_controller(g.object_ref(last), Q);
+    reject(&mut g, original);
+    assert_eq!(visible(&g, own), [g.object_ref(unearth)]);
+    assert_eq!(visible(&g, theirs), [g.object_ref(last)]);
+    assert_eq!(actions(&g), [grant(&g, own, unearth)]);
+}
+
+#[test]
 fn printed_and_granted_scavenge_have_distinct_costs_and_live_grantors() {
     const PROHIBIT: CardRules = CardRules {
         effect: Effect::Permanent,

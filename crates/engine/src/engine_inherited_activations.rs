@@ -972,7 +972,7 @@ impl DonorInventories {
                             .is_some_and(|grant| inventory.grant_has_activation(grant, filter)))
             }
             LayerSixAction::PlusOneKeywords(_)
-            | LayerSixAction::SubtypeActivation { .. }
+            | LayerSixAction::SharedActivation { .. }
             | LayerSixAction::CreatureKeywords { .. }
             | LayerSixAction::SelfGrantedKeywords { .. }
             | LayerSixAction::AcquiredStaticKeywords { .. } => false,

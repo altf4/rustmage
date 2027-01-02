@@ -4206,10 +4206,13 @@ pub(super) fn has_graveyard_activation_grant<W: CharacteristicWorld + ?Sized>(
     world.object(id).zone == Zone::Graveyard
         && (!embalm::abilities(world, id).is_empty()
             || evaluate_if_needed(world).is_some_and(|evaluation| {
-                evaluation.result.objects[id as usize]
-                    .grants
-                    .iter()
-                    .any(|grant| matches!(grant.kind, GrantedAbilityKind::ActivatedTemplate(_)))
+                evaluation
+                    .result
+                    .has_shared_activation(id, world.object(id).owner)
+                    || evaluation.result.objects[id as usize]
+                        .grants
+                        .iter()
+                        .any(|grant| matches!(grant.kind, GrantedAbilityKind::ActivatedTemplate(_)))
             }))
 }
 
@@ -5050,29 +5053,20 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                 // Inheritance can read an individual donor between effects.
                 // In that pass retain the ordinary per-recipient grants.
                 [
-                    StaticAbilityFragment::SubtypeActivation {
-                        subtype,
-                        controlled_only: true,
-                        creatures_only: true,
-                        condition: StatValue::Fixed(1),
-                        ability,
-                    },
-                ] if enabled
-                    && !include_inheritance
-                    && growth_cost::shared_subtype_activation(object.card) == Some(*ability) =>
-                {
-                    Some(LayerSixAction::SubtypeActivation {
-                        subtype,
+                    StaticAbilityFragment::SubtypeActivation { .. }
+                    | StaticAbilityFragment::GraveyardCreatureScavenge(_),
+                ] if enabled && !include_inheritance => growth_cost::shared_activation(object.card)
+                    .map(|(recipients, ability)| LayerSixAction::SharedActivation {
+                        recipients,
                         grant: GrantedAbilityKey {
                             source,
-                            kind: GrantedAbilityKind::ActivatedTemplate(*ability),
+                            kind: GrantedAbilityKind::ActivatedTemplate(ability),
                             granting_card: object.card,
                             grantor_controller: object.controller,
                             timestamp: provider_time(source),
                             fragment: Some((origin.line, 0)),
                         },
-                    })
-                }
+                    }),
                 [StaticAbilityFragment::OpposingCreatureKeywordProhibition(keywords)] => {
                     Some(LayerSixAction::CreatureKeywords {
                         player: object.controller.other(),

@@ -1,4 +1,5 @@
 //! Direct typed persistent evolution and non-targeting growth-card costs.
+use super::ability_order::ActivationRecipients;
 use super::ability_world::CharacteristicWorld;
 use super::*;
 use crate::cards::StaticAbilityFragment;
@@ -26,27 +27,33 @@ impl ControlledGrantors {
 
 /// A standalone printed grant can share its recipient checks unless a
 /// particular provider's turn limit, exhaust state or mana route matters.
-pub(super) fn shared_subtype_activation(definition: Card) -> Option<u16> {
+pub(super) fn shared_activation(definition: Card) -> Option<(ActivationRecipients, u16)> {
     let [group] = definition.static_ability_groups() else {
         return None;
     };
-    let [
-        StaticAbilityFragment::SubtypeActivation {
-            controlled_only: true,
-            creatures_only: true,
-            condition: StatValue::Fixed(1),
-            ability,
-            ..
-        },
-    ] = group.fragments
-    else {
-        return None;
+    let (recipients, ability) = match group.fragments {
+        [
+            StaticAbilityFragment::SubtypeActivation {
+                subtype,
+                controlled_only: true,
+                creatures_only: true,
+                condition: StatValue::Fixed(1),
+                ability,
+            },
+        ] => (
+            ActivationRecipients::ControlledCreatureSubtype(subtype),
+            *ability,
+        ),
+        [StaticAbilityFragment::GraveyardCreatureScavenge(ability)] => {
+            (ActivationRecipients::GraveyardCreature, *ability)
+        }
+        _ => return None,
     };
-    let rules = definition.activation(*ability);
+    let rules = definition.activation(ability);
     (rules.mana_production().is_none()
         && !rules.has_use_limit()
-        && !boast::tracks_turn_limit(definition, *ability, rules))
-    .then_some(*ability)
+        && !boast::tracks_turn_limit(definition, ability, rules))
+    .then_some((recipients, ability))
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -64,8 +71,7 @@ impl SharedGrantors {
         providers: &mut Vec<(usize, CardId)>,
         proposed: Option<&Action>,
     ) -> Option<Self> {
-        let share =
-            |id: CardId| shared_subtype_activation(game.state.objects[id as usize].card).is_some();
+        let share = |id: CardId| shared_activation(game.state.objects[id as usize].card).is_some();
         if !legality_work::rows(providers)
             .iter()
             .any(|&(_, id)| share(id))
@@ -84,25 +90,27 @@ impl SharedGrantors {
                 true
             }
         });
-        let mut requested = None;
-        if let Some(Action::AnnounceSubtypeGrant {
-            source,
-            grantor,
-            ability,
-        }) = proposed
-        {
-            let groups = &shared.groups[actor.index()];
-            legality_work::charge(groups.len());
-            for (&(_, index), group) in groups {
-                if index == *ability
-                    && let Some(&(slot, _)) =
-                        group.rows.iter().find(|(_, row)| row.source == *grantor)
-                {
-                    requested = Some((*source, *grantor, slot));
-                    break;
+        // A raw proposal names one exact provider. Locate its layer position
+        // directly, including when that incarnation has left or lost its grant.
+        let requested = proposed.and_then(|action| {
+            let (source, grantor, ability) = match *action {
+                Action::AnnounceSubtypeGrant {
+                    source,
+                    grantor,
+                    ability,
                 }
-            }
-        }
+                | Action::AnnounceGraveyardGrant {
+                    source,
+                    grantor,
+                    ability,
+                } => (source, grantor, ability),
+                _ => return None,
+            };
+            let giver = game.state.objects.get(grantor.card as usize)?;
+            let group = shared.groups[actor.index()].get(&(giver.card, ability))?;
+            let slot = group.position(grantor)?;
+            Some((source, grantor, slot))
+        });
         Some(Self {
             layers,
             ranks: ranks.into(),
@@ -112,7 +120,7 @@ impl SharedGrantors {
     }
 
     /// Other grant types keep their own layer rows. A point validation of
-    /// one of those never needs to materialize every shared subtype grant.
+    /// one of those never needs to materialize every shared grant.
     fn ordinary_grant(
         &self,
         card: CardId,
@@ -142,10 +150,12 @@ impl SharedGrantors {
         let mut ready = Vec::new();
         let recipient = &game.state.objects[card as usize];
         let source = game.object_ref(card);
-        if recipient.zone != Zone::Battlefield
-            || recipient.controller != actor
-            || self.raw && self.requested.is_none_or(|(target, ..)| target != source)
-        {
+        let eligible = match recipient.zone {
+            Zone::Battlefield => recipient.controller == actor,
+            Zone::Graveyard => recipient.owner == actor && sorcery,
+            _ => false,
+        };
+        if !eligible || self.raw && self.requested.is_none_or(|(target, ..)| target != source) {
             return ready;
         }
         let shared = self
@@ -153,7 +163,7 @@ impl SharedGrantors {
             .result
             .shared_activations
             .as_ref()
-            .or_rollback("shared subtype grants");
+            .or_rollback("shared activation grants");
         let groups = &shared.groups[actor.index()];
         legality_work::charge(groups.len());
         for (&(definition, index), group) in groups {
@@ -351,6 +361,7 @@ impl Game {
         emit: &mut impl FnMut(Action) -> bool,
     ) -> bool {
         let source = self.object_ref(card);
+        let zone = self.state.objects[card as usize].zone;
         let mut ready = grantors
             .shared
             .as_ref()
@@ -361,11 +372,20 @@ impl Game {
         let mut emit_before = |rank: usize, emit: &mut dyn FnMut(Action) -> bool| {
             while let Some((_, grantor, ability)) = ready.next_if(|&(slot, ..)| slot < rank) {
                 legality_work::charge(1);
-                if emit(Action::AnnounceSubtypeGrant {
-                    source,
-                    grantor,
-                    ability,
-                }) {
+                let action = if zone == Zone::Graveyard {
+                    Action::AnnounceGraveyardGrant {
+                        source,
+                        grantor,
+                        ability,
+                    }
+                } else {
+                    Action::AnnounceSubtypeGrant {
+                        source,
+                        grantor,
+                        ability,
+                    }
+                };
+                if emit(action) {
                     return true;
                 }
             }
@@ -376,7 +396,6 @@ impl Game {
         }
         let kinds = self.current_kinds(card);
         let nontoken_creature = kinds & 1 != 0 && !self.state.objects[card as usize].is_token();
-        let zone = self.state.objects[card as usize].zone;
         let mut view = None;
         for &(rank, provider) in legality_work::rows(&grantors.providers) {
             if emit_before(rank, emit) {

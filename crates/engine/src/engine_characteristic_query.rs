@@ -3371,10 +3371,15 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         let result = &self.evaluation.as_ref()?.result;
         let grants = &result.objects[id as usize].grants;
         let (ordinary, ordered) = match &result.shared_activations {
-            Some(shared) => (
-                &[][..],
-                shared.ordered_for(id, self.object(id).controller, grants),
-            ),
+            Some(shared) => {
+                let object = self.object(id);
+                let actor = if object.zone == Zone::Graveyard {
+                    object.owner
+                } else {
+                    object.controller
+                };
+                (&[][..], shared.ordered_for(id, actor, grants))
+            }
             None => (&grants[..], Vec::new()),
         };
         Some(
@@ -3394,8 +3399,10 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
     pub(super) fn ability_availability(&self, id: CardId) -> Option<Box<AbilityAvailabilityView>> {
         let evaluation = self.evaluation.as_ref()?;
         let object = &evaluation.result.objects[id as usize];
-        let off_battlefield_grant = matches!(self.object(id).zone, Zone::Hand | Zone::Graveyard)
-            && !object.grants.is_empty();
+        let card = self.object(id);
+        let off_battlefield_grant = matches!(card.zone, Zone::Hand | Zone::Graveyard)
+            && (!object.grants.is_empty()
+                || evaluation.result.has_shared_activation(id, card.owner));
         if !self.on_battlefield(id) && !off_battlefield_grant {
             return None;
         }
