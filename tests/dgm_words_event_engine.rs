@@ -17,6 +17,48 @@ fn replace(g: &mut Game, source: CardId, from: ChoiceColor, to: ChoiceColor) {
 }
 
 #[test]
+fn a_tokens_changed_color_outlasts_the_haste_granted_at_creation() {
+    let _rules = rules();
+    let mut g = scenario(P);
+    let ovika = put(&mut g, P, "Ovika, Enigma Goliath", Battlefield);
+    let edit = put(&mut g, P, "Shock", Hand);
+    cast(&mut g, edit, Some(Target::Card(ovika)));
+    passes(&mut g);
+    let goblin = Card::from_catalogue_id(5343);
+    let old = flows::tokens(&g, P, goblin);
+    assert_eq!(old.len(), 1);
+    passes(&mut g);
+    branch(
+        &mut g,
+        Action::ReplaceColorWord {
+            from: ChoiceColor::Red,
+            to: ChoiceColor::Green,
+        },
+    );
+    let gain = put(&mut g, P, "Revitalize", Hand);
+    cast(&mut g, gain, None);
+    settle(&mut g);
+    let ids = flows::tokens(&g, P, goblin);
+    assert_eq!(ids.len(), 3);
+    for &id in &ids {
+        assert!(g.keywords(id).contains(Keywords::HASTE));
+    }
+    g.state.step = Step::Cleanup;
+    g.finish_cleanup();
+    for id in ids {
+        assert_eq!(
+            g.object_view(id).colors,
+            if old.contains(&id) {
+                colors::RED
+            } else {
+                colors::GREEN
+            }
+        );
+        assert!(!g.keywords(id).contains(Keywords::HASTE));
+    }
+}
+
+#[test]
 fn replacement_tokens_use_the_replacing_permanents_words_and_remain_that_color() {
     let _rules = rules();
     for (provider, word, maker, token, count, power) in [
