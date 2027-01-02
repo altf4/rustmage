@@ -237,3 +237,111 @@ fn old_growth_troll_grants_a_red_token_even_after_the_aura_and_land_leave() {
     );
     assert_eq!(token.colors, colors::RED);
 }
+
+fn kalitas(g: &mut Game, player: Player) -> CardId {
+    let source = put(g, player, "Kalitas, Traitor of Ghet", Battlefield);
+    change(g, source);
+    branch(
+        g,
+        Action::ReplaceColorWord {
+            from: ChoiceColor::Black,
+            to: ChoiceColor::White,
+        },
+    );
+    source
+}
+
+fn white_zombies(g: &Game, player: Player, count: usize) {
+    let zombies = g.controlled_token_ids(player).collect::<Vec<_>>();
+    assert_eq!(zombies.len(), count);
+    for zombie in zombies {
+        let view = g.object_view(zombie);
+        assert!(view.has_subtype("Zombie") && !view.tapped);
+        assert_eq!(stats(g, zombie), (2, 2));
+        assert_eq!(view.colors, colors::WHITE);
+    }
+}
+
+#[test]
+fn kalitas_murder_creates_a_white_zombie_that_stays_white_after_cleanup() {
+    let _rules = rules();
+    let mut g = scenario(P);
+    let source = kalitas(&mut g, P);
+    let cub = put(&mut g, Q, "Bear Cub", Battlefield);
+    let removal = put(&mut g, P, "Murder", Hand);
+    cast(&mut g, removal, Some(Target::Card(cub)));
+    act(&mut g, Action::Pass);
+    branch(&mut g, Action::Pass);
+    assert_eq!(g.object_view(cub).zone, Zone::Exile);
+    white_zombies(&g, P, 1);
+    next_main(&mut g);
+    assert!(g.object_view(source).text_changes.is_empty());
+    white_zombies(&g, P, 1);
+}
+
+#[test]
+fn kalitas_simultaneous_departures_keep_the_providers_word_for_every_zombie() {
+    let _rules = rules();
+    let mut g = scenario(P);
+    let source = kalitas(&mut g, P);
+    let cub = put(&mut g, Q, "Bear Cub", Battlefield);
+    let drake = put(&mut g, Q, "Wind Drake", Battlefield);
+    let wipe = put(&mut g, P, "Day of Judgment", Hand);
+    cast(&mut g, wipe, None);
+    act(&mut g, Action::Pass);
+    branch(&mut g, Action::Pass);
+    assert_eq!(g.object_view(source).zone, Graveyard);
+    for victim in [cub, drake] {
+        assert_eq!(g.object_view(victim).zone, Zone::Exile);
+    }
+    white_zombies(&g, P, 2);
+}
+
+#[test]
+fn kalitas_sacrifice_payment_creates_white_zombies_through_doubling() {
+    let _rules = rules();
+    let mut g = scenario(P);
+    kalitas(&mut g, Q);
+    put(&mut g, Q, "Doubling Season", Battlefield);
+    let cub = put(&mut g, P, "Bear Cub", Battlefield);
+    let card = put(&mut g, P, "Corrupted Conviction", Hand);
+    g.state.players[0].mana = [0, 0, 1, 0, 0, 0];
+    branch(&mut g, Action::AnnounceCast { card });
+    let object = g.object_ref(cub);
+    branch(&mut g, Action::ChooseAdditionalCost { object });
+    pay(&mut g);
+    assert_eq!(g.object_view(cub).zone, Zone::Exile);
+    assert_eq!(g.object_view(card).zone, Zone::Stack);
+    white_zombies(&g, Q, 2);
+    settle(&mut g);
+    assert_eq!(g.state.players[0].cards_drawn_this_turn, 2);
+}
+
+#[test]
+fn kalitas_cost_projection_predicts_the_white_zombie_without_changing_the_game() {
+    use rustmage_core::engine::funding::{FundingGoal, FundingState};
+    let _rules = rules();
+    let mut g = scenario(P);
+    kalitas(&mut g, Q);
+    let cub = put(&mut g, P, "Bear Cub", Battlefield);
+    let before = g.snapshot();
+    let world = FundingState::from_game(
+        &g,
+        &FundingGoal {
+            actor: P,
+            required: [0; 6],
+            generic: 0,
+            reserve: None,
+            source: None,
+        },
+    );
+    assert!(
+        world.cost_departures(&[g.object_ref(cub)], Graveyard, &mut |next| {
+            let projected = next.projected_event_game();
+            assert_eq!(projected.object_view(cub).zone, Zone::Exile);
+            white_zombies(&projected, Q, 1);
+            true
+        })
+    );
+    assert_eq!(g.snapshot(), before);
+}
