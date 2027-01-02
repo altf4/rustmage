@@ -460,6 +460,7 @@ impl Game {
         let mut battles = Vec::new();
         let mut walkers = Vec::new();
         let attackable = self.attackable_battles(actor);
+        let mut inspected_walkers = 0;
         let mut extra = 0;
         for (i, o) in s.objects.battlefield() {
             let id = i as CardId;
@@ -470,7 +471,7 @@ impl Game {
                 && attackable.contains(id)
                 && proposed
                     .is_none_or(|a| matches!(a,Action::AttackBattle{defender,..} if *defender==r));
-            let walker = walkers.len() < CLASSES
+            let walker = inspected_walkers < CLASSES
                 && o.controller == actor.other()
                 && proposed.is_none_or(
                     |a| matches!(a,Action::AttackPlaneswalker{defender,..} if *defender==r),
@@ -479,10 +480,15 @@ impl Game {
             if battle {
                 battles.push(CombatDefender::Battle(r));
             }
-            if walker && self.current_kinds(id) & 64 != 0 && self.attack_slot_free(r, None) {
-                walkers.push(CombatDefender::Planeswalker(r));
+            if walker {
+                // An occupied slot can cost a scan of every declaration.
+                // Bound those probes even when none yields a suggestion.
+                inspected_walkers += 1;
+                if self.current_kinds(id) & 64 != 0 && self.attack_slot_free(r, None) {
+                    walkers.push(CombatDefender::Planeswalker(r));
+                }
             }
-            if walkers.len() == CLASSES && battles.len() == attackable.len().min(CLASSES) {
+            if inspected_walkers == CLASSES && battles.len() == attackable.len().min(CLASSES) {
                 break;
             }
         }
