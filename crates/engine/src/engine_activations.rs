@@ -393,7 +393,10 @@ impl Game {
                 !self.keywords(source).contains(keyword)
             }
             ActivationGuard::SourceHasColor(color) => {
-                ability_world::CharacteristicWorld::colors(self, source) & (1 << color.index()) != 0
+                let words = self.state.objects[source as usize].text_changes;
+                ability_world::CharacteristicWorld::colors(self, source)
+                    & (1 << words.color(color).index())
+                    != 0
             }
             ActivationGuard::SourcePowerAtLeast(minimum) => {
                 self.stats(source).power >= i128::from(minimum)
@@ -498,7 +501,12 @@ impl Game {
                 self.subtype_entered_under_control(actor, types)
             }
             ActivationGuard::ControlSubtypeAny(types) => {
-                ability_evaluation::controls_subtype(self, actor, types)
+                ability_evaluation::controls_subtype_in_text(
+                    self,
+                    actor,
+                    types,
+                    self.state.objects[source as usize].text_changes,
+                )
             }
         }
     }

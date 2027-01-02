@@ -2081,7 +2081,8 @@ impl<'g> FundingState<'g> {
                     .contains(keyword)
             }
             ActivationGuard::SourceHasColor(color) => {
-                CharacteristicWorld::colors(self, source) & (1 << color.index()) != 0
+                let words = self.object(source).text_changes;
+                CharacteristicWorld::colors(self, source) & (1 << words.color(color).index()) != 0
             }
             ActivationGuard::SourcePowerAtLeast(minimum) => {
                 characteristic_query::CharacteristicQuery::in_world(self)
@@ -2187,14 +2188,17 @@ impl<'g> FundingState<'g> {
             ActivationGuard::SubtypeEnteredUnderYourControl(types) => {
                 self.game.subtype_entered_under_control(actor, types)
             }
-            ActivationGuard::ControlSubtypeAny(_) => self.resources.iter().any(|r| {
-                r.object.zone == Zone::Battlefield
-                    && r.object.controller == actor
-                    && guard
-                        .subtypes()
-                        .iter()
-                        .any(|s| self.granted_subtypes(r.id).has(r.object.card, s))
-            }),
+            ActivationGuard::ControlSubtypeAny(types) => {
+                let words = self.object(source).text_changes;
+                self.resources.iter().any(|r| {
+                    r.object.zone == Zone::Battlefield
+                        && r.object.controller == actor
+                        && types.iter().any(|s| {
+                            self.granted_subtypes(r.id)
+                                .has(r.object.card, words.subtype(s))
+                        })
+                })
+            }
         }
     }
     fn mana_activations(&self, id: CardId) -> impl Iterator<Item = FundingManaActivation> {

@@ -32,6 +32,13 @@ pub(super) enum LayerOwner {
     },
 }
 
+struct ControlledSubtypes {
+    actor: Player,
+    types: &'static [&'static str],
+    words: TextChanges,
+    found: bool,
+}
+
 struct FilteredCount {
     filter: CountFilter,
     controller: Player,
@@ -60,7 +67,7 @@ struct Layers {
     priority_sources: Option<Rc<funding::PrioritySources>>,
     ordinary: Option<Rc<AbilityEvaluation>>,
     inherited: Option<Rc<AbilityEvaluation>>,
-    controlled_subtypes: Vec<(Player, &'static [&'static str], bool)>,
+    controlled_subtypes: Vec<ControlledSubtypes>,
     cross_zone_creature_subtypes: [Option<(bool, subtypes::CreatureTypeSet)>; 2],
     owned_vampire_madness: [Option<bool>; 2],
     cycling_cards_in_graveyard: [Option<usize>; 2],
@@ -2811,14 +2818,22 @@ pub(super) fn zombie_block_opponent(
     )
 }
 
-/// A subtype guard asks about the player's board, independent of the
-/// particular land. Reuse both a positive and a negative answer only
-/// within this menu, including when a raw action ends the visit early.
 pub(super) fn controls_subtype(game: &Game, actor: Player, types: &'static [&'static str]) -> bool {
+    controls_subtype_in_text(game, actor, types, TextChanges::default())
+}
+
+/// Two lands with the same printed ability can refer to different basic land types.
+/// Cache both positive and negative answers only within this menu.
+pub(super) fn controls_subtype_in_text(
+    game: &Game,
+    actor: Player,
+    types: &'static [&'static str],
+    words: TextChanges,
+) -> bool {
     if let Some(found) = current(game, |view| {
-        view.controlled_subtypes
-            .iter()
-            .find_map(|&(p, names, found)| (actor == p && names == types).then_some(found))
+        view.controlled_subtypes.iter().find_map(|row| {
+            (actor == row.actor && types == row.types && words == row.words).then_some(row.found)
+        })
     })
     .flatten()
     {
@@ -2831,11 +2846,16 @@ pub(super) fn controls_subtype(game: &Game, actor: Player, types: &'static [&'st
             return false;
         }
         let values = game.granted_subtypes(id as CardId);
-        types.iter().any(|s| values.has(o.card, s))
+        types.iter().any(|s| values.has(o.card, words.subtype(s)))
     });
     current(game, |view| {
         if view.controlled_subtypes.len() < 64 {
-            view.controlled_subtypes.push((actor, types, found));
+            view.controlled_subtypes.push(ControlledSubtypes {
+                actor,
+                types,
+                words,
+                found,
+            });
         }
     });
     found

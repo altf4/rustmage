@@ -10,7 +10,7 @@ use rustmage_core::{
     engine::*,
 };
 
-fn rules() -> fixture_rules::Guard {
+pub(crate) fn rules() -> fixture_rules::Guard {
     const EMITTER: CardRules = CardRules {
         effect: Effect::Creature(2, 1),
         activated: &[
@@ -51,7 +51,7 @@ fn rules() -> fixture_rules::Guard {
     ])
 }
 
-fn change(g: &mut Game, id: CardId) {
+pub(crate) fn change(g: &mut Game, id: CardId) {
     let spell = put(g, P, "Shock", Zone::Hand);
     act(g, Action::AnnounceCast { card: spell });
     aim(g, Target::Card(id));

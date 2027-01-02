@@ -651,7 +651,7 @@ impl Game {
                 }
                 ExileAccess::CastMatching(ExileCastColor::ExiledCard(color))
                     if ability_world::CharacteristicWorld::colors(self, object.card)
-                        & (1 << color.index())
+                        & (1 << item.words().color(color).index())
                         == 0 =>
                 {
                     continue;
@@ -731,7 +731,9 @@ impl Game {
             if let ExileAccess::CastMatching(condition) = grant.access {
                 match condition {
                     ExileCastColor::ExiledCard(_) => {}
-                    ExileCastColor::Spell(color) => permission.spell_color = Some(color),
+                    ExileCastColor::Spell(color) => {
+                        permission.spell_color = Some(item.words().color(color))
+                    }
                     ExileCastColor::SpellColorCount(count) => {
                         permission.spell_color_count = Some(count)
                     }

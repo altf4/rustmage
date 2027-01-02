@@ -90,7 +90,8 @@ impl Game {
                 else {
                     continue;
                 };
-                if colors & (1 << color.index()) != 0
+                // The qualifying word changes, but the offered reduction is a mana symbol.
+                if colors & (1 << object.text_changes.color(color).index()) != 0
                     && self.continuous_fragment_available(id, |candidate| {
                         std::ptr::eq(candidate, fragment)
                     })

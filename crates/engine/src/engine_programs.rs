@@ -10458,7 +10458,7 @@ impl Game {
                     }
                 }
                 Instruction::IfEventObjectSubtype { subtype, skip } => {
-                    if !self.event_object_has_subtype(&item, subtype) {
+                    if !self.event_object_has_subtype(&item, item.words().subtype(subtype)) {
                         self.state.resolving.as_mut().ok_or("active resolution")?.pc += skip;
                     }
                 }
@@ -16805,7 +16805,7 @@ impl Game {
                     duration,
                 } => {
                     let colors = match colors {
-                        crate::cards::ColorValue::Fixed(mask) => mask,
+                        crate::cards::ColorValue::Fixed(mask) => item.words().colors(mask),
                         crate::cards::ColorValue::Chosen => {
                             1 << self
                                 .resolution_chosen_color()
