@@ -575,12 +575,12 @@ fn copied_attack_grants_freeze_each_provider_origin_once_for_the_declaration() {
         blocked: false,
     });
     g.state.attackers.extend(declared.iter().cloned());
-    let views = g.declared_attack_views(&declared);
+    let mut views = g.declared_attack_views(&declared);
     let mut child = g.clone();
     let expected = 41 * declared.len();
     Game::limit_next_legality_check(32 * expected);
-    g.check_work(|| child.granted_creature_attack_triggers(&declared, &views))
-        .expect("one lookup per copied provider");
+    g.check_work(|| child.granted_creature_attack_triggers(&mut views))
+        .expect("one frozen grant per copied provider");
     assert_eq!(child.state.pending_triggers.len(), expected);
     for item in &child.state.pending_triggers {
         let grant = item.attachment_trigger.as_ref().unwrap();
@@ -589,8 +589,78 @@ fn copied_attack_grants_freeze_each_provider_origin_once_for_the_declaration() {
         assert_eq!(item.source_ability_origin, grant.origin);
     }
     let stale = child.state.pending_triggers[0].attachment_trigger.clone();
-    assert!(!child.queue_attack_trigger_with_grant(&views[0].0, 0, stale, Some(1), Some(0)));
+    assert!(!child.queue_attack_trigger_with_grant(&views.sources[0], 0, stale, Some(1), Some(0)));
     assert_eq!(child.state.pending_triggers.len(), expected);
+}
+
+#[test]
+fn attack_grants_share_isshin_and_ascension_observes_each_actual_occurrence() {
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &ATTACK)]);
+    let p = Player::P0;
+    for width in [1, 40, 171] {
+        for recipients in [0, width] {
+            let mut g = scenario(p);
+            let observer = put(&mut g, p, "Firebender Ascension", Zone::Battlefield);
+            put(&mut g, p, "Isshin, Two Heavens as One", Zone::Battlefield);
+            for _ in 0..2 {
+                spawn(&mut g, p, Card::HillGiant, Zone::Battlefield);
+            }
+            let declared: Vec<_> = (0..width)
+                .map(|i| Attacker {
+                    card: put(
+                        &mut g,
+                        p,
+                        if i < recipients {
+                            "Goblin Assailant"
+                        } else {
+                            "Bear Cub"
+                        },
+                        Zone::Battlefield,
+                    ),
+                    defender: Some(CombatDefender::Player(p.other())),
+                    blocked: false,
+                })
+                .collect();
+            g.state.attackers.extend(declared.iter().cloned());
+            Game::take_attack_multiplier_rows();
+            let mut views = g.declared_attack_views(&declared);
+            g.granted_creature_attack_triggers(&mut views);
+            assert_eq!(
+                Game::take_attack_multiplier_rows(),
+                usize::from(recipients != 0)
+            );
+            let emitted = 2 * recipients;
+            assert_eq!(g.state.pending_triggers.len(), emitted);
+            assert!(
+                g.state
+                    .pending_triggers
+                    .iter()
+                    .all(|item| item.additional_triggers == 1)
+            );
+            let mut child = g.clone();
+            Game::take_membership_work();
+            Game::limit_next_legality_check(240 * g.state.objects.len() + 32 * emitted);
+            g.check_work(|| child.observe_attack_triggers(p, &declared, &views, 0))
+                .expect("associate each trigger with its exact declared source");
+            let (_, probes) = Game::take_membership_work();
+            assert!(probes >= emitted);
+            let packets = &child.state.pending_triggers;
+            assert_eq!(packets.len(), 4 * emitted);
+            let (hits, observers) = packets.split_at(2 * emitted);
+            let mut ids: Vec<_> = hits.iter().map(|hit| hit.id).collect();
+            let mut links: Vec<_> = observers
+                .iter()
+                .map(|item| {
+                    assert_eq!(item.source.unwrap().object, g.object_ref(observer));
+                    item.related_stack.unwrap().id
+                })
+                .collect();
+            ids.sort_unstable();
+            ids.dedup();
+            links.sort_unstable();
+            assert_eq!(links, ids);
+        }
+    }
 }
 
 #[test]
@@ -660,18 +730,21 @@ fn attack_grants_charge_one_cohort_scan_and_one_dispatch_per_exact_pair() {
                 assert_eq!(Game::take_creature_grant_rows(), (size, emitted));
                 let declared = if attacking { &army[..] } else { &[] };
                 let before = ability_evaluation::EVALUATION_COUNT.get();
-                let views = g.declared_attack_views(declared);
+                Game::limit_next_legality_check(500 * size + 64 * emitted);
+                let mut views = g
+                    .check_work(|| g.declared_attack_views(declared))
+                    .expect("capture the post-tap attacker views and matching grants together");
                 assert_eq!(
                     ability_evaluation::EVALUATION_COUNT.get() - before,
                     usize::from(attacking)
                 );
                 let mut branch = g.clone();
                 Game::limit_next_legality_check(64 * (size + emitted));
-                g.check_work(|| branch.granted_creature_attack_triggers(declared, &views))
+                g.check_work(|| branch.granted_creature_attack_triggers(&mut views))
                     .expect("dispatch walks frozen grant slots without rescanning their providers");
                 let packets = &branch.state.pending_triggers;
                 assert_eq!(packets.len(), if attacking { emitted } else { 0 });
-                for ((view, _), batch) in views.iter().zip(packets.chunks_exact(providers)) {
+                for (view, batch) in views.sources.iter().zip(packets.chunks_exact(providers)) {
                     let grants = &view.abilities.as_ref().unwrap().grants;
                     for (instance, item) in grants.iter().zip(batch) {
                         assert_eq!(item.source.unwrap().object, view.reference);

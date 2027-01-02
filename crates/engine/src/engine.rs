@@ -16184,13 +16184,13 @@ impl Game {
         }
         let power_event = self.record_attack_turn_facts(actor, &declared);
         let first_attack_trigger = self.state.pending_triggers.len();
-        let views = self.declared_attack_views(&declared);
-        for (attack, (view, _)) in declared.iter().zip(&views) {
+        let mut views = self.declared_attack_views(&declared);
+        for (attack, view) in declared.iter().zip(&views.sources) {
             event(self, attack, view, power_event);
         }
         if self.state.attack_declared {
-            self.declaration_triggers(actor, alone, &declared, &views, power_event);
-            self.observe_attack_triggers(actor, &declared, first_attack_trigger);
+            self.declaration_triggers(actor, alone, &declared, &mut views, power_event);
+            self.observe_attack_triggers(actor, &declared, &views, first_attack_trigger);
         }
     }
 

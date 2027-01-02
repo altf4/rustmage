@@ -4,6 +4,18 @@ use super::*;
 use crate::cards::{AdditionalTriggerScope, StaticAbilityFragment};
 use ability_world::CharacteristicWorld;
 
+#[cfg(feature = "test-support")]
+thread_local! {
+    static ATTACK_MULTIPLIER_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
+#[cfg(feature = "test-support")]
+impl Game {
+    pub fn take_attack_multiplier_rows() -> usize {
+        ATTACK_MULTIPLIER_ROWS.replace(0)
+    }
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(super) struct TriggerMultiplicityState {
@@ -88,6 +100,10 @@ fn additional_triggers_for_event<W: CharacteristicWorld + ?Sized>(
     cause: TriggerCause<'_>,
 ) -> usize {
     let providers = query.trigger_multiplier_sources();
+    #[cfg(feature = "test-support")]
+    if matches!(cause, TriggerCause::Attack) {
+        ATTACK_MULTIPLIER_ROWS.set(ATTACK_MULTIPLIER_ROWS.get().saturating_add(providers.len()));
+    }
     let linked = if matches!(cause, TriggerCause::Ordinary(_)) {
         query.roles().map_or(0, |roles| {
             roles

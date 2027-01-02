@@ -9,6 +9,25 @@ use crate::cards::{StaticAbilityFragment, TriggeredAbility};
 pub(super) const ACQUIRED_TRIGGER_INDEX: usize = u16::MAX as usize + 1;
 pub(super) const COPIED_TRIGGER_INDEX: usize = 2 * ACQUIRED_TRIGGER_INDEX;
 
+/// A declaration freezes its post-tap sources before any attack trigger is
+/// queued. Keep the exact grant slots and observer positions in that pass.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Default)]
+pub(super) struct DeclaredAttackViews {
+    pub(super) sources: Vec<ObjectView>,
+    pub(super) positions: linear::IdIndex,
+    grants: Vec<AttackGrant>,
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+struct AttackGrant {
+    attacker: usize,
+    slot: usize,
+    ability: usize,
+    event: Box<AttachmentTriggerView>,
+    extra: usize,
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn trigger_templates(
     printed: Card,
@@ -613,53 +632,63 @@ impl Game {
         }
     }
 
-    /// A declaration is a single event. Freeze one post-tap view and one
-    /// attack multiplier per declared attacker, shared by all its triggers.
     pub(super) fn declared_attack_views(
         &self,
         declared: &[AttackDeclaration],
-    ) -> Vec<(ObjectView, usize)> {
+    ) -> DeclaredAttackViews {
+        let mut views = DeclaredAttackViews::default();
         if declared.is_empty() {
-            return Vec::new();
+            return views;
         }
         ability_evaluation::during_visit(self, || {
             let query = self.characteristic_query().with_contributor_index();
             let origins = copy_grant_origins::BatchOrigins::default();
-            legality_work::rows(declared)
-                .iter()
-                .map(|attack| {
-                    let id = attack.card;
-                    let view = query.object_view_with_provided_origin(
-                        id,
-                        origins.get(self, self.object_ref(id)),
-                    );
-                    let extra = trigger_multiplicity::additional_attack_triggers(&query, id);
-                    (view, extra)
-                })
-                .collect()
+            let mut multipliers = [None; 2];
+            views.sources.reserve(declared.len());
+            for (attacker, attack) in legality_work::rows(declared).iter().enumerate() {
+                let id = attack.card;
+                let source = query
+                    .object_view_with_provided_origin(id, origins.get(self, self.object_ref(id)));
+                if self.state.bend_sources.is_some() && source.is_creature() {
+                    views
+                        .positions
+                        .insert(linear::identity(Some(source.reference)), attacker);
+                }
+                for (slot, ability, mut event) in self.creature_event_grants(
+                    &source,
+                    TriggerCondition::SelfAttacks,
+                    Some(&origins),
+                ) {
+                    event.defender = Some(self.defending_player_for_attack(attack.defender));
+                    // The only attack-specific scope is ControlledPermanentAttack.
+                    // Ordinary multipliers are already frozen on each source.
+                    let extra = *multipliers[source.controller.index()].get_or_insert_with(|| {
+                        trigger_multiplicity::additional_attack_triggers(&query, id)
+                    });
+                    views.grants.push(AttackGrant {
+                        attacker,
+                        slot,
+                        ability,
+                        event,
+                        extra,
+                    });
+                }
+                views.sources.push(source);
+            }
+            views
         })
     }
 
-    pub(super) fn granted_creature_attack_triggers(
-        &mut self,
-        declared: &[AttackDeclaration],
-        views: &[(ObjectView, usize)],
-    ) {
-        let origins = copy_grant_origins::BatchOrigins::default();
-        for (attack, (source, extra)) in legality_work::rows(declared).iter().zip(views) {
-            let grants: Vec<_> = self
-                .creature_event_grants(source, TriggerCondition::SelfAttacks, Some(&origins))
-                .collect();
-            for (slot, index, mut grant) in grants {
-                grant.defender = Some(self.defending_player_for_attack(attack.defender));
-                self.queue_attack_trigger_with_grant(
-                    source,
-                    index,
-                    Some(grant),
-                    Some(slot),
-                    Some(*extra),
-                );
-            }
+    pub(super) fn granted_creature_attack_triggers(&mut self, views: &mut DeclaredAttackViews) {
+        legality_work::charge(views.grants.len());
+        for grant in std::mem::take(&mut views.grants) {
+            self.queue_attack_trigger_with_grant(
+                &views.sources[grant.attacker],
+                grant.ability,
+                Some(grant.event),
+                Some(grant.slot),
+                Some(grant.extra),
+            );
         }
     }
 

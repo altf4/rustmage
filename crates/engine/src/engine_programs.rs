@@ -4495,12 +4495,12 @@ impl Game {
         actor: Player,
         alone: Option<ObjectRef>,
         declared: &[AttackDeclaration],
-        views: &[(ObjectView, usize)],
+        views: &mut granted_abilities::DeclaredAttackViews,
         power_event: turn_facts::AttackPowerEvent,
     ) {
         self.attachment_combat_triggers(actor, alone, Some(declared));
         self.temporary_attack_triggers(actor, declared);
-        self.granted_creature_attack_triggers(declared, views);
+        self.granted_creature_attack_triggers(views);
         self.defender_attack_group_triggers(actor, declared);
         self.crewed_vehicle_attack_triggers(declared);
         let delayed = self
@@ -4643,14 +4643,6 @@ impl Game {
                 })
                 .map(|id| self.object_view(id))
                 .collect();
-        let mut keyword_facts = None::<Vec<Option<(bool, Keywords)>>>;
-        let mut attack_keywords = |game: &Self, slot: usize| {
-            *keyword_facts.get_or_insert_with(|| legality_work::table(None, declared.len()))[slot]
-                .get_or_insert_with(|| {
-                    let attacker = declared[slot].card;
-                    (game.is_creature(attacker), game.keywords(attacker))
-                })
-        };
         let mut nontoken_attacker_types = None;
         for source in sources {
             for (index, ability) in source.trigger_templates() {
@@ -4829,9 +4821,9 @@ impl Game {
                                 if keyword == Keywords::NONE && !creature_only {
                                     true
                                 } else {
-                                    let (is_creature, keywords) =
-                                        attack_keywords(self, declaration);
-                                    (!creature_only || is_creature) && keywords.contains(keyword)
+                                    let source = &views.sources[declaration];
+                                    (!creature_only || source.is_creature())
+                                        && source.keywords.contains(keyword)
                                 }
                             }
                             AttackRequirement::Counter(kind) => {
@@ -5046,10 +5038,10 @@ impl Game {
                                 AttackerFilter::Suspected => self.is_suspected(id),
                                 AttackerFilter::WithCounters => self.counter_amounts(id).has_any(),
                                 AttackerFilter::Keywords(set) => {
-                                    attack_keywords(self, slot).1.contains(set)
+                                    views.sources[slot].keywords.contains(set)
                                 }
                                 AttackerFilter::AnyKeyword(set) => {
-                                    attack_keywords(self, slot).1.intersects(set)
+                                    views.sources[slot].keywords.intersects(set)
                                 }
                             };
                             if accepted {
