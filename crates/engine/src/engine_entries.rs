@@ -1128,6 +1128,7 @@ impl Game {
             return returned_auras::can_enchant(
                 self,
                 object.card,
+                object.text_changes,
                 object.controller,
                 ability_world::CharacteristicWorld::colors(self, aura),
                 self.current_kinds(aura),
@@ -1140,6 +1141,7 @@ impl Game {
         ability_world::aura_can_enchant_with_kinds(
             &self.characteristic_query(),
             object.card,
+            object.text_changes,
             object.controller,
             ability_world::CharacteristicWorld::colors(self, aura),
             self.current_kinds(aura),
@@ -1568,6 +1570,7 @@ impl Game {
                     if ability_world::aura_can_enchant_with_kinds(
                         &self.characteristic_query(),
                         entrant.card,
+                        entrant.text_changes,
                         movement.controller,
                         entrant.colors,
                         entrant.kinds,

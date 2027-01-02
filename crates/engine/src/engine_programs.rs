@@ -16932,7 +16932,7 @@ impl Game {
                 }
                 Instruction::AddArtifactToTargets => self.add_artifact_to_targets(&item),
                 Instruction::AddCharacteristics { subject, addition } => {
-                    self.add_characteristics(&item, subject, addition);
+                    self.add_characteristics(&item, subject, item.words().addition(addition));
                 }
                 Instruction::BecomeNamedLegendaryCreature {
                     name,
@@ -17644,7 +17644,7 @@ impl Game {
                 }
                 Instruction::AddEntryResultCharacteristics(addition) => {
                     if let Some(recipient) = self.captured_entry_result() {
-                        self.add_characteristics_to(&[recipient], addition);
+                        self.add_characteristics_to(&[recipient], item.words().addition(addition));
                     }
                 }
                 Instruction::PutCountersOnOwnEntryResults { kind, amount } => {
@@ -22664,7 +22664,7 @@ impl Game {
                     self.stage_entries(moves, None);
                 }
                 Instruction::ReturnGraveyardTargetsWithCharacteristics(addition) => {
-                    self.return_graveyard_targets_with_characteristics(&item, addition);
+                    self.return_graveyard_targets_with_characteristics(&item, item.words().addition(addition));
                 }
                 Instruction::ReturnGraveyardTargetsWithCounterAndExileOnExit(kind) => {
                     self.return_graveyard_targets_with_counter_and_exile_on_exit(&item, kind);

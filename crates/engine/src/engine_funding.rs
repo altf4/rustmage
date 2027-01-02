@@ -8904,6 +8904,7 @@ impl Game {
                 && ability_world::aura_can_enchant_with_kinds(
                     &query,
                     card,
+                    TextChanges::default(),
                     player,
                     card.colors(),
                     kinds,

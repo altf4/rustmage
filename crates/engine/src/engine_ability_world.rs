@@ -2867,7 +2867,12 @@ pub(super) trait CharacteristicWorld {
                         recipient,
                     )
                 } else {
-                    aura_kind_matches(self, self.definition(source.card), recipient)
+                    aura_kind_matches(
+                        self,
+                        self.definition(source.card),
+                        self.object(source.card).text_changes,
+                        recipient,
+                    )
                 })
                 || (self.is_equipment(source.card) && self.kinds(recipient) & 1 != 0))
     }
@@ -3219,6 +3224,7 @@ pub(super) fn aura_can_enchant<W: CharacteristicWorld + ?Sized>(
     aura_can_enchant_with_kinds(
         &characteristic_query::CharacteristicQuery::in_world(world),
         aura,
+        TextChanges::default(),
         controller,
         colors,
         kinds,
@@ -3236,6 +3242,7 @@ pub(super) fn aura_can_enchant<W: CharacteristicWorld + ?Sized>(
 pub(super) fn aura_can_enchant_with_kinds<W: CharacteristicWorld + ?Sized>(
     query: &characteristic_query::CharacteristicQuery<'_, W>,
     aura: Card,
+    words: TextChanges,
     controller: Player,
     colors: u8,
     kinds: u16,
@@ -3261,8 +3268,10 @@ pub(super) fn aura_can_enchant_with_kinds<W: CharacteristicWorld + ?Sized>(
         None => true,
         Some(EnchantRestriction::Nonbasic) => !world.definition(recipient).is_basic_land(),
         Some(EnchantRestriction::Tapped) => object.tapped,
-        Some(EnchantRestriction::Colors(mask)) => world.colors(recipient) & mask != 0,
-        Some(EnchantRestriction::WithoutColors(mask)) => world.colors(recipient) & mask == 0,
+        Some(EnchantRestriction::Colors(mask)) => world.colors(recipient) & words.colors(mask) != 0,
+        Some(EnchantRestriction::WithoutColors(mask)) => {
+            world.colors(recipient) & words.colors(mask) == 0
+        }
         Some(EnchantRestriction::PowerAtMost(maximum)) => {
             query.stats(recipient).power <= i128::from(maximum)
         }
@@ -3272,7 +3281,7 @@ pub(super) fn aura_can_enchant_with_kinds<W: CharacteristicWorld + ?Sized>(
     }
     let keywords = query.keywords(recipient);
     aura.enchant_without_keyword()
-        .is_none_or(|excluded| !keywords.contains(excluded))
+        .is_none_or(|excluded| !keywords.contains(words.keywords(excluded)))
         && !keywords
             .protects_from_controller(colors, kinds, !same_controller, || source_value() % 2 == 1)
         && world
@@ -3285,7 +3294,7 @@ pub(super) fn aura_can_enchant_with_kinds<W: CharacteristicWorld + ?Sized>(
                 |subtype| source_subtypes.get_or_init(&subtypes).has(aura, subtype),
             )
             .prevents_enchanting()
-        && aura_kind_matches(world, aura, recipient)
+        && aura_kind_matches(world, aura, words, recipient)
         && spec.relation.matches_controller(same_controller)
 }
 
@@ -3295,6 +3304,7 @@ pub(super) fn aura_can_enchant_with_kinds<W: CharacteristicWorld + ?Sized>(
 pub(super) fn aura_kind_matches<W: CharacteristicWorld + ?Sized>(
     world: &W,
     aura: Card,
+    words: TextChanges,
     id: CardId,
 ) -> bool {
     let Some(spec) = aura.aura() else {
@@ -3305,7 +3315,11 @@ pub(super) fn aura_kind_matches<W: CharacteristicWorld + ?Sized>(
         (0, None) => kinds & (1 | 2 | 16 | 32 | 64 | 256) != 0,
         (mask, subtype) => {
             kinds & mask != 0
-                || subtype.is_some_and(|name| world.subtypes(id).has(world.definition(id), name))
+                || subtype.is_some_and(|name| {
+                    world
+                        .subtypes(id)
+                        .has(world.definition(id), words.subtype(name))
+                })
         }
     };
     kind_match

@@ -147,6 +147,7 @@ pub(super) fn matches_recipient<W: CharacteristicWorld + ?Sized>(
 pub(super) fn can_enchant<W: CharacteristicWorld + ?Sized>(
     world: &W,
     definition: Card,
+    words: TextChanges,
     controller: Player,
     colors: u8,
     kinds: u16,
@@ -178,7 +179,7 @@ pub(super) fn can_enchant<W: CharacteristicWorld + ?Sized>(
                     printed
                         .relation
                         .matches(controller, world.object(id).controller)
-                        && ability_world::aura_kind_matches(world, definition, id)
+                        && ability_world::aura_kind_matches(world, definition, words, id)
                 })))
 }
 pub(super) fn enchant_ability_available(game: &Game, id: CardId) -> bool {
@@ -221,6 +222,7 @@ impl entries::EntryMove {
             can_enchant(
                 world,
                 aura.card,
+                aura.text_changes,
                 self.controller,
                 aura.colors,
                 aura.kinds,
@@ -233,6 +235,7 @@ impl entries::EntryMove {
             ability_world::aura_can_enchant_with_kinds(
                 &characteristic_query::CharacteristicQuery::in_world(world),
                 aura.card,
+                aura.text_changes,
                 self.controller,
                 aura.colors,
                 aura.kinds,

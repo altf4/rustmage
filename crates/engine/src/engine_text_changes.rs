@@ -194,6 +194,14 @@ impl TextChanges {
         }
     }
 
+    pub(super) fn addition(
+        self,
+        mut addition: crate::cards::CharacteristicAddition,
+    ) -> crate::cards::CharacteristicAddition {
+        addition.colors = self.colors(addition.colors);
+        addition
+    }
+
     pub(super) fn token_recipe(self, token: Card) -> Option<CopyRecipe> {
         if self.colors == WordMap::default() {
             return None;
