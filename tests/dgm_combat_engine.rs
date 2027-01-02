@@ -842,12 +842,11 @@ fn auras_cannot_hide_a_required_attack_when_only_a_late_creature_has_a_defender(
     branch(&mut with_battle, Action::FinishAttackers);
 }
 
-#[test]
-fn occupied_walker_slots_do_not_rescan_every_declaration_per_defender() {
+fn occupied_walkers(count: usize, name: &str) -> Game {
     let mut g = scenario(P);
     put(&mut g, Q, "Mirror Box", Zone::Battlefield);
-    for _ in 0..2048 {
-        let walker = put(&mut g, Q, "The Eternal Wanderer", Zone::Battlefield);
+    for _ in 0..count {
+        let walker = put(&mut g, Q, name, Zone::Battlefield);
         g.add_counter(walker, CounterKind::Loyalty, 5);
         let card = put(&mut g, P, "Bear Cub", Zone::Battlefield);
         let defender = Some(CombatDefender::Planeswalker(g.object_ref(walker)));
@@ -857,9 +856,48 @@ fn occupied_walker_slots_do_not_rescan_every_declaration_per_defender() {
             blocked: false,
         });
     }
-    let fresh = put(&mut g, P, "Bear Cub", Zone::Battlefield);
     g.state.step = Step::Attackers;
     g.state.pending = Pending::Attackers;
+    g
+}
+
+#[test]
+fn a_free_walker_after_occupied_slots_still_requires_an_attack() {
+    for name in ["The Eternal Wanderer", "Liliana, Dreadhorde General"] {
+        let mut g = occupied_walkers(64, name);
+        if name.starts_with("Liliana") {
+            put(&mut g, Q, "Tomik, Orzhov Lawmage", Zone::Battlefield);
+        }
+        let free = put(&mut g, Q, name, Zone::Battlefield);
+        g.add_counter(free, CounterKind::Loyalty, 5);
+        put(&mut g, Q, "Storm, Windrider", Zone::Battlefield);
+        let card = put(&mut g, P, "Wind Drake", Zone::Battlefield);
+        g.state
+            .combat_rules
+            .get_or_insert_default()
+            .require_all_attack_until_next_turn[P.index()] = 1;
+        reject(&mut g, Action::FinishAttackers);
+        let only = Action::AttackPlaneswalker {
+            card,
+            defender: g.object_ref(free),
+        };
+        assert_eq!(
+            g.legal_actions(),
+            [
+                Action::Concede,
+                Action::CancelAttackDeclaration,
+                only.clone()
+            ]
+        );
+        branch(&mut g, only);
+        branch(&mut g, Action::FinishAttackers);
+    }
+}
+
+#[test]
+fn occupied_walker_slots_do_not_rescan_every_declaration_per_defender() {
+    let mut g = occupied_walkers(2048, "The Eternal Wanderer");
+    let fresh = put(&mut g, P, "Bear Cub", Zone::Battlefield);
     Game::limit_next_legality_check(512 * g.state.objects.len());
     assert_eq!(
         g.legal_actions(),
