@@ -372,6 +372,30 @@ class CatalogueFactsTests(_FactsFixture):
         with self.assertRaisesRegex(ValueError, 'invalid source pin'):
             check_sources.source_pins({1: malformed}, inventory)
 
+    def test_dgm_omission_needs_the_exact_oracle_body_and_commented_set_table(self):
+        record = dict(
+            name='Trait Doctoring', oracle_id='3b5b926b-ee8f-4c7a-8737-1de7d18ca60d',
+            xmage_missing=True,
+            java_revision='492369c7844b8d76479f0393ff9eb6b0b0cf30d7',
+            facts_sha256='e450c1c8abac45fa294f4163ffc8f26819cbe32a15f4d5d3379e12d6cd9442dc',
+            official_rules_source='https://magic.wizards.com/en/rules',
+            xmage_dependencies=[dict(
+                revision='492369c7844b8d76479f0393ff9eb6b0b0cf30d7',
+                path='Mage.Sets/src/mage/sets/DragonsMaze.java',
+                sha256='dcaac7bf6eb95ab2596ab0836a40f775750047c739b731d92a6033e705e246fe')])
+        # Keep the independently audited Star Trek inventory intact.
+        base = ROOT / 'src/card_definitions'
+        records = {p.name: json.loads(p.read_text()) for p in
+                   [*(base/'trk').glob('*.json'), *(base/'synthetic').glob('token_trk_*.json')]}
+        records['missing'] = record
+        check_sources.check_official_fallbacks(records)
+        for field, value in [('name', 'Another card'), ('oracle_id', CUTTER),
+                             ('java_source', 'invented.java'), ('java_revision', '1'*40),
+                             ('facts_sha256', 'a'*64), ('xmage_dependencies', []),
+                             ('xmage_missing', False), ('official_rules_source', '')]:
+            with self.subTest(field=field), self.assertRaisesRegex(ValueError, 'DGM'):
+                check_sources.check_official_fallbacks(dict(records, missing=dict(record, **{field: value})))
+
     def set_table(self, unknown=False):
         table = 'Mage.Sets/src/mage/sets/Fixture.java'
         entries = [('Legal Fixture', 1), ('Cori-Steel Cutter', 103), ('Cori-Steel Cutter', 343)]
