@@ -341,6 +341,11 @@ fn sire_discards_both_current_hands_at_either_end_step() {
         cast(&mut g, draw, Some(Target::Player(active)));
         passes(&mut g);
         assert_eq!(g.object_view(extra).zone, Hand);
+        passes(&mut g);
+        for _ in 0..4 {
+            assert!(matches!(g.state.pending, Pending::EffectDiscard { .. }));
+            choose(&mut g, |action| matches!(action, Action::Discard { .. }));
+        }
         settle(&mut g);
         for id in cards.into_iter().chain([extra]) {
             assert_eq!(g.object_view(id).zone, Graveyard);
