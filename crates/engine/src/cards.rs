@@ -3160,6 +3160,10 @@ pub enum EffectChoiceKind {
     ControlledAttachmentRecipient(&'static str),
     /// Choose one exact remembered entrant for a single controlled Equipment.
     RememberedEquipmentRecipient,
+    /// Choose one actual entrant that this event's Aura can legally enchant.
+    EnteringAuraRecipient {
+        aura: ObjectRef,
+    },
     /// Choose up to one Equipment currently attached to the announced recipient.
     AttachedEquipmentToDestroy {
         recipient: u16,
@@ -9295,6 +9299,8 @@ pub enum Instruction {
     MayAttachEquipmentToRememberedEntrants,
     /// Optionally attach one controlled Equipment to one actual remembered entrant.
     MayAttachOneEquipmentToRememberedEntrant,
+    /// Move the triggering Aura to up to one actual remembered entrant without targeting.
+    MayAttachEnteringAuraToRememberedEntrant,
     /// Attach one controlled Equipment and remember that exact object for the next end step.
     MayAttachControlledEquipmentUntilNextEndStep {
         recipient: u16,

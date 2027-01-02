@@ -2,6 +2,7 @@
 use crate::{
     flows::start_step,
     forks::{aim, branch},
+    passes,
     support::*,
 };
 use Player::{P0 as P, P1 as Q};
@@ -143,4 +144,225 @@ fn the_last_enchanted_equipment_must_be_exact_but_the_bearer_can_change() {
     settle(&mut g);
     assert!(g.on_battlefield(body));
     assert!(g.on_battlefield(other));
+}
+
+const TOKEN: Card = Card::DrakeToken;
+const OBSERVER: CardRules = CardRules {
+    effect: Effect::Creature(1, 3),
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::enters_you(EntryPredicate::kinds(ENCHANTMENT_KIND)),
+        &[
+            Instruction::CreateTokensScaledRememberEntrants {
+                token: TOKEN,
+                amount: AmountValue::SourcePower,
+                tapped: false,
+            },
+            Instruction::MayAttachEnteringAuraToRememberedEntrant,
+        ],
+    )],
+    ..CardRules::EMPTY
+};
+const HEXPROOF: CardRules = CardRules {
+    effect: Effect::Creature(2, 2),
+    keywords: Keywords::HEXPROOF,
+    ..CardRules::EMPTY
+};
+const PROTECTED: CardRules = CardRules {
+    keywords: Keywords::PROTECTION_WHITE,
+    ..HEXPROOF
+};
+
+fn enter_aura(g: &mut Game) -> (CardId, CardId) {
+    let host = put(g, Q, "Bear Cub", Battlefield);
+    let aura = put(g, P, "Pacifism", Hand);
+    cast(g, aura, Some(Target::Card(host)));
+    passes(g);
+    assert_eq!(g.object_view(aura).attached_to, Some(g.object_ref(host)));
+    assert_eq!(g.state.stack.len(), 1);
+    assert_eq!(g.state.stack[0].entering_object, Some(g.object_ref(aura)));
+    assert!(g.state.stack[0].targets.is_empty());
+    (aura, host)
+}
+
+fn tokens(g: &Game) -> Vec<ObjectRef> {
+    g.observe(P)
+        .objects
+        .iter()
+        .filter(|o| o.card == TOKEN && o.zone == Battlefield)
+        .map(|o| o.reference)
+        .collect()
+}
+
+#[test]
+fn only_actual_new_entrants_are_offered_and_the_aura_can_move_once_or_stay() {
+    let _fixture = fixture_rules::activate(&[(Card::HillGiant, &OBSERVER), (TOKEN, &HEXPROOF)]);
+    for doubled in [false, true] {
+        let mut g = scenario(P);
+        let old = spawn(&mut g, P, TOKEN, Battlefield);
+        if doubled {
+            put(&mut g, P, "Doubling Season", Battlefield);
+        }
+        let source = spawn(&mut g, P, Card::HillGiant, Battlefield);
+        let (aura, host) = enter_aura(&mut g);
+        // Hexproof against the Aura's new controller does not prevent attachment.
+        g.change_controller(g.object_ref(aura), Q);
+        g.move_object(source, Graveyard);
+        passes(&mut g);
+        let candidates: Vec<_> = tokens(&g).into_iter().filter(|r| r.card != old).collect();
+        assert_eq!(candidates.len(), if doubled { 2 } else { 1 });
+        assert_eq!(g.actor(), Some(P));
+        for viewer in [P, Q] {
+            let offer = g.observe(viewer).effect_choice.unwrap();
+            assert_eq!(
+                offer.kind,
+                EffectChoiceKind::EnteringAuraRecipient {
+                    aura: g.object_ref(aura)
+                }
+            );
+            assert!(offer.optional);
+            assert_eq!(offer.candidates, candidates);
+        }
+        let old = g.object_ref(old);
+        reject(&mut g, Action::ChooseEffectObject { object: old });
+        reject(&mut g, Action::ChooseOptional { accept: true });
+        reject(
+            &mut g,
+            Action::ChooseTarget {
+                target: Target::Card(candidates[0].card),
+            },
+        );
+        for &object in &candidates {
+            assert!(g.keywords(object.card).contains(Keywords::HEXPROOF));
+            let mut stale = g.clone();
+            stale.move_object(object.card, Exile);
+            reject(&mut stale, Action::ChooseEffectObject { object });
+            let mut selected = g.clone();
+            branch(&mut selected, Action::ChooseEffectObject { object });
+            settle(&mut selected);
+            assert_eq!(selected.object_view(aura).attached_to, Some(object));
+            assert_eq!(selected.object_view(aura).controller, Q);
+            assert!(selected.observe(P).effect_choice.is_none());
+        }
+        branch(&mut g, Action::ChooseOptional { accept: false });
+        settle(&mut g);
+        assert_eq!(g.object_view(aura).attached_to, Some(g.object_ref(host)));
+    }
+}
+
+#[test]
+fn a_missing_or_illegal_aura_recipient_skips_the_offer_but_retains_actual_tokens() {
+    let _fixture = fixture_rules::activate(&[(Card::HillGiant, &OBSERVER)]);
+    let mut root = scenario(P);
+    let source = spawn(&mut root, P, Card::HillGiant, Battlefield);
+    let mut no_targets = root.clone();
+    no_targets.state.objects[source as usize].gained_keywords = Keywords::PROTECTION_WHITE;
+    let spell = put(&mut no_targets, P, "Pacifism", Hand);
+    reject(&mut no_targets, Action::AnnounceCast { card: spell });
+    assert!(tokens(&no_targets).is_empty());
+
+    for name in ["Wild Growth", "Leyline of the Void"] {
+        let mut g = root.clone();
+        let land = put(&mut g, Q, "Forest", Battlefield);
+        let card = put(&mut g, P, name, Hand);
+        cast(
+            &mut g,
+            card,
+            (name == "Wild Growth").then_some(Target::Card(land)),
+        );
+        settle(&mut g);
+        assert_eq!(tokens(&g).len(), 1);
+        assert!(g.observe(P).effect_choice.is_none());
+        if name == "Wild Growth" {
+            assert_eq!(g.object_view(card).attached_to, Some(g.object_ref(land)));
+        }
+    }
+    let mut opposing = scenario(Q);
+    spawn(&mut opposing, P, Card::HillGiant, Battlefield);
+    let foreign = put(&mut opposing, Q, "Pacifism", Hand);
+    let host = put(&mut opposing, P, "Bear Cub", Battlefield);
+    cast(&mut opposing, foreign, Some(Target::Card(host)));
+    settle(&mut opposing);
+    assert!(tokens(&opposing).is_empty());
+
+    let (aura, host) = enter_aura(&mut root);
+    for blink in [false, true] {
+        let mut g = root.clone();
+        g.move_object(aura, Exile);
+        if blink {
+            g.move_object(aura, Battlefield);
+            g.reattach_battlefield_aura(g.object_ref(aura), g.object_ref(host));
+        }
+        settle(&mut g);
+        assert_eq!(tokens(&g).len(), 1);
+        if blink {
+            assert_eq!(g.object_view(aura).attached_to, Some(g.object_ref(host)));
+        }
+    }
+    root.add_counter(source, CounterKind::MinusOne, 1);
+    settle(&mut root);
+    assert!(tokens(&root).is_empty());
+    assert_eq!(
+        root.object_view(aura).attached_to,
+        Some(root.object_ref(host))
+    );
+}
+
+#[test]
+fn protection_from_the_aura_prevents_the_move_without_preventing_token_creation() {
+    let _fixture = fixture_rules::activate(&[(Card::HillGiant, &OBSERVER), (TOKEN, &PROTECTED)]);
+    let mut g = scenario(P);
+    spawn(&mut g, P, Card::HillGiant, Battlefield);
+    let (aura, host) = enter_aura(&mut g);
+    settle(&mut g);
+    let created = tokens(&g);
+    assert_eq!(created.len(), 1);
+    assert!(
+        g.keywords(created[0].card)
+            .contains(Keywords::PROTECTION_WHITE)
+    );
+    assert_eq!(g.object_view(aura).attached_to, Some(g.object_ref(host)));
+}
+
+#[test]
+fn remembered_recipient_menus_and_validation_scale_with_the_token_batch() {
+    let _fixture = fixture_rules::activate(&[(Card::HillGiant, &OBSERVER)]);
+    for width in [4, 40, 171] {
+        let mut g = scenario(P);
+        let source = spawn(&mut g, P, Card::HillGiant, Battlefield);
+        g.add_counter(source, CounterKind::PlusOne, width - 1);
+        let (aura, host) = enter_aura(&mut g);
+        passes(&mut g);
+        let created = tokens(&g);
+        assert_eq!(created.len(), width as usize);
+        let object = *created.last().unwrap();
+        for attacking in [false, true] {
+            if attacking {
+                for token in &created {
+                    g.state.attackers.push(Attacker {
+                        card: token.card,
+                        defender: Some(CombatDefender::Player(Q)),
+                        blocked: false,
+                    });
+                }
+            }
+            let limit = 2048 + 360 * g.state.objects.len();
+            Game::limit_next_legality_check(limit);
+            let menu = g.legal_action_space();
+            assert!(!menu.manual_actions);
+            assert_eq!(
+                menu.choices
+                    .iter()
+                    .filter(|a| matches!(a, Action::ChooseEffectObject { .. }))
+                    .count(),
+                created.len()
+            );
+            let old = g.object_ref(host);
+            Game::limit_next_legality_check(limit);
+            reject(&mut g, Action::ChooseEffectObject { object: old });
+            let mut child = g.clone();
+            Game::limit_next_legality_check(limit);
+            act(&mut child, Action::ChooseEffectObject { object });
+            assert_eq!(child.object_view(aura).attached_to, Some(object));
+        }
+    }
 }

@@ -14005,6 +14005,20 @@ impl Game {
                         return Ok(());
                     }
                 }
+                Instruction::MayAttachEnteringAuraToRememberedEntrant => {
+                    if let Some(aura) = item.entering_object
+                        && self.start_effect_choice(
+                            &item,
+                            EffectChoiceKind::EnteringAuraRecipient { aura },
+                            PlayerSet::Controller,
+                            SacrificeFilter::ANY,
+                            1,
+                            Some(0),
+                        )
+                    {
+                        return Ok(());
+                    }
+                }
                 Instruction::MayAttachControlledEquipmentUntilNextEndStep {
                     recipient,
                     ability,

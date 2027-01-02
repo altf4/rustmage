@@ -121,3 +121,49 @@ fn resolution_color_replays_the_exact_protection_recipients() {
     drop(t);
     audit.check(&[K::ResolutionColor]);
 }
+
+#[test]
+fn a_doubled_token_event_replays_an_exact_aura_move_or_decline() {
+    const OBSERVER: CardRules = CardRules {
+        effect: Effect::Creature(3, 3),
+        triggers: &[TriggeredAbility::untargeted(
+            TriggerCondition::enters_you(EntryPredicate::kinds(ENCHANTMENT_KIND)),
+            &[
+                Instruction::CreateTokensScaledRememberEntrants {
+                    token: Card::DrakeToken,
+                    amount: AmountValue::Fixed(1),
+                    tapped: false,
+                },
+                Instruction::MayAttachEnteringAuraToRememberedEntrant,
+            ],
+        )],
+        ..CardRules::EMPTY
+    };
+    let mut audit = Audit::default();
+    for accept in [false, true] {
+        let mut t = Deal::new(&["Doubling Season", "Hill Giant", "Pacifism"])
+            .rules("Hill Giant", &OBSERVER)
+            .start(&mut audit);
+        t.resolve("Doubling Season");
+        t.resolve("Hill Giant");
+        let host = t.game().object_ref(t.id("Hill Giant"));
+        t.cast("Pacifism", Some(Target::Card(host.card)));
+        t.pass();
+        t.pass();
+        let aura = t.game().object_ref(t.id("Pacifism"));
+        let offer = t.game().observe(P0).effect_choice.unwrap();
+        assert_eq!(offer.kind, EffectChoiceKind::EnteringAuraRecipient { aura });
+        assert_eq!(offer.candidates.len(), 2);
+        t.reject(Action::ChooseEffectObject { object: host });
+        let chosen = if accept {
+            let object = offer.candidates[1];
+            t.act(Action::ChooseEffectObject { object });
+            object
+        } else {
+            t.act(Action::ChooseOptional { accept: false });
+            host
+        };
+        assert_eq!(t.game().object_view(aura.card).attached_to, Some(chosen));
+    }
+    audit.check(&[K::EffectChoice]);
+}

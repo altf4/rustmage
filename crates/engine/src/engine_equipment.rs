@@ -538,7 +538,13 @@ impl Game {
     }
 
     pub(super) fn move_exact_source_aura(&mut self, source: ObjectRef, bearer: ObjectRef) {
-        if source != bearer
+        if self.can_move_exact_source_aura(source, bearer) {
+            self.reattach_battlefield_aura(source, bearer);
+        }
+    }
+
+    pub(super) fn can_move_exact_source_aura(&self, source: ObjectRef, bearer: ObjectRef) -> bool {
+        source != bearer
             && self.on_battlefield(source.card)
             && self.object_ref(source.card) == source
             && ability_world::CharacteristicWorld::is_aura(self, source.card)
@@ -548,10 +554,8 @@ impl Game {
             && self.battlefield_aura_can_enchant(source.card, bearer)
             && (!ability_world::CharacteristicWorld::is_equipment(self, source.card)
                 || self.equipment_can_attach(source, bearer))
-        {
-            self.reattach_battlefield_aura(source, bearer);
-        }
     }
+
     pub(super) fn reattach_battlefield_aura(&mut self, source: ObjectRef, recipient: ObjectRef) {
         let watch = self.freeze_control_watch();
         self.forget_control_attachment(source);

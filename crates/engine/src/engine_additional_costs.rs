@@ -2330,6 +2330,7 @@ impl Game {
             | EffectChoiceKind::ReflexiveEquipmentRecipient { .. }
             | EffectChoiceKind::ControlledAttachmentRecipient(_)
             | EffectChoiceKind::RememberedEquipmentRecipient
+            | EffectChoiceKind::EnteringAuraRecipient { .. }
             | EffectChoiceKind::AttachedEquipmentToDestroy { .. }
             | EffectChoiceKind::LinkedCreature { .. }
             | EffectChoiceKind::SacrificeAsCost

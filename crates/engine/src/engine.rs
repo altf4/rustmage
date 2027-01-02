@@ -7817,6 +7817,7 @@ impl Game {
                             | EffectChoiceKind::ReflexiveEquipmentRecipient { .. }
                             | EffectChoiceKind::ControlledAttachmentRecipient(_)
                             | EffectChoiceKind::RememberedEquipmentRecipient
+                            | EffectChoiceKind::EnteringAuraRecipient { .. }
                             | EffectChoiceKind::AttachedEquipmentToDestroy { .. }
                             | EffectChoiceKind::ReturnCraftedCreatureAttacking
                             | EffectChoiceKind::DeployFromHandOrGraveyard { .. }
@@ -7873,6 +7874,7 @@ impl Game {
                         | EffectChoiceKind::CounterDistribution { .. }
                         | EffectChoiceKind::CounterDistributionForPlayer { .. }
                         | EffectChoiceKind::RememberedEntrantCounter(_)
+                        | EffectChoiceKind::EnteringAuraRecipient { .. }
                         | EffectChoiceKind::DeployRevealedSearchResult { .. }
                         | EffectChoiceKind::KeepCreaturesByPowerForEachPlayer(_)
                         | EffectChoiceKind::KeepOneCreatureForEachPlayerThenSacrifice

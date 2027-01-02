@@ -514,6 +514,7 @@ impl Game {
                 | K::DeployAnyRememberedExiles { .. }
                 | K::DeployRememberedExileUnderChooser => Some(&resolution.milled),
                 K::RememberedEntrantCounter(_)
+                | K::EnteringAuraRecipient { .. }
                 | K::CopyCastSpellToOtherCreature
                 | K::CopyCastSpellToEachOtherCreature
                 | K::ReturnRememberedCreature
@@ -579,7 +580,8 @@ impl Game {
             | EffectChoiceKind::DeployAnyRememberedExiles { .. } => {
                 (0, self.state.active_resolution().milled.as_slice())
             }
-            EffectChoiceKind::CopyCastSpellToEachOtherCreature => (
+            EffectChoiceKind::CopyCastSpellToEachOtherCreature
+            | EffectChoiceKind::EnteringAuraRecipient { .. } => (
                 0,
                 self.state
                     .active_resolution()
@@ -1037,6 +1039,12 @@ impl Game {
         if choice.kind == EffectChoiceKind::RememberedEquipmentRecipient {
             return choice.selected[player.index()].is_empty()
                 && self.remembered_equipment_recipient(player, object);
+        }
+        if let EffectChoiceKind::EnteringAuraRecipient { aura } = choice.kind {
+            return choice.selected[player.index()].is_empty()
+                && self.state.active_resolution().item.controller == player
+                && picks.member(object)
+                && self.can_move_exact_source_aura(aura, object);
         }
         if let EffectChoiceKind::ControlledAttachmentRecipient(subtype) = choice.kind {
             return self.on_battlefield(object.card)
@@ -3748,6 +3756,7 @@ impl Game {
                 }
                 EffectChoiceKind::TransformPermanent(_)
                 | EffectChoiceKind::OrderTransformations(_)
+                | EffectChoiceKind::EnteringAuraRecipient { .. }
                 | EffectChoiceKind::SacrificeColorsAndCount(_) => {
                     ability_evaluation::during_visit(self, || {
                         self.effect_candidates(&choice, player).count()
@@ -5163,6 +5172,13 @@ impl Game {
             let player = self.state.active_resolution().item.controller;
             if let Some(&recipient) = choice.selected[player.index()].first() {
                 self.attach_equipment(choice.source, recipient);
+            }
+            return false;
+        }
+        if let EffectChoiceKind::EnteringAuraRecipient { aura } = choice.kind {
+            let player = self.state.active_resolution().item.controller;
+            if let Some(&recipient) = choice.selected[player.index()].first() {
+                self.move_exact_source_aura(aura, recipient);
             }
             return false;
         }
