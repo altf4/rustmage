@@ -12,6 +12,10 @@ use defender_requirements::{SpecificAttackRoutes, maximum_specific_attack_matchi
 #[derive(Default)]
 pub(super) struct StaticCombatRequirements {
     controlled: [usize; 2],
+    // Per-incarnation declarations and goads are independent of the
+    // recipient's printed abilities. Count each row once for this visit.
+    individual: linear::IdMap<usize>,
+    against_player: linear::IdMap<usize>,
     attached: linear::IdMap<usize>,
     attached_blocks: linear::IdMap<usize>,
     attached_lures: linear::IdMap<usize>,
@@ -46,6 +50,30 @@ impl StaticCombatRequirements {
         use ability_world::CharacteristicWorld;
         let mut rules = Self::default();
         let mut wanted_lands = 0u8;
+        if let Some(combat) = &game.state.combat_rules {
+            for &object in &combat.must_attack_this_combat {
+                *rules.individual.entry(linear::identity(Some(object))) += 1;
+            }
+            for row in &combat.creature_requirements {
+                if row.require_attack {
+                    *rules.individual.entry(linear::identity(Some(row.blocker))) += 1;
+                }
+            }
+        }
+        if let Some(roles) = &game.state.roles {
+            for row in &roles.source_linked_effects {
+                let key = linear::identity(Some(row.recipient));
+                if row.kind == SourceLinkedEffectKind::Goad {
+                    *rules.individual.entry(key) += 1;
+                }
+                let actor = game.state.objects[row.recipient.card as usize].controller;
+                if requires_attack_against_player(row, actor)
+                    && source_linked_effects::active(game, row)
+                {
+                    *rules.against_player.entry(key) += 1;
+                }
+            }
+        }
         let extra_turn = game
             .state
             .turn_schedule
@@ -1121,18 +1149,14 @@ impl Game {
     }
 
     fn player_attack_requirement_count(&self, id: CardId) -> usize {
-        let recipient = self.object_ref(id);
-        self.state.roles.as_ref().map_or(0, |roles| {
-            roles
-                .source_linked_effects
-                .iter()
-                .filter(|row| {
-                    requires_attack_against_player(row, self.state.objects[id as usize].controller)
-                        && row.recipient == recipient
-                        && source_linked_effects::active(self, row)
-                })
-                .count()
-        })
+        if self.state.roles.is_none() {
+            return 0;
+        }
+        ability_evaluation::static_combat_requirements(self)
+            .against_player
+            .get(linear::identity(Some(self.object_ref(id))))
+            .copied()
+            .unwrap_or(0)
     }
 
     fn attack_requirement_count<const LIMIT: usize>(&self, id: CardId) -> usize {
@@ -1154,36 +1178,18 @@ impl Game {
                     rules.require_opposing_attack_until_next_turn[controller.other().index()],
                 )
                 .saturating_add(this_turn)
-                .saturating_add(
-                    rules
-                        .must_attack_this_combat
-                        .iter()
-                        .filter(|&&object| object == recipient)
-                        .take(LIMIT)
-                        .count(),
-                )
-                .saturating_add(
-                    rules
-                        .creature_requirements
-                        .iter()
-                        .filter(|row| row.require_attack && row.blocker == recipient)
-                        .take(LIMIT)
-                        .count(),
-                )
                 .min(LIMIT)
         });
-        // Each distinct goader also requires an attack on any legal defender.
-        let goads = self.state.roles.as_ref().map_or(0, |roles| {
-            roles
-                .source_linked_effects
-                .iter()
-                .filter(|row| {
-                    row.kind == SourceLinkedEffectKind::Goad && row.recipient == recipient
-                })
-                .take(LIMIT - this_combat)
-                .count()
-        });
-        let this_combat = this_combat + goads;
+        let individual = if self.state.roles.is_some() || self.state.combat_rules.is_some() {
+            ability_evaluation::static_combat_requirements(self)
+                .individual
+                .get(linear::identity(Some(recipient)))
+                .copied()
+                .unwrap_or(0)
+        } else {
+            0
+        };
+        let this_combat = this_combat.saturating_add(individual).min(LIMIT);
         if this_combat == LIMIT {
             return this_combat;
         }
@@ -1554,15 +1560,53 @@ impl Game {
         // requirements. Rank the actual requirements before limiting either
         // the suggested choices or the assignment search. The stable radix
         // order keeps battlefield order within each tied score.
-        if self.has_exclusive_attacker(actor) {
+        if self.has_exclusive_attacker(actor)
+            && preferred_attackers
+                .iter()
+                .any(|rows| rows.len() > combat_menu::CLASSES / 2)
+        {
+            let (player_tax, walker_tax) = self.attack_controller_taxes(actor.other());
+            let preference = self.player_attack_preference(actor);
+            let player = CombatDefender::Player(actor.other());
+            // Multiple effects may point to the same walker. A single
+            // attacker can satisfy only one destination's requirements.
+            let mut pairs = linear::IdMap::<usize>::default();
+            let mut best_walker = linear::IdMap::<usize>::default();
+            if walker_tax == 0 {
+                for row in self.active_planeswalker_attack_requirements() {
+                    let card = row.attacker.card;
+                    let defender = row.defender;
+                    if self.object_ref(card) != row.attacker
+                        || self.object_ref(defender.card) != defender
+                        || !self.on_battlefield(defender.card)
+                        || self.state.objects[defender.card as usize].controller != actor.other()
+                        || query.kinds(defender.card) & PLANESWALKER_KIND == 0
+                        || !self.can_attack_defender(card, CombatDefender::Planeswalker(defender))
+                    {
+                        continue;
+                    }
+                    let pair = (u128::from(card) << 64) | u128::from(defender.card);
+                    let score = pairs.entry(pair);
+                    *score += 1;
+                    let best = best_walker.entry(u128::from(card));
+                    *best = (*best).max(*score);
+                }
+            }
             for preferred in &mut preferred_attackers {
                 if preferred.len() <= combat_menu::CLASSES / 2 {
                     continue;
                 }
                 let mut scored = Vec::with_capacity(preferred.len());
                 for &card in legality_work::rows(preferred) {
+                    let toward_player = if player_tax == 0 && self.can_attack_defender(card, player)
+                    {
+                        preference + self.player_attack_requirement_count(card)
+                    } else {
+                        0
+                    };
+                    let toward_walker = best_walker.get(u128::from(card)).copied().unwrap_or(0);
                     let count = self.attack_requirement_count::<{ usize::MAX }>(card)
-                        + self.player_attack_requirement_count(card);
+                        + toward_player.max(toward_walker);
                     let free = !self.has_source_attack_cost(card);
                     scored.push((card, free, count));
                 }
