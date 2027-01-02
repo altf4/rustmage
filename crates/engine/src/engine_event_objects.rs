@@ -1459,7 +1459,7 @@ impl Game {
             self.grant_keyword_effects(
                 &recipients,
                 item.source.or_rollback("sacrificed attachment").object,
-                bonus.keywords,
+                item.words().keywords(bonus.keywords),
             );
         }
     }

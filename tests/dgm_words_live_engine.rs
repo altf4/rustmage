@@ -157,3 +157,173 @@ fn the_reanimated_zombies_added_color_is_fixed_when_the_ability_resolves() {
     g.finish_cleanup();
     assert_eq!(g.object_view(bear).colors, colors::GREEN | colors::BLUE);
 }
+
+#[test]
+fn animated_lands_change_their_form_color_but_keep_the_same_mana_cost_and_grants() {
+    let _rules = rules();
+    for (name, cost, from, colors, size) in [
+        (
+            "Wandering Fumarole",
+            [0, 1, 0, 1, 0, 2],
+            ChoiceColor::Blue,
+            colors::WHITE | colors::RED,
+            (1, 4),
+        ),
+        (
+            "Hissing Quagmire",
+            [0, 0, 1, 0, 1, 1],
+            ChoiceColor::Green,
+            colors::WHITE | colors::BLACK,
+            (2, 2),
+        ),
+    ] {
+        let mut g = scenario(P);
+        let land = put(&mut g, P, name, Zone::Battlefield);
+        replace_color(&mut g, land, from, ChoiceColor::White);
+        assert_eq!(g.object_view(land).colors, 0);
+        g.state.players[0].mana = cost;
+        branch(&mut g, activation(land, 1));
+        pay_if_pending(&mut g);
+        settle(&mut g);
+        assert_eq!(g.state.players[0].mana, [0; 6]);
+        assert_eq!(g.object_view(land).colors, colors);
+        assert_eq!(stats(&g, land), size);
+        if name == "Wandering Fumarole" {
+            let origin = g.object_ref(land);
+            let flip = g.legal_actions().into_iter().find(|a| {
+                matches!(a, Action::AnnounceSelfGrantedAbility { source, .. } if *source == origin)
+            }).unwrap();
+            branch(&mut g, flip);
+            pay_if_pending(&mut g);
+            settle(&mut g);
+            assert_eq!(stats(&g, land), (4, 1));
+        } else {
+            assert!(g.keywords(land).contains(Keywords::DEATHTOUCH));
+        }
+        g.state.step = Step::Cleanup;
+        g.finish_cleanup();
+        assert_eq!(g.object_view(land).colors, 0);
+        assert!(!g.is_creature(land));
+    }
+}
+
+#[test]
+fn ratadrabik_changes_only_the_added_color_and_preserves_the_models_copiable_colors() {
+    let _rules = rules();
+    let mut g = scenario(P);
+    let source = put(&mut g, P, "Ratadrabik of Urborg", Zone::Battlefield);
+    let hero = put(&mut g, P, "Hajar, Loyal Bodyguard", Zone::Battlefield);
+    replace_color(&mut g, source, ChoiceColor::Black, ChoiceColor::Blue);
+    replace_color(&mut g, source, ChoiceColor::Red, ChoiceColor::White);
+    g.move_object(hero, Zone::Graveyard);
+    g.prepare_triggers();
+    assert_eq!(g.state.stack.len(), 1);
+    g.move_object(source, Zone::Exile);
+    settle(&mut g);
+    let token = g.controlled_token_ids(P).next().unwrap();
+    assert_eq!(
+        g.object_view(token).colors,
+        colors::RED | colors::GREEN | colors::BLUE
+    );
+    assert!(g.has_subtype(token, "Zombie"));
+    assert!(!g.object_view(token).is_legendary());
+    assert_eq!(stats(&g, token), (2, 2));
+}
+
+#[test]
+fn sacrificed_crown_spreads_its_changed_protection_through_its_activation() {
+    let _rules = rules();
+    let mut g = scenario(P);
+    let host = put(&mut g, P, "Bear Cub", Zone::Battlefield);
+    let other = put(&mut g, Q, "Grizzly Bears", Zone::Battlefield);
+    let aura = enchant(&mut g, "Crown of Awe", host);
+    replace_color(&mut g, aura, ChoiceColor::Red, ChoiceColor::Blue);
+    let expected = colors::BLACK | colors::BLUE;
+    assert_eq!(g.keywords(host).protection_colors(), expected);
+    assert_eq!(g.keywords(other).protection_colors(), 0);
+    branch(&mut g, activation(aura, 0));
+    pay_if_pending(&mut g);
+    assert_eq!(g.object_view(aura).zone, Zone::Graveyard);
+    settle(&mut g);
+    for id in [host, other] {
+        assert_eq!(g.keywords(id).protection_colors(), expected);
+    }
+    g.state.step = Step::Cleanup;
+    g.finish_cleanup();
+    for id in [host, other] {
+        assert_eq!(g.keywords(id).protection_colors(), 0);
+    }
+}
+
+#[test]
+fn loyalty_abilities_apply_changed_words_to_elks_and_spirit_copies() {
+    let _rules = rules();
+    for (name, ability, from) in [
+        ("Oko, Thief of Crowns", 1, ChoiceColor::Green),
+        ("Kaya, Intangible Slayer", 2, ChoiceColor::White),
+    ] {
+        let mut g = scenario(P);
+        let walker = put(&mut g, P, name, Zone::Hand);
+        cast(&mut g, walker, None);
+        settle(&mut g);
+        let target = put(&mut g, Q, "Hill Giant", Zone::Battlefield);
+        replace_color(&mut g, walker, from, ChoiceColor::Blue);
+        branch(&mut g, activation(walker, ability));
+        aim(&mut g, Target::Card(target));
+        pay_if_pending(&mut g);
+        settle(&mut g);
+        if from == ChoiceColor::Green {
+            assert_eq!(g.object_view(target).colors, colors::BLUE);
+            assert!(g.has_subtype(target, "Elk"));
+            assert_eq!(stats(&g, target), (3, 3));
+        } else {
+            assert_eq!(g.object_view(target).zone, Zone::Exile);
+            let token = g.controlled_token_ids(P).next().unwrap();
+            assert_eq!(g.object_view(token).colors, colors::BLUE);
+            assert!(g.has_subtype(token, "Spirit"));
+            assert_eq!(stats(&g, token), (1, 1));
+        }
+    }
+}
+
+#[test]
+fn ardyn_sets_a_changed_demon_color_on_the_exiled_creatures_copy() {
+    let _rules = rules();
+    let mut g = scenario(P);
+    let source = put(&mut g, P, "Ardyn, the Usurper", Zone::Battlefield);
+    let bear = put(&mut g, Q, "Bear Cub", Zone::Graveyard);
+    replace_color(&mut g, source, ChoiceColor::Black, ChoiceColor::Red);
+    crate::flows::checkpoint(&mut g, crate::target_card(bear));
+    aim(&mut g, Target::Card(bear));
+    settle(&mut g);
+    assert_eq!(g.object_view(bear).zone, Zone::Exile);
+    let token = g.controlled_token_ids(P).next().unwrap();
+    assert_eq!(g.object_view(token).colors, colors::RED);
+    assert!(g.has_subtype(token, "Demon"));
+    assert_eq!(stats(&g, token), (5, 5));
+}
+
+#[test]
+fn hedge_whisperers_changed_land_animation_persists_while_it_remains_tapped() {
+    let _rules = rules();
+    let mut g = scenario(P);
+    let source = put(&mut g, P, "Hedge Whisperer", Zone::Battlefield);
+    let mountain = put(&mut g, P, "Mountain", Zone::Battlefield);
+    let evidence = put(&mut g, P, "Hill Giant", Zone::Graveyard);
+    replace_color(&mut g, source, ChoiceColor::Green, ChoiceColor::Blue);
+    branch(&mut g, activation(source, 0));
+    aim(&mut g, Target::Card(mountain));
+    let object = g.object_ref(evidence);
+    act(&mut g, Action::ChooseEvidence { object });
+    act(&mut g, Action::FinishEvidence);
+    pay(&mut g);
+    settle(&mut g);
+    assert!(g.object_view(source).tapped);
+    assert_eq!(g.object_view(mountain).colors, colors::BLUE);
+    assert_eq!(stats(&g, mountain), (5, 5));
+    g.state.step = Step::Cleanup;
+    g.finish_cleanup();
+    assert_eq!(g.object_view(mountain).colors, colors::BLUE);
+    g.move_object(source, Zone::Hand);
+    assert_eq!(g.object_view(mountain).colors, 0);
+}

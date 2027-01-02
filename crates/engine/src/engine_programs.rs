@@ -15610,7 +15610,7 @@ impl Game {
                     if let Some(recipe) = self.recipe_for_subject(&item, Subject::Targets) {
                         self.stage_copy_creation(
                             item.controller,
-                            recipe.with_creature_form(subtype, colors, base),
+                            recipe.with_creature_form(subtype, item.words().colors(colors), base),
                             1,
                         );
                     }
@@ -15818,7 +15818,12 @@ impl Game {
                     base,
                     color,
                     subtype,
-                } => self.exile_and_copy_creature_as(&item, base, color, subtype),
+                } => self.exile_and_copy_creature_as(
+                    &item,
+                    base,
+                    item.words().color(color),
+                    subtype,
+                ),
                 Instruction::ExileTargetRememberSpiritCopy => {
                     self.exile_target_remember_spirit_copy(&item);
                 }
@@ -16831,6 +16836,7 @@ impl Game {
                             .capacity("creature form base exhausted");
                         spec.base = Some((size, size));
                     }
+                    let colors = colors.map(|mask| item.words().colors(mask));
                     self.change_subject_form(&item, subject, mode, spec, colors);
                 }
                 Instruction::BecomeLegendaryEquipment {
@@ -16842,7 +16848,9 @@ impl Game {
                 Instruction::AnimateSourceColoredWithAbility { spec, kind, .. }
                 | Instruction::AnimateSourceWithAbility { spec, kind } => {
                     let colors = match instruction {
-                        Instruction::AnimateSourceColoredWithAbility { colors, .. } => Some(colors),
+                        Instruction::AnimateSourceColoredWithAbility { colors, .. } => {
+                            Some(item.words().colors(colors))
+                        }
                         _ => None,
                     };
                     if let Some(form) = self.animate_source_form(&item, *spec, colors) {
@@ -16906,7 +16914,7 @@ impl Game {
                         keywords,
                         duration: crate::cards::AnimationDuration::Permanent,
                     },
-                    Some(colors),
+                    Some(item.words().colors(colors)),
                 ),
                 Instruction::AnimateArtifactTargetsWhileSourceTapped { base } => self
                     .animate_targets_while_source_tapped(
@@ -16925,7 +16933,12 @@ impl Game {
                     creature_types,
                     base,
                 } => {
-                    self.replace_targets_without_abilities(&item, color, creature_types, base);
+                    self.replace_targets_without_abilities(
+                        &item,
+                        item.words().color(color),
+                        creature_types,
+                        base,
+                    );
                 }
                 Instruction::AnimateNoncreatureTargets(spec) => {
                     self.animate_noncreature_targets(&item, spec)
