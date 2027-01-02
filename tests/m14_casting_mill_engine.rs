@@ -223,7 +223,7 @@ fn public_mill_offers_index_hidden_replacements_once_and_retain_batch_order() {
             g.remember_face_down_exile(hidden, 0, None);
             batch.push(hidden);
         }
-        g.state.active_resolution_mut().milled = batch.into();
+        g.state.resolving.as_mut().unwrap().milled = batch.into();
         g.finish_resolution_free_casts();
         let meter = g.clone();
         Game::limit_next_legality_check(32 * n);
