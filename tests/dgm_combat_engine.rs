@@ -1047,6 +1047,13 @@ fn a_specific_defender_requirement_identifies_the_best_lone_attacker() {
             next_controller_turn: Some(turn),
             first_declaration_reached: true,
         });
+    // The empty declaration has no cost. An alternative attack may
+    // still carry a tax, even when required to attack this walker.
+    let mut taxed = g.clone();
+    put(&mut taxed, Q, "Baird, Steward of Argive", Zone::Battlefield);
+    attackers(&mut taxed);
+    branch(&mut taxed, Action::FinishAttackers);
+
     attackers(&mut g);
     reject(&mut g, attack(volunteers[0]));
     reject(&mut g, attack(sole));
