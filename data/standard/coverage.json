@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "d804ed3b74822c721ae6074af6be9079108e7c09c5dfd10cd1bca8000a437200",
+  "catalogue_version": "451c4588159898b0fd386f637e786456e06730a8d399e3a88c7e5055ebb008fe",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 18620,
+  "implemented_total": 18637,
   "token_definitions": 499,
   "emblem_definitions": 72,
   "adventure_definitions": 116,
@@ -149026,8 +149026,8 @@
     {
       "name": "Down // Dirty",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dgm/down_dirty.rs",
       "set": "dgm"
     },
@@ -149058,8 +149058,8 @@
     {
       "name": "Far // Away",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dgm/far_away.rs",
       "set": "dgm"
     },
@@ -149074,8 +149074,8 @@
     {
       "name": "Flesh // Blood",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dgm/flesh_blood.rs",
       "set": "dgm"
     },
@@ -149098,8 +149098,8 @@
     {
       "name": "Give // Take",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dgm/give_take.rs",
       "set": "dgm"
     },
@@ -149194,8 +149194,8 @@
     {
       "name": "Lyev Decree",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dgm/lyev_decree.rs",
       "set": "dgm"
     },
@@ -149218,8 +149218,8 @@
     {
       "name": "Melek, Izzet Paragon",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dgm/melek_izzet_paragon.rs",
       "set": "dgm"
     },
@@ -149250,8 +149250,8 @@
     {
       "name": "Notion Thief",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dgm/notion_thief.rs",
       "set": "dgm"
     },
@@ -149266,8 +149266,8 @@
     {
       "name": "Plasm Capture",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dgm/plasm_capture.rs",
       "set": "dgm"
     },
@@ -149298,8 +149298,8 @@
     {
       "name": "Progenitor Mimic",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dgm/progenitor_mimic.rs",
       "set": "dgm"
     },
@@ -149354,16 +149354,16 @@
     {
       "name": "Reap Intellect",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dgm/reap_intellect.rs",
       "set": "dgm"
     },
     {
       "name": "Render Silent",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dgm/render_silent.rs",
       "set": "dgm"
     },
@@ -149378,8 +149378,8 @@
     {
       "name": "Renounce the Guilds",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dgm/renounce_the_guilds.rs",
       "set": "dgm"
     },
@@ -149434,8 +149434,8 @@
     {
       "name": "Scion of Vitu-Ghazi",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dgm/scion_of_vitu_ghazi.rs",
       "set": "dgm"
     },
@@ -149450,8 +149450,8 @@
     {
       "name": "Sin Collector",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dgm/sin_collector.rs",
       "set": "dgm"
     },
@@ -149466,8 +149466,8 @@
     {
       "name": "Sire of Insanity",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dgm/sire_of_insanity.rs",
       "set": "dgm"
     },
@@ -149482,8 +149482,8 @@
     {
       "name": "Species Gorger",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dgm/species_gorger.rs",
       "set": "dgm"
     },
@@ -149570,8 +149570,8 @@
     {
       "name": "Wake the Reflections",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dgm/wake_the_reflections.rs",
       "set": "dgm"
     },
