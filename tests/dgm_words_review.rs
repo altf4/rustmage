@@ -207,3 +207,203 @@ fn a_changed_color_on_an_aura_is_used_to_preview_the_proposed_face_up_creature()
         }
     }
 }
+
+fn switch_land(g: &mut Game, id: CardId, from: BasicLandType, to: BasicLandType) {
+    change(g, id);
+    branch(g, Action::ReplaceLandWord { from, to });
+}
+
+#[test]
+fn a_changed_symbol_counter_and_its_tokens_use_the_same_color() {
+    let _rules = rules();
+    let mut g = scenario(P);
+    let namor = put(&mut g, P, "Namor the Sub-Mariner", Battlefield);
+    replace(&mut g, namor, ChoiceColor::Blue, ChoiceColor::Red);
+    let spell = put(&mut g, P, "Lava Axe", Hand);
+    cast(&mut g, spell, Some(Target::Player(Q)));
+    settle(&mut g);
+    let merfolk = g
+        .observe(P)
+        .objects
+        .into_iter()
+        .filter(|o| o.is_token() && o.zone == Battlefield && o.has_subtype("Merfolk"))
+        .map(|o| o.colors)
+        .collect::<Vec<_>>();
+    assert_eq!(merfolk, [colors::RED]);
+}
+
+#[test]
+fn an_exiled_nursery_protects_islands_and_treefolk_without_protecting_forests() {
+    let _rules = rules();
+    let mut g = scenario(P);
+    let forest = put(&mut g, P, "Forest", Battlefield);
+    let island = put(&mut g, P, "Island", Battlefield);
+    let treefolk = put(&mut g, P, "Magnigoth Sentry", Battlefield);
+    let nursery = put(&mut g, P, "Sapling Nursery", Battlefield);
+    switch_land(
+        &mut g,
+        nursery,
+        BasicLandType::Forest,
+        BasicLandType::Island,
+    );
+    branch(&mut g, crate::activation(nursery, 0));
+    pay(&mut g);
+    assert_eq!(g.object_view(nursery).zone, Zone::Exile);
+    settle(&mut g);
+    for (id, expected) in [(forest, false), (island, true), (treefolk, true)] {
+        assert_eq!(
+            g.keywords(id).contains(Keywords::INDESTRUCTIBLE),
+            expected,
+            "{id}"
+        );
+    }
+}
+
+#[test]
+fn an_enchanted_land_uses_the_shrines_current_basic_type_condition() {
+    let _rules = rules();
+    for (land, before, after) in [("Island", 2, 3), ("Mountain", 3, 2)] {
+        let mut g = scenario(P);
+        let goblin = put(&mut g, Q, "Goblin Raider", Battlefield);
+        let recipient = put(&mut g, Q, land, Battlefield);
+        let shrine = put(&mut g, P, "Goblin Shrine", Hand);
+        cast(&mut g, shrine, Some(Target::Card(recipient)));
+        settle(&mut g);
+        assert_eq!(stats(&g, goblin), (before, 2));
+        switch_land(
+            &mut g,
+            shrine,
+            BasicLandType::Mountain,
+            BasicLandType::Island,
+        );
+        assert_eq!(stats(&g, goblin), (after, 2));
+    }
+}
+
+#[test]
+fn a_changed_landfall_condition_checks_the_same_type_after_its_source_leaves() {
+    let _rules = rules();
+    let mut g = scenario(P);
+    let canopy = put(&mut g, P, "Roiling Canopy", Battlefield);
+    let bear = put(&mut g, P, "Bear Cub", Battlefield);
+    let mut lands = vec![];
+    for _ in 0..5 {
+        lands.push(put(&mut g, P, "Island", Battlefield));
+    }
+    switch_land(&mut g, canopy, BasicLandType::Forest, BasicLandType::Island);
+    let sixth = put(&mut g, P, "Island", Hand);
+    branch(&mut g, Action::PlayLand { card: sixth });
+    branch(&mut g, crate::target_card(bear));
+    if g.legal_actions().contains(&Action::FinishTargets) {
+        act(&mut g, Action::FinishTargets);
+    }
+    g.move_object(canopy, Graveyard);
+    let mut short = g.clone();
+    short.move_object(lands[0], Graveyard);
+    settle(&mut short);
+    assert_eq!(stats(&short, bear), (2, 2));
+    settle(&mut g);
+    assert_eq!(stats(&g, bear), (5, 5));
+}
+
+#[test]
+fn a_sized_token_keeps_the_departed_sources_changed_color() {
+    let _rules = rules();
+    let mut g = scenario(P);
+    let vessel = put(&mut g, P, "Unwilling Vessel", Battlefield);
+    g.add_counter(vessel, CounterKind::Possession, 2);
+    replace(&mut g, vessel, ChoiceColor::Blue, ChoiceColor::Red);
+    let spell = put(&mut g, P, "Murder", Hand);
+    cast(&mut g, spell, Some(Target::Card(vessel)));
+    settle(&mut g);
+    let spirit = g
+        .observe(P)
+        .objects
+        .into_iter()
+        .find(|o| o.is_token() && o.has_subtype("Spirit"))
+        .unwrap();
+    assert_eq!(
+        (spirit.power, spirit.toughness, spirit.colors),
+        (2, 2, colors::RED)
+    );
+}
+
+#[test]
+fn a_copy_changes_only_the_colors_described_by_the_exception() {
+    let _rules = rules();
+    for (name, expected) in [
+        ("Grizzly Bears", colors::GREEN | colors::BLUE),
+        ("Hill Giant", colors::RED | colors::BLUE),
+    ] {
+        let mut g = scenario(P);
+        let source = put(&mut g, P, "The Jolly Balloon Man", Battlefield);
+        let creature = put(&mut g, P, name, Battlefield);
+        replace(&mut g, source, ChoiceColor::Red, ChoiceColor::Blue);
+        branch(&mut g, crate::activation(source, 0));
+        branch(&mut g, crate::target_card(creature));
+        if g.legal_actions().contains(&Action::FinishTargets) {
+            act(&mut g, Action::FinishTargets);
+        }
+        crate::pay_if_pending(&mut g);
+        settle(&mut g);
+        let balloon = g
+            .observe(P)
+            .objects
+            .into_iter()
+            .find(|o| o.is_token() && o.has_subtype("Balloon"))
+            .unwrap();
+        assert_eq!(balloon.colors, expected, "{name}");
+    }
+}
+
+#[test]
+fn a_borrowed_discard_filter_reads_the_donor_instead_of_the_recipient() {
+    let _rules = rules();
+    for donor_changed in [true, false] {
+        let mut g = scenario(P);
+        let regulator = put(&mut g, P, "Chandra's Regulator", Battlefield);
+        let fence = put(&mut g, P, "Scheming Fence", Hand);
+        cast(&mut g, fence, None);
+        passes(&mut g);
+        let value = EntryChoiceValue::Object(g.object_ref(regulator));
+        branch(&mut g, Action::ChooseEntryValue { value });
+        settle(&mut g);
+        g.state.objects[fence as usize].summoning_sick = false;
+        switch_land(
+            &mut g,
+            if donor_changed { regulator } else { fence },
+            BasicLandType::Mountain,
+            BasicLandType::Island,
+        );
+        let source = g.object_ref(fence);
+        let slot = g
+            .observe(P)
+            .inherited_abilities
+            .into_iter()
+            .find(|row| {
+                row.source == source && row.donor == g.object_ref(regulator) && row.ability == 0
+            })
+            .unwrap()
+            .slot;
+        let ability = Action::AnnounceInheritedAbility {
+            source,
+            slot,
+            counter_payment: Counters::default(),
+        };
+        g.state.players[0].mana = [0, 0, 0, 0, 0, 1];
+        let (wanted, other) = if donor_changed {
+            ("Island", "Mountain")
+        } else {
+            ("Mountain", "Island")
+        };
+        let land = put(&mut g, P, wanted, Hand);
+        let object = g.object_ref(land);
+        assert!(g.legal_actions().contains(&ability));
+        put(&mut g, P, other, Hand);
+        branch(&mut g, ability);
+        assert_eq!(g.observe(P).additional_cost.unwrap().candidates, [object]);
+        branch(&mut g, Action::ChooseAdditionalCost { object });
+        crate::pay_if_pending(&mut g);
+        assert_eq!(g.object_view(land).zone, Graveyard);
+    }
+}
