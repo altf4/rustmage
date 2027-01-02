@@ -606,6 +606,35 @@ fn required_pairs_beat_a_full_inventory_of_exclusive_attackers_in_either_order()
 }
 
 #[test]
+fn ineligible_creatures_cannot_hide_the_required_attack_behind_them() {
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &SOLO)]);
+    for name in ["Secret Door", "Hill Giant"] {
+        let mut g = scenario(P);
+        for _ in 0..64 {
+            let id = put(&mut g, P, name, Zone::Battlefield);
+            g.state.objects[id as usize].summoning_sick = name == "Hill Giant";
+        }
+        let first = put(&mut g, P, "Bear Cub", Zone::Battlefield);
+        let second = put(&mut g, P, "Bear Cub", Zone::Battlefield);
+        let solo = put(&mut g, P, "Grizzly Bears", Zone::Battlefield);
+        g.state
+            .combat_rules
+            .get_or_insert_with(Default::default)
+            .require_all_attack_until_next_turn[P.index()] = 1;
+        attackers(&mut g);
+        reject(&mut g, attack(solo));
+        assert_eq!(
+            g.legal_actions(),
+            [Action::Concede, attack(first), attack(second)]
+        );
+        branch(&mut g, attack(first));
+        reject(&mut g, Action::FinishAttackers);
+        branch(&mut g, attack(second));
+        branch(&mut g, Action::FinishAttackers);
+    }
+}
+
+#[test]
 fn a_required_singleton_remains_available_after_a_full_group_of_volunteers() {
     let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &SOLO)]);
     let mut g = scenario(P);
