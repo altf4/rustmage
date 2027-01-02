@@ -81,5 +81,8 @@
     "response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
     "oracle_text_sha256": "148d282621d69e948c2f011a6f25f338e45fd1119ffaa9623a1abb2b7d87f080"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "dgm_first_spells_cards::blast_of_genius_needs_a_live_target_before_the_private_draw_and_discard"
+  ]
 }

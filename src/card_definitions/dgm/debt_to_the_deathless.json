@@ -56,5 +56,8 @@
     "response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
     "oracle_text_sha256": "6cb42cdcdeb3759740ee459227eef973d3e576530702bce8f2de2c1c3bdfc588"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "dgm_first_spells_cards::debt_to_the_deathless_gains_the_actual_loss_after_doubling_and_copying_x"
+  ]
 }

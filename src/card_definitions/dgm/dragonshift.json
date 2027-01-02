@@ -91,5 +91,9 @@
     "response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
     "oracle_text_sha256": "313ca474cb99c1b9e2b166dab8e00a9be8818df3d02fac7da8603c92c46a9366"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "dgm_first_spells_cards::dragonshift_preserves_artifacts_and_modifiers_but_overwrites_earlier_abilities",
+    "dgm_first_spells_cards::overloaded_dragonshift_transforms_the_protected_team_at_resolution_without_targeting"
+  ]
 }
