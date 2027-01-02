@@ -184,6 +184,7 @@ pub(super) fn candidate<W: ability_world::CharacteristicWorld + ?Sized>(
         | EntryCopySource::BattlefieldAfterAttacking
         | EntryCopySource::BattlefieldWithEmbalmExceptions
         | EntryCopySource::BattlefieldWithCounters
+        | EntryCopySource::BattlefieldWithTrigger { .. }
         | EntryCopySource::BattlefieldWithXCounters(_)
         | EntryCopySource::BattlefieldWithCreatureCopyBonus { .. }
         | EntryCopySource::BattlefieldWithTypeCounters(_)
@@ -225,6 +226,7 @@ pub(super) fn candidate<W: ability_world::CharacteristicWorld + ?Sized>(
                     | EntryCopySource::BattlefieldAfterAttacking
                     | EntryCopySource::BattlefieldWithEmbalmExceptions
                     | EntryCopySource::BattlefieldWithCounters
+                    | EntryCopySource::BattlefieldWithTrigger { .. }
                     | EntryCopySource::BattlefieldWithXCounters(_)
                     | EntryCopySource::BattlefieldWithCreatureCopyBonus { .. }
                     | EntryCopySource::BattlefieldWithTypeCounters(_)
@@ -260,6 +262,7 @@ pub(super) fn chosen_blueprint<W: ability_world::CharacteristicWorld + ?Sized>(
         EntryCopySource::Battlefield
         | EntryCopySource::BattlefieldAfterAttacking
         | EntryCopySource::BattlefieldWithEmbalmExceptions
+        | EntryCopySource::BattlefieldWithTrigger { .. }
         | EntryCopySource::BattlefieldAtMostManaSpent => (battlefield_recipe(), None, None),
         EntryCopySource::BattlefieldWithCreatureCopyBonus {
             keywords,
@@ -350,6 +353,7 @@ pub(super) fn apply_choice(
             matches!(
                 card.entry_copy_options().source,
                 EntryCopySource::GraveyardLand { .. }
+                    | EntryCopySource::BattlefieldWithTrigger { .. }
                     | EntryCopySource::BattlefieldWithXCounters(_)
                     | EntryCopySource::GraveyardCreatureUnlinked
                     | EntryCopySource::BattlefieldWithControlledCounter(_)
@@ -461,13 +465,27 @@ impl Game {
                 .as_ref()
                 .or_rollback("entry batch")
                 .moves[index];
-            let choice = chosen_blueprint(
+            let definition = movement.before.card;
+            let mut choice = chosen_blueprint(
                 self,
                 movement,
                 object,
                 || self.copiable_recipe(object),
                 |m| self.ghost_entry_preview(m),
             );
+            // Only a committed copy registers a new donor cohort. A second
+            // copy replacement can still displace the entire blueprint.
+            if let EntryCopySource::BattlefieldWithTrigger { ability } =
+                definition.entry_copy_options().source
+            {
+                let template = CopiedTriggerTemplate {
+                    definition,
+                    ability,
+                    kind: CopiedTriggerKind::Program,
+                    cohort: self.next_role_timestamp(),
+                };
+                choice.0 = self.recipe_with_triggers(choice.0, [template]);
+            }
             apply_choice(
                 &mut self
                     .state

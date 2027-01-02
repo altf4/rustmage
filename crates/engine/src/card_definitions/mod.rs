@@ -99,6 +99,17 @@ impl CardRules {
                 self.extras.entry_copy.is_some(),
                 "copy options need an entry copy"
             );
+            if let EntryCopySource::BattlefieldWithTrigger { ability } = copy.source {
+                let slot = ability as usize;
+                assert!(
+                    slot < self.triggers.len()
+                        && matches!(
+                            self.triggers[slot].condition,
+                            TriggerCondition::CopiedTemplate(_)
+                        ),
+                    "entry copy needs a copiable trigger template"
+                );
+            }
             if let EntryCopySource::GraveyardCreature { exile_trigger } = copy.source {
                 let slot = exile_trigger as usize;
                 assert!(

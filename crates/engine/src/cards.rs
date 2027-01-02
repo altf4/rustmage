@@ -5220,6 +5220,10 @@ pub struct EntryCopySpec {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum EntryCopySource {
     Battlefield,
+    /// Add the specified copiable trigger template to the selected blueprint.
+    BattlefieldWithTrigger {
+        ability: u16,
+    },
     /// A battlefield copy keeps the embalm exceptions only for an actual embalmed entrant.
     BattlefieldWithEmbalmExceptions,
     /// Optional copy of a battlefield blueprint if the entrant's controller attacked this turn.
@@ -15682,6 +15686,8 @@ pub enum StepGuard {
     SourcePowerAtLeast(u16),
     SourceCreature,
     SourceNoncreature,
+    /// Token status belongs to the physical object, independent of its copied characteristics.
+    SourceNontoken,
     SourceToughnessAtMost(u16),
     Outlaw,
     Always,
@@ -17551,6 +17557,15 @@ impl TriggeredAbility {
         )
     }
 
+    /// An exception to an as-entry copy. Each inherited instance triggers independently.
+    pub const COPY_EACH_UPKEEP_IF_NONTOKEN: Self = Self::untargeted(
+        TriggerCondition::CopiedTemplate(&TriggerCondition::InterveningIf {
+            guard: StepGuard::SourceNontoken,
+            event: &TriggerCondition::YOUR_UPKEEP,
+        }),
+        &[Instruction::copy_tokens(Subject::Source, 1)],
+    );
+
     pub const fn enters(program: &'static [Instruction]) -> Self {
         Self::untargeted(TriggerCondition::SelfEnters, program)
     }
@@ -17753,6 +17768,17 @@ impl ActivationCost {
             colored: mana.colored,
             mana_component: true,
             ..Self::ZERO
+        }
+    }
+
+    /// Return this exact permanent to its owner's hand while paying for the activation.
+    pub const fn return_source(mana: ManaCost) -> Self {
+        Self {
+            additional: Some(AdditionalCost {
+                kind: EffectChoiceKind::ReturnToHand,
+                filter: SacrificeFilter::SOURCE,
+            }),
+            ..Self::mana(mana)
         }
     }
 

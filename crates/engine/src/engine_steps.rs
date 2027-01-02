@@ -1263,6 +1263,9 @@ impl Game {
                 self.state.active == player && matches!(self.state.step, Step::Main1 | Step::Main2)
             }
             StepGuard::YourCombatPhase => self.attacking_return_combat(player),
+            // The same physical card remains a nontoken if it leaves or changes its
+            // blueprint. The source copy itself follows its exact incarnation and LKI.
+            StepGuard::SourceNontoken => !world.is_token(source.card),
             StepGuard::SourceCreature | StepGuard::SourceNoncreature => {
                 self.on_battlefield(source.card)
                     && self.object_ref(source.card) == source
