@@ -1,2 +1,11 @@
-// Gated Dragon’s Maze catalogue definition.
-pub(in crate::cards) const RULES: CardRules = CardRules::EMPTY;
+pub(in crate::cards) const RULES: CardRules = CardRules {
+    effect: Effect::Permanent,
+    triggers: &[
+        TriggeredAbility::enters(&[Instruction::mill(PlayerSet::Controller, 10)]),
+        TriggeredAbility::untargeted(
+            TriggerCondition::YOUR_UPKEEP,
+            &[Instruction::ReturnRandomGraveyardCardByType],
+        ),
+    ],
+    ..CardRules::EMPTY
+};
