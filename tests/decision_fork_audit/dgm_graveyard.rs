@@ -15,7 +15,6 @@ pub(super) fn exercise(audit: &mut Audit) {
             .start(audit);
         t.resolve("Opt");
         let source = t.id("Hill Giant");
-        let top = t.id("Bear Cub");
         t.announce_ability("Hill Giant", 0);
         t.act(Action::BeginOrderedCosts);
         let costs = t.game().observe(P0).cast_costs.unwrap();
@@ -26,6 +25,7 @@ pub(super) fn exercise(audit: &mut Audit) {
             .position(|row| row.clause == CastCostClause::Mill(4))
             .unwrap() as u16;
         t.act(Action::ChooseCastCost { clause });
+        let top = t.id("Bear Cub");
         assert_eq!(t.game().object_view(top).zone, Zone::Graveyard);
         assert_eq!(t.game().library_card_count(P0), 0);
         t.finish_payment();
