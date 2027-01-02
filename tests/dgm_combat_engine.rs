@@ -720,6 +720,26 @@ fn detained_creatures_share_the_combat_lock_index_for_a_raw_declaration() {
 }
 
 #[test]
+fn ranking_enchanted_attackers_reads_each_aura_once() {
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &SOLO)]);
+    let mut g = scenario(P);
+    let mut cards = vec![];
+    for _ in 0..2048 {
+        let attacker = put(&mut g, P, "Grizzly Bears", Zone::Battlefield);
+        let aura = put(&mut g, P, "Furor of the Bitten", Zone::Battlefield);
+        g.state.objects[aura as usize].attached_to = Some(g.object_ref(attacker));
+        cards.push(attacker);
+    }
+    g.state.step = Step::Attackers;
+    g.state.pending = Pending::Attackers;
+    let expected = std::iter::once(Action::Concede)
+        .chain(cards[..64].iter().copied().map(attack))
+        .collect::<Vec<_>>();
+    Game::limit_next_legality_check(512 * g.state.objects.len());
+    assert_eq!(g.legal_actions(), expected);
+}
+
+#[test]
 fn ranking_many_individual_attack_requirements_uses_one_index() {
     let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &SOLO)]);
     let mut g = scenario(P);
