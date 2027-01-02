@@ -680,6 +680,24 @@ fn an_unrelated_subtype_does_not_hide_the_best_lone_attacker() {
 }
 
 #[test]
+fn ranking_many_individual_attack_requirements_uses_one_index() {
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &SOLO)]);
+    let mut g = scenario(P);
+    g.begin_step(Step::BeginCombat);
+    let cards = (0..1024)
+        .map(|_| put(&mut g, P, "Grizzly Bears", Zone::Battlefield))
+        .collect::<Vec<_>>();
+    let required = cards.iter().map(|&id| g.object_ref(id)).collect::<Vec<_>>();
+    g.require_created_attacks_this_combat(&required);
+    attackers(&mut g);
+    let expected = std::iter::once(Action::Concede)
+        .chain(cards[..64].iter().copied().map(attack))
+        .collect::<Vec<_>>();
+    Game::limit_next_legality_check(512 * g.state.objects.len());
+    assert_eq!(g.legal_actions(), expected);
+}
+
+#[test]
 fn a_specific_defender_requirement_identifies_the_best_lone_attacker() {
     let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &SOLO)]);
     let mut g = scenario(P);
