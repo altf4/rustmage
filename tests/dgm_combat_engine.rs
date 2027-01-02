@@ -653,6 +653,28 @@ fn a_required_singleton_remains_available_after_a_full_group_of_volunteers() {
 }
 
 #[test]
+fn a_subtype_requirement_cannot_displace_late_required_teammates() {
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &SOLO)]);
+    let mut g = scenario(P);
+    put(&mut g, P, "Skeletal Swarming", Zone::Battlefield);
+    for _ in 0..64 {
+        put(&mut g, P, "Bear Cub", Zone::Battlefield);
+    }
+    let solo = put(&mut g, P, "Grizzly Bears", Zone::Battlefield);
+    g.begin_step(Step::BeginCombat);
+    let first = put(&mut g, P, "Bear Cub", Zone::Battlefield);
+    let second = put(&mut g, P, "Bear Cub", Zone::Battlefield);
+    g.require_created_attacks_this_combat(&[g.object_ref(first), g.object_ref(second)]);
+    attackers(&mut g);
+    reject(&mut g, Action::FinishAttackers);
+    reject(&mut g, attack(solo));
+    branch(&mut g, attack(first));
+    reject(&mut g, Action::FinishAttackers);
+    branch(&mut g, attack(second));
+    branch(&mut g, Action::FinishAttackers);
+}
+
+#[test]
 fn an_unrelated_subtype_does_not_hide_the_best_lone_attacker() {
     check_stronger_lone_attacker("Skeletal Swarming");
 }

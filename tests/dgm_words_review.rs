@@ -357,6 +357,79 @@ fn a_copy_changes_only_the_colors_described_by_the_exception() {
 }
 
 #[test]
+fn a_sacrifice_condition_creates_the_beast_in_the_walkers_changed_color() {
+    let _rules = rules();
+    let mut g = scenario(P);
+    let walker = put(&mut g, P, "Garruk, Veiled Butcher", Battlefield);
+    g.add_counter(walker, CounterKind::Loyalty, 5);
+    let cub = put(&mut g, P, "Bear Cub", Battlefield);
+    replace(&mut g, walker, ChoiceColor::Green, ChoiceColor::Blue);
+    branch(&mut g, crate::activation(walker, 1));
+    crate::pay_if_pending(&mut g);
+    passes(&mut g);
+    let object = g.object_ref(cub);
+    if g.legal_actions().contains(&Action::Sacrifice { object }) {
+        branch(&mut g, Action::Sacrifice { object });
+    }
+    settle(&mut g);
+    assert_eq!(g.object_view(cub).zone, Graveyard);
+    let beast = g
+        .observe(Q)
+        .objects
+        .into_iter()
+        .find(|o| o.is_token() && o.has_subtype("Beast"))
+        .unwrap();
+    assert_eq!(
+        (beast.power, beast.toughness, beast.colors),
+        (4, 4, colors::BLUE)
+    );
+}
+
+#[test]
+fn a_token_with_copied_triggers_uses_the_creating_book_for_its_color() {
+    let _rules = rules();
+    let mut g = scenario(P);
+    let book = put(&mut g, P, "The Book of Vile Darkness", Battlefield);
+    let eye = put(&mut g, P, "Eye of Vecna", Battlefield);
+    let hand = put(&mut g, P, "Hand of Vecna", Battlefield);
+    replace(&mut g, book, ChoiceColor::Black, ChoiceColor::White);
+    branch(&mut g, crate::activation(book, 0));
+    if g.legal_actions().contains(&Action::BeginOrderedCosts) {
+        act(&mut g, Action::BeginOrderedCosts);
+    }
+    if matches!(g.state.pending, Pending::CastCosts { .. }) {
+        let costs = g.observe(P).cast_costs.unwrap();
+        let clause = costs
+            .clauses
+            .iter()
+            .position(|row| row.clause == CastCostClause::Additional)
+            .unwrap() as u16;
+        act(&mut g, Action::ChooseCastCost { clause });
+    }
+    for id in [eye, hand] {
+        let object = g.object_ref(id);
+        branch(&mut g, Action::ChooseAdditionalCost { object });
+    }
+    while g.state.announcing.is_some() {
+        choose(&mut g, |action| {
+            matches!(
+                action,
+                Action::ChooseCastCost { .. } | Action::PayCosts { .. }
+            )
+        });
+    }
+    settle(&mut g);
+    assert_eq!(g.object_view(book).zone, Zone::Exile);
+    let token = g
+        .observe(Q)
+        .objects
+        .into_iter()
+        .find(|o| o.is_token() && o.name == "Vecna")
+        .unwrap();
+    assert_eq!(token.colors, colors::WHITE);
+}
+
+#[test]
 fn a_borrowed_discard_filter_reads_the_donor_instead_of_the_recipient() {
     let _rules = rules();
     for (donor_changed, color) in [(true, false), (false, false), (true, true), (false, true)] {
