@@ -81,10 +81,14 @@
     "response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
     "oracle_text_sha256": "3bddb36c2919dc519960013731dd29dd551e8472129ebd914d8ed19ea5f04b70"
   },
-  "complete": false,
+  "complete": true,
   "oracle_face": {
     "oracle_id": "41841bbf-1c51-494b-b299-c997cce88e44",
     "index": 0,
     "sha256": "f51bbeb0db7abf36b6edccbf6799bbea7597afb62b9b0e988eaa4282460ef33d"
-  }
+  },
+  "rules_tests": [
+    "dgm_split_effects_cards::turn_preserves_artifact_counters_and_modifiers_and_allows_a_later_grant",
+    "dgm_split_effects_cards::burn_hits_players_or_a_newly_vulnerable_weird_and_leaves_pending_triggers_intact"
+  ]
 }

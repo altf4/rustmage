@@ -66,10 +66,13 @@
     "response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
     "oracle_text_sha256": "03a45b5041ee05ee8b7c8da12802c630da086404ed064b03600ef0491dd05eba"
   },
-  "complete": false,
+  "complete": true,
   "oracle_face": {
     "oracle_id": "97759579-b676-46e8-b566-fcad10751920",
     "index": 0,
     "sha256": "86ad705f78c5f27c13138b1dc73680c3db3790982f32a772f297573e3d0ad52b"
-  }
+  },
+  "rules_tests": [
+    "dgm_split_effects_cards::trouble_counts_its_own_target_after_toil_and_draw_limits"
+  ]
 }

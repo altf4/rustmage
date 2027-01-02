@@ -80,5 +80,9 @@
     "source_page": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
     "response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "dgm_split_effects_cards::turn_preserves_artifact_counters_and_modifiers_and_allows_a_later_grant",
+    "dgm_split_effects_cards::burn_hits_players_or_a_newly_vulnerable_weird_and_leaves_pending_triggers_intact"
+  ]
 }

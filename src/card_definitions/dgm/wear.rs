@@ -1,2 +1,8 @@
-// Gated Dragon’s Maze catalogue definition.
-pub(in crate::cards) const RULES: CardRules = CardRules::EMPTY;
+pub(in crate::cards) const RULES: CardRules = CardRules {
+    effect: Effect::Spell(one(TargetRule::ARTIFACT), &[Instruction::DESTROY]),
+    extras: &CardExtras {
+        split_parent: Some(Card::from_catalogue_id(20081)),
+        ..CardExtras::EMPTY
+    },
+    ..CardRules::EMPTY
+};

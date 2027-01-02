@@ -56,10 +56,13 @@
     "response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
     "oracle_text_sha256": "6b33eb1cb993fc772feb601b24ba435075d13f59f4b736b5876a27c611da2dc1"
   },
-  "complete": false,
+  "complete": true,
   "oracle_face": {
     "oracle_id": "2e0cd5a5-3aee-4b32-873a-e5a40bfba3e9",
     "index": 1,
     "sha256": "0c1522dce771c7574719ce90624f79095c8399c00c5dca02e842fc865e3ec059"
-  }
+  },
+  "rules_tests": [
+    "dgm_split_effects_cards::protect_and_serve_can_combine_on_one_creature_or_resolve_on_one_survivor"
+  ]
 }

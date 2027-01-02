@@ -61,10 +61,14 @@
     "response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
     "oracle_text_sha256": "ee91fff1399b88c25872bd9a994f56a615c55e18451493e4337561d2e761a560"
   },
-  "complete": false,
+  "complete": true,
   "oracle_face": {
     "oracle_id": "9842734c-1eac-4509-a731-4c22017ae586",
     "index": 1,
     "sha256": "f0c492ba630a9a2d545b2ad4cd918953b2f1a9688cbaaa7874d8274d46506143"
-  }
+  },
+  "rules_tests": [
+    "dgm_split_effects_cards::wear_and_tear_destroy_separate_types_and_a_single_shielded_dual_type_twice",
+    "dgm_split_effects_cards::wear_and_tear_reject_reversed_roles"
+  ]
 }

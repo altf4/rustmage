@@ -81,10 +81,13 @@
     "response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
     "oracle_text_sha256": "f3b29af0539cad11460d8de73dc021242962f10676e3d6ca263a2f178b1029e2"
   },
-  "complete": false,
+  "complete": true,
   "oracle_face": {
     "oracle_id": "44c7c6bb-2592-4d7c-8485-1815093e70be",
     "index": 1,
     "sha256": "797a87cf2b39f3b56ad22489c99eb36d83f483c9c889de22600220f2e7e255f1"
-  }
+  },
+  "rules_tests": [
+    "dgm_split_effects_cards::ready_and_willing_grant_their_abilities_even_if_stun_prevents_untapping"
+  ]
 }
