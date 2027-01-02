@@ -101,6 +101,26 @@ impl TextChanges {
         subtype
     }
 
+    pub(super) fn sacrifice_filter(self, mut filter: SacrificeFilter) -> SacrificeFilter {
+        filter.subtype = filter.subtype.map(|kind| self.subtype(kind));
+        filter.additional_subtype = filter.additional_subtype.map(|kind| self.subtype(kind));
+        filter.keywords = self.keywords(filter.keywords);
+        filter
+    }
+
+    /// Bind these words when reading the activated template. Funding, the choice
+    /// and payment must all use the same color, even for a borrowed ability.
+    /// The cards being exiled keep their actual printed mana symbols.
+    pub(super) fn activation_additional_cost(self, mut cost: AdditionalCost) -> AdditionalCost {
+        if !self.is_empty() {
+            cost.filter = self.sacrifice_filter(cost.filter);
+            if let EffectChoiceKind::ExileGraveyardSymbols { color, .. } = &mut cost.kind {
+                *color = self.color(*color);
+            }
+        }
+        cost
+    }
+
     pub(super) fn milled_filter(self, filter: MilledFilter) -> MilledFilter {
         match filter {
             MilledFilter::SubtypeOrKindsAtMost {

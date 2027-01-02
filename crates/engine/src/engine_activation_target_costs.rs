@@ -562,8 +562,14 @@ impl Game {
                 }
             }
         }
+        // This fast path precedes the announcement. Acquired abilities use
+        // their own packet and its donor's words in the full proposal path.
+        let additional = ability
+            .cost
+            .additional
+            .map(|cost| self.text_at(*source).activation_additional_cost(cost));
         if !Self::activation_target_sensitive(*definition, *index) {
-            return self.activation_can_fund(goal, ability.cost.additional);
+            return self.activation_can_fund(goal, additional);
         }
         let Some(spec) = plan.single() else {
             return false;
@@ -586,7 +592,7 @@ impl Game {
                 let mut proposal = goal.clone();
                 proposal.required = total.colored;
                 proposal.generic = total.generic;
-                self.activation_can_fund(proposal, ability.cost.additional)
+                self.activation_can_fund(proposal, additional)
             },
         )
     }

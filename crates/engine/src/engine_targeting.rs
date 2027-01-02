@@ -842,7 +842,7 @@ impl Announcement {
                         }
                         _ => {}
                     }
-                    Some(cost)
+                    Some(self.item.words().activation_additional_cost(cost))
                 }),
             StackKind::TriggeredAbility { .. }
             | StackKind::DecayedAttack

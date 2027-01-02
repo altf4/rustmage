@@ -2057,7 +2057,7 @@ impl Game {
                 | EffectChoiceKind::ReturnToHand
         ));
         let mut choice = EffectChoice {
-            filter,
+            filter: item.words().sacrifice_filter(filter),
             ..EffectChoice::for_item(item, kind, 0)
         };
         // Freeze all quotas before choices or replacements can move anything.
@@ -3701,7 +3701,7 @@ impl Game {
                 .object
         };
         let mut choice = EffectChoice {
-            filter,
+            filter: item.words().sacrifice_filter(filter),
             discard_mana_value_life,
             skip_to: optional_skip.map(|skip| pc.checked_add(skip).or_rollback("program offset")),
             ..EffectChoice::new(source, kind, amount)
