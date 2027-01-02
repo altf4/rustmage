@@ -7,6 +7,8 @@ mod flows;
 mod forks;
 mod support;
 
+mod m14_black_red_reprint_black;
+mod m14_black_red_reprint_red;
 mod m14_casting_grants_engine;
 mod m14_casting_hand_engine;
 mod m14_casting_imprint_engine;
