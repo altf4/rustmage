@@ -2460,7 +2460,8 @@ pub(super) trait CharacteristicWorld {
             .any(|provider| {
                 let source = self.object(provider);
                 let definition = self.definition(provider);
-                source.zone == Zone::Battlefield
+                (source.zone == Zone::Battlefield
+                    || source.zone == Zone::Command && source.card.is_emblem())
                     && definition.static_fragments().any(|fragment| {
                         (source.controller == recipient.controller
                             || matches!(
