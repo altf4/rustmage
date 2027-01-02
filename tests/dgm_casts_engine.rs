@@ -195,8 +195,15 @@ fn own_library_trigger_copies_the_paid_method_even_with_an_independent_permissio
     let hand = put(&mut g, P, "Shock", Zone::Hand);
     let next = put(&mut g, P, "Divination", Zone::Library);
     let top = put(&mut g, P, "Shock", Zone::Library);
-    let known = |game: &Game| game.observe(Q).known_library_top[0].map(|view| view.object);
-    assert_eq!(known(&g), Some(g.object_ref(top)));
+    let known = |game: &Game, viewer| {
+        game.observe(viewer).known_library_top[0].map(|view| (view.object, view.card))
+    };
+    // The opponent sees the revealed face without the private slot identity.
+    assert_eq!(
+        known(&g, Q),
+        Some((RevealedLibraryCard::FACE_ONLY, Card::Shock))
+    );
+    assert_eq!(known(&g, P), Some((g.object_ref(top), Card::Shock)));
     let mut hand_cast = g.clone();
     act(&mut hand_cast, overload(hand));
     pay(&mut hand_cast);
@@ -222,10 +229,15 @@ fn own_library_trigger_copies_the_paid_method_even_with_an_independent_permissio
     assert_eq!(stats(&targeted, watcher), (4, 3));
 
     branch(&mut g, overload(top));
-    assert_eq!(known(&g), None);
+    assert_eq!(known(&g, Q), None);
+    assert_eq!(known(&g, P), None);
     assert!(!g.observe(Q).objects.iter().any(|o| o.id == next));
     pay(&mut g);
-    assert_eq!(known(&g), Some(g.object_ref(next)));
+    assert_eq!(
+        known(&g, Q),
+        Some((RevealedLibraryCard::FACE_ONLY, Card::Divination))
+    );
+    assert_eq!(known(&g, P), Some((g.object_ref(next), Card::Divination)));
     assert_eq!(g.state.stack.len(), 2);
     assert_eq!(g.state.stack[0].cast.unwrap().origin, Zone::Library);
     let mut countered = g.clone();

@@ -336,6 +336,8 @@ fn during_resolution_the_mana_value_budget_sees_the_proposed_spell() {
         let card = spawn(&mut g, P, SPLIT, Zone::Hand);
         let object = g.object_ref(card);
         let source = spawn(&mut g, P, spell, Zone::Hand);
+        // Ice still needs a permanent target when its mana cost is waived.
+        put(&mut g, Q, "Island", Zone::Battlefield);
         cast(&mut g, source, None);
         passes(&mut g);
         assert!(g.observe(Q).resolution_free_casts.is_none());
@@ -426,9 +428,8 @@ fn four_target_roles_have_bounded_menus_and_share_one_automatic_payment() {
             put(&mut g, P, "Hill Giant", Zone::Battlefield);
             put(&mut g, Q, "Hill Giant", Zone::Graveyard);
         }
-        for name in ["Forest", "Mountain", "Forest", "Forest"] {
-            put(&mut g, P, name, Zone::Battlefield);
-        }
+        let [green, red, other, spare] = ["Forest", "Mountain", "Forest", "Forest"]
+            .map(|name| put(&mut g, P, name, Zone::Battlefield));
         // A third generic source cannot replace the missing blue symbol.
         let bound = 65_536 + 4_096 * g.state.objects.len();
         Game::limit_next_legality_check(bound);
@@ -436,7 +437,7 @@ fn four_target_roles_have_bounded_menus_and_share_one_automatic_payment() {
         assert!(!missing.manual_actions && !missing.choices.contains(&both));
         reject(&mut g, both.clone());
 
-        put(&mut g, P, "Island", Zone::Battlefield);
+        let blue = put(&mut g, P, "Island", Zone::Battlefield);
         Game::limit_next_legality_check(bound);
         let payable = g.legal_action_space();
         assert!(!payable.manual_actions && payable.choices.contains(&both));
@@ -459,17 +460,35 @@ fn four_target_roles_have_bounded_menus_and_share_one_automatic_payment() {
             act(&mut g, Action::FinishTargets);
         }
         let attempt = g.observe(P).attempt.unwrap().attempt_id;
+        let before = g.snapshot();
         let paid = g
             .auto_pay_mana(P, g.revision(), attempt, &Default::default())
             .unwrap();
-        assert_eq!(paid.status, rustmage::AutoTapStatus::Completed);
+        if width == 8 {
+            assert_eq!(paid.status, rustmage::AutoTapStatus::Completed);
+            assert_eq!(
+                paid.actions
+                    .iter()
+                    .filter(|a| matches!(a, Action::TapMana { .. }))
+                    .count(),
+                4
+            );
+        } else {
+            // Auto-tap hands mixed boards above 32 permanents back to the payer.
+            assert_eq!(paid.status, rustmage::AutoTapStatus::NeedsDecision);
+            assert!(paid.actions.is_empty());
+            assert_eq!(g.snapshot(), before);
+            for card in [green, red, other, blue] {
+                act(&mut g, Action::TapMana { card });
+            }
+            pay(&mut g);
+        }
+        let lands = [green, red, other, spare, blue];
         assert_eq!(
-            paid.actions
-                .iter()
-                .filter(|a| matches!(a, Action::TapMana { .. }))
-                .count(),
+            lands.iter().filter(|&&id| g.object_view(id).tapped).count(),
             4
         );
+        assert_eq!(g.state.stack[0].cast.unwrap().payment, [0, 1, 0, 1, 2, 0]);
         assert_eq!(g.state.stack[0].targets.len(), 4);
         settle(&mut g);
         assert_eq!(g.object_view(own).damage, 1);
