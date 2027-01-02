@@ -680,6 +680,45 @@ fn an_unrelated_subtype_does_not_hide_the_best_lone_attacker() {
 }
 
 #[test]
+fn a_specific_defender_requirement_identifies_the_best_lone_attacker() {
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &SOLO)]);
+    let mut g = scenario(P);
+    let giver = put(&mut g, P, "@token/m21-pirate", Zone::Battlefield);
+    g.state.objects[giver as usize].tapped = true;
+    let walker = put(&mut g, Q, "Liliana, Dreadhorde General", Zone::Battlefield);
+    g.add_counter(walker, CounterKind::Loyalty, 5);
+    let volunteers = (0..64)
+        .map(|_| put(&mut g, P, "Grizzly Bears", Zone::Battlefield))
+        .collect::<Vec<_>>();
+    g.begin_step(Step::BeginCombat);
+    let sole = put(&mut g, P, "Grizzly Bears", Zone::Battlefield);
+    let attacker = g.object_ref(sole);
+    let defender = g.object_ref(walker);
+    let turn = g.state.turn;
+    g.state
+        .combat_rules
+        .get_or_insert_with(Default::default)
+        .planeswalker_attack_requirements
+        .push(PlaneswalkerAttackRequirementView {
+            attacker,
+            defender,
+            next_controller_turn: Some(turn),
+            first_declaration_reached: true,
+        });
+    attackers(&mut g);
+    reject(&mut g, attack(volunteers[0]));
+    reject(&mut g, attack(sole));
+    branch(
+        &mut g,
+        Action::AttackPlaneswalker {
+            card: sole,
+            defender,
+        },
+    );
+    branch(&mut g, Action::FinishAttackers);
+}
+
+#[test]
 fn a_universal_requirement_does_not_hide_a_second_individual_requirement() {
     check_stronger_lone_attacker("@token/m21-pirate");
 }

@@ -220,6 +220,24 @@ fn old_growth_troll_grants_a_red_token_even_after_the_aura_and_land_leave() {
     );
     g.state.players[0].mana = [0, 0, 0, 0, 0, 1];
     let grantor = g.object_ref(troll);
+    for viewer in [P, Q] {
+        let view = g.observe(viewer);
+        let land = view.objects.iter().find(|row| row.id == host).unwrap();
+        assert!(land.text_changes.is_empty());
+        let grant = land
+            .abilities
+            .as_ref()
+            .unwrap()
+            .grants
+            .iter()
+            .find(|grant| grant.grantor == grantor && grant.ability.is_some())
+            .unwrap();
+        let words = serde_json::to_value(grant).unwrap();
+        assert_eq!(
+            words["created_with_words"]["colors"][Green.index()],
+            serde_json::to_value(Red).unwrap()
+        );
+    }
     branch(&mut g, Action::AnnounceReturnedAuraAbility { grantor });
     pay(&mut g);
     for card in [host, troll] {
