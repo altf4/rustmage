@@ -2418,13 +2418,6 @@ impl<'g> FundingState<'g> {
                         .mana_production()
                         .or_rollback("counter mana")
                 };
-                let quality = mana_lots::quality_from_world(self, printed, id).map(|q| {
-                    if ability.is_some() {
-                        q.with_definition(key.definition)
-                    } else {
-                        q
-                    }
-                });
                 let words = if key.self_grant.is_some() {
                     TextChanges::default()
                 } else if let Some(grantor) = granted.filter(|_| ability.is_some()) {
@@ -2432,6 +2425,13 @@ impl<'g> FundingState<'g> {
                 } else {
                     object.text_changes
                 };
+                let quality = mana_lots::quality_from_world(self, printed, id).map(|q| {
+                    if ability.is_some() {
+                        q.with_definition(key.definition).with_words(words)
+                    } else {
+                        q
+                    }
+                });
                 recipe.visit_at_start_with_fixed_choice(self, id, words, late, |production| {
                     moves.push(FundingMove {
                         resource,

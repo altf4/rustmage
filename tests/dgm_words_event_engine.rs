@@ -17,6 +17,35 @@ fn replace(g: &mut Game, source: CardId, from: ChoiceColor, to: ChoiceColor) {
 }
 
 #[test]
+fn a_delayed_copy_uses_the_changed_color_at_mana_production_even_after_departure() {
+    let _rules = rules();
+    let mut g = scenario(P);
+    let goggles = put(&mut g, P, "Pyromancer's Goggles", Battlefield);
+    replace(&mut g, goggles, ChoiceColor::Red, ChoiceColor::White);
+    g.state.players[0].mana = [0; 6];
+    choose(
+        &mut g,
+        |a| matches!(a, Action::AnnounceMana {card,..} if *card == goggles),
+    );
+    pay(&mut g);
+    assert_eq!(g.state.players[0].mana, [0, 0, 0, 1, 0, 0]);
+    g.move_object(goggles, Graveyard);
+    let mut red = g.clone();
+    let axe = put(&mut red, P, "Lava Axe", Hand);
+    red.state.players[0].mana[5] = 4;
+    cast(&mut red, axe, Some(Target::Player(Q)));
+    assert_eq!(red.state.stack.len(), 1);
+    settle(&mut red);
+    assert_eq!(red.state.players[1].life, 15);
+    let gain = put(&mut g, P, "Revitalize", Hand);
+    g.state.players[0].mana[0] = 1;
+    cast(&mut g, gain, None);
+    assert_eq!(g.state.stack.len(), 2);
+    settle(&mut g);
+    assert_eq!(g.state.players[0].life, 26);
+}
+
+#[test]
 fn changing_the_warp_grant_does_not_change_the_mana_symbol_or_the_artifact_clause() {
     let _rules = rules();
     let mut g = scenario(P);

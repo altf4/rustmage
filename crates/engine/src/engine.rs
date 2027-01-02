@@ -12562,7 +12562,9 @@ impl Game {
                     .activation(ability)
                     .mana_production()
                     .ok_or(Error::InvalidState("mana production"))?;
-                let quality = self.mana_quality(definition, card);
+                let quality = self
+                    .mana_quality(definition, card)
+                    .map(|q| q.with_words(item.words()));
                 if let Some(phase) = self.pay_activation(&mut item, payment, counter_payment) {
                     self.suspend_activation_payment(
                         item,
