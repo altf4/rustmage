@@ -863,8 +863,22 @@ fn occupied_walkers(count: usize, name: &str) -> Game {
 
 #[test]
 fn a_free_walker_after_occupied_slots_still_requires_an_attack() {
+    check_last_free_walker(false);
+}
+
+#[test]
+fn a_free_walker_still_requires_an_attack_when_matching_lone_attackers() {
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &SOLO)]);
+    check_last_free_walker(true);
+}
+
+fn check_last_free_walker(with_solo: bool) {
     for name in ["The Eternal Wanderer", "Liliana, Dreadhorde General"] {
         let mut g = occupied_walkers(64, name);
+        if with_solo {
+            let solo = put(&mut g, P, "Grizzly Bears", Zone::Battlefield);
+            g.state.objects[solo as usize].tapped = true;
+        }
         if name.starts_with("Liliana") {
             put(&mut g, Q, "Tomik, Orzhov Lawmage", Zone::Battlefield);
         }
@@ -872,10 +886,8 @@ fn a_free_walker_after_occupied_slots_still_requires_an_attack() {
         g.add_counter(free, CounterKind::Loyalty, 5);
         put(&mut g, Q, "Storm, Windrider", Zone::Battlefield);
         let card = put(&mut g, P, "Wind Drake", Zone::Battlefield);
-        g.state
-            .combat_rules
-            .get_or_insert_default()
-            .require_all_attack_until_next_turn[P.index()] = 1;
+        // Require attacks without preferring a player over a planeswalker.
+        g.require_opposing_attacks_until_next_turn(Q);
         reject(&mut g, Action::FinishAttackers);
         let only = Action::AttackPlaneswalker {
             card,
