@@ -2873,6 +2873,15 @@ impl DamageFacts {
     pub(super) fn has_color(&self, color: crate::cards::ChoiceColor) -> bool {
         self.colors() & (1 << color.index()) != 0
     }
+    pub(super) fn instant_or_sorcery_spell(&self) -> bool {
+        self.spell && self.kinds & (crate::cards::INSTANT_KIND | crate::cards::SORCERY_KIND) != 0
+    }
+    /// Use the actual dealer's current or last known characteristics. A card
+    /// dealing damage from another zone is neither a spell nor a permanent.
+    pub(super) fn instant_sorcery_spell_or_planeswalker(&self) -> bool {
+        self.instant_or_sorcery_spell()
+            || (self.battlefield && self.kinds & crate::cards::PLANESWALKER_KIND != 0)
+    }
     fn from_view(view: &ObjectView) -> Self {
         Self {
             odd_mana_value: ManaValueParity::Odd.matches(view.source_mana_value),
@@ -17020,7 +17029,7 @@ impl Game {
         self.attached_combat_damage_recipient_triggers(events);
         self.controlled_spell_target_damage_triggers(events);
         self.controlled_spell_damage_triggers(events);
-        self.controlled_spell_player_or_battle_damage_triggers(events);
+        self.controlled_spell_or_planeswalker_damage_triggers(events);
         self.creature_toughness_damage_triggers(events);
         self.controlled_creature_damage_to_player_or_planeswalker_triggers(events);
         let excess = || self.excess_damage_results(events);

@@ -308,6 +308,7 @@ impl Game {
                             | TriggerCondition::ControlledSpellDealsDamage
                             | TriggerCondition::ControlledInstantSorceryDamagesOpponent
                             | TriggerCondition::ControlledInstantSorceryDamagesOpponentOrBattle
+                            | TriggerCondition::ControlledColorSpellOrPlaneswalkerDamagesOpponent(_)
                             | TriggerCondition::ControlledNoncombatDamageMatchesCreatureToughness
                             | TriggerCondition::LifeGained { .. }
                             | TriggerCondition::SelfEntersOrYouGainLife

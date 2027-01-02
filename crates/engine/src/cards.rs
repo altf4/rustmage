@@ -2920,6 +2920,8 @@ impl SearchSpec {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 pub enum CostMatch {
+    /// Match the object's current name, including copy and face-down effects.
+    Name(&'static str),
     Kinds(u16),
     /// Require every listed live card-type bit on one cost object.
     AllKinds(u16),
@@ -4107,7 +4109,7 @@ impl EffectChoiceKind {
     }
     #[allow(clippy::too_many_arguments)]
     #[doc(hidden)]
-    pub fn cost_matches_any(
+    pub fn cost_matches_any<'a>(
         self,
         card: Card,
         kinds: u16,
@@ -4115,6 +4117,7 @@ impl EffectChoiceKind {
         token: bool,
         is_source: bool,
         dealt_damage_this_turn: bool,
+        name: impl Fn() -> &'a str,
         colors: impl Fn() -> u8,
         legendary: impl Fn() -> bool,
         suspected: impl Fn() -> bool,
@@ -4130,6 +4133,7 @@ impl EffectChoiceKind {
             }
             Self::FilteredCost { any, .. } | Self::RememberPermanentsMatching(any) => {
                 any.iter().any(|predicate| match predicate {
+                    CostMatch::Name(required) => crate::card_names::same_name(name(), required),
                     CostMatch::Kinds(mask) => kinds & mask != 0,
                     CostMatch::AllKinds(mask) => kinds & mask == *mask,
                     CostMatch::OtherKinds(mask) => !is_source && kinds & mask != 0,
@@ -10659,6 +10663,9 @@ pub enum Instruction {
     TakeCreaturesWithPowerAtMostUntilEndTurn(i32),
     /// Shuffle even when the exact source permanent has left (CR701.24c).
     ShuffleSourceIntoOwnerLibrary,
+    /// Move this exact permanent and the controller's graveyard together.
+    /// Each affected owner shuffles once, even for an empty graveyard.
+    ShuffleSourceAndControllerGraveyard,
     /// Shuffle the exact source death's surviving cards into their owner's library.
     /// The owner still shuffles when no card arrives.
     ShuffleDepartedSourceIntoOwnerLibrary,
@@ -13835,6 +13842,11 @@ pub enum ReplacementSpec {
         color: ChoiceColor,
         amount: u16,
     },
+    /// An instant or sorcery spell or a planeswalker of this color that you control.
+    ControlledColorSpellOrPlaneswalkerDamagePlus {
+        color: ChoiceColor,
+        amount: u16,
+    },
     /// Add a fixed amount to controlled-source noncombat damage to opponents or their permanents.
     NoncombatDamageToOpponentPlus(u16),
     /// Damage from any spell to an opponent or a permanent they control.
@@ -16361,6 +16373,9 @@ pub enum TriggerCondition {
     ControlledInstantSorceryDamagesOpponentOrBattle,
     /// One event per damaged opponent, with the post-prevention amount.
     ControlledInstantSorceryDamagesOpponent,
+    /// One opposing player damaged by your instant or sorcery spell or your
+    /// planeswalker of the specified color, including a combat damage event.
+    ControlledColorSpellOrPlaneswalkerDamagesOpponent(ChoiceColor),
     /// Once per controlled spell that deals positive damage in a simultaneous event.
     ControlledSpellDealsDamage,
     /// Per damaged creature. An empty slice accepts all creatures, otherwise at least one subtype must match.

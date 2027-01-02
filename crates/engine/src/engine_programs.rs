@@ -2056,6 +2056,7 @@ impl Game {
                     | TriggerCondition::ControlledSpellDealsDamage
                     | TriggerCondition::ControlledInstantSorceryDamagesOpponent
                     | TriggerCondition::ControlledInstantSorceryDamagesOpponentOrBattle
+                    | TriggerCondition::ControlledColorSpellOrPlaneswalkerDamagesOpponent(_)
                     | TriggerCondition::ControlledNoncombatDamageMatchesCreatureToughness
                     | TriggerCondition::SelfDies
                     | TriggerCondition::SelfDiesWithPowerAtLeast(_)
@@ -10682,6 +10683,9 @@ impl Game {
                 }
                 Instruction::ShuffleSourceIntoOwnerLibrary => {
                     self.shuffle_source_into_owner_library(&item);
+                }
+                Instruction::ShuffleSourceAndControllerGraveyard => {
+                    self.shuffle_source_and_controller_graveyard(&item);
                 }
                 Instruction::ShuffleCycledSourceOrEnter { name, minimum } => {
                     self.shuffle_cycled_source_or_enter(&item, name, minimum);
