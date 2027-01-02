@@ -537,12 +537,18 @@ pub(super) fn target_cost_index_for_spell(
 #[cfg(feature = "test-support")]
 thread_local! {
     static CREATURE_SUBTYPE_PROVIDER_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+    static CREATURE_GRANT_ROWS: std::cell::Cell<(usize, usize)> = const { std::cell::Cell::new((0, 0)) };
 }
 
 #[cfg(feature = "test-support")]
 impl Game {
     pub fn take_creature_subtype_provider_rows() -> usize {
         CREATURE_SUBTYPE_PROVIDER_ROWS.replace(0)
+    }
+
+    /// Layer-six candidates examined and qualifying provider-recipient pairs.
+    pub fn take_creature_grant_rows() -> (usize, usize) {
+        CREATURE_GRANT_ROWS.replace((0, 0))
     }
 }
 
@@ -3104,6 +3110,7 @@ pub(super) fn grant_recipients(fragment: &StaticAbilityFragment) -> Option<Layer
     use StaticAbilityFragment::*;
     Some(match fragment {
         ControlledCreatureSubtypeEntryTrigger { subtype, .. }
+        | ControlledCreatureSubtypeAttackTrigger { subtype, .. }
         | TapMana {
             recipients:
                 crate::cards::ManaRecipients::ControlledKindAndSubtype {
@@ -3528,6 +3535,7 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
         StaticAbilityFragment::ControlledCreatureTrigger { .. }
         | StaticAbilityFragment::OwnedCommanderCreatureTrigger { .. }
         | StaticAbilityFragment::ControlledCreatureSubtypeEntryTrigger { .. }
+        | StaticAbilityFragment::ControlledCreatureSubtypeAttackTrigger { .. }
         | StaticAbilityFragment::ControlledArtifactCreatureTrigger { .. }
         | StaticAbilityFragment::OtherEnchantmentStepTrigger(_)
         | StaticAbilityFragment::OtherControlledColoredCreatureTapTrigger { .. }
@@ -3538,6 +3546,10 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
                 (
                     LayerSixRecipients::ControlledCreatureSubtype(qualified),
                     StaticAbilityFragment::ControlledCreatureSubtypeEntryTrigger {
+                        subtype,
+                        ability,
+                    }
+                    | StaticAbilityFragment::ControlledCreatureSubtypeAttackTrigger {
                         subtype,
                         ability,
                     },
@@ -4548,6 +4560,7 @@ fn other_ability_effects<W: CharacteristicWorld + ?Sized>(world: &W, share_grant
                             | StaticAbilityFragment::SourceConditionalDeathTrigger { .. }
                             | StaticAbilityFragment::OwnedCommanderCreatureTrigger { .. }
                             | StaticAbilityFragment::ControlledCreatureSubtypeEntryTrigger { .. }
+                            | StaticAbilityFragment::ControlledCreatureSubtypeAttackTrigger { .. }
                             | StaticAbilityFragment::OpposingCreatureKeywordProhibition(_)
                             | StaticAbilityFragment::ChosenPlaneswalkerHexproof
                             | StaticAbilityFragment::ControlledPlaneswalkerActivation(_)
@@ -5126,6 +5139,14 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                                 .entry((object.controller.index(), subtype))
                                 .or_insert_with(|| {
                                     legality_work::charge(game.state.objects.len());
+                                    #[cfg(feature = "test-support")]
+                                    {
+                                        let (read, found) = CREATURE_GRANT_ROWS.get();
+                                        CREATURE_GRANT_ROWS.set((
+                                            read.saturating_add(game.state.objects.len()),
+                                            found,
+                                        ));
+                                    }
                                     (0..game.state.objects.len())
                                         .map(|target| target as CardId)
                                         .filter(|&target| {
@@ -5140,6 +5161,11 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                         }
                         _ => &[],
                     };
+                    #[cfg(feature = "test-support")]
+                    if matches!(grants, LayerSixRecipients::ControlledCreatureSubtype(_)) {
+                        let (read, found) = CREATURE_GRANT_ROWS.get();
+                        CREATURE_GRANT_ROWS.set((read, found.saturating_add(named.len())));
+                    }
                     let targets = named
                         .iter()
                         .copied()

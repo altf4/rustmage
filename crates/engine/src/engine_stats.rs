@@ -924,6 +924,7 @@ impl Game {
                 | F::ControlledCreatureTrigger { .. }
                 | F::OwnedCommanderCreatureTrigger { .. }
                 | F::ControlledCreatureSubtypeEntryTrigger { .. }
+                | F::ControlledCreatureSubtypeAttackTrigger { .. }
                 | F::ControlledArtifactCreatureTrigger { .. }
                 | F::OtherEnchantmentStepTrigger(_)
                 | F::OtherControlledColoredCreatureTapTrigger { .. }

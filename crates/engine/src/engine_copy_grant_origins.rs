@@ -227,6 +227,7 @@ pub(super) fn program_grant_active<W: ability_world::CharacteristicWorld + ?Size
                         | F::ControlledCreatureTrigger { .. }
                         | F::OwnedCommanderCreatureTrigger { .. }
                         | F::ControlledCreatureSubtypeEntryTrigger { .. }
+                        | F::ControlledCreatureSubtypeAttackTrigger { .. }
                         | F::ControlledArtifactCreatureTrigger { .. }
                         | F::OtherEnchantmentStepTrigger(_)
                         | F::OtherControlledColoredCreatureTapTrigger { .. }

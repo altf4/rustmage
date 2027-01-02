@@ -518,7 +518,7 @@ impl Game {
         &self,
         source: &ObjectView,
         event: TriggerCondition,
-        entry_rules: Option<&entry_batch_triggers::EntryTriggerRules>,
+        origins: Option<&copy_grant_origins::BatchOrigins>,
     ) -> impl Iterator<Item = (usize, usize, Box<AttachmentTriggerView>)> {
         source
             .abilities
@@ -540,6 +540,10 @@ impl Game {
                             ability: slot,
                             ..
                         } => event == TriggerCondition::SelfEnters && slot == ability,
+                        StaticAbilityFragment::ControlledCreatureSubtypeAttackTrigger {
+                            ability: slot,
+                            ..
+                        } => event == TriggerCondition::SelfAttacks && slot == ability,
                         _ => false,
                     })
                 {
@@ -555,8 +559,8 @@ impl Game {
                         defender: None,
                         static_origin: None,
                         granted: true,
-                        origin: match entry_rules {
-                            Some(rules) => rules.grant_origins.get(self, instance.grantor),
+                        origin: match origins {
+                            Some(origins) => origins.get(self, instance.grantor),
                             None => self.copied_grant_origin(instance.grantor),
                         },
                     }),
@@ -579,7 +583,11 @@ impl Game {
             TriggerCondition::SelfLeaves
         };
         let grants: Vec<_> = self
-            .creature_event_grants(source, condition, entry_rules)
+            .creature_event_grants(
+                source,
+                condition,
+                entry_rules.map(|rules| &rules.grant_origins),
+            )
             .collect();
         // The source is immutable across dispatch. Preserve its original
         // slot through filtering so each grant can be checked in constant time.
@@ -605,19 +613,52 @@ impl Game {
         }
     }
 
-    pub(super) fn commander_creature_attack_triggers(&mut self, declared: &[AttackDeclaration]) {
-        for attack in declared {
-            let owner = self.state.objects[attack.card as usize].owner;
-            if !self.is_commander(owner, self.object_ref(attack.card)) {
-                continue;
-            }
-            let source = self.object_view(attack.card);
+    /// A declaration is a single event. Freeze one post-tap view and one
+    /// attack multiplier per declared attacker, shared by all its triggers.
+    pub(super) fn declared_attack_views(
+        &self,
+        declared: &[AttackDeclaration],
+    ) -> Vec<(ObjectView, usize)> {
+        if declared.is_empty() {
+            return Vec::new();
+        }
+        ability_evaluation::during_visit(self, || {
+            let query = self.characteristic_query().with_contributor_index();
+            let origins = copy_grant_origins::BatchOrigins::default();
+            legality_work::rows(declared)
+                .iter()
+                .map(|attack| {
+                    let id = attack.card;
+                    let view = query.object_view_with_provided_origin(
+                        id,
+                        origins.get(self, self.object_ref(id)),
+                    );
+                    let extra = trigger_multiplicity::additional_attack_triggers(&query, id);
+                    (view, extra)
+                })
+                .collect()
+        })
+    }
+
+    pub(super) fn granted_creature_attack_triggers(
+        &mut self,
+        declared: &[AttackDeclaration],
+        views: &[(ObjectView, usize)],
+    ) {
+        let origins = copy_grant_origins::BatchOrigins::default();
+        for (attack, (source, extra)) in legality_work::rows(declared).iter().zip(views) {
             let grants: Vec<_> = self
-                .creature_event_grants(&source, TriggerCondition::SelfAttacks, None)
+                .creature_event_grants(source, TriggerCondition::SelfAttacks, Some(&origins))
                 .collect();
-            for (_, index, mut grant) in grants {
+            for (slot, index, mut grant) in grants {
                 grant.defender = Some(self.defending_player_for_attack(attack.defender));
-                self.queue_attack_trigger_from(&source, index, Some(grant));
+                self.queue_attack_trigger_with_grant(
+                    source,
+                    index,
+                    Some(grant),
+                    Some(slot),
+                    Some(*extra),
+                );
             }
         }
     }

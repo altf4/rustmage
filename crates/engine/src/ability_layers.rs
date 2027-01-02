@@ -1313,6 +1313,11 @@ pub enum StaticAbilityFragment {
         subtype: &'static str,
         ability: u16,
     },
+    /// Each controlled creature of this subtype owns the indexed attack trigger.
+    ControlledCreatureSubtypeAttackTrigger {
+        subtype: &'static str,
+        ability: u16,
+    },
     /// Each controlled permanent of this subtype owns the indexed cast trigger.
     ControlledSubtypeCastTrigger {
         ability: u16,

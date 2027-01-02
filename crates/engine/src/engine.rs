@@ -16137,9 +16137,9 @@ impl Game {
             .iter()
             .filter(|attack| self.state.objects[attack.card as usize].is_token())
             .count();
-        self.commit_attackers_with(actor, pre_tapped, |game, attack, power_event| {
+        self.commit_attackers_with(actor, pre_tapped, |game, attack, view, power_event| {
             game.attack_triggers_for_declaration(
-                &game.object_view(attack.card),
+                view,
                 attack.defender,
                 declared_count,
                 declared_creature_tokens,
@@ -16156,18 +16156,22 @@ impl Game {
         &mut self,
         actor: Player,
         pre_tapped: bool,
-        mut event: impl FnMut(&mut Self, &AttackDeclaration, turn_facts::AttackPowerEvent),
+        mut event: impl FnMut(&mut Self, &AttackDeclaration, &ObjectView, turn_facts::AttackPowerEvent),
     ) {
         self.state.attack_declared = !self.state.selected_attackers.is_empty();
         self.state.players[actor.index()].attacked_this_turn |= self.state.attack_declared;
         let declared = std::mem::take(&mut self.state.selected_attackers);
         let alone = (declared.len() == 1).then(|| self.object_ref(declared[0].card));
         // Determine vigilance before any simultaneous tap changes characteristics.
-        let to_tap: Vec<_> = declared
-            .iter()
-            .filter(|a| !self.keywords(a.card).contains(Keywords::VIGILANCE))
-            .map(|a| a.card)
-            .collect();
+        let to_tap: Vec<_> = ability_evaluation::during_visit(self, || {
+            let query =
+                std::cell::LazyCell::new(|| self.characteristic_query().with_contributor_index());
+            declared
+                .iter()
+                .filter(|a| !query.keywords(a.card).contains(Keywords::VIGILANCE))
+                .map(|a| a.card)
+                .collect()
+        });
         for attack in &declared {
             let reference = self.object_ref(attack.card);
             if !self.state.attacked_this_turn.contains(&reference) {
@@ -16180,11 +16184,12 @@ impl Game {
         }
         let power_event = self.record_attack_turn_facts(actor, &declared);
         let first_attack_trigger = self.state.pending_triggers.len();
-        for attack in &declared {
-            event(self, attack, power_event);
+        let views = self.declared_attack_views(&declared);
+        for (attack, (view, _)) in declared.iter().zip(&views) {
+            event(self, attack, view, power_event);
         }
         if self.state.attack_declared {
-            self.declaration_triggers(actor, alone, &declared, power_event);
+            self.declaration_triggers(actor, alone, &declared, &views, power_event);
             self.observe_attack_triggers(actor, &declared, first_attack_trigger);
         }
     }

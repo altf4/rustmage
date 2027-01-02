@@ -4495,11 +4495,12 @@ impl Game {
         actor: Player,
         alone: Option<ObjectRef>,
         declared: &[AttackDeclaration],
+        views: &[(ObjectView, usize)],
         power_event: turn_facts::AttackPowerEvent,
     ) {
         self.attachment_combat_triggers(actor, alone, Some(declared));
         self.temporary_attack_triggers(actor, declared);
-        self.commander_creature_attack_triggers(declared);
+        self.granted_creature_attack_triggers(declared, views);
         self.defender_attack_group_triggers(actor, declared);
         self.crewed_vehicle_attack_triggers(declared);
         let delayed = self
