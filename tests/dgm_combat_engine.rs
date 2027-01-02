@@ -752,23 +752,68 @@ fn mutually_exclusive_attack_restrictions_cannot_hide_the_one_eligible_creature(
     branch(&mut g, Action::FinishAttackers);
 }
 
-#[test]
-fn auras_cannot_hide_a_required_attack_when_only_a_late_creature_has_a_defender() {
-    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &SOLO)]);
+fn enchanted_army(count: usize) -> (Game, Vec<CardId>) {
     let mut g = scenario(P);
     put(&mut g, Q, "Eriette of the Charmed Apple", Zone::Battlefield);
     let mut enchanted = Vec::new();
-    for _ in 0..64 {
+    for _ in 0..count {
         let attacker = put(&mut g, P, "Grizzly Bears", Zone::Battlefield);
         let aura = put(&mut g, Q, "Furor of the Bitten", Zone::Battlefield);
         g.state.objects[aura as usize].attached_to = Some(g.object_ref(attacker));
         enchanted.push(attacker);
     }
-    let late = put(&mut g, P, "Grizzly Bears", Zone::Battlefield);
     g.state
         .combat_rules
         .get_or_insert_default()
         .require_all_attack_until_next_turn[P.index()] = 1;
+    (g, enchanted)
+}
+
+#[test]
+fn protected_walkers_cannot_hide_the_only_attackable_battle() {
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &SOLO)]);
+    let (mut g, enchanted) = enchanted_army(1);
+    put(&mut g, Q, "Mirror Box", Zone::Battlefield);
+    for _ in 0..64 {
+        let walker = put(&mut g, Q, "Liliana, Dreadhorde General", Zone::Battlefield);
+        g.add_counter(walker, CounterKind::Loyalty, 5);
+    }
+    let siege = spawn(
+        &mut g,
+        P,
+        Card::from_name("@fixture/siege-front").unwrap(),
+        Zone::Battlefield,
+    );
+    g.add_counter(siege, CounterKind::Defense, 6);
+    let defender = g.object_ref(siege);
+    g.set_battle_protector(defender, Q);
+    attackers(&mut g);
+    reject(&mut g, Action::FinishAttackers);
+    let only = Action::AttackBattle {
+        card: enchanted[0],
+        defender,
+    };
+    assert_eq!(g.legal_actions(), [Action::Concede, only.clone()]);
+    branch(&mut g, only);
+    branch(&mut g, Action::FinishAttackers);
+}
+
+#[test]
+fn ordinary_required_attackers_without_defenders_do_not_displace_legal_attacks() {
+    let (mut g, _) = enchanted_army(64);
+    let late = put(&mut g, P, "Grizzly Bears", Zone::Battlefield);
+    attackers(&mut g);
+    reject(&mut g, Action::FinishAttackers);
+    assert_eq!(g.legal_actions(), [Action::Concede, attack(late)]);
+    branch(&mut g, attack(late));
+    branch(&mut g, Action::FinishAttackers);
+}
+
+#[test]
+fn auras_cannot_hide_a_required_attack_when_only_a_late_creature_has_a_defender() {
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &SOLO)]);
+    let (mut g, enchanted) = enchanted_army(64);
+    let late = put(&mut g, P, "Grizzly Bears", Zone::Battlefield);
     let mut with_battle = g.clone();
     attackers(&mut g);
     reject(&mut g, Action::FinishAttackers);
