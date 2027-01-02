@@ -1,0 +1,15 @@
+use rustmage as _;
+use rustmage_core::engine::{Action, Game};
+
+#[path = "support/otj_e_l.rs"]
+mod flows;
+#[path = "support/iko.rs"]
+mod forks;
+mod support;
+
+mod m14_grants_combat_engine;
+
+fn passes(game: &mut Game) {
+    support::act(game, Action::Pass);
+    support::act(game, Action::Pass);
+}
