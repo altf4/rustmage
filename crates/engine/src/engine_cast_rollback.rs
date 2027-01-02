@@ -364,6 +364,8 @@ impl Game {
                             | Action::ChooseResolvedTokenReplacement { .. }
                             | Action::ChooseSpellCopyOrder { .. }
                             | Action::ChooseDrawReplacement { .. }
+                            | Action::ChooseEmptyHandDrawReplacement { .. }
+                            | Action::ChooseDrawRedirect { .. }
                             | Action::ChooseDrawExileReplacement { .. }
                             | Action::ChoosePersistentDrawExile { .. }
                             | Action::ChooseFaceDownDrawExile { .. }

@@ -394,6 +394,8 @@ fn choose(observation: &Observation, actions: &[Action], attempts: &AttackAttemp
                 120
             }
             Action::ChooseDrawReplacement { .. }
+            | Action::ChooseEmptyHandDrawReplacement { .. }
+            | Action::ChooseDrawRedirect { .. }
             | Action::ChooseDrawExileReplacement { .. }
             | Action::ChoosePersistentDrawExile { .. }
             | Action::ChooseFaceDownDrawExile { .. }

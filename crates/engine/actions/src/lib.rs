@@ -612,6 +612,8 @@ define_actions! {
     ChooseResolvedCounterReplacement { effect: u64 },
     ChooseResolvedTokenReplacement { effect: u64 },
     ChooseDrawReplacement { source: ObjectRef },
+    ChooseEmptyHandDrawReplacement { source: ObjectRef },
+    ChooseDrawRedirect { source: ObjectRef },
     ChooseDrawExileReplacement { source: ObjectRef },
     ChoosePersistentDrawExile { source: ObjectRef, amount: u16 },
     ChooseFaceDownDrawExile { source: ObjectRef },

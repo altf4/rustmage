@@ -160,14 +160,20 @@ check_record!(
     switch [],
     replay [
         look, choice, draw_order, remaining_choices, after_reveal, draws, cycling_cast,
-        life_loss_after_draw, protection, exile_replacements
+        protection, exile_replacements
     ]
 );
 
 check_record!(
     miracle::DrawOrder,
     switch [],
-    replay [request, additional, doublers, substitutions, skip_empty, win_empty]
+    replay [request, additional, doublers, empty_hand, redirects, substitutions, skip_empty, win_empty]
+);
+
+check_record!(
+    miracle::DrawRequest,
+    switch [],
+    replay [player, original_player, amount, batch_checked, applied, cycled, followup]
 );
 
 check_record!(miracle::DrawLook, switch [], replay [player, cards]);

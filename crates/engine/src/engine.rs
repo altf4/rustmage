@@ -8236,6 +8236,16 @@ impl Game {
                             return true;
                         }
                     }
+                    for source in order.empty_hand_sources {
+                        if emit(Action::ChooseEmptyHandDrawReplacement { source }) {
+                            return true;
+                        }
+                    }
+                    for source in order.redirect_sources {
+                        if emit(Action::ChooseDrawRedirect { source }) {
+                            return true;
+                        }
+                    }
                     for source in order.exile_sources {
                         if emit(Action::ChooseDrawExileReplacement { source }) {
                             return true;
@@ -10408,6 +10418,12 @@ impl Game {
             Action::ChooseMergeOrder { first } => self.choose_meld_order(first)?,
             Action::ChooseMutationPlacement { on_top } => self.merge_mutating_spell(on_top),
             Action::ChooseDrawReplacement { source } => self.choose_draw_replacement(source),
+            Action::ChooseEmptyHandDrawReplacement { source } => {
+                self.choose_draw_change(miracle::DrawChange::EmptyHand(source));
+            }
+            Action::ChooseDrawRedirect { source } => {
+                self.choose_draw_change(miracle::DrawChange::Redirect(source));
+            }
             Action::ChooseDrawExileReplacement { source } => {
                 self.choose_draw_substitution(miracle::DrawSubstitution::Next(source));
             }

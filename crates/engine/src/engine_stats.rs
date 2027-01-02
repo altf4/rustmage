@@ -719,6 +719,8 @@ impl Game {
                 | F::LimitLandManaToOneColorless
                 | F::DoubleDrawExceptFirst
                 | F::DoubleDraw
+                | F::DoubleDrawAndLoseOneLifeWithEmptyHand
+                | F::ReplaceOpponentDrawExceptFirstWithOwnDraw
                 | F::ScryBeforeControlledCreatureExplores
                 | F::ConditionalDoubleDraw(_)
                 | F::AdditionalDrawWithAtMostOneCard

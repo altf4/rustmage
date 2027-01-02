@@ -491,6 +491,10 @@ pub enum StaticAbilityFragment {
     DoubleDrawExceptFirst,
     /// Replace each individual draw with two draws for this controller.
     DoubleDraw,
+    /// Each draw from an empty hand becomes two draws followed by losing one life.
+    DoubleDrawAndLoseOneLifeWithEmptyHand,
+    /// Draw in place of an opponent, except for their first draw in their draw step.
+    ReplaceOpponentDrawExceptFirstWithOwnDraw,
     /// Add one scry before each explore by a creature this player controls.
     ScryBeforeControlledCreatureExplores,
     /// Double each controller draw, including their normal draw-step draw, while true.
