@@ -66,5 +66,9 @@
     "response_sha256": "b8e711163952f71ae4610e75478c1f0e975820f0f7c746c0af37545198a2e780",
     "oracle_text_sha256": "0044a6efe4928e7e82d494394b79df18da2ac2a510894769d7fa327d97a63821"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m14_black_red_copies_cards::untargeted_copies_skip_extra_costs_and_only_actual_casts_make_elementals",
+    "m14_black_red_copies_cards::pyromancer_sees_countered_spells_and_the_free_copies_actually_cast_by_chandra"
+  ]
 }

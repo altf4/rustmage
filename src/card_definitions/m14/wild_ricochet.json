@@ -66,5 +66,10 @@
     "response_sha256": "b8e711163952f71ae4610e75478c1f0e975820f0f7c746c0af37545198a2e780",
     "oracle_text_sha256": "c52a66c10c81496881a4df8accfabbcd15ba1e2a8055873465f65566be5736e1"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m14_black_red_copies_cards::ricochet_copies_the_new_division_targets_and_retargets_the_copy_independently",
+    "m14_black_red_copies_cards::ricochet_respects_modes_stale_bindings_x_and_sacrificed_power",
+    "m14_black_red_copies_cards::untargeted_copies_skip_extra_costs_and_only_actual_casts_make_elementals"
+  ]
 }
