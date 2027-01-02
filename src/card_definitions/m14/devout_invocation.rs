@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             Instruction::CreateTokens {
                 players: PlayerSet::Controller,
-                token: Card::from_catalogue_id(5569),
+                token: Card::from_catalogue_id(9835),
                 amount: AmountValue::MovedCount,
                 tapped: false,
             },

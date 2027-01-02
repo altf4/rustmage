@@ -19,6 +19,7 @@ fn angels(g: &Game, count: usize) {
             (CREATURE_KIND, colors::WHITE, 4, 4)
         );
         assert!(angel.has_subtype("Angel") && angel.keywords.contains(Keywords::FLYING));
+        assert!(!angel.keywords.contains(Keywords::VIGILANCE));
         assert!(!angel.tapped);
     }
 }
