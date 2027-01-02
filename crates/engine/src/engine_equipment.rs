@@ -755,6 +755,20 @@ impl Game {
     }
 }
 
+/// An Aura can leave with the trigger pending. Only its first link may use
+/// last-known information. The Equipment and its bearer must still be live.
+pub(super) fn enchanted_equipment_bearer<W: ability_world::CharacteristicWorld + ?Sized>(
+    world: &W,
+    enchanted: Option<ObjectRef>,
+) -> Option<ObjectRef> {
+    let equipment = enchanted?;
+    let bearer = world.object(equipment.card).attached_to?;
+    (world.attachment_link(equipment, bearer)
+        && world.is_equipment(equipment.card)
+        && world.kinds(bearer.card) & crate::cards::CREATURE_KIND != 0)
+        .then_some(bearer)
+}
+
 pub(super) fn attached_to_creature<W: ability_world::CharacteristicWorld + ?Sized>(
     world: &W,
     id: CardId,

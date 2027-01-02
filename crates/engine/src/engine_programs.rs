@@ -11500,6 +11500,12 @@ impl Game {
                     self.schedule_delayed_event_equipment(&item, step, ability);
                 }
                 Instruction::DestroyEventEquipment => self.destroy_event_equipment(&item),
+                Instruction::DestroyEnchantedEquipmentBearer => {
+                    let enchanted = item.attachment_reference(&self.state.objects);
+                    if let Some(bearer) = equipment::enchanted_equipment_bearer(self, enchanted) {
+                        self.destroy_objects_outcome([bearer]);
+                    }
+                }
                 Instruction::ScheduleStepWithTargetThisTurn {
                     step,
                     relation,

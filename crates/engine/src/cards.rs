@@ -6600,6 +6600,8 @@ pub enum Instruction {
     },
     /// Destroy live attachments or the captured Equipment from the bearer's departure.
     DestroyEventEquipment,
+    /// Follow the Aura's current or last attachment to the Equipment's live creature.
+    DestroyEnchantedEquipmentBearer,
     /// Gain control of a delayed exact battlefield cohort, untap it, and
     /// grant haste until cleanup.
     TakeDelayedBattlefieldObjectsUntilEndTurn,
@@ -15407,6 +15409,8 @@ pub enum StepGuard {
     /// Joint settled damage fact, independent of the attachment at the time of damage.
     AttachedCreatureDealtNoCombatDamageToCreatureThisTurn,
     AttachedCreaturePowerAtLeast(i32),
+    /// The enchanted Equipment currently has a creature bearer.
+    EnchantedEquipmentHasCreature,
     /// At trigger time, another controlled creature has a permanent of this subtype attached.
     OtherControlledCreatureWithAttachedSubtype(&'static str),
     PermanentLeftBattlefieldThisTurn,
