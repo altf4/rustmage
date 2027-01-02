@@ -16,6 +16,8 @@ pub(super) struct StaticCombatRequirements {
     // recipient's printed abilities. Count each row once for this visit.
     individual: linear::IdMap<usize>,
     against_player: linear::IdMap<usize>,
+    combat_locks: linear::IdSet,
+    attack_locks: linear::IdSet,
     attached: linear::IdMap<usize>,
     attached_blocks: linear::IdMap<usize>,
     attached_lures: linear::IdMap<usize>,
@@ -62,7 +64,29 @@ impl StaticCombatRequirements {
         }
         if let Some(roles) = &game.state.roles {
             for row in &roles.source_linked_effects {
+                use SourceLinkedEffectKind as Kind;
                 let key = linear::identity(Some(row.recipient));
+                // Keep attack-only restrictions separate so the same
+                // recipient remains eligible to block. Validate both ends
+                // of a link before sharing it across declaration probes.
+                let locks = match row.kind {
+                    Kind::ControlAndCombatLockWhileControlled
+                    | Kind::ControlWithoutAbilitiesOrCombat
+                    | Kind::CombatLockWhileSourceControlled
+                    | Kind::CombatLockUntilCleanup
+                    | Kind::CombatLockUntilNextTurn => Some(&mut rules.combat_locks),
+                    Kind::AttackLockUntilNextTurn | Kind::AttackLockUntilCleanup => {
+                        Some(&mut rules.attack_locks)
+                    }
+                    _ => None,
+                };
+                if let Some(locks) = locks {
+                    if source_linked_effects::active(game, row) {
+                        locks.insert(key);
+                        rules.cannot_attack_now.insert(row.recipient.card);
+                    }
+                    continue;
+                }
                 if row.kind == SourceLinkedEffectKind::Goad {
                     *rules.individual.entry(key) += 1;
                 }
@@ -2912,24 +2936,10 @@ impl Game {
                 return true;
             }
         }
-        self.state.roles.as_ref().is_some_and(|roles| {
-            roles.source_linked_effects.iter().any(|row| {
-                (matches!(
-                    row.kind,
-                    SourceLinkedEffectKind::ControlAndCombatLockWhileControlled
-                        | SourceLinkedEffectKind::ControlWithoutAbilitiesOrCombat
-                        | SourceLinkedEffectKind::CombatLockWhileSourceControlled
-                        | SourceLinkedEffectKind::CombatLockUntilCleanup
-                        | SourceLinkedEffectKind::CombatLockUntilNextTurn
-                ) || (attack
-                    && matches!(
-                        row.kind,
-                        SourceLinkedEffectKind::AttackLockUntilNextTurn
-                            | SourceLinkedEffectKind::AttackLockUntilCleanup
-                    )))
-                    && row.recipient == self.object_ref(id)
-                    && source_linked_effects::active(self, row)
-            })
+        self.state.roles.as_ref().is_some_and(|_| {
+            let rules = ability_evaluation::static_combat_requirements(self);
+            let key = linear::identity(Some(self.object_ref(id)));
+            rules.combat_locks.contains(key) || attack && rules.attack_locks.contains(key)
         }) || self.combat_restriction_from(id, id, attack)
             || (!self.state.attachment_sources.is_empty() && {
                 let index = ability_evaluation::contributor_providers(self);
