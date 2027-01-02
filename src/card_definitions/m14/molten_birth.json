@@ -86,5 +86,8 @@
     "response_sha256": "b8e711163952f71ae4610e75478c1f0e975820f0f7c746c0af37545198a2e780",
     "oracle_text_sha256": "6638c98599888186bb8070c568b3c7c72c04d52023aa846e1517e3edbca6d37f"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m14_black_red_entrants_cards::molten_birth_flips_once_after_both_tokens_enter_and_the_ogre_grants_two_separate_bonuses"
+  ]
 }
