@@ -141,6 +141,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "rustmage-cards-dgm"
+version = "0.1.0"
+dependencies = [
+ "rustmage-card-types",
+]
+
+[[package]]
 name = "rustmage-cards-dmu"
 version = "0.1.0"
 dependencies = [
@@ -653,6 +660,7 @@ dependencies = [
  "rustmage-cards-cmm",
  "rustmage-cards-ddg",
  "rustmage-cards-dft",
+ "rustmage-cards-dgm",
  "rustmage-cards-dmu",
  "rustmage-cards-dom",
  "rustmage-cards-dsk",
