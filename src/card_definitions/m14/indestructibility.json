@@ -61,5 +61,9 @@
     "response_sha256": "b8e711163952f71ae4610e75478c1f0e975820f0f7c746c0af37545198a2e780",
     "oracle_text_sha256": "d53b7bb1a70f1599d2ce57c13c765ef3815e0c1a9b10ad11fd4469ea6230c0b7"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m14_white_blue_auras_cards::indestructibility_covers_any_permanent_and_survives_a_sweep_only_through_its_bearer",
+    "m14_white_blue_auras_cards::armor_sacrifices_itself_when_its_bearer_is_targeted_even_if_the_aura_is_indestructible"
+  ]
 }

@@ -96,5 +96,9 @@
     "response_sha256": "b8e711163952f71ae4610e75478c1f0e975820f0f7c746c0af37545198a2e780",
     "oracle_text_sha256": "90a6fb3b73abea9628e0b05096ab0c0b0f9f7dca91ab4cf2d3a7184798b7d2f4"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m14_white_blue_auras_cards::armor_sacrifices_itself_when_its_bearer_is_targeted_even_if_the_aura_is_indestructible",
+    "m14_white_blue_auras_cards::dismiss_adds_illusion_and_the_opponents_sacrifice_trigger_above_the_armor_trigger"
+  ]
 }

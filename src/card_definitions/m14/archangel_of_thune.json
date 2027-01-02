@@ -76,5 +76,9 @@
     "response_sha256": "b8e711163952f71ae4610e75478c1f0e975820f0f7c746c0af37545198a2e780",
     "oracle_text_sha256": "422ef00a5a7dc86ee703605c901289f48eb473b03a5c1029b822fb05d30db944"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m14_white_blue_tokens_cards::archangel_rewards_each_gain_once_and_places_counters_only_on_current_allies",
+    "m14_white_blue_tokens_cards::lifelink_can_save_a_blocker_through_path_of_bravery_before_archangel_counters"
+  ]
 }

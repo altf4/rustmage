@@ -76,5 +76,9 @@
     "response_sha256": "b8e711163952f71ae4610e75478c1f0e975820f0f7c746c0af37545198a2e780",
     "oracle_text_sha256": "697762731fbd333cc6ac689deb520ed2234dc435ab5004b4b79d041a2560618b"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m14_white_blue_combat_cards::slivers_share_flight_double_strike_and_cumulative_toughness_only_with_their_own_team",
+    "m14_white_blue_combat_cards::a_sliver_that_loses_its_type_still_grants_to_others_until_it_leaves_after_first_strike"
+  ]
 }

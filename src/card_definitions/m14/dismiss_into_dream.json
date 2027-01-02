@@ -76,5 +76,8 @@
     "response_sha256": "b8e711163952f71ae4610e75478c1f0e975820f0f7c746c0af37545198a2e780",
     "oracle_text_sha256": "dfaf17eaf869ffe428f800e7b6db6fc7e0a4f3a7bee1ea8741ec4fa872cf81f2"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m14_white_blue_auras_cards::dismiss_adds_illusion_and_the_opponents_sacrifice_trigger_above_the_armor_trigger"
+  ]
 }

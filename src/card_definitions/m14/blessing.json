@@ -71,5 +71,8 @@
     "response_sha256": "b8e711163952f71ae4610e75478c1f0e975820f0f7c746c0af37545198a2e780",
     "oracle_text_sha256": "e6e04056e555b7e6390bb2a397b2be4d4eed17e84d1ddc42b0f45403b63c3110"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m14_white_blue_auras_cards::blessing_follows_the_last_bearer_on_resolution_then_keeps_each_pump_on_that_creature"
+  ]
 }

@@ -81,5 +81,8 @@
     "response_sha256": "b8e711163952f71ae4610e75478c1f0e975820f0f7c746c0af37545198a2e780",
     "oracle_text_sha256": "e19b10148253bcc9e9c46724122638b28b8ba5b5c6a610ae9ff73c043d784351"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m14_white_blue_auras_cards::air_servant_needs_flight_at_both_checks_and_can_tap_itself_repeatedly"
+  ]
 }

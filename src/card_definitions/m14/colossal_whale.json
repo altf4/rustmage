@@ -86,5 +86,8 @@
     "response_sha256": "b8e711163952f71ae4610e75478c1f0e975820f0f7c746c0af37545198a2e780",
     "oracle_text_sha256": "f7d82a8019e52a39676b668d7b840e80d5556fea07d92ef30741426462116695"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m14_white_blue_exile_cards::whale_exiles_before_blocks_and_a_returning_clone_cannot_copy_the_departed_whale"
+  ]
 }

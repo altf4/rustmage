@@ -76,5 +76,8 @@
     "response_sha256": "b8e711163952f71ae4610e75478c1f0e975820f0f7c746c0af37545198a2e780",
     "oracle_text_sha256": "d8e5af4d3aea0245c4dc62c8b08c348db900036194faff9e17d7984fccbc6ec9"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m14_white_blue_tokens_cards::accord_counts_gross_life_before_its_entry_but_never_late_at_the_end_step"
+  ]
 }

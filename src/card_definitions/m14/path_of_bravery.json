@@ -96,5 +96,9 @@
     "response_sha256": "b8e711163952f71ae4610e75478c1f0e975820f0f7c746c0af37545198a2e780",
     "oracle_text_sha256": "f1acc81aa42683c32507f700af83277e409c7f8165bbe50066115d34ddc558e7"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m14_white_blue_tokens_cards::lifelink_can_save_a_blocker_through_path_of_bravery_before_archangel_counters",
+    "m14_white_blue_tokens_cards::path_gains_once_for_attackers_still_attacking_and_loses_the_bonus_below_starting_life"
+  ]
 }
