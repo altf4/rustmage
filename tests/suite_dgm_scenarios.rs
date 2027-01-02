@@ -4,6 +4,7 @@ use rustmage_core::engine::{Action, CardId, Game, Target};
 mod dgm_combat_engine;
 mod dgm_draw_engine;
 mod dgm_draw_engine_regression;
+mod dgm_events_engine_regression;
 mod dgm_fuse_engine;
 #[path = "support/otj_e_l.rs"]
 mod flows;
