@@ -2,10 +2,12 @@ use rustmage as _;
 use rustmage_core::cards::Counters;
 use rustmage_core::engine::{Action, CardId, Game, Target};
 
+mod dgm_casts_engine;
 mod dgm_combat_engine;
 mod dgm_creatures_engine;
 mod dgm_draw_engine;
 mod dgm_draw_engine_regression;
+mod dgm_events_engine;
 mod dgm_events_engine_regression;
 mod dgm_fuse_engine;
 mod dgm_text_engine;

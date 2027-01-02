@@ -45,9 +45,11 @@ mod combat;
 mod components;
 mod counters;
 mod departures;
+mod dgm_casts;
 mod dgm_combat;
 mod dgm_creatures;
 mod dgm_draw;
+mod dgm_events;
 mod dgm_fuse;
 mod dom_black_red;
 mod dom_blue_gold;
@@ -494,6 +496,20 @@ fn akh_search_window_forks() {
     let mut audit = Audit::default();
     akh_search::exercise(&mut audit);
     audit.check(&[K::EffectSearch]);
+}
+
+#[test]
+fn dgm_overload_and_spell_names() {
+    let mut audit = Audit::default();
+    dgm_casts::exercise(&mut audit);
+    audit.check(&[K::Priority, K::EntryValue, K::PayCosts]);
+}
+
+#[test]
+fn dgm_delayed_mana() {
+    let mut audit = Audit::default();
+    dgm_events::exercise(&mut audit);
+    audit.check(&[K::EffectMana]);
 }
 
 #[test]
