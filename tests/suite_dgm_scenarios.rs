@@ -6,6 +6,7 @@ mod dgm_draw_engine;
 mod dgm_draw_engine_regression;
 mod dgm_events_engine_regression;
 mod dgm_fuse_engine;
+mod dgm_text_engine;
 #[path = "support/otj_e_l.rs"]
 mod flows;
 #[path = "support/iko.rs"]

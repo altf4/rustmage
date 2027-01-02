@@ -1776,6 +1776,7 @@ impl FundingState<'_> {
         object.incarnation_history = IncarnationHistory::EMPTY;
         object.deathtouch_since_sba = false;
         object.gained_keywords = Keywords::NONE;
+        object.text_changes = Default::default();
         object.used_abilities = 0;
         object.loyalty_usage = LoyaltyUsage::UNUSED;
         object.flashback = false;

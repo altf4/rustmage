@@ -178,6 +178,7 @@ decision_kinds! {
     ResolutionColor(player),
     ResolutionColors(player),
     ResolutionBasicLandType(player, replace),
+    ResolutionTextChange(player, recipient),
     ResolutionPermanentType(player),
     SacrificeNumber(player, minimum, maximum),
     RevealedLinkedPlay(player, source, object),

@@ -6,6 +6,7 @@ pub(super) fn exercise(audit: &mut Audit) {
     costs(audit);
     types(audit);
     additive_land_type(audit);
+    text_change(audit);
     color_set(audit);
     connive(audit);
     controlled_players_own_discard(audit);
@@ -91,6 +92,40 @@ fn additive_land_type(audit: &mut Audit) {
     assert!(t.game().has_subtype(land, "Forest"));
     assert!(t.game().has_subtype(land, "Mountain"));
     assert!(t.game().has_subtype(land, "Swamp"));
+}
+
+fn text_change(audit: &mut Audit) {
+    const CHANGE: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Single(TargetSpec::one(TargetRule::PERMANENT)),
+            &[ChangeTargetTextUntilCleanup],
+        ),
+        ..CardRules::EMPTY
+    };
+    for choice in [
+        Action::ReplaceColorWord {
+            from: ChoiceColor::Green,
+            to: ChoiceColor::Blue,
+        },
+        Action::ReplaceLandWord {
+            from: BasicLandType::Forest,
+            to: BasicLandType::Island,
+        },
+    ] {
+        let mut t = Deal::new(&["Highland Forest", "Shock"])
+            .rules("Shock", &CHANGE)
+            .start(audit);
+        t.land("Highland Forest");
+        t.cast("Shock", Some(t.target("Highland Forest")));
+        t.pass();
+        assert_eq!(t.kind(), K::ResolutionTextChange);
+        let land = t.id("Highland Forest");
+        let changed = matches!(choice, Action::ReplaceLandWord { .. });
+        t.act(choice);
+        assert_eq!(t.game().has_subtype(land, "Island"), changed);
+        assert_eq!(t.game().has_subtype(land, "Forest"), !changed);
+        assert!(t.game().has_subtype(land, "Mountain"));
+    }
 }
 
 fn types(audit: &mut Audit) {

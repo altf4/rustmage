@@ -1644,13 +1644,16 @@ impl Game {
                 {
                     match *fragment {
                         StaticAbilityFragment::RetainManaColor(color) => {
-                            colors[source.controller.index()] |= 1 << color.index();
+                            colors[source.controller.index()] |=
+                                1 << source.text_changes.color(color).index();
                         }
                         StaticAbilityFragment::ExpiringManaBecomesRed => {
-                            convert[source.controller.index()] |= 1 << ChoiceColor::Red.index();
+                            convert[source.controller.index()] |=
+                                1 << source.text_changes.color(ChoiceColor::Red).index();
                         }
                         StaticAbilityFragment::ExpiringManaBecomesBlack => {
-                            convert[source.controller.index()] |= 1 << ChoiceColor::Black.index();
+                            convert[source.controller.index()] |=
+                                1 << source.text_changes.color(ChoiceColor::Black).index();
                         }
                         StaticAbilityFragment::ExpiringManaBecomesColorless => {
                             convert[source.controller.index()] |= ManaProduction::COLORLESS_MASK;

@@ -3988,7 +3988,7 @@ impl Game {
                     *pool
                         .spell_targeting_colors
                         .get_or_init(|| source_qualities().map_or(0, |(colors, _)| colors))
-                        & mask
+                        & object.text_changes.colors(mask)
                         != 0
                 }
                 CannotBeTargetedByOpposingArtifactAbilities if ability && opposing_source => {
@@ -4004,7 +4004,9 @@ impl Game {
                 {
                     qualities
                         .get_or_init(source_qualities)
-                        .is_some_and(|(colors, _)| colors & (1 << color.index()) == 0)
+                        .is_some_and(|(colors, _)| {
+                            colors & (1 << object.text_changes.color(color).index()) == 0
+                        })
                 }
                 _ => false,
             };

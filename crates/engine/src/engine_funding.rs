@@ -1909,7 +1909,7 @@ impl<'g> FundingState<'g> {
                             StaticAbilityFragment::AttachmentKeywords(grant)
                                 if self.attached(self.reference(source.id), target.id) =>
                             {
-                                keywords = keywords.union(grant);
+                                keywords = keywords.union(source.object.text_changes.keywords(grant));
                             }
                             StaticAbilityFragment::AttachmentConditionalBonus { condition, bonus }
                                 if bonus.keywords != Keywords::NONE
@@ -4792,6 +4792,11 @@ impl<'g> FundingState<'g> {
                 continue;
             }
             if !object.tapped {
+                // A layer-three substitution can change the land's intrinsic
+                // mana ability without adding a layer-four type setter.
+                if object.text_changes.changes_lands() {
+                    return true;
+                }
                 for color in object
                     .card
                     .printed_intrinsic_mana_colors()

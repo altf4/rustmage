@@ -1032,7 +1032,8 @@ pub(super) trait CharacteristicWorld {
     }
     fn intrinsic_keywords(&self, id: CardId) -> Keywords {
         let recipe = self.recipe(id);
-        let mut keywords = recipe.intrinsic_keywords();
+        let words = self.object(id).text_changes;
+        let mut keywords = words.keywords(recipe.intrinsic_keywords());
         // Printed hexproof from a quality participates in layer six alongside
         // ordinary hexproof. Reading the printed fragment again after that
         // layer would resurrect an ability removed by a later effect.
@@ -1041,7 +1042,7 @@ pub(super) trait CharacteristicWorld {
                 for fragment in group.fragments {
                     let granted = match fragment {
                         StaticAbilityFragment::QualifiedHexproof(filter) => {
-                            filter.hexproof_keyword()
+                            words.keywords(filter.hexproof_keyword())
                         }
                         // Like a printed keyword, this source-only ability is removed
                         // normally by layer six. A copied permanent has its own history.
@@ -1066,6 +1067,7 @@ pub(super) trait CharacteristicWorld {
         let keywords = recipe
             .overrides
             .map_or(Keywords::NONE, |value| value.keywords);
+        let keywords = self.object(id).text_changes.keywords(keywords);
         if recipe.exceptions.sacrifice_abilities != 0
             || recipe.exceptions.conditional_sacrifice_abilities != 0
         {
@@ -1813,7 +1815,7 @@ pub(super) trait CharacteristicWorld {
                 .map(|_| ability),
             StaticAbilityFragment::OtherControlledColoredCreatureTapTrigger { colors, ability } => {
                 (self.controlled_creature_trigger_applies(source, id, true, false)
-                    && self.colors(id) & colors != 0)
+                    && self.colors(id) & self.object(source.card).text_changes.colors(colors) != 0)
                     .then_some(ability)
             }
             StaticAbilityFragment::ControlledCreatureSubtypeEntryTrigger { subtype, ability }

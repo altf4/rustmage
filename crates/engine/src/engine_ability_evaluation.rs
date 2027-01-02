@@ -373,7 +373,8 @@ pub(super) struct FlyingAttackRestrictions {
     pub players: u8,
     pub planeswalkers: u8,
     pub forbid_flying_blockers: u8,
-    pub require_flying_or_islandwalk: bool,
+    // A nonflying attacker must satisfy every provider's current landwalk word.
+    pub required_landwalk: u8,
 }
 
 pub(super) fn flying_attack_restrictions(game: &Game) -> FlyingAttackRestrictions {
@@ -411,15 +412,16 @@ pub(super) fn flying_attack_restrictions(game: &Game) -> FlyingAttackRestriction
             rules.players |= seat;
             rules.forbid_flying_blockers |= seat;
         }
-        if !rules.require_flying_or_islandwalk
-            && has_printed_fragment(|fragment| {
-                matches!(
-                    fragment,
-                    StaticAbilityFragment::AttackersRequireFlyingOrIslandwalk
-                )
-            })
-        {
-            rules.require_flying_or_islandwalk = true;
+        if has_printed_fragment(|fragment| {
+            matches!(
+                fragment,
+                StaticAbilityFragment::AttackersRequireFlyingOrIslandwalk
+            )
+        }) {
+            let word = object
+                .text_changes
+                .land_type(crate::cards::BasicLandType::Island);
+            rules.required_landwalk |= 1 << word.index();
         }
     }
     current(game, |layers| {
@@ -3473,13 +3475,13 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
             if !world.attached(source, id) {
                 return None;
             }
-            value
+            provider.text_changes.keywords(value)
         }
         StaticAbilityFragment::AttachmentConditionalBonus { condition, bonus } => {
             if !world.attached(source, id) || world.value(condition, source.card) == 0 {
                 return None;
             }
-            bonus.keywords
+            provider.text_changes.keywords(bonus.keywords)
         }
         StaticAbilityFragment::AttachmentAttackingKeywords(value) => {
             if provider.attached_to.is_none_or(|target| target.card != id)

@@ -10359,6 +10359,8 @@ pub enum Instruction {
     /// Choose a basic land type as this resolves and replace the target land's
     /// land types and rules-text abilities through cleanup (CR 305.7).
     SetTargetBasicLandTypeUntilCleanup,
+    /// Choose an ordered color or basic land word substitution for the target (CR 612).
+    ChangeTargetTextUntilCleanup,
     /// Replace a target land's land types and printed abilities for the turn, without a choice.
     SetFixedBasicLandTypeUntilCleanup(BasicLandType),
     /// Choose a basic land type and add it without replacing the target land’s types.

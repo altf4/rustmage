@@ -485,7 +485,7 @@ check_record!(
         cast_marker, damage, damaged_this_turn, damage_dealt_this_turn,
         targeted_this_turn_by, exerted_this_turn,
         incarnation_history,
-        deathtouch_since_sba, growth, gained_keywords, counters, used_abilities, loyalty_usage,
+        deathtouch_since_sba, growth, gained_keywords, text_changes, counters, used_abilities, loyalty_usage,
         class_level, attached_to, attached_to_player
     ]
 );

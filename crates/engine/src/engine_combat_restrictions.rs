@@ -104,7 +104,7 @@ impl StaticCombatRequirements {
                             rules.needs_enchantment.insert(provider);
                         }
                         F::AttackRequiresDefenderLandType(kind) => {
-                            let bit = 1u8 << kind.index();
+                            let bit = 1u8 << object.text_changes.land_type(kind).index();
                             *rules.required_land_types.entry(u128::from(provider)) |= bit;
                             wanted_lands |= bit;
                         }
@@ -985,6 +985,21 @@ impl Game {
             preview.combat_tax_fundable(actor, preview.selected_attack_tax())
         })
     }
+    fn satisfies_required_landwalk(&self, id: CardId) -> bool {
+        let needed = ability_evaluation::flying_attack_restrictions(self).required_landwalk;
+        if needed == 0 {
+            return true;
+        }
+        let words = self.state.objects[id as usize].text_changes;
+        crate::cards::BasicLandType::ALL.into_iter().all(|kind| {
+            needed & (1 << kind.index()) == 0
+                || self.active_rule_fragment(id, |fragment| {
+                    matches!(fragment, crate::cards::StaticAbilityFragment::Landwalk(walk)
+                        if words.land_type(*walk) == kind)
+                })
+        })
+    }
+
     /// Shared eligibility for declaration candidates and mandatory-attack checks.
     /// Selection does not tap an attacker; costs and tapping happen at commit.
     pub(super) fn can_declare_attacker(&self, actor: Player, id: CardId) -> bool {
@@ -1010,17 +1025,7 @@ impl Game {
         let rules =
             std::cell::LazyCell::new(|| ability_evaluation::static_combat_requirements(self));
         (!object.summoning_sick || keywords.contains(Keywords::HASTE))
-            && (keywords.contains(Keywords::FLYING)
-                || !ability_evaluation::flying_attack_restrictions(self)
-                    .require_flying_or_islandwalk
-                || self.active_rule_fragment(id, |fragment| {
-                    matches!(
-                        fragment,
-                        crate::cards::StaticAbilityFragment::Landwalk(
-                            crate::cards::BasicLandType::Island
-                        )
-                    )
-                }))
+            && (keywords.contains(Keywords::FLYING) || self.satisfies_required_landwalk(id))
             && (!keywords.contains(Keywords::DEFENDER)
                 || ability_evaluation::ignores_defender(self, id)
                 || rules.defender_permission[actor.index()]

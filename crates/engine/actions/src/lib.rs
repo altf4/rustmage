@@ -661,6 +661,8 @@ define_actions! {
     ChooseResolutionColors { colors: u8 },
     ChooseResolutionCardType { card_type: crate::cards::CardTypeChoice },
     ChooseBasicLandType { land_type: crate::cards::BasicLandType },
+    ReplaceColorWord { from: ChoiceColor, to: ChoiceColor },
+    ReplaceLandWord { from: cards::BasicLandType, to: cards::BasicLandType },
     ChoosePermanentType { permanent_type: PermanentType },
     ChoosePowerThreshold { value: u16 },
     ChooseSacrificeNumber { value: u16 },

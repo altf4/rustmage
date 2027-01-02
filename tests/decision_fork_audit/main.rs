@@ -388,6 +388,7 @@ families! {
         ResolutionCardType,
         ResolutionPermanentType,
         ResolutionBasicLandType,
+        ResolutionTextChange,
         CreatureTypeChoice,
         CardName,
         LandCardName,

@@ -1999,10 +1999,11 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                                 if include_stats {
                                     stats += bonus.stats;
                                 }
-                                keywords = keywords.union(bonus.keywords);
+                                keywords =
+                                    keywords.union(object.text_changes.keywords(bonus.keywords));
                             }
                             StaticAbilityFragment::AttachmentKeywords(value) => {
-                                keywords = keywords.union(value)
+                                keywords = keywords.union(object.text_changes.keywords(value))
                             }
                             _ => (),
                         }
@@ -2363,7 +2364,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                     StaticAbilityFragment::ControlledInstantSorceryColorKeywords {
                         colors,
                         keywords: grant,
-                    } if *spell_colors & colors != 0 => grant,
+                    } if *spell_colors & object.text_changes.colors(colors) != 0 => grant,
                     StaticAbilityFragment::ControlledInstantSorcerySubtypeKeywords {
                         subtype,
                         keywords: grant,
@@ -3512,6 +3513,7 @@ impl<W: CharacteristicWorld + ?Sized> CharacteristicQuery<'_, W> {
         };
         let counters = self.counter_amounts(id);
         ObjectView {
+            text_changes: obj.text_changes,
             commander: self.game.is_commander(obj.owner, self.reference(id)),
             source_mana_value: self.source_mana_value(id),
             additional_triggers: trigger_multiplicity::additional_triggers_with_power(

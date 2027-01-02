@@ -1193,6 +1193,8 @@ fn choose(observation: &Observation, actions: &[Action], attempts: &AttackAttemp
             | Action::ChooseResolutionColors { .. }
             | Action::ChooseResolutionCardType { .. }
             | Action::ChooseBasicLandType { .. }
+            | Action::ReplaceColorWord { .. }
+            | Action::ReplaceLandWord { .. }
             | Action::ChoosePermanentType { .. }
             | Action::ChoosePowerThreshold { .. }
             | Action::ChooseSacrificeNumber { .. } => 10,

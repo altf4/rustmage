@@ -422,6 +422,10 @@ pub use characteristic_layers::AnimationView;
 pub mod subtypes;
 pub use subtypes::GrantedSubtypes;
 
+#[path = "engine_text_changes.rs"]
+mod text_changes;
+pub use text_changes::TextChanges;
+
 #[doc(hidden)]
 #[path = "engine_battles.rs"]
 pub mod battles;
@@ -1097,6 +1101,7 @@ struct Object {
     deathtouch_since_sba: bool,
     growth: Stats,
     gained_keywords: Keywords,
+    text_changes: TextChanges,
     counters: InitialCounters,
     used_abilities: u64,
     // Loyalty use belongs to the permanent incarnation, independent of copied abilities.
@@ -3446,6 +3451,10 @@ enum Pending {
         player: Player,
         replace: bool,
     },
+    ResolutionTextChange {
+        player: Player,
+        recipient: ObjectRef,
+    },
     ResolutionPermanentType {
         player: Player,
     },
@@ -3816,6 +3825,9 @@ pub struct EndureChoiceView {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct ObjectView {
+    /// Temporary text changes on the permanent, independent of its layer-one recipe.
+    #[serde(skip_serializing_if = "TextChanges::is_empty")]
+    pub text_changes: TextChanges,
     /// Whether this object contains its owner's designated commander.
     #[serde(skip_serializing_if = "is_false")]
     pub commander: bool,
@@ -5745,6 +5757,7 @@ impl Game {
                     deathtouch_since_sba: false,
                     growth: Stats::default(),
                     gained_keywords: Keywords::NONE,
+                    text_changes: Default::default(),
                     counters: InitialCounters::default(),
                     used_abilities: 0,
                     loyalty_usage: LoyaltyUsage::UNUSED,
@@ -6127,6 +6140,7 @@ impl Game {
             | Pending::ResolutionColor { player }
             | Pending::ResolutionColors { player }
             | Pending::ResolutionBasicLandType { player, .. }
+            | Pending::ResolutionTextChange { player, .. }
             | Pending::ResolutionPermanentType { player }
             | Pending::PowerThreshold { player, .. }
             | Pending::SacrificeNumber { player, .. }
@@ -7589,6 +7603,9 @@ impl Game {
                         return true;
                     }
                 }
+            }
+            Pending::ResolutionTextChange { .. } => {
+                return text_changes::visit_substitutions(emit);
             }
             Pending::ResolutionBasicLandType { .. } => {
                 for land_type in crate::cards::BasicLandType::ALL {
@@ -12890,6 +12907,10 @@ impl Game {
                 self.destroy_creatures_by_stats(|stats| stats.power >= i128::from(value));
                 self.try_run_program().map_err(Error::InvalidState)?;
             }
+            Action::ReplaceColorWord { .. } | Action::ReplaceLandWord { .. } => {
+                self.apply_text_change(action)?;
+                self.try_run_program().map_err(Error::InvalidState)?;
+            }
             Action::ChooseBasicLandType { land_type } => {
                 let Pending::ResolutionBasicLandType { replace, .. } = self.state.pending else {
                     return Err(Error::InvalidState("basic land type choice"));
@@ -15838,6 +15859,7 @@ impl Game {
         obj.deathtouch_since_sba = false;
         obj.growth = Stats::default();
         obj.gained_keywords = Keywords::NONE;
+        obj.text_changes = Default::default();
         obj.counters = counters.hot();
         obj.used_abilities = 0;
         obj.loyalty_usage = LoyaltyUsage::UNUSED;
@@ -16734,6 +16756,7 @@ impl Game {
         self.expire_base_stats();
         let expired_animations = self.expire_animations();
         let expired_basic_land_types = self.expire_basic_land_types();
+        let mut expired_text_changes = false;
         let expired_creature_types = self.expire_temporary_creature_types();
         self.expire_graveyard_cast_permissions();
         self.expire_paid_graveyard_permissions();
@@ -16782,7 +16805,9 @@ impl Game {
             }
             obj.deathtouch_since_sba = false;
             obj.growth = Stats::default();
+            expired_text_changes |= !obj.text_changes.is_empty();
             obj.gained_keywords = Keywords::NONE;
+            obj.text_changes = Default::default();
         }
         let mut expired_legend_rule = false;
         for player in &mut self.state.players {
@@ -16799,6 +16824,7 @@ impl Game {
                 || expired_vehicles
                 || expired_animations
                 || expired_basic_land_types
+                || expired_text_changes
                 || expired_creature_types
                 || expired_copies
                 || expired_legend_rule
@@ -18825,6 +18851,7 @@ impl Game {
                 Pending::ResolutionColor { .. } => "resolution_color",
                 Pending::ResolutionColors { .. } => "resolution_colors",
                 Pending::ResolutionBasicLandType { .. } => "resolution_basic_land_type",
+                Pending::ResolutionTextChange { .. } => "resolution_text_change",
                 Pending::ResolutionPermanentType { .. } => "resolution_permanent_type",
                 Pending::SacrificeNumber { .. } => "sacrifice_number",
                 Pending::RevealedLinkedPlay { .. } => "revealed_linked_play",

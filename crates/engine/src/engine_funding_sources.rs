@@ -182,7 +182,11 @@ impl SourceClasses {
     }
 
     fn share(&self, r: &Resource) -> bool {
-        if !self.basic || self.involved[r.id as usize] || r.attacking {
+        if !self.basic
+            || self.involved[r.id as usize]
+            || r.attacking
+            || !r.object.text_changes.is_empty()
+        {
             return false;
         }
         let card = r.object.card;

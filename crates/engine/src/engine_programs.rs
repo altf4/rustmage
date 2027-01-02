@@ -21283,6 +21283,15 @@ impl Game {
                 Instruction::GrantAllCreatureTypes(subject) => {
                     self.grant_all_creature_types(&item, subject)
                 }
+                Instruction::ChangeTargetTextUntilCleanup => {
+                    if let Some(id) = self.permanent_subjects(&item, Subject::Targets).first() {
+                        self.state.pending = Pending::ResolutionTextChange {
+                            player: item.controller,
+                            recipient: self.object_ref(*id),
+                        };
+                        return Ok(());
+                    }
+                }
                 Instruction::SetFixedBasicLandTypeUntilCleanup(kind) => {
                     self.choose_target_basic_land_type_until_cleanup(kind, true);
                 }

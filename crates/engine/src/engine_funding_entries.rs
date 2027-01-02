@@ -646,6 +646,7 @@ impl FundingState<'_> {
             o.entered_kicked = m.destination == Zone::Battlefield && m.kicker_count != 0;
             o.cast_marker = m.cast_marker();
             o.gained_keywords = Keywords::NONE;
+            o.text_changes = Default::default();
             o.growth = Stats::default();
             o.counters = m.counters.hot();
             o.used_abilities = 0;
