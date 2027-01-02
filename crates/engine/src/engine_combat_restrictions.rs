@@ -1518,9 +1518,9 @@ impl Game {
         ids
     }
 
-    pub(super) fn selected_planeswalkers(&self) -> linear::IdSet {
+    pub(super) fn selected_planeswalkers(attacks: &[Attacker]) -> linear::IdSet {
         let mut occupied = linear::IdSet::default();
-        for attack in &self.state.selected_attackers {
+        for attack in legality_work::rows(attacks) {
             if let Some(CombatDefender::Planeswalker(walker)) = attack.defender {
                 occupied.insert(linear::identity(Some(walker)));
             }
@@ -1531,15 +1531,14 @@ impl Game {
     fn specific_attack_inventory(
         &self,
         actor: Player,
-        excluded_attackers: &[bool],
+        prefix: &[Attacker],
     ) -> SpecificAttackInventory {
         use ability_world::CharacteristicWorld;
-        let eligible = |id: CardId| {
-            !excluded_attackers
-                .get(id as usize)
-                .copied()
-                .unwrap_or(false)
-        };
+        let mut excluded = linear::IdSet::default();
+        for attack in legality_work::rows(prefix) {
+            excluded.insert(attack.card);
+        }
+        let eligible = |id: CardId| !excluded.contains(id);
         let mut required_attackers = linear::IdSet::default();
         let mut required_walkers = linear::IdSet::default();
         for row in self
@@ -1570,7 +1569,7 @@ impl Game {
         let attackable = self.attackable_battles(actor);
         // A full assignment can move existing attackers. An extension
         // keeps them fixed, so occupied limited slots cannot contribute.
-        let fixed = (!excluded_attackers.is_empty()).then(|| self.selected_planeswalkers());
+        let fixed = Self::selected_planeswalkers(prefix);
         let mut overflowed = false;
         let query = self.characteristic_query();
         let restrictions = ability_evaluation::static_combat_requirements(self);
@@ -1602,9 +1601,7 @@ impl Game {
             }
             if kinds & PLANESWALKER_KIND != 0 && object.controller == actor.other() {
                 let key = linear::identity(Some(reference));
-                if fixed.as_ref().is_some_and(|ids| ids.contains(key))
-                    && query.walker_has_attack_limit(id)
-                {
+                if fixed.contains(key) && query.walker_has_attack_limit(id) {
                     continue;
                 }
                 let candidates = if required_walkers.contains(key) {
@@ -2790,6 +2787,44 @@ impl Game {
             || !funded_attack_combination(&grouped, focused, true, chosen, &improves)
     }
 
+    // On an oversized board a free attack on the player can vacate a
+    // limited slot for a creature that can only attack a planeswalker.
+    // Preserve every exact defender requirement already satisfied. No
+    // attacker changes its tap, cost, or company in this alternative.
+    fn free_walker_slots<'a>(
+        &self,
+        actor: Player,
+        chosen: &'a [Attacker],
+    ) -> std::borrow::Cow<'a, [Attacker]> {
+        let mut prefix = std::borrow::Cow::Borrowed(chosen);
+        if !legality_work::rows(chosen)
+            .iter()
+            .any(|a| matches!(a.defender, Some(CombatDefender::Planeswalker(_))))
+            || self.attack_controller_taxes(actor.other()).0 != 0
+        {
+            return prefix;
+        }
+        let mut required = linear::IdSet::default();
+        let pair = |card: CardId, walker: CardId| (u128::from(card) << 64) | u128::from(walker);
+        for row in self.active_planeswalker_attack_requirements() {
+            if self.object_ref(row.attacker.card) == row.attacker
+                && self.object_ref(row.defender.card) == row.defender
+            {
+                required.insert(pair(row.attacker.card, row.defender.card));
+            }
+        }
+        let player = CombatDefender::Player(actor.other());
+        for (i, attack) in legality_work::rows(chosen).iter().enumerate() {
+            if let Some(CombatDefender::Planeswalker(walker)) = attack.defender
+                && !required.contains(pair(attack.card, walker.card))
+                && self.can_attack_defender(attack.card, player)
+            {
+                prefix.to_mut()[i].defender = Some(player);
+            }
+        }
+        prefix
+    }
+
     pub(super) fn attack_declaration_complete(&self, actor: Player) -> bool {
         let chosen = &self.state.selected_attackers;
         // Pair legality, uniqueness and defender capacity were checked as
@@ -2895,7 +2930,7 @@ impl Game {
         // When alternatives are incomplete, rely on an all-free alternative
         // or one that extends the exact submitted declaration without a tax.
         // A speculative additional attacker could tap a needed mana source.
-        let has_tax = partial && self.has_attack_tax_provider();
+        let has_tax = partial && self.attack_payment_required();
         let alternative = self.maximum_attack_requirements(
             actor,
             if has_tax { &[] } else { chosen },
@@ -2918,10 +2953,11 @@ impl Game {
         }
         // Already submitted attackers do not consume space in the bounded
         // extension, and their required walkers need not claim priority.
-        let remaining = self.specific_attack_inventory(actor, &selected);
+        let prefix = self.free_walker_slots(actor, chosen);
+        let remaining = self.specific_attack_inventory(actor, &prefix);
         self.maximum_attack_requirements(
             actor,
-            chosen,
+            &prefix,
             true,
             company,
             defender_requirements,

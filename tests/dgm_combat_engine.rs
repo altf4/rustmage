@@ -943,6 +943,25 @@ fn a_ground_attacker_can_free_a_limited_slot_for_a_required_flier() {
     else {
         unreachable!()
     };
+    // If every occupied slot satisfies an exact obligation, switching
+    // any of the ground attackers no longer improves the total.
+    let mut tied = g.clone();
+    for attack in &g.state.selected_attackers {
+        let Some(CombatDefender::Planeswalker(walker)) = attack.defender else {
+            unreachable!()
+        };
+        tied.state
+            .combat_rules
+            .get_or_insert_default()
+            .planeswalker_attack_requirements
+            .push(PlaneswalkerAttackRequirementView {
+                attacker: g.object_ref(attack.card),
+                defender: walker,
+                next_controller_turn: Some(g.state.turn),
+                first_declaration_reached: true,
+            });
+    }
+    branch(&mut tied, Action::FinishAttackers);
     g.state.selected_attackers[0].defender = Some(CombatDefender::Player(Q));
     branch(&mut g, Action::AttackPlaneswalker { card, defender });
     branch(&mut g, Action::FinishAttackers);
