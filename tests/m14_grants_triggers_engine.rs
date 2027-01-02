@@ -488,9 +488,31 @@ fn each_attacking_recipient_owns_each_grant_and_keeps_its_own_damage_source() {
         // Neither may replace a pending ability's exact source.
         g.move_object(second, Zone::Exile);
         g.move_object(ally, Zone::Graveyard);
-        settle(&mut g);
-        assert_eq!(g.state.players[q.index()].life, 16);
-        assert_eq!(g.state.players[p.index()].life, 22);
+        // Boggart Mischief is a noncreature Goblin. It gets no attack
+        // triggers, but its own death observer sees the Goblin Assailant.
+        g.prepare_triggers();
+        assert_eq!(g.state.stack.len(), 5);
+        assert_eq!(
+            g.state.stack[4].source.unwrap().object,
+            g.object_ref(kindred)
+        );
+        passes(&mut g);
+        assert_eq!(g.state.players[q.index()].life, 19);
+        assert_eq!(g.state.players[p.index()].life, 21);
+        assert_eq!(g.state.stack.len(), 4);
+        for _ in 0..4 {
+            let source = g.state.stack.last().unwrap().source.unwrap().object;
+            let before = g.state.players[p.index()].life;
+            let opponent = g.state.players[q.index()].life;
+            passes(&mut g);
+            assert_eq!(g.state.players[q.index()].life, opponent - 1);
+            assert_eq!(
+                g.state.players[p.index()].life,
+                before + if source.card == ally { 1 } else { 0 }
+            );
+        }
+        assert_eq!(g.state.players[q.index()].life, 15);
+        assert_eq!(g.state.players[p.index()].life, 23);
     }
 }
 
