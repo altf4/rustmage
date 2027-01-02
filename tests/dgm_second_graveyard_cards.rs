@@ -177,6 +177,15 @@ fn rot_farm_skeleton_mills_as_a_sorcery_cost_before_it_can_return_untapped() {
     branch(&mut g, activation(card, 0));
     branch(&mut g, Action::PayCosts { payment });
     assert_eq!(g.state.players[0].mana, [0; 6]);
+    let costs = g.observe(P).cast_costs.unwrap();
+    let clause = costs
+        .clauses
+        .iter()
+        .position(|item| item.clause == CastCostClause::Mill(4) && !item.paid)
+        .unwrap() as u16;
+    reject(&mut g, Action::Pass);
+    branch(&mut g, Action::ChooseCastCost { clause });
+    assert_eq!(g.state.stack.len(), 1);
     assert_eq!(g.object_view(card).zone, Graveyard);
     assert!(cards.iter().all(|&id| g.object_view(id).zone == Graveyard));
     let mut gone = g.clone();
