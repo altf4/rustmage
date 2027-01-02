@@ -41,5 +41,8 @@
     "response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
     "oracle_text_sha256": "381da6f6ab355446903b9cad42aa990319209b2aeabc58a8b77dc2d492e0002c"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "dgm_mono_white_cards::scion_populates_its_bird_only_from_hand_and_wake_copies_the_unmodified_token"
+  ]
 }
