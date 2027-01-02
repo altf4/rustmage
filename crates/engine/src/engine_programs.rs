@@ -11714,7 +11714,10 @@ impl Game {
                                 entry.returned_aura = match instruction {
                                     Instruction::ReturnSourceAsLandAura(spec) => Some((
                                         item.trigger_definition(),
-                                        returned_auras::Spec::Land(spec),
+                                        returned_auras::Spec::Land {
+                                            spec,
+                                            words: item.words(),
+                                        },
                                     )),
                                     Instruction::ReturnSourceAsCreatureAura { activation } => {
                                         Some((
@@ -20486,10 +20489,12 @@ impl Game {
                         self.state.active_resolution_mut().discard_after = Some(after);
                     }
                 }
-                Instruction::CreateEmblem(factory) => self.create_emblem(item.controller, factory),
+                Instruction::CreateEmblem(factory) => {
+                    self.create_emblem_object(item.controller, factory, item.words());
+                }
                 Instruction::CreateEmblems { players, factory } => {
                     for player in self.program_players(players, &item) {
-                        self.create_emblem(player, factory);
+                        self.create_emblem_object(player, factory, item.words());
                     }
                 }
                 Instruction::GrantRememberedExilesToEntryEmblem => {

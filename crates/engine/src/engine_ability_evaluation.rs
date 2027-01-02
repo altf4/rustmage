@@ -3888,6 +3888,7 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
                 }
                 _ => own,
             };
+            let subtype = provider.text_changes.subtype(subtype);
             if !eligible || !world.subtypes(id).has(world.definition(id), subtype) {
                 return None;
             }

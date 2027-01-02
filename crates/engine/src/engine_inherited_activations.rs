@@ -778,9 +778,10 @@ impl DonorInventory {
                         })
                     });
                     Some(Template {
-                        words: grant.fragment.map_or_else(TextChanges::default, |_| {
-                            world.object(grant.source.card).text_changes
-                        }),
+                        words: grant.fragment.map_or_else(
+                            || returned_auras::activation_words(world, grant.source, grant.timestamp),
+                            |_| world.object(grant.source.card).text_changes,
+                        ),
                         attachment,
                         ..Template::new(
                             grant.granting_card,

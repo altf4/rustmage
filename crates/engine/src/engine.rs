@@ -3872,7 +3872,7 @@ pub struct EndureChoiceView {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct ObjectView {
-    /// Temporary text changes on the permanent, independent of its layer-one recipe.
+    /// Temporary changes on a permanent or words defined when an emblem was created.
     #[serde(skip_serializing_if = "TextChanges::is_empty")]
     pub text_changes: TextChanges,
     /// Whether this object contains its owner's designated commander.
@@ -16896,9 +16896,12 @@ impl Game {
             }
             obj.deathtouch_since_sba = false;
             obj.growth = Stats::default();
-            expired_text_changes |= !obj.text_changes.is_empty();
             obj.gained_keywords = Keywords::NONE;
-            obj.text_changes = Default::default();
+            if !obj.text_changes.is_empty() && (obj.zone != Zone::Command || !obj.card.is_emblem())
+            {
+                expired_text_changes = true;
+                obj.text_changes = Default::default();
+            }
         }
         let mut expired_legend_rule = false;
         for player in &mut self.state.players {

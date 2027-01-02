@@ -516,7 +516,7 @@ impl Game {
                         ability: index,
                         ..
                     } if giver.card.activation(index).mana_production().is_none()
-                        && self.has_subtype(card, subtype)
+                        && self.has_subtype(card, giver.text_changes.subtype(subtype))
                         && (giver.controller == actor
                             || matches!(
                                 fragment,
@@ -811,7 +811,7 @@ impl Game {
             .filter(|(index, _)| giver.card.grants_activation(*index as u16))
             .map(|(index, _)| (giver.card, index as u16, None));
         let acquired = returned_auras::row(self, card)
-            .filter(|row| matches!(row.spec, returned_auras::Spec::Land(_)))
+            .filter(|row| matches!(row.spec, returned_auras::Spec::Land { .. }))
             .map(|row| {
                 (
                     row.definition,
@@ -957,6 +957,10 @@ impl Game {
         let mut item = self.activation_packet(actor, recipient.card, ability);
         self.bind_static_activation(&mut item, recipient, grantor, definition, ability);
         if let Some(timestamp) = acquired_at {
+            item.source
+                .as_mut()
+                .or_rollback("returned Aura activation")
+                .text_changes = returned_auras::activation_words(self, grantor, timestamp);
             item.source_ability_origin = Some(timestamp);
             item.attachment_trigger
                 .as_mut()
