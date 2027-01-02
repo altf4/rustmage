@@ -168,6 +168,7 @@ impl Game {
                     TriggerCondition::PlayerDamaged { .. }
                         | TriggerCondition::CombatDamageToController
                         | TriggerCondition::ControlledSpellDealsDamage
+                        | TriggerCondition::ControlledInstantSorceryDealsDamage
                         | TriggerCondition::ControlledInstantSorceryDamagesOpponent
                         | TriggerCondition::ControlledInstantSorceryDamagesOpponentOrBattle
                         | TriggerCondition::ControlledColorSpellOrPlaneswalkerDamagesOpponent(_)
@@ -544,6 +545,7 @@ impl Game {
                     | TriggerCondition::AttachedCreatureDamaged
                     | TriggerCondition::ControlledSpellDamagesSoleCreatureTarget
                     | TriggerCondition::ControlledSpellDealsDamage
+                    | TriggerCondition::ControlledInstantSorceryDealsDamage
                     | TriggerCondition::ControlledInstantSorceryDamagesOpponent
                     | TriggerCondition::ControlledInstantSorceryDamagesOpponentOrBattle
                     | TriggerCondition::ControlledColorSpellOrPlaneswalkerDamagesOpponent(_)

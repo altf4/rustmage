@@ -1914,6 +1914,7 @@ impl Game {
                     | TriggerCondition::NonmanaBattlefieldAbilityActivatedBy { .. }
                     | TriggerCondition::ControlledStackItemCounteredSpell
                     | TriggerCondition::ManaAbilityResolved
+                    | TriggerCondition::SelfTappedForMana
                     | TriggerCondition::NonbasicLandTappedForMana
                     | TriggerCondition::EnchantedPlayerCastsChosenName
                     | TriggerCondition::EnchantedPlayerCastsNonfirstOrCopiesSpell
@@ -2055,6 +2056,7 @@ impl Game {
                     | TriggerCondition::AttachedCreatureDamaged
                     | TriggerCondition::ControlledSpellDamagesSoleCreatureTarget
                     | TriggerCondition::ControlledSpellDealsDamage
+                    | TriggerCondition::ControlledInstantSorceryDealsDamage
                     | TriggerCondition::ControlledInstantSorceryDamagesOpponent
                     | TriggerCondition::ControlledInstantSorceryDamagesOpponentOrBattle
                     | TriggerCondition::ControlledColorSpellOrPlaneswalkerDamagesOpponent(_)
@@ -6767,6 +6769,7 @@ impl Game {
                         players: PlayerSet::TargetController,
                         ..
                     }
+                    | Instruction::ProhibitPlayersCastingThisTurn(PlayerSet::TargetController)
                     | Instruction::DamagePlayers(PlayerSet::TargetController, _)
                     | Instruction::Draw(PlayerSet::TargetController, _)
                     | Instruction::DrawHalfLibraryRoundedUp(PlayerSet::TargetController)
@@ -6881,6 +6884,13 @@ impl Game {
                     ..ResolutionFacts::default()
                 })
             });
+        let moved_count = item
+            .event_object
+            .as_ref()
+            .and_then(|event| match event.facts {
+                EventObjectFacts::DelayedCount(count) => Some(count),
+                _ => None,
+            });
         self.state.resolving = Some(Resolution {
             pending_assimilated_form: None,
             power_difference: None,
@@ -6908,7 +6918,7 @@ impl Game {
             pc: 0,
             target_group: 0,
             original_single_spell_card_target,
-            moved_count: None,
+            moved_count,
             paid_player_counters: 0,
             exiled_library_land: false,
             exiled_library_nonland: false,
@@ -11426,6 +11436,9 @@ impl Game {
                 Instruction::CaptureDelayedReturnTarget => {
                     self.capture_delayed_return_target(&item)
                 }
+                Instruction::ScheduleStepWithCount { step, relation, ability } => {
+                    self.schedule_step_with_count(&item, step, relation, ability);
+                }
                 Instruction::ScheduleStepForTargetPlayer { step, ability } => {
                     self.schedule_step_for_target_player(&item, step, ability);
                 }
@@ -15922,6 +15935,10 @@ impl Game {
                             keywords,
                         );
                     }
+                }
+                Instruction::FlipCoinsExtraTurns { coins } => {
+                    let heads = self.flip_coins(item.controller, coins);
+                    self.add_extra_turns(item.controller, heads);
                 }
                 Instruction::FlipCoinsSkipTurns { coins } => {
                     self.flip_coins_skip_turns(&item, coins)

@@ -117,6 +117,7 @@ impl ManaTapBonus {
         sacrificed: bool,
     ) -> ManaTapReceipt {
         let mut receipt = ManaTapReceipt {
+            primary_tap: source.is_some(),
             base: self,
             ..ManaTapReceipt::default()
         };
@@ -359,6 +360,8 @@ impl ManaTapBonus {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(super) struct ManaTapReceipt {
+    /// The activated mana ability actually included the tap symbol in its cost.
+    primary_tap: bool,
     base: ManaTapBonus,
     production_effects: legality_work::Rows<TapProductionReplacement>,
     sources: legality_work::Rows<TapBonusSource>,
@@ -917,6 +920,9 @@ impl Game {
         quality: Option<mana_lots::Quality>,
     ) {
         self.add_quality_mana(actor, replaced, quality);
+        if receipt.primary_tap && replaced != [0; 6] {
+            self.source_tapped_for_mana(actor, source);
+        }
         let observing = self.state.activation_observers.is_some();
         if observing {
             self.mana_ability_resolved(source, mana_amount(replaced));

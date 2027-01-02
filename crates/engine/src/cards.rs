@@ -6574,6 +6574,12 @@ pub enum Instruction {
         ability: u16,
         this_turn_only: bool,
     },
+    /// Pass this resolution's remembered count to the next matching step.
+    ScheduleStepWithCount {
+        step: TriggerStep,
+        relation: CastRelation,
+        ability: u16,
+    },
     /// Schedule a step trigger for the exact permanent that actually entered.
     ScheduleStepWithEntryResult {
         step: TriggerStep,
@@ -7843,6 +7849,10 @@ pub enum Instruction {
     FlipTwoCoinsGrantSourceKeywords {
         both_heads: Keywords,
         both_tails: Keywords,
+    },
+    /// Flip a simultaneous set without calling the flips. Take one extra turn per head.
+    FlipCoinsExtraTurns {
+        coins: u16,
     },
     FlipCoinsSkipTurns {
         coins: u16,
@@ -16098,6 +16108,8 @@ pub enum TriggerCondition {
     CreatureAbilityActivated,
     /// A mana ability of the exact permanent resolved.
     ManaAbilityResolved,
+    /// This source's controller tapped it for mana and its primary ability produced mana.
+    SelfTappedForMana,
     /// A nonbasic land's mana ability with a tap-symbol cost produced mana.
     NonbasicLandTappedForMana,
     /// Once per actual activation with at least one creature or player target.
@@ -16408,6 +16420,8 @@ pub enum TriggerCondition {
     ControlledColorSpellOrPlaneswalkerDamagesOpponent(ChoiceColor),
     /// Once per controlled spell that deals positive damage in a simultaneous event.
     ControlledSpellDealsDamage,
+    /// Once per controlled instant or sorcery spell dealing positive damage in a batch.
+    ControlledInstantSorceryDealsDamage,
     /// Per damaged creature. An empty slice accepts all creatures, otherwise at least one subtype must match.
     SourceDealtDamageToCreature {
         any_subtype: &'static [&'static str],

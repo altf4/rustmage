@@ -1552,6 +1552,7 @@ impl Game {
         let quality = self.item_mana_quality(item, tag);
         let players = self.program_players(players, item);
         match production {
+            ManaProduction::Combination { amount: 0, .. } => false,
             ManaProduction::Fixed(mana) => {
                 for player in players {
                     self.add_quality_mana(player, mana, quality);
@@ -1584,7 +1585,7 @@ impl Game {
         recipients: [bool; 2],
         quality: Option<Quality>,
     ) {
-        self.require_mana_split_capacity(player, production);
+        self.require_mana_split_capacity(player, production, recipients);
         self.state.pending = Pending::EffectMana {
             player,
             production,

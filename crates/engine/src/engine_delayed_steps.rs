@@ -77,6 +77,29 @@ impl Game {
         self.push_delayed_step(packet, TriggerStep::End, CastRelation::Any, None);
     }
 
+    pub(super) fn schedule_step_with_count(
+        &mut self,
+        item: &SpellView,
+        step: TriggerStep,
+        relation: CastRelation,
+        ability: u16,
+    ) {
+        let count = self
+            .state
+            .active_resolution()
+            .moved_count
+            .or_rollback("remember a count before scheduling");
+        let mut packet = self.delayed_step_packet(item, ability, []);
+        packet.set_event_object(EventObjectView {
+            object: item.source.or_rollback("delayed count source").object,
+            facts: EventObjectFacts::DelayedCount(count),
+            semantic_objects: None,
+            conniver_creature: None,
+            subtype_lki: None,
+        });
+        self.push_delayed_step(packet, step, relation, None);
+    }
+
     pub(super) fn schedule_step_for_target_player(
         &mut self,
         item: &SpellView,

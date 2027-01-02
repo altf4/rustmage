@@ -965,7 +965,7 @@ check_record!(
 check_record!(
     ManaTapReceipt,
     switch [],
-    replay [base, production_effects, sources, choices]
+    replay [primary_tap, base, production_effects, sources, choices]
 );
 check_record!(
     ManaTapBonus,
