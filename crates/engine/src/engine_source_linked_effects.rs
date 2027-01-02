@@ -455,6 +455,42 @@ impl Game {
         self.install_source_linked_effects(source.object, item.controller, kind, recipients);
     }
 
+    pub(super) fn detain_opposing_nonlands(&mut self, item: &SpellView, maximum: u64) {
+        let Some(source) = item.source else {
+            return;
+        };
+        let recipients: Vec<_> = {
+            let query = self.characteristic_query();
+            self.state
+                .objects
+                .iter()
+                .enumerate()
+                .filter_map(|(index, object)| {
+                    let id = index as CardId;
+                    (object.zone == Zone::Battlefield
+                        && object.controller != item.controller
+                        && query.kinds(id) & crate::cards::LAND_KIND == 0
+                        && query.mana_value(id) <= maximum)
+                        .then(|| query.reference(id))
+                })
+                .collect()
+        };
+        // Both restrictions refer to the same snapshot, even for permanents
+        // that only become creatures after the ability resolves.
+        self.install_source_linked_effects(
+            source.object,
+            item.controller,
+            SourceLinkedEffectKind::CombatLockUntilNextTurn,
+            recipients.clone(),
+        );
+        self.install_source_linked_effects(
+            source.object,
+            item.controller,
+            SourceLinkedEffectKind::PreventActivationsUntilNextTurn,
+            recipients,
+        );
+    }
+
     fn install_source_linked_effects(
         &mut self,
         source: ObjectRef,

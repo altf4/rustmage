@@ -10618,6 +10618,11 @@ pub enum Instruction {
     /// Exile the exact source and the selected players’ graveyards in the same event.
     ExileSourceAndGraveyards(PlayerSet),
     ExileGraveyardRememberCount(PlayerSet),
+    /// Filter before the simultaneous move and count actual arrivals in exile.
+    ExileGraveyardKindsRememberCount {
+        players: PlayerSet,
+        kinds: u16,
+    },
     /// Save the exact cards that actually reach exile for subsequent instructions.
     ExileGraveyardRememberCards(PlayerSet),
     /// Allow the emblem created by this incarnation and ability set to play the saved exiles.
@@ -10859,6 +10864,10 @@ pub enum Instruction {
     PreventTargetAttackAndBlockThisTurn,
     PreventTargetAttackThisTurn,
     PreventTargetActivationsUntilNextTurn,
+    /// Lock the current opposing nonlands through the beginning of your next turn.
+    DetainOpposingNonlands {
+        maximum_mana_value: u64,
+    },
     PreventTargetActivationsUntilCleanup,
     /// The exact recipient cannot attack until the resolving controller's next turn.
     PreventTargetAttackUntilNextTurn,
@@ -11859,6 +11868,21 @@ impl Instruction {
             tapped: false,
         }
     }
+
+    /// CR 701. Populate is a mandatory non-targeting choice during resolution.
+    /// Reuse the copy operation so all copiable values and exceptions survive.
+    pub const CHOOSE_CREATURE_TOKEN: Self = Self::ChooseObjects {
+        kind: EffectChoiceKind::RememberPermanents {
+            require_battlefield_source: false,
+        },
+        players: PlayerSet::Controller,
+        filter: SacrificeFilter {
+            tokens: Some(true),
+            ..SacrificeFilter::CREATURE
+        },
+        amount: AmountValue::Fixed(1),
+        optional_skip: None,
+    };
 
     pub const fn investigate(clue: Card, amount: u16) -> Self {
         Self::Investigate {

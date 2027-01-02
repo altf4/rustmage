@@ -19839,8 +19839,13 @@ impl Game {
                 | Instruction::ExileGraveyardLinked(set)
                 | Instruction::ExileSourceAndGraveyards(set)
                 | Instruction::ExileGraveyardRememberCount(set)
+                | Instruction::ExileGraveyardKindsRememberCount { players: set, .. }
                 | Instruction::ExileGraveyardRememberCards(set) => {
                     let players: Vec<_> = self.program_players(set, &item).collect();
+                    let kinds = match instruction {
+                        Instruction::ExileGraveyardKindsRememberCount { kinds, .. } => Some(kinds),
+                        _ => None,
+                    };
                     let source = if matches!(instruction, Instruction::ExileSourceAndGraveyards(_))
                     {
                         item.source.map(|source| source.object)
@@ -19855,7 +19860,8 @@ impl Game {
                         .filter(|&(id, object)| {
                             (object.zone == Zone::Graveyard
                                 && object.is_card()
-                                && players.contains(&object.owner))
+                                && players.contains(&object.owner)
+                                && kinds.is_none_or(|mask| self.current_kinds(id as CardId) & mask != 0))
                                 || (object.zone == Zone::Battlefield
                                     && source == Some(self.object_ref(id as CardId)))
                         })
@@ -19872,7 +19878,8 @@ impl Game {
                         Instruction::ExileGraveyardLinked(_) => {
                             self.remember_linked_exile_events(&item, &events);
                         }
-                        Instruction::ExileGraveyardRememberCount(_) => {
+                        Instruction::ExileGraveyardRememberCount(_)
+                        | Instruction::ExileGraveyardKindsRememberCount { .. } => {
                             self.state
                                 .resolving
                                 .as_mut()
@@ -22275,6 +22282,9 @@ impl Game {
                         &item,
                         SourceLinkedEffectKind::CombatLockWhileSourceControlled,
                     );
+                }
+                Instruction::DetainOpposingNonlands { maximum_mana_value } => {
+                    self.detain_opposing_nonlands(&item, maximum_mana_value);
                 }
                 Instruction::PreventTargetActivationsUntilNextTurn => {
                     self.resolve_source_linked_effect(
