@@ -720,6 +720,84 @@ fn detained_creatures_share_the_combat_lock_index_for_a_raw_declaration() {
 }
 
 #[test]
+fn mutually_exclusive_attack_restrictions_cannot_hide_the_one_eligible_creature() {
+    const BOTH: CardRules = CardRules {
+        static_groups: &[StaticAbilityGroup {
+            line: 1,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[
+                StaticAbilityFragment::CanAttackOnlyAlone,
+                StaticAbilityFragment::CantAttackAlone,
+            ],
+        }],
+        ..SOLO
+    };
+    let _rules = fixture_rules::activate(&[
+        (Card::GrizzlyBears, &SOLO),
+        (Card::from_name("Bear Cub").unwrap(), &BOTH),
+    ]);
+    let mut g = scenario(P);
+    for _ in 0..64 {
+        put(&mut g, P, "Bear Cub", Zone::Battlefield);
+    }
+    let late = put(&mut g, P, "Grizzly Bears", Zone::Battlefield);
+    g.state
+        .combat_rules
+        .get_or_insert_default()
+        .require_all_attack_until_next_turn[P.index()] = 1;
+    attackers(&mut g);
+    reject(&mut g, Action::FinishAttackers);
+    assert_eq!(g.legal_actions(), [Action::Concede, attack(late)]);
+    branch(&mut g, attack(late));
+    branch(&mut g, Action::FinishAttackers);
+}
+
+#[test]
+fn auras_cannot_hide_a_required_attack_when_only_a_late_creature_has_a_defender() {
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &SOLO)]);
+    let mut g = scenario(P);
+    put(&mut g, Q, "Eriette of the Charmed Apple", Zone::Battlefield);
+    let mut enchanted = Vec::new();
+    for _ in 0..64 {
+        let attacker = put(&mut g, P, "Grizzly Bears", Zone::Battlefield);
+        let aura = put(&mut g, Q, "Furor of the Bitten", Zone::Battlefield);
+        g.state.objects[aura as usize].attached_to = Some(g.object_ref(attacker));
+        enchanted.push(attacker);
+    }
+    let late = put(&mut g, P, "Grizzly Bears", Zone::Battlefield);
+    g.state
+        .combat_rules
+        .get_or_insert_default()
+        .require_all_attack_until_next_turn[P.index()] = 1;
+    let mut with_battle = g.clone();
+    attackers(&mut g);
+    reject(&mut g, Action::FinishAttackers);
+    assert_eq!(g.legal_actions(), [Action::Concede, attack(late)]);
+    branch(&mut g, attack(late));
+    branch(&mut g, Action::FinishAttackers);
+
+    let siege = spawn(
+        &mut with_battle,
+        P,
+        Card::from_name("@fixture/siege-front").unwrap(),
+        Zone::Battlefield,
+    );
+    with_battle.add_counter(siege, CounterKind::Defense, 6);
+    let defender = with_battle.object_ref(siege);
+    with_battle.set_battle_protector(defender, Q);
+    attackers(&mut with_battle);
+    reject(&mut with_battle, attack(enchanted[0]));
+    branch(
+        &mut with_battle,
+        Action::AttackBattle {
+            card: enchanted[0],
+            defender,
+        },
+    );
+    branch(&mut with_battle, Action::FinishAttackers);
+}
+
+#[test]
 fn ranking_enchanted_attackers_reads_each_aura_once() {
     let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &SOLO)]);
     let mut g = scenario(P);
