@@ -41,5 +41,8 @@
     "response_sha256": "d3a3ad95866c56164732f368d6a0037a801f589da31c1b68cb16d1bfce505a3c",
     "oracle_text_sha256": "06d375c77047aa371fc0cbdea553e466d534b93acefbe31155df800f7d54381f"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "dgm_second_combat_cards::summoner_creates_three_distinct_tokens_together_and_doubles_each"
+  ]
 }

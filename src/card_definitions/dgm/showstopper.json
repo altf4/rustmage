@@ -86,5 +86,8 @@
     "response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
     "oracle_text_sha256": "336762d6f5eead2d5db0da76e44095fb012218eada33319c8b091a7913063dee"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "dgm_second_combat_cards::showstopper_grants_only_the_current_team_and_uses_the_dying_creatures_controller"
+  ]
 }

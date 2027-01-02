@@ -81,5 +81,8 @@
     "response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
     "oracle_text_sha256": "00b5a3b89faf4118eeb1b86ed7bec0b14a4c44d535dd22115db8cf9f5f99db52"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "dgm_second_combat_cards::scab_clan_giant_locks_a_random_opposing_target_before_the_fight"
+  ]
 }

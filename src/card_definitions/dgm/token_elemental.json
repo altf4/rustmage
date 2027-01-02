@@ -51,5 +51,8 @@
     "response_sha256": "117ad8c9c9ed4460361b6c051d66539a3038ee0161f57f27d4acc44c78e335b3",
     "oracle_text_sha256": "363ebcc0118c1488aa83908ee73bb5056e7197fb9397cfdb98e831ad3c3fdef6"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "dgm_second_combat_cards::voice_triggers_above_the_opponents_spell_and_again_at_death_with_live_elemental_stats"
+  ]
 }

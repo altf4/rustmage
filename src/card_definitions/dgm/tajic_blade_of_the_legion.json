@@ -71,5 +71,8 @@
     "response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
     "oracle_text_sha256": "45e3e1957eb52e8409147a0da875d31f6f79180b1435e7e7cd4089c79fc27918"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "dgm_second_combat_cards::tajic_needs_two_other_declared_attackers_but_they_need_not_survive"
+  ]
 }
