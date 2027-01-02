@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "1ee1950232d319ad2ee4f121004a07d7f0c9af0c93f60a5eaaa42efc9092af2b",
+  "catalogue_version": "2d437568a551393c46a332b9dd5d51fcef72349ed88444bf44940cf616f676d4",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 18674,
+  "implemented_total": 18680,
   "token_definitions": 499,
   "emblem_definitions": 72,
   "adventure_definitions": 116,
@@ -148866,8 +148866,8 @@
     {
       "name": "Aetherling",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dgm/aetherling.rs",
       "set": "dgm"
     },
@@ -149138,8 +149138,8 @@
     {
       "name": "Hidden Strings",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dgm/hidden_strings.rs",
       "set": "dgm"
     },
@@ -149170,24 +149170,24 @@
     {
       "name": "Krasis Incubation",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dgm/krasis_incubation.rs",
       "set": "dgm"
     },
     {
       "name": "Lavinia of the Tenth",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dgm/lavinia_of_the_tenth.rs",
       "set": "dgm"
     },
     {
       "name": "Legion's Initiative",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dgm/legion_s_initiative.rs",
       "set": "dgm"
     },
@@ -149522,8 +149522,8 @@
     {
       "name": "Trait Doctoring",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dgm/trait_doctoring.rs",
       "set": "dgm"
     },
