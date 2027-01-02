@@ -27,6 +27,7 @@ mod dgm_links_engine;
 mod dgm_mono_black_cards;
 mod dgm_mono_blue_cards;
 mod dgm_mono_combat_cards;
+mod dgm_mono_exchange_cards;
 mod dgm_mono_guilds_cards;
 mod dgm_mono_white_cards;
 mod dgm_names_engine;

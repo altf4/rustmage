@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "2d437568a551393c46a332b9dd5d51fcef72349ed88444bf44940cf616f676d4",
+  "catalogue_version": "0a4711aa7f4ed1e08664494d5ce083933d2d44e9aa58dce22f2f299638c4e1dc",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 18680,
+  "implemented_total": 18681,
   "token_definitions": 499,
   "emblem_definitions": 72,
   "adventure_definitions": 116,
@@ -149282,8 +149282,8 @@
     {
       "name": "Possibility Storm",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dgm/possibility_storm.rs",
       "set": "dgm"
     },
