@@ -9416,6 +9416,7 @@ impl Game {
                     }
                 }
                 Instruction::PreventNextSourceDamageToController { color } => {
+                    let color = color.map(|word| item.words().color(word));
                     if self.choose_source_prevention_recipients(color, false) {
                         return Ok(());
                     }
@@ -9428,7 +9429,7 @@ impl Game {
                     }
                 }
                 Instruction::PreventNextSourceDamageToAll { color } => {
-                    if self.choose_source_prevention_recipients(Some(color), true) {
+                    if self.choose_source_prevention_recipients(Some(item.words().color(color)), true) {
                         return Ok(());
                     }
                 }
@@ -10510,7 +10511,7 @@ impl Game {
                 } => {
                     if !subtypes
                         .iter()
-                        .any(|name| self.subject_has_subtype(&item, subject, name))
+                        .any(|name| self.subject_has_subtype(&item, subject, item.words().subtype(name)))
                     {
                         self.state.resolving.as_mut().ok_or("active resolution")?.pc += skip;
                     }
@@ -10520,7 +10521,7 @@ impl Game {
                     subtype,
                     skip,
                 } => {
-                    if !self.subject_has_subtype(&item, subject, subtype) {
+                    if !self.subject_has_subtype(&item, subject, item.words().subtype(subtype)) {
                         self.state.resolving.as_mut().ok_or("active resolution")?.pc += skip;
                     }
                 }
@@ -10529,7 +10530,7 @@ impl Game {
                     color,
                     skip,
                 } => {
-                    let mask = 1 << color.index();
+                    let mask = 1 << item.words().color(color).index();
                     if !self
                         .permanent_subjects(&item, subject)
                         .into_iter()
@@ -16268,20 +16269,20 @@ impl Game {
                     self.restrict_subjects_this_combat(&item, subject, |rules| &mut rules.no_combat_damage_assignment);
                 }
                 Instruction::OnlyBlockedBySubtypeThisTurn { subject, subtype } => {
-                    self.require_blocker_subtype(&item, subject, subtype);
+                    self.require_blocker_subtype(&item, subject, item.words().subtype(subtype));
                 }
                 Instruction::ControlledCreaturesCannotBeBlockedThisTurn(players) => {
                     self.restrict_blocks_of_controlled_creatures(&item, players);
                 }
                 Instruction::RequireBlockersWithKeywordsThisTurn { subject, keywords } => {
-                    self.require_blocker_qualities(&item, subject, keywords, 0);
+                    self.require_blocker_qualities(&item, subject, item.words().keywords(keywords), 0);
                 }
                 Instruction::RequireArtifactOrColorBlockersThisTurn { subject, color } => {
                     self.require_blocker_qualities(
                         &item,
                         subject,
                         Keywords::NONE,
-                        1 << color.index(),
+                        1 << item.words().color(color).index(),
                     );
                 }
                 Instruction::ProhibitBlocksThisTurn(players) => {
@@ -16294,7 +16295,7 @@ impl Game {
                     self.state
                         .combat_rules
                         .get_or_insert_with(Default::default)
-                        .blocker_colors_prohibited_this_turn |= colors;
+                        .blocker_colors_prohibited_this_turn |= item.words().colors(colors);
                 }
                 Instruction::TargetsCannotBlockSourceThisTurn => {
                     self.prohibit_targets_blocking_source(&item);

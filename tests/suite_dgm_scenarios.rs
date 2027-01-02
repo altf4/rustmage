@@ -22,6 +22,9 @@ mod dgm_random_engine;
 mod dgm_sacrifice_engine;
 mod dgm_text_engine;
 mod dgm_turn_engine;
+mod dgm_words_cast_engine;
+mod dgm_words_event_engine;
+mod dgm_words_live_engine;
 #[path = "support/otj_e_l.rs"]
 mod flows;
 #[path = "support/iko.rs"]

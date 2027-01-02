@@ -17,6 +17,39 @@ fn replace(g: &mut Game, source: CardId, from: ChoiceColor, to: ChoiceColor) {
 }
 
 #[test]
+fn a_changed_blocker_restriction_accepts_the_new_color_and_still_accepts_artifacts() {
+    let _rules = rules();
+    let mut g = scenario(P);
+    let mage = put(&mut g, P, "Firefright Mage", Battlefield);
+    let attacker = put(&mut g, P, "Grizzly Bears", Battlefield);
+    let red = put(&mut g, Q, "Goblin Piker", Battlefield);
+    let green = put(&mut g, Q, "Bear Cub", Battlefield);
+    let artifact = put(&mut g, Q, "Ornithopter", Battlefield);
+    let discard = put(&mut g, P, "Island", Hand);
+    replace(&mut g, mage, ChoiceColor::Red, ChoiceColor::Green);
+    g.state.players[0].mana = [0, 0, 0, 1, 0, 1];
+    flows::announce_activation(&mut g, mage, 0);
+    flows::choose_targets(&mut g, &[Target::Card(attacker)]);
+    let object = g.object_ref(discard);
+    branch(&mut g, Action::ChooseAdditionalCost { object });
+    pay(&mut g);
+    settle(&mut g);
+    assert_eq!(g.object_view(discard).zone, Graveyard);
+    flows::attack(&mut g, attacker);
+    flows::advance(&mut g, |g| g.state.pending == Pending::Blockers);
+    reject(
+        &mut g,
+        Action::Block {
+            attacker,
+            blocker: red,
+        },
+    );
+    for blocker in [green, artifact] {
+        branch(&mut g, Action::Block { attacker, blocker });
+    }
+}
+
+#[test]
 fn spell_lifelink_and_direct_life_gain_use_the_current_word_of_the_observer() {
     let _rules = rules();
     let mut g = scenario(P);
