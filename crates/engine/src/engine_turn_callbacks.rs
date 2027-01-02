@@ -406,13 +406,13 @@ impl Game {
         controller: Player,
         object: ObjectRef,
     ) {
-        self.queue_matching_turn_callbacks(Some(object), None, |row| {
-            row.item.controller == controller
-                && match row.event {
-                    TurnCallbackEvent::CreatureEntry => kinds & 1 != 0,
-                    TurnCallbackEvent::ControlledPermanentEntry(eligible) => kinds & eligible != 0,
-                    _ => false,
-                }
+        self.queue_matching_turn_callbacks(Some(object), None, |row| match row.event {
+            TurnCallbackEvent::AnyCreatureEntry => kinds & 1 != 0,
+            TurnCallbackEvent::CreatureEntry => row.item.controller == controller && kinds & 1 != 0,
+            TurnCallbackEvent::ControlledPermanentEntry(eligible) => {
+                row.item.controller == controller && kinds & eligible != 0
+            }
+            _ => false,
         });
     }
 

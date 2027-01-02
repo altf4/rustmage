@@ -2331,6 +2331,7 @@ impl Game {
             }
             EffectChoiceKind::Blight(_)
             | EffectChoiceKind::BlightXCost
+            | EffectChoiceKind::Cipher { .. }
             | EffectChoiceKind::DrawChosenCreatureToxic
             | EffectChoiceKind::GrowEquippedOrControlledNamedByHand(_)
             | EffectChoiceKind::UnattachEquipmentTapBearer(_)

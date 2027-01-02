@@ -7880,6 +7880,7 @@ impl Game {
                             | EffectChoiceKind::RememberAnyPermanents
                             | EffectChoiceKind::TransferSuspectToEventCreature
                             | EffectChoiceKind::CopyControlledNonlegendaryPermanent { .. }
+                            | EffectChoiceKind::Cipher { .. }
                     ) {
                         Action::ChooseOptional { accept: false }
                     } else {
@@ -7917,6 +7918,7 @@ impl Game {
                         | EffectChoiceKind::ReturnUnchosenGraveyardTargetsToHand { .. }
                         | EffectChoiceKind::ExileFromHandOrControlledPermanent
                         | EffectChoiceKind::ExileFromHandGraveyardOrControlledPermanent
+                        | EffectChoiceKind::Cipher { .. }
                         | EffectChoiceKind::DrawChosenCreatureToxic
                         | EffectChoiceKind::GrowEquippedOrControlledNamedByHand(_)
                         | EffectChoiceKind::UnattachEquipmentTapBearer(_)
@@ -15628,6 +15630,7 @@ impl Game {
             library.remove(position);
         }
         if before.zone == Zone::Exile {
+            self.forget_encoded_card(before.reference);
             self.remove_plot_and_foretell(before.reference);
             self.remove_warped(before.reference);
             self.state

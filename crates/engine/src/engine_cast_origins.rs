@@ -1739,7 +1739,16 @@ impl Game {
             EffectChoiceKind::CopyRememberedExileCastFreeRepeated { copies, .. } => copies,
             _ => return false,
         };
-        if !valid || !self.offer_card_copies_free(controller, object, Zone::Exile, count) {
+        valid && self.offer_usable_exile_copies(controller, object, count)
+    }
+
+    pub(super) fn offer_usable_exile_copies(
+        &mut self,
+        controller: Player,
+        object: ObjectRef,
+        count: u16,
+    ) -> bool {
+        if !self.offer_card_copies_free(controller, object, Zone::Exile, count) {
             return false;
         }
         if self.visit_resolution_casts(controller, &mut |action| {
@@ -1760,7 +1769,8 @@ impl Game {
             && matches!(
                 self.resolution_cast_instruction(),
                 Some(
-                    Instruction::CopyRememberedExileCastFree { .. }
+                    Instruction::CastEncodedCopy
+                        | Instruction::CopyRememberedExileCastFree { .. }
                         | Instruction::CopyRememberedExileCastFreeRepeated { .. }
                         | Instruction::CopyRevealedDrawMayCast { .. }
                 )

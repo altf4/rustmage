@@ -8537,6 +8537,7 @@ impl Game {
                     let expiry = matches!(
                         event,
                         TurnCallbackEvent::AnyCreatureBlocks
+                            | TurnCallbackEvent::AnyCreatureEntry
                             | TurnCallbackEvent::NontokenAttackDeclaration
                             | TurnCallbackEvent::AnyCreatureAttacks
                             | TurnCallbackEvent::ControlledCreatureCombatDamagePlayerPowerAtMost(_)
@@ -18462,6 +18463,20 @@ impl Game {
                 Instruction::CastParadigmCopy => {
                     self.cast_paradigm_copy(&item);
                     return Ok(());
+                }
+                Instruction::Cipher { ability } => {
+                    if self.choose_cipher_recipient(&item, ability) {
+                        return Ok(());
+                    }
+                }
+                Instruction::CastEncodedCopy => {
+                    if let Some(grant) = item.attachment_trigger.as_deref()
+                        && grant.granted
+                        && self.is_exact_face_up_exile_card(grant.grantor)
+                        && self.offer_usable_exile_copies(item.controller, grant.grantor, 1)
+                    {
+                        return Ok(());
+                    }
                 }
                 Instruction::ExileResolvingSpell | Instruction::ReturnResolvingSpellToHand => {
                     if item.kind == StackKind::Spell

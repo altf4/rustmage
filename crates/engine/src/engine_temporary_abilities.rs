@@ -5,13 +5,16 @@ use super::*;
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 pub struct TemporaryAbilityView {
     pub recipient: ObjectRef,
-    /// Historical spell/ability source; departure never revokes the grant.
+    /// Historical source for resolved grants, or the live exiled card for cipher.
     pub grantor: ObjectRef,
     pub granting_card: Card,
     pub ability: u16,
     pub grantor_controller: Player,
     pub expires_turn: u32,
     pub permanent: bool,
+    /// Cipher only. The grant lasts while this exact exiled card is encoded on the recipient.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub encoded: bool,
     /// Only this spell or land can carry the grant into its next incarnation.
     #[serde(skip)]
     pub(super) follow_entry: bool,
@@ -36,6 +39,66 @@ impl TemporaryAbilityView {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
+    pub(super) fn choose_cipher_recipient(&mut self, item: &SpellView, ability: u16) -> bool {
+        // A copy cast from exile carries cast information. Check for a physical card too.
+        item.kind == StackKind::Spell
+            && !item.is_copy
+            && item.source.is_some_and(|source| {
+                let object = &self.state.objects[source.id as usize];
+                object.zone == Zone::Stack
+                    && object.is_card()
+                    && self.object_ref(source.id) == source.object
+            })
+            && self.start_effect_choice(
+                item,
+                EffectChoiceKind::Cipher { ability },
+                PlayerSet::Controller,
+                SacrificeFilter::ANY,
+                1,
+                Some(0),
+            )
+    }
+
+    pub(super) fn encode_spell(&mut self, item: &SpellView, recipient: ObjectRef, ability: u16) {
+        let granting_card = item.trigger_definition();
+        assert_eq!(
+            granting_card.triggers()[usize::from(ability)],
+            crate::cards::TriggeredAbility::CIPHER
+        );
+        // The choice and move are one resolving effect. There is no priority
+        // window, attachment legality check, or intermediate graveyard move.
+        let event = self.move_adventure_spell(item, Zone::Exile);
+        if !event.moved || !self.is_exact_face_up_exile_card(event.after) {
+            return;
+        }
+        let timestamp = self.next_role_timestamp();
+        self.state
+            .temporary_abilities
+            .get_or_insert_default()
+            .push(TemporaryAbilityView {
+                recipient,
+                grantor: event.after,
+                granting_card,
+                grantor_controller: item.controller,
+                ability,
+                permanent: true,
+                encoded: true,
+                follow_entry: false,
+                expires_turn: self.state.turn,
+                timestamp,
+                origin: Some(timestamp),
+            });
+    }
+
+    pub(super) fn forget_encoded_card(&mut self, object: ObjectRef) {
+        if let Some(grants) = &mut self.state.temporary_abilities {
+            grants.retain(|grant| !grant.encoded || grant.grantor != object);
+            if grants.is_empty() {
+                self.state.temporary_abilities = None;
+            }
+        }
+    }
+
     pub(super) fn grant_source_permanent_trigger(
         &mut self,
         item: &SpellView,
@@ -77,6 +140,7 @@ impl Game {
                     grantor_controller: item.controller,
                     expires_turn: turn,
                     permanent: true,
+                    encoded: false,
                     follow_entry: false,
                     timestamp,
                     origin: Some(timestamp),
@@ -108,6 +172,7 @@ impl Game {
                 ability,
                 expires_turn: self.state.turn,
                 permanent: true,
+                encoded: false,
                 follow_entry: true,
                 timestamp,
                 origin: Some(timestamp),
@@ -332,6 +397,7 @@ impl Game {
             grantor_controller: item.controller,
             expires_turn: self.state.turn,
             permanent: false,
+            encoded: false,
             follow_entry: false,
             timestamp,
             origin: Some(timestamp),

@@ -3027,6 +3027,10 @@ pub enum LandReturnFilter {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 pub enum EffectChoiceKind {
+    /// Choose the non-targeted recipient of the resolving spell's cipher ability.
+    Cipher {
+        ability: u16,
+    },
     /// Give the equipped creature or one controlled creature with this name +X/+X for hand size.
     GrowEquippedOrControlledNamedByHand(&'static str),
     /// Choose an Equipment attached to a controlled creature, then unattach it,
@@ -5245,6 +5249,8 @@ pub enum TurnCallbackEvent {
     FirstCastWithLinkedName,
     NoncreatureCast,
     CreatureEntry,
+    /// A separate delayed trigger for every creature entering under either player.
+    AnyCreatureEntry,
     /// Each permanent of any listed kind entering under this delayed ability’s controller.
     ControlledPermanentEntry(u16),
     /// One event for each actual creature death, including simultaneous deaths.
@@ -5772,6 +5778,12 @@ pub enum Instruction {
     DamageNonArmiesFromAmassedArmy,
     DrawIfTargetController,
     DrawChosenCreatureToxic,
+    /// End a spell's effects by offering to encode its physical card on a controlled creature.
+    Cipher {
+        ability: u16,
+    },
+    /// Cast a copy of the exact card that granted this combat damage trigger.
+    CastEncodedCopy,
     /// Draw for the target's controller if it was not attacking at resolution.
     DrawTargetControllerIfNotAttacking,
     /// Use the target controller and damage history captured at resolution start.
@@ -17514,6 +17526,22 @@ impl TriggeredAbility {
             },
             Instruction::drain_life(1),
         ],
+    );
+
+    /// Reuse the same hybrid payment and drain for each grant to a recipient.
+    pub const GRANTED_EXTORT: Self = Self {
+        condition: TriggerCondition::Granted(&Self::EXTORT.condition),
+        ..Self::EXTORT
+    };
+
+    pub const CIPHER: Self = Self::untargeted(
+        TriggerCondition::Granted(&TriggerCondition::PlayerDamaged {
+            subject: DamageSubject::Source,
+            combat_only: true,
+            opponent_only: false,
+            one_or_more: false,
+        }),
+        &[Instruction::CastEncodedCopy],
     );
 
     pub const PROWESS: Self = Self::untargeted(

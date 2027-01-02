@@ -865,7 +865,10 @@ impl Game {
                     || self.state.objects[object.card as usize].controller == player
                         && crate::card_names::same_name(self.object_name(object.card), name));
         }
-        if choice.kind == EffectChoiceKind::DrawChosenCreatureToxic {
+        if matches!(
+            choice.kind,
+            EffectChoiceKind::Cipher { .. } | EffectChoiceKind::DrawChosenCreatureToxic
+        ) {
             return self.on_battlefield(object.card)
                 && self.object_ref(object.card) == object
                 && self.state.objects[object.card as usize].controller == player
@@ -4658,6 +4661,15 @@ impl Game {
                         play_tapped: false,
                     },
                 );
+            }
+            return false;
+        }
+        if let EffectChoiceKind::Cipher { ability } = choice.kind {
+            let item = self.state.active_resolution().item.clone();
+            let selected = choice.selected[item.controller.index()].first().copied();
+            self.state.active_resolution_mut().choice = None;
+            if let Some(recipient) = selected {
+                self.encode_spell(&item, recipient, ability);
             }
             return false;
         }
