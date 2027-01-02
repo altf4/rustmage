@@ -174,9 +174,9 @@ impl StaticWards {
 }
 
 impl TargetObserverIndex {
-    /// Acquire the precise opposing recipients before the first event, including
-    /// distinct recipients across copies that share an observer index.
-    pub(in crate::engine) fn prepare_ward(
+    /// Freeze only newly targeted recipients, including distinct targets
+    /// across copies. A self-target trigger also sees its controller's spells.
+    pub(in crate::engine) fn prepare_target_grants(
         game: &Game,
         actor: Player,
         candidates: impl Iterator<Item = ObjectRef>,
@@ -188,12 +188,27 @@ impl TargetObserverIndex {
         {
             return;
         }
+        let mut creature_grants = [false; 2];
+        if let Some(sources) = &game.state.ability_target_sources {
+            for &id in sources {
+                let source = &game.state.objects[id as usize];
+                if source.zone == Zone::Battlefield && source.card.static_fragments().any(|f| {
+                    matches!(
+                        f,
+                        crate::cards::StaticAbilityFragment::OpposingCreatureTargetTrigger { .. }
+                    )
+                }) {
+                    creature_grants[source.controller.other().index()] = true;
+                }
+            }
+        }
         let mut seen = linear::IdSet::default();
         let targets: Vec<_> = candidates
             .filter(|&object| {
                 game.on_battlefield(object.card)
                     && game.object_ref(object.card) == object
-                    && game.state.objects[object.card as usize].controller != actor
+                    && (game.state.objects[object.card as usize].controller != actor
+                        || creature_grants[actor.index()])
                     && seen.insert(linear::identity(Some(object)))
             })
             .collect();
@@ -202,16 +217,17 @@ impl TargetObserverIndex {
         }
         observers.get_or_init(|| {
             ability_evaluation::during_visit(game, || {
-                Self::collect_opposing(game, actor, &targets, &seen)
+                Self::collect_target_grants(game, actor, &targets, &seen, creature_grants)
             })
         });
     }
 
-    fn collect_opposing(
+    fn collect_target_grants(
         game: &Game,
         actor: Player,
         targets: &[ObjectRef],
         seen: &linear::IdSet,
+        creature_grants: [bool; 2],
     ) -> Self {
         let mut temporary = linear::IdMap::<Vec<TemporaryAbilityView>>::default();
         if let Some(rows) = &game.state.temporary_abilities {
@@ -269,9 +285,9 @@ impl TargetObserverIndex {
         // The only suppression condition on a live opponent-controlled
         // recipient is its creature type. Check the providers once.
         if can_suppress
-            && let Some(object) = targets
-                .iter()
-                .find(|r| query.kinds(r.card) & CREATURE_KIND != 0)
+            && let Some(object) = targets.iter().find(|r| {
+                query.object(r.card).controller != actor && query.kinds(r.card) & CREATURE_KIND != 0
+            })
         {
             ward.suppress_creatures =
                 game.opposing_creature_hexproof_and_ward_disabled(object.card, actor);
@@ -281,10 +297,13 @@ impl TargetObserverIndex {
         for &recipient in legality_work::rows(targets) {
             let key = linear::identity(Some(recipient));
             let id = recipient.card;
+            if creature_grants[query.object(id).controller.index()] {
+                frozen.freeze_creature_targets(game, &query, &origins, recipient);
+            }
             let bearer = frozen.views.entry(u128::from(id)).get_or_insert_with(|| {
                 query.object_view_with_provided_origin(id, origins.get(game, recipient))
             });
-            if ward.suppress_creatures && bearer.is_creature() {
+            if bearer.controller == actor || ward.suppress_creatures && bearer.is_creature() {
                 continue;
             }
             let temporary = temporary.get(key);

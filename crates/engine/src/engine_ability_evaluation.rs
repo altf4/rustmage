@@ -595,7 +595,7 @@ fn creature_subtype_sources_for_world<W: CharacteristicWorld + ?Sized>(
                     continue;
                 }
                 let seat = object.controller.index();
-                let mut provides_creature_type = false;
+                let mut provides_creature_type = [false; 2];
                 let mut provider_timestamp = None;
                 for (group_index, group) in object.card.static_ability_groups().iter().enumerate() {
                     for (fragment_index, fragment) in group.fragments.iter().enumerate() {
@@ -604,7 +604,7 @@ fn creature_subtype_sources_for_world<W: CharacteristicWorld + ?Sized>(
                             ControlledCreatureSubtype {
                                 required_subtype, ..
                             } => {
-                                provides_creature_type = true;
+                                provides_creature_type[seat] = true;
                                 if let Some(name) = required_subtype
                                     && crate::cards::CreatureType::from_name(name).is_none()
                                 {
@@ -635,21 +635,26 @@ fn creature_subtype_sources_for_world<W: CharacteristicWorld + ?Sized>(
                                 }
                                 facts.last_universal[seat] = Some(source);
                             }
+                            OpposingCreatureSubtype(_) => {
+                                provides_creature_type[object.controller.other().index()] = true;
+                            }
                             ControlledCreatureWithCounterSubtype { .. }
                             | ChosenCreatureSubtypeAcrossZones
                             | ControlledForeignOwnedCreatureSubtype(_) => {
-                                provides_creature_type = true;
+                                provides_creature_type[seat] = true;
                             }
                             _ => (),
                         }
                     }
                 }
-                if provides_creature_type {
-                    facts.sources[seat].push(CreatureSubtypeSource {
-                        card: id,
-                        order,
-                        universal: None,
-                    });
+                for (seat, provides) in provides_creature_type.into_iter().enumerate() {
+                    if provides {
+                        facts.sources[seat].push(CreatureSubtypeSource {
+                            card: id,
+                            order,
+                            universal: None,
+                        });
+                    }
                 }
             }
             let facts = Rc::new(facts);
@@ -3101,6 +3106,7 @@ fn acquired_static_effect<W: CharacteristicWorld + ?Sized>(
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(super) enum LayerSixRecipients {
     ControlledCreatureSubtype(&'static str),
+    OpposingCreatures,
     Source,
     Attached,
     General,
@@ -3109,6 +3115,7 @@ pub(super) enum LayerSixRecipients {
 pub(super) fn grant_recipients(fragment: &StaticAbilityFragment) -> Option<LayerSixRecipients> {
     use StaticAbilityFragment::*;
     Some(match fragment {
+        OpposingCreatureTargetTrigger { .. } => LayerSixRecipients::OpposingCreatures,
         ControlledCreatureSubtypeEntryTrigger { subtype, .. }
         | ControlledCreatureSubtypeAttackTrigger { subtype, .. }
         | TapMana {
@@ -3536,6 +3543,7 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
         | StaticAbilityFragment::OwnedCommanderCreatureTrigger { .. }
         | StaticAbilityFragment::ControlledCreatureSubtypeEntryTrigger { .. }
         | StaticAbilityFragment::ControlledCreatureSubtypeAttackTrigger { .. }
+        | StaticAbilityFragment::OpposingCreatureTargetTrigger { .. }
         | StaticAbilityFragment::ControlledArtifactCreatureTrigger { .. }
         | StaticAbilityFragment::OtherEnchantmentStepTrigger(_)
         | StaticAbilityFragment::OtherControlledColoredCreatureTapTrigger { .. }
@@ -3543,6 +3551,10 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
             // Homogeneous subtype grants already share fully qualified
             // layer-four recipients. Mixed groups still test each fragment.
             let ability = match (recipients, *fragment) {
+                (
+                    LayerSixRecipients::OpposingCreatures,
+                    StaticAbilityFragment::OpposingCreatureTargetTrigger { ability },
+                ) => ability,
                 (
                     LayerSixRecipients::ControlledCreatureSubtype(qualified),
                     StaticAbilityFragment::ControlledCreatureSubtypeEntryTrigger {
@@ -4561,6 +4573,7 @@ fn other_ability_effects<W: CharacteristicWorld + ?Sized>(world: &W, share_grant
                             | StaticAbilityFragment::OwnedCommanderCreatureTrigger { .. }
                             | StaticAbilityFragment::ControlledCreatureSubtypeEntryTrigger { .. }
                             | StaticAbilityFragment::ControlledCreatureSubtypeAttackTrigger { .. }
+                            | StaticAbilityFragment::OpposingCreatureTargetTrigger { .. }
                             | StaticAbilityFragment::OpposingCreatureKeywordProhibition(_)
                             | StaticAbilityFragment::ChosenPlaneswalkerHexproof
                             | StaticAbilityFragment::ControlledPlaneswalkerActivation(_)
@@ -4765,6 +4778,11 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
         std::cell::LazyCell::new(move || {
             legality_work::charge(game.state.objects.len());
             legality_work::enchanted_player_layer_rows(game.state.objects.len());
+            #[cfg(feature = "test-support")]
+            {
+                let (read, found) = CREATURE_GRANT_ROWS.get();
+                CREATURE_GRANT_ROWS.set((read.saturating_add(game.state.objects.len()), found));
+            }
             Rc::new(SharedAbilityRecipients::new(
                 game.state.objects.len(),
                 (0..game.state.objects.len())
@@ -5127,13 +5145,17 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                     // fragment still checks the exact attachment generation.
                     let range = match grants {
                         _ if named_only => 0..0,
-                        LayerSixRecipients::ControlledCreatureSubtype(_) => 0..0,
+                        LayerSixRecipients::ControlledCreatureSubtype(_)
+                        | LayerSixRecipients::OpposingCreatures => 0..0,
                         LayerSixRecipients::Source => i..i + 1,
                         LayerSixRecipients::Attached => attachment_recipient(object.attached_to),
                         LayerSixRecipients::General => 0..game.state.objects.len(),
                     };
                     let named: &[CardId] = match grants {
                         _ if named_only => &recipients,
+                        LayerSixRecipients::OpposingCreatures => {
+                            controlled_creatures[object.controller.other().index()].rows()
+                        }
                         LayerSixRecipients::ControlledCreatureSubtype(subtype) => {
                             subtype_recipients
                                 .entry((object.controller.index(), subtype))
@@ -5162,7 +5184,11 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                         _ => &[],
                     };
                     #[cfg(feature = "test-support")]
-                    if matches!(grants, LayerSixRecipients::ControlledCreatureSubtype(_)) {
+                    if matches!(
+                        grants,
+                        LayerSixRecipients::ControlledCreatureSubtype(_)
+                            | LayerSixRecipients::OpposingCreatures
+                    ) {
                         let (read, found) = CREATURE_GRANT_ROWS.get();
                         CREATURE_GRANT_ROWS.set((read, found.saturating_add(named.len())));
                     }

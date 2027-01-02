@@ -2518,7 +2518,7 @@ impl Game {
             .clone();
         let target_observers = OnceCell::new();
         if recipients.len() > 1 {
-            ability_target_events::TargetObserverIndex::prepare_ward(
+            ability_target_events::TargetObserverIndex::prepare_target_grants(
                 self,
                 controller,
                 legality_work::rows(recipients).iter().copied(),

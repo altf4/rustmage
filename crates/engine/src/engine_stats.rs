@@ -925,6 +925,7 @@ impl Game {
                 | F::OwnedCommanderCreatureTrigger { .. }
                 | F::ControlledCreatureSubtypeEntryTrigger { .. }
                 | F::ControlledCreatureSubtypeAttackTrigger { .. }
+                | F::OpposingCreatureTargetTrigger { .. }
                 | F::ControlledArtifactCreatureTrigger { .. }
                 | F::OtherEnchantmentStepTrigger(_)
                 | F::OtherControlledColoredCreatureTapTrigger { .. }
@@ -1028,6 +1029,7 @@ impl Game {
                 | F::ControlledMulticoloredCreatureBonus { .. }
                 | F::ControlledLegendaryCreatureScaling { .. }
                 | F::ControlledCreatureSubtype { .. }
+                | F::OpposingCreatureSubtype(_)
                 | F::ControlledCreatureWithCounterSubtype { .. }
                 | F::ChosenCreatureSubtypeAcrossZones
                 | F::AllCreatureSubtypesAcrossZones

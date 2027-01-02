@@ -1779,6 +1779,13 @@ pub(super) trait CharacteristicWorld {
         fragment: StaticAbilityFragment,
     ) -> Option<u16> {
         match fragment {
+            StaticAbilityFragment::OpposingCreatureTargetTrigger { ability } => {
+                let target = self.object(id);
+                (target.zone == Zone::Battlefield
+                    && target.controller != self.object(source.card).controller
+                    && self.kinds(id) & crate::cards::CREATURE_KIND != 0)
+                    .then_some(ability)
+            }
             StaticAbilityFragment::OwnedCommanderCreatureTrigger { ability } => {
                 let target = self.object(id);
                 (target.zone == Zone::Battlefield

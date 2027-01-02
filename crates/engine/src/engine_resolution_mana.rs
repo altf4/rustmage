@@ -662,9 +662,6 @@ impl Game {
         let local = std::cell::OnceCell::new();
         let target_index = observers.unwrap_or(&local);
         self.enchanted_creature_targeted(item, reference, aura_spell, target_index);
-        if let Some(index) = local.get() {
-            index.finish(self);
-        }
         let bit = 1 << item.controller.index();
         let history = self.state.objects[id as usize].targeted_this_turn_by;
         let first_for_controller = history & bit == 0;
@@ -721,8 +718,14 @@ impl Game {
                 });
             }
         }
-        if ward_triggers && let Some(index) = target_index.get() {
-            index.queue_granted_wards(self, source, item);
+        if let Some(index) = target_index.get() {
+            index.queue_creature_target_grants(self, source, item);
+            if ward_triggers {
+                index.queue_granted_wards(self, source, item);
+            }
+        }
+        if let Some(index) = local.get() {
+            index.finish(self);
         }
     }
     pub(super) fn queue_self_targeted(

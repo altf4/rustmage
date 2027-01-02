@@ -782,6 +782,8 @@ pub enum StaticAbilityFragment {
         grant: CreatureSubtypeGrant,
         required_subtype: Option<&'static str>,
     },
+    /// Add the named creature subtype to each creature an opponent controls.
+    OpposingCreatureSubtype(&'static str),
     /// A controlled creature with the indicated counter gains an additional subtype.
     ControlledCreatureWithCounterSubtype {
         counter: CounterKind,
@@ -1316,6 +1318,10 @@ pub enum StaticAbilityFragment {
     /// Each controlled creature of this subtype owns the indexed attack trigger.
     ControlledCreatureSubtypeAttackTrigger {
         subtype: &'static str,
+        ability: u16,
+    },
+    /// A creature controlled by an opponent owns the indexed self-target trigger.
+    OpposingCreatureTargetTrigger {
         ability: u16,
     },
     /// Each controlled permanent of this subtype owns the indexed cast trigger.
