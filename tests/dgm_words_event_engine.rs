@@ -17,6 +17,74 @@ fn replace(g: &mut Game, source: CardId, from: ChoiceColor, to: ChoiceColor) {
 }
 
 #[test]
+fn changing_the_warp_grant_does_not_change_the_mana_symbol_or_the_artifact_clause() {
+    let _rules = rules();
+    let mut g = scenario(P);
+    let source = put(&mut g, P, "Tannuk, Steadfast Second", Battlefield);
+    let red = put(&mut g, P, "Kavaron Skywarden", Hand);
+    let artifact = put(&mut g, P, "Goldvein Pick", Hand);
+    let green = put(&mut g, P, "Grizzly Bears", Hand);
+    replace(&mut g, source, ChoiceColor::Red, ChoiceColor::Green);
+    let route = |card| Action::AnnounceGrantedWarp {
+        card,
+        face: CastFace::Normal,
+        flash_surcharge: false,
+        cost: ManaCost::with_symbols(2, &[ChoiceColor::Red]),
+    };
+    g.state.players[0].mana = [0, 0, 0, 0, 1, 2];
+    reject(&mut g, route(green));
+    g.state.players[0].mana = [0, 0, 0, 1, 0, 2];
+    reject(&mut g, route(red));
+    assert!(g.legal_actions().contains(&route(artifact)));
+    branch(&mut g, route(green));
+    pay(&mut g);
+    settle(&mut g);
+    assert_eq!(g.object_view(green).zone, Battlefield);
+    assert_eq!(g.state.players[0].mana, [0; 6]);
+}
+
+#[test]
+fn overlapping_free_spell_permissions_expire_only_for_the_matching_colors() {
+    let _rules = rules();
+    let mut g = scenario(P);
+    let one = put(&mut g, P, "Goblin Piker", Battlefield);
+    let two = put(&mut g, P, "Goblin Piker", Battlefield);
+    let blue = put(&mut g, P, "Wind Drake", Hand);
+    let red = put(&mut g, P, "Goblin Piker", Hand);
+    let green = put(&mut g, P, "Grizzly Bears", Hand);
+    let free = |card| Action::AnnounceFree {
+        card,
+        face: CastFace::Normal,
+        flash_surcharge: false,
+    };
+    replace(&mut g, one, ChoiceColor::Red, ChoiceColor::Blue);
+    for source in [one, two] {
+        flows::announce_activation(&mut g, source, 2);
+        crate::pay_if_pending(&mut g);
+        g.move_object(source, Graveyard);
+        settle(&mut g);
+        if source == one {
+            reject(&mut g, free(red));
+        }
+    }
+    g.state.players[0].mana = [0; 6];
+    let mut overlap = g.clone();
+    branch(&mut overlap, free(green));
+    pay(&mut overlap);
+    settle(&mut overlap);
+    reject(&mut overlap, free(blue));
+    reject(&mut overlap, free(red));
+    branch(&mut g, free(blue));
+    pay(&mut g);
+    settle(&mut g);
+    assert!(g.legal_actions().contains(&free(green)));
+    branch(&mut g, free(red));
+    pay(&mut g);
+    settle(&mut g);
+    reject(&mut g, free(green));
+}
+
+#[test]
 fn a_changed_blocker_restriction_accepts_the_new_color_and_still_accepts_artifacts() {
     let _rules = rules();
     let mut g = scenario(P);

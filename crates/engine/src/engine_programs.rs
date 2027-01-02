@@ -12603,7 +12603,7 @@ impl Game {
                     self.grant_colored_spell_reduction(item.controller, colors, amount);
                 }
                 Instruction::NextRedOrGreenCreatureFreeThisTurn => {
-                    self.grant_next_creature_free(item.controller)
+                    self.grant_next_creature_free(item.controller, item.words())
                 }
                 Instruction::GrantFreeHandCastThisTurn => {
                     self.grant_free_hand_cast_this_turn(item.controller)

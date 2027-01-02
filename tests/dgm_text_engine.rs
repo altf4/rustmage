@@ -25,6 +25,7 @@ pub(crate) fn rules() -> fixture_rules::Guard {
                     ..CountFilter::controlled(LAND_KIND)
                 })),
             )]),
+            ActivatedAbility::tap(&[Instruction::NextRedOrGreenCreatureFreeThisTurn]),
         ],
         ..CardRules::EMPTY
     };

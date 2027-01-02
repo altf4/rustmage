@@ -2,6 +2,23 @@
 use super::*;
 use crate::cards::{CREATURE_KIND, CastFlashDuration, SORCERY_KIND, StaticAbilityFragment};
 
+const RED_OR_GREEN: u8 = crate::cards::colors::RED | crate::cards::colors::GREEN;
+
+impl PlayerCastGrantsView {
+    fn matching_free_creature_sets(&self, colors: u8) -> u32 {
+        let mut sets = self.next_free_creature_color_sets;
+        let mut matched = 0;
+        while sets != 0 {
+            let mask = sets.trailing_zeros();
+            if mask as u8 & colors != 0 {
+                matched |= 1 << mask;
+            }
+            sets &= sets - 1;
+        }
+        matched
+    }
+}
+
 fn is_zero_u8(value: &u8) -> bool {
     *value == 0
 }
@@ -23,6 +40,10 @@ pub struct PlayerCastGrantsView {
     #[serde(skip_serializing_if = "is_zero_u64")]
     pub face_down_generic_reduction: u64,
     pub next_red_or_green_creature_free: u64,
+    /// Each bit is indexed by one substituted color mask. Grants with the
+    /// same mask expire on the same spell and offer one identical action.
+    #[serde(skip_serializing_if = "is_zero_u32")]
+    pub next_free_creature_color_sets: u32,
     #[serde(skip_serializing_if = "is_false")]
     pub free_hand_cast: bool,
     pub next_spell_uncounterable: bool,
@@ -572,8 +593,13 @@ impl Game {
             .checked_add(1)
             .capacity("turn affinity grants exhausted");
     }
-    pub(super) fn grant_next_creature_free(&mut self, player: Player) {
+    pub(super) fn grant_next_creature_free(&mut self, player: Player, words: TextChanges) {
         let row = &mut self.player_turn_cast_grants_mut(player).ordinary;
+        let colors = words.colors(RED_OR_GREEN);
+        if colors != RED_OR_GREEN {
+            row.next_free_creature_color_sets |= 1 << colors;
+            return;
+        }
         row.next_red_or_green_creature_free = row
             .next_red_or_green_creature_free
             .checked_add(1)
@@ -620,14 +646,15 @@ impl Game {
             .filter(|grant| colors & grant.colors != 0)
             .fold(generic, |total, grant| total.saturating_add(grant.generic))
     }
-    fn turn_free_creature_matches(card: Card) -> bool {
-        card.is_creature() && card.colors() & ((1 << 3) | (1 << 4)) != 0
-    }
     pub(super) fn turn_free_creature_available(&self, player: Player, card: Card) -> bool {
-        Self::turn_free_creature_matches(card)
+        card.is_creature()
             && self
                 .player_cast_grants_view(player.index())
-                .is_some_and(|row| row.next_red_or_green_creature_free > 0)
+                .is_some_and(|row| {
+                    let colors = card.colors();
+                    (colors & RED_OR_GREEN != 0 && row.next_red_or_green_creature_free > 0)
+                        || row.matching_free_creature_sets(colors) != 0
+                })
     }
     pub(super) fn consume_turn_cast_grants(
         &mut self,
@@ -658,8 +685,12 @@ impl Game {
                     self.state.zone_rules.get_or_insert_default();
                 }
             }
-            if Self::turn_free_creature_matches(card) {
-                row.next_red_or_green_creature_free = 0;
+            if card.is_creature() {
+                let colors = card.colors();
+                if colors & RED_OR_GREEN != 0 {
+                    row.next_red_or_green_creature_free = 0;
+                }
+                row.next_free_creature_color_sets &= !row.matching_free_creature_sets(colors);
             }
             if !card.is_creature() {
                 row.next_noncreature_artifact_affinity = 0;
