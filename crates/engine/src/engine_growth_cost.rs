@@ -14,7 +14,11 @@ fn granted_counter_payment(ability: &ActivatedAbility) -> Counters {
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+type ScavengeChecks = std::collections::BTreeMap<(Card, u16, DamageFacts), bool>;
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) struct ControlledGrantors {
+    scavenge: ScavengeChecks,
     providers: Vec<(usize, CardId)>,
     shared: Option<SharedGrantors>,
 }
@@ -146,6 +150,7 @@ impl SharedGrantors {
         card: CardId,
         actor: Player,
         sorcery: bool,
+        scavenge: &mut ScavengeChecks,
     ) -> Vec<(usize, ObjectRef, u16)> {
         let mut ready = Vec::new();
         let recipient = &game.state.objects[card as usize];
@@ -184,9 +189,9 @@ impl SharedGrantors {
                     source,
                     actor,
                     sorcery,
-                    definition,
-                    index,
+                    (definition, index),
                     &game.activation_readiness(actor, ability),
+                    scavenge,
                 )
             {
                 continue;
@@ -349,7 +354,11 @@ impl Game {
             .enumerate()
             .collect();
         let shared = SharedGrantors::new(self, actor, &mut providers, proposed);
-        ControlledGrantors { providers, shared }
+        ControlledGrantors {
+            providers,
+            shared,
+            scavenge: ScavengeChecks::new(),
+        }
     }
 
     pub(super) fn visit_controlled_activation_grants(
@@ -357,7 +366,7 @@ impl Game {
         card: CardId,
         actor: Player,
         sorcery: bool,
-        grantors: &ControlledGrantors,
+        grantors: &mut ControlledGrantors,
         emit: &mut impl FnMut(Action) -> bool,
     ) -> bool {
         let source = self.object_ref(card);
@@ -365,7 +374,7 @@ impl Game {
         let mut ready = grantors
             .shared
             .as_ref()
-            .map(|shared| shared.visit(self, card, actor, sorcery))
+            .map(|shared| shared.visit(self, card, actor, sorcery, &mut grantors.scavenge))
             .unwrap_or_default()
             .into_iter()
             .peekable();
@@ -596,7 +605,12 @@ impl Game {
                 if !available
                     || !self.granted_turn_limit_available(actor, source, grantor, giver.card, index)
                     || !self.controlled_grant_ready(
-                        source, actor, sorcery, giver.card, index, &readiness,
+                        source,
+                        actor,
+                        sorcery,
+                        (giver.card, index),
+                        &readiness,
+                        &mut grantors.scavenge,
                     )
                 {
                     continue;
@@ -617,9 +631,9 @@ impl Game {
         source: ObjectRef,
         actor: Player,
         sorcery: bool,
-        definition: Card,
-        index: u16,
+        (definition, index): (Card, u16),
         readiness: &ActivatedAbility,
+        scavenge: &mut ScavengeChecks,
     ) -> bool {
         let card = source.card;
         let ability = definition.activation(index);
@@ -645,8 +659,22 @@ impl Game {
             // hybrid alternatives and the target's source-relative protection.
             let mut packet = self.activation_packet(actor, card, index);
             packet.set_source_definition(definition);
-            return self.item_targets_available(&packet, ability.targets)
-                && self.initial_activation_packet_target_fundable(&packet, &Counters::default());
+            let check = || {
+                self.item_targets_available(&packet, ability.targets)
+                    && self.initial_activation_packet_target_fundable(&packet, &Counters::default())
+            };
+            // Scavenge targets a battlefield creature and exiles a card in
+            // the actor's graveyard. Neither can be the other. The printed
+            // cost, protection and mana restrictions use the recipient's
+            // characteristics. Keep identity, grant and use checks above
+            // this cache, which lasts only for one priority traversal.
+            if *ability != ActivatedAbility::GRANTED_SCAVENGE {
+                return check();
+            }
+            let facts = packet.source.or_rollback("scavenge source").facts;
+            return *scavenge
+                .entry((definition, index, facts))
+                .or_insert_with(check);
         }
         (ability.declares_target_value_x()
             || self.targets_available(ability.targets, actor, source))

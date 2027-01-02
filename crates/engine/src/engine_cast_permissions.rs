@@ -772,7 +772,7 @@ impl Game {
                 || (kind == GraveyardCastKind::Cast
                     && !spell.is_land()
                     && spell.has_cycling()
-                    && cast_origins::has_fragment(self, player, |fragment| {
+                    && cast_origins::has_graveyard_origin(self, player, |fragment| {
                         matches!(
                             fragment,
                             StaticAbilityFragment::CastCyclingSpellsFromGraveyard
@@ -789,7 +789,7 @@ impl Game {
                     }))
                 || (matches!(kind, GraveyardCastKind::Cast | GraveyardCastKind::Play)
                     && self.state.active == player
-                    && cast_origins::has_fragment(self, player, |fragment| {
+                    && cast_origins::has_graveyard_origin(self, player, |fragment| {
                         matches!(
                             fragment,
                             StaticAbilityFragment::PlayFromGraveyardDuringOwnTurn

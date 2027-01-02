@@ -119,24 +119,37 @@ fn has_fragment_among<W: ability_world::CharacteristicWorld + ?Sized>(
     })
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+pub(super) fn has_graveyard_origin<W: ability_world::CharacteristicWorld + ?Sized>(
+    world: &W,
+    player: Player,
+    predicate: impl Fn(&StaticAbilityFragment) -> bool,
+) -> bool {
+    let providers = world.contributor_sources(|index| &index.graveyard_origins);
+    has_fragment_among(world, Some(player), providers, |_, fragment| {
+        predicate(fragment)
+    })
+}
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn emblem_permanent_graveyard_origin_available<
     W: ability_world::CharacteristicWorld + ?Sized,
 >(
     world: &W,
     player: Player,
 ) -> bool {
-    world.static_sources().iter().any(|&id| {
-        let object = world.object(id);
-        object.zone == Zone::Command
-            && object.controller == player
-            && object.card.is_emblem()
-            && object.card.static_fragments().any(|fragment| {
-                matches!(
-                    fragment,
-                    StaticAbilityFragment::EmblemPlayPermanentFromGraveyard
-                )
-            })
-    })
+    world
+        .contributor_sources(|index| &index.graveyard_origins)
+        .any(|id| {
+            let object = world.object(id);
+            object.zone == Zone::Command
+                && object.controller == player
+                && object.card.is_emblem()
+                && object.card.static_fragments().any(|fragment| {
+                    matches!(
+                        fragment,
+                        StaticAbilityFragment::EmblemPlayPermanentFromGraveyard
+                    )
+                })
+        })
 }
 fn attached_to_creature<W: ability_world::CharacteristicWorld + ?Sized>(
     world: &W,
@@ -158,7 +171,7 @@ pub(super) fn graveyard_land_plays_prohibited<W: ability_world::CharacteristicWo
     world: &W,
     actor: Player,
 ) -> bool {
-    has_fragment(world, actor.other(), |fragment| {
+    has_graveyard_origin(world, actor.other(), |fragment| {
         matches!(
             fragment,
             StaticAbilityFragment::OpponentGraveyardLandPlaysProhibited
@@ -204,6 +217,11 @@ pub(super) fn land_origin_available<W: ability_world::CharacteristicWorld + ?Siz
             return true;
         }
     }
+    if origin == Zone::Graveyard {
+        return has_graveyard_origin(world, player, |fragment| {
+            matches!(fragment, StaticAbilityFragment::PlayLandFromGraveyard)
+        });
+    }
     has_fragment_from(world, Some(player), |id, fragment| {
         match (origin, fragment) {
             (Zone::Library, StaticAbilityFragment::PlayFromLibraryTopWhileAttachedToCreature) => {
@@ -213,8 +231,7 @@ pub(super) fn land_origin_available<W: ability_world::CharacteristicWorld + ?Siz
                 source_attacked(world, id)
             }
             (Zone::Library, StaticAbilityFragment::PlayLandFromLibraryTop)
-            | (Zone::Library, StaticAbilityFragment::PlayFromLibraryTopForLife)
-            | (Zone::Graveyard, StaticAbilityFragment::PlayLandFromGraveyard) => true,
+            | (Zone::Library, StaticAbilityFragment::PlayFromLibraryTopForLife) => true,
             _ => false,
         }
     })

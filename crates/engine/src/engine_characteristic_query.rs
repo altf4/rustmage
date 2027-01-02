@@ -209,6 +209,8 @@ pub(super) struct ContributorProviders {
     pub(super) protections: Vec<CardId>,
     protection_attachments: linear::IdMap<Vec<CardId>>,
     pub(super) activations: ActivationProviders,
+    pub(super) graveyard_origins: Vec<CardId>,
+    pub(super) entry_prohibitions: Vec<CardId>,
 }
 
 /// Candidates in static registry order. A provider appears once per applicable
@@ -358,14 +360,31 @@ impl ContributorProviders {
         let mut protections = Vec::new();
         let mut protection_attachments: linear::IdMap<Vec<CardId>> = linear::IdMap::default();
         let mut activations = ActivationProviders::default();
+        let mut graveyard_origins = Vec::new();
+        let mut entry_prohibitions = Vec::new();
         for (slot, &source) in world.static_sources().iter().enumerate() {
             let mut global = false;
             let mut attached = false;
             let mut taps = None;
+            let mut graveyard = false;
+            let mut entry = false;
             let definition = world.definition(source);
             for fragment in definition.static_fragments() {
                 activations.record(source, definition, fragment);
                 match fragment {
+                    StaticAbilityFragment::PlayLandFromGraveyard
+                    | StaticAbilityFragment::PlayFromGraveyardDuringOwnTurn
+                    | StaticAbilityFragment::EmblemPlayPermanentFromGraveyard
+                    | StaticAbilityFragment::CastCyclingSpellsFromGraveyard
+                    | StaticAbilityFragment::OpponentGraveyardLandPlaysProhibited => {
+                        graveyard = true
+                    }
+                    StaticAbilityFragment::GraveyardCreatureEntryProhibited
+                    | StaticAbilityFragment::GraveyardPermanentEntryProhibited
+                    | StaticAbilityFragment::NonlandEntryFromGraveyardOrLibraryProhibited
+                    | StaticAbilityFragment::CreatureEntryFromGraveyardOrLibraryProhibited => {
+                        entry = true
+                    }
                     StaticAbilityFragment::TapMana { .. } => {
                         // Mixed providers stay in the shared list exactly once.
                         let recipients = ability_evaluation::grant_recipients(fragment);
@@ -386,6 +405,12 @@ impl ContributorProviders {
                     }
                     _ => {}
                 }
+            }
+            if graveyard {
+                graveyard_origins.push(source);
+            }
+            if entry {
+                entry_prohibitions.push(source);
             }
             if let Some(recipients) = taps {
                 let candidates = match recipients {
@@ -413,6 +438,8 @@ impl ContributorProviders {
             protections,
             protection_attachments,
             activations,
+            graveyard_origins,
+            entry_prohibitions,
         })
     }
 }

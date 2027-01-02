@@ -1522,12 +1522,13 @@ pub(super) trait CharacteristicWorld {
             _ => false,
         };
         let query = characteristic_query::CharacteristicQuery::in_world(self);
-        self.static_sources().iter().any(|&source| {
-            let provider = self.object(source);
-            provider.zone == Zone::Battlefield
-                && provider.card.static_fragments().any(prohibits)
-                && query.continuous_fragment_available(source, prohibits)
-        })
+        self.contributor_sources(|index| &index.entry_prohibitions)
+            .any(|source| {
+                let provider = self.object(source);
+                provider.zone == Zone::Battlefield
+                    && provider.card.static_fragments().any(prohibits)
+                    && query.continuous_fragment_available(source, prohibits)
+            })
     }
     /// A true prohibition is distinct from a replacement or prevention.
     fn graveyard_exile_prohibited(&self, id: CardId) -> bool {
