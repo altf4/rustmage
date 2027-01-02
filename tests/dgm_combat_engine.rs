@@ -608,7 +608,7 @@ fn required_pairs_beat_a_full_inventory_of_exclusive_attackers_in_either_order()
 #[test]
 fn ineligible_creatures_cannot_hide_the_required_attack_behind_them() {
     let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &SOLO)]);
-    for name in ["Secret Door", "Hill Giant"] {
+    for name in ["Secret Door", "Hill Giant", "Pillar of War"] {
         let mut g = scenario(P);
         for _ in 0..64 {
             let id = put(&mut g, P, name, Zone::Battlefield);
