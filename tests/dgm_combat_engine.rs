@@ -907,6 +907,48 @@ fn check_last_free_walker(with_solo: bool) {
 }
 
 #[test]
+fn an_inactive_attack_tax_does_not_excuse_a_free_required_attack() {
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &SOLO)]);
+    let mut g = occupied_walkers(64, "The Eternal Wanderer");
+    let solo = put(&mut g, P, "Grizzly Bears", Zone::Battlefield);
+    g.state.objects[solo as usize].tapped = true;
+    let angel = put(&mut g, Q, "Archangel of Tithes", Zone::Battlefield);
+    g.state.objects[angel as usize].tapped = true;
+    put(&mut g, Q, "Storm, Windrider", Zone::Battlefield);
+    let free = put(&mut g, Q, "The Eternal Wanderer", Zone::Battlefield);
+    g.add_counter(free, CounterKind::Loyalty, 5);
+    let card = put(&mut g, P, "Wind Drake", Zone::Battlefield);
+    g.require_opposing_attacks_until_next_turn(Q);
+    reject(&mut g, Action::FinishAttackers);
+    let defender = g.object_ref(free);
+    branch(&mut g, Action::AttackPlaneswalker { card, defender });
+    branch(&mut g, Action::FinishAttackers);
+}
+
+#[test]
+fn a_ground_attacker_can_free_a_limited_slot_for_a_required_flier() {
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &SOLO)]);
+    let mut g = occupied_walkers(64, "The Eternal Wanderer");
+    let solo = put(&mut g, P, "Grizzly Bears", Zone::Battlefield);
+    g.state.objects[solo as usize].tapped = true;
+    put(&mut g, Q, "Storm, Windrider", Zone::Battlefield);
+    let card = put(&mut g, P, "Wind Drake", Zone::Battlefield);
+    g.require_opposing_attacks_until_next_turn(Q);
+    reject(&mut g, Action::FinishAttackers);
+    assert_eq!(
+        g.legal_actions(),
+        [Action::Concede, Action::CancelAttackDeclaration]
+    );
+    let Some(CombatDefender::Planeswalker(defender)) = g.state.selected_attackers[0].defender
+    else {
+        unreachable!()
+    };
+    g.state.selected_attackers[0].defender = Some(CombatDefender::Player(Q));
+    branch(&mut g, Action::AttackPlaneswalker { card, defender });
+    branch(&mut g, Action::FinishAttackers);
+}
+
+#[test]
 fn occupied_walker_slots_do_not_rescan_every_declaration_per_defender() {
     let mut g = occupied_walkers(2048, "The Eternal Wanderer");
     let fresh = put(&mut g, P, "Bear Cub", Zone::Battlefield);
