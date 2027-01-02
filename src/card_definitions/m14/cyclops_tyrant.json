@@ -81,5 +81,8 @@
     "response_sha256": "b8e711163952f71ae4610e75478c1f0e975820f0f7c746c0af37545198a2e780",
     "oracle_text_sha256": "853332f95a005b21c385cf3d373ffa1bf47e18226205ee9fc9ee3fab6e295c7f"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m14_black_red_combat_cards::intimidate_blocks_by_color_or_artifact_but_the_tyrant_also_checks_power_on_defense"
+  ]
 }
