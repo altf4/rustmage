@@ -116,5 +116,9 @@
     "response_sha256": "b8e711163952f71ae4610e75478c1f0e975820f0f7c746c0af37545198a2e780",
     "oracle_text_sha256": "77f56965de91a875e4e570259353520947798b1808579765dfe0af20d6275b27"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m14_black_red_apostles_cards::six_apostles_pay_together_and_the_deaths_resolve_before_the_private_search",
+    "m14_black_red_apostles_cards::shadowborn_demon_must_kill_a_non_demon_and_checks_six_creature_cards_twice"
+  ]
 }

@@ -71,5 +71,8 @@
     "response_sha256": "b8e711163952f71ae4610e75478c1f0e975820f0f7c746c0af37545198a2e780",
     "oracle_text_sha256": "d171d4fdc320f2fb8b1957c6af51b86e7759f1dd38a62cabdb8c8bc6fe49d9b3"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m14_black_red_returns_cards::the_thief_pays_for_tenacious_dead_but_the_owner_gets_it_back_tapped"
+  ]
 }

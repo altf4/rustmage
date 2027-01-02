@@ -86,5 +86,8 @@
     "response_sha256": "b8e711163952f71ae4610e75478c1f0e975820f0f7c746c0af37545198a2e780",
     "oracle_text_sha256": "c12f80d7085863b26b798d2a283fdee5a2a9d56ab4d78af4e0ca49941d010f5b"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m14_black_red_entrants_cards::fleshpulper_must_target_a_small_creature_but_destruction_is_optional_at_resolution"
+  ]
 }

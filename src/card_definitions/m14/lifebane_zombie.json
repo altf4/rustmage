@@ -91,5 +91,8 @@
     "response_sha256": "b8e711163952f71ae4610e75478c1f0e975820f0f7c746c0af37545198a2e780",
     "oracle_text_sha256": "1674f3538e0e6365c28761e49fb1c897cc2b8e5a712fa26a1144a4a2f28cf018"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m14_black_red_choices_cards::lifebane_reveals_every_card_and_requires_one_eligible_exile_before_attacking"
+  ]
 }

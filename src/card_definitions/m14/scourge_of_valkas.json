@@ -121,5 +121,8 @@
     "response_sha256": "b8e711163952f71ae4610e75478c1f0e975820f0f7c746c0af37545198a2e780",
     "oracle_text_sha256": "40908fc5a04239d4424eaa2c7e7f4b073b3e9311e974c29c607dc218695a6715"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m14_black_red_entrants_cards::scourge_counts_all_current_dragons_but_each_entrant_deals_its_own_damage"
+  ]
 }

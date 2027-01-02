@@ -91,5 +91,8 @@
     "response_sha256": "b8e711163952f71ae4610e75478c1f0e975820f0f7c746c0af37545198a2e780",
     "oracle_text_sha256": "b340b0cac013360ef0704296bf7cc547e3b9edeb9a09fb34112c31e57cfd1f31"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m14_black_red_auras_cards::awaken_animates_an_opposing_mountain_and_preserves_both_land_types_and_mana_abilities"
+  ]
 }

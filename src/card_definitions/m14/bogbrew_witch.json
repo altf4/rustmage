@@ -96,5 +96,8 @@
     "response_sha256": "b8e711163952f71ae4610e75478c1f0e975820f0f7c746c0af37545198a2e780",
     "oracle_text_sha256": "1680a6785fbfd511060203d8d1f16550a6e5e571ae92151663e0c7deeee83146"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m14_black_red_choices_cards::witch_searches_privately_for_either_tapped_partner_and_the_newt_rechecks_the_witch"
+  ]
 }

@@ -111,5 +111,8 @@
     "response_sha256": "b8e711163952f71ae4610e75478c1f0e975820f0f7c746c0af37545198a2e780",
     "oracle_text_sha256": "61a878cd0bf26f2e55576c3fc5f9b38784923e57d9dbdc2da0573dff04117785"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m14_black_red_apostles_cards::six_apostles_pay_together_and_the_deaths_resolve_before_the_private_search"
+  ]
 }

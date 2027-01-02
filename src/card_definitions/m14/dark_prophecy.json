@@ -76,5 +76,9 @@
     "response_sha256": "b8e711163952f71ae4610e75478c1f0e975820f0f7c746c0af37545198a2e780",
     "oracle_text_sha256": "490bc1504c1a14a2b4242c207c3e4c4351fbeaeba40245645297cb04f740f3e9"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m14_black_red_apostles_cards::six_apostles_pay_together_and_the_deaths_resolve_before_the_private_search",
+    "m14_black_red_apostles_cards::a_sweep_counts_friendly_humans_for_xathrid_and_every_friendly_creature_for_prophecy"
+  ]
 }
