@@ -3,7 +3,7 @@ use crate::{
     activation,
     flows::{advance, attack, start_step},
     forks::branch,
-    passes, pay_with,
+    passes,
     support::*,
 };
 use Player::{P0 as P, P1 as Q};
@@ -15,6 +15,12 @@ use rustmage_core::{
     },
     engine::*,
 };
+
+fn pay_with(game: &mut Game, card: CardId) {
+    let object = game.object_ref(card);
+    branch(game, Action::ChooseAdditionalCost { object });
+    pay(game);
+}
 
 const AURA: CardRules = CardRules {
     effect: Effect::Aura(one(TargetRule::CREATURE)),

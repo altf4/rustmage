@@ -73,7 +73,7 @@ fn search(g: &Game, name: &str) -> EffectChoiceView {
 fn shuffled(g: &Game, mut before: Rng, mut cards: Vec<CardId>) {
     before.shuffle(&mut cards);
     assert_eq!(g.state.rng, before);
-    assert_eq!(g.state.players[1].library, cards);
+    assert_eq!(&g.state.players[1].library[..], cards.as_slice());
     assert!(g.state.resolving.is_none());
     assert_eq!(g.state.pending, Pending::Priority);
     for viewer in [P, Q] {
