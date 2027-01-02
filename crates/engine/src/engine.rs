@@ -1091,12 +1091,7 @@ struct Object {
     entered_kicked: bool,
     cast_marker: Option<CastMarker>,
     damage: i128,
-    damaged_this_turn: bool,
-    damage_dealt_this_turn: DamageDealtThisTurn,
-    // Seats whose spells or abilities have targeted this exact permanent this turn.
-    targeted_this_turn_by: u8,
-    /// Committed exert this turn, independent of the current untap obligation.
-    exerted_this_turn: bool,
+    turn_history: ObjectTurnHistory,
     incarnation_history: IncarnationHistory,
     deathtouch_since_sba: bool,
     growth: Stats,
@@ -1157,13 +1152,60 @@ impl IncarnationHistory {
     }
 }
 
-/// Combat damage to a creature also satisfies the general damage fact.
+/// These facts reset together at cleanup and on a new zone incarnation.
+/// Keep them in one byte in the arena copied by owned branches.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum DamageDealtThisTurn {
-    None,
-    Damage,
-    CombatToCreature,
+struct ObjectTurnHistory(u8);
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+impl ObjectTurnHistory {
+    const EMPTY: Self = Self(0);
+    const TARGETING_SEATS: u8 = 0b11;
+    const DAMAGED: u8 = 1 << 2;
+    const DEALT_DAMAGE: u8 = 1 << 3;
+    const COMBAT_TO_CREATURE: u8 = 1 << 4;
+    // Exertion persists through untaps, independent of the untap obligation.
+    const EXERTED: u8 = 1 << 5;
+
+    fn targeted_by(self) -> u8 {
+        self.0 & Self::TARGETING_SEATS
+    }
+
+    fn record_target(&mut self, controller: Player) {
+        self.0 |= 1 << controller.index();
+    }
+
+    fn damaged(self) -> bool {
+        self.0 & Self::DAMAGED != 0
+    }
+
+    fn record_damage_received(&mut self) {
+        self.0 |= Self::DAMAGED;
+    }
+
+    fn dealt_damage(self) -> bool {
+        self.0 & Self::DEALT_DAMAGE != 0
+    }
+
+    fn dealt_combat_damage_to_creature(self) -> bool {
+        self.0 & Self::COMBAT_TO_CREATURE != 0
+    }
+
+    fn record_damage_dealt(&mut self, combat_to_creature: bool) {
+        self.0 |= Self::DEALT_DAMAGE;
+        if combat_to_creature {
+            self.0 |= Self::COMBAT_TO_CREATURE;
+        }
+    }
+
+    fn exerted(self) -> bool {
+        self.0 & Self::EXERTED != 0
+    }
+
+    fn record_exertion(&mut self) {
+        self.0 |= Self::EXERTED;
+    }
 }
 
 /// Keep the ordinary zero, one or two uses and both seats' permissions inline.
@@ -1224,17 +1266,7 @@ impl LoyaltyUsage {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Object {
     fn dealt_damage_this_turn(&self) -> bool {
-        self.damage_dealt_this_turn != DamageDealtThisTurn::None
-    }
-    fn dealt_combat_damage_to_creature_this_turn(&self) -> bool {
-        self.damage_dealt_this_turn == DamageDealtThisTurn::CombatToCreature
-    }
-    fn record_dealt_damage_this_turn(&mut self, combat_to_creature: bool) {
-        if combat_to_creature {
-            self.damage_dealt_this_turn = DamageDealtThisTurn::CombatToCreature;
-        } else if !self.dealt_damage_this_turn() {
-            self.damage_dealt_this_turn = DamageDealtThisTurn::Damage;
-        }
+        self.turn_history.dealt_damage()
     }
     fn is_attached(&self) -> bool {
         self.attached_to.is_some() || self.attached_to_player.is_some()
@@ -5800,10 +5832,7 @@ impl Game {
                     entered_kicked: false,
                     cast_marker: None,
                     damage: 0,
-                    damaged_this_turn: false,
-                    damage_dealt_this_turn: DamageDealtThisTurn::None,
-                    targeted_this_turn_by: 0,
-                    exerted_this_turn: false,
+                    turn_history: ObjectTurnHistory::EMPTY,
                     incarnation_history: IncarnationHistory::EMPTY,
                     deathtouch_since_sba: false,
                     growth: Stats::default(),
@@ -15942,10 +15971,7 @@ impl Game {
         obj.tapped = tapped;
         obj.summoning_sick = destination == Zone::Battlefield;
         obj.damage = 0;
-        obj.damaged_this_turn = false;
-        obj.damage_dealt_this_turn = DamageDealtThisTurn::None;
-        obj.targeted_this_turn_by = 0;
-        obj.exerted_this_turn = false;
+        obj.turn_history = ObjectTurnHistory::EMPTY;
         obj.incarnation_history = IncarnationHistory::EMPTY;
         obj.deathtouch_since_sba = false;
         obj.growth = Stats::default();
@@ -16592,10 +16618,7 @@ impl Game {
             if obj.used_abilities != 0 {
                 obj.used_abilities = obj.card.retain_lifetime_activation_uses(obj.used_abilities);
             }
-            obj.damaged_this_turn = false;
-            obj.damage_dealt_this_turn = DamageDealtThisTurn::None;
-            obj.targeted_this_turn_by = 0;
-            obj.exerted_this_turn = false;
+            obj.turn_history = ObjectTurnHistory::EMPTY;
             if obj.controller == self.state.active && obj.zone == Zone::Battlefield {
                 obj.summoning_sick = false;
             }
@@ -17451,7 +17474,7 @@ impl Game {
                         .checked_add(event.amount)
                         .capacity("damage representation exhausted");
                 }
-                object.damaged_this_turn = true;
+                object.turn_history.record_damage_received();
                 object.deathtouch_since_sba |= hit.deathtouch;
                 if hit.defense_removed != 0 {
                     self.pay_counters(id, &Counters::of(CounterKind::Defense, hit.defense_removed));
@@ -17474,7 +17497,9 @@ impl Game {
             .get_mut(event.source.reference.card as usize)
             && source.generation == event.source.reference.generation
         {
-            source.record_dealt_damage_this_turn(dealt_combat_damage_to_creature);
+            source
+                .turn_history
+                .record_damage_dealt(dealt_combat_damage_to_creature);
             source.incarnation_history.record_damage(event.combat);
         }
     }
@@ -17923,7 +17948,7 @@ impl Game {
                     })
                     .map(|(i, row)| {
                         let mut object = query.observed_object_view(i as CardId);
-                        if row.exerted_this_turn
+                        if row.turn_history.exerted()
                             && matches!(row.zone, Zone::Battlefield | Zone::PhasedOut)
                         {
                             exerted_this_turn.push(object.reference);

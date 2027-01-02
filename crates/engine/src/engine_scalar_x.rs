@@ -879,7 +879,8 @@ impl Game {
                     .unwrap_or_else(|| u64::from(item.x.unwrap_or(0))),
             )
         };
-        linear::amount(value, |value| match value {
+        linear::amount(value, |value| {
+            match value {
             AmountValue::Opponents => {
                 self.program_players(PlayerSet::Opponent, item).count() as u128
             }
@@ -1086,7 +1087,7 @@ impl Game {
                         && self.same_target_object(bound)
                         && matches!(
                             bound.target,
-                            Target::Card(id) if self.state.objects[id as usize].damaged_this_turn
+                            Target::Card(id) if self.state.objects[id as usize].turn_history.damaged()
                         )
                 }))
             }
@@ -1709,6 +1710,7 @@ impl Game {
             other => item.source.map_or(0, |source| {
                 self.amount_value(other, source.object, item.controller)
             }),
+        }
         })
     }
 }

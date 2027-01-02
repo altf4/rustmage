@@ -5271,7 +5271,7 @@ impl Game {
                             && self.is_face_down(world.reference(id))
                                 == (*predicate == TargetPredicate::FaceDown)
                     }
-                    TargetPredicate::Damaged => object.damaged_this_turn,
+                    TargetPredicate::Damaged => object.turn_history.damaged(),
                     TargetPredicate::DealtDamage => object.dealt_damage_this_turn(),
                     TargetPredicate::DealtDamageToControllerThisTurn => {
                         object.zone == Zone::Battlefield

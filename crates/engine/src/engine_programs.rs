@@ -6889,7 +6889,7 @@ impl Game {
                                 mana_value: card.map_or(0, |id| self.object_mana_value(id)),
                                 damaged: reads_target_damage
                                     && card.is_some_and(|id| {
-                                        self.state.objects[id as usize].damaged_this_turn
+                                        self.state.objects[id as usize].turn_history.damaged()
                                     }),
                                 attacking: reads_target_attacking
                                     && card.is_some_and(|id| {

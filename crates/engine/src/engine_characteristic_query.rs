@@ -3655,7 +3655,7 @@ impl<W: CharacteristicWorld + ?Sized> CharacteristicQuery<'_, W> {
                 .game()
                 .marked_for_exile_on_exit(self.object_ref(id)),
             damage: obj.damage,
-            damaged_this_turn: obj.damaged_this_turn,
+            damaged_this_turn: obj.turn_history.damaged(),
             dealt_damage_this_turn: obj.dealt_damage_this_turn(),
             dealt_combat_damage_this_incarnation: obj.incarnation_history.dealt_combat_damage(),
             renowned: obj.incarnation_history.renowned(),

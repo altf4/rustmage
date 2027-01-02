@@ -384,7 +384,10 @@ fn skycaptain_and_reward_bolster_two_with_no_target_and_only_reward_gains_life()
         settle(&mut g);
         assert_eq!(g.counter_count(second, PLUS), 2);
         assert_eq!(g.counter_count(first, PLUS), 0);
-        assert_eq!(g.state.objects[second as usize].targeted_this_turn_by, 0);
+        assert_eq!(
+            g.state.objects[second as usize].turn_history.targeted_by(),
+            0
+        );
     }
 }
 

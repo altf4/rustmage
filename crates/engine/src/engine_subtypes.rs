@@ -1365,6 +1365,13 @@ fn in_world_with_types<W: super::ability_world::CharacteristicWorld + ?Sized>(
         {
             mask.basic_land = None;
         }
+    } else if all_types
+        && target_kinds & crate::cards::LAND_KIND != 0
+        && target.text_changes.changes_lands()
+    {
+        // With no layer-four events, use the layer-three land types directly.
+        // A text change alone neither removes abilities nor needs a timeline.
+        mask.effective_basic_lands = Some(native_basic_lands(world, id));
     }
     // CR 205.1a: a card-type replacement suppresses correlated subtypes
     // only while the corresponding card type is absent.
@@ -1755,8 +1762,7 @@ pub(super) fn basic_land_timeline<W: super::ability_world::CharacteristicWorld +
 ) -> BasicLandTimeline {
     // A basic-type event needs a continuous provider, a local type
     // change or an attachment. Crew alone cannot add or remove Land.
-    let text_changed = world.object(id).text_changes.changes_lands();
-    if !text_changed && world.roles().is_none() && !world.has_attachment_sources() {
+    if world.roles().is_none() && !world.has_attachment_sources() {
         return BasicLandTimeline::default();
     }
     #[derive(Clone, Copy)]
@@ -1902,7 +1908,7 @@ pub(super) fn basic_land_timeline<W: super::ability_world::CharacteristicWorld +
             ));
         });
     }
-    if events.is_empty() && !text_changed {
+    if events.is_empty() {
         return BasicLandTimeline::default();
     }
     linear::order(&mut events, |&((start, time), _)| {
@@ -1967,7 +1973,7 @@ pub(super) fn basic_land_timeline<W: super::ability_world::CharacteristicWorld +
         initial_types,
         final_types: present,
         lost_original_types,
-        has_events: relevant && (!events.is_empty() || text_changed),
+        has_events: relevant && !events.is_empty(),
         ability_changes,
     }
 }

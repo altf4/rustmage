@@ -414,7 +414,7 @@ impl Game {
             .filter_map(|(id, object)| {
                 let id = id as CardId;
                 if object.zone != Zone::Battlefield
-                    || !object.damaged_this_turn
+                    || !object.turn_history.damaged()
                     || !self.is_creature(id)
                 {
                     return None;

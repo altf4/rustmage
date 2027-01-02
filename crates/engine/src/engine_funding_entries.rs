@@ -653,10 +653,7 @@ impl FundingState<'_> {
             o.loyalty_usage = LoyaltyUsage::UNUSED;
             o.class_level = 1;
             o.damage = 0;
-            o.damaged_this_turn = false;
-            o.damage_dealt_this_turn = DamageDealtThisTurn::None;
-            o.targeted_this_turn_by = 0;
-            o.exerted_this_turn = false;
+            o.turn_history = ObjectTurnHistory::EMPTY;
             o.incarnation_history = IncarnationHistory::EMPTY;
             o.deathtouch_since_sba = false;
             o.attached_to = m.attachment;

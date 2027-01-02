@@ -1782,10 +1782,7 @@ impl FundingState<'_> {
         object.summoning_sick = false;
         object.tapped = false;
         object.damage = 0;
-        object.damaged_this_turn = false;
-        object.damage_dealt_this_turn = DamageDealtThisTurn::None;
-        object.targeted_this_turn_by = 0;
-        object.exerted_this_turn = false;
+        object.turn_history = ObjectTurnHistory::EMPTY;
         object.incarnation_history = IncarnationHistory::EMPTY;
         object.deathtouch_since_sba = false;
         object.gained_keywords = Keywords::NONE;

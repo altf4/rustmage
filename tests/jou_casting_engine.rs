@@ -706,15 +706,21 @@ fn copied_strive_dispatches_granted_targets_in_one_metered_attachment_batch() {
                 assert_eq!(packet.source().unwrap().object, host);
                 assert_eq!(packet.controller, P);
                 assert_eq!(
-                    branch.state.objects[host.card as usize].targeted_this_turn_by,
+                    branch.state.objects[host.card as usize]
+                        .turn_history
+                        .targeted_by(),
                     1 << P.index()
                 );
                 assert_eq!(
-                    branch.state.objects[giver.card as usize].targeted_this_turn_by,
+                    branch.state.objects[giver.card as usize]
+                        .turn_history
+                        .targeted_by(),
                     0
                 );
                 assert_eq!(
-                    game.state.objects[host.card as usize].targeted_this_turn_by,
+                    game.state.objects[host.card as usize]
+                        .turn_history
+                        .targeted_by(),
                     0
                 );
                 let event = packet.attachment_trigger.as_ref().unwrap();

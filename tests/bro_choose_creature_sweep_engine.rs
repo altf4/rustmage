@@ -81,7 +81,10 @@ fn can_save_either_players_creature_without_targeting_or_decline_before_the_swee
             if Some(id) == recipient {
                 assert_eq!(stats(&branch, id), (4, 4));
                 assert!(branch.keywords(id).contains(Keywords::LIFELINK));
-                assert_eq!(branch.state.objects[id as usize].targeted_this_turn_by, 0);
+                assert_eq!(
+                    branch.state.objects[id as usize].turn_history.targeted_by(),
+                    0
+                );
             } else {
                 assert_eq!(branch.object_view(id).zone, Zone::Graveyard);
             }

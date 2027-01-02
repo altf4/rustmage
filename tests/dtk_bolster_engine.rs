@@ -84,7 +84,12 @@ fn bolster_uses_current_signed_toughness_and_forces_a_unique_recipient() {
         if let (Some(legal), Some(higher)) = (legal, higher) {
             assert_eq!(game.counter_count(legal, CounterKind::PlusOne), 2);
             assert_eq!(game.counter_count(higher, CounterKind::PlusOne), 0);
-            assert_eq!(game.state.objects[legal as usize].targeted_this_turn_by, 0);
+            assert_eq!(
+                game.state.objects[legal as usize]
+                    .turn_history
+                    .targeted_by(),
+                0
+            );
         }
     }
 
@@ -191,7 +196,12 @@ fn tied_bolster_freezes_the_amount_and_resumes_after_counter_replacement() {
     for excluded in [second, wrong_marker, noncreature, opposing] {
         assert!(!game.keywords(excluded).contains(Keywords::TRAMPLE));
     }
-    assert_eq!(game.state.objects[first as usize].targeted_this_turn_by, 0);
+    assert_eq!(
+        game.state.objects[first as usize]
+            .turn_history
+            .targeted_by(),
+        0
+    );
 }
 
 #[test]
