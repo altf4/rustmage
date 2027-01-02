@@ -100,6 +100,25 @@ fn extort_uses_each_printed_and_granted_slot_once_and_keeps_the_recipient_as_sou
 }
 
 #[test]
+fn extort_cast_work_scales_with_recipients_and_emitted_grants() {
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &EXTORT)]);
+    for providers in [16, 80] {
+        let mut g = scenario(P);
+        for _ in 0..providers {
+            put(&mut g, P, "Grizzly Bears", Zone::Battlefield);
+        }
+        // Each provider has its own instance plus one from every other provider.
+        // Meter dispatch separately from the player's choice of trigger order.
+        let emitted = providers * providers;
+        let mut child = g.clone();
+        Game::limit_next_legality_check(600 * g.state.objects.len() + 80 * emitted);
+        g.check_work(|| child.record_cast(P, Card::Shock, None))
+            .unwrap_or_else(|| panic!("repeated grant scans for {providers} providers"));
+        assert_eq!(child.state.pending_triggers.len(), emitted);
+    }
+}
+
+#[test]
 fn extort_follows_layer_six_timestamps_for_recipients_and_provider_removal() {
     let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &EXTORT)]);
     let mut g = scenario(P);
