@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "451c4588159898b0fd386f637e786456e06730a8d399e3a88c7e5055ebb008fe",
+  "catalogue_version": "a028093c7ac8d1b04c5280eac5f4084bf73777ba10817060c71841eb93fbd725",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 18637,
+  "implemented_total": 18652,
   "token_definitions": 499,
   "emblem_definitions": 72,
   "adventure_definitions": 116,
@@ -148914,8 +148914,8 @@
     {
       "name": "Blast of Genius",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dgm/blast_of_genius.rs",
       "set": "dgm"
     },
@@ -148938,16 +148938,16 @@
     {
       "name": "Blood Scrivener",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dgm/blood_scrivener.rs",
       "set": "dgm"
     },
     {
       "name": "Boros Battleshaper",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dgm/boros_battleshaper.rs",
       "set": "dgm"
     },
@@ -148962,8 +148962,8 @@
     {
       "name": "Bred for the Hunt",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dgm/bred_for_the_hunt.rs",
       "set": "dgm"
     },
@@ -148978,8 +148978,8 @@
     {
       "name": "Carnage Gladiator",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dgm/carnage_gladiator.rs",
       "set": "dgm"
     },
@@ -149002,8 +149002,8 @@
     {
       "name": "Crypt Incursion",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dgm/crypt_incursion.rs",
       "set": "dgm"
     },
@@ -149018,8 +149018,8 @@
     {
       "name": "Debt to the Deathless",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dgm/debt_to_the_deathless.rs",
       "set": "dgm"
     },
@@ -149034,8 +149034,8 @@
     {
       "name": "Dragonshift",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dgm/dragonshift.rs",
       "set": "dgm"
     },
@@ -149090,8 +149090,8 @@
     {
       "name": "Gaze of Granite",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dgm/gaze_of_granite.rs",
       "set": "dgm"
     },
@@ -149106,8 +149106,8 @@
     {
       "name": "Gleam of Battle",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dgm/gleam_of_battle.rs",
       "set": "dgm"
     },
@@ -149122,16 +149122,16 @@
     {
       "name": "Gruul War Chant",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dgm/gruul_war_chant.rs",
       "set": "dgm"
     },
     {
       "name": "Haunter of Nightveil",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dgm/haunter_of_nightveil.rs",
       "set": "dgm"
     },
@@ -149146,16 +149146,16 @@
     {
       "name": "Hired Torturer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dgm/hired_torturer.rs",
       "set": "dgm"
     },
     {
       "name": "Jelenn Sphinx",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dgm/jelenn_sphinx.rs",
       "set": "dgm"
     },
@@ -149202,8 +149202,8 @@
     {
       "name": "Master of Cruelties",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dgm/master_of_cruelties.rs",
       "set": "dgm"
     },
