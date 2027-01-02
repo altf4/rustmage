@@ -51,6 +51,7 @@ mod dgm_creatures;
 mod dgm_draw;
 mod dgm_events;
 mod dgm_fuse;
+mod dgm_links;
 mod dom_black_red;
 mod dom_blue_gold;
 mod dom_green;
@@ -524,6 +525,19 @@ fn dgm_fuse_casts() {
     let mut audit = Audit::default();
     dgm_fuse::exercise(&mut audit);
     audit.check(&[K::Priority, K::Targets, K::PayCosts, K::ResolutionCasts]);
+}
+
+#[test]
+fn dgm_cipher_and_entry_links() {
+    let mut audit = Audit::default();
+    dgm_links::exercise(&mut audit);
+    audit.check(&[
+        K::EffectChoice,
+        K::ResolutionCasts,
+        K::ResolutionMana,
+        K::OrderTriggers,
+        K::EffectOptional,
+    ]);
 }
 
 #[test]
