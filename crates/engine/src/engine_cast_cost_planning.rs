@@ -3893,6 +3893,7 @@ impl Game {
         let mut world = FundingState::from_game(self, &goal);
         world.set_purpose(purpose);
         let mana_closed = world.cast_costs.as_ref().is_some_and(|c| c.mana_closed);
+        let additional = (!matches!(spec.kind, EffectChoiceKind::MillCards(_))).then_some(spec);
         world.install_cost_context(Some(Box::new(CostContext {
             delve_selected: false,
             tap_payment_used: 0,
@@ -3909,7 +3910,7 @@ impl Game {
                 .chain(CastCostClause::activation_mill(
                     definition.activation(*ability).cost,
                 ))
-                .chain(std::iter::once(CastCostClause::Additional))
+                .chain(additional.map(|_| CastCostClause::Additional))
                 .map(|clause| CastCostRow {
                     clause,
                     paid: false,
@@ -3918,7 +3919,7 @@ impl Game {
             active: None,
             casualty: Default::default(),
             conspire: Default::default(),
-            additional: Some(spec),
+            additional,
             additional_life: false,
             forage: None,
             origin_forage: None,

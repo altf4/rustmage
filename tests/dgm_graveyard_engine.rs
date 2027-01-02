@@ -1,0 +1,540 @@
+//! Graveyard activations, combat triggers and pre-move power receipts.
+use crate::{
+    activation,
+    flows::{advance, attack},
+    forks::branch,
+    passes,
+    support::*,
+    target_card,
+};
+use rustmage_core::{cards::authored::CardRules, cards::*, engine::*};
+
+#[path = "dgm_graveyard_engine_fixtures.rs"]
+mod fixtures;
+use fixtures::*;
+
+const P: Player = Player::P0;
+const Q: Player = Player::P1;
+
+const CAT: CardRules = CardRules {
+    effect: Effect::Creature(3, 3),
+    activated: &[ActivatedAbility::bloodrush(
+        ManaCost::with_symbols(0, &[ChoiceColor::Red]),
+        &[Instruction::grow(Subject::Targets, 3, 3)],
+    )],
+    ..CardRules::EMPTY
+};
+
+fn branch_payment(g: &mut Game) {
+    let pay = g
+        .legal_actions()
+        .into_iter()
+        .find(|a| matches!(a, Action::PayCosts { .. }))
+        .unwrap();
+    branch(g, pay);
+}
+
+#[test]
+fn bloodrush_discards_the_exact_source_and_can_pump_an_opposing_attacker() {
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &SHAMAN), (Card::GrizzlyBears, &CAT)]);
+    for (actor, card, pool, result) in [
+        (P, Card::HillGiant, [0, 0, 0, 1, 0, 1], (5, 3)),
+        (Q, Card::GrizzlyBears, [0, 0, 0, 1, 0, 0], (5, 5)),
+    ] {
+        let mut g = scenario(P);
+        let attacker = put(&mut g, P, "Bear Cub", Zone::Battlefield);
+        let other = put(&mut g, Q, "Bear Cub", Zone::Battlefield);
+        let source = spawn(&mut g, actor, card, Zone::Hand);
+        let kept = spawn(&mut g, actor, card, Zone::Hand);
+        if actor == Q {
+            act(&mut g, Action::Pass);
+        }
+        reject(&mut g, activation(source, 0));
+        attack(&mut g, attacker);
+        if actor == Q {
+            act(&mut g, Action::Pass);
+        }
+        reject(&mut g, activation(source, 0));
+        g.state.players[actor.index()].mana = pool;
+        branch(&mut g, activation(source, 0));
+        reject(&mut g, target_card(other));
+        branch(&mut g, target_card(attacker));
+        assert_eq!(g.object_view(source).zone, Zone::Hand);
+        branch_payment(&mut g);
+        assert_eq!(g.state.players[actor.index()].mana, [0; 6]);
+        assert_eq!(g.object_view(source).zone, Zone::Graveyard);
+        assert_eq!(g.object_view(kept).zone, Zone::Hand);
+        assert_eq!(stats(&g, attacker), (2, 2));
+        let mut stale = g.clone();
+        stale.move_object(attacker, Zone::Hand);
+        stale.move_object(attacker, Zone::Battlefield);
+        settle(&mut stale);
+        assert_eq!(stats(&stale, attacker), (2, 2));
+        assert_eq!(stale.object_view(source).zone, Zone::Graveyard);
+        settle(&mut g);
+        assert_eq!(stats(&g, attacker), result);
+        g.finish_cleanup();
+        assert_eq!(stats(&g, attacker), (2, 2));
+    }
+}
+
+#[test]
+fn combat_damage_rechecks_the_same_graveyard_object_once_per_damage_step() {
+    const STRIKER: CardRules = CardRules {
+        effect: Effect::Creature(2, 2),
+        keywords: Keywords::DOUBLE_STRIKE,
+        ..CardRules::EMPTY
+    };
+    let _rules =
+        fixture_rules::activate(&[(Card::HillGiant, &SHAMAN), (Card::GrizzlyBears, &STRIKER)]);
+    let mut g = scenario(P);
+    let shaman = put(&mut g, P, "Hill Giant", Zone::Graveyard);
+    let opposing = put(&mut g, Q, "Hill Giant", Zone::Graveyard);
+    let first = put(&mut g, P, "Grizzly Bears", Zone::Battlefield);
+    let second = put(&mut g, P, "Bear Cub", Zone::Battlefield);
+    advance(&mut g, |g| g.state.pending == Pending::Attackers);
+    for card in [first, second] {
+        act(&mut g, Action::Attack { card });
+    }
+    act(&mut g, Action::FinishAttackers);
+    advance(&mut g, |g| g.state.step == Step::FirstStrikeDamage);
+    assert_eq!(g.state.players[Q.index()].life, 18);
+    assert_eq!(g.state.stack.len(), 1);
+    g.state.players[P.index()].mana = [0, 0, 0, 0, 0, 3];
+    let mut stale = g.clone();
+    stale.move_object(shaman, Zone::Exile);
+    stale.move_object(shaman, Zone::Graveyard);
+    passes(&mut stale);
+    assert_eq!(stale.state.pending, Pending::Priority);
+    assert_eq!(stale.object_view(shaman).zone, Zone::Graveyard);
+    assert_eq!(stale.state.players[P.index()].mana[5], 3);
+    passes(&mut g);
+    branch(&mut g, Action::DeclineResolutionMana);
+    assert_eq!(g.object_view(shaman).zone, Zone::Graveyard);
+    passes(&mut g);
+    assert_eq!(g.state.step, Step::CombatDamage);
+    assert_eq!(g.state.players[Q.index()].life, 14);
+    assert_eq!(g.state.stack.len(), 1);
+    g.state.players[P.index()].mana = [0, 0, 0, 0, 0, 3];
+    passes(&mut g);
+    let pay = g
+        .legal_actions()
+        .into_iter()
+        .find(|a| matches!(a, Action::PayResolutionMana { .. }))
+        .unwrap();
+    branch(&mut g, pay);
+    assert_eq!(g.object_view(shaman).zone, Zone::Hand);
+    assert_eq!(g.object_view(opposing).zone, Zone::Graveyard);
+    assert_eq!(g.state.players[P.index()].mana, [0; 6]);
+}
+
+#[test]
+fn dying_in_the_same_damage_step_is_too_late_to_trigger() {
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &SHAMAN)]);
+    let mut g = scenario(P);
+    let attacker = put(&mut g, P, "Hill Giant", Zone::Battlefield);
+    let other = put(&mut g, P, "Bear Cub", Zone::Battlefield);
+    let blocker = put(&mut g, Q, "Bear Cub", Zone::Battlefield);
+    advance(&mut g, |g| g.state.pending == Pending::Attackers);
+    for card in [attacker, other] {
+        act(&mut g, Action::Attack { card });
+    }
+    act(&mut g, Action::FinishAttackers);
+    advance(&mut g, |g| g.state.pending == Pending::Blockers);
+    act(&mut g, Action::Block { attacker, blocker });
+    act(&mut g, Action::FinishBlockers);
+    passes(&mut g);
+    assert_eq!(g.state.step, Step::CombatDamage);
+    assert_eq!(g.state.players[Q.index()].life, 18);
+    assert!(g.state.stack.is_empty());
+    assert_eq!(g.object_view(attacker).zone, Zone::Graveyard);
+}
+
+const MOSS: CardRules = CardRules {
+    effect: Effect::Creature(3, 3),
+    activated: &[ActivatedAbility::scavenge(ManaCost::with_symbols(
+        4,
+        &[ChoiceColor::Green; 2],
+    ))],
+    ..CardRules::EMPTY
+};
+
+fn grant(g: &Game, card: CardId, provider: CardId) -> Action {
+    Action::AnnounceGraveyardGrant {
+        source: g.object_ref(card),
+        grantor: g.object_ref(provider),
+        ability: 0,
+    }
+}
+
+#[test]
+fn printed_and_granted_scavenge_have_distinct_costs_and_live_grantors() {
+    const PROHIBIT: CardRules = CardRules {
+        effect: Effect::Permanent,
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[StaticAbilityFragment::GraveyardCardsCannotBeExiled],
+        }],
+        ..CardRules::EMPTY
+    };
+    let prison = Card::from_name("Prophetic Prism").unwrap();
+    let _rules = fixture_rules::activate(&[
+        (Card::HillGiant, &PROVIDER),
+        (Card::GrizzlyBears, &MOSS),
+        (prison, &PROHIBIT),
+    ]);
+    let mut g = scenario(P);
+    let card = spawn(&mut g, P, Card::GrizzlyBears, Zone::Graveyard);
+    let printed = activation(card, 0);
+    reject(&mut g, printed.clone());
+    let provider = put(&mut g, P, "Hill Giant", Zone::Battlefield);
+    let granted = grant(&g, card, provider);
+    let target = put(&mut g, Q, "Bear Cub", Zone::Battlefield);
+    let opponent = put(&mut g, Q, "Grizzly Bears", Zone::Graveyard);
+    let noncreature = put(&mut g, P, "Forest", Zone::Graveyard);
+    for wrong in [opponent, noncreature, provider] {
+        let action = grant(&g, wrong, provider);
+        reject(&mut g, action);
+    }
+    let mut stale = g.clone();
+    stale.move_object(provider, Zone::Hand);
+    stale.move_object(provider, Zone::Battlefield);
+    reject(&mut stale, granted.clone());
+    let r = stale.object_ref(provider);
+    stale.remove_abilities_exact(&[r], r, P, AnimationDuration::EndOfTurn);
+    let removed = grant(&stale, card, provider);
+    reject(&mut stale, removed);
+    assert!(stale.legal_actions().contains(&printed));
+    let mut prohibited = g.clone();
+    spawn(&mut prohibited, Q, prison, Zone::Battlefield);
+    let mut wrong_time = g.clone();
+    wrong_time.state.step = Step::Upkeep;
+    for a in [&printed, &granted] {
+        reject(&mut prohibited, a.clone());
+        reject(&mut wrong_time, a.clone());
+        assert!(g.legal_actions().contains(a));
+    }
+    put(&mut g, P, "Embalmer's Tools", Zone::Battlefield);
+    for (action, pool) in [
+        (granted, [0, 0, 0, 0, 1, 0]),
+        (printed.clone(), [0, 0, 0, 0, 2, 3]),
+    ] {
+        let mut play = g.clone();
+        play.state.players[P.index()].mana = pool;
+        if action != printed {
+            reject(&mut play, printed.clone());
+        }
+        branch(&mut play, action);
+        reject(&mut play, target_card(card));
+        branch(&mut play, target_card(target));
+        assert_eq!(play.object_view(card).zone, Zone::Graveyard);
+        branch_payment(&mut play);
+        assert_eq!(play.state.players[P.index()].mana, [0; 6]);
+        assert_eq!(play.object_view(card).zone, Zone::Exile);
+        assert_eq!(play.object_view(opponent).zone, Zone::Graveyard);
+        assert_eq!(stats(&play, target), (2, 2));
+        let mut stale = play.clone();
+        stale.move_object(target, Zone::Hand);
+        stale.move_object(target, Zone::Battlefield);
+        settle(&mut stale);
+        assert_eq!(stats(&stale, target), (2, 2));
+        assert_eq!(stale.object_view(card).zone, Zone::Exile);
+        play.move_object(provider, Zone::Graveyard);
+        settle(&mut play);
+        assert_eq!(play.counter_count(target, CounterKind::PlusOne), 3);
+    }
+}
+
+#[test]
+fn scavenge_uses_the_recipient_mana_symbols_and_zero_for_x() {
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &PROVIDER)]);
+    assert!(
+        Card::HillGiant
+            .activation_cost_options_for(0, Card::Forest)
+            .next()
+            .is_none()
+    );
+    for (name, pool, life) in [
+        ("Dryad Militant", [0, 0, 0, 0, 1, 0], 0),
+        ("Dryad Militant", [1, 0, 0, 0, 0, 0], 0),
+        ("Walking Ballista", [0; 6], 0),
+        ("Ornithopter", [0; 6], 0),
+        ("Omnath, Locus of All", [1, 1, 0, 1, 1, 0], 2),
+        ("Omnath, Locus of All", [1, 1, 1, 1, 1, 0], 0),
+    ] {
+        let mut g = scenario(Q);
+        let provider = put(&mut g, Q, "Hill Giant", Zone::Battlefield);
+        let card = put(&mut g, Q, name, Zone::Graveyard);
+        let power = stats(&g, card).0;
+        let action = grant(&g, card, provider);
+        g.state.players[Q.index()].mana = pool;
+        if life != 0 {
+            let mut prohibited = g.clone();
+            put(&mut prohibited, P, "Karn's Sylex", Zone::Battlefield);
+            reject(&mut prohibited, action.clone());
+            let mut short = g.clone();
+            short.state.players[Q.index()].life = 1;
+            reject(&mut short, action.clone());
+        }
+        branch(&mut g, action);
+        if let Some(a) = g
+            .legal_actions()
+            .into_iter()
+            .find(|a| matches!(a, Action::ChooseActivationCost { .. }))
+        {
+            branch(&mut g, a);
+        }
+        branch(&mut g, target_card(provider));
+        assert_eq!(g.state.players[Q.index()].life, 20);
+        branch_payment(&mut g);
+        assert_eq!(g.state.players[Q.index()].mana, [0; 6]);
+        assert_eq!(g.state.players[Q.index()].life, 20 - life);
+        assert_eq!(g.object_view(card).zone, Zone::Exile);
+        settle(&mut g);
+        assert_eq!(stats(&g, provider), (2 + power, 2 + power));
+    }
+}
+
+#[test]
+fn scavenge_freezes_the_power_before_exiling_the_only_creature() {
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &PROVIDER)]);
+    let mut g = scenario(P);
+    let provider = put(&mut g, P, "Hill Giant", Zone::Battlefield);
+    let card = put(&mut g, P, "Tarmogoyf", Zone::Graveyard);
+    let land = put(&mut g, Q, "Forest", Zone::Graveyard);
+    let action = grant(&g, card, provider);
+    act(&mut g, action);
+    act(&mut g, target_card(provider));
+    assert_eq!(stats(&g, card).0, 2);
+    pay(&mut g);
+    g.move_object(land, Zone::Exile);
+    assert_eq!(stats(&g, card).0, 0);
+    settle(&mut g);
+    assert_eq!(g.counter_count(provider, CounterKind::PlusOne), 2);
+}
+
+const BURST: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Groups(&[
+            TargetSpec::one(TargetRule::in_your_graveyard(CREATURE_KIND)),
+            TargetSpec::one(TargetRule::Any),
+        ]),
+        &[
+            Instruction::RETURN_TO_HAND_COUNTED,
+            Instruction::if_any_counted(2),
+            Instruction::SelectGroup(1),
+            Instruction::DamageByTargetPower { power_group: 0 },
+        ],
+    ),
+    ..CardRules::EMPTY
+};
+const FLESH: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Groups(&[
+            TargetSpec::one(TargetRule::graveyard(CREATURE_KIND, TargetRelation::Any)),
+            TargetSpec::one(TargetRule::CREATURE),
+        ]),
+        &[
+            Instruction::exile_counted(CREATURE_KIND),
+            Instruction::if_any_counted(3),
+            Instruction::RememberCount(AmountValue::TargetCreaturePower),
+            Instruction::SelectGroup(1),
+            Instruction::PutCounters {
+                subject: Subject::Targets,
+                kind: CounterKind::PlusOne,
+                amount: AmountValue::MovedCount,
+            },
+        ],
+    ),
+    ..CardRules::EMPTY
+};
+struct PreventMove;
+impl Drop for PreventMove {
+    fn drop(&mut self) {
+        zone_replacements::TEST_PREVENT_ZONE_MOVE.with(|rule| rule.set(None));
+    }
+}
+
+#[test]
+fn target_power_is_sampled_before_the_successful_graveyard_move_only() {
+    for (rule, owner, destination) in [(&BURST, P, Zone::Hand), (&FLESH, Q, Zone::Exile)] {
+        let _rules = fixture_rules::activate(&[(Card::Shock, rule)]);
+        let mut g = scenario(P);
+        let spell = spawn(&mut g, P, Card::Shock, Zone::Hand);
+        let donor = put(&mut g, owner, "Tarmogoyf", Zone::Graveyard);
+        let recipient = put(&mut g, Q, "Colossal Dreadmaw", Zone::Battlefield);
+        assert_eq!(stats(&g, donor).0, 1);
+        announce(
+            &mut g,
+            spell,
+            &[Target::Card(donor), Target::Card(recipient)],
+        );
+        put(&mut g, P, "Forest", Zone::Graveyard);
+        assert_eq!(stats(&g, donor).0, 2);
+        let mut stale = g.clone();
+        stale.move_object(recipient, Zone::Hand);
+        stale.move_object(recipient, Zone::Battlefield);
+        settle(&mut stale);
+        assert_eq!(stale.object_view(donor).zone, destination);
+        assert_eq!(stale.object_view(recipient).damage, 0);
+        assert_eq!(stats(&stale, recipient), (6, 6));
+        let mut stale = g.clone();
+        stale.move_object(donor, Zone::Exile);
+        stale.move_object(donor, Zone::Graveyard);
+        settle(&mut stale);
+        assert_eq!(stale.object_view(donor).zone, Zone::Graveyard);
+        assert_eq!(stale.object_view(recipient).damage, 0);
+        assert_eq!(stats(&stale, recipient), (6, 6));
+        {
+            let mut prevented = g.clone();
+            let _prevent = PreventMove;
+            zone_replacements::TEST_PREVENT_ZONE_MOVE
+                .with(|rule| rule.set(Some(g.object_ref(donor))));
+            settle(&mut prevented);
+            assert_eq!(prevented.object_view(donor).zone, Zone::Graveyard);
+            assert_eq!(prevented.object_view(recipient).damage, 0);
+            assert_eq!(stats(&prevented, recipient), (6, 6));
+        }
+        act(&mut g, Action::Pass);
+        branch(&mut g, Action::Pass);
+        assert_eq!(g.object_view(donor).zone, destination);
+        if destination == Zone::Hand {
+            assert_eq!(g.object_view(recipient).damage, 2);
+            assert_eq!(stats(&g, recipient), (6, 6));
+        } else {
+            assert_eq!(g.counter_count(recipient, CounterKind::PlusOne), 2);
+            assert_eq!(g.object_view(recipient).damage, 0);
+        }
+    }
+}
+
+#[test]
+fn a_counted_return_clamps_negative_power_and_allows_a_player_target() {
+    const NEGATIVE: CardRules = CardRules {
+        effect: Effect::Creature(-2, 4),
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[(Card::Shock, &BURST), (Card::GrizzlyBears, &NEGATIVE)]);
+    for (donor, life) in [(Card::GrizzlyBears, 20), (Card::HillGiant, 17)] {
+        let mut g = scenario(P);
+        let spell = spawn(&mut g, P, Card::Shock, Zone::Hand);
+        let source = spawn(&mut g, P, donor, Zone::Graveyard);
+        announce(&mut g, spell, &[Target::Card(source), Target::Player(Q)]);
+        settle(&mut g);
+        assert_eq!(g.object_view(source).zone, Zone::Hand);
+        assert_eq!(g.state.players[Q.index()].life, life);
+    }
+}
+
+fn begin_mill(g: &mut Game, source: CardId) {
+    branch(g, activation(source, 0));
+    branch(g, Action::BeginOrderedCosts);
+    let clauses = g.observe(P).cast_costs.unwrap().clauses;
+    assert_eq!(clauses.len(), 2);
+    assert!(clauses.iter().any(|c| c.clause == CastCostClause::Mill(4)));
+    assert!(clauses.iter().any(|c| c.clause == CastCostClause::Mana));
+    reject(g, Action::ChooseCastCost { clause: 2 });
+}
+
+fn clause(g: &mut Game, kind: CastCostClause) {
+    let clause = g
+        .observe(P)
+        .cast_costs
+        .unwrap()
+        .clauses
+        .iter()
+        .position(|c| c.clause == kind && !c.paid)
+        .unwrap() as u16;
+    branch(g, Action::ChooseCastCost { clause });
+    if kind == CastCostClause::Mana {
+        branch_payment(g);
+    }
+}
+
+#[test]
+fn mill_only_requires_four_cards_and_accepts_both_payment_orders_without_discard() {
+    use CastCostClause::{Mana, Mill};
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &SKELETON)]);
+    let mut g = scenario(P);
+    let source = spawn(&mut g, P, Card::HillGiant, Zone::Graveyard);
+    g.state.players[P.index()].mana = [0, 0, 1, 0, 1, 2];
+    while g.library_card_count(P) > 4 {
+        let id = g.top_library_card(P).unwrap();
+        g.move_object(id, Zone::Exile);
+    }
+    let top = g.top_library_card(P).unwrap();
+    let mut short = g.clone();
+    short.move_object(top, Zone::Exile);
+    reject(&mut short, activation(source, 0));
+    let mut unpaid = g.clone();
+    unpaid.state.players[P.index()].mana[4] = 0;
+    reject(&mut unpaid, activation(source, 0));
+    let mut wrong_time = g.clone();
+    wrong_time.state.step = Step::Upkeep;
+    reject(&mut wrong_time, activation(source, 0));
+    for order in [[Mill(4), Mana], [Mana, Mill(4)]] {
+        let mut play = g.clone();
+        begin_mill(&mut play, source);
+        let mut milled = false;
+        for kind in order {
+            clause(&mut play, kind);
+            milled |= kind == Mill(4);
+            assert_eq!(play.library_card_count(P), if milled { 0 } else { 4 });
+            assert_eq!(play.observe(Q).objects.iter().any(|o| o.id == top), milled);
+        }
+        assert_eq!(play.state.players[P.index()].mana, [0; 6]);
+        assert_eq!(play.state.stack.len(), 1);
+        assert_eq!(play.object_view(source).zone, Zone::Graveyard);
+        let mut stale = play.clone();
+        stale.move_object(source, Zone::Exile);
+        stale.move_object(source, Zone::Graveyard);
+        settle(&mut stale);
+        assert_eq!(stale.object_view(source).zone, Zone::Graveyard);
+        assert_eq!(stale.library_card_count(P), 0);
+        settle(&mut play);
+        assert_eq!(play.object_view(source).zone, Zone::Battlefield);
+        assert!(!play.object_view(source).tapped);
+    }
+}
+
+#[test]
+fn mill_waits_for_replacements_and_stacks_land_triggers_above_the_activation() {
+    use CastCostClause::{Mana, Mill};
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &SKELETON)]);
+    let mut g = scenario(P);
+    let source = spawn(&mut g, P, Card::HillGiant, Zone::Graveyard);
+    put(&mut g, P, "Hedge Shredder", Zone::Battlefield);
+    let land = g.top_library_card(P).unwrap();
+    let mut replaced = g.clone();
+    put(&mut replaced, Q, "Rest in Peace", Zone::Battlefield);
+    let top = put(&mut replaced, P, "Progenitus", Zone::Library);
+    begin_mill(&mut replaced, source);
+    clause(&mut replaced, Mill(4));
+    assert!(replaced.observe(P).zone_replacement_choice.is_some());
+    assert!(replaced.observe(Q).zone_replacement_choice.is_none());
+    branch(
+        &mut replaced,
+        Action::ChooseZoneReplacement {
+            effect: ZoneReplacementKind::Exile,
+        },
+    );
+    assert_eq!(replaced.object_view(top).zone, Zone::Exile);
+    assert_eq!(replaced.object_view(land).zone, Zone::Exile);
+    clause(&mut replaced, Mana);
+    assert_eq!(replaced.state.stack.len(), 1);
+    settle(&mut replaced);
+    assert_eq!(replaced.object_view(source).zone, Zone::Battlefield);
+    begin_mill(&mut g, source);
+    clause(&mut g, Mill(4));
+    assert!(g.state.stack.is_empty());
+    assert_eq!(g.object_view(land).zone, Zone::Graveyard);
+    clause(&mut g, Mana);
+    assert_eq!(g.state.stack.len(), 2);
+    passes(&mut g);
+    assert_eq!(g.object_view(land).zone, Zone::Battlefield);
+    assert!(g.object_view(land).tapped);
+    assert_eq!(g.object_view(source).zone, Zone::Graveyard);
+    passes(&mut g);
+    assert_eq!(g.object_view(source).zone, Zone::Battlefield);
+}

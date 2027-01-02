@@ -54,7 +54,9 @@ impl CastCostClause {
     /// activation's total. Additional handles the ordinary private discard.
     pub(super) fn activation_mill(cost: ActivationCost) -> impl Iterator<Item = Self> {
         let mill = cost.additional.and_then(|spec| match spec.kind {
-            EffectChoiceKind::MillAndDiscard(cards) => Some(Self::Mill(cards)),
+            EffectChoiceKind::MillAndDiscard(cards) | EffectChoiceKind::MillCards(cards) => {
+                Some(Self::Mill(cards))
+            }
             _ => None,
         });
         [

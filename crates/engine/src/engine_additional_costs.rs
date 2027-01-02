@@ -229,7 +229,7 @@ pub(super) fn has_craft_activated_ability<W: ability_world::CharacteristicWorld 
                         })
                     })
         });
-    !embalm::abilities(world, id).is_empty()
+    ability_evaluation::has_graveyard_activation_grant(world, id)
         || (printed
             && (world.recipe(id).exceptions.retained_activation.is_some()
                 || card.mana_color().is_some()
@@ -1175,6 +1175,7 @@ impl Game {
             spec.kind,
             EffectChoiceKind::SacrificeAndDiscardCard
                 | EffectChoiceKind::MillAndDiscard(_)
+                | EffectChoiceKind::MillCards(_)
                 | EffectChoiceKind::SacrificePermanentsAndDiscardNamed { .. }
                 | EffectChoiceKind::ReturnTappedCreature
                 | EffectChoiceKind::UntapCreatures(_)
@@ -2508,6 +2509,7 @@ impl Game {
             | EffectChoiceKind::TurnControlledCreatureFaceUp
             | EffectChoiceKind::SacrificeAndDiscardCard
             | EffectChoiceKind::MillAndDiscard(_)
+            | EffectChoiceKind::MillCards(_)
             | EffectChoiceKind::SacrificePermanentsAndDiscardNamed { .. }
             | EffectChoiceKind::TransformPermanent(_)
             | EffectChoiceKind::AttemptTransformPermanent(_)
@@ -2575,15 +2577,8 @@ impl Game {
             | EffectChoiceKind::ExileFromHand => {
                 if spec.kind == EffectChoiceKind::ExileGraveyard && a.item.uses_chosen_cost_power()
                 {
-                    a.item.set_event_object(EventObjectView {
-                        object,
-                        facts: EventObjectFacts::ChosenCostCreaturePower(
-                            self.stats(object.card).power,
-                        ),
-                        semantic_objects: None,
-                        conniver_creature: None,
-                        subtype_lki: None,
-                    });
+                    a.item
+                        .set_event_object(self.graveyard_cost_power_event(object));
                 }
                 let exiled_mana_value = (spec.kind
                     == EffectChoiceKind::ExileGraveyardRememberManaValue)

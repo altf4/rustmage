@@ -1237,6 +1237,17 @@ impl Game {
             saved
         }
     }
+    /// Snapshot the characteristics of this exact card immediately before its
+    /// exile cost. Continuous effects or a new incarnation cannot change the receipt.
+    pub(super) fn graveyard_cost_power_event(&self, object: ObjectRef) -> EventObjectView {
+        EventObjectView {
+            object,
+            facts: EventObjectFacts::ChosenCostCreaturePower(self.stats(object.card).power),
+            semantic_objects: None,
+            conniver_creature: None,
+            subtype_lki: None,
+        }
+    }
     pub(super) fn chosen_cost_power_event(&self, object: ObjectRef) -> EventObjectView {
         let view = self.object_view(object.card);
         let power = if view.is_creature() { view.power } else { 0 };

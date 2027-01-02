@@ -805,6 +805,9 @@ impl Announcement {
                 .additional
                 .and_then(|mut cost| {
                     match cost.kind {
+                        // The mill clause itself is the entire nonmana cost. No
+                        // additional card or permanent is chosen by its payer.
+                        EffectChoiceKind::MillCards(_) => return None,
                         EffectChoiceKind::ExileXGraveyardCards => {
                             cost.kind = EffectChoiceKind::ExileGraveyardCards(
                                 std::num::NonZeroU32::new(self.item.x?)?.get(),
@@ -972,8 +975,11 @@ impl Announcement {
         let StackKind::ActivatedAbility { ability } = self.item.kind else {
             return None;
         };
-        let card = self.item.source?.card;
-        if ability == embalm::ACTIVATION_INDEX {
+        let source = self.item.source?;
+        let card = source.card;
+        let scavenge = card.grants_scavenge(ability);
+        if ability == embalm::ACTIVATION_INDEX || scavenge {
+            let card = if scavenge { source.facts.card } else { card };
             return card.has_phyrexian_spell_cost().then(|| {
                 let (colored, generic) = card.cost();
                 crate::cards::mana_symbols::phyrexian_payment_options(
@@ -1207,11 +1213,10 @@ impl Announcement {
                     .into_iter(),
             )
         } else if let StackKind::ActivatedAbility { ability } = self.item.kind {
-            self.item
-                .source
-                .or_rollback("activated source")
+            let source = self.item.source.or_rollback("activated source");
+            source
                 .card
-                .activation_cost_options(ability)
+                .activation_cost_options_for(ability, source.facts.card)
         } else if self
             .item
             .cast
@@ -7158,7 +7163,7 @@ impl Game {
         let object = &self.state.objects[id as usize];
         if object.card.has_rules_abilities()
             || zone_replacements::has_granted_madness(self, id)
-            || !embalm::abilities(self, id).is_empty()
+            || ability_evaluation::has_graveyard_activation_grant(self, id)
             || self.copy_recipe(self.object_ref(id)).is_some_and(|recipe| {
                 recipe.exceptions.retained_activation.is_some()
                     || recipe.exceptions.equip_generic_reduction != 0

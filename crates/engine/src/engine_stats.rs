@@ -835,6 +835,7 @@ impl Game {
                 | F::ControlledArtifactActivation(_)
                 | F::ControlledLandActivation(_)
                 | F::GraveyardArtifactActivation(_)
+                | F::GraveyardCreatureScavenge(_)
                 | F::HandCreatureActivation(_)
                 | F::ControlledCreatureActivation(_)
                 | F::ControlledCreatureKeywordActivation { .. }

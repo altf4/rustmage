@@ -1414,6 +1414,8 @@ pub enum StaticAbilityFragment {
     ControlledLandActivation(u16),
     /// The provider's controller owns the artifact card in their graveyard.
     GraveyardArtifactActivation(u16),
+    /// Grant the indexed scavenge template at each owned graveyard creature card's own mana cost.
+    GraveyardCreatureScavenge(u16),
     /// Grant a hand-origin activated ability to creature cards in your hand.
     HandCreatureActivation(u16),
     /// Grant a nonmana activation to every creature this provider controls.

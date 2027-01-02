@@ -322,6 +322,7 @@ impl Game {
                             | StaticAbilityFragment::ControlledArtifactActivation(_)
                             | StaticAbilityFragment::ControlledLandActivation(_)
                             | StaticAbilityFragment::GraveyardArtifactActivation(_)
+                            | StaticAbilityFragment::GraveyardCreatureScavenge(_)
                             | StaticAbilityFragment::HandCreatureActivation(_)
                             | StaticAbilityFragment::ControlledCreatureActivation(_)
                             | StaticAbilityFragment::ControlledCreatureKeywordActivation {
@@ -386,7 +387,8 @@ impl Game {
             let mut offered_boasts = Vec::new();
             for fragment in giver.card.static_fragments() {
                 let required_zone = match fragment {
-                    StaticAbilityFragment::GraveyardArtifactActivation(_) => Zone::Graveyard,
+                    StaticAbilityFragment::GraveyardArtifactActivation(_)
+                    | StaticAbilityFragment::GraveyardCreatureScavenge(_) => Zone::Graveyard,
                     StaticAbilityFragment::HandCreatureActivation(_) => Zone::Hand,
                     _ => Zone::Battlefield,
                 };
@@ -409,8 +411,14 @@ impl Game {
                         )
                     }
                     StaticAbilityFragment::GraveyardArtifactActivation(index)
+                    | StaticAbilityFragment::GraveyardCreatureScavenge(index)
                         if giver.controller == actor
-                            && kinds & 16 != 0
+                            && match fragment {
+                                StaticAbilityFragment::GraveyardCreatureScavenge(_) => {
+                                    nontoken_creature
+                                }
+                                _ => kinds & 16 != 0,
+                            }
                             && self.state.objects[card as usize].is_card() =>
                     {
                         (
@@ -596,7 +604,7 @@ impl Game {
     ) -> bool {
         let card = source.card;
         let ability = definition.activation(index);
-        !(activations::pure_loyalty_placement_prohibited(self, actor, source, readiness)
+        if activations::pure_loyalty_placement_prohibited(self, actor, source, readiness)
             || !self.activation_guard_available(ability.guard, card, actor)
             || !Self::object_activation_available_with_kinds(
                 self,
@@ -610,9 +618,20 @@ impl Game {
                 actor,
                 self.loyalty_timing(card, ability, actor, sorcery),
             )
-            || (!ability.declares_target_value_x()
-                && !self.targets_available(ability.targets, actor, source))
-            || !self
+        {
+            return false;
+        }
+        if definition.grants_scavenge(index) {
+            // Use the same packet as the announcement for Phyrexian life,
+            // hybrid alternatives and the target's source-relative protection.
+            let mut packet = self.activation_packet(actor, card, index);
+            packet.set_source_definition(definition);
+            return self.item_targets_available(&packet, ability.targets)
+                && self.initial_activation_packet_target_fundable(&packet, &Counters::default());
+        }
+        (ability.declares_target_value_x()
+            || self.targets_available(ability.targets, actor, source))
+            && self
                 .activation_mana_costs(actor, card, definition, index, 0)
                 .any(|cost| {
                     self.initial_activation_target_fundable(
@@ -632,7 +651,7 @@ impl Game {
                         },
                         ability.targets,
                     )
-                }))
+                })
     }
 
     pub(super) fn announce_controlled_activation_grant(

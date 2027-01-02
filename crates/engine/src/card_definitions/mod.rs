@@ -328,6 +328,7 @@ impl CardRules {
                         );
                     }
                     grant @ (StaticAbilityFragment::GraveyardArtifactActivation(ability)
+                    | StaticAbilityFragment::GraveyardCreatureScavenge(ability)
                     | StaticAbilityFragment::HandCreatureActivation(ability)) => {
                         assert!(matches!(
                             self.static_groups[group].first_layer,
@@ -338,7 +339,8 @@ impl CardRules {
                                 && matches!(
                                     (grant, self.activated[ability as usize].origin),
                                     (
-                                        StaticAbilityFragment::GraveyardArtifactActivation(_),
+                                        StaticAbilityFragment::GraveyardArtifactActivation(_)
+                                            | StaticAbilityFragment::GraveyardCreatureScavenge(_),
                                         ActivationOrigin::Graveyard
                                     ) | (
                                         StaticAbilityFragment::HandCreatureActivation(_),
@@ -346,6 +348,13 @@ impl CardRules {
                                     )
                                 )
                         );
+                        if matches!(grant, StaticAbilityFragment::GraveyardCreatureScavenge(_)) {
+                            let template = self.activated[ability as usize];
+                            assert!(
+                                template.sorcery && template.cost.exile_self,
+                                "scavenge requires a sorcery-speed self-exile activation"
+                            );
+                        }
                     }
                     StaticAbilityFragment::ControlledCreatureActivation(ability)
                     | StaticAbilityFragment::ControlledLandActivation(ability)

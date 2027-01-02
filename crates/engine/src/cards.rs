@@ -3685,6 +3685,8 @@ pub enum EffectChoiceKind {
     /// Ordered activation cost. The discard is chosen only when its clause
     /// is paid, so a preceding mill can inform that choice.
     MillAndDiscard(u16),
+    /// Pay a mill cost as a separate ordered clause, with no chosen object.
+    MillCards(u16),
     /// Discard the named card and simultaneously sacrifice a matching group.
     /// The controller chooses which of these two costs to pay first.
     SacrificePermanentsAndDiscardNamed {
@@ -4277,6 +4279,13 @@ impl AdditionalCost {
         kind: EffectChoiceKind::Discard,
         filter: SacrificeFilter::ANY,
     };
+
+    pub const fn mill(cards: u16) -> Self {
+        Self {
+            kind: EffectChoiceKind::MillCards(cards),
+            filter: SacrificeFilter::ANY,
+        }
+    }
 
     /// Mill this many cards and discard one. Life and sacrifice of the
     /// activated source, if printed, are independent payment clauses too.
@@ -11435,6 +11444,9 @@ impl Instruction {
     pub const EXILE: Self = Self::selected_targets(TargetMove::Exile);
     pub const EXILE_LINKED: Self = Self::selected_targets(TargetMove::ExileLinked);
     pub const RETURN_TO_HAND: Self = Self::selected_targets(TargetMove::Hand);
+    /// Count only successful arrivals in the controller's hand from the selected target group.
+    pub const RETURN_TO_HAND_COUNTED: Self =
+        Self::selected_targets(TargetMove::HandCountedForController);
     pub const RETURN_TO_HAND_REMEMBERING_MANA_VALUE: Self =
         Self::selected_targets(TargetMove::HandRememberTargetManaValue);
     pub const DESTROY: Self = Self::selected_targets(TargetMove::Destroy { regenerate: true });
@@ -17459,6 +17471,20 @@ impl TriggeredAbility {
         }
     }
 
+    /// Require this same card in the graveyard at combat damage and resolution.
+    pub const fn graveyard_combat_damage(program: &'static [Instruction]) -> Self {
+        Self::untargeted(
+            TriggerCondition::InZone {
+                zone: TargetZone::Graveyard,
+                event: &TriggerCondition::InterveningIf {
+                    guard: StepGuard::SourceInYourGraveyard,
+                    event: &TriggerCondition::YOUR_CREATURES_COMBAT_DAMAGE_TO_PLAYER_ONCE,
+                },
+            },
+            program,
+        )
+    }
+
     pub const fn enters(program: &'static [Instruction]) -> Self {
         Self::untargeted(TriggerCondition::SelfEnters, program)
     }
@@ -17965,6 +17991,47 @@ impl ManaFollowup {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl ActivatedAbility {
+    /// Bloodrush discards the exact source. The attacker can belong to either player.
+    pub const fn bloodrush(mana: ManaCost, program: &'static [Instruction]) -> Self {
+        Self {
+            origin: ActivationOrigin::Hand,
+            ..Self::battlefield(
+                ActivationCost {
+                    discard: true,
+                    ..ActivationCost::mana(mana)
+                },
+                TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
+                    base: &TargetRule::CREATURE,
+                    predicate: &TargetPredicate::Attacking,
+                })),
+                program,
+            )
+        }
+    }
+
+    /// CR702.97. Exile the source on payment and remember its last graveyard power.
+    pub const fn scavenge(mana: ManaCost) -> Self {
+        Self {
+            origin: ActivationOrigin::Graveyard,
+            sorcery: true,
+            ..Self::battlefield(
+                ActivationCost {
+                    exile_self: true,
+                    ..ActivationCost::mana(mana)
+                },
+                TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
+                &[Instruction::PutCounters {
+                    subject: Subject::Targets,
+                    kind: CounterKind::PlusOne,
+                    amount: AmountValue::ChosenCostCreaturePower,
+                }],
+            )
+        }
+    }
+
+    /// GraveyardCreatureScavenge supplies the recipient's printed mana cost.
+    pub const GRANTED_SCAVENGE: Self = Self::scavenge(ManaCost::ZERO);
+
     pub const fn cycling(mana: ManaCost) -> Self {
         Self::cycling_with(mana, const { &[Instruction::draw(1)] })
     }
@@ -19758,6 +19825,7 @@ impl Card {
                     | F::ControlledArtifactActivation(ability)
                     | F::ControlledLandActivation(ability)
                     | F::GraveyardArtifactActivation(ability)
+                    | F::GraveyardCreatureScavenge(ability)
                     | F::HandCreatureActivation(ability)
                     | F::ControlledCreatureActivation(ability)
                     | F::ControlledCreatureKeywordActivation { ability, .. }
@@ -19823,13 +19891,41 @@ impl Card {
             )
         })
     }
+    /// Only the ability template on the provider copies a recipient mana cost.
+    #[doc(hidden)]
+    pub fn grants_scavenge(self, index: u16) -> bool {
+        let Some(ability) = self.try_activation(index) else {
+            return false;
+        };
+        ability.origin == ActivationOrigin::Graveyard
+            && ability.cost.exile_self
+            && self.static_fragments().any(|fragment| {
+                matches!(*fragment, StaticAbilityFragment::GraveyardCreatureScavenge(slot) if slot == index)
+            })
+    }
+
     /// Intrinsic land/dork mana is stored separately from printed activation tables.
     /// The reserved index is used only by a captured inherited-ability descriptor.
     #[doc(hidden)]
     pub fn activation_cost_options(self, index: u16) -> mana_symbols::ManaOptions {
-        if index == crate::engine::embalm::ACTIVATION_INDEX {
+        self.activation_cost_options_for(index, self)
+    }
+    /// The template comes from the provider but the mana symbols belong to
+    /// its recipient. A copied X is zero for scavenge and cannot be declared.
+    #[doc(hidden)]
+    pub fn activation_cost_options_for(
+        self,
+        index: u16,
+        recipient: Card,
+    ) -> mana_symbols::ManaOptions {
+        if index == crate::engine::embalm::ACTIVATION_INDEX || self.grants_scavenge(index) {
+            let card = if index == crate::engine::embalm::ACTIVATION_INDEX {
+                self
+            } else {
+                recipient
+            };
             mana_symbols::ManaOptions::Printed(
-                mana_symbols::granted_cost(self, self.info().mana_cost)
+                mana_symbols::granted_cost(card, card.info().mana_cost)
                     .map_or_else(Vec::new, |c| c.options)
                     .into_iter(),
             )
