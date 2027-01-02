@@ -81,5 +81,8 @@
     "response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
     "oracle_text_sha256": "8b325e6a5ad88b39ef0408aa829d3a2fc15df1d2ca8698c17d0523f9cbbde58f"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "dgm_mono_guilds_cards::pontiff_and_tithe_drinker_offer_three_separate_extort_payments"
+  ]
 }

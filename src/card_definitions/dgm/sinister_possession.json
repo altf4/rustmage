@@ -66,5 +66,8 @@
     "response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
     "oracle_text_sha256": "c2585d06cdfae1f013273f95c2dcaa1a6bbe8a9cce2404dd755528c71c07442b"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "dgm_mono_guilds_cards::sinister_possession_follows_the_controller_of_the_attacker_or_blocker"
+  ]
 }

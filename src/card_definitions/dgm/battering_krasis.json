@@ -56,5 +56,8 @@
     "response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
     "oracle_text_sha256": "6a541766997ffe2cdb487f6dae4d0568703dcc5fc57dfd5611b8b3eba7e72516"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "dgm_mono_guilds_cards::both_krasis_triggers_recheck_after_renegade_grows_the_other_creatures"
+  ]
 }
