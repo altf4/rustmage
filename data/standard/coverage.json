@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "af83cb6eb737459dc2d0d03577f8aab153786b0f52eb2de4e043a649e504c161",
+  "catalogue_version": "882916d0a289482672c0197a39f27ec775d5e807c47b61bd23420b6966e7d1df",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 18584,
+  "implemented_total": 18594,
   "token_definitions": 499,
   "emblem_definitions": 72,
   "adventure_definitions": 116,
@@ -148858,8 +148858,8 @@
     {
       "name": "Advent of the Wurm",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dgm/advent_of_the_wurm.rs",
       "set": "dgm"
     },
@@ -148922,8 +148922,8 @@
     {
       "name": "Blaze Commando",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dgm/blaze_commando.rs",
       "set": "dgm"
     },
@@ -148970,8 +148970,8 @@
     {
       "name": "Bronzebeak Moa",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dgm/bronzebeak_moa.rs",
       "set": "dgm"
     },
@@ -149042,8 +149042,8 @@
     {
       "name": "Emmara Tandris",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dgm/emmara_tandris.rs",
       "set": "dgm"
     },
@@ -149226,8 +149226,8 @@
     {
       "name": "Mending Touch",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dgm/mending_touch.rs",
       "set": "dgm"
     },
@@ -149322,8 +149322,8 @@
     {
       "name": "Pyrewild Shaman",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dgm/pyrewild_shaman.rs",
       "set": "dgm"
     },
@@ -149402,8 +149402,8 @@
     {
       "name": "Rubblebelt Maaka",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dgm/rubblebelt_maaka.rs",
       "set": "dgm"
     },
@@ -149474,8 +149474,8 @@
     {
       "name": "Skylasher",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dgm/skylasher.rs",
       "set": "dgm"
     },
@@ -149506,8 +149506,8 @@
     {
       "name": "Thrashing Mossdog",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dgm/thrashing_mossdog.rs",
       "set": "dgm"
     },
@@ -149594,8 +149594,8 @@
     {
       "name": "Weapon Surge",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dgm/weapon_surge.rs",
       "set": "dgm"
     },
