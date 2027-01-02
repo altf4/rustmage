@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "ac94b022515aac22ddfee26fa387a2b6f2c5a2f6f073b4381350983b43215959",
+  "catalogue_version": "8d6a5d545f0fe8773efe61cbcc11da02c870df0b952cb31cae29ad6c8e61106c",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 18519,
+  "implemented_total": 18526,
   "token_definitions": 495,
   "emblem_definitions": 72,
   "adventure_definitions": 116,
@@ -148074,8 +148074,8 @@
     {
       "name": "Academy Raider",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m14/academy_raider.rs",
       "set": "m14"
     },
@@ -148146,8 +148146,8 @@
     {
       "name": "Battle Sliver",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m14/battle_sliver.rs",
       "set": "m14"
     },
@@ -148242,8 +148242,8 @@
     {
       "name": "Cyclops Tyrant",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m14/cyclops_tyrant.rs",
       "set": "m14"
     },
@@ -148386,8 +148386,8 @@
     {
       "name": "Goblin Diplomats",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m14/goblin_diplomats.rs",
       "set": "m14"
     },
@@ -148498,8 +148498,8 @@
     {
       "name": "Liliana's Reaver",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m14/liliana_s_reaver.rs",
       "set": "m14"
     },
@@ -148714,8 +148714,8 @@
     {
       "name": "Syphon Sliver",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m14/syphon_sliver.rs",
       "set": "m14"
     },
@@ -148730,8 +148730,8 @@
     {
       "name": "Thorncaster Sliver",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m14/thorncaster_sliver.rs",
       "set": "m14"
     },
