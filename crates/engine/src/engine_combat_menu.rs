@@ -527,7 +527,7 @@ impl Game {
         let alternatives = combat_restrictions::AttackAlternatives::default();
         let reserved = restrictions
             .as_ref()
-            .map(|_| self.reserved_attack_candidates(actor, &alternatives))
+            .map(|_| self.reserved_attack_candidates(actor, &alternatives, &selected))
             .filter(|ids| ids.len() != 0);
         let mut remaining = reserved.as_ref().map_or(0, linear::IdSet::len);
         let mut attackers = Groups::default();

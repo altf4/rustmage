@@ -1518,15 +1518,17 @@ impl Game {
                 && !object.tapped
                 && kinds & CREATURE_KIND != 0
                 && eligible(id)
-                && restrictions.permits_defender(id, actor.other())
+                // Ineligible creatures cannot spend a slot ahead of a
+                // legal declaration. Check haste and defender exceptions
+                // using the same rules as the declaration itself.
+                && self.can_declare_attacker(actor, id)
             {
                 let exclusive = usize::from(restrictions.only_alone.contains(id));
-                let candidates = if required_attackers.contains(linear::identity(Some(reference))) {
-                    &mut preferred_attackers[exclusive]
+                if required_attackers.contains(linear::identity(Some(reference))) {
+                    preferred_attackers[exclusive].push(id);
                 } else {
-                    &mut other_attackers[exclusive]
-                };
-                push_attack_candidate(candidates, id, &mut overflowed);
+                    push_attack_candidate(&mut other_attackers[exclusive], id, &mut overflowed);
+                }
             }
             if kinds & BATTLE_KIND != 0 && self.battle_can_be_attacked_by(reference, actor) {
                 push_attack_candidate(
@@ -1546,6 +1548,30 @@ impl Game {
                     CombatDefender::Planeswalker(reference),
                     &mut overflowed,
                 );
+            }
+        }
+        // The source inventory deliberately over-approximates subtype-wide
+        // requirements. Rank the actual requirements before limiting either
+        // the suggested choices or the assignment search. The stable radix
+        // order keeps battlefield order within each tied score.
+        if self.has_exclusive_attacker(actor) {
+            for preferred in &mut preferred_attackers {
+                if preferred.len() <= combat_menu::CLASSES / 2 {
+                    continue;
+                }
+                let mut scored = Vec::with_capacity(preferred.len());
+                for &card in legality_work::rows(preferred) {
+                    let count = self.attack_requirement_count::<{ usize::MAX }>(card)
+                        + self.player_attack_requirement_count(card);
+                    let free = !self.has_source_attack_cost(card);
+                    scored.push((card, free, count));
+                }
+                linear::order(&mut scored, |&(_, free, count)| {
+                    (u128::from(!free) << 64) | (usize::MAX - count) as u128
+                });
+                for (card, (ranked, ..)) in preferred.iter_mut().zip(scored) {
+                    *card = ranked;
+                }
             }
         }
         let first_exclusive =
@@ -1587,15 +1613,26 @@ impl Game {
         &self,
         actor: Player,
         alternatives: &AttackAlternatives,
+        selected: &[bool],
     ) -> linear::IdSet {
         let mut reserved = linear::IdSet::default();
-        if self.has_exclusive_attacker(actor) && self.state.selected_attackers.is_empty() {
+        if self.has_exclusive_attacker(actor) {
             let inventory = alternatives
                 .inventory
                 .get_or_init(|| self.specific_attack_inventory(actor, &[]));
             let (group, exclusive) = inventory.attackers.split_at(inventory.first_exclusive);
-            for candidates in [group, exclusive] {
-                for &card in candidates.iter().take(combat_menu::CLASSES / 2) {
+            let first = self.state.selected_attackers.is_empty();
+            let slots = if first {
+                combat_menu::CLASSES / 2
+            } else {
+                combat_menu::CLASSES
+            };
+            for candidates in [group, if first { exclusive } else { &[] }] {
+                for &card in candidates
+                    .iter()
+                    .filter(|&&id| !selected[id as usize])
+                    .take(slots)
+                {
                     reserved.insert(card);
                 }
             }
