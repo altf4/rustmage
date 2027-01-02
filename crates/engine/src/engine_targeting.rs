@@ -1791,6 +1791,10 @@ struct TargetPool {
     player_damage_recipients: OnceCell<std::rc::Rc<linear::IdMap<u8>>>,
     source_arrivals: OnceCell<IdSet>,
     spell_targeting_colors: OnceCell<u8>,
+    // The controller and world stay fixed even when a target search
+    // encounters many lands or graveyard cards before its first match.
+    land_targeting_prohibited: OnceCell<bool>,
+    graveyard_targeting_prohibited: OnceCell<bool>,
     linked_names: OnceCell<std::collections::HashSet<&'static str>>,
 }
 
@@ -4421,32 +4425,39 @@ impl Game {
                     || object.zone == Zone::Graveyard && object.is_card()
             })
             && world.kinds(id) & 2 != 0
-            && cast_origins::has_fragment(world, controller.other(), |fragment| {
-                matches!(
-                    fragment,
-                    StaticAbilityFragment::OpponentLandTargetingProhibited
-                )
+            && *candidate.pool.land_targeting_prohibited.get_or_init(|| {
+                cast_origins::has_fragment(world, controller.other(), |fragment| {
+                    matches!(
+                        fragment,
+                        StaticAbilityFragment::OpponentLandTargetingProhibited
+                    )
+                })
             })
         {
             return false;
         }
         if matches!(target, Target::Card(id) if lookup(id).is_some_and(|object| object.zone == Zone::Graveyard && object.is_card()))
-            && world.static_sources().iter().any(|&provider| {
-                let is_prohibition = |fragment: &StaticAbilityFragment| {
-                    matches!(
-                        fragment,
-                        StaticAbilityFragment::GraveyardCardsCannotBeTargeted
-                    )
-                };
-                let object = world.object(provider);
-                object.zone == Zone::Battlefield
-                    && world
-                        .definition(provider)
-                        .static_fragments()
-                        .any(is_prohibition)
-                    && characteristic_query::CharacteristicQuery::in_world(world)
-                        .continuous_fragment_available(provider, is_prohibition)
-            })
+            && *candidate
+                .pool
+                .graveyard_targeting_prohibited
+                .get_or_init(|| {
+                    world.static_sources().iter().any(|&provider| {
+                        let is_prohibition = |fragment: &StaticAbilityFragment| {
+                            matches!(
+                                fragment,
+                                StaticAbilityFragment::GraveyardCardsCannotBeTargeted
+                            )
+                        };
+                        let object = world.object(provider);
+                        object.zone == Zone::Battlefield
+                            && world
+                                .definition(provider)
+                                .static_fragments()
+                                .any(is_prohibition)
+                            && characteristic_query::CharacteristicQuery::in_world(world)
+                                .continuous_fragment_available(provider, is_prohibition)
+                    })
+                })
         {
             return false;
         }
