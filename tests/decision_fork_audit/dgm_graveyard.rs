@@ -1,7 +1,7 @@
 //! Reconstruct the source and the grantor at each choice, including after a
 //! hidden card becomes public during a mill payment.
 use super::*;
-#[path = "../dgm_graveyard_engine_fixtures.rs"]
+#[path = "../support/dgm_graveyard_engine_fixtures.rs"]
 mod rules;
 
 const MILL_ONE: CardRules = spell(&[Instruction::mill(PlayerSet::Controller, 1)]);

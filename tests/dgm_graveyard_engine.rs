@@ -9,7 +9,7 @@ use crate::{
 };
 use rustmage_core::{cards::authored::CardRules, cards::*, engine::*};
 
-#[path = "dgm_graveyard_engine_fixtures.rs"]
+#[path = "support/dgm_graveyard_engine_fixtures.rs"]
 mod fixtures;
 use fixtures::*;
 

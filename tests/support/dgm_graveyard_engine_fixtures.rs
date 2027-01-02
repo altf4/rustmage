@@ -1,3 +1,4 @@
+//! Shared by the Dragon's Maze graveyard scenarios and decision fork audit.
 use rustmage_core::{cards::authored::CardRules, cards::*};
 
 pub(super) const SHAMAN: CardRules = CardRules {
