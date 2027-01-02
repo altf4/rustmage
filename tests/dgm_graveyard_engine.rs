@@ -168,6 +168,59 @@ fn grant(g: &Game, card: CardId, provider: CardId) -> Action {
 }
 
 #[test]
+fn scavenge_grants_share_eligibility_and_readiness_before_expanding_payable_actions() {
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &PROVIDER)]);
+    for width in [40, 171] {
+        let mut g = scenario(P);
+        let providers: Vec<_> = (0..width)
+            .map(|_| put(&mut g, P, "Hill Giant", Zone::Battlefield))
+            .collect();
+        let lands: Vec<_> = (0..width)
+            .map(|_| put(&mut g, P, "Forest", Zone::Graveyard))
+            .collect();
+        g.state.players[P.index()].mana = [0; 6];
+        let mut card = lands[0];
+        for (creature, payable) in [(false, false), (true, false), (true, true)] {
+            if payable {
+                g.state.players[P.index()].mana = [0, 0, 0, 0, 1, 1];
+            } else if creature {
+                card = put(&mut g, P, "Bear Cub", Zone::Graveyard);
+            }
+            let budget = 300 * g.state.objects.len();
+            let emitted = if payable { width } else { 0 };
+            Game::limit_next_legality_check(budget + 10 * emitted);
+            let menu = g.legal_action_space();
+            assert!(
+                !menu.manual_actions,
+                "repeated scavenge scans at {width} grantors, creature={creature}, payable={payable}"
+            );
+            let actual: Vec<_> = menu
+                .choices
+                .into_iter()
+                .filter(|action| matches!(action, Action::AnnounceGraveyardGrant { .. }))
+                .collect();
+            let expected: Vec<_> = providers
+                .iter()
+                .take(emitted)
+                .map(|&provider| grant(&g, card, provider))
+                .collect();
+            assert_eq!(actual, expected);
+            for (provider, legal) in [(providers[width - 1], payable), (lands[0], false)] {
+                let request = grant(&g, card, provider);
+                Game::limit_next_legality_check(budget);
+                assert_eq!(
+                    g.check_work(
+                        || g.visit_requested_actions(Some(&request), |action| action == request)
+                    ),
+                    Some(legal),
+                    "scavenge lookup at {width} grantors, creature={creature}, payable={payable}"
+                );
+            }
+        }
+    }
+}
+
+#[test]
 fn printed_and_granted_scavenge_have_distinct_costs_and_live_grantors() {
     const PROHIBIT: CardRules = CardRules {
         effect: Effect::Permanent,
