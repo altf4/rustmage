@@ -757,6 +757,7 @@ impl Game {
                 | F::OpponentCannotCastChosenName
                 | F::OpponentCannotCastAbilityLinkedNames(_)
                 | F::OpponentNamedSpellTax(_)
+                | F::NamedSpellReduction(_)
                 | F::EnchantedPlayerNamedSpellTax(_)
                 | F::OptionalLifeForColoredPermanent(_)
                 | F::OpponentGraveyardOrExileSpellTax(_)

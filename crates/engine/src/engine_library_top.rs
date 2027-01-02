@@ -275,6 +275,7 @@ impl Game {
                             CastMethod::Blitz,
                             CastMethod::Sneak,
                             CastMethod::Cleave,
+                            CastMethod::Overload,
                         ]
                     };
                     let blitz = (face == CastFace::Normal)
@@ -292,6 +293,7 @@ impl Game {
                                 face == CastFace::Normal && self.sneak_window(actor, card)
                             }
                             CastMethod::Cleave => definition.cleave().is_some(),
+                            CastMethod::Overload => definition.overload().is_some(),
                             _ => unreachable!("library-top casting method"),
                         };
                         if !method_available {

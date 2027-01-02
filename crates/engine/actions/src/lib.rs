@@ -135,6 +135,7 @@ pub enum CastMethod {
     Blitz,
     Dash,
     Cleave,
+    Overload,
     Mutate,
     Morph,
 }
@@ -1020,6 +1021,7 @@ define_actions! {
         permission: Option<SneakPermission> },
     AnnounceAdventure { card: CardId },
     AnnounceCleave { card: CardId, face: CastFace, flash_surcharge: bool, origin: PaidCastOrigin },
+    AnnounceOverload { card: CardId, face: CastFace, flash_surcharge: bool, origin: PaidCastOrigin },
     AnnounceMutate {
         card: CardId,
         face: CastFace,

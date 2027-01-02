@@ -1628,6 +1628,9 @@ impl Game {
         if exile_play_surcharge > 0 {
             Self::configure_taxed_exile_cast(&mut item, exile_play_surcharge);
         }
+        if method == CastMethod::Overload && definition.overload().is_none() {
+            return false;
+        }
         let cleave = if method == CastMethod::Cleave {
             let Some(spec) = definition.cleave() else {
                 return false;
@@ -1643,6 +1646,7 @@ impl Game {
             || face == CastFace::Bestow && definition.x_symbols() > 0;
         let fixed_x = source_alternative && !alternative_x
             || cleave.is_some_and(|spec| spec.x_symbols == 0)
+            || method == CastMethod::Overload
             || method == CastMethod::Madness && resolution_cast_x_symbols == 0
             || matches!(
                 method,
@@ -1702,6 +1706,7 @@ impl Game {
                             | CastMethod::Mutate
                             | CastMethod::Blitz
                             | CastMethod::Dash
+                            | CastMethod::Overload
                             | CastMethod::BeamMeUp
                     )
             },

@@ -56,6 +56,7 @@ pub(super) enum PaidCastAlternative {
     Blitz(BlitzSpec),
     Dash(ManaCost),
     Cleave(ManaCost),
+    Overload(ManaCost),
     Mutate(ManaCost),
     WebSlinging(ManaCost),
     BeamMeUp(ManaCost),
@@ -87,6 +88,7 @@ impl PaidCastAlternative {
             Self::Blitz(spec) => spec.mana,
             Self::Dash(cost)
             | Self::Cleave(cost)
+            | Self::Overload(cost)
             | Self::Mutate(cost)
             | Self::WebSlinging(cost)
             | Self::BeamMeUp(cost)
@@ -157,6 +159,7 @@ impl PaidCastAlternative {
             Self::Blitz(_) => CastMethod::Blitz,
             Self::Dash(_) => CastMethod::Dash,
             Self::Cleave(_) => CastMethod::Cleave,
+            Self::Overload(_) => CastMethod::Overload,
             Self::Mutate(_) => CastMethod::Mutate,
             Self::WebSlinging(_) => CastMethod::WebSlinging,
             Self::BeamMeUp(_) => match origin {
@@ -619,16 +622,16 @@ impl Game {
         {
             return true;
         }
-        let cleave = definition.cleave().filter(|_| {
-            !matches!(
-                origin,
-                PaidCastOrigin::BeamMeUp
-                    | PaidCastOrigin::BeamMeUpGranted(_)
-                    | PaidCastOrigin::LibraryTop { .. }
-            ) && (origin != PaidCastOrigin::GraveyardAdditional
-                || physical.self_graveyard_alternative_mana().is_none())
-                && offers_normal_mana
-        });
+        let allow_program_alternative = !matches!(
+            origin,
+            PaidCastOrigin::BeamMeUp
+                | PaidCastOrigin::BeamMeUpGranted(_)
+                | PaidCastOrigin::LibraryTop { .. }
+        ) && (origin != PaidCastOrigin::GraveyardAdditional
+            || physical.self_graveyard_alternative_mana().is_none())
+            && offers_normal_mana;
+        let cleave = definition.cleave().filter(|_| allow_program_alternative);
+        let overload = definition.overload().filter(|_| allow_program_alternative);
         // Ordinary, linked exile and library permissions already offer their
         // own Blitz actions. These routes must carry the granting permission
         // through payment, including additional costs and entry counters.
@@ -747,6 +750,7 @@ impl Game {
             && blitz.is_none()
             && dash.is_none()
             && cleave.is_none()
+            && overload.is_none()
             && intrinsic.is_empty()
             && cast_alternatives.is_empty()
         {
@@ -775,6 +779,7 @@ impl Game {
                 .chain(blitz.map(PaidCastAlternative::Blitz))
                 .chain(dash.map(PaidCastAlternative::Dash))
                 .chain(cleave.map(|spec| PaidCastAlternative::Cleave(spec.mana)))
+                .chain(overload.map(|spec| PaidCastAlternative::Overload(spec.mana)))
                 .chain(intrinsic)
                 .collect();
             if offers_normal_mana {
@@ -907,6 +912,12 @@ impl Game {
                         flash_surcharge,
                     },
                     PaidCastAlternative::Cleave(_) => Action::AnnounceCleave {
+                        card,
+                        face,
+                        flash_surcharge,
+                        origin,
+                    },
+                    PaidCastAlternative::Overload(_) => Action::AnnounceOverload {
                         card,
                         face,
                         flash_surcharge,

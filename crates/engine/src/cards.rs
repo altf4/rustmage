@@ -1716,6 +1716,7 @@ pub enum EntryChoiceKind {
     CardName,
     NonlandCardName,
     NonartifactNonlandCardName,
+    NoncreatureNonlandCardName,
     ArtifactCardName,
     CreatureCardName,
     NonbasicCardName,
@@ -1796,6 +1797,9 @@ impl EntryChoiceKind {
         }
         if self == Self::CreatureCardName {
             return matches!(value, EntryChoiceValue::CardName(name) if name.is_creature());
+        }
+        if self == Self::NoncreatureNonlandCardName {
+            return matches!(value, EntryChoiceValue::CardName(name) if !name.is_creature() && !name.is_land());
         }
         if self == Self::NonartifactNonlandCardName {
             return matches!(value, EntryChoiceValue::CardName(name) if !name.is_artifact() && !name.is_land());
@@ -4538,6 +4542,15 @@ impl BlitzSpec {
             from_graveyard: false,
         }
     }
+}
+
+/// CR 702.96. An overloaded spell has no targets. Its program applies
+/// the printed instructions to each matching object on resolution.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct OverloadSpec {
+    pub mana: ManaCost,
+    pub program: &'static [Instruction],
 }
 
 /// Casting this spell for its cleave cost removes its bracketed text on the stack.
@@ -16324,6 +16337,8 @@ pub enum TriggerCondition {
     CastFromExile(&'static TriggerCondition),
     /// The cast originated in the caster's own graveyard.
     CastFromOwnGraveyard(&'static TriggerCondition),
+    /// The cast originated in the caster's own library, regardless of permission.
+    CastFromOwnLibrary(&'static TriggerCondition),
     /// A spell cast or land played from a zone other than the actor's own hand.
     PlayFromOutsideOwnHand(&'static TriggerCondition),
     /// One event for each committed spell or ability with an opposing target.
@@ -17247,6 +17262,7 @@ impl TriggerCondition {
             | Self::CastFromHand(event)
             | Self::CastFromExile(event)
             | Self::CastFromOwnGraveyard(event)
+            | Self::CastFromOwnLibrary(event)
             | Self::PlayFromOutsideOwnHand(event)
             | Self::ManaSpentBelowValue(event)
             | Self::ManaSpentAboveSourcePower(event)
@@ -17279,6 +17295,7 @@ impl TriggerCondition {
             Self::CastFromHand(_) => origin == Some((Zone::Hand, true)),
             Self::CastFromExile(_) => origin.is_some_and(|(zone, _)| zone == Zone::Exile),
             Self::CastFromOwnGraveyard(_) => origin == Some((Zone::Graveyard, true)),
+            Self::CastFromOwnLibrary(_) => origin == Some((Zone::Library, true)),
             Self::PlayFromOutsideOwnHand(_) => origin.is_some_and(|o| o != (Zone::Hand, true)),
             _ => true,
         })
@@ -19198,6 +19215,10 @@ impl Card {
     #[doc(hidden)]
     pub fn impending_spec(self) -> Option<ImpendingSpec> {
         authored::rules(self).and_then(|rules| rules.extras.impending)
+    }
+    #[doc(hidden)]
+    pub fn overload(self) -> Option<&'static OverloadSpec> {
+        authored::rules(self)?.extras.overload
     }
     #[doc(hidden)]
     pub fn cleave(self) -> Option<&'static CleaveSpec> {

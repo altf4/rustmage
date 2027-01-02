@@ -523,6 +523,8 @@ pub enum StaticAbilityFragment {
     SpellTaxPerPriorCast,
     /// Generic increase for opposing spells with the source's chosen name.
     OpponentNamedSpellTax(u32),
+    /// Generic reduction for the controller's spells sharing the chosen name.
+    NamedSpellReduction(u32),
     /// An opponent cannot cast a spell sharing a name with a linked exiled card.
     OpponentCannotCastLinkedNames,
     OpponentCannotCastChosenName,

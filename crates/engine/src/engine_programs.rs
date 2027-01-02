@@ -1710,6 +1710,7 @@ impl Game {
                     TriggerCondition::CastFromHand(_)
                     | TriggerCondition::CastFromExile(_)
                     | TriggerCondition::CastFromOwnGraveyard(_)
+                    | TriggerCondition::CastFromOwnLibrary(_)
                     | TriggerCondition::PlayFromOutsideOwnHand(_) => {
                         unreachable!("unwrapped event")
                     }

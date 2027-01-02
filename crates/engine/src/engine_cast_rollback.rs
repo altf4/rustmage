@@ -438,6 +438,7 @@ impl Game {
             | Action::AnnounceSourceGraveyardMorph { card, .. }
             | Action::AnnounceSneak { card, .. }
             | Action::AnnounceCleave { card, .. }
+            | Action::AnnounceOverload { card, .. }
             | Action::AnnounceMutate { card, .. }
             | Action::AnnounceWebSlinging { card, .. }
             | Action::AnnounceBeamMeUp { card, .. }

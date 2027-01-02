@@ -60,6 +60,9 @@ impl CardRules {
         if let Some(spec) = self.extras.mutate {
             assert!(!spec.costs.is_empty() && matches!(self.effect, Effect::Creature(..)));
         }
+        if self.extras.overload.is_some() {
+            assert!(matches!(self.effect, Effect::Spell(..)));
+        }
         if self.extras.fuse {
             assert!(self.extras.split_faces.is_some() && matches!(self.effect, Effect::Spell(..)));
         }
@@ -731,6 +734,7 @@ pub struct CardExtras {
     pub blitz: Option<&'static BlitzSpec>,
     pub dash_cost: Option<ManaCost>,
     pub cleave: Option<&'static CleaveSpec>,
+    pub overload: Option<&'static OverloadSpec>,
     pub awaken: Option<&'static AwakenSpec>,
     pub mutate: Option<&'static MutateSpec>,
     pub impending: Option<ImpendingSpec>,
@@ -984,6 +988,7 @@ impl CardExtras {
         blitz: None,
         dash_cost: None,
         cleave: None,
+        overload: None,
         awaken: None,
         mutate: None,
         impending: None,

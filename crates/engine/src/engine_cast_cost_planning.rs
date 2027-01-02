@@ -895,6 +895,7 @@ impl FundingState<'_> {
                             | ControllerCreatureSpellTax(_)
                             | NoncreatureSpellTax(_)
                             | OpponentNamedSpellTax(_)
+                            | NamedSpellReduction(_)
                             | EnchantedPlayerNamedSpellTax(_)
                             | OpponentGraveyardOrExileSpellTax(_)
                             | SpellCastLimit(_)

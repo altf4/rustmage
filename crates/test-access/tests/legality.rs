@@ -1875,6 +1875,28 @@ fn scan(root: &Path) -> BTreeSet<String> {
             "visit_graveyard_life_casts",
             "insert",
         ),
+        // Index chosen names once, then price the actual proposed face.
+        (
+            "engine_spell_costs.rs",
+            "collect_static_spell_taxes",
+            "add_name",
+        ),
+        (
+            "engine_spell_costs.rs",
+            "spell_reduction_in_world",
+            "spell_taxes",
+        ),
+        (
+            "engine_spell_costs.rs",
+            "spell_reduction_in_world",
+            "matching",
+        ),
+        ("engine_spell_costs.rs", "matching", "name_keys"),
+        (
+            "engine_web_slinging.rs",
+            "visit_paid_cast_alternative_face",
+            "overload",
+        ),
         // Each offer appends at most one face from the exact object's origin.
         // Individual halves and the fused face share the usual payment visitor.
         ("engine.rs", "visit_unfiltered_actions", "cast_faces"),

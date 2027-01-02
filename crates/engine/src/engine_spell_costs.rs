@@ -20,7 +20,8 @@ struct SpellTaxes {
     off_turn: u64,
     /// Each distinct mask contributes once, even on a spell with several of its kinds.
     kinds: KindSpellTaxes,
-    named: HashMap<&'static str, NamedSpellTaxes>,
+    named: NamedAmounts,
+    reductions: NamedAmounts,
     /// Sorted thresholds and their cumulative costs.
     at_mana_value: Vec<(u64, u64)>,
 }
@@ -44,14 +45,17 @@ impl KindSpellTaxes {
 }
 
 #[derive(Default)]
-struct NamedSpellTaxes {
+struct NamedAmounts(HashMap<&'static str, NamedSpellAmounts>);
+
+#[derive(Default)]
+struct NamedSpellAmounts {
     total: u64,
     single_name: u64,
     /// Only a chosen multi-face name can match more than one of a proposed spell's keys.
     multi_face: HashMap<crate::CardName, u64>,
 }
 
-impl SpellTaxes {
+impl NamedAmounts {
     fn add_name(&mut self, chosen: crate::CardName, amount: u64) {
         let mut names = linear::name_keys(chosen.as_str());
         let Some(first) = names.next() else {
@@ -64,7 +68,7 @@ impl SpellTaxes {
             if multi_face && !seen.insert(key) {
                 continue;
             }
-            let taxes = self.named.entry(key).or_default();
+            let taxes = self.0.entry(key).or_default();
             taxes.total = taxes.total.saturating_add(amount);
             let total = if multi_face {
                 taxes.multi_face.entry(chosen).or_default()
@@ -75,7 +79,14 @@ impl SpellTaxes {
         }
     }
 
-    fn named_tax(&self, name: &'static str) -> u64 {
+    fn matching(&self, game: &Game, object: ObjectRef, definition: Card) -> u64 {
+        if self.0.is_empty() {
+            return 0;
+        }
+        let name = game
+            .copy_recipe(object)
+            .and_then(|recipe| recipe.overrides?.name)
+            .unwrap_or_else(|| definition.name());
         let mut names = linear::name_keys(name);
         let Some(first) = names.next() else {
             return 0;
@@ -83,7 +94,7 @@ impl SpellTaxes {
         let mut keys = names.filter(|&key| key != first).peekable();
         if keys.peek().is_none() {
             legality_work::static_spell_tax_rows(1);
-            return self.named.get(first).map_or(0, |taxes| taxes.total);
+            return self.0.get(first).map_or(0, |taxes| taxes.total);
         }
 
         let mut seen = HashSet::new();
@@ -94,7 +105,7 @@ impl SpellTaxes {
                 continue;
             }
             legality_work::static_spell_tax_rows(1);
-            if let Some(taxes) = self.named.get(key) {
+            if let Some(taxes) = self.0.get(key) {
                 total = total.saturating_add(taxes.single_name);
                 for (&chosen, &amount) in &taxes.multi_face {
                     legality_work::charge(1);
@@ -107,7 +118,9 @@ impl SpellTaxes {
         }
         total
     }
+}
 
+impl SpellTaxes {
     fn finish_thresholds(&mut self) {
         linear::order(&mut self.at_mana_value, |&(minimum, _)| u128::from(minimum));
         let mut cumulative = 0u64;
@@ -145,6 +158,7 @@ fn static_spell_tax(fragment: &StaticAbilityFragment) -> bool {
             | NoncreatureSpellTax(_)
             | OpponentGraveyardOrExileSpellTax(_)
             | OpponentNamedSpellTax(_)
+            | NamedSpellReduction(_)
             | OpponentNoncreatureSpellTax(_)
             | OpponentNoncreatureSpellTaxAtManaValue { .. }
             | OpponentSpellKindTax { .. }
@@ -335,9 +349,19 @@ impl Game {
                                 u64::from(amount),
                             )
                         }
+                        NamedSpellReduction(amount) => {
+                            if let Some(chosen) = chosen_name() {
+                                taxes.players[controller]
+                                    .reductions
+                                    .add_name(chosen, u64::from(amount));
+                            }
+                            continue;
+                        }
                         OpponentNamedSpellTax(amount) => {
                             if let Some(chosen) = chosen_name() {
-                                taxes.players[opponent].add_name(chosen, u64::from(amount));
+                                taxes.players[opponent]
+                                    .named
+                                    .add_name(chosen, u64::from(amount));
                             }
                             continue;
                         }
@@ -345,7 +369,9 @@ impl Game {
                             if let Some(player) = object.attached_to_player
                                 && let Some(chosen) = chosen_name()
                             {
-                                taxes.players[player.index()].add_name(chosen, u64::from(amount));
+                                taxes.players[player.index()]
+                                    .named
+                                    .add_name(chosen, u64::from(amount));
                             }
                             continue;
                         }
@@ -410,13 +436,7 @@ impl Game {
         {
             total = total.saturating_add(player.graveyard_or_exile);
         }
-        if !player.named.is_empty() {
-            let name = self
-                .copy_recipe(object)
-                .and_then(|recipe| recipe.overrides?.name)
-                .unwrap_or_else(|| definition.name());
-            total = total.saturating_add(player.named_tax(name));
-        }
+        total = total.saturating_add(player.named.matching(self, object, definition));
         total
             .saturating_add(taxes.chosen_kinds.tax_matching_kinds(kinds))
             .saturating_add(player.kinds.tax_matching_kinds(kinds))
@@ -674,6 +694,7 @@ impl Game {
                         | CastMethod::Blitz
                         | CastMethod::Dash
                         | CastMethod::Cleave
+                        | CastMethod::Overload
                         | CastMethod::Escape
                         | CastMethod::Mutate
                         | CastMethod::Foretell
@@ -1317,6 +1338,18 @@ impl Game {
                 .saturating_add(self.paid_resolution_reduction(actor, id)),
             ..SpellCostReduction::default()
         };
+        // Name choices are attached to exact battlefield objects. Use the
+        // same per-visit index as generic increases, leaving the reduction
+        // unapplied until the total includes X and additional costs.
+        if self.state.entry_values.is_some() {
+            let taxes = ability_evaluation::spell_taxes(self, || self.collect_static_spell_taxes());
+            let named = &taxes.players[actor.index()].reductions;
+            reduction.generic = reduction.generic.saturating_add(named.matching(
+                self,
+                self.object_ref(id),
+                definition,
+            ));
+        }
         let affinity_grants = self.affinity_grants(actor, definition);
         if affinity_grants != 0 {
             let artifacts = (0..self.state.objects.len())

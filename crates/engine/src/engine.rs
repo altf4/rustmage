@@ -2592,6 +2592,13 @@ impl SpellView {
             {
                 Some((mutate::TARGET, &[]))
             }
+            StackKind::Spell
+                if self
+                    .cast
+                    .is_some_and(|cast| cast.method == CastMethod::Overload) =>
+            {
+                Some((TargetPlan::NONE, self.source?.card.overload()?.program))
+            }
             StackKind::Spell => self
                 .cast
                 .filter(|cast| cast.method == CastMethod::Cleave)
@@ -6766,6 +6773,7 @@ impl Game {
             | Action::AnnounceBlitzWithOrigin { origin, .. }
             | Action::AnnounceDash { origin, .. }
             | Action::AnnounceCleave { origin, .. }
+            | Action::AnnounceOverload { origin, .. }
             | Action::AnnounceMutate { origin, .. }
             | Action::AnnounceWebSlinging { origin, .. }
             | Action::AnnounceCounterLimitedZeroCast { origin, .. }
@@ -6851,6 +6859,7 @@ impl Game {
             | Action::AnnounceSneak { card, .. }
             | Action::AnnounceAdventure { card }
             | Action::AnnounceCleave { card, .. }
+            | Action::AnnounceOverload { card, .. }
             | Action::AnnounceMutate { card, .. }
             | Action::AnnounceWebSlinging { card, .. }
             | Action::AnnounceBeamMeUp { card, .. }
@@ -11540,7 +11549,7 @@ impl Game {
                     .card;
                 if method == CastMethod::Sneak {
                     Self::configure_sneak(&mut item);
-                } else if method == CastMethod::Cleave {
+                } else if matches!(method, CastMethod::Cleave | CastMethod::Overload) {
                     Self::set_fixed_alternative_x(&mut item);
                 }
                 if matches!(method, CastMethod::Free | CastMethod::Blitz)
@@ -11898,6 +11907,29 @@ impl Game {
                         definition
                             .cleave()
                             .ok_or(Error::InvalidState("printed cleave cost"))?
+                            .mana,
+                    ),
+                    flash_surcharge,
+                    origin,
+                );
+            }
+            Action::AnnounceOverload {
+                card,
+                face,
+                flash_surcharge,
+                origin,
+            } => {
+                let definition = face
+                    .definition(self.state.objects[card as usize].card)
+                    .ok_or(Error::InvalidState("selected cast face"))?;
+                self.start_paid_cast_alternative(
+                    actor,
+                    card,
+                    face,
+                    PaidCastAlternative::Overload(
+                        definition
+                            .overload()
+                            .ok_or(Error::InvalidState("printed overload cost"))?
                             .mana,
                     ),
                     flash_surcharge,

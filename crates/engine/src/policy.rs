@@ -674,6 +674,7 @@ fn choose(observation: &Observation, actions: &[Action], attempts: &AttackAttemp
             | Action::AnnounceSourceGraveyardMorph { .. }
             | Action::AnnounceSneak { .. }
             | Action::AnnounceCleave { .. }
+            | Action::AnnounceOverload { .. }
             | Action::AnnounceMutate { .. }
             | Action::AnnounceWebSlinging { .. }
             | Action::AnnounceBeamMeUp { .. }

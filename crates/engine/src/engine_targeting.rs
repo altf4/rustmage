@@ -548,6 +548,7 @@ impl Announcement {
             CastMethod::Blitz => Some(self.item.source?.card.blitz_spec()?.mana),
             CastMethod::Dash => self.item.source?.card.dash_cost(),
             CastMethod::Cleave => Some(self.item.source?.card.cleave()?.mana),
+            CastMethod::Overload => Some(self.item.source?.card.overload()?.mana),
             CastMethod::Airbend => Some(ManaCost {
                 colored: [0; 6],
                 generic: 2,
@@ -712,6 +713,7 @@ impl Announcement {
                     | CastMethod::Madness
                     | CastMethod::WebSlinging
                     | CastMethod::Cleave
+                    | CastMethod::Overload
                     | CastMethod::Mutate
                     | CastMethod::BeamMeUp
                     | CastMethod::BeamMeUpGranted(_) => {
@@ -1063,6 +1065,7 @@ impl Announcement {
                             | CastMethod::Blitz
                             | CastMethod::Dash
                             | CastMethod::Cleave
+                            | CastMethod::Overload
                             | CastMethod::Mutate
                             | CastMethod::BeamMeUp
                             | CastMethod::BeamMeUpGranted(_)
