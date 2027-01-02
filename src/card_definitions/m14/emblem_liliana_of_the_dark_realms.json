@@ -76,5 +76,8 @@
     "response_sha256": "9b483cfac8a53222367ac7f478461a15f0c003ccd16e8f15c01c06b030cb25e0",
     "oracle_text_sha256": "b74f6a9c2487e125dc2f2247e062b17b03df0c03ec4d02823c953e65d4135c23"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m14_black_red_choices_cards::lilianas_emblem_grants_four_black_to_current_swamps_and_burning_earth_hits_once_per_nonbasic_tap"
+  ]
 }

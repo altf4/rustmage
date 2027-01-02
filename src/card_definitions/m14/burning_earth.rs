@@ -1,2 +1,8 @@
-// Gated Magic 2014 catalogue definition.
-pub(in crate::cards) const RULES: CardRules = CardRules::EMPTY;
+pub(in crate::cards) const RULES: CardRules = CardRules {
+    effect: Effect::Permanent,
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::NonbasicLandTappedForMana,
+        &[Instruction::damage_players(PlayerSet::EventPlayer, 1)],
+    )],
+    ..CardRules::EMPTY
+};
