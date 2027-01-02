@@ -4809,6 +4809,8 @@ pub enum DiscardResult {
     Kinds,
     /// Card types shared by at least two known cards in the committed discard batch.
     SharedKinds,
+    /// Sum of known mana values of cards actually discarded.
+    ManaValue,
     /// Total and exact public arrivals for Queen Kayla and similar effects.
     Cards,
     /// Count completed discards separately for each player.
@@ -5939,6 +5941,9 @@ pub enum Instruction {
     /// Resolve the receipt of a selected granted Madness replacement.
     OfferGrantedMadnessCast,
     Cascade,
+    /// Exile the exact triggering spell if present. Its caster exiles through a
+    /// shared card type, may cast that hit free, and randomly bottoms the rest.
+    ExileCastSpellThenCastSharedType,
     /// Exile to a legendary nonland below the triggering spell's mana value.
     ExileUntilLesserLegendaryCastFree,
     /// Use the triggering spell's stack mana value. Grant the exact exiled hit until cleanup.
@@ -8476,6 +8481,9 @@ pub enum Instruction {
     },
     /// Choose uniformly among the controller's graveyard cards and put that card in hand.
     ReturnRandomGraveyardCardToHand,
+    /// Sample once from all cards, returning a creature to the battlefield
+    /// and any other card to hand.
+    ReturnRandomGraveyardCardByType,
     /// Sample only eligible cards in the controller's graveyard.
     ReturnRandomMatchingGraveyardCardToHand(CastFilter),
     /// Return a uniformly chosen creature card from your graveyard, optionally
@@ -10126,6 +10134,11 @@ pub enum Instruction {
         skip: usize,
     },
     RevealUntilLandToGraveyard(PlayerSet),
+    /// Reveal through this many lands or exhaustion, then move the prefix together.
+    RevealUntilLandsToGraveyard {
+        players: PlayerSet,
+        count: u16,
+    },
     /// Reveal through the first creature, set the exact source's sampled base stats,
     /// then put only the public prefix on the bottom in owned random order.
     RevealUntilCreatureSetSourceBaseUntilNextTurn {
@@ -12731,7 +12744,7 @@ pub enum AmountValue {
     PaidAdditionalCostCount,
     /// Actual creatures sacrificed as part of the paid additional or combined cost.
     PaidCreatureSacrificeCount,
-    /// Known mana values of the exact cards discarded for this packet's X cost.
+    /// Known mana value of the resolution discard, or the packet's discard cost.
     PaidDiscardManaValue,
     /// Actual counters spent by the preceding optional player-counter payment.
     PaidPlayerCounters,

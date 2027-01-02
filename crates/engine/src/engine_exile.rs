@@ -539,6 +539,24 @@ impl Game {
         self.stage_entries(moves, None);
     }
 
+    pub(super) fn return_random_graveyard_card_by_type(&mut self, player: Player) {
+        let Some(id) = self.random_graveyard_cards(player, 1, |_| true).pop() else {
+            return;
+        };
+        // Sample first, then apply entry restrictions to that one creature.
+        // A prohibited entry neither returns the creature to hand nor rerolls.
+        if self.current_kinds(id) & crate::cards::CREATURE_KIND != 0 {
+            let mut movement = self.entry_move(id, Zone::Battlefield, false);
+            movement.controller = player;
+            self.stage_entries(vec![movement], None);
+        } else {
+            let event = self.move_object(id, Zone::Hand);
+            if event.moved && event.destination == Zone::Hand {
+                self.remember_public_hand(event.after);
+            }
+        }
+    }
+
     pub(super) fn return_random_graveyard_card_to_hand(
         &mut self,
         player: Player,

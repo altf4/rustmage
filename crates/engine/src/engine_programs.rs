@@ -111,7 +111,7 @@ pub(super) struct ResolutionFacts {
         Option<super::color_sequences::RememberedCounterDistribution>,
     /// X paid by a variable mana payment within this program.
     pub resolution_x: Option<u32>,
-    /// Mana value of the exact cards discarded for a payment within this program.
+    /// Known mana value of the exact cards discarded within this program.
     pub resolution_discard_mana_value: Option<u64>,
     /// Instruction to resume on “roll again” and its retained maximum result.
     pub die_roll: Option<(usize, i64)>,
@@ -4195,6 +4195,7 @@ impl Game {
                                         | Instruction::ChangeSingleCastSpellTargetToAttached
                                         | Instruction::CastHandFreeSharingCastType
                                         | Instruction::ExileUntilLesserLegendaryCastFree
+                                        | Instruction::ExileCastSpellThenCastSharedType
                                         | Instruction::MarkCastDreamExile
                                         | Instruction::FlipCoinForCapturedSpell { .. }
                                         | Instruction::CreateTokensWithTemporaryKeywords { .. }
@@ -7982,6 +7983,11 @@ impl Game {
                 }
                 Instruction::Cascade => {
                     if self.start_cascade(&item) {
+                        return Ok(());
+                    }
+                }
+                Instruction::ExileCastSpellThenCastSharedType => {
+                    if self.exile_cast_spell_then_cast_shared_type(&item) {
                         return Ok(());
                     }
                 }
@@ -12045,6 +12051,9 @@ impl Game {
                 }
                 Instruction::ReturnRandomGraveyardCreature { exile_on_exit } => {
                     self.return_random_graveyard_creature(item.controller, exile_on_exit);
+                }
+                Instruction::ReturnRandomGraveyardCardByType => {
+                    self.return_random_graveyard_card_by_type(item.controller);
                 }
                 Instruction::ReturnRandomGraveyardCardToHand => {
                     self.return_random_graveyard_card_to_hand(item.controller, CastFilter::Any)
@@ -18419,16 +18428,28 @@ impl Game {
                 Instruction::RevealUntilCreatureSetSourceBaseUntilNextTurn { multiplier } => {
                     self.reveal_until_creature_set_source_base_until_next_turn(&item, multiplier);
                 }
-                Instruction::RevealUntilLandToGraveyard(players) => {
+                Instruction::RevealUntilLandToGraveyard(players)
+                | Instruction::RevealUntilLandsToGraveyard { players, .. } => {
+                    let count = match instruction {
+                        Instruction::RevealUntilLandsToGraveyard { count, .. } => count,
+                        _ => 1,
+                    };
+                    if count == 0 {
+                        continue;
+                    }
                     let mut moves = Vec::new();
                     for player in self.program_players(players, &item).collect::<Vec<_>>() {
+                        let mut remaining = count;
                         let mut prefix = Vec::new();
                         for &id in self.state.players[player.index()].library.iter().rev() {
                             legality_work::charge(1);
                             if self.state.objects[id as usize].is_card() {
                                 prefix.push(id);
                                 if self.current_kinds(id) & crate::cards::LAND_KIND != 0 {
-                                    break;
+                                    remaining -= 1;
+                                    if remaining == 0 {
+                                        break;
+                                    }
                                 }
                             }
                         }
@@ -20395,6 +20416,7 @@ impl Game {
                                 r.remembered_objects = None;
                                 DiscardAfter::RememberActualCards
                             }
+                            DiscardResult::ManaValue => DiscardAfter::RememberManaValue,
                             DiscardResult::PerPlayer => {
                                 self.remember_controller_counts([0, 0]);
                                 DiscardAfter::RememberActualControllers

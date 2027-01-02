@@ -6969,7 +6969,7 @@ impl Game {
         }
         if announcement.trigger {
             self.continue_trigger_order();
-        } else if self.finish_committed_card_copy_offer()
+        } else if self.finish_committed_free_cast_offer()
             || self.finish_committed_library_top_play()
         {
             self.run_program();

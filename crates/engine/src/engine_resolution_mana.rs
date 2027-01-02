@@ -1309,7 +1309,7 @@ impl Game {
                     &cards,
                     None,
                     Some(cause),
-                    Some(discard_events::DiscardAfter::RememberPaidManaValue),
+                    Some(discard_events::DiscardAfter::RememberManaValue),
                 );
             }
             EffectChoiceKind::ExileGraveyard

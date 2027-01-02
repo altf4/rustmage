@@ -2096,6 +2096,13 @@ impl SpellView {
             && event.object == before.reference
         {
             event.colors = before.colors;
+            // This effect compares the spell as it last existed on the stack.
+            // Other cast events still describe the type at commitment.
+            if self.program().is_some_and(|(_, program)| {
+                program.contains(&Instruction::ExileCastSpellThenCastSharedType)
+            }) {
+                self.cast_event.as_mut().or_rollback("matched cast").kinds = before.kinds;
+            }
         }
         if let Some(source) = &mut self.source
             && source.object == before.reference

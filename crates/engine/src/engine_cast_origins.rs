@@ -1760,7 +1760,7 @@ impl Game {
         false
     }
 
-    pub(super) fn finish_committed_card_copy_offer(&mut self) -> bool {
+    pub(super) fn finish_committed_free_cast_offer(&mut self) -> bool {
         if self
             .state
             .resolution_free_casts
@@ -1770,6 +1770,7 @@ impl Game {
                 self.resolution_cast_instruction(),
                 Some(
                     Instruction::CastEncodedCopy
+                        | Instruction::ExileCastSpellThenCastSharedType
                         | Instruction::CopyRememberedExileCastFree { .. }
                         | Instruction::CopyRememberedExileCastFreeRepeated { .. }
                         | Instruction::CopyRevealedDrawMayCast { .. }

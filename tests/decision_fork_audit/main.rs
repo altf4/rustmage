@@ -51,6 +51,7 @@ mod dgm_creatures;
 mod dgm_draw;
 mod dgm_events;
 mod dgm_fuse;
+mod dgm_library;
 mod dgm_links;
 mod dom_black_red;
 mod dom_blue_gold;
@@ -525,6 +526,13 @@ fn dgm_fuse_casts() {
     let mut audit = Audit::default();
     dgm_fuse::exercise(&mut audit);
     audit.check(&[K::Priority, K::Targets, K::PayCosts, K::ResolutionCasts]);
+}
+
+#[test]
+fn dgm_spell_exchanges_and_discards() {
+    let mut audit = Audit::default();
+    dgm_library::exercise(&mut audit);
+    audit.check(&[K::ResolutionCasts, K::Targets, K::EffectDiscard]);
 }
 
 #[test]

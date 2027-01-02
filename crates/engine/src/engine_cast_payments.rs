@@ -125,7 +125,8 @@ impl CastInfo {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 pub struct CastPaymentEvent {
     pub mana_value: u64,
-    /// Effective card types of the selected spell when its cast committed.
+    /// Effective card types at cast time. A spell exchange follows them
+    /// through stack departure for its last-known type comparison.
     #[serde(skip)]
     pub kinds: u16,
     /// Effective colors at casting, updated to last known colors at stack departure.
