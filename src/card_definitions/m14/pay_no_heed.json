@@ -1,0 +1,45 @@
+{
+  "name": "Pay No Heed",
+  "catalogue_id": 19923,
+  "oracle_id": "71da5acb-78bc-453a-ae28-d22faa5a4e43",
+  "facts_sha256": "67a5e46f4daf86da1e47a6d7a61b8322d383985e80689332117c042160b6e5df",
+  "physical_metadata_sha256": "b69a4b873a2dc217da19188ed0e64d34b6a5585ce48bae24670a491a8701dcba",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/p/PayNoHeed.java",
+  "java_sha256": "8610f29cc56c91b60c3256c06e72fbdf92e623460a1185b0f640bfb12950e830",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/PreventDamageByChosenSourceEffect.java",
+      "sha256": "5d1ed2357af15d20ae59d38b4aef93a5a811ee72628b9204c6ab327fbb529180"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/making-magic/magic-2014-core-set-rules-preview-2013-05-23",
+  "scryfall_reference": {
+    "scryfall_id": "3bb836f0-527d-445b-877e-7158a4579c33",
+    "set": "m14",
+    "collector_number": "27",
+    "uri": "https://scryfall.com/card/m14/27/pay-no-heed?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/3bb836f0-527d-445b-877e-7158a4579c33",
+    "type_line": "Instant",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Am14+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "b8e711163952f71ae4610e75478c1f0e975820f0f7c746c0af37545198a2e780",
+    "oracle_text_sha256": "5db7ed8da5a0afab6f48fdd6a53b7467f8f7e0bde1081d13e702d94f1998095c"
+  },
+  "complete": false
+}
