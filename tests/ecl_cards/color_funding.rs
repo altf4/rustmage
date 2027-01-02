@@ -45,7 +45,12 @@ fn ecl_green_fixed_color_timeline_matches_funding_aura_order_expiry_and_incarnat
         };
         let world = FundingState::from_game(&g, &goal);
         assert_eq!(world.colors(bear), 31);
-        assert!(world.guard_available(ActivationGuard::ControlColorsAtLeast(5), bear, p));
+        assert!(world.guard_available(
+            ActivationGuard::ControlColorsAtLeast(5),
+            bear,
+            p,
+            TextChanges::default()
+        ));
         let aura = named(&mut g, p, "Witness Protection", Zone::Hand);
         cast(&mut g, aura, None, &[Target::Card(bear)]);
         settle(&mut g);
@@ -58,7 +63,12 @@ fn ecl_green_fixed_color_timeline_matches_funding_aura_order_expiry_and_incarnat
         assert_eq!(g.object_view(bear).colors, 2);
         let mut world = FundingState::from_game(&g, &goal);
         assert_eq!(world.colors(bear), 2);
-        assert!(!world.guard_available(ActivationGuard::ControlColorsAtLeast(5), bear, p));
+        assert!(!world.guard_available(
+            ActivationGuard::ControlColorsAtLeast(5),
+            bear,
+            p,
+            TextChanges::default()
+        ));
         let index = world.resources.iter().position(|r| r.id == bear).unwrap();
         world.resources[index].object.zone = Zone::Graveyard;
         assert_eq!(
@@ -357,12 +367,14 @@ fn ecl_green_behold_owned_funding_preserves_live_or_hand_witness_but_allows_tapp
                 assert!(!world.guard_available(
                     ActivationGuard::GraveyardSubtype("Elf"),
                     witness,
-                    p
+                    p,
+                    TextChanges::default(),
                 ));
                 assert!(departed.guard_available(
                     ActivationGuard::GraveyardSubtype("Elf"),
                     witness,
-                    p
+                    p,
+                    TextChanges::default(),
                 ));
             }
             let mut stale = world.clone();
