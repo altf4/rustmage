@@ -96,5 +96,8 @@
     "response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
     "oracle_text_sha256": "1042987e04a382c51128a64b16f9d59c5d40d47c8e23afefce81fee4760d08aa"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "dgm_first_combat_cards::carnage_gladiator_charges_either_blocker_and_regenerates_before_combat_damage"
+  ]
 }

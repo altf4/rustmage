@@ -66,5 +66,8 @@
     "response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
     "oracle_text_sha256": "67c20425cc1b4069c8d1c1329a4abd7802aa75ffb3c5d22160c15b4161a61db6"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "dgm_first_combat_cards::haunters_power_reductions_stack_and_follow_current_control"
+  ]
 }

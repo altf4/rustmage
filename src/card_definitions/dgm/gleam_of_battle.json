@@ -51,5 +51,8 @@
     "response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
     "oracle_text_sha256": "9f8f6346afdc2f490e8d84e8e1692c146fac2374b77792f9522c465c5c40522e"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "dgm_first_combat_cards::gleam_grows_only_declared_attackers_and_bred_offers_one_draw_per_qualifying_hit"
+  ]
 }

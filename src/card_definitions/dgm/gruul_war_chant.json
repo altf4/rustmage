@@ -81,5 +81,8 @@
     "response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
     "oracle_text_sha256": "74397e98e252ba82c7b9fc4d22b4c21de5cab776ba1656fd441dc57866beac86"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "dgm_first_combat_cards::gruul_war_chant_needs_two_blockers_only_while_the_enchantment_remains"
+  ]
 }

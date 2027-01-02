@@ -101,5 +101,8 @@
     "response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
     "oracle_text_sha256": "0a24c1d7c5cd85e1c90c675e1b89b2ed2171cb82cc79ad3127f94de330616e28"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "dgm_first_combat_cards::master_of_cruelties_strikes_a_blocker_or_leaves_the_unblocked_player_at_one"
+  ]
 }
