@@ -71,7 +71,7 @@ pub use entry_devour::{EntryDevourChoiceView, EntryReplacementOrderView};
 #[doc(hidden)]
 #[path = "engine_riot.rs"]
 pub mod riot;
-pub use riot::EntryRiotChoiceView;
+pub use riot::{EntryRiotChoiceView, EntryUnleashChoiceView};
 #[path = "engine_tribute.rs"]
 pub mod tribute;
 pub use tribute::EntryTributeChoiceView;
@@ -3331,6 +3331,9 @@ enum Pending {
     EntryRiot {
         player: Player,
     },
+    EntryUnleash {
+        player: Player,
+    },
     EntryTributeOrder {
         player: Player,
     },
@@ -5304,6 +5307,10 @@ pub struct Observation {
     pub entry_devour: Option<EntryDevourChoiceView>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub entry_riot: Option<EntryRiotChoiceView>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub entry_unleash: Option<EntryUnleashChoiceView>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub entry_unleash_answers: Vec<EntryUnleashChoiceView>,
     pub entry_tribute: Option<EntryTributeChoiceView>,
     /// Public Tribute choices in the current entry event, in decision order.
     #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -6121,6 +6128,7 @@ impl Game {
             | Pending::EntryDevour { player }
             | Pending::ProcessExile { player, .. }
             | Pending::EntryRiot { player }
+            | Pending::EntryUnleash { player }
             | Pending::EntryTributeOrder { player }
             | Pending::EntryTribute { player }
             | Pending::LandCardName { player }
@@ -7385,6 +7393,13 @@ impl Game {
             Pending::EntryTribute { .. } => {
                 for pay in [true, false] {
                     if emit(Action::ChooseEntryTribute { pay }) {
+                        return true;
+                    }
+                }
+            }
+            Pending::EntryUnleash { .. } => {
+                for counter in [true, false] {
+                    if emit(Action::ChooseEntryUnleash { counter }) {
                         return true;
                     }
                 }
@@ -10747,6 +10762,7 @@ impl Game {
             }
             Action::ChooseEntryTribute { pay } => self.choose_entry_tribute(pay),
             Action::ChooseEntryRiot { counter } => self.choose_entry_riot(counter),
+            Action::ChooseEntryUnleash { counter } => self.choose_entry_unleash(counter),
             Action::ChooseEntryLife { pay } => self.choose_entry_life(pay),
             Action::ChooseEntryBehold { object } => self.choose_entry_behold(object),
             Action::ChooseAuraAttachment { object } => self.choose_aura_attachment(object),
@@ -18870,6 +18886,7 @@ impl Game {
                     "entry_choice"
                 }
                 Pending::EntryRiot { .. } => "entry_riot",
+                Pending::EntryUnleash { .. } => "entry_unleash",
                 Pending::EntryTributeOrder { .. } => "entry_tribute_order",
                 Pending::EntryTribute { .. } => "entry_tribute",
                 Pending::LandCardName { .. } => "land_card_name",
@@ -19066,6 +19083,8 @@ impl Game {
             entry_exile: self.entry_exile_view(viewer),
             entry_devour: self.entry_devour_view(viewer),
             entry_riot: self.entry_riot_view(viewer),
+            entry_unleash: self.entry_unleash_view(viewer),
+            entry_unleash_answers: self.entry_unleash_answers(viewer),
             entry_tribute: self.entry_tribute_view(viewer),
             entry_tribute_answers: self.entry_tribute_answers(viewer),
             additional_cost: self.additional_cost_view(viewer, detail_rows),

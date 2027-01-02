@@ -301,7 +301,7 @@ check_record!(
     switch [],
     replay [
         token_creation, embalmed, establishes_day, entry_emblem, exile_preparation, devour_preparation,
-        riot, tribute, copy_preparation, delayed_return_exile, exile_on_exit,
+        riot, unleash, tribute, copy_preparation, delayed_return_exile, exile_on_exit,
         attach_to_controlled_creature, uses_next_enchantment_creature_counters, choice,
         attachment_copy, gift, before, zone_plan, source_before, meld, craft_materials,
         face_down, controller, opponent_controller_replaced, loses_printed_entry_abilities,

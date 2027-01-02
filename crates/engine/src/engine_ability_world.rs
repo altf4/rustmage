@@ -113,6 +113,7 @@ impl ProtectionMatches {
             OpposingCreatures,
             NonHumanCreatures,
             Instants,
+            Creatures,
         ]
         .into_iter()
         .filter(|&quality| self.qualities & (1 << quality as u8) != 0)
@@ -2004,6 +2005,7 @@ pub(super) trait CharacteristicWorld {
                     ProtectionQuality::Enchantments => kinds & 32 != 0,
                     ProtectionQuality::Instants => kinds & crate::cards::INSTANT_KIND != 0,
                     ProtectionQuality::Monocolored => colors.count_ones() == 1,
+                    ProtectionQuality::Creatures => kinds & crate::cards::CREATURE_KIND != 0,
                     ProtectionQuality::OpposingCreatures => {
                         kinds & 1 != 0 && controller != self.object(target).controller
                     }

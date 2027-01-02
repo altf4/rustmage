@@ -1413,6 +1413,7 @@ pub enum ProtectionQuality {
     OpposingCreatures,
     NonHumanCreatures,
     Instants,
+    Creatures,
 }
 
 /// A color choice excludes colorless (CR105.2).
@@ -7680,6 +7681,8 @@ pub enum Instruction {
         skip_if_unpaid: usize,
     },
     Train,
+    /// Evolve only if the counter placement actually succeeds.
+    Evolve,
     BecomeRenowned,
     /// If the exact source is not monstrous, put the counters on it, then
     /// mark it monstrous regardless of changes to the number placed.
@@ -13916,6 +13919,8 @@ pub enum ReplacementSpec {
     PreventDamageToOtherAttackingSubtype(&'static str),
     /// Prevent damage to attacking creatures you control, including the provider.
     PreventDamageToControlledAttackers,
+    /// All damage to creature tokens currently under this provider's control.
+    PreventDamageToControlledCreatureTokens,
     /// Increase damage from a controlled source with a matching color or kind
     /// when the recipient is an opponent or a permanent an opponent controls.
     ControlledColorOrKindDamageToOpponentPlus {
@@ -16866,6 +16871,8 @@ pub enum TriggerCondition {
     SelfAttacksWithTotalPowerAtLeast(u16),
     /// A training ability just put at least one +1/+1 counter on this exact permanent.
     SelfTrains,
+    /// One completed evolve ability, regardless of how many counters it placed.
+    SelfEvolves,
     /// Capture the exact other attacker when this creature attacks with one companion.
     SelfAttacksWithOneCompanion,
     /// This creature and at least one distinct creature token were declared as attackers.
@@ -17490,6 +17497,11 @@ impl TriggeredAbility {
     /// The next-spell effect decides which cast fires this delayed callback.
     pub const DELAYED_SPELL_COPY: Self =
         Self::untargeted(TriggerCondition::Reflexive, &[Instruction::COPY_SPELL]);
+
+    pub const EVOLVE: Self = Self::untargeted(
+        TriggerCondition::OtherCreatureEntersYouIfGreaterStats,
+        &[Instruction::Evolve],
+    );
 
     pub const TRAINING: Self = Self::untargeted(
         TriggerCondition::SelfAttacksWithGreaterPower,

@@ -1,4 +1,5 @@
-//! CR 702.136: each Riot is an independent as-entry replacement.
+//! Order as-entry keyword choices on the exact prospective permanent.
+//! Each Riot is independent. Declining Unleash does not confer haste.
 use super::ability_world::CharacteristicWorld;
 use super::entries::{EntryBatch, EntryMove};
 use super::*;
@@ -99,6 +100,14 @@ pub(super) fn potential(m: &EntryMove, grants: GrantRecipients) -> bool {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl EntryMove {
+    pub(super) fn has_unleash(&self) -> bool {
+        !self.skipped
+            && self.before.zone != Zone::Battlefield
+            && self.destination == Zone::Battlefield
+            && self.face_down.is_none()
+            && self.intrinsic_entry_card().is_some_and(printed_unleash)
+    }
+
     pub(super) fn apply_riot(&mut self, counters: usize, haste: usize) {
         let riot = self.riot.as_mut().or_rollback("prepared Riot");
         debug_assert!(counters == 0 || riot.can_add_counter);
@@ -138,6 +147,19 @@ impl roles::RoleState {
     }
 }
 
+fn printed_unleash(card: Card) -> bool {
+    card.static_fragments()
+        .any(|fragment| matches!(fragment, StaticAbilityFragment::Unleash))
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+pub struct EntryUnleashChoiceView {
+    /// A face-up entry reveals the card, but hidden-zone slots remain private.
+    pub card: Card,
+    pub entrant: Option<ObjectRef>,
+    pub counter: Option<bool>,
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 pub struct EntryRiotChoiceView {
     pub entrant: ObjectRef,
@@ -159,6 +181,7 @@ impl Game {
 
     pub(super) fn may_have_entry_keyword_choice(&self, card: Card, token: bool) -> bool {
         card.tribute().is_some()
+            || printed_unleash(card)
             || card.keywords().contains(Keywords::RIOT)
             || grants_riot(self).includes(token)
     }
@@ -172,6 +195,17 @@ impl Game {
         {
             let batch = self.state.entry_batch.as_ref().or_rollback("entry batch");
             let movement = &batch.moves[index];
+            // These choices have the same controller. Both additions go
+            // through the joint entry counter replacement pass below.
+            if movement.unleash.is_none()
+                && movement.has_unleash()
+                && !self.entry_plus_one_prohibited(batch, movement)
+            {
+                self.state.pending = Pending::EntryUnleash {
+                    player: movement.controller,
+                };
+                return true;
+            }
             let offer = if movement.skipped || movement.destination != Zone::Battlefield {
                 None
             } else {
@@ -220,6 +254,60 @@ impl Game {
                 .next += 1;
         }
         false
+    }
+
+    pub(super) fn choose_entry_unleash(&mut self, counter: bool) {
+        let batch = self.state.entry_batch.as_mut().or_rollback("entry batch");
+        let index = batch.current_entry_keyword().or_rollback("current unleash");
+        let movement = &mut batch.moves[index];
+        movement.unleash = Some(counter);
+        if counter {
+            movement.counters.add(CounterKind::PlusOne, 1);
+        }
+    }
+
+    pub(super) fn entry_unleash_view(&self, viewer: Player) -> Option<EntryUnleashChoiceView> {
+        let batch = self.state.entry_batch.as_ref()?;
+        let movement = &batch.moves[batch.current_entry_keyword()?];
+        if !matches!(self.state.pending, Pending::EntryUnleash { .. }) && movement.unleash.is_none()
+        {
+            return None;
+        }
+        Some(EntryUnleashChoiceView {
+            card: movement.before.card,
+            entrant: self
+                .entry_keyword_reference_visible(movement, viewer)
+                .then_some(movement.before.reference),
+            counter: movement.unleash,
+        })
+    }
+
+    pub(super) fn entry_unleash_answers(&self, viewer: Player) -> Vec<EntryUnleashChoiceView> {
+        let Some(batch) = self.state.entry_batch.as_deref() else {
+            return Vec::new();
+        };
+        let Some(order) = &batch.keyword_choices else {
+            return Vec::new();
+        };
+        let visible =
+            entries::batch_visibility(self.information_mask(viewer), &self.state.known_hand);
+        order
+            .order
+            .iter()
+            .take(order.next + 1)
+            .filter_map(|&index| {
+                let movement = &batch.moves[index];
+                let answer = movement.unleash?;
+                let show = visible(movement)
+                    && (movement.before.zone != Zone::Library
+                        || self.may_see_library_top_reference(viewer, movement.before.owner));
+                Some(EntryUnleashChoiceView {
+                    card: movement.before.card,
+                    entrant: show.then_some(movement.before.reference),
+                    counter: Some(answer),
+                })
+            })
+            .collect()
     }
 
     pub(super) fn choose_entry_riot(&mut self, counter: bool) {

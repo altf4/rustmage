@@ -882,7 +882,9 @@ fn choose(observation: &Observation, actions: &[Action], attempts: &AttackAttemp
             Action::FinishEntryExile => 0,
             Action::ChooseEntryDevour { .. } => -1,
             Action::FinishEntryDevour => 0,
-            Action::ChooseEntryRiot { counter } => i128::from(*counter),
+            Action::ChooseEntryRiot { counter } | Action::ChooseEntryUnleash { counter } => {
+                i128::from(*counter)
+            }
             Action::ChooseEntryTributeOrder { tribute_first } => i128::from(*tribute_first),
             Action::ChooseEntryTribute { pay } => i128::from(*pay),
             Action::ChooseNextEntryCopy { .. } => 60,

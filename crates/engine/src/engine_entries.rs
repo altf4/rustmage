@@ -37,6 +37,7 @@ pub(super) struct EntryMove {
     pub exile_preparation: Option<Box<entry_exiles::Preparation>>,
     pub devour_preparation: Option<Box<entry_devour::Preparation>>,
     pub riot: Option<riot::Preparation>,
+    pub unleash: Option<bool>,
     pub tribute: Option<tribute::Outcome>,
     pub copy_preparation: Option<Box<entry_copies::Preparation>>,
     pub delayed_return_exile: Option<Box<SpellView>>,
@@ -802,6 +803,7 @@ impl EntryMove {
             exile_preparation: None,
             devour_preparation: None,
             riot: None,
+            unleash: None,
             tribute: None,
             copy_preparation: None,
             delayed_return_exile: None,
@@ -1834,6 +1836,7 @@ impl Game {
             .enumerate()
             .filter_map(|(i, movement)| {
                 (movement.tribute_amount().is_some()
+                    || movement.has_unleash()
                     || movement.riot.is_some()
                     || riot::potential(movement, riot_grant))
                 .then_some(i)

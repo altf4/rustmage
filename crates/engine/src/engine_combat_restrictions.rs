@@ -2749,6 +2749,10 @@ impl Game {
             let rules = self.state.combat_rules.as_ref();
             let keywords = self.keywords(id);
             if keywords.intersects(Keywords::CANT_BLOCK.union(Keywords::DECAYED))
+                || self.counter_count(id, CounterKind::PlusOne) != 0
+                    && self.active_rule_fragment(id, |fragment| {
+                        matches!(fragment, crate::cards::StaticAbilityFragment::Unleash)
+                    })
                 || rules
                     .and_then(|rules| rules.blocker_keywords_prohibited_this_turn)
                     .is_some_and(|prohibited| keywords.intersects(prohibited))

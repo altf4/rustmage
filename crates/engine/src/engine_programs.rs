@@ -2144,6 +2144,7 @@ impl Game {
                     | TriggerCondition::SelfAttacksWithTotalPowerAtLeast(_)
                     | TriggerCondition::CounterBatchOnControlledSubtype { .. }
                     | TriggerCondition::SelfTrains
+                    | TriggerCondition::SelfEvolves
                     | TriggerCondition::SelfAttacksWithCreatureToken
                     | TriggerCondition::ControlledCreatureAttacksAlone
                     | TriggerCondition::SelfAttacksWithOneCompanion
@@ -9711,7 +9712,8 @@ impl Game {
                         self.sacrifice_exact_source(&item);
                     }
                 }
-                Instruction::Train => self.train(&item),
+                Instruction::Train => self.place_keyword_counter(&item, TriggerCondition::SelfTrains),
+                Instruction::Evolve => self.place_keyword_counter(&item, TriggerCondition::SelfEvolves),
                 Instruction::Monstrosity(value) => {
                     let amount = u32::try_from(self.item_amount(value, &item))
                         .capacity("monstrosity amount exhausted");

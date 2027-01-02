@@ -1570,6 +1570,8 @@ pub enum StaticAbilityFragment {
     CantAttackAlone,
     /// This source may be the only creature declared attacking.
     CanAttackOnlyAlone,
+    /// Optional additional +1/+1 counter on entry. No blocking while one is present.
+    Unleash,
     /// The defending player must control an enchantment or an enchanted permanent.
     AttackRequiresDefenderEnchantment,
     /// The defending player must control a land of this basic land type.
