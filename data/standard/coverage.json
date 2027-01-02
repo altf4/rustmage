@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "37ef69de71890323081fa3a89dc8967054a3bf51af5a4096757b237e0a764049",
+  "catalogue_version": "a186ba077ffe878f08ce98cea343da693426ae8024ae4cc4a61bc18148a6df3c",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 18526,
+  "implemented_total": 18584,
   "token_definitions": 495,
   "emblem_definitions": 72,
   "adventure_definitions": 116,
@@ -148082,64 +148082,64 @@
     {
       "name": "Air Servant",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m14/air_servant.rs",
       "set": "m14"
     },
     {
       "name": "Ajani's Chosen",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m14/ajani_s_chosen.rs",
       "set": "m14"
     },
     {
       "name": "Angelic Accord",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m14/angelic_accord.rs",
       "set": "m14"
     },
     {
       "name": "Archangel of Thune",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m14/archangel_of_thune.rs",
       "set": "m14"
     },
     {
       "name": "Artificer's Hex",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m14/artificer_s_hex.rs",
       "set": "m14"
     },
     {
       "name": "Awaken the Ancient",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m14/awaken_the_ancient.rs",
       "set": "m14"
     },
     {
       "name": "Banisher Priest",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m14/banisher_priest.rs",
       "set": "m14"
     },
     {
       "name": "Barrage of Expendables",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m14/barrage_of_expendables.rs",
       "set": "m14"
     },
@@ -148154,24 +148154,24 @@
     {
       "name": "Blessing",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m14/blessing.rs",
       "set": "m14"
     },
     {
       "name": "Bogbrew Witch",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m14/bogbrew_witch.rs",
       "set": "m14"
     },
     {
       "name": "Bonescythe Sliver",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m14/bonescythe_sliver.rs",
       "set": "m14"
     },
@@ -148186,8 +148186,8 @@
     {
       "name": "Brave the Elements",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m14/brave_the_elements.rs",
       "set": "m14"
     },
@@ -148210,32 +148210,32 @@
     {
       "name": "Burning Earth",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m14/burning_earth.rs",
       "set": "m14"
     },
     {
       "name": "Chandra's Phoenix",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m14/chandra_s_phoenix.rs",
       "set": "m14"
     },
     {
       "name": "Clone",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m14/clone.rs",
       "set": "m14"
     },
     {
       "name": "Colossal Whale",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m14/colossal_whale.rs",
       "set": "m14"
     },
@@ -148250,8 +148250,8 @@
     {
       "name": "Dark Prophecy",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m14/dark_prophecy.rs",
       "set": "m14"
     },
@@ -148266,24 +148266,24 @@
     {
       "name": "Devout Invocation",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m14/devout_invocation.rs",
       "set": "m14"
     },
     {
       "name": "Dismiss into Dream",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m14/dismiss_into_dream.rs",
       "set": "m14"
     },
     {
       "name": "Domestication",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m14/domestication.rs",
       "set": "m14"
     },
@@ -148330,32 +148330,32 @@
     {
       "name": "Fiendslayer Paladin",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m14/fiendslayer_paladin.rs",
       "set": "m14"
     },
     {
       "name": "Flames of the Firebrand",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m14/flames_of_the_firebrand.rs",
       "set": "m14"
     },
     {
       "name": "Fleshpulper Giant",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m14/fleshpulper_giant.rs",
       "set": "m14"
     },
     {
       "name": "Galerider Sliver",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m14/galerider_sliver.rs",
       "set": "m14"
     },
@@ -148378,8 +148378,8 @@
     {
       "name": "Glimpse the Future",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m14/glimpse_the_future.rs",
       "set": "m14"
     },
@@ -148394,8 +148394,8 @@
     {
       "name": "Grim Return",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m14/grim_return.rs",
       "set": "m14"
     },
@@ -148418,24 +148418,24 @@
     {
       "name": "Illusionary Armor",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m14/illusionary_armor.rs",
       "set": "m14"
     },
     {
       "name": "Imposing Sovereign",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m14/imposing_sovereign.rs",
       "set": "m14"
     },
     {
       "name": "Indestructibility",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m14/indestructibility.rs",
       "set": "m14"
     },
@@ -148450,16 +148450,16 @@
     {
       "name": "Jace's Mindseeker",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m14/jace_s_mindseeker.rs",
       "set": "m14"
     },
     {
       "name": "Jace, Memory Adept",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m14/jace_memory_adept.rs",
       "set": "m14"
     },
@@ -148482,16 +148482,16 @@
     {
       "name": "Lifebane Zombie",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m14/lifebane_zombie.rs",
       "set": "m14"
     },
     {
       "name": "Liliana of the Dark Realms",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m14/liliana_of_the_dark_realms.rs",
       "set": "m14"
     },
@@ -148522,16 +148522,16 @@
     {
       "name": "Merfolk Spy",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m14/merfolk_spy.rs",
       "set": "m14"
     },
     {
       "name": "Molten Birth",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m14/molten_birth.rs",
       "set": "m14"
     },
@@ -148554,32 +148554,32 @@
     {
       "name": "Ogre Battledriver",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m14/ogre_battledriver.rs",
       "set": "m14"
     },
     {
       "name": "Opportunity",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m14/opportunity.rs",
       "set": "m14"
     },
     {
       "name": "Path of Bravery",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m14/path_of_bravery.rs",
       "set": "m14"
     },
     {
       "name": "Pay No Heed",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m14/pay_no_heed.rs",
       "set": "m14"
     },
@@ -148594,8 +148594,8 @@
     {
       "name": "Quicken",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m14/quicken.rs",
       "set": "m14"
     },
@@ -148626,8 +148626,8 @@
     {
       "name": "Sanguine Bond",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m14/sanguine_bond.rs",
       "set": "m14"
     },
@@ -148642,64 +148642,64 @@
     {
       "name": "Scourge of Valkas",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m14/scourge_of_valkas.rs",
       "set": "m14"
     },
     {
       "name": "Seraph of the Sword",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m14/seraph_of_the_sword.rs",
       "set": "m14"
     },
     {
       "name": "Shadowborn Apostle",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m14/shadowborn_apostle.rs",
       "set": "m14"
     },
     {
       "name": "Shadowborn Demon",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m14/shadowborn_demon.rs",
       "set": "m14"
     },
     {
       "name": "Shiv's Embrace",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m14/shiv_s_embrace.rs",
       "set": "m14"
     },
     {
       "name": "Silence",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m14/silence.rs",
       "set": "m14"
     },
     {
       "name": "Steelform Sliver",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m14/steelform_sliver.rs",
       "set": "m14"
     },
     {
       "name": "Stonehorn Chanter",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m14/stonehorn_chanter.rs",
       "set": "m14"
     },
@@ -148722,8 +148722,8 @@
     {
       "name": "Tenacious Dead",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m14/tenacious_dead.rs",
       "set": "m14"
     },
@@ -148738,8 +148738,8 @@
     {
       "name": "Tidebinder Mage",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m14/tidebinder_mage.rs",
       "set": "m14"
     },
@@ -148754,8 +148754,8 @@
     {
       "name": "Traumatize",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m14/traumatize.rs",
       "set": "m14"
     },
@@ -148770,8 +148770,8 @@
     {
       "name": "Vampire Warlord",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m14/vampire_warlord.rs",
       "set": "m14"
     },
@@ -148802,24 +148802,24 @@
     {
       "name": "Wall of Swords",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m14/wall_of_swords.rs",
       "set": "m14"
     },
     {
       "name": "Water Servant",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m14/water_servant.rs",
       "set": "m14"
     },
     {
       "name": "Wild Ricochet",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m14/wild_ricochet.rs",
       "set": "m14"
     },
@@ -148842,16 +148842,16 @@
     {
       "name": "Xathrid Necromancer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m14/xathrid_necromancer.rs",
       "set": "m14"
     },
     {
       "name": "Young Pyromancer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m14/young_pyromancer.rs",
       "set": "m14"
     }

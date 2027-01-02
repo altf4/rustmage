@@ -46,5 +46,8 @@
     "response_sha256": "b8e711163952f71ae4610e75478c1f0e975820f0f7c746c0af37545198a2e780",
     "oracle_text_sha256": "79e0b49db50ea6ae4b63269aad0c7c8509ed926265c4572e30d61ec62f2f69f0"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m14_white_blue_library_cards::glimpse_privately_takes_one_of_three_and_sends_only_the_rest_to_the_graveyard"
+  ]
 }

@@ -9,7 +9,7 @@ use crate::{
 };
 use Player::{P0 as P, P1 as Q};
 use Zone::{Battlefield, Exile, Graveyard, Hand};
-use rustmage_core::{cards::*, engine::*};
+use rustmage_core::engine::*;
 
 #[test]
 fn grim_return_requires_this_turn_and_this_graveyard_arrival_and_can_steal_the_victim() {

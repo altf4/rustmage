@@ -1,8 +1,8 @@
 //! Deterministic Magic 2014 games with card outcomes verified from player observations.
 use rustmage::*;
-use rustmage_core::cards::colors;
+use rustmage_core::cards::{CastFilter, colors};
 use serde_json::{Value, json};
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 #[path = "support/complete_games.rs"]
 mod complete_games;
@@ -168,6 +168,7 @@ impl<'a> Resolution<'a> {
                 }
                 assert_eq!(from.hand_count + 2, to.hand_count);
                 assert_eq!(from.library_count, to.library_count + 2);
+                assert_eq!(from.cards_drawn_this_turn + 2, to.cards_drawn_this_turn);
                 (
                     DRAW,
                     json!({"hand":[from.hand_count,to.hand_count],"library":[from.library_count,to.library_count]}),
@@ -186,6 +187,12 @@ impl<'a> Resolution<'a> {
             let opponent = player.other().index();
             assert!(grant.granted);
             assert_eq!(grant.recipient, self.source);
+            let attacker = exact(self.before, self.source)?;
+            assert!(attacker.attacking && attacker.has_subtype("Sliver"));
+            assert_eq!(
+                self.after.players[opponent].damage_received_this_turn,
+                self.before.players[opponent].damage_received_this_turn + 1
+            );
             let lost = self.before.players[opponent].life - self.after.players[opponent].life;
             assert_eq!(lost, 1);
             return Some((
@@ -217,32 +224,60 @@ impl<'a> Resolution<'a> {
                 }
                 (THUNE, json!({"creatures":gained}))
             }
-            "Sporemound" => (SPORES, self.tokens("Saproling", 1)?),
+            "Sporemound" => {
+                let land = exact(self.before, self.packet.entering_object?)?;
+                assert_eq!(land.controller, player);
+                assert!(
+                    land.zone == Zone::Battlefield && land.card.is_land() && land.entered_this_turn
+                );
+                (
+                    SPORES,
+                    json!({"land":land.reference, "effect":self.tokens("Saproling", 1)?}),
+                )
+            }
             "Young Pyromancer" => {
-                let spell = self.after.stack.iter().find(|item| {
-                    item.kind == StackKind::Spell
-                        && item.controller == player
-                        && self.before.stack.iter().any(|old| old.id == item.id)
-                })?;
+                let spell = self
+                    .after
+                    .stack
+                    .iter()
+                    .rev()
+                    .find(|item| item.kind == StackKind::Spell)?;
+                let (_, card) = spell.source_identity()?;
+                if spell.is_copy
+                    || spell.controller != player
+                    || !CastFilter::InstantSorcery.matches(card)
+                    || !self.before.stack.iter().any(|old| old.id == spell.id)
+                {
+                    return None;
+                }
                 (
                     PYROMANCER,
-                    json!({"spell":spell.id,"effect":self.tokens("Elemental",1)?}),
+                    json!({"spell":spell.id,"name":card.name(),"effect":self.tokens("Elemental",1)?}),
                 )
             }
             _ => return None,
         })
     }
 
-    fn outcome(&self) -> Option<(&'static str, Value)> {
+    fn outcome(&self, payments: &mut BTreeMap<u64, ObjectRef>) -> Option<(&'static str, Value)> {
         match self.packet.kind {
             StackKind::Spell => self.spell(),
             StackKind::TriggeredAbility { .. } => self.triggered(),
-            StackKind::ActivatedAbility { .. } if self.name == "Bubbling Cauldron" => {
+            StackKind::ActivatedAbility { ability } if self.name == "Bubbling Cauldron" => {
+                let paid = payments
+                    .remove(&self.packet.id)
+                    .expect("Cauldron sacrifice");
                 let seat = self.packet.controller.index();
                 let old = self.before.players[seat].life;
                 let new = self.after.players[seat].life;
                 assert_eq!(new, old + 4);
-                Some((CAULDRON, json!({"life":[old,new]})))
+                let foe = self.packet.controller.other().index();
+                let drained = self.before.players[foe].life - self.after.players[foe].life;
+                assert_eq!(drained, if ability == 1 { 4 } else { 0 });
+                Some((
+                    CAULDRON,
+                    json!({"ability":ability, "sacrifice":paid, "life":[old,new], "drained":drained}),
+                ))
             }
             _ => None,
         }
@@ -252,11 +287,47 @@ impl<'a> Resolution<'a> {
 #[derive(Default)]
 struct CoreSet {
     seen: BTreeSet<&'static str>,
+    cauldron_payments: BTreeMap<u64, ObjectRef>,
     receipts: Vec<Value>,
     mulligans: [u8; 2],
 }
 
 impl CoreSet {
+    // A Newt death trigger can resolve between payment and life gain.
+    // Keep the exact sacrifice tied to the activated ability on the stack.
+    fn record_payment(&mut self, before: &Observation, after: &Observation) {
+        for packet in &after.stack {
+            let StackKind::ActivatedAbility { ability } = packet.kind else {
+                continue;
+            };
+            if packet.is_copy
+                || before.stack.iter().any(|item| item.id == packet.id)
+                || !packet
+                    .source_identity()
+                    .is_some_and(|(_, card)| card.name() == "Bubbling Cauldron")
+            {
+                continue;
+            }
+            let seat = packet.controller.index();
+            assert_eq!(
+                after.players[seat].permanents_sacrificed_this_turn,
+                before.players[seat].permanents_sacrificed_this_turn + 1
+            );
+            let mut gone = creatures(before, packet.controller)
+                .filter(|o| exact(after, o.reference).is_none());
+            let paid = gone.next().expect("creature left as a cost");
+            assert!(gone.next().is_none());
+            if ability == 1 {
+                assert_eq!(paid.name, "Festering Newt");
+            }
+            assert!(
+                self.cauldron_payments
+                    .insert(packet.id, paid.reference)
+                    .is_none()
+            );
+        }
+    }
+
     fn note(
         &mut self,
         coverage: &mut Coverage,
@@ -481,24 +552,26 @@ impl Mechanics for CoreSet {
         }
         if let Some(outcome) = after.outcome {
             assert!(after.actor.is_none() && after.actions.is_empty());
-            // These decks can win by life loss or an empty-library draw.
-            // No concessions, poison or alternate win conditions are used.
-            let can_lose = |player: Player| {
-                let state = &after.players[player.index()];
-                state.life <= 0 || state.library_count == 0
-            };
+            // Check the actual terminal reason for this fixed schedule.
+            let lost = |player: Player| after.players[player.index()].life <= 0;
             match outcome {
                 Outcome::Winner(winner) => {
-                    assert!(after.players[winner.index()].life > 0);
-                    assert!(can_lose(winner.other()));
+                    assert!(!lost(winner));
+                    assert!(
+                        lost(winner.other()),
+                        "unexpected finish at {:?} on turn {} after {action:?}",
+                        after.step,
+                        after.turn
+                    );
                 }
-                Outcome::Draw => assert!(can_lose(Player::P0) && can_lose(Player::P1)),
+                Outcome::Draw => assert!(lost(Player::P0) && lost(Player::P1)),
             }
         }
+        self.record_payment(before, after);
         self.entering_aura(coverage, before, after);
         self.granted_mana(coverage, before, after, action);
         if let Some(result) = Resolution::completed(before, after, action)
-            && let Some((event, details)) = result.outcome()
+            && let Some((event, details)) = result.outcome(&mut self.cauldron_payments)
         {
             self.note(
                 coverage,

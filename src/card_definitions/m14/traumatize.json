@@ -46,5 +46,8 @@
     "response_sha256": "b8e711163952f71ae4610e75478c1f0e975820f0f7c746c0af37545198a2e780",
     "oracle_text_sha256": "cec9ba797b422026c6c529d01ba928f2654eff76f726e8d5656e7a5a094a9dd9"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m14_white_blue_library_cards::traumatize_rounds_down_after_an_opportunity_changes_the_library_size"
+  ]
 }

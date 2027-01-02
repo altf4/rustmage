@@ -106,5 +106,8 @@
     "response_sha256": "b8e711163952f71ae4610e75478c1f0e975820f0f7c746c0af37545198a2e780",
     "oracle_text_sha256": "f408068c62225cd1f48f13d02c3288725b64caec0f11522d44779a9143e0d057"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m14_white_blue_library_cards::mindseeker_casts_only_one_of_the_five_milled_cards_and_only_during_resolution"
+  ]
 }

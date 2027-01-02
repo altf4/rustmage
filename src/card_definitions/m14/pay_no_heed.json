@@ -41,5 +41,9 @@
     "response_sha256": "b8e711163952f71ae4610e75478c1f0e975820f0f7c746c0af37545198a2e780",
     "oracle_text_sha256": "5db7ed8da5a0afab6f48fdd6a53b7467f8f7e0bde1081d13e702d94f1998095c"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m14_white_blue_magic_cards::pay_no_heed_prevents_a_chosen_hexproof_attacker_but_not_the_other_attacker",
+    "m14_white_blue_magic_cards::choosing_a_spell_in_response_prevents_that_hit_only"
+  ]
 }

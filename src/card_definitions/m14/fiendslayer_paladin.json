@@ -111,5 +111,8 @@
     "response_sha256": "b8e711163952f71ae4610e75478c1f0e975820f0f7c746c0af37545198a2e780",
     "oracle_text_sha256": "76e68fdf96e8c100985ae23a07a2c71b31abae1f4029c27198ec2203f0588fac"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m14_white_blue_magic_cards::paladin_excludes_only_opposing_black_or_red_spells_and_hits_first_with_lifelink"
+  ]
 }

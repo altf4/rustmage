@@ -83,6 +83,7 @@
   },
   "complete": true,
   "rules_tests": [
+    "m14_green_library_cards::horde_reveals_the_top_without_granting_land_plays_or_free_mana",
     "m14_green_growth_cards::savage_summoning_protects_itself_and_the_next_horde_cast_through_a_counterspell"
   ]
 }

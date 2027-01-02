@@ -96,5 +96,8 @@
     "response_sha256": "b8e711163952f71ae4610e75478c1f0e975820f0f7c746c0af37545198a2e780",
     "oracle_text_sha256": "f25b128f56ee98f74940661de4d1c65216736f93ca1d030d26515d08488fc63b"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m14_white_blue_magic_cards::quicken_draws_first_then_allows_only_the_next_sorcery_to_be_cast_off_turn"
+  ]
 }

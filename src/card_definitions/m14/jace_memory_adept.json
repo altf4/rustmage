@@ -86,5 +86,9 @@
     "response_sha256": "b8e711163952f71ae4610e75478c1f0e975820f0f7c746c0af37545198a2e780",
     "oracle_text_sha256": "a4a3f6a25e58aebcd644869400b172f0ba69e3be8d508f1156d12e6c1cf615f3"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m14_white_blue_library_cards::jace_draws_before_self_mill_and_can_mill_ten_of_either_library",
+    "m14_white_blue_library_cards::jace_can_choose_neither_either_or_both_and_simultaneous_empty_draws_tie"
+  ]
 }

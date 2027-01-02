@@ -61,5 +61,8 @@
     "response_sha256": "b8e711163952f71ae4610e75478c1f0e975820f0f7c746c0af37545198a2e780",
     "oracle_text_sha256": "ac7eed0ffcd9233d9c6d2b7dde0aa255e68ae8de7ee7b45750ca5338b999b15f"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m14_white_blue_magic_cards::brave_the_elements_freezes_the_current_friendly_white_creatures_on_resolution"
+  ]
 }

@@ -71,5 +71,8 @@
     "response_sha256": "b8e711163952f71ae4610e75478c1f0e975820f0f7c746c0af37545198a2e780",
     "oracle_text_sha256": "cd9d1f522791042b2d0f475b8753158ac8d6dc70219119c65f3263182ad1954e"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m14_white_blue_magic_cards::silence_leaves_earlier_spells_responses_activations_and_land_plays_intact"
+  ]
 }
