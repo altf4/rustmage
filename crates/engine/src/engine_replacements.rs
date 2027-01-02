@@ -6668,6 +6668,9 @@ impl Game {
         if group.amount == 0 {
             return;
         }
+        // A printed token description changes in layer three. Copying a token
+        // instead uses its copiable values without another substitution.
+        let recipe = recipe.or_else(|| item.words().token_recipe(group.token));
         let mut recipients = self.program_players(players, item);
         let Some(first) = recipients.next() else {
             return;
@@ -6934,17 +6937,28 @@ impl Game {
     }
 
     pub(super) fn stage_fixed_token_batch(&mut self, player: Player, groups: &[TokenGroupView]) {
+        let words = self
+            .state
+            .resolving
+            .as_ref()
+            .map_or_else(TextChanges::default, |r| r.item.words());
         let groups: Vec<_> = groups
             .iter()
             .copied()
             .filter(|group| group.amount > 0)
             .collect();
+        let mut recipes = legality_work::table(None, groups.len());
+        if !words.is_empty() {
+            for (recipe, group) in recipes.iter_mut().zip(&groups) {
+                *recipe = words.token_recipe(group.token);
+            }
+        }
         self.stage_copy_token_batch(TokenBatch {
             first_this_turn: None,
             optional: None,
             offered: None,
             frozen: None,
-            recipes: legality_work::table(None, groups.len()).into(),
+            recipes: recipes.into(),
             player,
             original_player: player,
             groups: groups.into(),

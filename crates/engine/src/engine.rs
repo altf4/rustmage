@@ -1832,6 +1832,9 @@ pub(crate) struct SourceTargetLki {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 pub struct StackSourceView {
+    /// Rules text frozen when this instance of the ability was created (CR 113.7a).
+    #[serde(skip_serializing_if = "TextChanges::is_empty")]
+    pub text_changes: TextChanges,
     pub id: CardId,
     pub object: ObjectRef,
     pub card: Card,

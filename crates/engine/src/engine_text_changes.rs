@@ -89,6 +89,29 @@ impl TextChanges {
         self.lands != WordMap::default()
     }
 
+    /// The caller supplies an already typed subtype field, never a card name.
+    pub(super) fn subtype(self, subtype: &'static str) -> &'static str {
+        if self.changes_lands()
+            && let Some(kind) = BasicLandType::ALL.into_iter().find(|k| k.name() == subtype)
+        {
+            return self.land_type(kind).name();
+        }
+        subtype
+    }
+
+    pub(super) fn token_recipe(self, token: Card) -> Option<CopyRecipe> {
+        if self.colors == WordMap::default() {
+            return None;
+        }
+        let original = token.colors();
+        let colors = self.colors(original);
+        (colors != original).then(|| {
+            let mut recipe = CopyRecipe::new(token);
+            recipe.color_override = Some(colors);
+            recipe
+        })
+    }
+
     pub(super) fn keywords(self, original: Keywords) -> Keywords {
         if self.colors == WordMap::default() {
             return original;
@@ -135,6 +158,14 @@ pub(super) fn visit_substitutions(emit: &mut dyn FnMut(Action) -> bool) -> bool 
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
+    pub(super) fn text_at(&self, object: ObjectRef) -> TextChanges {
+        self.state
+            .objects
+            .get(object.card as usize)
+            .filter(|current| current.generation == object.generation)
+            .map_or_else(TextChanges::default, |current| current.text_changes)
+    }
+
     pub(super) fn apply_text_change(&mut self, action: Action) -> Result<(), Error> {
         let Pending::ResolutionTextChange { recipient, .. } = self.state.pending else {
             return Err(Error::InvalidState("text change choice"));
@@ -154,5 +185,13 @@ impl Game {
         }
         self.refresh_copy_grant_availability();
         Ok(())
+    }
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+impl SpellView {
+    pub(super) fn words(&self) -> TextChanges {
+        self.source
+            .map_or_else(TextChanges::default, |source| source.text_changes)
     }
 }

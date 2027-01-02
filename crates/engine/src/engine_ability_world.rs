@@ -2904,7 +2904,7 @@ pub(super) trait CharacteristicWorld {
             }
             LiveStatRecipients::AttachedOfColor(color) => {
                 self.attachment_link(source, self.reference(id))
-                    && self.colors(id) & (1 << color.index()) != 0
+                    && self.colors(id) & (1 << provider.text_changes.color(color).index()) != 0
             }
             LiveStatRecipients::Attached => provider.attached_to == Some(self.reference(id)),
             LiveStatRecipients::CreaturesAttackingYou => {
@@ -2914,7 +2914,7 @@ pub(super) trait CharacteristicWorld {
                 provider.attached_to_player == Some(target.controller)
             }
             LiveStatRecipients::ColoredCreatures(color) => {
-                self.colors(id) & (1 << color.index()) != 0
+                self.colors(id) & (1 << provider.text_changes.color(color).index()) != 0
             }
             LiveStatRecipients::EnchantedCreaturesYouControl => {
                 target.controller == provider.controller && self.enchanted(id)
@@ -2947,7 +2947,7 @@ pub(super) trait CharacteristicWorld {
             LiveStatRecipients::OtherColoredCreaturesYouControl(color) => {
                 target.controller == provider.controller
                     && self.reference(id) != source
-                    && self.colors(id) & (1 << color.index()) != 0
+                    && self.colors(id) & (1 << provider.text_changes.color(color).index()) != 0
             }
             LiveStatRecipients::ChosenColorCreaturesYouControl => {
                 target.controller == provider.controller

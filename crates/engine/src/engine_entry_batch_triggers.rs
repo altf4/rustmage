@@ -698,17 +698,23 @@ impl Game {
                 (kinds == 0 || entered.kinds & kinds != 0)
                     && tokens.is_none_or(|tokens| entered.is_token() == tokens)
                     && (subtypes.is_empty()
-                        || subtypes.iter().any(|subtype| entered.has_subtype(subtype)))
+                        || subtypes.iter().any(|subtype| {
+                            entered.has_subtype(source.text_changes.subtype(subtype))
+                        }))
             }
             EntryPredicate::CreatureNamed(name) => {
                 entered.is_creature() && crate::card_names::same_name(entered.name(), name)
             }
             EntryPredicate::CreatureWithColor(color) => {
-                entered.is_creature() && entered.colors & (1 << color.index()) != 0
+                entered.is_creature()
+                    && entered.colors & (1 << source.text_changes.color(color).index()) != 0
             }
             EntryPredicate::ColorlessCreature => entered.is_creature() && entered.colors == 0,
             EntryPredicate::CreatureWithKeyword(keyword) => {
-                entered.is_creature() && entered.keywords.contains(keyword)
+                entered.is_creature()
+                    && entered
+                        .keywords
+                        .contains(source.text_changes.keywords(keyword))
             }
             EntryPredicate::CreatureWithCounter(kind) => {
                 entered.is_creature() && entered.counters.get(kind) != 0
@@ -751,7 +757,8 @@ impl Game {
                 entered.is_creature() && entered.power <= i128::from(maximum)
             }
             EntryPredicate::KindOrSubtype { kinds, subtype } => {
-                entered.kinds & kinds != 0 || entered.has_subtype(subtype)
+                entered.kinds & kinds != 0
+                    || entered.has_subtype(source.text_changes.subtype(subtype))
             }
             EntryPredicate::NoncreatureNonland => entered.kinds & (1 | 2) == 0,
         }

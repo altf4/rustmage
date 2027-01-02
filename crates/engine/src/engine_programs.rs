@@ -2955,6 +2955,13 @@ impl Game {
         let id = self.next_stack_id();
         self.state.pending_triggers.push(SpellView {
             source: Some(StackSourceView {
+                text_changes: if let Some(grant) = grant_context {
+                    self.text_at(grant.grantor)
+                } else if from_donor {
+                    TextChanges::default()
+                } else {
+                    source.text_changes
+                },
                 id: source.id,
                 object: source.reference,
                 card: source.card,
@@ -3258,6 +3265,10 @@ impl Game {
                 CastFilter::Targeted { filter, .. } | CastFilter::OnlyTargeted { filter, .. } => {
                     linear::Term::Refine(*filter)
                 }
+                CastFilter::Colors { filter, mask } => linear::Term::Require(
+                    card.colors() & source.text_changes.colors(mask) != 0,
+                    *filter,
+                ),
                 _ => f.clause(card, mana_value),
             },
             |filter| match filter {
@@ -15830,7 +15841,7 @@ impl Game {
                 }
                 Instruction::DamageForExcess(amount) => self.damage_for_excess(&item, amount),
                 Instruction::RetainManaColorThisTurn(color) => {
-                    self.retain_mana_color_until_cleanup(item.controller, color);
+                    self.retain_mana_color_until_cleanup(item.controller, item.words().color(color));
                 }
                 Instruction::DestroyDamagedPermanents => {
                     if let Some(recipients) = self.take_damaged_permanents() {
@@ -21295,7 +21306,7 @@ impl Game {
                     }
                 }
                 Instruction::SetFixedBasicLandTypeUntilCleanup(kind) => {
-                    self.choose_target_basic_land_type_until_cleanup(kind, true);
+                    self.choose_target_basic_land_type_until_cleanup(item.words().land_type(kind), true);
                 }
                 Instruction::SetTargetBasicLandTypeUntilCleanup
                 | Instruction::AddTargetBasicLandTypeUntilCleanup => {
@@ -21309,17 +21320,17 @@ impl Game {
                     self.grant_all_basic_land_types_until_cleanup(&item);
                 }
                 Instruction::AddBasicLandType { subject, kind } => {
-                    self.add_basic_land_type(&item, subject, kind, None);
+                    self.add_basic_land_type(&item, subject, item.words().land_type(kind), None);
                 }
                 Instruction::SetFixedBasicLandType(kind) => {
-                    self.apply_target_basic_land_type(kind, true, false);
+                    self.apply_target_basic_land_type(item.words().land_type(kind), true, false);
                 }
                 Instruction::AddBasicLandTypeWhileCounter {
                     subject,
                     kind,
                     counter,
                 } => {
-                    self.add_basic_land_type(&item, subject, kind, Some(counter));
+                    self.add_basic_land_type(&item, subject, item.words().land_type(kind), Some(counter));
                 }
                 Instruction::SetCreatureTypes { subject, types } => {
                     self.set_creature_types(&item, subject, types);
@@ -21612,6 +21623,7 @@ impl Game {
                     }
                 }
                 Instruction::GrantKeywords { subject, keywords } => {
+                    let keywords = item.words().keywords(keywords);
                     let ids = self.permanent_subjects(&item, subject);
                     self.grant_keyword_effects(
                         &ids,

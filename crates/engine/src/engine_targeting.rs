@@ -1797,6 +1797,7 @@ struct TargetCandidate<'a> {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy)]
 struct TargetSourceCharacteristics<'a> {
+    text_changes: TextChanges,
     reference: ObjectRef,
     source_move: Option<&'a TriggerSourceMoveView>,
     snapshot: Option<&'a DamageFacts>,
@@ -1824,6 +1825,7 @@ struct TargetSourceCharacteristics<'a> {
 impl<'a> TargetSourceCharacteristics<'a> {
     fn for_spell(reference: ObjectRef, definition: Card) -> Self {
         Self {
+            text_changes: TextChanges::default(),
             reference,
             source_move: None,
             snapshot: None,
@@ -1863,6 +1865,7 @@ impl<'a> TargetSourceCharacteristics<'a> {
             .or_rollback("target source characteristics require an object source");
         Self {
             reference: source.object,
+            text_changes: source.text_changes,
             source_move: item.source_move.as_deref(),
             snapshot: Some(&source.facts),
             target_lki: source.target_lki,
@@ -4598,6 +4601,8 @@ impl Game {
                 .map(|_| world.object(id))
         };
         let characteristics = || characteristic_query::CharacteristicQuery::in_world(world);
+        let words =
+            || qualification.map_or_else(|| self.text_at(source), |facts| facts.text_changes);
         let has_subtype = |id, subtype| world.subtypes(id).has(world.definition(id), subtype);
         match rule {
             TargetRule::Union(_) => unreachable!(),
@@ -5291,23 +5296,27 @@ impl Game {
                         let stats = characteristics().stats(id);
                         stats.power != stats.toughness
                     }
-                    TargetPredicate::Colors(mask) => world.colors(id) & mask != 0,
-                    TargetPredicate::WithoutColors(mask) => world.colors(id) & mask == 0,
+                    TargetPredicate::Colors(mask) => world.colors(id) & words().colors(mask) != 0,
+                    TargetPredicate::WithoutColors(mask) => {
+                        world.colors(id) & words().colors(mask) == 0
+                    }
                     TargetPredicate::ColorCount(count) => count.matches(world.colors(id)),
-                    TargetPredicate::Keyword(keyword) => {
-                        world.effective_keywords(id).contains(keyword)
-                    }
-                    TargetPredicate::AnyKeyword(keywords) => {
-                        world.effective_keywords(id).intersects(keywords)
-                    }
-                    TargetPredicate::WithoutKeyword(keyword) => {
-                        !world.effective_keywords(id).contains(keyword)
-                    }
+                    TargetPredicate::Keyword(keyword) => world
+                        .effective_keywords(id)
+                        .contains(words().keywords(keyword)),
+                    TargetPredicate::AnyKeyword(keywords) => world
+                        .effective_keywords(id)
+                        .intersects(words().keywords(keywords)),
+                    TargetPredicate::WithoutKeyword(keyword) => !world
+                        .effective_keywords(id)
+                        .contains(words().keywords(keyword)),
                     TargetPredicate::HasToxic => characteristics().toxic_value(id) != 0,
                     TargetPredicate::WithoutKinds(kinds) => world.kinds(id) & kinds == 0,
-                    TargetPredicate::WithoutSubtype(subtype) => !has_subtype(id, subtype),
+                    TargetPredicate::WithoutSubtype(subtype) => {
+                        !has_subtype(id, words().subtype(subtype))
+                    }
                     TargetPredicate::Token => object.is_token(),
-                    TargetPredicate::Subtype(subtype) => has_subtype(id, subtype),
+                    TargetPredicate::Subtype(subtype) => has_subtype(id, words().subtype(subtype)),
                     TargetPredicate::Legendary => world.legendary(id),
                     TargetPredicate::Historic => world.historic(id),
                     TargetPredicate::Snow => world.snow(id),
@@ -5943,6 +5952,7 @@ impl Game {
         }
         SpellView {
             source: Some(StackSourceView {
+                text_changes: TextChanges::default(),
                 id: card,
                 object,
                 card: self.state.objects[card as usize].card,

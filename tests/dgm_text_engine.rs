@@ -11,6 +11,14 @@ use rustmage_core::{
 };
 
 fn rules() -> fixture_rules::Guard {
+    const EMITTER: CardRules = CardRules {
+        effect: Effect::Creature(2, 1),
+        activated: &[ActivatedAbility::tap(&[Instruction::create_tokens(
+            Card::from_catalogue_id(10915),
+            1,
+        )])],
+        ..CardRules::EMPTY
+    };
     const WORDS: CardRules = CardRules {
         effect: Effect::Spell(
             TargetPlan::Single(TargetSpec::one(TargetRule::PERMANENT)),
@@ -28,6 +36,7 @@ fn rules() -> fixture_rules::Guard {
         ..CardRules::EMPTY
     };
     fixture_rules::activate(&[
+        (Card::from_name("Goblin Piker").unwrap(), &EMITTER),
         (Card::from_name("Shock").unwrap(), &WORDS),
         (Card::from_name("Lightning Strike").unwrap(), &TYPE),
     ])
@@ -46,6 +55,113 @@ fn change(g: &mut Game, id: CardId) {
             recipient: g.object_ref(id)
         }
     );
+}
+
+#[test]
+fn a_text_change_on_a_spell_observer_affects_each_word_in_its_own_domain() {
+    let _rules = rules();
+    let mut g = scenario(P);
+    let staff = put(&mut g, P, "Staff of the Mind Magus", Zone::Battlefield);
+    change(&mut g, staff);
+    branch(
+        &mut g,
+        Action::ReplaceLandWord {
+            from: BasicLandType::Island,
+            to: BasicLandType::Swamp,
+        },
+    );
+    change(&mut g, staff);
+    branch(
+        &mut g,
+        Action::ReplaceColorWord {
+            from: ChoiceColor::Blue,
+            to: ChoiceColor::Green,
+        },
+    );
+    assert_eq!(g.state.players[0].life, 20);
+    let island = put(&mut g, P, "Island", Zone::Hand);
+    let swamp = put(&mut g, P, "Swamp", Zone::Hand);
+    let mut other = g.clone();
+    act(&mut other, Action::PlayLand { card: island });
+    assert!(other.state.stack.is_empty());
+    act(&mut g, Action::PlayLand { card: swamp });
+    settle(&mut g);
+    assert_eq!(g.state.players[0].life, 21);
+    let blue = put(&mut g, P, "Wind Drake", Zone::Hand);
+    cast(&mut g, blue, None);
+    settle(&mut g);
+    assert_eq!(g.state.players[0].life, 21);
+    let bear = put(&mut g, P, "Grizzly Bears", Zone::Hand);
+    cast(&mut g, bear, None);
+    settle(&mut g);
+    assert_eq!(g.state.players[0].life, 22);
+}
+
+#[test]
+fn a_colored_token_uses_the_abilitys_words_even_after_its_source_leaves() {
+    use ChoiceColor::*;
+    let _rules = rules();
+    let mut g = scenario(P);
+    let source = put(&mut g, P, "Goblin Piker", Zone::Battlefield);
+    change(&mut g, source);
+    branch(
+        &mut g,
+        Action::ReplaceColorWord {
+            from: Red,
+            to: Blue,
+        },
+    );
+    assert_eq!(g.object_view(source).colors, colors::RED);
+    crate::flows::announce_activation(&mut g, source, 0);
+    if matches!(g.state.pending, Pending::PayCosts { .. }) {
+        pay(&mut g);
+    }
+    g.move_object(source, Zone::Graveyard);
+    settle(&mut g);
+    let ids = crate::flows::tokens(&g, P, Card::from_catalogue_id(10915));
+    assert_eq!(ids.len(), 1);
+    let token = ids[0];
+    assert_eq!(g.object_view(token).colors, colors::BLUE);
+    assert_eq!(stats(&g, token), (1, 1));
+    assert!(g.has_subtype(token, "Elemental"));
+    g.state.step = Step::Cleanup;
+    g.finish_cleanup();
+    assert_eq!(g.object_view(token).colors, colors::BLUE);
+}
+
+#[test]
+fn continuous_bonuses_and_activation_targets_share_the_word_but_mana_symbols_do_not() {
+    let _rules = rules();
+    let mut g = scenario(P);
+    let source = put(&mut g, P, "Paragon of Eternal Wilds", Zone::Battlefield);
+    let green = put(&mut g, P, "Grizzly Bears", Zone::Battlefield);
+    let blue = put(&mut g, P, "Wind Drake", Zone::Battlefield);
+    assert_eq!(stats(&g, green), (3, 3));
+    change(&mut g, source);
+    branch(
+        &mut g,
+        Action::ReplaceColorWord {
+            from: ChoiceColor::Green,
+            to: ChoiceColor::Blue,
+        },
+    );
+    assert_eq!(stats(&g, green), (2, 2));
+    assert_eq!(stats(&g, blue), (3, 3));
+    g.state.players[0].mana = [0, 0, 0, 0, 1, 0];
+    crate::flows::announce_activation(&mut g, source, 0);
+    reject(
+        &mut g,
+        Action::ChooseTarget {
+            target: Target::Card(green),
+        },
+    );
+    aim(&mut g, Target::Card(blue));
+    pay(&mut g);
+    assert_eq!(g.state.players[0].mana, [0; 6]);
+    g.move_object(source, Zone::Graveyard);
+    settle(&mut g);
+    assert_eq!(stats(&g, blue), (2, 2));
+    assert!(g.keywords(blue).contains(Keywords::TRAMPLE));
 }
 
 #[test]

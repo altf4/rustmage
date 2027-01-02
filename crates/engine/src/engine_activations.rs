@@ -1334,6 +1334,7 @@ impl Game {
         let facts = self.damage_facts(card);
         let mut item = SpellView {
             source: Some(StackSourceView {
+                text_changes: self.state.objects[card as usize].text_changes,
                 id: card,
                 object: self.object_ref(card),
                 card: self.state.objects[card as usize].card,
