@@ -211,7 +211,7 @@ impl Game {
                 }
             }
         }
-        let recipe = self.recipe_with_triggers(CopyRecipe::new(token), templates);
+        let recipe = self.recipe_with_triggers(item.described_token(token), templates);
         self.stage_copy_creation(item.controller, recipe, 1);
     }
 }

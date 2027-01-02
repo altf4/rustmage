@@ -14739,7 +14739,14 @@ impl Game {
                         .moved_count
                         == Some(1)
                     {
-                        self.create_tokens(item.controller, token, 1, false);
+                        self.stage_described_tokens(
+                            item.controller,
+                            item.words(),
+                            token,
+                            1,
+                            false,
+                            replacements::TokenCompletion::None,
+                        );
                     }
                 }
                 Instruction::MayBlightCopyAttacking => {

@@ -2495,9 +2495,10 @@ pub(super) trait CharacteristicWorld {
                             && fragment
                                 .controlled_subtype_mana_template(definition, provider != id)
                                 .is_some_and(|(subtype, _)| {
-                                    subtypes
-                                        .get_or_insert_with(|| self.subtypes(id))
-                                        .has(self.definition(id), subtype)
+                                    subtypes.get_or_insert_with(|| self.subtypes(id)).has(
+                                        self.definition(id),
+                                        source.text_changes.subtype(subtype),
+                                    )
                                 })
                     })
             });
