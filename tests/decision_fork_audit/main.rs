@@ -45,6 +45,9 @@ mod combat;
 mod components;
 mod counters;
 mod departures;
+mod dgm_combat;
+mod dgm_draw;
+mod dgm_fuse;
 mod dom_black_red;
 mod dom_blue_gold;
 mod dom_green;
@@ -488,6 +491,27 @@ fn akh_search_window_forks() {
     let mut audit = Audit::default();
     akh_search::exercise(&mut audit);
     audit.check(&[K::EffectSearch]);
+}
+
+#[test]
+fn dgm_draw_replacements() {
+    let mut audit = Audit::default();
+    dgm_draw::exercise(&mut audit);
+    audit.check(&[K::MiracleReveal]);
+}
+
+#[test]
+fn dgm_fuse_casts() {
+    let mut audit = Audit::default();
+    dgm_fuse::exercise(&mut audit);
+    audit.check(&[K::Priority, K::Targets, K::PayCosts, K::ResolutionCasts]);
+}
+
+#[test]
+fn dgm_combat_requirements() {
+    let mut audit = Audit::default();
+    dgm_combat::exercise(&mut audit);
+    audit.check(&[K::Targets, K::Attackers, K::Blockers]);
 }
 
 #[test]
