@@ -3429,6 +3429,11 @@ impl Game {
                             && event.source.reference != source
                             && event.source.facts.has_color(color)
                     }
+                    ReplacementSpec::ControlledColorSpellOrPlaneswalkerDamagePlus { color, .. } => {
+                        event.source.controller == object.controller
+                            && event.source.facts.has_color(color)
+                            && event.source.facts.instant_sorcery_spell_or_planeswalker()
+                    }
                     ReplacementSpec::NoncombatDamageToOpponentAtLeastSourcePower { color } => {
                         !event.combat
                             && event.target == Target::Player(object.controller.other())
@@ -4320,6 +4325,7 @@ impl Game {
             | ReplacementSpec::SpellDamageToOpponentPlus(amount)
             | ReplacementSpec::NoncombatDamageToOpponentPlus(amount)
             | ReplacementSpec::OtherControlledColorDamagePlus { amount, .. }
+            | ReplacementSpec::ControlledColorSpellOrPlaneswalkerDamagePlus { amount, .. }
             | ReplacementSpec::ControlledSubtypeDamagePlus { amount, .. }
             | ReplacementSpec::ControlledColorOrKindDamageToOpponentPlus { amount, .. }
             | ReplacementSpec::ConditionalNoncombatDamageToOpponentPlus { amount, .. }

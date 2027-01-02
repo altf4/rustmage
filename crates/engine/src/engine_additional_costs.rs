@@ -664,6 +664,7 @@ impl Game {
             o.is_token(),
             is_source,
             o.dealt_damage_this_turn(),
+            || name,
             colors,
             legendary,
             suspected,

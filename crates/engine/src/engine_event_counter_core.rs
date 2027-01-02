@@ -152,7 +152,7 @@ impl Game {
         }
     }
 
-    pub(super) fn controlled_spell_player_or_battle_damage_triggers(
+    pub(super) fn controlled_spell_or_planeswalker_damage_triggers(
         &mut self,
         events: &[DamageEvent],
     ) {
@@ -162,14 +162,9 @@ impl Game {
         // A prevention effect or a delayed trigger can deal damage using
         // a spell that resolved earlier (CR 615.5, 603.7d). Use the actual
         // damage dealer, even when a different spell is resolving.
-        let mut hits = std::collections::BTreeMap::<_, u128>::new();
+        let mut hits = std::collections::BTreeMap::new();
         for event in events.iter().filter(|event| {
-            !event.combat
-                && event.amount > 0
-                && event.source.facts.spell
-                && event.source.facts.kinds
-                    & (crate::cards::INSTANT_KIND | crate::cards::SORCERY_KIND)
-                    != 0
+            event.amount > 0 && event.source.facts.instant_sorcery_spell_or_planeswalker()
         }) {
             let Some(recipient) = self.damage_recipient(event.target, BATTLE_KIND) else {
                 continue;
@@ -178,25 +173,35 @@ impl Game {
             if recipient == DamageRecipient::Player(controller) {
                 continue;
             }
-            let amount = hits
+            let (amount, _) = hits
                 .entry((controller, event.source.reference, recipient))
-                .or_default();
+                .or_insert((0u128, event));
             *amount = amount
                 .checked_add(event.amount as u128)
-                .capacity("spell damage amount exhausted");
+                .capacity("damage amount exhausted");
         }
         if hits.is_empty() {
             return;
         }
         for (observer, grant) in self.indexed_trigger_sources(&self.state.damage_sources) {
             for (index, ability) in observer.trigger_templates_from(grant.as_ref()) {
-                let opponents_only = match ability.condition.event() {
-                    TriggerCondition::ControlledInstantSorceryDamagesOpponentOrBattle => false,
-                    TriggerCondition::ControlledInstantSorceryDamagesOpponent => true,
+                let (opponents_only, color) = match ability.condition.event() {
+                    TriggerCondition::ControlledInstantSorceryDamagesOpponentOrBattle => {
+                        (false, None)
+                    }
+                    TriggerCondition::ControlledInstantSorceryDamagesOpponent => (true, None),
+                    TriggerCondition::ControlledColorSpellOrPlaneswalkerDamagesOpponent(color) => {
+                        (true, Some(color))
+                    }
                     _ => continue,
                 };
-                for (&(controller, dealer, recipient), &amount) in &hits {
+                for (&(controller, dealer, recipient), &(amount, event)) in &hits {
+                    let matches_dealer = match color {
+                        Some(color) => event.source.facts.has_color(color),
+                        None => !event.combat && event.source.facts.instant_or_sorcery_spell(),
+                    };
                     if observer.controller != controller
+                        || !matches_dealer
                         || opponents_only && matches!(recipient, DamageRecipient::Permanent(_))
                         || !self.queue_trigger_from(&observer, index, grant.map(Box::new))
                     {
@@ -225,7 +230,7 @@ impl Game {
                                 dealer: Some(dealer),
                                 player,
                                 amount,
-                                combat: false,
+                                combat: event.combat,
                             });
                         }
                         DamageRecipient::Permanent(object) => {

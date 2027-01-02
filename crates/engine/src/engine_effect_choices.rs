@@ -1862,6 +1862,7 @@ impl Game {
             o.is_token(),
             choice.source == object,
             o.dealt_damage_this_turn(),
+            || self.object_name(object.card),
             || ability_world::CharacteristicWorld::colors(self, object.card),
             || ability_world::CharacteristicWorld::legendary(self, object.card),
             || self.is_suspected(object.card),

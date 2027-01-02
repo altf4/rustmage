@@ -170,6 +170,7 @@ impl Game {
                         | TriggerCondition::ControlledSpellDealsDamage
                         | TriggerCondition::ControlledInstantSorceryDamagesOpponent
                         | TriggerCondition::ControlledInstantSorceryDamagesOpponentOrBattle
+                        | TriggerCondition::ControlledColorSpellOrPlaneswalkerDamagesOpponent(_)
                 )
         }) {
             self.state.damage_sources.push(id);
@@ -544,6 +545,7 @@ impl Game {
                     | TriggerCondition::ControlledSpellDealsDamage
                     | TriggerCondition::ControlledInstantSorceryDamagesOpponent
                     | TriggerCondition::ControlledInstantSorceryDamagesOpponentOrBattle
+                    | TriggerCondition::ControlledColorSpellOrPlaneswalkerDamagesOpponent(_)
                     | TriggerCondition::ControlledCombatDamageCohort(_)
                     | TriggerCondition::ControlledCreatureCombatDamagesPlaneswalker
                     | TriggerCondition::ControlledDeathtouchCreatureDamagesPlaneswalker
