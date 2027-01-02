@@ -638,9 +638,9 @@ fn tagged_mana_copy_triggers_use_the_ordinary_order_and_checked_classification()
     let mut slotless = copy_trigger.clone();
     slotless.kind = StackKind::TriggeredAbility { ability: u16::MAX };
     assert!(!slotless.observes_trigger());
-    assert!(!game.caused_by_own_attack(
+    assert!(!Game::caused_by_own_attack(
         &slotless,
-        game.object_ref(goggles),
+        &game.object_view(goggles),
         &AttackDeclaration {
             card: goggles,
             defender: Some(CombatDefender::Player(p.other())),
