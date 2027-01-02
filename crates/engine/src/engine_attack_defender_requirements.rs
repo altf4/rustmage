@@ -129,21 +129,19 @@ pub(super) struct SpecificAttackRoutes {
 }
 
 pub(super) fn maximum_specific_attack_matching(
-    attackers: Vec<SpecificAttackRoutes>,
+    mut attackers: Vec<SpecificAttackRoutes>,
     fixed_count: usize,
     fixed_score: usize,
     minimum_count: usize,
     fixed_can_finish: bool,
     qualifying_bonus: usize,
 ) -> Option<usize> {
-    assert!(attackers.len() <= COMBATANTS);
-    let mut slots = BTreeMap::new();
+    assert!(attackers.len() <= 2 * COMBATANTS);
     let mut best = fixed_can_finish.then_some(fixed_score);
-    for attacker in &attackers {
-        for &(walker, _) in &attacker.shared {
-            let slot = slots.len();
-            slots.entry(walker).or_insert(slot);
-        }
+    legality_work::charge(attackers.len());
+    // Score singleton routes before allocating the graph. Only attackers
+    // that can participate together consume assignment or defender slots.
+    attackers.retain(|attacker| {
         if attacker.alone {
             best = best
                 .max(attacker.battle)
@@ -156,19 +154,41 @@ pub(super) fn maximum_specific_attack_matching(
                         .max(),
                 );
         }
+        !attacker.only_alone
+    });
+    assert!(attackers.len() <= COMBATANTS);
+    let mut slots = BTreeMap::new();
+    for attacker in &attackers {
+        for &(walker, _) in &attacker.shared {
+            let slot = slots.len();
+            slots.entry(walker).or_insert(slot);
+        }
     }
     assert!(slots.len() <= COMBATANTS);
+    if slots.is_empty() {
+        // Without competing slots every available teammate can join.
+        // A free player or walker route earns at least the battle score
+        // and may satisfy the one shared defender requirement as well.
+        let mut count = fixed_count;
+        let mut score = fixed_score;
+        let mut qualifies = false;
+        for attacker in attackers {
+            if let Some(points) = attacker.independent.or(attacker.battle) {
+                count += 1;
+                score += points;
+                qualifies |= attacker.independent.is_some();
+            }
+        }
+        return best.max(
+            (count >= minimum_count).then_some(score + qualifying_bonus * usize::from(qualifies)),
+        );
+    }
     let attacker_count = attackers.len();
     let first_slot = 1 + attacker_count;
     let qualifying = first_slot + slots.len();
     let destination = qualifying + 1;
     let mut assignments = AttackAssignments::new(destination + 1);
     for (index, attacker) in attackers.into_iter().enumerate() {
-        // Its single best route has already competed above. It cannot
-        // supply a companion or improve a fixed multi-attacker declaration.
-        if attacker.only_alone {
-            continue;
-        }
         let node = index + 1;
         assignments.add(0, node, 1, 0);
         if let Some(score) = attacker.battle {

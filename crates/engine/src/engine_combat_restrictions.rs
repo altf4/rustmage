@@ -19,7 +19,7 @@ pub(super) struct StaticCombatRequirements {
     defending_creatures: Vec<CardId>,
     company: linear::IdSet,
     needs_company: [bool; 2],
-    only_alone: linear::IdSet,
+    pub(super) only_alone: linear::IdSet,
     has_only_alone: [bool; 2],
     required_types: [std::collections::BTreeSet<&'static str>; 2],
     needs_enchantment: linear::IdSet,
@@ -499,8 +499,19 @@ fn attack_tax(fragment: &crate::cards::StaticAbilityFragment) -> Option<(u32, St
 const DEFENDERS: usize = 8;
 const COMBATANTS: usize = 64;
 
+// All routes in a single immutable declaration menu share the same
+// uncommitted alternatives. Paid routes still depend on the proposed pair.
+#[derive(Default)]
+pub(super) struct AttackAlternatives {
+    inventory: std::cell::OnceCell<SpecificAttackInventory>,
+    taxed: std::cell::OnceCell<bool>,
+    defender_requirements: std::cell::OnceCell<usize>,
+    free_score: std::cell::OnceCell<Option<usize>>,
+}
+
 struct SpecificAttackInventory {
     attackers: Vec<CardId>,
+    first_exclusive: usize,
     walkers: Vec<(ObjectRef, bool)>,
     battles: Vec<ObjectRef>,
     complete: bool,
@@ -1486,8 +1497,11 @@ impl Game {
                 required_attackers.insert(linear::identity(Some(self.object_ref(id))));
             }
         }
-        let mut preferred_attackers = Vec::new();
-        let mut other_attackers = Vec::new();
+        // A creature that attacks only alone competes for the best single
+        // score, never for a slot in a simultaneous assignment. Bound each
+        // search separately so neither kind can crowd the other out.
+        let mut preferred_attackers = [Vec::new(), Vec::new()];
+        let mut other_attackers = [Vec::new(), Vec::new()];
         let mut preferred_defenders = Vec::new();
         let mut other_defenders = Vec::new();
         let mut overflowed = false;
@@ -1506,10 +1520,11 @@ impl Game {
                 && eligible(id)
                 && restrictions.permits_defender(id, actor.other())
             {
+                let exclusive = usize::from(restrictions.only_alone.contains(id));
                 let candidates = if required_attackers.contains(linear::identity(Some(reference))) {
-                    &mut preferred_attackers
+                    &mut preferred_attackers[exclusive]
                 } else {
-                    &mut other_attackers
+                    &mut other_attackers[exclusive]
                 };
                 push_attack_candidate(candidates, id, &mut overflowed);
             }
@@ -1533,15 +1548,18 @@ impl Game {
                 );
             }
         }
-        let complete = !overflowed
-            && preferred_attackers.len() + other_attackers.len() <= COMBATANTS
-            && preferred_defenders.len() + other_defenders.len() <= COMBATANTS;
+        let first_exclusive =
+            (preferred_attackers[0].len() + other_attackers[0].len()).min(COMBATANTS);
+        let mut attackers = Vec::new();
+        for (preferred, others) in preferred_attackers.into_iter().zip(other_attackers) {
+            overflowed |= preferred.len() + others.len() > COMBATANTS;
+            attackers.extend(preferred.into_iter().chain(others).take(COMBATANTS));
+        }
+        let complete =
+            !overflowed && preferred_defenders.len() + other_defenders.len() <= COMBATANTS;
         let mut inventory = SpecificAttackInventory {
-            attackers: preferred_attackers
-                .into_iter()
-                .chain(other_attackers)
-                .take(COMBATANTS)
-                .collect(),
+            attackers,
+            first_exclusive,
             walkers: Vec::new(),
             battles: Vec::new(),
             complete,
@@ -1560,6 +1578,29 @@ impl Game {
             }
         }
         inventory
+    }
+
+    /// Reserve part of the existing suggestion budget for each search.
+    /// The caller still emits in battlefield order. A declaration in
+    /// progress can only add creatures that attack with others.
+    pub(super) fn reserved_attack_candidates(
+        &self,
+        actor: Player,
+        alternatives: &AttackAlternatives,
+    ) -> linear::IdSet {
+        let mut reserved = linear::IdSet::default();
+        if self.has_exclusive_attacker(actor) && self.state.selected_attackers.is_empty() {
+            let inventory = alternatives
+                .inventory
+                .get_or_init(|| self.specific_attack_inventory(actor, &[]));
+            let (group, exclusive) = inventory.attackers.split_at(inventory.first_exclusive);
+            for candidates in [group, exclusive] {
+                for &card in candidates.iter().take(combat_menu::CLASSES / 2) {
+                    reserved.insert(card);
+                }
+            }
+        }
+        reserved
     }
 
     /// Prove a better declaration by adding or reassigning one exact walker
@@ -1757,9 +1798,16 @@ impl Game {
         let player_preference = self.player_attack_preference(actor);
         let mut specific = std::collections::BTreeMap::<ObjectRef, _>::new();
         let mut slots = std::collections::BTreeMap::new();
+        let candidates = inventory.map_or(&[][..], |rows| {
+            if fixed.is_empty() {
+                rows.attackers.as_slice()
+            } else {
+                &rows.attackers[..rows.first_exclusive]
+            }
+        });
         if let Some(inventory) = inventory {
             slots.extend(inventory.walkers.iter().copied());
-            let candidates = linear::IdSet::cards(&inventory.attackers);
+            let candidates = linear::IdSet::cards(candidates);
             for row in self.active_planeswalker_attack_requirements() {
                 if candidates.contains(u128::from(row.attacker.card))
                     && self.object_ref(row.attacker.card) == row.attacker
@@ -1788,11 +1836,7 @@ impl Game {
             .into_iter()
             .flatten()
             .chain(all_controlled)
-            .chain(
-                inventory
-                    .into_iter()
-                    .flat_map(|rows| rows.attackers.iter().copied()),
-            )
+            .chain(candidates.iter().copied())
             .filter_map(|id| {
                 let count = self.attack_requirement_count::<{ usize::MAX }>(id);
                 let player_count = self.player_attack_requirement_count(id);
@@ -1845,8 +1889,8 @@ impl Game {
                 (walkers, battles)
             });
         let (player_cost, walker_cost) = self.attack_controller_taxes(actor.other());
-        if let Some(inventory) = inventory {
-            legality_work::product(inventory.attackers.len(), walkers.len() + battles.len());
+        if inventory.is_some() {
+            legality_work::product(candidates.len(), walkers.len() + battles.len());
             let qualifying_bonus = defender_requirements - fixed_defender;
             let mut routes = Vec::new();
             let player = CombatDefender::Player(actor.other());
@@ -2073,6 +2117,7 @@ impl Game {
         actor: Player,
         card: CardId,
         defender: CombatDefender,
+        alternatives: &AttackAlternatives,
     ) -> bool {
         let mut chosen = self.state.selected_attackers.clone();
         chosen.push(Attacker {
@@ -2126,34 +2171,45 @@ impl Game {
                     probe == COMBATANTS || self.can_declare_attacker(actor, i as CardId)
                 });
         }
-        let taxed = self.has_attack_tax_provider();
-        let inventory =
-            (specific || taxed_company).then(|| self.specific_attack_inventory(actor, &[]));
-        if inventory.as_ref().is_some_and(|rows| !rows.complete) {
-            if exclusive.only_alone.contains(card) {
-                // This choice *is* the whole declaration. Its exact score
-                // can beat an incomplete inventory that omits this source.
-                let requirement = self.defender_attack_requirements(actor);
-                let submitted = self.attack_requirement_score(actor, &chosen)
-                    + requirement * usize::from(Self::attacks_player_or_planeswalker(&chosen));
-                return (!taxed || self.attackers_fundable(actor, &chosen))
-                    && self
-                        .maximum_attack_requirements(
-                            actor,
-                            if taxed { &[] } else { &chosen },
-                            false,
-                            true,
-                            requirement,
-                            inventory.as_ref(),
-                        )
-                        .is_none_or(|best| best <= submitted);
-            }
+        let taxed = *alternatives
+            .taxed
+            .get_or_init(|| self.has_attack_tax_provider());
+        let inventory = (specific || taxed_company).then(|| {
+            alternatives
+                .inventory
+                .get_or_init(|| self.specific_attack_inventory(actor, &[]))
+        });
+        let partial = inventory.is_some_and(|rows| !rows.complete);
+        let defender_requirements = *alternatives
+            .defender_requirements
+            .get_or_init(|| self.defender_attack_requirements(actor));
+        let free_score = || {
+            *alternatives.free_score.get_or_init(|| {
+                self.maximum_attack_requirements(
+                    actor,
+                    &[],
+                    false,
+                    true,
+                    defender_requirements,
+                    inventory,
+                )
+            })
+        };
+        if exclusive.only_alone.contains(card) && (!taxed || partial) {
+            // A singleton is already the whole declaration. Score the
+            // exact proposed route even if a bounded search omitted it.
+            let submitted = self.attack_requirement_score(actor, &chosen)
+                + defender_requirements
+                    * usize::from(Self::attacks_player_or_planeswalker(&chosen));
+            return (!taxed || self.attackers_fundable(actor, &chosen))
+                && free_score().is_none_or(|best| best <= submitted);
+        }
+        if partial {
             // The bounded alternatives cannot disprove an extension of
             // this partial declaration. Finish still checks its full score,
             // company and payment after the player's other selections.
             return !taxed || !company || self.attackers_fundable(actor, &chosen);
         }
-        let defender_requirements = self.defender_attack_requirements(actor);
         if !taxed
             && company
             && defender_requirements == 0
@@ -2170,20 +2226,23 @@ impl Game {
             return true;
         }
         let declarable_score = |chosen: &[Attacker], extending| {
+            if !extending && !taxed && specific {
+                return free_score();
+            }
             self.maximum_attack_requirements(
                 actor,
                 chosen,
                 extending,
                 true,
                 defender_requirements,
-                inventory.as_ref(),
+                inventory,
             )
         };
         if taxed && !company {
             // Company needs one other legal attacker. An exact requirement
             // can make both the companion's identity and their defender matter.
             let mut routes = vec![CombatDefender::Player(actor.other())];
-            if let Some(inventory) = &inventory {
+            if let Some(inventory) = inventory {
                 routes.extend(
                     inventory
                         .battles
@@ -2195,20 +2254,15 @@ impl Game {
                     let route = CombatDefender::Planeswalker(walker);
                     (defender != route || !limited).then_some(route)
                 }));
-                legality_work::product(inventory.attackers.len(), routes.len());
+                legality_work::product(inventory.first_exclusive, routes.len());
                 let (player_cost, walker_cost) = self.attack_controller_taxes(actor.other());
                 let required_with_free_companion = std::cell::OnceCell::new();
                 // The same pair must satisfy requirements and leave enough
                 // untapped mana sources to pay its actual attack tax.
-                return inventory
-                    .attackers
+                return inventory.attackers[..inventory.first_exclusive]
                     .iter()
                     .copied()
-                    .filter(|&other| {
-                        other != card
-                            && !exclusive.only_alone.contains(other)
-                            && self.can_declare_attacker(actor, other)
-                    })
+                    .filter(|&other| other != card && self.can_declare_attacker(actor, other))
                     .any(|other| {
                         routes.iter().copied().any(|route| {
                             if !self.can_attack_defender(other, route) {
@@ -2466,12 +2520,24 @@ impl Game {
                     .map(|&(walker, limited)| (CombatDefender::Planeswalker(walker), limited)),
             )
             .collect::<Vec<_>>();
-        legality_work::product(inventory.attackers.len(), routes.len());
+        // A competing free singleton was already scored by maximum(&[]).
+        // A paid singleton can change routes, but cannot add a teammate.
+        let candidates = match chosen {
+            [sole]
+                if ability_evaluation::static_combat_requirements(self)
+                    .only_alone
+                    .contains(sole.card) =>
+            {
+                std::slice::from_ref(&sole.card)
+            }
+            _ => &inventory.attackers[..inventory.first_exclusive],
+        };
+        legality_work::product(candidates.len(), routes.len());
         let mut probes = 0;
         let mut grouped = Vec::new();
         let mut retaining_paid = 1usize;
         let mut allowing_omissions = 1usize;
-        for &card in &inventory.attackers {
+        for &card in candidates {
             let position = positions[card as usize];
             let paid_source = self.has_source_attack_cost(card);
             if position.is_none() && paid_source || !self.can_declare_attacker(actor, card) {

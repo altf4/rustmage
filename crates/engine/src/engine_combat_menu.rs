@@ -524,6 +524,12 @@ impl Game {
         let (battles, walkers) = self.attack_defenders(actor, proposed, plain);
         let restrictions = (named.is_none() && self.manual_combat())
             .then(|| ability_evaluation::static_combat_requirements(self));
+        let alternatives = combat_restrictions::AttackAlternatives::default();
+        let reserved = restrictions
+            .as_ref()
+            .map(|_| self.reserved_attack_candidates(actor, &alternatives))
+            .filter(|ids| ids.len() != 0);
+        let mut remaining = reserved.as_ref().map_or(0, linear::IdSet::len);
         let mut attackers = Groups::default();
         let mut rows: Vec<Vec<CombatDefender>> = Vec::new();
         let mut extra = 0;
@@ -535,15 +541,24 @@ impl Game {
                 || object.zone != Zone::Battlefield
                 || object.controller != actor
                 || object.tapped
-                || restrictions
-                    .as_ref()
-                    .is_some_and(|rules| !rules.permits_defender(card, actor.other()))
-                || named.is_none() && !self.combat_candidate(card, 1, plain, &mut extra)
+                || restrictions.as_ref().is_some_and(|rules| {
+                    !rules.permits_defender(card, actor.other())
+                        || !s.selected_attackers.is_empty() && rules.only_alone.contains(card)
+                })
             {
                 continue;
             }
-            let Some(index) = attackers.insert(s, card, plain && !check_completion && !check_tax)
-            else {
+            if reserved.as_ref().is_some_and(|ids| ids.contains(card)) {
+                remaining -= 1;
+            } else if named.is_none() && !self.combat_candidate(card, 1, plain, &mut extra) {
+                continue;
+            }
+            let Some(index) = attackers.insert_with_reserve(
+                s,
+                card,
+                plain && !check_completion && !check_tax,
+                remaining,
+            ) else {
                 continue;
             };
             if index == rows.len() {
@@ -563,7 +578,7 @@ impl Game {
                             continue;
                         }
                         let allowed = if check_completion {
-                            self.attack_choice_extendable(actor, card, target)
+                            self.attack_choice_extendable(actor, card, target, &alternatives)
                         } else if check_tax {
                             let class = match target {
                                 CombatDefender::Player(_) => 0,
