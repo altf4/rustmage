@@ -66,5 +66,9 @@
     "response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
     "oracle_text_sha256": "1f8ddc7f34eb3d287f06e2800c118e3710c8574c813ea8fea8f13993a703514c"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "dgm_first_creatures_cards::exava_can_decline_unleash_to_block_or_take_the_counter_and_attack",
+    "dgm_first_creatures_cards::korozda_gorgon_spends_the_last_haste_counter_before_the_target_can_respond"
+  ]
 }

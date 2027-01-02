@@ -56,5 +56,8 @@
     "response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
     "oracle_text_sha256": "46981467c7916ac8e5ccc8c826eb60fa9454f5ae60666701f44494d5f7365e30"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "dgm_first_creatures_cards::ascended_lawmage_takes_friendly_growth_but_evades_shock_and_ground_blockers"
+  ]
 }

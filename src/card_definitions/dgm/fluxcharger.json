@@ -71,5 +71,9 @@
     "response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
     "oracle_text_sha256": "f4f832bf68e13a94515033231b70a226bc279c04ccc93e787653f9a63ae7edfb"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "dgm_first_creatures_cards::fluxcharger_switches_after_other_modifiers_and_can_switch_back_or_decline",
+    "dgm_first_creatures_cards::opposing_shock_leaves_damage_that_can_kill_fluxcharger_before_its_spell_resolves"
+  ]
 }
