@@ -18,6 +18,7 @@ pub(super) struct StaticCombatRequirements {
     against_player: linear::IdMap<usize>,
     combat_locks: linear::IdSet,
     attack_locks: linear::IdSet,
+    pub(super) aura_protection: linear::IdMap<u8>,
     attached: linear::IdMap<usize>,
     attached_blocks: linear::IdMap<usize>,
     attached_lures: linear::IdMap<usize>,
@@ -52,6 +53,7 @@ impl StaticCombatRequirements {
         use ability_world::CharacteristicWorld;
         let mut rules = Self::default();
         let mut wanted_lands = 0u8;
+        let mut aura_controllers = [false; 2];
         if let Some(combat) = &game.state.combat_rules {
             for &object in &combat.must_attack_this_combat {
                 *rules.individual.entry(linear::identity(Some(object))) += 1;
@@ -121,6 +123,7 @@ impl StaticCombatRequirements {
                     matches!(
                         f,
                         F::ControlledCreaturesAttackEachCombat
+                            | F::AuraEnchantedCantAttackController
                             | F::ControlledAttackWithoutDefender
                             | F::ControlledModifiedAttackWithoutDefender
                             | F::ControlledSubtypeAttacksEachCombat(_)
@@ -142,6 +145,9 @@ impl StaticCombatRequirements {
                         continue;
                     }
                     match *fragment {
+                        F::AuraEnchantedCantAttackController => {
+                            aura_controllers[controller] = true;
+                        }
                         F::ControlledAttackWithoutDefender => {
                             rules.defender_permission[controller] = true;
                         }
@@ -289,6 +295,25 @@ impl StaticCombatRequirements {
                     if wanted_lands & !*found & bit != 0 && game.has_subtype(id, kind.name()) {
                         *found |= bit;
                     }
+                }
+            }
+        }
+        // Only Auras controlled by a player with a live restriction
+        // protect that player and their planeswalkers. Keep the full
+        // reference so a re-entered creature cannot inherit the edge.
+        if aura_controllers != [false; 2] {
+            for &id in legality_work::rows(&game.state.attachment_sources) {
+                let aura = &game.state.objects[id as usize];
+                let seat = aura.controller.index();
+                if aura_controllers[seat]
+                    && aura.zone == Zone::Battlefield
+                    && let Some(enchanted) = aura.attached_to
+                    && query.kinds(id) & crate::cards::ENCHANTMENT_KIND != 0
+                    && game.has_subtype(id, "Aura")
+                {
+                    *rules
+                        .aura_protection
+                        .entry(linear::identity(Some(enchanted))) |= 1 << seat;
                 }
             }
         }
