@@ -672,8 +672,8 @@ impl Game {
     ) -> bool {
         self.start_source_prevention_choice(None, None, color, all_recipients, false)
     }
-    pub(super) fn choose_turn_source_prevention(&mut self) -> bool {
-        self.start_source_prevention_choice(None, None, None, false, true)
+    pub(super) fn choose_turn_source_prevention(&mut self, all_recipients: bool) -> bool {
+        self.start_source_prevention_choice(None, None, None, all_recipients, true)
     }
     pub(super) fn choose_capped_source_prevention(
         &mut self,

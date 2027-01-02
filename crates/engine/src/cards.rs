@@ -7135,6 +7135,8 @@ pub enum Instruction {
     },
     /// Choose one exact source and prevent every hit on the controller this turn.
     PreventChosenSourceDamageToControllerThisTurn,
+    /// Choose a source on resolution and prevent all its damage this turn.
+    PreventChosenSourceDamageThisTurn,
     /// Prevent all hits from that source in its next simultaneous damage event.
     PreventNextSourceDamageToAll {
         color: ChoiceColor,
@@ -9174,6 +9176,13 @@ pub enum Instruction {
     },
     /// Reveal the targeted hand and exile one card meeting the mana-value floor.
     RevealTargetHandExileManaValueAtLeast(u64),
+    /// The controller chooses one card matching both masks from the revealed hand.
+    RevealTargetHandExileKindsOfColors {
+        kinds: u16,
+        colors: u8,
+    },
+    /// Publicly reveal one random card per indicated player, leaving it in hand.
+    RevealRandomHandCard(PlayerSet),
     /// Reveal the targeted hand. If a matching card is chosen, skip the fallback and discard it.
     RevealTargetHandMayDiscard {
         kinds: u16,

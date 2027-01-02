@@ -52,6 +52,10 @@ pub enum HandChoiceKind {
     ExileRevealedKinds {
         kinds: u16,
     },
+    ExileRevealedKindsOfColors {
+        kinds: u16,
+        colors: u8,
+    },
     ExileRevealedManaValueAtLeast(u64),
     /// A required choice from the revealed hand, with an exact source-linked return.
     ExileRevealedKindsUntilSourceLeaves {
@@ -919,6 +923,19 @@ impl Game {
         });
         true
     }
+    pub(super) fn reveal_random_hand_card(&mut self, player: Player) -> Option<CardId> {
+        let mut selected = Vec::new();
+        self.select_random_hand_cards(player, 1, &mut selected);
+        let card = selected.pop()?;
+        self.remember_public_hand(self.object_ref(card));
+        Some(card)
+    }
+
+    fn revealed_kind_color_matches(&self, id: CardId, kinds: u16, colors: u8) -> bool {
+        self.current_kinds(id) & kinds != 0
+            && ability_world::CharacteristicWorld::colors(self, id) & colors != 0
+    }
+
     pub(super) fn start_revealed_hand_kind_choice(
         &mut self,
         item: &SpellView,
@@ -944,7 +961,8 @@ impl Game {
                 (None, excluded)
             }
             HandChoiceKind::DiscardRevealedNonlegendaryNonland => (None, 2),
-            HandChoiceKind::ExileRevealedManaValueAtLeast(_) => (None, 0),
+            HandChoiceKind::ExileRevealedManaValueAtLeast(_)
+            | HandChoiceKind::ExileRevealedKindsOfColors { .. } => (None, 0),
             _ => unreachable!("revealed hand kind choice"),
         };
         let hand = self.exact_hand(victim);
@@ -976,6 +994,9 @@ impl Game {
             .filter(|r| {
                 if let HandChoiceKind::ExileRevealedManaValueAtLeast(minimum) = kind {
                     return self.object_mana_value(r.card) >= minimum;
+                }
+                if let HandChoiceKind::ExileRevealedKindsOfColors { kinds, colors } = kind {
+                    return self.revealed_kind_color_matches(r.card, kinds, colors);
                 }
                 let kinds = self.current_kinds(r.card);
                 kinds & excluded == 0
@@ -1195,6 +1216,9 @@ proposed.is_none_or(|a| matches!(a,Action::ChooseHandCard {object:Some(wanted)} 
             }
             HandChoiceKind::ExileRevealedManaValueAtLeast(minimum) => {
                 in_hand && self.object_mana_value(reference.card) >= minimum
+            }
+            HandChoiceKind::ExileRevealedKindsOfColors { kinds, colors } => {
+                in_hand && self.revealed_kind_color_matches(reference.card, kinds, colors)
             }
             HandChoiceKind::ExileRevealedExceptKindsUntilSourceLeaves { excluded } => {
                 in_hand && self.current_kinds(reference.card) & excluded == 0
@@ -1518,6 +1542,7 @@ proposed.is_none_or(|a| matches!(a,Action::ChooseHandCard {object:Some(wanted)} 
                     self.discard_batch_caused(&[object.card], None, Some(interaction.controller));
                 }
                 HandChoiceKind::ExileRevealedKinds { .. }
+                | HandChoiceKind::ExileRevealedKindsOfColors { .. }
                 | HandChoiceKind::ExileRevealedManaValueAtLeast(_)
                 | HandChoiceKind::ExileRevealedNonlandOrAnyGraveyardCard
                 | HandChoiceKind::ExileRevealedNonland => {

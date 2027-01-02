@@ -9011,20 +9011,20 @@ impl Game {
                 Instruction::DamageTargetAndTakeItsPowerDamage(amount) => {
                     self.damage_target_and_take_its_power_damage(&item, amount);
                 }
+                Instruction::RevealRandomHandCard(players) => {
+                    for player in self.program_players(players, &item) {
+                        let _ = self.reveal_random_hand_card(player);
+                    }
+                }
                 Instruction::DamageTargetAndControllerByRandomHandManaValue => {
                     if let Some(player) = item.targets.iter().find_map(|bound| {
                         let Target::Card(id) = bound.target else { return None };
                         (self.same_target_object(*bound) && self.on_battlefield(id))
                             .then(|| self.state.objects[id as usize].controller)
-                    }) {
-                        let mut selected = Vec::new();
-                        self.select_random_hand_cards(player, 1, &mut selected);
-                        if let Some(&card) = selected.first() {
-                            self.remember_public_hand(self.object_ref(card));
-                            let amount = i128::from(self.object_mana_value(card));
-                            if amount > 0 {
-                                self.damage_with_target_controller(&item, amount, amount);
-                            }
+                    }) && let Some(card) = self.reveal_random_hand_card(player) {
+                        let amount = i128::from(self.object_mana_value(card));
+                        if amount > 0 {
+                            self.damage_with_target_controller(&item, amount, amount);
                         }
                     }
                 }
@@ -9345,8 +9345,10 @@ impl Game {
                         return Ok(());
                     }
                 }
-                Instruction::PreventChosenSourceDamageToControllerThisTurn => {
-                    if self.choose_turn_source_prevention() {
+                Instruction::PreventChosenSourceDamageToControllerThisTurn
+                | Instruction::PreventChosenSourceDamageThisTurn => {
+                    let all = matches!(instruction, Instruction::PreventChosenSourceDamageThisTurn);
+                    if self.choose_turn_source_prevention(all) {
                         return Ok(());
                     }
                 }
@@ -13736,11 +13738,15 @@ impl Game {
                     }
                 }
                 Instruction::RevealTargetHandChoose { kinds, .. }
+                | Instruction::RevealTargetHandExileKindsOfColors { kinds, .. }
                 | Instruction::ExileFromRevealedHandAndGraveyard { kinds }
                 | Instruction::RevealTargetHandMayDiscard { kinds, .. } => {
                     let kind = match instruction {
                         Instruction::RevealTargetHandChoose { exile: true, .. } => {
                             hand_choices::HandChoiceKind::ExileRevealedKinds { kinds }
+                        }
+                        Instruction::RevealTargetHandExileKindsOfColors { colors, .. } => {
+                            hand_choices::HandChoiceKind::ExileRevealedKindsOfColors { kinds, colors }
                         }
                         Instruction::ExileFromRevealedHandAndGraveyard { .. } => {
                             hand_choices::HandChoiceKind::ExileHandThenGraveyard {
