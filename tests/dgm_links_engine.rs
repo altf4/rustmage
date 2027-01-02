@@ -334,6 +334,7 @@ fn cipher_cast_uses_hit_controller_after_bearer_departure_and_never_encodes_a_co
     let mut redirected = g.clone();
     let turtle = put(&mut redirected, Q, "Ancient Adamantoise", Zone::Battlefield);
     redirected.apply_damage_batch(&[combat_hit(&redirected, bearer, Q)]);
+    redirected.advance_replacements(true);
     assert_eq!(redirected.object_view(turtle).damage, 1);
     assert_eq!(redirected.state.players[Q.index()].life, 20);
     assert!(redirected.state.pending_triggers.is_empty());

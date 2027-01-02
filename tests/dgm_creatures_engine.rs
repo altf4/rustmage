@@ -205,11 +205,29 @@ fn evolve_rechecks_either_axis_and_uses_departure_stats_of_the_exact_entrant() {
     assert_eq!(g.state.stack.len(), 1);
     g.state.objects[entrant as usize].growth.toughness = -3;
     let mut old = g.clone();
+    let first = old.object_ref(entrant);
     old.move_object(entrant, Zone::Exile);
+    let mut absent = old.clone();
+    settle(&mut absent);
+    assert_eq!(absent.counter_count(source, CounterKind::PlusOne), 0);
+
+    // Returning as a 0/5 triggers evolve again. Only this new entry qualifies.
     old.move_object(entrant, Zone::Battlefield);
     assert_eq!(stats(&old, entrant), (0, 5));
+    old.prepare_triggers();
+    assert_eq!(old.state.stack.len(), 2);
+    assert_eq!(
+        old.state.stack[0].event_object.as_ref().unwrap().object,
+        first
+    );
+    assert_eq!(
+        old.state.stack[1].event_object.as_ref().unwrap().object,
+        old.object_ref(entrant)
+    );
+    passes(&mut old);
+    assert_eq!(old.counter_count(source, CounterKind::PlusOne), 1);
     settle(&mut old);
-    assert_eq!(old.counter_count(source, CounterKind::PlusOne), 0);
+    assert_eq!(old.counter_count(source, CounterKind::PlusOne), 1);
 
     g.state.objects[entrant as usize].growth.power = 3;
     let mut greater = g.clone();
@@ -375,6 +393,7 @@ fn creature_tokens_use_current_control_and_prevention_applies_to_the_entire_simu
     let mut swapped = g.clone();
     swapped.change_controller(swapped.object_ref(shield), Q);
     swapped.apply_damage_batch(&[hit(&swapped, enemy, ours), hit(&swapped, friend, theirs)]);
+    swapped.advance_replacements(true);
     assert_eq!(swapped.object_view(ours).damage, 1);
     assert_eq!(swapped.object_view(theirs).damage, 0);
     let mut cannot_prevent = g.clone();
@@ -382,6 +401,7 @@ fn creature_tokens_use_current_control_and_prevention_applies_to_the_entire_simu
         preventable: false,
         ..hit(&cannot_prevent, enemy, ours)
     }]);
+    cannot_prevent.advance_replacements(true);
     assert_eq!(cannot_prevent.object_view(ours).damage, 1);
 
     g.apply_damage_batch(&[
