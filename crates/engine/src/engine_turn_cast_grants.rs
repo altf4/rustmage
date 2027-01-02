@@ -704,7 +704,7 @@ impl Game {
         if object.is_token() {
             return false;
         }
-        for face in CastFace::choices(object.card) {
+        for face in object.cast_faces(player) {
             let Some(definition) = face.definition(object.card) else {
                 continue;
             };

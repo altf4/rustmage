@@ -2544,11 +2544,10 @@ impl Game {
             }
             let granted_harmonize = paid_graveyard
                 && self.has_graveyard_cast(player, object.card, GraveyardCastKind::Harmonize);
-            for face in CastFace::paid_choices(self.state.objects[object.card as usize].card) {
+            for face in self.state.objects[object.card as usize].paid_cast_faces(player) {
                 if free.siege_transformed && face != CastFace::Back {
                     continue;
                 }
-                let physical = self.state.objects[object.card as usize].card;
                 let definition = face.definition(physical);
                 let eligible = definition.is_some_and(|card| {
                     let kinds = self.spell_face_kinds_for(player, object, card);

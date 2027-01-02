@@ -381,12 +381,14 @@ impl RoomDoor {
     }
 }
 
-/// A castable half of an ordinary split card (CR 709.3).
+/// Which half or halves of a split card are cast (CR 709.3).
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum SplitHalf {
     Left,
     Right,
+    /// Both halves as one fused spell from the caster's hand.
+    Both,
 }
 
 /// The two spell definitions of one permanent split card. The root's printed
@@ -18960,6 +18962,15 @@ impl Card {
         authored::rules(self).and_then(|rules| rules.extras.split_faces)
     }
     #[doc(hidden)]
+    pub fn fuse_faces(self) -> Option<[Card; 2]> {
+        let extras = authored::extras(self);
+        if extras.fuse {
+            extras.split_faces
+        } else {
+            None
+        }
+    }
+    #[doc(hidden)]
     pub fn split_parent(self) -> Option<Card> {
         authored::rules(self).and_then(|rules| rules.extras.split_parent)
     }
@@ -20079,13 +20090,27 @@ impl Card {
         {
             return halves.into_iter().map(Card::fixed_mana_value).sum();
         }
-        let (colored, generic) = self.cost();
+        let ManaCost { colored, generic } = self.printed_mana_cost();
         u64::from(generic) + colored.into_iter().map(u64::from).sum::<u64>()
+    }
+    fn printed_mana_cost(self) -> ManaCost {
+        let definition = &generated::catalogue().definitions[self.0 as usize];
+        ManaCost {
+            colored: definition.colored,
+            generic: definition.generic,
+        }
     }
     #[doc(hidden)]
     pub fn cost(self) -> (Mana, u32) {
-        let definition = &generated::catalogue().definitions[self.0 as usize];
-        (definition.colored, definition.generic)
+        // CR 702.102c. Combine the two printed prices before any cost changes.
+        // Individual split spells already use the selected half's definition.
+        let cost = if let Some([left, right]) = self.fuse_faces() {
+            Self::add_mana_cost(left.printed_mana_cost(), right.printed_mana_cost())
+                .capacity("fused mana cost")
+        } else {
+            self.printed_mana_cost()
+        };
+        (cost.colored, cost.generic)
     }
     #[doc(hidden)]
     pub fn off_turn_spell_surcharge(self) -> u32 {
@@ -20353,12 +20378,9 @@ impl Card {
     }
     #[doc(hidden)]
     pub fn cost_options(self) -> ManaCostOptions {
-        let definition = &generated::catalogue().definitions[self.0 as usize];
+        let (colored, generic) = self.cost();
         ManaCost::options(
-            Some(ManaCost {
-                colored: definition.colored,
-                generic: definition.generic,
-            }),
+            Some(ManaCost { colored, generic }),
             generated::cost_alternatives(self),
         )
     }

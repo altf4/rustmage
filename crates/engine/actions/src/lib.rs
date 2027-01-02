@@ -28,6 +28,7 @@ pub enum CastFace {
     RoomRight,
     SplitLeft,
     SplitRight,
+    Fused,
     Prototype,
     /// An Aura spell, available only by choosing the bestow alternative.
     Bestow,
@@ -66,6 +67,7 @@ impl CastFace {
             Self::RoomRight => Some(card.room()?.halves[RoomDoor::Right.index()]),
             Self::SplitLeft => Some(card.split_faces()?[0]),
             Self::SplitRight => Some(card.split_faces()?[1]),
+            Self::Fused => card.fuse_faces().map(|_| card),
         }
     }
 
@@ -73,6 +75,7 @@ impl CastFace {
         match half {
             crate::cards::SplitHalf::Left => Self::SplitLeft,
             crate::cards::SplitHalf::Right => Self::SplitRight,
+            crate::cards::SplitHalf::Both => Self::Fused,
         }
     }
 
@@ -80,6 +83,7 @@ impl CastFace {
         match self {
             Self::SplitLeft => Some(crate::cards::SplitHalf::Left),
             Self::SplitRight => Some(crate::cards::SplitHalf::Right),
+            Self::Fused => Some(crate::cards::SplitHalf::Both),
             _ => None,
         }
     }

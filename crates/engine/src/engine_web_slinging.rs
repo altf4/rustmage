@@ -306,8 +306,9 @@ impl Game {
         if !object.is_card() || object.zone == Zone::Battlefield {
             return false;
         }
-        for (face, definition) in
-            CastFace::paid_choices(object.card).map(|face| (face, face.definition(object.card)))
+        for (face, definition) in object
+            .paid_cast_faces(actor)
+            .map(|face| (face, face.definition(object.card)))
         {
             let Some(definition) = definition.filter(|card| !card.is_land()) else {
                 continue;

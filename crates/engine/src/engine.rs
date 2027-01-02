@@ -8930,7 +8930,7 @@ impl Game {
                         && obj.zone == Zone::Hand
                         && (!free_hand_cast || obj.card.is_land())
                     {
-                        for face in CastFace::choices(obj.card) {
+                        for face in obj.cast_faces(actor) {
                             let definition = face.definition(obj.card);
                             let Some(definition) = definition else {
                                 continue;
@@ -8966,7 +8966,7 @@ impl Game {
                         && obj.zone == Zone::Hand
                         && obj.is_card()
                     {
-                        for face in CastFace::choices(obj.card) {
+                        for face in obj.cast_faces(actor) {
                             for flash_surcharge in [false, true] {
                                 if self.permitted_cast_available(
                                     actor,

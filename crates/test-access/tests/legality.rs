@@ -1875,6 +1875,40 @@ fn scan(root: &Path) -> BTreeSet<String> {
             "visit_graveyard_life_casts",
             "insert",
         ),
+        // Each offer appends at most one face from the exact object's origin.
+        // Individual halves and the fused face share the usual payment visitor.
+        ("engine.rs", "visit_unfiltered_actions", "cast_faces"),
+        (
+            "engine_cast_permissions.rs",
+            "visit_split_casts",
+            "cast_faces",
+        ),
+        (
+            "engine_cast_permissions.rs",
+            "visit_limited_free_casts",
+            "cast_faces",
+        ),
+        ("engine_cast_permissions.rs", "cast_faces", "fused_face"),
+        (
+            "engine_cast_permissions.rs",
+            "paid_cast_faces",
+            "fused_face",
+        ),
+        (
+            "engine_cast_origins.rs",
+            "visit_resolution_casts",
+            "paid_cast_faces",
+        ),
+        (
+            "engine_turn_cast_grants.rs",
+            "visit_turn_free_casts",
+            "cast_faces",
+        ),
+        (
+            "engine_web_slinging.rs",
+            "visit_paid_cast_alternatives",
+            "paid_cast_faces",
+        ),
         // The priority helpers run before the per-card loop. Checking a
         // Forest must not enumerate unrelated grants and graveyard cards.
         (
