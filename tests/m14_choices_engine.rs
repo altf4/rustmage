@@ -60,6 +60,38 @@ fn hit(g: &mut Game, source: DamageSource, targets: &[Target], preventable: bool
 }
 
 #[test]
+fn a_waiting_death_ability_exposes_the_departed_spell_as_a_source() {
+    let _fixture = fixture_rules::activate(&[(Card::Shock, &SHIELD)]);
+    let mut g = scenario(P);
+    let body = put(&mut g, Q, "Hill Giant", Battlefield);
+    let blood = put(&mut g, P, "Searing Blood", Hand);
+    let shield = put(&mut g, P, "Shock", Hand);
+    let finish = put(&mut g, P, "Lightning Strike", Hand);
+    cast(&mut g, blood, Some(Target::Card(body)));
+    let source = g.object_ref(blood);
+    settle(&mut g);
+    assert_eq!(g.object_view(body).damage, 2);
+    assert_eq!(g.object_view(blood).zone, Graveyard);
+    let later = g.object_ref(blood);
+    assert_ne!(source, later);
+    let mut control = g.clone();
+    cast(&mut control, finish, Some(Target::Card(body)));
+    settle(&mut control);
+    assert_eq!(control.state.players[1].life, 17);
+    cast(&mut g, shield, None);
+    passes(&mut g);
+    reject(&mut g, Action::ChooseDamageSource { source: later });
+    let choice = Action::ChooseDamageSource { source };
+    assert!(g.legal_actions().contains(&choice));
+    branch(&mut g, choice);
+    settle(&mut g);
+    cast(&mut g, finish, Some(Target::Card(body)));
+    settle(&mut g);
+    assert_eq!(g.object_view(body).zone, Graveyard);
+    assert_eq!(g.state.players[1].life, 20);
+}
+
+#[test]
 fn turn_shield_follows_a_permanent_spell_and_prevents_every_recipient_until_cleanup() {
     let _fixture = fixture_rules::activate(&[(Card::Shock, &SHIELD)]);
     let mut g = scenario(P);

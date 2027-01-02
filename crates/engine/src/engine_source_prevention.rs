@@ -519,6 +519,12 @@ impl Game {
             }
         }
         // Waiting delayed triggered abilities, including departed exact sources.
+        if let Some(manifest) = &self.state.manifest {
+            for death in &manifest.deaths {
+                objects.push(death.object);
+                collect_packet(&death.source, &mut objects, &mut stack_objects);
+            }
+        }
         for item in self
             .state
             .delayed_artifact_copies

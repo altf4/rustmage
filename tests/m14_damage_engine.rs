@@ -163,8 +163,17 @@ fn a_departed_walkers_combat_hit_qualifies_but_only_when_red_and_controlled() {
             let packet = &g.state.stack[0];
             assert_ne!(packet.source.unwrap().id, satyr);
             assert_eq!(packet.damage_event.unwrap().combat, combat);
+        } else if name == "Giant Growth" {
+            // The instant still qualifies for Firedancer regardless of its color.
+            assert_eq!(g.state.pending, Pending::Targets { player: P });
+            crate::forks::aim(&mut g, Target::Card(survivor));
+            assert_eq!(g.state.stack[0].source.unwrap().id, satyr);
         }
         settle(&mut g);
+        assert_eq!(
+            g.object_view(survivor).damage,
+            if name == "Giant Growth" { 2 } else { amount }
+        );
         assert_eq!(
             g.object_view(watcher).zone,
             if applies { Zone::Hand } else { Zone::Graveyard }
