@@ -90,5 +90,9 @@
     "source_page": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
     "response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "dgm_split_targets_cards::give_can_help_an_enemy_but_take_can_only_remove_your_creatures_plus_counters",
+    "dgm_split_targets_cards::take_counts_preexisting_and_doubled_counters_unless_its_target_changes_sides"
+  ]
 }

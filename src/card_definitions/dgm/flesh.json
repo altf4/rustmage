@@ -116,10 +116,13 @@
     "response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
     "oracle_text_sha256": "3633aa92ec53bde42cd13a5717cb63699751b66488e0a6bb6326f4fb056b3882"
   },
-  "complete": false,
+  "complete": true,
   "oracle_face": {
     "oracle_id": "0741151a-fec0-4ed3-9295-0d0f56d24165",
     "index": 0,
     "sha256": "75d75e2c465934602285d9821ad9a2d37e144190060a0a98fc15ca472e5e1f08"
-  }
+  },
+  "rules_tests": [
+    "dgm_split_targets_cards::flesh_uses_last_graveyard_power_only_on_successful_exile"
+  ]
 }

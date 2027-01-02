@@ -91,10 +91,14 @@
     "response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
     "oracle_text_sha256": "5b37257cb9143f3e64b488555cd73463dc60fcb2e08953ad40acad11e349b672"
   },
-  "complete": false,
+  "complete": true,
   "oracle_face": {
     "oracle_id": "67a82d5e-a9dc-4e8c-9d23-c6d6aa1e57d1",
     "index": 0,
     "sha256": "ff4be5ca4aa4952c6d6ded16a086bec36b6a4460355eb8f0401f12e19d14b9e2"
-  }
+  },
+  "rules_tests": [
+    "dgm_split_targets_cards::give_can_help_an_enemy_but_take_can_only_remove_your_creatures_plus_counters",
+    "dgm_split_targets_cards::take_counts_preexisting_and_doubled_counters_unless_its_target_changes_sides"
+  ]
 }

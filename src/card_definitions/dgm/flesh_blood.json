@@ -115,5 +115,10 @@
     "source_page": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
     "response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "dgm_split_targets_cards::flesh_uses_last_graveyard_power_only_on_successful_exile",
+    "dgm_split_targets_cards::blood_uses_the_creatures_lifelink_and_deathtouch_only_with_both_targets",
+    "dgm_split_targets_cards::fused_blood_reads_power_after_flesh_and_still_resolves_without_the_donor"
+  ]
 }

@@ -61,10 +61,14 @@
     "response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
     "oracle_text_sha256": "824ad3e37d83c361dc75301711a1101241cbe8830c34bde54d1d30aee82230fe"
   },
-  "complete": false,
+  "complete": true,
   "oracle_face": {
     "oracle_id": "eba21e3b-e2b2-4e0b-82e3-f0849943fd89",
     "index": 0,
     "sha256": "3d45e74eedc56144113fdb9121f00492098db7e774f0651d9ba7138adf6a1d2b"
-  }
+  },
+  "rules_tests": [
+    "dgm_split_targets_cards::down_discards_privately_before_dirty_returns_the_preselected_card",
+    "dgm_split_targets_cards::dirty_needs_a_card_already_in_your_graveyard_and_down_handles_short_hands"
+  ]
 }

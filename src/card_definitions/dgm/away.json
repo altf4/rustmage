@@ -66,10 +66,13 @@
     "response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
     "oracle_text_sha256": "85cf2ec8eeeec9b05a2ddd085d826ceab14937266f80c776b36453e652b2f6ce"
   },
-  "complete": false,
+  "complete": true,
   "oracle_face": {
     "oracle_id": "e4b1ef6a-6f05-472e-aaed-1c24dd6605c7",
     "index": 1,
     "sha256": "e5dc4ba5ae6ecad06ef7e14569f158f32a8571f5c3074c9f528913f4b5b18e3e"
-  }
+  },
+  "rules_tests": [
+    "dgm_split_targets_cards::far_returns_to_owner_before_away_asks_the_player_to_sacrifice"
+  ]
 }
