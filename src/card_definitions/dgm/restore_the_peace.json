@@ -71,5 +71,8 @@
     "response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
     "oracle_text_sha256": "9e78c553ebf760e956922467443c0c918459a42398801d281666c765b46a40e4"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "dgm_second_activations_cards::restore_the_peace_returns_combat_and_mana_damage_sources_only_for_the_same_incarnation"
+  ]
 }

@@ -126,5 +126,9 @@
     "response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
     "oracle_text_sha256": "c13dbae919a40cb92fd14669b5b8626bb25c7772082f82397d1a05bbf9a6cfd8"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "dgm_second_activations_cards::ral_requires_distinct_permanents_and_can_instead_deal_three_damage",
+    "dgm_second_activations_cards::ral_flips_five_coins_after_spending_his_last_loyalty"
+  ]
 }

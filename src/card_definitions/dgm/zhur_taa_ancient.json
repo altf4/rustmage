@@ -66,5 +66,8 @@
     "response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
     "oracle_text_sha256": "ba8dcae2b358456c921dcd8cb15ab68f99060f69dd0fc51bfb89a1244e38b27f"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "dgm_second_activations_cards::ancient_adds_the_lands_actual_type_for_either_player_but_never_doubles_druid_mana"
+  ]
 }
