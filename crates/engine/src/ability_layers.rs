@@ -782,6 +782,8 @@ pub enum StaticAbilityFragment {
         grant: CreatureSubtypeGrant,
         required_subtype: Option<&'static str>,
     },
+    /// Add the named creature subtype to each creature an opponent controls.
+    OpposingCreatureSubtype(&'static str),
     /// A controlled creature with the indicated counter gains an additional subtype.
     ControlledCreatureWithCounterSubtype {
         counter: CounterKind,
@@ -1030,6 +1032,8 @@ pub enum StaticAbilityFragment {
     CannotBeTargetedByOpposingArtifactAbilities,
     /// Spells and abilities controlled by this permanent's controller may still target it.
     CannotBeTargetedByOpposingAbilities,
+    /// Restrict the opposing spell itself, including Aura spells and multicolored spells.
+    CannotBeTargetedByOpposingSpellsOfColors(u8),
     /// Opposing spells or opposing ability sources must have this color to target the permanent.
     CannotBeTargetedByOpposingSourcesWithoutColor(ChoiceColor),
     /// Any spell or ability source must have this color to target the permanent.
@@ -1038,6 +1042,8 @@ pub enum StaticAbilityFragment {
     CannotBlockArtifactCreatures,
     /// This source cannot block an attacker at or above the live power floor.
     CannotBlockAttackersWithPowerAtLeast(i128),
+    /// Check the attacker's power only when declaring this source as a blocker.
+    CannotBlockAttackersWithPowerAtMost(i128),
     /// Opposing creatures with even mana values cannot be declared as blockers.
     OpponentBlockersMustHaveOddManaValue,
     /// Opponents' creatures can be targeted through hexproof and their ward doesn't trigger.
@@ -1307,6 +1313,15 @@ pub enum StaticAbilityFragment {
     /// Each controlled creature of this subtype owns the indexed self-entry trigger.
     ControlledCreatureSubtypeEntryTrigger {
         subtype: &'static str,
+        ability: u16,
+    },
+    /// Each controlled creature of this subtype owns the indexed attack trigger.
+    ControlledCreatureSubtypeAttackTrigger {
+        subtype: &'static str,
+        ability: u16,
+    },
+    /// A creature controlled by an opponent owns the indexed self-target trigger.
+    OpposingCreatureTargetTrigger {
         ability: u16,
     },
     /// Each controlled permanent of this subtype owns the indexed cast trigger.

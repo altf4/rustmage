@@ -285,6 +285,7 @@ fn attached_instruction(instruction: &Instruction) -> bool {
         Instruction::ChangeSingleCastSpellTargetToAttached
         | Instruction::CreateNonlegendaryEquippedCopyWithKeywords(_)
         | Instruction::FightAttached
+        | Instruction::DestroyEnchantedEquipmentBearer
         | Instruction::AttachEquipmentToAttached { .. }
         | Instruction::SacrificeSourceIfAttachedCounters { .. }
         | Instruction::ExileAndCaptureAttachedCopy
@@ -429,14 +430,7 @@ impl Game {
             let object = if let Some(event) = &item.attachment_trigger {
                 Some(event.recipient)
             } else {
-                item.source.and_then(|source| {
-                    if self.on_battlefield(source.id) && self.object_ref(source.id) == source.object
-                    {
-                        self.state.objects[source.id as usize].attached_to
-                    } else {
-                        item.source_attachment
-                    }
-                })
+                item.attachment_reference(&self.state.objects)
             };
             objects.extend(object);
         }
@@ -519,6 +513,12 @@ impl Game {
             }
         }
         // Waiting delayed triggered abilities, including departed exact sources.
+        if let Some(manifest) = &self.state.manifest {
+            for death in &manifest.deaths {
+                objects.push(death.object);
+                collect_packet(&death.source, &mut objects, &mut stack_objects);
+            }
+        }
         for item in self
             .state
             .delayed_artifact_copies
@@ -672,8 +672,8 @@ impl Game {
     ) -> bool {
         self.start_source_prevention_choice(None, None, color, all_recipients, false)
     }
-    pub(super) fn choose_turn_source_prevention(&mut self) -> bool {
-        self.start_source_prevention_choice(None, None, None, false, true)
+    pub(super) fn choose_turn_source_prevention(&mut self, all_recipients: bool) -> bool {
+        self.start_source_prevention_choice(None, None, None, all_recipients, true)
     }
     pub(super) fn choose_capped_source_prevention(
         &mut self,

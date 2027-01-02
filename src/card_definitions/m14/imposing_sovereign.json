@@ -1,0 +1,68 @@
+{
+  "name": "Imposing Sovereign",
+  "catalogue_id": 19904,
+  "oracle_id": "4bba3663-7f3c-4589-88aa-cf0bfe36b171",
+  "facts_sha256": "db32574b14eccb6a41a668be4f094ae79681ab11283470d84213b02fdce9bcd1",
+  "physical_metadata_sha256": "f864ec541984aed49e8c365d7b7e4b1e51ad2c3fdd38b0de3745f70a4d7c5744",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/i/ImposingSovereign.java",
+  "java_sha256": "d8784a8b1e6695cf5fbc27e1792fe8d6de101334e51203e5f857fb41617872f5",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/SimpleStaticAbility.java",
+      "sha256": "1c9a66a2159199adcaae9d4286a63b525791d4974175c39bba959fb1599fb789"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/PermanentsEnterBattlefieldTappedEffect.java",
+      "sha256": "dbf33d531fbe994f60b47e5cb8060588643ba9d9830b7706b9a052892d42ac8f"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "c37c0bf0ea99fe000c8262cedbb3375bd188ca48267e45eafd0eee2a34d3b105"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/making-magic/magic-2014-core-set-rules-preview-2013-05-23",
+  "scryfall_reference": {
+    "scryfall_id": "0f672328-3361-498e-a9f4-2d8e69a8b072",
+    "set": "m14",
+    "collector_number": "22",
+    "uri": "https://scryfall.com/card/m14/22/imposing-sovereign?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/0f672328-3361-498e-a9f4-2d8e69a8b072",
+    "type_line": "Creature — Human Noble",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Am14+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "b8e711163952f71ae4610e75478c1f0e975820f0f7c746c0af37545198a2e780",
+    "oracle_text_sha256": "fcc2bc91fb0d7c4f489c2dd5b6bc5caf26d78a729250e1a873b903677419e046"
+  },
+  "complete": true,
+  "rules_tests": [
+    "m14_white_blue_tokens_cards::sovereign_replaces_only_new_opposing_creature_entries_including_tokens"
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "name": "Opportunity",
+  "catalogue_id": 19921,
+  "oracle_id": "1f544a9f-c238-4858-be19-d6cd7d023dcc",
+  "facts_sha256": "6bc27e9bbce7cf7cddc50ffe285a3207c9af4e1f8846e7e7a6c957b0211e1288",
+  "physical_metadata_sha256": "1559601968aa9c32edb9e8ee2f7a0cbe054ce6d049917c38d4a9d0a264287610",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/o/Opportunity.java",
+  "java_sha256": "dd0314ed925bda6052d21f99a2573fb266ce77d0bd765acdd92959e6fa9b847e",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardTargetEffect.java",
+      "sha256": "1d131bf3ff4ac75e46660190098938610581d961ad6d8f39e553c9c200f7a467"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/TargetPlayer.java",
+      "sha256": "36179d4a02c9e6216c0844db52d312bde0be07181238041064691b98d92a6eba"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/making-magic/magic-2014-core-set-rules-preview-2013-05-23",
+  "scryfall_reference": {
+    "scryfall_id": "e1b242f3-9398-4d65-a2c7-4de56ee58933",
+    "set": "m14",
+    "collector_number": "66",
+    "uri": "https://scryfall.com/card/m14/66/opportunity?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/e1b242f3-9398-4d65-a2c7-4de56ee58933",
+    "type_line": "Instant",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Am14+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "b8e711163952f71ae4610e75478c1f0e975820f0f7c746c0af37545198a2e780",
+    "oracle_text_sha256": "a197d0224e492b3cbaaf8a860abae48ab0c9dac38ef77b2b8075eaafdce4ec11"
+  },
+  "complete": true,
+  "rules_tests": [
+    "m14_white_blue_library_cards::traumatize_rounds_down_after_an_opportunity_changes_the_library_size"
+  ]
+}

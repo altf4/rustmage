@@ -4,8 +4,21 @@ mod support;
 use support::*;
 
 fn cycle_for(player: Player) -> Game {
+    cycle_after_reveal(player, false)
+}
+
+fn cycle_after_reveal(player: Player, reveal: bool) -> Game {
     assert!(!CATALOGUE_VERSION.is_empty());
     let mut g = scenario(player);
+    if reveal {
+        let fire = put(&mut g, player, "Friendly Fire", Zone::Hand);
+        let bear = put(&mut g, player.other(), "Bear Cub", Zone::Battlefield);
+        put(&mut g, player.other(), "Bear Cub", Zone::Hand);
+        cast(&mut g, fire, Some(Target::Card(bear)));
+        settle(&mut g);
+        assert_eq!(g.object_view(bear).zone, Zone::Graveyard);
+        assert_eq!(g.observe(player).zone_reveals.len(), 1);
+    }
     let snare = put(&mut g, player.other(), "Perilous Snare", Zone::Battlefield);
     let cage = put(&mut g, player, "Pinnacle Starcage", Zone::Exile);
     g.state.objects[snare as usize].generation = 7;
@@ -51,6 +64,28 @@ fn advance(g: &mut Game, indexed: bool) {
             .unwrap();
     } else {
         act(g, actions[index].clone());
+    }
+}
+
+#[test]
+fn a_finished_random_reveal_cannot_disable_a_mandatory_loop_draw() {
+    for player in [Player::P0, Player::P1] {
+        let game = cycle_after_reveal(player, true);
+        assert!(game.observe(player).zone_reveals.is_empty());
+        assert_eq!(game.observe(player).known_hand.len(), 1);
+        let saved = game.snapshot();
+        let mut branch = game.clone();
+        for indexed in [false, true] {
+            for _ in 0..48 {
+                if branch.outcome().is_some() {
+                    break;
+                }
+                advance(&mut branch, indexed);
+            }
+            assert_eq!(branch.outcome(), Some(Outcome::Draw));
+            branch.restore(&saved).unwrap();
+            assert_eq!(branch.snapshot(), saved);
+        }
     }
 }
 

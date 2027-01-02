@@ -1,0 +1,53 @@
+{
+  "name": "Traumatize",
+  "catalogue_id": 19945,
+  "oracle_id": "e2ea7d01-6564-4a7f-b935-49a5e3978dac",
+  "facts_sha256": "7ee3c7930ef4703f4d6f0d915c5928f76f02ee0d45b8cf191f49b1430f13dda7",
+  "physical_metadata_sha256": "ee43ce3596825647f34950868801a76594e0aa4122f584bde18ff1c30dc624b4",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/t/Traumatize.java",
+  "java_sha256": "e62afb023d02a03f2e0806a1259160ee541f2c375f01d65aa132e2d77c46cb3c",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/MillHalfLibraryTargetEffect.java",
+      "sha256": "22432759f3250caf0b63402e5b048ad2cd75f78e25531c47e8d85a2771bc0c26"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/TargetPlayer.java",
+      "sha256": "36179d4a02c9e6216c0844db52d312bde0be07181238041064691b98d92a6eba"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/making-magic/magic-2014-core-set-rules-preview-2013-05-23",
+  "scryfall_reference": {
+    "scryfall_id": "9b8784dd-83f9-41f8-aedc-f0f81073ffcb",
+    "set": "m14",
+    "collector_number": "77",
+    "uri": "https://scryfall.com/card/m14/77/traumatize?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/9b8784dd-83f9-41f8-aedc-f0f81073ffcb",
+    "type_line": "Sorcery",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Am14+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "b8e711163952f71ae4610e75478c1f0e975820f0f7c746c0af37545198a2e780",
+    "oracle_text_sha256": "cec9ba797b422026c6c529d01ba928f2654eff76f726e8d5656e7a5a094a9dd9"
+  },
+  "complete": true,
+  "rules_tests": [
+    "m14_white_blue_library_cards::traumatize_rounds_down_after_an_opportunity_changes_the_library_size"
+  ]
+}

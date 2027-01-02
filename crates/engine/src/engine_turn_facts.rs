@@ -1089,17 +1089,21 @@ impl Game {
     ) -> AttackPowerEvent {
         let mut total = 0i128;
         let mut greatest_attacker: Option<i128> = None;
-        for attack in declared
-            .iter()
-            .filter(|attack| self.is_creature(attack.card))
-        {
-            let power = self.stats(attack.card).power;
-            total = total
-                .checked_add(power)
-                .capacity("declared attack power representation exhausted");
-            greatest_attacker =
-                Some(greatest_attacker.map_or(power, |greatest| greatest.max(power)));
-        }
+        ability_evaluation::during_visit(self, || {
+            let query =
+                std::cell::LazyCell::new(|| self.characteristic_query().with_contributor_index());
+            for attack in declared
+                .iter()
+                .filter(|attack| self.is_creature(attack.card))
+            {
+                let power = query.stats(attack.card).power;
+                total = total
+                    .checked_add(power)
+                    .capacity("declared attack power representation exhausted");
+                greatest_attacker =
+                    Some(greatest_attacker.map_or(power, |greatest| greatest.max(power)));
+            }
+        });
         let previous_maximum =
             self.state.players[actor.index()].greatest_declared_attack_power_this_turn;
         if !declared.is_empty() {

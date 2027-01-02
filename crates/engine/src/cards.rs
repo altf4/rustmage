@@ -2920,6 +2920,8 @@ impl SearchSpec {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 pub enum CostMatch {
+    /// Match the object's current name, including copy and face-down effects.
+    Name(&'static str),
     Kinds(u16),
     /// Require every listed live card-type bit on one cost object.
     AllKinds(u16),
@@ -3158,6 +3160,10 @@ pub enum EffectChoiceKind {
     ControlledAttachmentRecipient(&'static str),
     /// Choose one exact remembered entrant for a single controlled Equipment.
     RememberedEquipmentRecipient,
+    /// Choose one actual entrant that this event's Aura can legally enchant.
+    EnteringAuraRecipient {
+        aura: ObjectRef,
+    },
     /// Choose up to one Equipment currently attached to the announced recipient.
     AttachedEquipmentToDestroy {
         recipient: u16,
@@ -4107,7 +4113,7 @@ impl EffectChoiceKind {
     }
     #[allow(clippy::too_many_arguments)]
     #[doc(hidden)]
-    pub fn cost_matches_any(
+    pub fn cost_matches_any<'a>(
         self,
         card: Card,
         kinds: u16,
@@ -4115,6 +4121,7 @@ impl EffectChoiceKind {
         token: bool,
         is_source: bool,
         dealt_damage_this_turn: bool,
+        name: impl Fn() -> &'a str,
         colors: impl Fn() -> u8,
         legendary: impl Fn() -> bool,
         suspected: impl Fn() -> bool,
@@ -4130,6 +4137,7 @@ impl EffectChoiceKind {
             }
             Self::FilteredCost { any, .. } | Self::RememberPermanentsMatching(any) => {
                 any.iter().any(|predicate| match predicate {
+                    CostMatch::Name(required) => crate::card_names::same_name(name(), required),
                     CostMatch::Kinds(mask) => kinds & mask != 0,
                     CostMatch::AllKinds(mask) => kinds & mask == *mask,
                     CostMatch::OtherKinds(mask) => !is_source && kinds & mask != 0,
@@ -5045,6 +5053,8 @@ pub enum BattlefieldGroupEffect {
         keywords: Keywords,
     },
     Grant(Keywords),
+    /// Grant protection from the color chosen earlier in this resolution.
+    GrantChosenColorProtection,
     GrantForIncarnation(Keywords),
     GrantUntilNextTurn(Keywords),
     /// These are removable abilities even for flags that normally change the combat rules.
@@ -6594,6 +6604,8 @@ pub enum Instruction {
     },
     /// Destroy live attachments or the captured Equipment from the bearer's departure.
     DestroyEventEquipment,
+    /// Follow the Aura's current or last attachment to the Equipment's live creature.
+    DestroyEnchantedEquipmentBearer,
     /// Gain control of a delayed exact battlefield cohort, untap it, and
     /// grant haste until cleanup.
     TakeDelayedBattlefieldObjectsUntilEndTurn,
@@ -6808,6 +6820,11 @@ pub enum Instruction {
     GrantFreeHandCastThisTurn,
     /// Permission for the exact public card(s) just milled by this resolution.
     GrantMilledPlay,
+    /// Cast up to one matching spell from this mill batch during resolution.
+    /// The filter applies to the proposed face, irrespective of the card's owner.
+    CastOneMilledSpellFree {
+        spell_kinds: u16,
+    },
     ExileDiscardedWithStash,
     /// Optional exact discarded-card exile; only actual success grants paid plays.
     MayExileDiscardedPlay {
@@ -7135,6 +7152,8 @@ pub enum Instruction {
     },
     /// Choose one exact source and prevent every hit on the controller this turn.
     PreventChosenSourceDamageToControllerThisTurn,
+    /// Choose a source on resolution and prevent all its damage this turn.
+    PreventChosenSourceDamageThisTurn,
     /// Prevent all hits from that source in its next simultaneous damage event.
     PreventNextSourceDamageToAll {
         color: ChoiceColor,
@@ -7983,6 +8002,9 @@ pub enum Instruction {
     ActivationOutlast,
     /// Definition header: announce X as a generic activation mana cost.
     ActivationX,
+    /// Definition header for a single generic X fixed by the total mana value
+    /// of this activated ability's face-up linked cards in exile.
+    ActivationXFromLinkedExileManaValue,
     /// Definition header: pay the same chosen X in generic mana and source counters.
     ActivationXWithSourceCounters {
         kind: CounterKind,
@@ -8663,6 +8685,11 @@ pub enum Instruction {
     },
     /// The resolving controller may cast their sorcery spells as though they had flash until cleanup.
     GrantSorceryFlashThisTurn,
+    /// Only the next sorcery cast by this player before cleanup has this timing permission.
+    GrantNextSorceryFlashThisTurn,
+    /// The next creature cast this turn gets instant timing, cannot be countered,
+    /// and enters with an extra +1/+1 counter for each such grant.
+    GrantNextCreatureFlashUncounterableAndEntryCounter,
     /// Cast matching spell kinds as though they had flash. A zero mask permits all spells.
     GrantCastAsThoughFlash {
         kinds: u16,
@@ -9169,6 +9196,13 @@ pub enum Instruction {
     },
     /// Reveal the targeted hand and exile one card meeting the mana-value floor.
     RevealTargetHandExileManaValueAtLeast(u64),
+    /// The controller chooses one card matching both masks from the revealed hand.
+    RevealTargetHandExileKindsOfColors {
+        kinds: u16,
+        colors: u8,
+    },
+    /// Publicly reveal one random card per indicated player, leaving it in hand.
+    RevealRandomHandCard(PlayerSet),
     /// Reveal the targeted hand. If a matching card is chosen, skip the fallback and discard it.
     RevealTargetHandMayDiscard {
         kinds: u16,
@@ -9268,6 +9302,8 @@ pub enum Instruction {
     MayAttachEquipmentToRememberedEntrants,
     /// Optionally attach one controlled Equipment to one actual remembered entrant.
     MayAttachOneEquipmentToRememberedEntrant,
+    /// Move the triggering Aura to up to one actual remembered entrant without targeting.
+    MayAttachEnteringAuraToRememberedEntrant,
     /// Attach one controlled Equipment and remember that exact object for the next end step.
     MayAttachControlledEquipmentUntilNextEndStep {
         recipient: u16,
@@ -10638,6 +10674,9 @@ pub enum Instruction {
     TakeCreaturesWithPowerAtMostUntilEndTurn(i32),
     /// Shuffle even when the exact source permanent has left (CR701.24c).
     ShuffleSourceIntoOwnerLibrary,
+    /// Move this exact permanent and the controller's graveyard together.
+    /// Each affected owner shuffles once, even for an empty graveyard.
+    ShuffleSourceAndControllerGraveyard,
     /// Shuffle the exact source death's surviving cards into their owner's library.
     /// The owner still shuffles when no card arrives.
     ShuffleDepartedSourceIntoOwnerLibrary,
@@ -13814,6 +13853,11 @@ pub enum ReplacementSpec {
         color: ChoiceColor,
         amount: u16,
     },
+    /// An instant or sorcery spell or a planeswalker of this color that you control.
+    ControlledColorSpellOrPlaneswalkerDamagePlus {
+        color: ChoiceColor,
+        amount: u16,
+    },
     /// Add a fixed amount to controlled-source noncombat damage to opponents or their permanents.
     NoncombatDamageToOpponentPlus(u16),
     /// Damage from any spell to an opponent or a permanent they control.
@@ -15374,6 +15418,8 @@ pub enum StepGuard {
     /// Joint settled damage fact, independent of the attachment at the time of damage.
     AttachedCreatureDealtNoCombatDamageToCreatureThisTurn,
     AttachedCreaturePowerAtLeast(i32),
+    /// The enchanted Equipment currently has a creature bearer.
+    EnchantedEquipmentHasCreature,
     /// At trigger time, another controlled creature has a permanent of this subtype attached.
     OtherControlledCreatureWithAttachedSubtype(&'static str),
     PermanentLeftBattlefieldThisTurn,
@@ -16037,6 +16083,8 @@ pub enum TriggerCondition {
     CreatureAbilityActivated,
     /// A mana ability of the exact permanent resolved.
     ManaAbilityResolved,
+    /// A nonbasic land's mana ability with a tap-symbol cost produced mana.
+    NonbasicLandTappedForMana,
     /// Once per actual activation with at least one creature or player target.
     AbilityActivatedTargetingCreatureOrPlayer,
     /// The controller completed a ninjutsu activation from hand.
@@ -16340,6 +16388,9 @@ pub enum TriggerCondition {
     ControlledInstantSorceryDamagesOpponentOrBattle,
     /// One event per damaged opponent, with the post-prevention amount.
     ControlledInstantSorceryDamagesOpponent,
+    /// One opposing player damaged by your instant or sorcery spell or your
+    /// planeswalker of the specified color, including a combat damage event.
+    ControlledColorSpellOrPlaneswalkerDamagesOpponent(ChoiceColor),
     /// Once per controlled spell that deals positive damage in a simultaneous event.
     ControlledSpellDealsDamage,
     /// Per damaged creature. An empty slice accepts all creatures, otherwise at least one subtype must match.

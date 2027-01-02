@@ -10,6 +10,7 @@ impl Game {
                 ability.condition.event(),
                 TriggerCondition::CreatureAbilityActivated
                     | TriggerCondition::ManaAbilityResolved
+                    | TriggerCondition::NonbasicLandTappedForMana
                     | TriggerCondition::AbilityActivatedTargetingCreatureOrPlayer
                     | TriggerCondition::NinjutsuActivated
                     | TriggerCondition::SelfOutlastActivated
@@ -131,6 +132,41 @@ impl Game {
                     let packet = self.state.pending_trigger_mut();
                     packet.refer_objects([object]);
                     packet.refer_sources(stack);
+                }
+            }
+        }
+    }
+
+    pub(super) fn nonbasic_land_tapped_for_mana(&mut self, actor: Player, land: ObjectRef) {
+        let Some(ids) = &self.state.activation_observers else {
+            return;
+        };
+        // Retained mana already carries its original, frozen trigger packets.
+        if self
+            .state
+            .cast_rollback
+            .as_ref()
+            .is_some_and(|rollback| rollback.replay.is_some())
+        {
+            return;
+        }
+        let event = TriggerCondition::NonbasicLandTappedForMana;
+        let observers: Vec<_> = ids
+            .iter()
+            .copied()
+            .filter(|&id| {
+                self.on_battlefield(id)
+                    && self.has_trigger(id, |ability| ability.condition.event() == event)
+            })
+            .collect();
+        for (source, grant) in self.indexed_trigger_sources(&observers) {
+            for (index, ability) in source.trigger_templates_from(grant.as_ref()) {
+                if ability.condition.event() == event
+                    && self.queue_trigger_from(&source, index, grant.map(Box::new))
+                {
+                    let packet = self.state.pending_trigger_mut();
+                    packet.event_player = Some(actor);
+                    packet.refer_objects([land]);
                 }
             }
         }

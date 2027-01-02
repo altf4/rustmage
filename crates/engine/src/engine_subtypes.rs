@@ -1275,6 +1275,13 @@ fn in_world_with_types<W: super::ability_world::CharacteristicWorld + ?Sized>(
                 for (fragment_index, fragment) in group.fragments.iter().enumerate() {
                     use crate::cards::{CreatureSubtypeGrant, StaticAbilityFragment};
                     let (grant, required_subtype) = match *fragment {
+                        StaticAbilityFragment::OpposingCreatureSubtype(subtype)
+                            if provider.controller != target.controller =>
+                        {
+                            (CreatureSubtypeGrant::Named(subtype), None)
+                        }
+                        // A provider can supply different grants to each seat.
+                        _ if provider.controller != target.controller => continue,
                         StaticAbilityFragment::ControlledCreatureSubtype {
                             grant,
                             required_subtype,

@@ -2,7 +2,7 @@
   "schema": 1,
   "baseline_revision": "e287b66bab60272ac7c043510fc0051a87a6b68a",
   "source_catalogue_sha256": "fc523880211a2f576ec8f37f6eab5a392cb02bfc8ca2bb488ebb352922e26914",
-  "physical_count": 18479,
+  "physical_count": 18577,
   "token_base": 5236,
   "emblem_base": 5333,
   "colors": [
@@ -19865,6 +19865,106 @@
     2,
     4,
     0,
+    0,
+    8,
+    2,
+    1,
+    1,
+    1,
+    4,
+    8,
+    1,
+    8,
+    8,
+    1,
+    4,
+    1,
+    16,
+    1,
+    16,
+    0,
+    8,
+    8,
+    2,
+    2,
+    8,
+    4,
+    0,
+    1,
+    2,
+    2,
+    0,
+    2,
+    0,
+    0,
+    16,
+    1,
+    8,
+    8,
+    2,
+    16,
+    16,
+    2,
+    8,
+    4,
+    0,
+    16,
+    2,
+    1,
+    1,
+    16,
+    2,
+    2,
+    16,
+    16,
+    4,
+    4,
+    4,
+    16,
+    16,
+    2,
+    8,
+    0,
+    16,
+    8,
+    2,
+    1,
+    1,
+    0,
+    2,
+    0,
+    0,
+    0,
+    4,
+    16,
+    8,
+    1,
+    4,
+    4,
+    8,
+    1,
+    1,
+    1,
+    0,
+    4,
+    4,
+    8,
+    2,
+    0,
+    2,
+    16,
+    4,
+    16,
+    0,
+    16,
+    1,
+    2,
+    8,
+    16,
+    16,
+    4,
+    8,
+    0,
     0
   ],
   "aliases": [
@@ -20359,6 +20459,14 @@
     [
       "@emblem/ktk-sorin-solemn-visitor",
       19318
+    ],
+    [
+      "@emblem/m14-garruk-caller-of-beasts",
+      19959
+    ],
+    [
+      "@emblem/m14-liliana-of-the-dark-realms",
+      19958
     ],
     [
       "@emblem/m15-ajani-steadfast",
@@ -23125,6 +23233,10 @@
       7020
     ],
     [
+      "Academy Raider",
+      19860
+    ],
+    [
       "Academy Wall",
       7021
     ],
@@ -23949,6 +24061,10 @@
       104
     ],
     [
+      "Air Servant",
+      19861
+    ],
+    [
       "Air-Cult Elemental",
       8467
     ],
@@ -24015,6 +24131,10 @@
     [
       "Ajani's Anguish",
       113
+    ],
+    [
+      "Ajani's Chosen",
+      19862
     ],
     [
       "Ajani's Comrade",
@@ -24969,6 +25089,10 @@
       9310
     ],
     [
+      "Angelic Accord",
+      19863
+    ],
+    [
       "Angelic Ascension",
       9603
     ],
@@ -25621,6 +25745,10 @@
       6087
     ],
     [
+      "Archangel of Thune",
+      19864
+    ],
+    [
       "Archangel of Tithes",
       208
     ],
@@ -26159,6 +26287,10 @@
     [
       "Artificer's Epiphany",
       16322
+    ],
+    [
+      "Artificer's Hex",
+      19865
     ],
     [
       "Artificial Anomaly",
@@ -27133,6 +27265,10 @@
       5383
     ],
     [
+      "Awaken the Ancient",
+      19866
+    ],
+    [
       "Awaken the Bear",
       12758
     ],
@@ -27685,6 +27821,10 @@
       10633
     ],
     [
+      "Banisher Priest",
+      19867
+    ],
+    [
       "Banishing Betrayal",
       320
     ],
@@ -27891,6 +28031,10 @@
     [
       "Barrage of Boulders",
       16800
+    ],
+    [
+      "Barrage of Expendables",
+      19868
     ],
     [
       "Barrels of Blasting Jelly",
@@ -28171,6 +28315,10 @@
     [
       "Battle Screech",
       16907
+    ],
+    [
+      "Battle Sliver",
+      19869
     ],
     [
       "Battle at the Bridge",
@@ -29449,6 +29597,10 @@
       16699
     ],
     [
+      "Blessing",
+      19870
+    ],
+    [
       "Blessing of Belzenlok",
       12005
     ],
@@ -30217,6 +30369,10 @@
       14796
     ],
     [
+      "Bogbrew Witch",
+      19871
+    ],
+    [
       "Boggart Birth Rite",
       14218
     ],
@@ -30487,6 +30643,10 @@
     [
       "Bonepicker Skirge",
       6449
+    ],
+    [
+      "Bonescythe Sliver",
+      19872
     ],
     [
       "Bonesplitter",
@@ -30957,6 +31117,10 @@
       523
     ],
     [
+      "Bramblecrush",
+      19873
+    ],
+    [
       "Bramblefort Fink",
       10620
     ],
@@ -31043,6 +31207,10 @@
     [
       "Brave Brawler",
       529
+    ],
+    [
+      "Brave the Elements",
+      19874
     ],
     [
       "Brave the Sands",
@@ -31231,6 +31399,10 @@
     [
       "Briarbridge Tracker",
       8320
+    ],
+    [
+      "Briarpack Alpha",
+      19875
     ],
     [
       "Briber's Purse",
@@ -31637,6 +31809,10 @@
       5208
     ],
     [
+      "Bubbling Cauldron",
+      19876
+    ],
+    [
       "Buccaneer's Bravado",
       12219
     ],
@@ -31815,6 +31991,10 @@
     [
       "Burning Curiosity",
       592
+    ],
+    [
+      "Burning Earth",
+      19877
     ],
     [
       "Burning Fields",
@@ -33577,6 +33757,10 @@
       10695
     ],
     [
+      "Chandra's Phoenix",
+      19878
+    ],
+    [
       "Chandra's Pyreling",
       9727
     ],
@@ -34789,6 +34973,10 @@
       5752
     ],
     [
+      "Clone",
+      19879
+    ],
+    [
       "Clone Legion",
       18897
     ],
@@ -35191,6 +35379,10 @@
     [
       "Colossal Skyturtle",
       7741
+    ],
+    [
+      "Colossal Whale",
+      19880
     ],
     [
       "Colossapede",
@@ -37385,6 +37577,10 @@
       10962
     ],
     [
+      "Cyclops Tyrant",
+      19881
+    ],
+    [
       "Cyclops of Eternal Fury",
       19477
     ],
@@ -37741,6 +37937,10 @@
       18741
     ],
     [
+      "Dark Prophecy",
+      19882
+    ],
+    [
       "Dark Remedy",
       10708
     ],
@@ -37811,6 +38011,10 @@
     [
       "Darksteel Colossus",
       973
+    ],
+    [
+      "Darksteel Forge",
+      19883
     ],
     [
       "Darksteel Ingot",
@@ -39473,6 +39677,10 @@
       1066
     ],
     [
+      "Devout Invocation",
+      19884
+    ],
+    [
       "Devout Monk",
       14140
     ],
@@ -39933,6 +40141,10 @@
       16445
     ],
     [
+      "Dismiss into Dream",
+      19885
+    ],
+    [
       "Dismissive Denial",
       16291
     ],
@@ -40321,6 +40533,10 @@
       1123
     ],
     [
+      "Domestication",
+      19886
+    ],
+    [
       "Dominating Vampire",
       7984
     ],
@@ -40455,6 +40671,10 @@
     [
       "Doomwake Giant",
       19489
+    ],
+    [
+      "Door of Destinies",
+      19887
     ],
     [
       "Doorkeeper",
@@ -42657,6 +42877,10 @@
       1287
     ],
     [
+      "Elite Arcanist",
+      19888
+    ],
+    [
       "Elite Arrester",
       11187
     ],
@@ -42699,6 +42923,10 @@
     [
       "Elixir",
       1289
+    ],
+    [
+      "Elixir of Immortality",
+      19889
     ],
     [
       "Ellywick Tumblestrum",
@@ -43293,6 +43521,10 @@
       6481
     ],
     [
+      "Encroaching Wastes",
+      19890
+    ],
+    [
       "Encrust",
       13586
     ],
@@ -43459,6 +43691,10 @@
     [
       "Enigmatic Incarnation",
       10298
+    ],
+    [
+      "Enlarge",
+      19891
     ],
     [
       "Enlightened Ascetic",
@@ -46049,6 +46285,10 @@
       1503
     ],
     [
+      "Fiendslayer Paladin",
+      19892
+    ],
+    [
       "Fierce Empath",
       1504
     ],
@@ -46693,6 +46933,10 @@
       19074
     ],
     [
+      "Flames of the Firebrand",
+      19893
+    ],
+    [
       "Flames of the Raze-Boar",
       11270
     ],
@@ -46907,6 +47151,10 @@
     [
       "Fleshmad Steed",
       15195
+    ],
+    [
+      "Fleshpulper Giant",
+      19894
     ],
     [
       "Fleshtaker",
@@ -48513,6 +48761,10 @@
       8185
     ],
     [
+      "Galerider Sliver",
+      19895
+    ],
+    [
       "Galestrike",
       14255
     ],
@@ -48733,6 +48985,10 @@
       9766
     ],
     [
+      "Garruk's Horde",
+      19896
+    ],
+    [
       "Garruk's Packleader",
       19353
     ],
@@ -48747,6 +49003,10 @@
     [
       "Garruk, Apex Predator",
       19354
+    ],
+    [
+      "Garruk, Caller of Beasts",
+      19897
     ],
     [
       "Garruk, Curse Breaker",
@@ -50101,6 +50361,10 @@
       9049
     ],
     [
+      "Glimpse the Future",
+      19898
+    ],
+    [
       "Glimpse the Sun God",
       19623
     ],
@@ -50547,6 +50811,10 @@
     [
       "Goblin Digging Team",
       14418
+    ],
+    [
+      "Goblin Diplomats",
+      19899
     ],
     [
       "Goblin Electromancer",
@@ -51877,6 +52145,10 @@
       1882
     ],
     [
+      "Grim Return",
+      19900
+    ],
+    [
       "Grim Strider",
       17623
     ],
@@ -52315,6 +52587,10 @@
     [
       "Guardian of Vitu-Ghazi",
       12875
+    ],
+    [
+      "Guardian of the Ages",
+      19901
     ],
     [
       "Guardian of the Great Conduit",
@@ -55025,6 +55301,10 @@
       8339
     ],
     [
+      "Howl of the Night Pack",
+      19902
+    ],
+    [
       "Howler's Heavy",
       2086
     ],
@@ -55809,6 +56089,10 @@
       2137
     ],
     [
+      "Illusionary Armor",
+      19903
+    ],
+    [
       "Illusionary Informant",
       17166
     ],
@@ -56029,6 +56313,10 @@
       2148
     ],
     [
+      "Imposing Sovereign",
+      19904
+    ],
+    [
       "Imposing Vantasaur",
       9862
     ],
@@ -56207,6 +56495,10 @@
     [
       "Independent Troops",
       12450
+    ],
+    [
+      "Indestructibility",
+      19905
     ],
     [
       "Indestructible Aura",
@@ -56879,6 +57171,10 @@
     [
       "Into the Void",
       18776
+    ],
+    [
+      "Into the Wilds",
+      19906
     ],
     [
       "Intrepid Adversary",
@@ -57801,6 +58097,10 @@
       2248
     ],
     [
+      "Jace's Mindseeker",
+      19907
+    ],
+    [
       "Jace's Phantasm",
       14641
     ],
@@ -57839,6 +58139,10 @@
     [
       "Jace, Ingenious Mind-Mage",
       17337
+    ],
+    [
+      "Jace, Memory Adept",
+      19908
     ],
     [
       "Jace, Mirror Mage",
@@ -58783,6 +59087,14 @@
     [
       "Kalitas, Traitor of Ghet",
       18458
+    ],
+    [
+      "Kalonian Hydra",
+      19909
+    ],
+    [
+      "Kalonian Tusker",
+      19910
     ],
     [
       "Kalonian Twingrove",
@@ -61721,6 +62033,10 @@
       19379
     ],
     [
+      "Lifebane Zombie",
+      19911
+    ],
+    [
       "Lifecraft Awakening",
       17830
     ],
@@ -61953,6 +62269,10 @@
       19380
     ],
     [
+      "Liliana of the Dark Realms",
+      19912
+    ],
+    [
       "Liliana of the Veil",
       7072
     ],
@@ -61991,6 +62311,10 @@
     [
       "Liliana's Mastery",
       17634
+    ],
+    [
+      "Liliana's Reaver",
+      19913
     ],
     [
       "Liliana's Scorn",
@@ -63805,6 +64129,10 @@
       16307
     ],
     [
+      "Manaweft Sliver",
+      19914
+    ],
+    [
       "Mandible Justiciar",
       6541
     ],
@@ -64725,6 +65053,10 @@
       7431
     ],
     [
+      "Megantic Sliver",
+      19915
+    ],
+    [
       "Mek'leth Berserker",
       12605
     ],
@@ -65035,6 +65367,10 @@
     [
       "Merfolk Skydiver",
       11059
+    ],
+    [
+      "Merfolk Spy",
+      19916
     ],
     [
       "Merfolk Thaumaturgist",
@@ -66333,6 +66669,10 @@
       2813
     ],
     [
+      "Molten Birth",
+      19917
+    ],
+    [
       "Molten Blast",
       9467
     ],
@@ -67295,6 +67635,10 @@
     [
       "Mutant's Prey",
       16267
+    ],
+    [
+      "Mutavault",
+      19918
     ],
     [
       "Mutinous Massacre",
@@ -69253,6 +69597,10 @@
       11982
     ],
     [
+      "Oath of the Ancient Wood",
+      19919
+    ],
+    [
       "Oathsworn Knight",
       10456
     ],
@@ -69527,6 +69875,10 @@
     [
       "Ognis, the Dragon's Lash",
       7439
+    ],
+    [
+      "Ogre Battledriver",
+      19920
     ],
     [
       "Ogre Berserker",
@@ -70123,6 +70475,10 @@
     [
       "Opportunistic Dragon",
       10496
+    ],
+    [
+      "Opportunity",
+      19921
     ],
     [
       "Oppressive Rays",
@@ -71265,6 +71621,10 @@
       12405
     ],
     [
+      "Path of Bravery",
+      19922
+    ],
+    [
       "Path of Discovery",
       12296
     ],
@@ -71359,6 +71719,10 @@
     [
       "Pawpatch Recruit",
       3116
+    ],
+    [
+      "Pay No Heed",
+      19923
     ],
     [
       "Peace Strider",
@@ -74181,6 +74545,10 @@
       18469
     ],
     [
+      "Pyromancer's Gauntlet",
+      19924
+    ],
+    [
       "Pyromancer's Goggles",
       3295
     ],
@@ -74439,6 +74807,10 @@
     [
       "Quickchange",
       16309
+    ],
+    [
+      "Quicken",
+      19925
     ],
     [
       "Quickling",
@@ -75411,6 +75783,10 @@
     [
       "Ratcatcher Trainee // Pest Problem",
       3387
+    ],
+    [
+      "Ratchet Bomb",
+      19926
     ],
     [
       "Rathi Trapper",
@@ -77585,6 +77961,10 @@
       9814
     ],
     [
+      "Ring of Three Wishes",
+      19927
+    ],
+    [
       "Ring of the Lucii",
       3530
     ],
@@ -78127,6 +78507,10 @@
     [
       "Rocky Roads",
       3574
+    ],
+    [
+      "Rod of Ruin",
+      19928
     ],
     [
       "Rodeo Pyromancers",
@@ -79733,6 +80117,10 @@
       12989
     ],
     [
+      "Sanguine Bond",
+      19929
+    ],
+    [
       "Sanguine Evangelist",
       3683
     ],
@@ -80015,6 +80403,10 @@
     [
       "Savage Stomp",
       17295
+    ],
+    [
+      "Savage Summoning",
+      19930
     ],
     [
       "Savage Surge",
@@ -80523,6 +80915,10 @@
     [
       "Scourge of Skola Vale",
       19676
+    ],
+    [
+      "Scourge of Valkas",
+      19931
     ],
     [
       "Scourge of the Skyclaves",
@@ -81653,6 +82049,10 @@
       17590
     ],
     [
+      "Seraph of the Sword",
+      19932
+    ],
+    [
       "Seraphic Steed",
       3793
     ],
@@ -81971,6 +82371,14 @@
     [
       "Shadowbeast Sighting",
       8350
+    ],
+    [
+      "Shadowborn Apostle",
+      19933
+    ],
+    [
+      "Shadowborn Demon",
+      19934
     ],
     [
       "Shadowcloak Vampire",
@@ -82605,6 +83013,10 @@
       12348
     ],
     [
+      "Shiv's Embrace",
+      19935
+    ],
+    [
       "Shiva, Warden of Ice",
       5511
     ],
@@ -83171,6 +83583,10 @@
     [
       "Silburlind Snapper",
       18237
+    ],
+    [
+      "Silence",
+      19936
     ],
     [
       "Silence the Believers",
@@ -87297,6 +87713,10 @@
       13392
     ],
     [
+      "Steelform Sliver",
+      19937
+    ],
+    [
       "Steelgaze Griffin",
       10423
     ],
@@ -87679,6 +88099,10 @@
     [
       "Stonehands",
       13700
+    ],
+    [
+      "Stonehorn Chanter",
+      19938
     ],
     [
       "Stonerise Spirit",
@@ -88115,6 +88539,10 @@
     [
       "Striking Sliver",
       14743
+    ],
+    [
+      "Strionic Resonator",
+      19939
     ],
     [
       "Strip Bare",
@@ -89549,6 +89977,10 @@
       4306
     ],
     [
+      "Syphon Sliver",
+      19940
+    ],
+    [
       "Syr Alin, the Lion's Claw",
       4307
     ],
@@ -90635,6 +91067,10 @@
     [
       "Temur War Shaman",
       19137
+    ],
+    [
+      "Tenacious Dead",
+      19941
     ],
     [
       "Tenacious Drone",
@@ -92297,6 +92733,10 @@
       18848
     ],
     [
+      "Thorncaster Sliver",
+      19942
+    ],
+    [
       "Thorned Moloch",
       14751
     ],
@@ -92991,6 +93431,10 @@
     [
       "Tide Skimmer",
       9675
+    ],
+    [
+      "Tidebinder Mage",
+      19943
     ],
     [
       "Tidecaller Mentor",
@@ -93905,6 +94349,10 @@
       4648
     ],
     [
+      "Trading Post",
+      19944
+    ],
+    [
       "Tragedy Feaster",
       4649
     ],
@@ -94155,6 +94603,10 @@
     [
       "Traumatic Visions",
       16318
+    ],
+    [
+      "Traumatize",
+      19945
     ],
     [
       "Travel Preparations",
@@ -94519,6 +94971,10 @@
     [
       "Trollbred Guardian",
       11406
+    ],
+    [
+      "Trollhide",
+      19946
     ],
     [
       "Tromokratis",
@@ -96597,6 +97053,10 @@
       4842
     ],
     [
+      "Vampire Warlord",
+      19947
+    ],
+    [
       "Vampire of the Dire Moon",
       10888
     ],
@@ -96763,6 +97223,10 @@
     [
       "Vastwood Gorger",
       13260
+    ],
+    [
+      "Vastwood Hydra",
+      19948
     ],
     [
       "Vastwood Surge",
@@ -97279,6 +97743,10 @@
     [
       "Vial of Dragonfire",
       10891
+    ],
+    [
+      "Vial of Poison",
+      19949
     ],
     [
       "Viashino Bladescout",
@@ -98261,6 +98729,10 @@
       4938
     ],
     [
+      "Voracious Wurm",
+      19950
+    ],
+    [
       "Vorinclex",
       6290
     ],
@@ -98651,6 +99123,10 @@
     [
       "Wall of Spears",
       12722
+    ],
+    [
+      "Wall of Swords",
+      19951
     ],
     [
       "Wall of Tanglecord",
@@ -99207,6 +99683,10 @@
     [
       "Watchwing Scarecrow",
       15703
+    ],
+    [
+      "Water Servant",
+      19952
     ],
     [
       "Water Tribe Captain",
@@ -100081,6 +100561,10 @@
       5058
     ],
     [
+      "Wild Ricochet",
+      19953
+    ],
+    [
       "Wild Ride",
       5059
     ],
@@ -100633,6 +101117,10 @@
       10432
     ],
     [
+      "Witchstalker",
+      19954
+    ],
+    [
       "Witchstalker Frenzy",
       5096
     ],
@@ -100811,6 +101299,10 @@
     [
       "Wood Elves",
       5108
+    ],
+    [
+      "Woodborn Behemoth",
+      19955
     ],
     [
       "Woodcaller Automaton",
@@ -101145,6 +101637,10 @@
       7489
     ],
     [
+      "Xathrid Necromancer",
+      19956
+    ],
+    [
       "Xathrid Slyblade",
       19447
     ],
@@ -101451,6 +101947,10 @@
     [
       "Young Blue Dragon // Sand Augury",
       16560
+    ],
+    [
+      "Young Pyromancer",
+      19957
     ],
     [
       "Young Red Dragon",
@@ -105115,6 +105615,12 @@
     },
     {
       "oracle_text": "Creatures you control get +2/+2 and have flying."
+    },
+    {
+      "oracle_text": "Swamps you control have '{T}: Add {B}{B}{B}{B}.'"
+    },
+    {
+      "oracle_text": "Whenever you cast a creature spell, you may search your library for a creature card, put it onto the battlefield, then shuffle your library."
     }
   ],
   "creature_types": [
@@ -675426,6 +675932,2779 @@
       "name": "@emblem/ths-elspeth-sun-s-champion",
       "mana_cost": "",
       "type_line": "Emblem — Elspeth",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 0,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19860,
+      "module": "card_19860",
+      "path": "m14/academy_raider.rs",
+      "set": "m14",
+      "category": "physical",
+      "oracle_id": "75131d75-0703-44d0-b503-35190be8e66f",
+      "facts_sha256": "18eb674a00b603fb36fb2bb33a6c54c379c3f912c32a9ab4b891e4166beff544",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Academy Raider",
+      "mana_cost": "{2}{R}",
+      "type_line": "Creature — Human Warrior",
+      "colored": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [
+        "Intimidate"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19861,
+      "module": "card_19861",
+      "path": "m14/air_servant.rs",
+      "set": "m14",
+      "category": "physical",
+      "oracle_id": "49638d96-e83e-4aab-bafb-d6183a6e3ff6",
+      "facts_sha256": "04ef3cb149bd94ec99170704f8f3b656d82af51c5382545a332a653a3954db8a",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Air Servant",
+      "mana_cost": "{4}{U}",
+      "type_line": "Creature — Elemental",
+      "colored": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 4,
+      "oracle_keywords": [
+        "Flying"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19862,
+      "module": "card_19862",
+      "path": "m14/ajani_s_chosen.rs",
+      "set": "m14",
+      "category": "physical",
+      "oracle_id": "9c77eb0a-543a-41db-ba1f-aa0163837ae0",
+      "facts_sha256": "ced5f0b27c4837d51fd03bc101731842f4933aa11ab894be00246346b7c7b38f",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Ajani's Chosen",
+      "mana_cost": "{2}{W}{W}",
+      "type_line": "Creature — Cat Soldier",
+      "colored": [
+        2,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19863,
+      "module": "card_19863",
+      "path": "m14/angelic_accord.rs",
+      "set": "m14",
+      "category": "physical",
+      "oracle_id": "aa95501f-bb59-494a-bcae-b74ca10ad57e",
+      "facts_sha256": "db2a6cca45cbbb6cb2e0fff3f078d0b4635a6c45cabc3185b9d4439ce07d8f2e",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Angelic Accord",
+      "mana_cost": "{3}{W}",
+      "type_line": "Enchantment",
+      "colored": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [],
+      "kind": 32,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19864,
+      "module": "card_19864",
+      "path": "m14/archangel_of_thune.rs",
+      "set": "m14",
+      "category": "physical",
+      "oracle_id": "4f2d4538-dc1d-4c09-964b-b0d7c240fb7d",
+      "facts_sha256": "6d201dc1daa321ea384a751cef89cf8ea2082473035c65b4fd4c9bf937079e15",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Archangel of Thune",
+      "mana_cost": "{3}{W}{W}",
+      "type_line": "Creature — Angel",
+      "colored": [
+        2,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [
+        "Flying",
+        "Lifelink"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19865,
+      "module": "card_19865",
+      "path": "m14/artificer_s_hex.rs",
+      "set": "m14",
+      "category": "physical",
+      "oracle_id": "d14d9f44-9cff-4a11-be86-0cea5fe9b551",
+      "facts_sha256": "fa8c45b70687fd311fe895edfc5051181f35c8a5becc51045f6469a5141f3b4e",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Artificer's Hex",
+      "mana_cost": "{B}",
+      "type_line": "Enchantment — Aura",
+      "colored": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [
+        "Enchant"
+      ],
+      "kind": 32,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19866,
+      "module": "card_19866",
+      "path": "m14/awaken_the_ancient.rs",
+      "set": "m14",
+      "category": "physical",
+      "oracle_id": "0fd27f59-36ec-4235-8e1f-4a4a14972f4a",
+      "facts_sha256": "22440f0361d2aefdcc2c1d801dafd5bdb00870e9bba146964e02897fb22f919f",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Awaken the Ancient",
+      "mana_cost": "{1}{R}{R}{R}",
+      "type_line": "Enchantment — Aura",
+      "colored": [
+        0,
+        0,
+        0,
+        3,
+        0,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [
+        "Enchant"
+      ],
+      "kind": 32,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19867,
+      "module": "card_19867",
+      "path": "m14/banisher_priest.rs",
+      "set": "m14",
+      "category": "physical",
+      "oracle_id": "9f560b83-32d4-4bb4-a956-8f5db18599db",
+      "facts_sha256": "37f7ae0785333fe2c0216294d9f0efba5689cd9ccf2c2c52de1857328382b25f",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Banisher Priest",
+      "mana_cost": "{1}{W}{W}",
+      "type_line": "Creature — Human Cleric",
+      "colored": [
+        2,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19868,
+      "module": "card_19868",
+      "path": "m14/barrage_of_expendables.rs",
+      "set": "m14",
+      "category": "physical",
+      "oracle_id": "da7600f6-5d4c-46bf-936a-9e0f0d508e19",
+      "facts_sha256": "2c5ecfa40d44dc1304e38179f5424c87fb797c531fa9d2e47e0d2aff9596ffd8",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Barrage of Expendables",
+      "mana_cost": "{R}",
+      "type_line": "Enchantment",
+      "colored": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 32,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19869,
+      "module": "card_19869",
+      "path": "m14/battle_sliver.rs",
+      "set": "m14",
+      "category": "physical",
+      "oracle_id": "d513e5df-31b0-4756-bf47-403460d0068e",
+      "facts_sha256": "fa7499e7567dafd107f670f333d5cf57b6dd8f92afabfc99447db9c9b46c7512",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Battle Sliver",
+      "mana_cost": "{4}{R}",
+      "type_line": "Creature — Sliver",
+      "colored": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "generic": 4,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19870,
+      "module": "card_19870",
+      "path": "m14/blessing.rs",
+      "set": "m14",
+      "category": "physical",
+      "oracle_id": "5c84d8da-2bfb-4618-89a0-7d9ed604e854",
+      "facts_sha256": "84288053de84da9724343892021a4c58bde693e435247d22e974f193db72a58f",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Blessing",
+      "mana_cost": "{W}{W}",
+      "type_line": "Enchantment — Aura",
+      "colored": [
+        2,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [
+        "Enchant"
+      ],
+      "kind": 32,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19871,
+      "module": "card_19871",
+      "path": "m14/bogbrew_witch.rs",
+      "set": "m14",
+      "category": "physical",
+      "oracle_id": "ad138184-ab2d-407a-9f9c-94b0675be19d",
+      "facts_sha256": "31cc9c4b2b457aca94a5dc96d404aa3fb9875eb0a7f69dada06fd5d59f6d19ff",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Bogbrew Witch",
+      "mana_cost": "{3}{B}",
+      "type_line": "Creature — Human Wizard",
+      "colored": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19872,
+      "module": "card_19872",
+      "path": "m14/bonescythe_sliver.rs",
+      "set": "m14",
+      "category": "physical",
+      "oracle_id": "1d95ad32-768f-40a1-a461-e0562326b2b7",
+      "facts_sha256": "d2d6078a3d5376b5484ea7b5cb47ba8d9329fe3776f1486965fb974c31ec67cf",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Bonescythe Sliver",
+      "mana_cost": "{3}{W}",
+      "type_line": "Creature — Sliver",
+      "colored": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19873,
+      "module": "card_19873",
+      "path": "m14/bramblecrush.rs",
+      "set": "m14",
+      "category": "physical",
+      "oracle_id": "367282d6-956b-470d-a131-d22beff610b0",
+      "facts_sha256": "3f05eb0402a8975fc1fd34f7815db624306ec59a2dd8e214f8d4455b3dd731c0",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Bramblecrush",
+      "mana_cost": "{2}{G}{G}",
+      "type_line": "Sorcery",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        2,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [],
+      "kind": 4,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19874,
+      "module": "card_19874",
+      "path": "m14/brave_the_elements.rs",
+      "set": "m14",
+      "category": "physical",
+      "oracle_id": "9d73a51a-1c8e-40cd-8124-aeff406a0884",
+      "facts_sha256": "2efb3e6060e61d502b0f6b5c5f87845ffef167fbeaab3b2d76c3a62497aab320",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Brave the Elements",
+      "mana_cost": "{W}",
+      "type_line": "Instant",
+      "colored": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 8,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19875,
+      "module": "card_19875",
+      "path": "m14/briarpack_alpha.rs",
+      "set": "m14",
+      "category": "physical",
+      "oracle_id": "5604c475-6e01-4e9d-b4e6-8e8d72874581",
+      "facts_sha256": "c6c39b38e18422efe8202ff27f541ab2db26cf9e488c92bf2d4747d7c1597d14",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Briarpack Alpha",
+      "mana_cost": "{3}{G}",
+      "type_line": "Creature — Wolf",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [
+        "Flash"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19876,
+      "module": "card_19876",
+      "path": "m14/bubbling_cauldron.rs",
+      "set": "m14",
+      "category": "physical",
+      "oracle_id": "ca9dde44-fdee-4bc1-a2ea-ef171737b9e4",
+      "facts_sha256": "390d1df3d659fc4fe146c5f7ded483a554e714b9318fa7f4575720045caa6ab8",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Bubbling Cauldron",
+      "mana_cost": "{2}",
+      "type_line": "Artifact",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [],
+      "kind": 16,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19877,
+      "module": "card_19877",
+      "path": "m14/burning_earth.rs",
+      "set": "m14",
+      "category": "physical",
+      "oracle_id": "21b8192e-46a2-4a6a-abd5-3a074efa30a9",
+      "facts_sha256": "c10ea138ed1b080a20a13c1eaa665f439bc6734b99cedf2564f52203836dc959",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Burning Earth",
+      "mana_cost": "{3}{R}",
+      "type_line": "Enchantment",
+      "colored": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [],
+      "kind": 32,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19878,
+      "module": "card_19878",
+      "path": "m14/chandra_s_phoenix.rs",
+      "set": "m14",
+      "category": "physical",
+      "oracle_id": "65ddd04c-7207-4f6c-ae1b-c5e02a520a51",
+      "facts_sha256": "2d290d6cd6c31ef98849fc08b901818eff36504216c460d511c98ca818a4b67b",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Chandra's Phoenix",
+      "mana_cost": "{1}{R}{R}",
+      "type_line": "Creature — Phoenix",
+      "colored": [
+        0,
+        0,
+        0,
+        2,
+        0,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [
+        "Flying",
+        "Haste"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19879,
+      "module": "card_19879",
+      "path": "m14/clone.rs",
+      "set": "m14",
+      "category": "physical",
+      "oracle_id": "42226b87-0746-4ebf-9fd0-108d508462af",
+      "facts_sha256": "2fb8ecf76aaebec172a8ee3dbdbab3c8f70652c36da3f016b9a9fe4795c387ad",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Clone",
+      "mana_cost": "{3}{U}",
+      "type_line": "Creature — Shapeshifter",
+      "colored": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19880,
+      "module": "card_19880",
+      "path": "m14/colossal_whale.rs",
+      "set": "m14",
+      "category": "physical",
+      "oracle_id": "cd04b735-125f-47b5-a68e-ab2a008100b9",
+      "facts_sha256": "6f7885c38122e59b98c2b37a8dae3f92560236f87c3c77c5916a05f4de7107a2",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Colossal Whale",
+      "mana_cost": "{5}{U}{U}",
+      "type_line": "Creature — Whale",
+      "colored": [
+        0,
+        2,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 5,
+      "oracle_keywords": [
+        "Landwalk",
+        "Islandwalk"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19881,
+      "module": "card_19881",
+      "path": "m14/cyclops_tyrant.rs",
+      "set": "m14",
+      "category": "physical",
+      "oracle_id": "40ac0cb0-bdf7-447d-9875-0eb3cc5d0adc",
+      "facts_sha256": "a5747458cb5cf5d45e7370764c599939a08fc15e64a8160e2c97e1e2debab0ad",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Cyclops Tyrant",
+      "mana_cost": "{5}{R}",
+      "type_line": "Creature — Cyclops",
+      "colored": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "generic": 5,
+      "oracle_keywords": [
+        "Intimidate"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19882,
+      "module": "card_19882",
+      "path": "m14/dark_prophecy.rs",
+      "set": "m14",
+      "category": "physical",
+      "oracle_id": "f47659b5-d834-4153-b9fc-6a0702c503d9",
+      "facts_sha256": "3f6eb481b1e906b718372fcba9a3629da01c71a93b1bce360d6e13210f965499",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Dark Prophecy",
+      "mana_cost": "{B}{B}{B}",
+      "type_line": "Enchantment",
+      "colored": [
+        0,
+        0,
+        3,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 32,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19883,
+      "module": "card_19883",
+      "path": "m14/darksteel_forge.rs",
+      "set": "m14",
+      "category": "physical",
+      "oracle_id": "9b3bec05-441f-4fdf-8b51-69fa8613fcd4",
+      "facts_sha256": "4522d643e6bcddedbadcb6d88db7469a58361e0a26feccbaff7f7daf2a2095a7",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Darksteel Forge",
+      "mana_cost": "{9}",
+      "type_line": "Artifact",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 9,
+      "oracle_keywords": [],
+      "kind": 16,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19884,
+      "module": "card_19884",
+      "path": "m14/devout_invocation.rs",
+      "set": "m14",
+      "category": "physical",
+      "oracle_id": "fab491b0-b820-4027-996f-390c97df1e96",
+      "facts_sha256": "795da62258b2adc988455e1e8c3357f405b4ec558032d9b5ec0e2285443eefae",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Devout Invocation",
+      "mana_cost": "{6}{W}",
+      "type_line": "Sorcery",
+      "colored": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 6,
+      "oracle_keywords": [],
+      "kind": 4,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19885,
+      "module": "card_19885",
+      "path": "m14/dismiss_into_dream.rs",
+      "set": "m14",
+      "category": "physical",
+      "oracle_id": "b76566a9-f998-4a20-b073-4b60862843c9",
+      "facts_sha256": "b7c1c522c97d294048e786cb7110ecebcd27b9518af3f6664ebc04b400b9bed8",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Dismiss into Dream",
+      "mana_cost": "{6}{U}",
+      "type_line": "Enchantment",
+      "colored": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 6,
+      "oracle_keywords": [],
+      "kind": 32,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19886,
+      "module": "card_19886",
+      "path": "m14/domestication.rs",
+      "set": "m14",
+      "category": "physical",
+      "oracle_id": "86da33ac-f8ac-48c8-a50b-22fd761dff8f",
+      "facts_sha256": "43932cf9f5dcbd040bcca4af9c2191549a5d6ad05f758e13597f45caf65ddfbb",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Domestication",
+      "mana_cost": "{2}{U}{U}",
+      "type_line": "Enchantment — Aura",
+      "colored": [
+        0,
+        2,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [
+        "Enchant"
+      ],
+      "kind": 32,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19887,
+      "module": "card_19887",
+      "path": "m14/door_of_destinies.rs",
+      "set": "m14",
+      "category": "physical",
+      "oracle_id": "9b6d3dcf-aa5a-4516-bd48-a0723e86bfd1",
+      "facts_sha256": "45696b9e4641fd8861e7e1da436c006f308dac7386a1dca9f0127cfb5793998d",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Door of Destinies",
+      "mana_cost": "{4}",
+      "type_line": "Artifact",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 4,
+      "oracle_keywords": [],
+      "kind": 16,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19888,
+      "module": "card_19888",
+      "path": "m14/elite_arcanist.rs",
+      "set": "m14",
+      "category": "physical",
+      "oracle_id": "5bc3c4e2-087d-4255-a576-0b17ed1e8c3f",
+      "facts_sha256": "1263597c22a2453390b1d1ef09ea2f6950009e7921602371a0e12535bafb9f4e",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Elite Arcanist",
+      "mana_cost": "{3}{U}",
+      "type_line": "Creature — Human Wizard",
+      "colored": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19889,
+      "module": "card_19889",
+      "path": "m14/elixir_of_immortality.rs",
+      "set": "m14",
+      "category": "physical",
+      "oracle_id": "204b71fc-4d5f-40dd-903d-56c733171d84",
+      "facts_sha256": "737e0806bdb131b88033defd9d07ad961966fe719106f4dafaa14c3ad7287bda",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Elixir of Immortality",
+      "mana_cost": "{1}",
+      "type_line": "Artifact",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [],
+      "kind": 16,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19890,
+      "module": "card_19890",
+      "path": "m14/encroaching_wastes.rs",
+      "set": "m14",
+      "category": "physical",
+      "oracle_id": "43144f06-079b-4515-a03a-01ea3e90d586",
+      "facts_sha256": "de2cbd6f35798eda192a80e1f01b8a0341d31057803577c13ab1759854ff9134",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Encroaching Wastes",
+      "mana_cost": "",
+      "type_line": "Land",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 2,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19891,
+      "module": "card_19891",
+      "path": "m14/enlarge.rs",
+      "set": "m14",
+      "category": "physical",
+      "oracle_id": "405cd74a-6b44-4a80-b53c-ff1406d8ff45",
+      "facts_sha256": "d6e1da72ac133c1fc2a26835ac578c7a67f637e2524e9640432b1a430efae8b5",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Enlarge",
+      "mana_cost": "{3}{G}{G}",
+      "type_line": "Sorcery",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        2,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [],
+      "kind": 4,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19892,
+      "module": "card_19892",
+      "path": "m14/fiendslayer_paladin.rs",
+      "set": "m14",
+      "category": "physical",
+      "oracle_id": "3eb02993-b2fc-4185-aa67-08c8f133ce42",
+      "facts_sha256": "1c0f0992de7d53a6ecee06cfbce6fd546115d642b056ef9e90c29ea0f03d190f",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Fiendslayer Paladin",
+      "mana_cost": "{1}{W}{W}",
+      "type_line": "Creature — Human Knight",
+      "colored": [
+        2,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [
+        "Lifelink",
+        "First strike"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19893,
+      "module": "card_19893",
+      "path": "m14/flames_of_the_firebrand.rs",
+      "set": "m14",
+      "category": "physical",
+      "oracle_id": "bc32c24f-2f2a-4125-917c-60d425166640",
+      "facts_sha256": "aa803fc72a323dd5c49729e4577c1c7b901ad02fe3a2afbe42d49f8da615f447",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Flames of the Firebrand",
+      "mana_cost": "{2}{R}",
+      "type_line": "Sorcery",
+      "colored": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [],
+      "kind": 4,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19894,
+      "module": "card_19894",
+      "path": "m14/fleshpulper_giant.rs",
+      "set": "m14",
+      "category": "physical",
+      "oracle_id": "7cdeecb5-354a-4a6c-989f-d8c9554befb7",
+      "facts_sha256": "72207c48c2058d8393d75b32036cd4f2e239fce805d56dd561ba264e231f3148",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Fleshpulper Giant",
+      "mana_cost": "{5}{R}{R}",
+      "type_line": "Creature — Giant",
+      "colored": [
+        0,
+        0,
+        0,
+        2,
+        0,
+        0
+      ],
+      "generic": 5,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19895,
+      "module": "card_19895",
+      "path": "m14/galerider_sliver.rs",
+      "set": "m14",
+      "category": "physical",
+      "oracle_id": "1ad78038-44f9-4599-84db-fc1a87d9ed45",
+      "facts_sha256": "ff3b0df73e23fadcb07811bd3ea47b66247fce22cd640316f582028c5d0ac91f",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Galerider Sliver",
+      "mana_cost": "{U}",
+      "type_line": "Creature — Sliver",
+      "colored": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19896,
+      "module": "card_19896",
+      "path": "m14/garruk_s_horde.rs",
+      "set": "m14",
+      "category": "physical",
+      "oracle_id": "b9da511e-a57f-43c2-aa97-902f3b4c55fb",
+      "facts_sha256": "25f8ec7195449e5e6ed6750ad252bfca4b248e4d502cc2aa0d46340d7cc1d1ec",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Garruk's Horde",
+      "mana_cost": "{5}{G}{G}",
+      "type_line": "Creature — Beast",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        2,
+        0
+      ],
+      "generic": 5,
+      "oracle_keywords": [
+        "Trample"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19897,
+      "module": "card_19897",
+      "path": "m14/garruk_caller_of_beasts.rs",
+      "set": "m14",
+      "category": "physical",
+      "oracle_id": "8e2fbc26-5373-4fd7-8e9e-41af5bb9ff18",
+      "facts_sha256": "2bca9c3c57f1b1892886960cae3d9b11820231281fd06ef6930a828141b10410",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Garruk, Caller of Beasts",
+      "mana_cost": "{4}{G}{G}",
+      "type_line": "Legendary Planeswalker — Garruk",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        2,
+        0
+      ],
+      "generic": 4,
+      "oracle_keywords": [],
+      "kind": 64,
+      "legendary": true,
+      "basic": false
+    },
+    {
+      "index": 19898,
+      "module": "card_19898",
+      "path": "m14/glimpse_the_future.rs",
+      "set": "m14",
+      "category": "physical",
+      "oracle_id": "ff5a2bcf-efd0-4bdb-af52-21a93447c54c",
+      "facts_sha256": "a42151dfbd9aaaa1d5fca957c65e3d5970351e061cbb24a4746135051da8cb61",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Glimpse the Future",
+      "mana_cost": "{2}{U}",
+      "type_line": "Sorcery",
+      "colored": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [],
+      "kind": 4,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19899,
+      "module": "card_19899",
+      "path": "m14/goblin_diplomats.rs",
+      "set": "m14",
+      "category": "physical",
+      "oracle_id": "84b55e6b-5ce3-49af-95fe-46c029e0260c",
+      "facts_sha256": "431ded3d50b53e19d3b3030bb946f8a3b92431393360a87a9ef6d255ce70a081",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Goblin Diplomats",
+      "mana_cost": "{1}{R}",
+      "type_line": "Creature — Goblin",
+      "colored": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19900,
+      "module": "card_19900",
+      "path": "m14/grim_return.rs",
+      "set": "m14",
+      "category": "physical",
+      "oracle_id": "c1d54d0c-53fc-474c-ba89-2aa1be3bf27d",
+      "facts_sha256": "104ddee0238ec4c84e6af8f396da1302b1c676f493a23ee7848cc0ad15fee516",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Grim Return",
+      "mana_cost": "{2}{B}",
+      "type_line": "Instant",
+      "colored": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [],
+      "kind": 8,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19901,
+      "module": "card_19901",
+      "path": "m14/guardian_of_the_ages.rs",
+      "set": "m14",
+      "category": "physical",
+      "oracle_id": "1bf88f66-b673-4652-981b-3ea5d28f5c29",
+      "facts_sha256": "e13235e75430e22f069e43315c2db7c60073472e19499d85983bbaae2b6db0f2",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Guardian of the Ages",
+      "mana_cost": "{7}",
+      "type_line": "Artifact Creature — Golem",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 7,
+      "oracle_keywords": [
+        "Defender"
+      ],
+      "kind": 17,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19902,
+      "module": "card_19902",
+      "path": "m14/howl_of_the_night_pack.rs",
+      "set": "m14",
+      "category": "physical",
+      "oracle_id": "868b758c-e21c-4079-a1fc-4c89af106f4b",
+      "facts_sha256": "56b7b3bc909c3ce04eb6106952d2e3e61bec8a0fc3a298905197de96f5627095",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Howl of the Night Pack",
+      "mana_cost": "{6}{G}",
+      "type_line": "Sorcery",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "generic": 6,
+      "oracle_keywords": [],
+      "kind": 4,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19903,
+      "module": "card_19903",
+      "path": "m14/illusionary_armor.rs",
+      "set": "m14",
+      "category": "physical",
+      "oracle_id": "f36603d4-571d-4d03-a9cb-d1f2af3eb3c1",
+      "facts_sha256": "148507b1bad44d6d8e8839993b6edda0a32ad884f774cc058f8a68b7d24c1f71",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Illusionary Armor",
+      "mana_cost": "{4}{U}",
+      "type_line": "Enchantment — Aura",
+      "colored": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 4,
+      "oracle_keywords": [
+        "Enchant"
+      ],
+      "kind": 32,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19904,
+      "module": "card_19904",
+      "path": "m14/imposing_sovereign.rs",
+      "set": "m14",
+      "category": "physical",
+      "oracle_id": "4bba3663-7f3c-4589-88aa-cf0bfe36b171",
+      "facts_sha256": "db32574b14eccb6a41a668be4f094ae79681ab11283470d84213b02fdce9bcd1",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Imposing Sovereign",
+      "mana_cost": "{1}{W}",
+      "type_line": "Creature — Human Noble",
+      "colored": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19905,
+      "module": "card_19905",
+      "path": "m14/indestructibility.rs",
+      "set": "m14",
+      "category": "physical",
+      "oracle_id": "9aaa0a28-e342-48bd-8f59-0cd289491f98",
+      "facts_sha256": "6becf2654433649f176aef1f542c084ccf08fdcdce13be8400d1e495af8ebfa4",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Indestructibility",
+      "mana_cost": "{3}{W}",
+      "type_line": "Enchantment — Aura",
+      "colored": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [
+        "Enchant"
+      ],
+      "kind": 32,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19906,
+      "module": "card_19906",
+      "path": "m14/into_the_wilds.rs",
+      "set": "m14",
+      "category": "physical",
+      "oracle_id": "70d6cd9c-6311-4d8e-b74a-8edc11d1c05e",
+      "facts_sha256": "a393cedf584ea507cb206c0c7f3f97b2007b3789ae3aacf135438cb038a40a04",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Into the Wilds",
+      "mana_cost": "{3}{G}",
+      "type_line": "Enchantment",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [],
+      "kind": 32,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19907,
+      "module": "card_19907",
+      "path": "m14/jace_s_mindseeker.rs",
+      "set": "m14",
+      "category": "physical",
+      "oracle_id": "8ebf337d-eac0-40de-978c-3a8fc3bbe03c",
+      "facts_sha256": "cc00ae111a7b785634915ee66258cc1b22c6bb69bdacb5d8268ad21af8e3ecbb",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Jace's Mindseeker",
+      "mana_cost": "{4}{U}{U}",
+      "type_line": "Creature — Fish Illusion",
+      "colored": [
+        0,
+        2,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 4,
+      "oracle_keywords": [
+        "Flying",
+        "Mill"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19908,
+      "module": "card_19908",
+      "path": "m14/jace_memory_adept.rs",
+      "set": "m14",
+      "category": "physical",
+      "oracle_id": "4a4dc133-541f-456b-a95f-3d707e1c95e9",
+      "facts_sha256": "82d37680ae6be8d9c20dd50e48d3c8c77020bacb3a743fee47768d7066b220dc",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Jace, Memory Adept",
+      "mana_cost": "{3}{U}{U}",
+      "type_line": "Legendary Planeswalker — Jace",
+      "colored": [
+        0,
+        2,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [
+        "Mill"
+      ],
+      "kind": 64,
+      "legendary": true,
+      "basic": false
+    },
+    {
+      "index": 19909,
+      "module": "card_19909",
+      "path": "m14/kalonian_hydra.rs",
+      "set": "m14",
+      "category": "physical",
+      "oracle_id": "7bd36106-04fe-481f-b16e-e076dcbb183b",
+      "facts_sha256": "86bcb1f198634687b5a52fb4f6196d3ac41c38b20b2b883521779186ecdddd4d",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Kalonian Hydra",
+      "mana_cost": "{3}{G}{G}",
+      "type_line": "Creature — Hydra",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        2,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [
+        "Trample",
+        "Double"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19910,
+      "module": "card_19910",
+      "path": "m14/kalonian_tusker.rs",
+      "set": "m14",
+      "category": "physical",
+      "oracle_id": "df7f697e-6886-4897-a024-61ae225c1b34",
+      "facts_sha256": "9ab7b7c2fd317d1de5cbeff3a28f4f38afddc12b3ccc31b5ae41967d968572d0",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Kalonian Tusker",
+      "mana_cost": "{G}{G}",
+      "type_line": "Creature — Beast",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        2,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19911,
+      "module": "card_19911",
+      "path": "m14/lifebane_zombie.rs",
+      "set": "m14",
+      "category": "physical",
+      "oracle_id": "5b31ac7b-7901-484c-b59f-556284fd562c",
+      "facts_sha256": "e452f581d378e5e383dbc06bcdfa29becc01f00fc2c48437286f0210f5da72ef",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Lifebane Zombie",
+      "mana_cost": "{1}{B}{B}",
+      "type_line": "Creature — Zombie Warrior",
+      "colored": [
+        0,
+        0,
+        2,
+        0,
+        0,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [
+        "Intimidate"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19912,
+      "module": "card_19912",
+      "path": "m14/liliana_of_the_dark_realms.rs",
+      "set": "m14",
+      "category": "physical",
+      "oracle_id": "92301066-8904-41bc-84bd-4aa286cbab9c",
+      "facts_sha256": "20301ecab387eb64f422ee834b6b2615c3a09eb1e31e470cac81ae3bf446cd6d",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Liliana of the Dark Realms",
+      "mana_cost": "{2}{B}{B}",
+      "type_line": "Legendary Planeswalker — Liliana",
+      "colored": [
+        0,
+        0,
+        2,
+        0,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [],
+      "kind": 64,
+      "legendary": true,
+      "basic": false
+    },
+    {
+      "index": 19913,
+      "module": "card_19913",
+      "path": "m14/liliana_s_reaver.rs",
+      "set": "m14",
+      "category": "physical",
+      "oracle_id": "97332d4e-a55c-4e4f-9040-bf426a7c8e39",
+      "facts_sha256": "7f0944f02f2063cc89ca8749fae3c8d96e2572c7427b1373d78f75f343bb350b",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Liliana's Reaver",
+      "mana_cost": "{2}{B}{B}",
+      "type_line": "Creature — Zombie",
+      "colored": [
+        0,
+        0,
+        2,
+        0,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [
+        "Deathtouch"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19914,
+      "module": "card_19914",
+      "path": "m14/manaweft_sliver.rs",
+      "set": "m14",
+      "category": "physical",
+      "oracle_id": "bd47398d-da35-4a09-8754-771af91b14f4",
+      "facts_sha256": "948a257c59a67d3ed1d4fe7333b9390ff7bf57928f7c7f4daa0d37511af0c6f5",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Manaweft Sliver",
+      "mana_cost": "{1}{G}",
+      "type_line": "Creature — Sliver",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19915,
+      "module": "card_19915",
+      "path": "m14/megantic_sliver.rs",
+      "set": "m14",
+      "category": "physical",
+      "oracle_id": "52e8ec03-23ed-43a0-bce2-ad0cd5c4d737",
+      "facts_sha256": "fd743df314acd0982ff56a10042d06ea9820079e5bcf0e08e1ba5e95dce78757",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Megantic Sliver",
+      "mana_cost": "{5}{G}",
+      "type_line": "Creature — Sliver",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "generic": 5,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19916,
+      "module": "card_19916",
+      "path": "m14/merfolk_spy.rs",
+      "set": "m14",
+      "category": "physical",
+      "oracle_id": "d004b481-a1d5-459d-8282-76baa9d13652",
+      "facts_sha256": "2d92ff16a7d451bf3dac08a5c3186da17ea3c7321e3e64c1c362632cb86d43a3",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Merfolk Spy",
+      "mana_cost": "{U}",
+      "type_line": "Creature — Merfolk Rogue",
+      "colored": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [
+        "Landwalk",
+        "Islandwalk"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19917,
+      "module": "card_19917",
+      "path": "m14/molten_birth.rs",
+      "set": "m14",
+      "category": "physical",
+      "oracle_id": "aeaae9cc-f30f-4d7e-86f3-3132ef47e987",
+      "facts_sha256": "ecdb77efa9afbf1192b758dde7c4cd24f389172a9d426d8cb0ff15499ba15185",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Molten Birth",
+      "mana_cost": "{1}{R}{R}",
+      "type_line": "Sorcery",
+      "colored": [
+        0,
+        0,
+        0,
+        2,
+        0,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [],
+      "kind": 4,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19918,
+      "module": "card_19918",
+      "path": "m14/mutavault.rs",
+      "set": "m14",
+      "category": "physical",
+      "oracle_id": "6b3cc59a-7ea5-4eb5-9bf9-5a9c07f80e2b",
+      "facts_sha256": "b196ed9c65979490d8b7f259fd19009a9792a0341476f6525dfd1ab366709e5e",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Mutavault",
+      "mana_cost": "",
+      "type_line": "Land",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 2,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19919,
+      "module": "card_19919",
+      "path": "m14/oath_of_the_ancient_wood.rs",
+      "set": "m14",
+      "category": "physical",
+      "oracle_id": "385d70ed-07ab-4e01-a473-4408f4bcf6d0",
+      "facts_sha256": "3a450045dc74f7ecae1b93ebc6a3342f0ec6795293adb9dac6634bbc49382561",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Oath of the Ancient Wood",
+      "mana_cost": "{2}{G}",
+      "type_line": "Enchantment",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [],
+      "kind": 32,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19920,
+      "module": "card_19920",
+      "path": "m14/ogre_battledriver.rs",
+      "set": "m14",
+      "category": "physical",
+      "oracle_id": "c834c4b5-c122-4c63-81c7-884ca4c0dc3b",
+      "facts_sha256": "6fa2092c776466118b97c15f737c29b3b960a32d693986c33d63bbf4affcb0c2",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Ogre Battledriver",
+      "mana_cost": "{2}{R}{R}",
+      "type_line": "Creature — Ogre Warrior",
+      "colored": [
+        0,
+        0,
+        0,
+        2,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19921,
+      "module": "card_19921",
+      "path": "m14/opportunity.rs",
+      "set": "m14",
+      "category": "physical",
+      "oracle_id": "1f544a9f-c238-4858-be19-d6cd7d023dcc",
+      "facts_sha256": "6bc27e9bbce7cf7cddc50ffe285a3207c9af4e1f8846e7e7a6c957b0211e1288",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Opportunity",
+      "mana_cost": "{4}{U}{U}",
+      "type_line": "Instant",
+      "colored": [
+        0,
+        2,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 4,
+      "oracle_keywords": [],
+      "kind": 8,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19922,
+      "module": "card_19922",
+      "path": "m14/path_of_bravery.rs",
+      "set": "m14",
+      "category": "physical",
+      "oracle_id": "fc04bfa9-a8f9-478d-8164-34b1e6c85417",
+      "facts_sha256": "cf755d579c5b40e6cf88d38889ce64c83aaffdd7ac366e09caacf1df6b094b73",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Path of Bravery",
+      "mana_cost": "{2}{W}",
+      "type_line": "Enchantment",
+      "colored": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [],
+      "kind": 32,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19923,
+      "module": "card_19923",
+      "path": "m14/pay_no_heed.rs",
+      "set": "m14",
+      "category": "physical",
+      "oracle_id": "71da5acb-78bc-453a-ae28-d22faa5a4e43",
+      "facts_sha256": "67a5e46f4daf86da1e47a6d7a61b8322d383985e80689332117c042160b6e5df",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Pay No Heed",
+      "mana_cost": "{W}",
+      "type_line": "Instant",
+      "colored": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 8,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19924,
+      "module": "card_19924",
+      "path": "m14/pyromancer_s_gauntlet.rs",
+      "set": "m14",
+      "category": "physical",
+      "oracle_id": "5cbb70e7-a52c-4b35-bc31-d9a0a7df893c",
+      "facts_sha256": "e71efa8ad6216bd162dcdd7da658dccaff33f57b48ec6b6264ebbffb2c562825",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Pyromancer's Gauntlet",
+      "mana_cost": "{5}",
+      "type_line": "Artifact",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 5,
+      "oracle_keywords": [],
+      "kind": 16,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19925,
+      "module": "card_19925",
+      "path": "m14/quicken.rs",
+      "set": "m14",
+      "category": "physical",
+      "oracle_id": "cf188dd3-1927-481b-b8c0-93b1222dbf53",
+      "facts_sha256": "c330607da8da3b2f4721386b5600c001026461c49e341ac40f0edd7cea1212bf",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Quicken",
+      "mana_cost": "{U}",
+      "type_line": "Instant",
+      "colored": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 8,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19926,
+      "module": "card_19926",
+      "path": "m14/ratchet_bomb.rs",
+      "set": "m14",
+      "category": "physical",
+      "oracle_id": "255d752a-8251-4e4c-99d6-4a1648de1474",
+      "facts_sha256": "96ef495abce7f03ac9a158ff073f47e3945af0c28d4b7778fd90dfbc8953c946",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Ratchet Bomb",
+      "mana_cost": "{2}",
+      "type_line": "Artifact",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [],
+      "kind": 16,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19927,
+      "module": "card_19927",
+      "path": "m14/ring_of_three_wishes.rs",
+      "set": "m14",
+      "category": "physical",
+      "oracle_id": "677c3616-295f-493a-8b60-1e22b0224cfa",
+      "facts_sha256": "ca3a6285b90faa523d437eaa37d433ddf751bdc5619ae346f6cce01564e7884f",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Ring of Three Wishes",
+      "mana_cost": "{5}",
+      "type_line": "Artifact",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 5,
+      "oracle_keywords": [],
+      "kind": 16,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19928,
+      "module": "card_19928",
+      "path": "m14/rod_of_ruin.rs",
+      "set": "m14",
+      "category": "physical",
+      "oracle_id": "c29a04ab-4e14-45d8-a993-3fffd0e2f6eb",
+      "facts_sha256": "ecdfe8525f8ad564d0aca78077cb131e85555119a0590331f86e15edf1920ed4",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Rod of Ruin",
+      "mana_cost": "{4}",
+      "type_line": "Artifact",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 4,
+      "oracle_keywords": [],
+      "kind": 16,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19929,
+      "module": "card_19929",
+      "path": "m14/sanguine_bond.rs",
+      "set": "m14",
+      "category": "physical",
+      "oracle_id": "73089a39-a2f6-4aa2-a058-e6551475153d",
+      "facts_sha256": "77578732eee354d75f31fef9debd3b2ca680f8356875305326ef1759d9de34d9",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Sanguine Bond",
+      "mana_cost": "{3}{B}{B}",
+      "type_line": "Enchantment",
+      "colored": [
+        0,
+        0,
+        2,
+        0,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [],
+      "kind": 32,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19930,
+      "module": "card_19930",
+      "path": "m14/savage_summoning.rs",
+      "set": "m14",
+      "category": "physical",
+      "oracle_id": "30c09562-0bca-4382-ae84-aca00e0eb89b",
+      "facts_sha256": "d66256e8f898d3b58f31c6f23e0470c47d16b5462c59364820bd99f7cf44400b",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Savage Summoning",
+      "mana_cost": "{G}",
+      "type_line": "Instant",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 8,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19931,
+      "module": "card_19931",
+      "path": "m14/scourge_of_valkas.rs",
+      "set": "m14",
+      "category": "physical",
+      "oracle_id": "0a147009-a57c-4ac1-ab81-d8bd8b737631",
+      "facts_sha256": "fea88cd0494da48eed109f7397a9157de6c94d04fd4974c073829ffec1fb39fd",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Scourge of Valkas",
+      "mana_cost": "{2}{R}{R}{R}",
+      "type_line": "Creature — Dragon",
+      "colored": [
+        0,
+        0,
+        0,
+        3,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [
+        "Flying"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19932,
+      "module": "card_19932",
+      "path": "m14/seraph_of_the_sword.rs",
+      "set": "m14",
+      "category": "physical",
+      "oracle_id": "84ee74e9-b3e3-4f47-8b3c-5c1a70f5cad6",
+      "facts_sha256": "bb854f99787d480ca43bd2af9f7d0593f610522060f5a6ea254050a5f64de41c",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Seraph of the Sword",
+      "mana_cost": "{3}{W}",
+      "type_line": "Creature — Angel",
+      "colored": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [
+        "Flying"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19933,
+      "module": "card_19933",
+      "path": "m14/shadowborn_apostle.rs",
+      "set": "m14",
+      "category": "physical",
+      "oracle_id": "595a15f0-77f3-4544-8acc-10630e12cc14",
+      "facts_sha256": "4f8aae751079ebf9a9764eb7acd320ab62f1624056247adf611cfe0b93e16d08",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Shadowborn Apostle",
+      "mana_cost": "{B}",
+      "type_line": "Creature — Human Cleric",
+      "colored": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19934,
+      "module": "card_19934",
+      "path": "m14/shadowborn_demon.rs",
+      "set": "m14",
+      "category": "physical",
+      "oracle_id": "7dacc5aa-ea4d-414e-8324-6a7d24bb7671",
+      "facts_sha256": "fcbd6e66bc0e77cf47b185b8cbffba1a5adae2766fac383b23db331e932d3824",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Shadowborn Demon",
+      "mana_cost": "{3}{B}{B}",
+      "type_line": "Creature — Demon",
+      "colored": [
+        0,
+        0,
+        2,
+        0,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [
+        "Flying"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19935,
+      "module": "card_19935",
+      "path": "m14/shiv_s_embrace.rs",
+      "set": "m14",
+      "category": "physical",
+      "oracle_id": "e41162bf-1a4f-4e69-870a-faf9836c56d5",
+      "facts_sha256": "7e40d705ee028c3ff4a2fc11d23d0a0f5d1a1ac039c5b2bb14966c57934879bd",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Shiv's Embrace",
+      "mana_cost": "{2}{R}{R}",
+      "type_line": "Enchantment — Aura",
+      "colored": [
+        0,
+        0,
+        0,
+        2,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [
+        "Enchant"
+      ],
+      "kind": 32,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19936,
+      "module": "card_19936",
+      "path": "m14/silence.rs",
+      "set": "m14",
+      "category": "physical",
+      "oracle_id": "8aed54cb-d1bb-45ad-adbe-38e55d84ff31",
+      "facts_sha256": "85066639c6ce0d4c38b09cc03ecb3c62d8e7032ab43dd27bf03f2d633e464eaa",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Silence",
+      "mana_cost": "{W}",
+      "type_line": "Instant",
+      "colored": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 8,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19937,
+      "module": "card_19937",
+      "path": "m14/steelform_sliver.rs",
+      "set": "m14",
+      "category": "physical",
+      "oracle_id": "ae58e71c-b617-404f-a5dc-5e6a487f2675",
+      "facts_sha256": "b658e4fd38625c20cda6d2c0b9bcc8bd232c7eb4b57e5feebae0d5d3d47315aa",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Steelform Sliver",
+      "mana_cost": "{2}{W}",
+      "type_line": "Creature — Sliver",
+      "colored": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19938,
+      "module": "card_19938",
+      "path": "m14/stonehorn_chanter.rs",
+      "set": "m14",
+      "category": "physical",
+      "oracle_id": "22c5187b-e3db-4221-a173-e3b83a581fca",
+      "facts_sha256": "7655c39fce162139aecfd3ceef409481636db41cf75ea864d6a895f5290bdbfd",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Stonehorn Chanter",
+      "mana_cost": "{5}{W}",
+      "type_line": "Creature — Rhino Cleric",
+      "colored": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 5,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19939,
+      "module": "card_19939",
+      "path": "m14/strionic_resonator.rs",
+      "set": "m14",
+      "category": "physical",
+      "oracle_id": "cf751552-156f-4f81-ac94-9814dce099f9",
+      "facts_sha256": "14f4ba4ab74d67d3d8e7379e442bb0ed264c5e23807b79a1cfa79e5fbd8e7851",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Strionic Resonator",
+      "mana_cost": "{2}",
+      "type_line": "Artifact",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [],
+      "kind": 16,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19940,
+      "module": "card_19940",
+      "path": "m14/syphon_sliver.rs",
+      "set": "m14",
+      "category": "physical",
+      "oracle_id": "61f18560-8f26-4d7b-a6f8-ec388766123b",
+      "facts_sha256": "e36ec593086d9521452b8757ae3d924060d2f7d660b53725836a78af8b881855",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Syphon Sliver",
+      "mana_cost": "{2}{B}",
+      "type_line": "Creature — Sliver",
+      "colored": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19941,
+      "module": "card_19941",
+      "path": "m14/tenacious_dead.rs",
+      "set": "m14",
+      "category": "physical",
+      "oracle_id": "9ae376d5-c68f-4a4b-851c-ebfd385b86dd",
+      "facts_sha256": "342a1a9fec4989f78d298d774654add639c0d5e9342dc36ec18c75ce0fa9a1e8",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Tenacious Dead",
+      "mana_cost": "{B}",
+      "type_line": "Creature — Skeleton Warrior",
+      "colored": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19942,
+      "module": "card_19942",
+      "path": "m14/thorncaster_sliver.rs",
+      "set": "m14",
+      "category": "physical",
+      "oracle_id": "70623348-7eda-4c68-89cd-2356b0896b79",
+      "facts_sha256": "1673b0755f7a55198b3fa860304403ef6b7ff4a39bdf622c0381cd59dc607a48",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Thorncaster Sliver",
+      "mana_cost": "{4}{R}",
+      "type_line": "Creature — Sliver",
+      "colored": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "generic": 4,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19943,
+      "module": "card_19943",
+      "path": "m14/tidebinder_mage.rs",
+      "set": "m14",
+      "category": "physical",
+      "oracle_id": "f881378b-b539-4ea8-981d-e01ee82af105",
+      "facts_sha256": "aead032a51c5a5e3595712bb5a9bb44fdf3f634b75d35f152f131a9bc6eef016",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Tidebinder Mage",
+      "mana_cost": "{U}{U}",
+      "type_line": "Creature — Merfolk Wizard",
+      "colored": [
+        0,
+        2,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19944,
+      "module": "card_19944",
+      "path": "m14/trading_post.rs",
+      "set": "m14",
+      "category": "physical",
+      "oracle_id": "63788566-e25a-44bb-bb55-197e1b93b3e8",
+      "facts_sha256": "f90bb7c651ae8a4ebed158e45143310725096963db13c930df15104068d37eb6",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Trading Post",
+      "mana_cost": "{4}",
+      "type_line": "Artifact",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 4,
+      "oracle_keywords": [],
+      "kind": 16,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19945,
+      "module": "card_19945",
+      "path": "m14/traumatize.rs",
+      "set": "m14",
+      "category": "physical",
+      "oracle_id": "e2ea7d01-6564-4a7f-b935-49a5e3978dac",
+      "facts_sha256": "7ee3c7930ef4703f4d6f0d915c5928f76f02ee0d45b8cf191f49b1430f13dda7",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Traumatize",
+      "mana_cost": "{3}{U}{U}",
+      "type_line": "Sorcery",
+      "colored": [
+        0,
+        2,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [
+        "Mill"
+      ],
+      "kind": 4,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19946,
+      "module": "card_19946",
+      "path": "m14/trollhide.rs",
+      "set": "m14",
+      "category": "physical",
+      "oracle_id": "397df813-c759-4246-8def-122c7ff82d88",
+      "facts_sha256": "57a3c9fe176b1a389c5af7bd4fcdbffe6f2ac4be0852008e064c93227b23e61b",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Trollhide",
+      "mana_cost": "{2}{G}",
+      "type_line": "Enchantment — Aura",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [
+        "Heal",
+        "Regenerate",
+        "Enchant"
+      ],
+      "kind": 32,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19947,
+      "module": "card_19947",
+      "path": "m14/vampire_warlord.rs",
+      "set": "m14",
+      "category": "physical",
+      "oracle_id": "393586d3-1f1a-4f3a-96b8-ed1a8fdf00c6",
+      "facts_sha256": "f1b29b9900f4e863eccebe5d8663b25fb2e47e4fca3e5bd749e1073cfd79ba4f",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Vampire Warlord",
+      "mana_cost": "{4}{B}",
+      "type_line": "Creature — Vampire Warrior",
+      "colored": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "generic": 4,
+      "oracle_keywords": [
+        "Heal",
+        "Regenerate"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19948,
+      "module": "card_19948",
+      "path": "m14/vastwood_hydra.rs",
+      "set": "m14",
+      "category": "physical",
+      "oracle_id": "7f10540f-eaba-4e06-a79e-101f7409ac6c",
+      "facts_sha256": "1b3f0a9608a2bc7cb3b441b9f9d417b963392d2b243d981ee3a142ce233cbffc",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Vastwood Hydra",
+      "mana_cost": "{X}{G}{G}",
+      "type_line": "Creature — Hydra",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        2,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19949,
+      "module": "card_19949",
+      "path": "m14/vial_of_poison.rs",
+      "set": "m14",
+      "category": "physical",
+      "oracle_id": "3d51077f-4ce5-475a-9e65-e9076d779825",
+      "facts_sha256": "b2a2065674da377e4cc6a1397e1a7b4002af023fda82cf83f6a689f801cecf1a",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Vial of Poison",
+      "mana_cost": "{1}",
+      "type_line": "Artifact",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [],
+      "kind": 16,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19950,
+      "module": "card_19950",
+      "path": "m14/voracious_wurm.rs",
+      "set": "m14",
+      "category": "physical",
+      "oracle_id": "2a249c4b-beaa-4e7f-b4f7-496d282327bd",
+      "facts_sha256": "e236cb09f059fa96a972bb29260b68ac487b9d64926fe9fe0b29d7eb02b49198",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Voracious Wurm",
+      "mana_cost": "{1}{G}",
+      "type_line": "Creature — Wurm",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19951,
+      "module": "card_19951",
+      "path": "m14/wall_of_swords.rs",
+      "set": "m14",
+      "category": "physical",
+      "oracle_id": "eb098958-50d3-4476-ba74-382033703ff9",
+      "facts_sha256": "fe2d28eb3a8815224b818d02d7ffaa88cd757128faa2306e3dadc4271d7f4ed7",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Wall of Swords",
+      "mana_cost": "{3}{W}",
+      "type_line": "Creature — Wall",
+      "colored": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [
+        "Flying",
+        "Defender"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19952,
+      "module": "card_19952",
+      "path": "m14/water_servant.rs",
+      "set": "m14",
+      "category": "physical",
+      "oracle_id": "f8c32c80-9693-4ae4-a387-21ec8a3cdd40",
+      "facts_sha256": "17f485c23cdca196b2053b3a8b8cc9c555c50f1abe7cd10084e85b886c1ed2e0",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Water Servant",
+      "mana_cost": "{2}{U}{U}",
+      "type_line": "Creature — Elemental",
+      "colored": [
+        0,
+        2,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19953,
+      "module": "card_19953",
+      "path": "m14/wild_ricochet.rs",
+      "set": "m14",
+      "category": "physical",
+      "oracle_id": "8c35fd11-be45-4984-bd83-6e4f3fbc47a9",
+      "facts_sha256": "7b30425891b0c6a222393e35b35d6ffd5f7df8ec54d865fdfbd33b54e6903006",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Wild Ricochet",
+      "mana_cost": "{2}{R}{R}",
+      "type_line": "Instant",
+      "colored": [
+        0,
+        0,
+        0,
+        2,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [],
+      "kind": 8,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19954,
+      "module": "card_19954",
+      "path": "m14/witchstalker.rs",
+      "set": "m14",
+      "category": "physical",
+      "oracle_id": "a5d3af88-2ca6-4e3d-8b6e-67482136a5c9",
+      "facts_sha256": "25f64361c35c5e1166feaee4309cdd7ec064df266891b9f2b6124c55e7799014",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Witchstalker",
+      "mana_cost": "{1}{G}{G}",
+      "type_line": "Creature — Wolf",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        2,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [
+        "Hexproof"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19955,
+      "module": "card_19955",
+      "path": "m14/woodborn_behemoth.rs",
+      "set": "m14",
+      "category": "physical",
+      "oracle_id": "9bc458ac-5566-4978-aeaa-73b600d4ec29",
+      "facts_sha256": "0c55e49e822f31e32395707043b0acf9f13ea3eaf06415dc1399b001352fd8ee",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Woodborn Behemoth",
+      "mana_cost": "{3}{G}{G}",
+      "type_line": "Creature — Elemental",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        2,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19956,
+      "module": "card_19956",
+      "path": "m14/xathrid_necromancer.rs",
+      "set": "m14",
+      "category": "physical",
+      "oracle_id": "a6b38874-c8be-47f7-a656-ba49ec9e967f",
+      "facts_sha256": "136d003350d9a6e4036447feacd610775ecd32f2cbeb472f72a61a9e43a6b5ee",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Xathrid Necromancer",
+      "mana_cost": "{2}{B}",
+      "type_line": "Creature — Human Wizard",
+      "colored": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19957,
+      "module": "card_19957",
+      "path": "m14/young_pyromancer.rs",
+      "set": "m14",
+      "category": "physical",
+      "oracle_id": "5fac139a-07d3-4e6c-98e3-d98b199f7a6f",
+      "facts_sha256": "4744dae3f15cbe625ce79c4d5c26b7373a75c8c41bae1dc19300943a8b9854ed",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Young Pyromancer",
+      "mana_cost": "{1}{R}",
+      "type_line": "Creature — Human Shaman",
+      "colored": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19958,
+      "module": "card_19958",
+      "path": "m14/emblem_liliana_of_the_dark_realms.rs",
+      "set": "m14",
+      "category": "emblem",
+      "oracle_id": null,
+      "facts_sha256": null,
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "@emblem/m14-liliana-of-the-dark-realms",
+      "mana_cost": "",
+      "type_line": "Emblem — Liliana",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 0,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 19959,
+      "module": "card_19959",
+      "path": "m14/emblem_garruk_caller_of_beasts.rs",
+      "set": "m14",
+      "category": "emblem",
+      "oracle_id": null,
+      "facts_sha256": null,
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "@emblem/m14-garruk-caller-of-beasts",
+      "mana_cost": "",
+      "type_line": "Emblem — Garruk",
       "colored": [
         0,
         0,

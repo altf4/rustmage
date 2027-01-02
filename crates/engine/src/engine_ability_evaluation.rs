@@ -93,6 +93,7 @@ struct Layers {
     legendary_grants: Option<linear::IdSet>,
     mox_color_facts: Option<MoxColorFacts>,
     return_linked_exile_counts: Option<linear::IdMap<u64>>,
+    linked_exile_mana_values: Option<Box<LinkedManaValues>>,
     attackers: Option<Vec<usize>>,
     blockers: Option<Vec<usize>>,
     block_pairs: Option<linear::IdSet>,
@@ -228,6 +229,7 @@ pub(super) fn during_visit<T>(
             legendary_grants: None,
             mox_color_facts: None,
             return_linked_exile_counts: None,
+            linked_exile_mana_values: None,
             attackers: None,
             blockers: None,
             block_pairs: None,
@@ -535,12 +537,18 @@ pub(super) fn target_cost_index_for_spell(
 #[cfg(feature = "test-support")]
 thread_local! {
     static CREATURE_SUBTYPE_PROVIDER_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+    static CREATURE_GRANT_ROWS: std::cell::Cell<(usize, usize)> = const { std::cell::Cell::new((0, 0)) };
 }
 
 #[cfg(feature = "test-support")]
 impl Game {
     pub fn take_creature_subtype_provider_rows() -> usize {
         CREATURE_SUBTYPE_PROVIDER_ROWS.replace(0)
+    }
+
+    /// Layer-six candidates examined and qualifying provider-recipient pairs.
+    pub fn take_creature_grant_rows() -> (usize, usize) {
+        CREATURE_GRANT_ROWS.replace((0, 0))
     }
 }
 
@@ -587,7 +595,7 @@ fn creature_subtype_sources_for_world<W: CharacteristicWorld + ?Sized>(
                     continue;
                 }
                 let seat = object.controller.index();
-                let mut provides_creature_type = false;
+                let mut provides_creature_type = [false; 2];
                 let mut provider_timestamp = None;
                 for (group_index, group) in object.card.static_ability_groups().iter().enumerate() {
                     for (fragment_index, fragment) in group.fragments.iter().enumerate() {
@@ -596,7 +604,7 @@ fn creature_subtype_sources_for_world<W: CharacteristicWorld + ?Sized>(
                             ControlledCreatureSubtype {
                                 required_subtype, ..
                             } => {
-                                provides_creature_type = true;
+                                provides_creature_type[seat] = true;
                                 if let Some(name) = required_subtype
                                     && crate::cards::CreatureType::from_name(name).is_none()
                                 {
@@ -627,21 +635,26 @@ fn creature_subtype_sources_for_world<W: CharacteristicWorld + ?Sized>(
                                 }
                                 facts.last_universal[seat] = Some(source);
                             }
+                            OpposingCreatureSubtype(_) => {
+                                provides_creature_type[object.controller.other().index()] = true;
+                            }
                             ControlledCreatureWithCounterSubtype { .. }
                             | ChosenCreatureSubtypeAcrossZones
                             | ControlledForeignOwnedCreatureSubtype(_) => {
-                                provides_creature_type = true;
+                                provides_creature_type[seat] = true;
                             }
                             _ => (),
                         }
                     }
                 }
-                if provides_creature_type {
-                    facts.sources[seat].push(CreatureSubtypeSource {
-                        card: id,
-                        order,
-                        universal: None,
-                    });
+                for (seat, provides) in provides_creature_type.into_iter().enumerate() {
+                    if provides {
+                        facts.sources[seat].push(CreatureSubtypeSource {
+                            card: id,
+                            order,
+                            universal: None,
+                        });
+                    }
                 }
             }
             let facts = Rc::new(facts);
@@ -1895,6 +1908,84 @@ pub(super) fn stable_mox_amber_colors<W: CharacteristicWorld + ?Sized>(
     Some(colors)
 }
 
+type LinkedManaValues = linear::IdMap<linear::IdMap<u64>>;
+
+/// A source has a 32-bit card ID and a 64-bit generation. Store the two
+/// presence bits beside it so None and Some(0) remain distinct for each
+/// of the two full-width ability identifiers in the second key.
+fn linked_mana_keys(source: ObjectRef, origin: Option<u64>, cohort: Option<u64>) -> (u128, u128) {
+    let object = linear::identity(Some(source)) << 2
+        | u128::from(origin.is_some()) << 1
+        | u128::from(cohort.is_some());
+    let abilities = u128::from(origin.unwrap_or(0)) << 64 | u128::from(cohort.unwrap_or(0));
+    (object, abilities)
+}
+
+/// CR 607.3. Every live card in the matching acquisition contributes once.
+/// Build a single index for all sources in this immutable world. Cost
+/// announcements outside a visit need only the one queried total.
+pub(super) fn linked_exile_mana_value<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    source: ObjectRef,
+    origin: Option<u64>,
+    cohort: Option<u64>,
+) -> u64 {
+    let game = world.game();
+    let Some(choices) = &game.state.linked_choices else {
+        return 0;
+    };
+    if choices.links.is_empty()
+        || world.reference(source.card) != source
+        || world.object(source.card).zone != Zone::Battlefield
+    {
+        return 0;
+    }
+    let key = linked_mana_keys(source, origin, cohort);
+    let lookup = |totals: &LinkedManaValues| {
+        totals
+            .get(key.0)
+            .and_then(|row| row.get(key.1))
+            .copied()
+            .unwrap_or(0)
+    };
+    let cached = current(world, |layers| {
+        layers.linked_exile_mana_values.as_deref().map(lookup)
+    });
+    if let Some(Some(value)) = cached {
+        return value;
+    }
+    let hidden = game.face_down_exile_identities();
+    let mut totals = cached.is_some().then(Box::<LinkedManaValues>::default);
+    let mut single = 0u64;
+    for link in &choices.links {
+        let keys = linked_mana_keys(link.source, link.ability_origin, link.acquired_link_cohort);
+        let exiled = link.exiled;
+        if (totals.is_none() && keys != key)
+            || world.reference(exiled.card) != exiled
+            || world.object(exiled.card).zone != Zone::Exile
+            || !world.object(exiled.card).is_card()
+            || hidden.contains(linear::identity(Some(exiled)))
+        {
+            continue;
+        }
+        let total = match &mut totals {
+            Some(index) => index.entry(keys.0).entry(keys.1),
+            None => &mut single,
+        };
+        *total = total
+            .checked_add(world.definition(exiled.card).fixed_mana_value())
+            .capacity("linked mana value exhausted");
+    }
+    let Some(totals) = totals else {
+        return single;
+    };
+    let value = lookup(&totals);
+    current(world, |layers| {
+        layers.linked_exile_mana_values = Some(totals)
+    });
+    value
+}
+
 pub(super) fn return_linked_exile_count<W: CharacteristicWorld + ?Sized>(
     world: &W,
     source: ObjectRef,
@@ -2119,8 +2210,10 @@ pub(super) fn provider_time<W: CharacteristicWorld + ?Sized>(
     if rows.is_empty() {
         return None;
     }
+    // Borrowed queries and tap overlays preserve the role rows. Each
+    // applicable type grant needs one exact lookup in their owner's index.
     exact_reference_row(
-        world.layer_owner(),
+        world.characteristic_row_owner(),
         || rows.iter(),
         |i| &rows[i],
         source,
@@ -3015,6 +3108,7 @@ fn acquired_static_effect<W: CharacteristicWorld + ?Sized>(
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(super) enum LayerSixRecipients {
     ControlledCreatureSubtype(&'static str),
+    OpposingCreatures,
     Source,
     Attached,
     General,
@@ -3023,9 +3117,17 @@ pub(super) enum LayerSixRecipients {
 pub(super) fn grant_recipients(fragment: &StaticAbilityFragment) -> Option<LayerSixRecipients> {
     use StaticAbilityFragment::*;
     Some(match fragment {
-        ControlledCreatureSubtypeEntryTrigger { subtype, .. } => {
-            LayerSixRecipients::ControlledCreatureSubtype(subtype)
-        }
+        OpposingCreatureTargetTrigger { .. } => LayerSixRecipients::OpposingCreatures,
+        ControlledCreatureSubtypeEntryTrigger { subtype, .. }
+        | ControlledCreatureSubtypeAttackTrigger { subtype, .. }
+        | TapMana {
+            recipients:
+                crate::cards::ManaRecipients::ControlledKindAndSubtype {
+                    kinds: crate::cards::CREATURE_KIND,
+                    subtype,
+                },
+            ..
+        } => LayerSixRecipients::ControlledCreatureSubtype(subtype),
         KeywordGrant(grant) if grant.source_only() => LayerSixRecipients::Source,
         SourcePlusOnePlacedKeywords(..)
         | SourceCounterSubtype { .. }
@@ -3409,7 +3511,20 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
                     }
                     (production, sacrifice)
                 }
-                _ => (world.static_tap_mana(source, id, *fragment)?, false),
+                StaticAbilityFragment::TapMana {
+                    recipients:
+                        crate::cards::ManaRecipients::ControlledKindAndSubtype {
+                            kinds: crate::cards::CREATURE_KIND,
+                            subtype,
+                        },
+                    condition: None,
+                    production,
+                } if recipients == LayerSixRecipients::ControlledCreatureSubtype(subtype)
+                    && world.object(source.card).zone == Zone::Battlefield =>
+                {
+                    (production, false)
+                }
+                _ => (world.static_tap_mana(source, id, *fragment, None)?, false),
             };
             return Some(LayerSixGrant {
                 recipient: id,
@@ -3429,6 +3544,8 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
         StaticAbilityFragment::ControlledCreatureTrigger { .. }
         | StaticAbilityFragment::OwnedCommanderCreatureTrigger { .. }
         | StaticAbilityFragment::ControlledCreatureSubtypeEntryTrigger { .. }
+        | StaticAbilityFragment::ControlledCreatureSubtypeAttackTrigger { .. }
+        | StaticAbilityFragment::OpposingCreatureTargetTrigger { .. }
         | StaticAbilityFragment::ControlledArtifactCreatureTrigger { .. }
         | StaticAbilityFragment::OtherEnchantmentStepTrigger(_)
         | StaticAbilityFragment::OtherControlledColoredCreatureTapTrigger { .. }
@@ -3437,8 +3554,16 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
             // layer-four recipients. Mixed groups still test each fragment.
             let ability = match (recipients, *fragment) {
                 (
+                    LayerSixRecipients::OpposingCreatures,
+                    StaticAbilityFragment::OpposingCreatureTargetTrigger { ability },
+                ) => ability,
+                (
                     LayerSixRecipients::ControlledCreatureSubtype(qualified),
                     StaticAbilityFragment::ControlledCreatureSubtypeEntryTrigger {
+                        subtype,
+                        ability,
+                    }
+                    | StaticAbilityFragment::ControlledCreatureSubtypeAttackTrigger {
                         subtype,
                         ability,
                     },
@@ -4449,6 +4574,8 @@ fn other_ability_effects<W: CharacteristicWorld + ?Sized>(world: &W, share_grant
                             | StaticAbilityFragment::SourceConditionalDeathTrigger { .. }
                             | StaticAbilityFragment::OwnedCommanderCreatureTrigger { .. }
                             | StaticAbilityFragment::ControlledCreatureSubtypeEntryTrigger { .. }
+                            | StaticAbilityFragment::ControlledCreatureSubtypeAttackTrigger { .. }
+                            | StaticAbilityFragment::OpposingCreatureTargetTrigger { .. }
                             | StaticAbilityFragment::OpposingCreatureKeywordProhibition(_)
                             | StaticAbilityFragment::ChosenPlaneswalkerHexproof
                             | StaticAbilityFragment::ControlledPlaneswalkerActivation(_)
@@ -4653,6 +4780,11 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
         std::cell::LazyCell::new(move || {
             legality_work::charge(game.state.objects.len());
             legality_work::enchanted_player_layer_rows(game.state.objects.len());
+            #[cfg(feature = "test-support")]
+            {
+                let (read, found) = CREATURE_GRANT_ROWS.get();
+                CREATURE_GRANT_ROWS.set((read.saturating_add(game.state.objects.len()), found));
+            }
             Rc::new(SharedAbilityRecipients::new(
                 game.state.objects.len(),
                 (0..game.state.objects.len())
@@ -5015,18 +5147,30 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                     // fragment still checks the exact attachment generation.
                     let range = match grants {
                         _ if named_only => 0..0,
-                        LayerSixRecipients::ControlledCreatureSubtype(_) => 0..0,
+                        LayerSixRecipients::ControlledCreatureSubtype(_)
+                        | LayerSixRecipients::OpposingCreatures => 0..0,
                         LayerSixRecipients::Source => i..i + 1,
                         LayerSixRecipients::Attached => attachment_recipient(object.attached_to),
                         LayerSixRecipients::General => 0..game.state.objects.len(),
                     };
                     let named: &[CardId] = match grants {
                         _ if named_only => &recipients,
+                        LayerSixRecipients::OpposingCreatures => {
+                            controlled_creatures[object.controller.other().index()].rows()
+                        }
                         LayerSixRecipients::ControlledCreatureSubtype(subtype) => {
                             subtype_recipients
                                 .entry((object.controller.index(), subtype))
                                 .or_insert_with(|| {
                                     legality_work::charge(game.state.objects.len());
+                                    #[cfg(feature = "test-support")]
+                                    {
+                                        let (read, found) = CREATURE_GRANT_ROWS.get();
+                                        CREATURE_GRANT_ROWS.set((
+                                            read.saturating_add(game.state.objects.len()),
+                                            found,
+                                        ));
+                                    }
                                     (0..game.state.objects.len())
                                         .map(|target| target as CardId)
                                         .filter(|&target| {
@@ -5041,6 +5185,15 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                         }
                         _ => &[],
                     };
+                    #[cfg(feature = "test-support")]
+                    if matches!(
+                        grants,
+                        LayerSixRecipients::ControlledCreatureSubtype(_)
+                            | LayerSixRecipients::OpposingCreatures
+                    ) {
+                        let (read, found) = CREATURE_GRANT_ROWS.get();
+                        CREATURE_GRANT_ROWS.set((read, found.saturating_add(named.len())));
+                    }
                     let targets = named
                         .iter()
                         .copied()

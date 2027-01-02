@@ -1,0 +1,53 @@
+{
+  "name": "Glimpse the Future",
+  "catalogue_id": 19898,
+  "oracle_id": "ff5a2bcf-efd0-4bdb-af52-21a93447c54c",
+  "facts_sha256": "a42151dfbd9aaaa1d5fca957c65e3d5970351e061cbb24a4746135051da8cb61",
+  "physical_metadata_sha256": "62e79b1fe8ba51973022dabea07cc968d399b14f9b12ca1749c0f5366b7f49d8",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/g/GlimpseTheFuture.java",
+  "java_sha256": "2d2ba81cf4631b650f7d8f9d3bd49a1ccedf1958db04393de702c55ee8c19d49",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/LookLibraryAndPickControllerEffect.java",
+      "sha256": "04b0d04b69bfadc479e5237de62f058d4350086f1bba5bf577a7efc39735421e"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/PutCards.java",
+      "sha256": "6db1cb69eada87b2cc4db088d8b20fac65ced4dca5f50bdc85f1247138e45253"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/making-magic/magic-2014-core-set-rules-preview-2013-05-23",
+  "scryfall_reference": {
+    "scryfall_id": "f4d875e9-713d-4ddb-ae0a-db8483366319",
+    "set": "m14",
+    "collector_number": "58",
+    "uri": "https://scryfall.com/card/m14/58/glimpse-the-future?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/f4d875e9-713d-4ddb-ae0a-db8483366319",
+    "type_line": "Sorcery",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Am14+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "b8e711163952f71ae4610e75478c1f0e975820f0f7c746c0af37545198a2e780",
+    "oracle_text_sha256": "79e0b49db50ea6ae4b63269aad0c7c8509ed926265c4572e30d61ec62f2f69f0"
+  },
+  "complete": true,
+  "rules_tests": [
+    "m14_white_blue_library_cards::glimpse_privately_takes_one_of_three_and_sends_only_the_rest_to_the_graveyard"
+  ]
+}

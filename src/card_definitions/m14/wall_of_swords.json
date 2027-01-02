@@ -1,0 +1,63 @@
+{
+  "name": "Wall of Swords",
+  "catalogue_id": 19951,
+  "oracle_id": "eb098958-50d3-4476-ba74-382033703ff9",
+  "facts_sha256": "fe2d28eb3a8815224b818d02d7ffaa88cd757128faa2306e3dadc4271d7f4ed7",
+  "physical_metadata_sha256": "95c3c2bcf0d145ee188fdc29004c1d657723236ea8fc94a2716896a34b5d382c",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/w/WallOfSwords.java",
+  "java_sha256": "3daa744af6729449e15ca0cf7a391a4f0a3098c0203a1f9df86d630608554521",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/DefenderAbility.java",
+      "sha256": "ad5269c8613d7ef2e18e64fb3ea53099a4649870fae2cc0a54ad80a50ca0755e"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/FlyingAbility.java",
+      "sha256": "09562a8c8f00bf210252fa0449f9e729404937cfabd5d3664527ddc6e10b8ecb"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/making-magic/magic-2014-core-set-rules-preview-2013-05-23",
+  "scryfall_reference": {
+    "scryfall_id": "7c733fef-8372-4a40-b340-7aa32922799e",
+    "set": "m14",
+    "collector_number": "41",
+    "uri": "https://scryfall.com/card/m14/41/wall-of-swords?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/7c733fef-8372-4a40-b340-7aa32922799e",
+    "type_line": "Creature — Wall",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Am14+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "b8e711163952f71ae4610e75478c1f0e975820f0f7c746c0af37545198a2e780",
+    "oracle_text_sha256": "686586777951729e037c050a123d40801ba6566311eb1b9736bb5f38a3dd84ca"
+  },
+  "complete": true,
+  "rules_tests": [
+    "m14_white_blue_combat_cards::wall_of_swords_cannot_attack_but_blocks_a_flier_with_its_printed_body"
+  ]
+}

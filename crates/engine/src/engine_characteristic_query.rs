@@ -222,7 +222,8 @@ pub(super) struct ActivationProviders {
     pub(super) prohibitions: Vec<CardId>,
     pub(super) turn_restrictions: Vec<CardId>,
     pub(super) mana_templates: Vec<CardId>,
-    pub(super) tap_mana: Vec<CardId>,
+    tap_mana: Vec<(usize, CardId)>,
+    creature_tap_mana: BTreeMap<(usize, &'static str), Vec<(usize, CardId)>>,
     pub(super) loyalty: Vec<CardId>,
     pub(super) spending: Vec<CardId>,
     pub(super) haste: Vec<CardId>,
@@ -244,7 +245,6 @@ impl ActivationProviders {
             | AttachedActivationsProhibited
             | EntryChosenPermanentActivationsProhibited => &mut self.prohibitions,
             StaticCastRestriction(mask) if mask & 2 != 0 => &mut self.turn_restrictions,
-            TapMana { .. } => &mut self.tap_mana,
             GrantOtherPlaneswalkersSourceLoyaltyAbilities => &mut self.loyalty,
             SpendManaAsAnyColor | SpendAnyColorForCreatureActivations => &mut self.spending,
             ActivateControlledCreaturesAsHaste => &mut self.haste,
@@ -261,6 +261,42 @@ impl ActivationProviders {
         if candidates.last() != Some(&source) {
             candidates.push(source);
         }
+    }
+
+    /// Merge only relevant lists, preserving registry order even for a
+    /// changeling that qualifies for several different subtype grants.
+    pub(super) fn taps_for(
+        &self,
+        world: &(impl CharacteristicWorld + ?Sized),
+        id: CardId,
+        creature_types: Option<GrantedSubtypes>,
+    ) -> std::borrow::Cow<'_, [(usize, CardId)]> {
+        use std::borrow::Cow;
+        let mut rows = Cow::Borrowed(legality_work::rows(&self.tap_mana));
+        let Some(subtypes) = creature_types else {
+            return rows;
+        };
+        let seat = world.object(id).controller.index();
+        for (&(controller, subtype), providers) in &self.creature_tap_mana {
+            legality_work::charge(1);
+            if seat != controller || !subtypes.has(world.definition(id), subtype) {
+                continue;
+            }
+            let providers = legality_work::rows(providers);
+            if rows.is_empty() {
+                rows = Cow::Borrowed(providers);
+            } else {
+                rows.to_mut().extend_from_slice(providers);
+            }
+        }
+        if let Cow::Owned(combined) = &mut rows {
+            linear::order(combined, |&(slot, _)| slot as u128);
+        }
+        rows
+    }
+
+    pub(super) fn has_creature_taps(&self) -> bool {
+        !self.creature_tap_mana.is_empty()
     }
 }
 
@@ -322,13 +358,23 @@ impl ContributorProviders {
         let mut protections = Vec::new();
         let mut protection_attachments: linear::IdMap<Vec<CardId>> = linear::IdMap::default();
         let mut activations = ActivationProviders::default();
-        for &source in world.static_sources() {
+        for (slot, &source) in world.static_sources().iter().enumerate() {
             let mut global = false;
             let mut attached = false;
+            let mut taps = None;
             let definition = world.definition(source);
             for fragment in definition.static_fragments() {
                 activations.record(source, definition, fragment);
                 match fragment {
+                    StaticAbilityFragment::TapMana { .. } => {
+                        // Mixed providers stay in the shared list exactly once.
+                        let recipients = ability_evaluation::grant_recipients(fragment);
+                        taps = match taps {
+                            None => recipients,
+                            _ if taps == recipients => taps,
+                            _ => Some(ability_evaluation::LayerSixRecipients::General),
+                        };
+                    }
                     StaticAbilityFragment::PlayerProtectionFromOpponents
                     | StaticAbilityFragment::PlayerProtectionFromChosenName
                     | StaticAbilityFragment::OtherControlledSubtypeProtection { .. } => {
@@ -340,6 +386,18 @@ impl ContributorProviders {
                     }
                     _ => {}
                 }
+            }
+            if let Some(recipients) = taps {
+                let candidates = match recipients {
+                    ability_evaluation::LayerSixRecipients::ControlledCreatureSubtype(subtype) => {
+                        activations
+                            .creature_tap_mana
+                            .entry((world.object(source).controller.index(), subtype))
+                            .or_default()
+                    }
+                    _ => &mut activations.tap_mana,
+                };
+                candidates.push((slot, source));
             }
             if global {
                 protections.push(source);
@@ -608,6 +666,7 @@ pub(super) struct CharacteristicQuery<'a, W: CharacteristicWorld + ?Sized = Game
     world: &'a W,
     game: &'a Game,
     evaluation: Option<std::rc::Rc<AbilityEvaluation>>,
+    mana_layers: OnceCell<Option<std::rc::Rc<AbilityEvaluation>>>,
     attackers: OnceCell<linear::IdIndex>,
     source_terms: RefCell<linear::IdMap<Vec<(StatValue, i128)>>>,
     read_stat_sources: std::cell::Cell<bool>,
@@ -659,6 +718,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
             world,
             game: world.game(),
             evaluation: ability_evaluation::evaluate_if_needed(world),
+            mana_layers: OnceCell::new(),
             attackers: OnceCell::new(),
             source_terms: Default::default(),
             read_stat_sources: std::cell::Cell::new(false),
@@ -949,8 +1009,25 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
     }
 
     pub(super) fn mana_grants(&self, id: CardId) -> Vec<ability_order::GrantedManaAbility> {
+        let providers = self.index_contributors();
+        // Only removal and linked mana require timestamp order. Other grants
+        // keep the menu's attachment and registry order, even if an unrelated
+        // ability required a full layer evaluation for this query.
+        let layers = self.mana_layers.get_or_init(|| {
+            self.world.mana_needs_layers().then(|| {
+                self.evaluation
+                    .clone()
+                    .unwrap_or_else(|| ability_evaluation::evaluate_abilities(self.world))
+            })
+        });
+        // A standalone query has no visit cache for type providers. Share its
+        // type census while emitting grants only for the requested recipient.
+        let census = (layers.is_none()
+            && providers.activations.has_creature_taps()
+            && self.world.contributor_providers().is_none())
+        .then(|| self.shared_creature_types().grants.as_slice());
         self.world
-            .granted_mana_with_layers(id, self.evaluation.as_deref())
+            .granted_mana_with_layers(id, layers.as_deref(), Some(providers), census)
     }
     pub(super) fn visit_shared_mana_recipes(
         &self,

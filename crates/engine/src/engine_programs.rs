@@ -1914,6 +1914,7 @@ impl Game {
                     | TriggerCondition::NonmanaBattlefieldAbilityActivatedBy { .. }
                     | TriggerCondition::ControlledStackItemCounteredSpell
                     | TriggerCondition::ManaAbilityResolved
+                    | TriggerCondition::NonbasicLandTappedForMana
                     | TriggerCondition::EnchantedPlayerCastsChosenName
                     | TriggerCondition::EnchantedPlayerCastsNonfirstOrCopiesSpell
                     | TriggerCondition::InstantSorceryCastOrCopied(_)
@@ -2056,6 +2057,7 @@ impl Game {
                     | TriggerCondition::ControlledSpellDealsDamage
                     | TriggerCondition::ControlledInstantSorceryDamagesOpponent
                     | TriggerCondition::ControlledInstantSorceryDamagesOpponentOrBattle
+                    | TriggerCondition::ControlledColorSpellOrPlaneswalkerDamagesOpponent(_)
                     | TriggerCondition::ControlledNoncombatDamageMatchesCreatureToughness
                     | TriggerCondition::SelfDies
                     | TriggerCondition::SelfDiesWithPowerAtLeast(_)
@@ -3731,7 +3733,6 @@ impl Game {
         }
         self.commit_suspend_cast(stack);
         self.consume_resolution_cast_quota(caster, stack);
-        self.consume_next_spell_uncounterable(caster, stack);
         let first_trigger = self.state.pending_triggers.len();
         let spell_owner = stack.and_then(|i| {
             self.state.stack[i]
@@ -3755,6 +3756,7 @@ impl Game {
         );
         let spell_subtypes =
             spell_source.map_or_else(GrantedSubtypes::default, |id| self.granted_subtypes(id));
+        self.consume_next_spell_grants(caster, stack, cast_kinds);
         self.consume_turn_cast_grants(
             caster,
             card,
@@ -4493,11 +4495,12 @@ impl Game {
         actor: Player,
         alone: Option<ObjectRef>,
         declared: &[AttackDeclaration],
+        views: &mut granted_abilities::DeclaredAttackViews,
         power_event: turn_facts::AttackPowerEvent,
     ) {
         self.attachment_combat_triggers(actor, alone, Some(declared));
         self.temporary_attack_triggers(actor, declared);
-        self.commander_creature_attack_triggers(declared);
+        self.granted_creature_attack_triggers(views);
         self.defender_attack_group_triggers(actor, declared);
         self.crewed_vehicle_attack_triggers(declared);
         let delayed = self
@@ -4640,14 +4643,6 @@ impl Game {
                 })
                 .map(|id| self.object_view(id))
                 .collect();
-        let mut keyword_facts = None::<Vec<Option<(bool, Keywords)>>>;
-        let mut attack_keywords = |game: &Self, slot: usize| {
-            *keyword_facts.get_or_insert_with(|| legality_work::table(None, declared.len()))[slot]
-                .get_or_insert_with(|| {
-                    let attacker = declared[slot].card;
-                    (game.is_creature(attacker), game.keywords(attacker))
-                })
-        };
         let mut nontoken_attacker_types = None;
         for source in sources {
             for (index, ability) in source.trigger_templates() {
@@ -4826,9 +4821,9 @@ impl Game {
                                 if keyword == Keywords::NONE && !creature_only {
                                     true
                                 } else {
-                                    let (is_creature, keywords) =
-                                        attack_keywords(self, declaration);
-                                    (!creature_only || is_creature) && keywords.contains(keyword)
+                                    let source = &views.sources[declaration];
+                                    (!creature_only || source.is_creature())
+                                        && source.keywords.contains(keyword)
                                 }
                             }
                             AttackRequirement::Counter(kind) => {
@@ -5043,10 +5038,10 @@ impl Game {
                                 AttackerFilter::Suspected => self.is_suspected(id),
                                 AttackerFilter::WithCounters => self.counter_amounts(id).has_any(),
                                 AttackerFilter::Keywords(set) => {
-                                    attack_keywords(self, slot).1.contains(set)
+                                    views.sources[slot].keywords.contains(set)
                                 }
                                 AttackerFilter::AnyKeyword(set) => {
-                                    attack_keywords(self, slot).1.intersects(set)
+                                    views.sources[slot].keywords.intersects(set)
                                 }
                             };
                             if accepted {
@@ -9011,20 +9006,20 @@ impl Game {
                 Instruction::DamageTargetAndTakeItsPowerDamage(amount) => {
                     self.damage_target_and_take_its_power_damage(&item, amount);
                 }
+                Instruction::RevealRandomHandCard(players) => {
+                    for player in self.program_players(players, &item) {
+                        let _ = self.reveal_random_hand_card(player);
+                    }
+                }
                 Instruction::DamageTargetAndControllerByRandomHandManaValue => {
                     if let Some(player) = item.targets.iter().find_map(|bound| {
                         let Target::Card(id) = bound.target else { return None };
                         (self.same_target_object(*bound) && self.on_battlefield(id))
                             .then(|| self.state.objects[id as usize].controller)
-                    }) {
-                        let mut selected = Vec::new();
-                        self.select_random_hand_cards(player, 1, &mut selected);
-                        if let Some(&card) = selected.first() {
-                            self.remember_public_hand(self.object_ref(card));
-                            let amount = i128::from(self.object_mana_value(card));
-                            if amount > 0 {
-                                self.damage_with_target_controller(&item, amount, amount);
-                            }
+                    }) && let Some(card) = self.reveal_random_hand_card(player) {
+                        let amount = i128::from(self.object_mana_value(card));
+                        if amount > 0 {
+                            self.damage_with_target_controller(&item, amount, amount);
                         }
                     }
                 }
@@ -9345,8 +9340,10 @@ impl Game {
                         return Ok(());
                     }
                 }
-                Instruction::PreventChosenSourceDamageToControllerThisTurn => {
-                    if self.choose_turn_source_prevention() {
+                Instruction::PreventChosenSourceDamageToControllerThisTurn
+                | Instruction::PreventChosenSourceDamageThisTurn => {
+                    let all = matches!(instruction, Instruction::PreventChosenSourceDamageThisTurn);
+                    if self.choose_turn_source_prevention(all) {
                         return Ok(());
                     }
                 }
@@ -10681,6 +10678,9 @@ impl Game {
                 Instruction::ShuffleSourceIntoOwnerLibrary => {
                     self.shuffle_source_into_owner_library(&item);
                 }
+                Instruction::ShuffleSourceAndControllerGraveyard => {
+                    self.shuffle_source_and_controller_graveyard(&item);
+                }
                 Instruction::ShuffleCycledSourceOrEnter { name, minimum } => {
                     self.shuffle_cycled_source_or_enter(&item, name, minimum);
                 }
@@ -11494,6 +11494,12 @@ impl Game {
                     self.schedule_delayed_event_equipment(&item, step, ability);
                 }
                 Instruction::DestroyEventEquipment => self.destroy_event_equipment(&item),
+                Instruction::DestroyEnchantedEquipmentBearer => {
+                    let enchanted = item.attachment_reference(&self.state.objects);
+                    if let Some(bearer) = equipment::enchanted_equipment_bearer(self, enchanted) {
+                        self.destroy_objects_outcome([bearer]);
+                    }
+                }
                 Instruction::ScheduleStepWithTargetThisTurn {
                     step,
                     relation,
@@ -12513,6 +12519,11 @@ impl Game {
                     self.grant_free_hand_cast_this_turn(item.controller)
                 }
                 Instruction::GrantMilledPlay => self.grant_milled_play(item.controller),
+                Instruction::CastOneMilledSpellFree { spell_kinds } => {
+                    if self.offer_milled_spell_free(item.controller, spell_kinds) {
+                        return Ok(());
+                    }
+                }
                 Instruction::ExileDiscardedWithStash => self.exile_discarded_with_stash(&item),
                 Instruction::ExileHandDraw => self.exile_hand_draw(&item),
                 Instruction::GrantExiled(grant) => self.grant_remembered_exiles(&item, grant),
@@ -13736,11 +13747,15 @@ impl Game {
                     }
                 }
                 Instruction::RevealTargetHandChoose { kinds, .. }
+                | Instruction::RevealTargetHandExileKindsOfColors { kinds, .. }
                 | Instruction::ExileFromRevealedHandAndGraveyard { kinds }
                 | Instruction::RevealTargetHandMayDiscard { kinds, .. } => {
                     let kind = match instruction {
                         Instruction::RevealTargetHandChoose { exile: true, .. } => {
                             hand_choices::HandChoiceKind::ExileRevealedKinds { kinds }
+                        }
+                        Instruction::RevealTargetHandExileKindsOfColors { colors, .. } => {
+                            hand_choices::HandChoiceKind::ExileRevealedKindsOfColors { kinds, colors }
                         }
                         Instruction::ExileFromRevealedHandAndGraveyard { .. } => {
                             hand_choices::HandChoiceKind::ExileHandThenGraveyard {
@@ -13981,6 +13996,20 @@ impl Game {
                 }
                 Instruction::MayAttachOneEquipmentToRememberedEntrant => {
                     if self.start_single_entrant_equipment_choice(&item) {
+                        return Ok(());
+                    }
+                }
+                Instruction::MayAttachEnteringAuraToRememberedEntrant => {
+                    if let Some(aura) = item.entering_object
+                        && self.start_effect_choice(
+                            &item,
+                            EffectChoiceKind::EnteringAuraRecipient { aura },
+                            PlayerSet::Controller,
+                            SacrificeFilter::ANY,
+                            1,
+                            Some(0),
+                        )
+                    {
                         return Ok(());
                     }
                 }
@@ -16230,6 +16259,7 @@ impl Game {
                     self.require_subject_blocked(&item, subject, true);
                 }
                 Instruction::ActivationX
+                | Instruction::ActivationXFromLinkedExileManaValue
                 | Instruction::ActivationXWithSourceCounters { .. }
                 | Instruction::ActivationXWithMinimum { .. }
                 | Instruction::ActivationCannotBeCopied
@@ -20338,6 +20368,12 @@ impl Game {
                 }
                 Instruction::GrantSorceryFlashThisTurn => {
                     self.grant_sorcery_flash_this_turn(item.controller);
+                }
+                Instruction::GrantNextSorceryFlashThisTurn => {
+                    self.grant_next_sorcery_flash(item.controller);
+                }
+                Instruction::GrantNextCreatureFlashUncounterableAndEntryCounter => {
+                    self.grant_next_creature_flash_uncounterable_and_entry_counter(item.controller);
                 }
                 Instruction::GrantCastAsThoughFlash { kinds, duration } => {
                     self.grant_cast_as_though_flash(item.controller, kinds, duration);

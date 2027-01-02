@@ -1,6 +1,6 @@
 //! Source-independent casting rules with cleanup or next-turn expiry.
 use super::*;
-use crate::cards::{CastFilter, CastFlashDuration, StaticAbilityFragment};
+use crate::cards::{CREATURE_KIND, CastFlashDuration, SORCERY_KIND, StaticAbilityFragment};
 
 fn is_zero_u8(value: &u8) -> bool {
     *value == 0
@@ -36,6 +36,11 @@ pub struct PlayerCastGrantsView {
     pub cast_spell_uncounterable_kinds: u16,
     #[serde(skip_serializing_if = "is_false")]
     pub sorcery_flash: bool,
+    #[serde(skip_serializing_if = "is_false")]
+    pub next_sorcery_flash: bool,
+    /// All grants protect the same next creature spell, with one counter per grant.
+    #[serde(skip_serializing_if = "is_zero_u64")]
+    pub next_uncounterable_creature_flash_counters: u64,
     /// Spell kind mask permitted at instant timing until cleanup. All bits permit any spell.
     #[serde(skip_serializing_if = "is_zero_u16")]
     pub flash_until_cleanup: u16,
@@ -220,6 +225,23 @@ impl Game {
             .ordinary
             .sorcery_flash = true;
     }
+    pub(super) fn grant_next_sorcery_flash(&mut self, player: Player) {
+        self.player_turn_cast_grants_mut(player)
+            .ordinary
+            .next_sorcery_flash = true;
+    }
+    pub(super) fn grant_next_creature_flash_uncounterable_and_entry_counter(
+        &mut self,
+        player: Player,
+    ) {
+        let count = &mut self
+            .player_turn_cast_grants_mut(player)
+            .ordinary
+            .next_uncounterable_creature_flash_counters;
+        *count = count
+            .checked_add(1)
+            .capacity("next creature counter grants exhausted");
+    }
     pub(super) fn grant_cast_as_though_flash(
         &mut self,
         player: Player,
@@ -252,24 +274,19 @@ impl Game {
             .map_or(&[], |rows| rows[index].flash_subtypes.as_slice())
     }
 
-    pub(super) fn temporary_flash_allows(&self, actor: Player, chosen: Card) -> bool {
-        if chosen.is_land() {
-            return false;
-        }
-        let Some(grants) = self.player_cast_grants_view(actor.index()) else {
-            return false;
+    pub(super) fn temporary_flash_kinds(&self, actor: Player) -> u16 {
+        let Some(rows) = &self.state.turn_cast_grants else {
+            return 0;
         };
-        let kinds = grants.flash_until_cleanup | grants.flash_until_next_turn;
-        grants.sorcery_flash && CastFilter::Sorcery.matches(chosen)
-            || kinds == u16::MAX
-            || kinds != 0
-                && kinds
-                    & characteristic_layers::add_nonland_permanent_artifact(
-                        self,
-                        actor,
-                        chosen.kind_mask(),
-                    )
-                    != 0
+        let grants = &rows[actor.index()].ordinary;
+        let mut kinds = grants.flash_until_cleanup | grants.flash_until_next_turn;
+        if grants.sorcery_flash || grants.next_sorcery_flash {
+            kinds |= SORCERY_KIND;
+        }
+        if grants.next_uncounterable_creature_flash_counters != 0 {
+            kinds |= CREATURE_KIND;
+        }
+        kinds
     }
 
     pub(super) fn prohibit_spell_kinds_until_end_of_next_turn(
@@ -403,10 +420,13 @@ impl Game {
     pub(super) fn turn_exiles_graveyard_card(&self, object: &Object) -> bool {
         object.is_card() && self.turn_graveyard_spells_and_exile_cards(object.owner)
     }
-    pub(super) fn consume_next_spell_uncounterable(
+    /// Only a committed cast consumes these grants. A suspended card or a copy
+    /// placed directly onto the stack never goes through this path.
+    pub(super) fn consume_next_spell_grants(
         &mut self,
         player: Player,
         stack: Option<usize>,
+        kinds: u16,
     ) {
         let Some(index) = stack else {
             return;
@@ -415,11 +435,24 @@ impl Game {
             return;
         };
         let row = &mut rows[player.index()].ordinary;
-        if !row.next_spell_uncounterable {
+        if kinds & SORCERY_KIND != 0 {
+            row.next_sorcery_flash = false;
+        }
+        let counters = if kinds & CREATURE_KIND != 0 {
+            std::mem::take(&mut row.next_uncounterable_creature_flash_counters)
+        } else {
+            0
+        };
+        if !std::mem::take(&mut row.next_spell_uncounterable) && counters == 0 {
             return;
         }
-        row.next_spell_uncounterable = false;
         let id = self.state.stack[index].id;
+        if counters != 0 {
+            let source = self.state.stack[index]
+                .source
+                .or_rollback("committed creature spell");
+            self.record_cast_entry_counters(source.object, CounterKind::PlusOne, counters);
+        }
         self.prune_uncounterable_spell_ids();
         self.mark_spell_uncounterable(id);
     }
@@ -429,22 +462,32 @@ impl Game {
             ids.push(id);
         }
     }
+    /// Membership is independent of order. Scan the stack once, then keep
+    /// the original grant order for both the live state and its projection.
+    fn live_stack_ids(stack: &[SpellView]) -> linear::IdSet {
+        let mut live = linear::IdSet::default();
+        for item in stack {
+            live.insert(item.id);
+        }
+        live
+    }
     pub(super) fn prune_uncounterable_spell_ids(&mut self) {
         if let Some(ids) = &mut self.state.uncounterable_spell_ids {
-            ids.retain(|id| self.state.stack.iter().any(|item| item.id == *id));
+            let live = Self::live_stack_ids(&self.state.stack);
+            ids.retain(|id| live.contains(*id));
             if ids.is_empty() {
                 self.state.uncounterable_spell_ids = None;
             }
         }
     }
     pub(super) fn uncounterable_spell_ids_view(&self) -> Vec<u64> {
-        self.state
-            .uncounterable_spell_ids
-            .as_deref()
-            .into_iter()
-            .flatten()
+        let Some(ids) = &self.state.uncounterable_spell_ids else {
+            return Vec::new();
+        };
+        let live = Self::live_stack_ids(&self.state.stack);
+        ids.iter()
             .copied()
-            .filter(|id| self.state.stack.iter().any(|item| item.id == *id))
+            .filter(|id| live.contains(*id))
             .collect()
     }
     pub(super) fn increase_spell_generic_cost_this_turn(&mut self, player: Player, amount: u32) {

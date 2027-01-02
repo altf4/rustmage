@@ -192,6 +192,10 @@ pub(super) struct SharedAbilityRecipients {
 }
 
 impl SharedAbilityRecipients {
+    pub(super) fn rows(&self) -> &[CardId] {
+        legality_work::rows(&self.rows)
+    }
+
     pub(super) fn new(object_count: usize, rows: Vec<CardId>, meter_lands: bool) -> Self {
         let mut membership = legality_work::table(false, object_count);
         legality_work::charge(rows.len());

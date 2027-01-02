@@ -2873,6 +2873,15 @@ impl DamageFacts {
     pub(super) fn has_color(&self, color: crate::cards::ChoiceColor) -> bool {
         self.colors() & (1 << color.index()) != 0
     }
+    pub(super) fn instant_or_sorcery_spell(&self) -> bool {
+        self.spell && self.kinds & (crate::cards::INSTANT_KIND | crate::cards::SORCERY_KIND) != 0
+    }
+    /// Use the actual dealer's current or last known characteristics. A card
+    /// dealing damage from another zone is neither a spell nor a permanent.
+    pub(super) fn instant_sorcery_spell_or_planeswalker(&self) -> bool {
+        self.instant_or_sorcery_spell()
+            || (self.battlefield && self.kinds & crate::cards::PLANESWALKER_KIND != 0)
+    }
     fn from_view(view: &ObjectView) -> Self {
         Self {
             odd_mana_value: ManaValueParity::Odd.matches(view.source_mana_value),
@@ -3558,6 +3567,8 @@ struct State {
     dungeons: Option<Box<dungeons::DungeonState>>,
     bound_sources: Option<SharedVec<CardId>>,
     zone_rules: Option<Box<zone_replacements::ZoneState>>,
+    // Public facts from one action do not register any zone replacements.
+    zone_reveals: Option<SharedVec<ZoneRevealView>>,
     mana_lots: Option<Box<mana_lots::ManaState>>,
     controls: Option<Box<continuous_control::ControlState>>,
     #[allow(clippy::box_collection)]
@@ -5773,6 +5784,7 @@ impl Game {
                 mana_lots: None,
                 linked_choices: None,
                 zone_rules: None,
+                zone_reveals: None,
                 controls: None,
                 temporary_controls: None,
                 casting_prohibited: false,
@@ -7808,6 +7820,7 @@ impl Game {
                             | EffectChoiceKind::ReflexiveEquipmentRecipient { .. }
                             | EffectChoiceKind::ControlledAttachmentRecipient(_)
                             | EffectChoiceKind::RememberedEquipmentRecipient
+                            | EffectChoiceKind::EnteringAuraRecipient { .. }
                             | EffectChoiceKind::AttachedEquipmentToDestroy { .. }
                             | EffectChoiceKind::ReturnCraftedCreatureAttacking
                             | EffectChoiceKind::DeployFromHandOrGraveyard { .. }
@@ -7864,6 +7877,7 @@ impl Game {
                         | EffectChoiceKind::CounterDistribution { .. }
                         | EffectChoiceKind::CounterDistributionForPlayer { .. }
                         | EffectChoiceKind::RememberedEntrantCounter(_)
+                        | EffectChoiceKind::EnteringAuraRecipient { .. }
                         | EffectChoiceKind::DeployRevealedSearchResult { .. }
                         | EffectChoiceKind::KeepCreaturesByPowerForEachPlayer(_)
                         | EffectChoiceKind::KeepOneCreatureForEachPlayerThenSacrifice
@@ -16126,9 +16140,9 @@ impl Game {
             .iter()
             .filter(|attack| self.state.objects[attack.card as usize].is_token())
             .count();
-        self.commit_attackers_with(actor, pre_tapped, |game, attack, power_event| {
+        self.commit_attackers_with(actor, pre_tapped, |game, attack, view, power_event| {
             game.attack_triggers_for_declaration(
-                &game.object_view(attack.card),
+                view,
                 attack.defender,
                 declared_count,
                 declared_creature_tokens,
@@ -16145,18 +16159,22 @@ impl Game {
         &mut self,
         actor: Player,
         pre_tapped: bool,
-        mut event: impl FnMut(&mut Self, &AttackDeclaration, turn_facts::AttackPowerEvent),
+        mut event: impl FnMut(&mut Self, &AttackDeclaration, &ObjectView, turn_facts::AttackPowerEvent),
     ) {
         self.state.attack_declared = !self.state.selected_attackers.is_empty();
         self.state.players[actor.index()].attacked_this_turn |= self.state.attack_declared;
         let declared = std::mem::take(&mut self.state.selected_attackers);
         let alone = (declared.len() == 1).then(|| self.object_ref(declared[0].card));
         // Determine vigilance before any simultaneous tap changes characteristics.
-        let to_tap: Vec<_> = declared
-            .iter()
-            .filter(|a| !self.keywords(a.card).contains(Keywords::VIGILANCE))
-            .map(|a| a.card)
-            .collect();
+        let to_tap: Vec<_> = ability_evaluation::during_visit(self, || {
+            let query =
+                std::cell::LazyCell::new(|| self.characteristic_query().with_contributor_index());
+            declared
+                .iter()
+                .filter(|a| !query.keywords(a.card).contains(Keywords::VIGILANCE))
+                .map(|a| a.card)
+                .collect()
+        });
         for attack in &declared {
             let reference = self.object_ref(attack.card);
             if !self.state.attacked_this_turn.contains(&reference) {
@@ -16169,12 +16187,13 @@ impl Game {
         }
         let power_event = self.record_attack_turn_facts(actor, &declared);
         let first_attack_trigger = self.state.pending_triggers.len();
-        for attack in &declared {
-            event(self, attack, power_event);
+        let mut views = self.declared_attack_views(&declared);
+        for (attack, view) in declared.iter().zip(&views.sources) {
+            event(self, attack, view, power_event);
         }
         if self.state.attack_declared {
-            self.declaration_triggers(actor, alone, &declared, power_event);
-            self.observe_attack_triggers(actor, &declared, first_attack_trigger);
+            self.declaration_triggers(actor, alone, &declared, &mut views, power_event);
+            self.observe_attack_triggers(actor, &declared, &views, first_attack_trigger);
         }
     }
 
@@ -17020,7 +17039,7 @@ impl Game {
         self.attached_combat_damage_recipient_triggers(events);
         self.controlled_spell_target_damage_triggers(events);
         self.controlled_spell_damage_triggers(events);
-        self.controlled_spell_player_or_battle_damage_triggers(events);
+        self.controlled_spell_or_planeswalker_damage_triggers(events);
         self.creature_toughness_damage_triggers(events);
         self.controlled_creature_damage_to_player_or_planeswalker_triggers(events);
         let excess = || self.excess_damage_results(events);
@@ -19850,6 +19869,9 @@ impl Game {
                     + rows.len() * std::mem::size_of::<(ObjectRef, Player)>()
             })
             + s.zone_rules.as_ref().map_or(0, |r| r.bytes())
+            + s.zone_reveals
+                .as_ref()
+                .map_or(0, |rows| rows.len() * std::mem::size_of::<ZoneRevealView>())
             + self.temporary_control_bytes()
             + self.control_bytes()
             + self_granted::owned_bytes(&s.self_granted_abilities)

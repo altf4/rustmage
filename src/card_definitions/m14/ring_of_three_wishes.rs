@@ -1,0 +1,21 @@
+pub(in crate::cards) const RULES: CardRules = CardRules {
+    effect: Effect::Permanent,
+    extras: &CardExtras {
+        fixed_entry_counters: &[(CounterKind::Wish, 3)],
+        ..CardExtras::EMPTY
+    },
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
+            remove: Some((Some(CounterKind::Wish), 1)),
+            ..ActivationCost::mana_and_tap(generic(5))
+        },
+        &[Instruction::search_required(SearchSpec {
+            filter: SearchFilter::Any,
+            maximum: 1,
+            destination: SearchDestination::Hand,
+            tapped: false,
+            reveal: false,
+        })],
+    )],
+    ..CardRules::EMPTY
+};

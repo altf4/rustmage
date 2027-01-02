@@ -170,6 +170,7 @@ impl Game {
                         | TriggerCondition::ControlledSpellDealsDamage
                         | TriggerCondition::ControlledInstantSorceryDamagesOpponent
                         | TriggerCondition::ControlledInstantSorceryDamagesOpponentOrBattle
+                        | TriggerCondition::ControlledColorSpellOrPlaneswalkerDamagesOpponent(_)
                 )
         }) {
             self.state.damage_sources.push(id);
@@ -544,6 +545,7 @@ impl Game {
                     | TriggerCondition::ControlledSpellDealsDamage
                     | TriggerCondition::ControlledInstantSorceryDamagesOpponent
                     | TriggerCondition::ControlledInstantSorceryDamagesOpponentOrBattle
+                    | TriggerCondition::ControlledColorSpellOrPlaneswalkerDamagesOpponent(_)
                     | TriggerCondition::ControlledCombatDamageCohort(_)
                     | TriggerCondition::ControlledCreatureCombatDamagesPlaneswalker
                     | TriggerCondition::ControlledDeathtouchCreatureDamagesPlaneswalker
@@ -902,6 +904,7 @@ impl Game {
                 | F::CannotBeBlockedAfterHistoricCast
                 | F::CannotBeBlockedByCreaturesWithLessPower
                 | F::CannotBlockAttackersWithPowerAtLeast(_)
+                | F::CannotBlockAttackersWithPowerAtMost(_)
                 | F::CannotBeBlockedByCreaturesWithPowerAtLeast(_)
                 | F::CannotBeBlockedByCreaturesWithPowerAtMost(_)
                 | F::CannotBeBlockedByCreaturesWithPowerBelow(_)
@@ -921,6 +924,8 @@ impl Game {
                 | F::ControlledCreatureTrigger { .. }
                 | F::OwnedCommanderCreatureTrigger { .. }
                 | F::ControlledCreatureSubtypeEntryTrigger { .. }
+                | F::ControlledCreatureSubtypeAttackTrigger { .. }
+                | F::OpposingCreatureTargetTrigger { .. }
                 | F::ControlledArtifactCreatureTrigger { .. }
                 | F::OtherEnchantmentStepTrigger(_)
                 | F::OtherControlledColoredCreatureTapTrigger { .. }
@@ -1024,6 +1029,7 @@ impl Game {
                 | F::ControlledMulticoloredCreatureBonus { .. }
                 | F::ControlledLegendaryCreatureScaling { .. }
                 | F::ControlledCreatureSubtype { .. }
+                | F::OpposingCreatureSubtype(_)
                 | F::ControlledCreatureWithCounterSubtype { .. }
                 | F::ChosenCreatureSubtypeAcrossZones
                 | F::AllCreatureSubtypesAcrossZones

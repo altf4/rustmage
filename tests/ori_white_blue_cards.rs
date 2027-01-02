@@ -628,6 +628,7 @@ fn sigil_creates_one_white_flying_angel_on_an_own_enchantment_cast() {
     let angel = game.object_view(angels[0]);
     assert_eq!((angel.power, angel.toughness), (4, 4));
     assert!(angel.has_subtype("Angel") && angel.keywords.contains(Keywords::FLYING));
+    assert!(!angel.keywords.contains(Keywords::VIGILANCE));
     assert_eq!(angel.colors, colors::WHITE);
     settle(&mut game);
 }

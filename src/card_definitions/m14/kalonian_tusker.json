@@ -1,0 +1,54 @@
+{
+  "name": "Kalonian Tusker",
+  "catalogue_id": 19910,
+  "oracle_id": "df7f697e-6886-4897-a024-61ae225c1b34",
+  "facts_sha256": "9ab7b7c2fd317d1de5cbeff3a28f4f38afddc12b3ccc31b5ae41967d968572d0",
+  "physical_metadata_sha256": "6bdc8311dffdf211bf87c168007a4f594f44feb08e91d295f2c075bf750a7a23",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/k/KalonianTusker.java",
+  "java_sha256": "c51be729adc490481070aad744610247189485968d3d4eafa3a762e024bea467",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/making-magic/magic-2014-core-set-rules-preview-2013-05-23",
+  "scryfall_reference": {
+    "scryfall_id": "135946fc-fe67-401f-821d-d7145c63f030",
+    "set": "m14",
+    "collector_number": "182",
+    "uri": "https://scryfall.com/card/m14/182/kalonian-tusker?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/135946fc-fe67-401f-821d-d7145c63f030",
+    "type_line": "Creature — Beast",
+    "source_page": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=true&order=set&page=2&q=set%3Am14+lang%3Aen+game%3Apaper&unique=prints",
+    "response_sha256": "20164c99bb5f5c6a64b9fefdc27ffaa73f11c8b79a7d2574cd852ffc9b61d2bd",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "has_rules_abilities": false,
+  "complete": true,
+  "rules_tests": [
+    "m14_green_combat_cards::double_green_tusker_is_a_beast_for_advocate"
+  ]
+}

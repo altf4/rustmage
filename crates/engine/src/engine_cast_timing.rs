@@ -201,6 +201,7 @@ impl Game {
         let own_timing = chosen.self_cast_timing();
         let effective_kinds =
             std::cell::LazyCell::new(|| self.spell_face_kinds_for(actor, object, chosen));
+        let temporary_kinds = self.temporary_flash_kinds(actor);
         let legendary = std::cell::LazyCell::new(|| self.spell_face_legendary(object, chosen));
         let has_subtype = |subtype: &str| {
             additional_types.contains(&subtype)
@@ -225,7 +226,9 @@ impl Game {
                     .roles
                     .as_ref()
                     .is_some_and(|r| r.creature_flash_and_entry_counters[actor.index()] != 0)
-            || self.temporary_flash_allows(actor, chosen)
+            || (!chosen.is_land()
+                && (temporary_kinds == u16::MAX
+                    || temporary_kinds != 0 && temporary_kinds & *effective_kinds != 0))
             || (!chosen.is_land()
                 && self
                     .temporary_flash_subtypes(actor.index())

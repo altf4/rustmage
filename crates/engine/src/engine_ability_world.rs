@@ -1779,6 +1779,13 @@ pub(super) trait CharacteristicWorld {
         fragment: StaticAbilityFragment,
     ) -> Option<u16> {
         match fragment {
+            StaticAbilityFragment::OpposingCreatureTargetTrigger { ability } => {
+                let target = self.object(id);
+                (target.zone == Zone::Battlefield
+                    && target.controller != self.object(source.card).controller
+                    && self.kinds(id) & crate::cards::CREATURE_KIND != 0)
+                    .then_some(ability)
+            }
             StaticAbilityFragment::OwnedCommanderCreatureTrigger { ability } => {
                 let target = self.object(id);
                 (target.zone == Zone::Battlefield
@@ -1809,7 +1816,8 @@ pub(super) trait CharacteristicWorld {
                     && self.colors(id) & colors != 0)
                     .then_some(ability)
             }
-            StaticAbilityFragment::ControlledCreatureSubtypeEntryTrigger { subtype, ability } => {
+            StaticAbilityFragment::ControlledCreatureSubtypeEntryTrigger { subtype, ability }
+            | StaticAbilityFragment::ControlledCreatureSubtypeAttackTrigger { subtype, ability } => {
                 (self.controlled_creature_trigger_applies(source, id, false, false)
                     && self.subtypes(id).has(self.definition(id), subtype))
                 .then_some(ability)
@@ -2389,6 +2397,7 @@ pub(super) trait CharacteristicWorld {
         source: ObjectRef,
         id: CardId,
         fragment: crate::cards::StaticAbilityFragment,
+        creature_types: Option<GrantedSubtypes>,
     ) -> Option<ManaProduction> {
         use crate::cards::{ManaRecipients, StaticAbilityFragment};
         let StaticAbilityFragment::TapMana {
@@ -2437,8 +2446,15 @@ pub(super) trait CharacteristicWorld {
                 own && self.subtypes(id).has(target.card, subtype)
             }
             ManaRecipients::ControlledKindAndSubtype { kinds, subtype } => {
-                own && self.kinds(id) & kinds != 0
-                    && self.subtypes(id).has(self.definition(id), subtype)
+                own && match (kinds, creature_types) {
+                    (crate::cards::CREATURE_KIND, Some(types)) => {
+                        types.has(self.definition(id), subtype)
+                    }
+                    _ => {
+                        self.kinds(id) & kinds != 0
+                            && self.subtypes(id).has(self.definition(id), subtype)
+                    }
+                }
             }
             ManaRecipients::ControlledKindOrSubtype { kinds, subtype } => {
                 own && (self.kinds(id) & kinds != 0
@@ -2460,7 +2476,8 @@ pub(super) trait CharacteristicWorld {
             .any(|provider| {
                 let source = self.object(provider);
                 let definition = self.definition(provider);
-                source.zone == Zone::Battlefield
+                (source.zone == Zone::Battlefield
+                    || source.zone == Zone::Command && source.card.is_emblem())
                     && definition.static_fragments().any(|fragment| {
                         (source.controller == recipient.controller
                             || matches!(
@@ -2583,14 +2600,24 @@ pub(super) trait CharacteristicWorld {
         }
     }
     fn granted_mana(&self, id: CardId) -> Vec<ability_order::GrantedManaAbility> {
-        self.granted_mana_with_layers(id, None)
+        let layers = self
+            .mana_needs_layers()
+            .then(|| ability_evaluation::evaluate_abilities(self));
+        self.granted_mana_with_layers(
+            id,
+            layers.as_deref(),
+            self.contributor_providers().as_deref(),
+            None,
+        )
     }
     fn granted_mana_with_layers(
         &self,
         id: CardId,
         layers: Option<&ability_evaluation::AbilityEvaluation>,
+        providers: Option<&characteristic_query::ContributorProviders>,
+        census: Option<&[Option<GrantedSubtypes>]>,
     ) -> Vec<ability_order::GrantedManaAbility> {
-        let mut grants = self.recipient_mana_grants_with_layers(id, layers);
+        let mut grants = self.recipient_mana_grants_with_layers(id, layers, providers, census);
         // Two independent grants each count as the other's required ability,
         // even when neither can produce a color or be tapped right now.
         if grants.len() == 1
@@ -2609,15 +2636,8 @@ pub(super) trait CharacteristicWorld {
             || inherited_activations::has_ability_other_than_flattened_mana(self, id)
     }
 
-    /// Layer-six mana abilities prior to their individual activation restrictions.
-    fn recipient_mana_grants_with_layers(
-        &self,
-        id: CardId,
-        layers: Option<&ability_evaluation::AbilityEvaluation>,
-    ) -> Vec<ability_order::GrantedManaAbility> {
-        // Animation grants only keywords. It cannot remove a provider's printed
-        // ability or change a mana grant, so only removal needs layer-six order.
-        if self.has_ability_removal()
+    fn mana_needs_layers(&self) -> bool {
+        self.has_ability_removal()
             || returned_auras::has_rows(self)
             || self.roles().is_some_and(|roles| {
                 roles.source_linked_effects.iter().any(|row| {
@@ -2626,16 +2646,20 @@ pub(super) trait CharacteristicWorld {
                         && source_linked_effects::active(self, row)
                 })
             })
-        {
-            let fresh;
-            let evaluation = if let Some(layers) = layers {
-                layers
-            } else {
-                fresh = ability_evaluation::evaluate_abilities(self);
-                &fresh
-            };
+    }
+
+    /// Layer-six mana abilities prior to their individual activation restrictions.
+    fn recipient_mana_grants_with_layers(
+        &self,
+        id: CardId,
+        layers: Option<&ability_evaluation::AbilityEvaluation>,
+        providers: Option<&characteristic_query::ContributorProviders>,
+        census: Option<&[Option<GrantedSubtypes>]>,
+    ) -> Vec<ability_order::GrantedManaAbility> {
+        if let Some(evaluation) = layers {
             let mut result = evaluation.result.objects[id as usize].mana.to_vec();
             if evaluation.result.objects[id as usize].printed_mana
+                && result.iter().any(|grant| grant.subtype_derived)
                 && self.kinds(id) & 2 != 0
                 && !(!self.definition(id).is_land()
                     && evaluation.result.objects[id as usize].printed_mana
@@ -2665,8 +2689,7 @@ pub(super) trait CharacteristicWorld {
         // Preserve provider order, but only inspect attachments on this
         // incarnation. The same visit index serves all mana recipients.
         let target = self.reference(id);
-        let providers = self.contributor_providers();
-        let attachments = providers.as_ref().map_or_else(
+        let attachments = providers.map_or_else(
             || self.attachment_sources(),
             |index| index.attachments_for(target),
         );
@@ -2699,20 +2722,26 @@ pub(super) trait CharacteristicWorld {
                 }
             }
         }
-        let sources = providers.as_ref().map_or_else(
-            || self.static_sources(),
-            |index| legality_work::rows(&index.activations.tap_mana),
-        );
-        #[cfg(feature = "test-support")]
-        MANA_GRANT_PROVIDER_ROWS.set(MANA_GRANT_PROVIDER_ROWS.get().saturating_add(sources.len()));
-        for &source in sources {
+        let creature_types = if let Some(census) = census {
+            census[id as usize]
+        } else {
+            (providers.is_some_and(|index| index.activations.has_creature_taps())
+                && self.object(id).zone == Zone::Battlefield
+                && self.kinds(id) & crate::cards::CREATURE_KIND != 0)
+                .then(|| self.subtypes(id))
+        };
+        let mut inspect = |source| {
+            #[cfg(feature = "test-support")]
+            MANA_GRANT_PROVIDER_ROWS.set(MANA_GRANT_PROVIDER_ROWS.get().saturating_add(1));
             let reference = self.reference(source);
             for group in self.object(source).card.static_ability_groups() {
                 if !entry_modes::group_enabled(self, reference, group) {
                     continue;
                 }
                 for fragment in group.fragments {
-                    if let Some(production) = self.static_tap_mana(reference, id, *fragment) {
+                    if let Some(production) =
+                        self.static_tap_mana(reference, id, *fragment, creature_types)
+                    {
                         result.push(ability_order::GrantedManaAbility {
                             source: reference,
                             production,
@@ -2722,6 +2751,15 @@ pub(super) trait CharacteristicWorld {
                         });
                     }
                 }
+            }
+        };
+        if let Some(index) = providers {
+            for &(_, source) in index.activations.taps_for(self, id, creature_types).iter() {
+                inspect(source);
+            }
+        } else {
+            for &source in self.static_sources() {
+                inspect(source);
             }
         }
         result

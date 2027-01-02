@@ -282,12 +282,77 @@ struct TargetGrantIndex {
     views: linear::IdMap<Option<ObjectView>>,
     live: linear::IdSet,
     instances: linear::IdMap<Vec<(AttachmentTriggerView, Option<usize>)>>,
+    creature_targets: linear::IdMap<Vec<(AttachmentTriggerView, usize)>>,
     providers: copy_grant_origins::BatchProviders,
 }
 
 impl TargetGrantIndex {
     fn instance_key(provider: CardId, slot: u16) -> u128 {
         (u128::from(provider) << 16) | u128::from(slot)
+    }
+
+    /// The same provider may grant a trigger to several recipients in a
+    /// single acquisition. Identity includes the exact surviving layer slot.
+    fn freeze_creature_targets(
+        &mut self,
+        game: &Game,
+        query: &characteristic_query::CharacteristicQuery<'_>,
+        origins: &copy_grant_origins::BatchOrigins,
+        recipient: ObjectRef,
+    ) {
+        let Some(grants) = query.visible_ability_grants(recipient.card) else {
+            return;
+        };
+        for (slot, row) in grants.enumerate() {
+            legality_work::charge(1);
+            let (
+                ability_order::GrantedAbilityKind::TriggeredTemplate(ability),
+                Some((line, fragment)),
+            ) = (row.kind, row.fragment)
+            else {
+                continue;
+            };
+            if !row.granting_card.static_ability_groups().iter().any(|group| {
+                group.line == line && matches!(
+                    group.fragments.get(usize::from(fragment)),
+                    Some(crate::cards::StaticAbilityFragment::OpposingCreatureTargetTrigger {ability: template}) if *template == ability
+                )
+            }) {
+                continue;
+            }
+            let event = Self::static_event(game, origins, recipient, row, line, fragment, ability);
+            self.creature_targets
+                .entry(linear::identity(Some(recipient)))
+                .push((event, slot));
+        }
+    }
+
+    fn static_event(
+        game: &Game,
+        origins: &copy_grant_origins::BatchOrigins,
+        recipient: ObjectRef,
+        row: &ability_order::GrantedAbilityKey,
+        line: u16,
+        fragment: u16,
+        ability: u16,
+    ) -> AttachmentTriggerView {
+        let provider = row.source;
+        let origin = origins.get(game, provider);
+        AttachmentTriggerView {
+            grantor: provider,
+            granting_card: row.granting_card,
+            recipient,
+            defender: None,
+            granted: true,
+            origin,
+            static_origin: Some(StaticTriggerOrigin {
+                provider,
+                line,
+                fragment,
+                ability,
+                timestamp: origin.unwrap_or(row.timestamp),
+            }),
+        }
     }
 
     fn freeze(
@@ -361,22 +426,8 @@ impl TargetGrantIndex {
                 {
                     continue;
                 }
-                let origin = origins.get(game, provider);
-                let event = AttachmentTriggerView {
-                    grantor: provider,
-                    granting_card: row.granting_card,
-                    recipient,
-                    defender: None,
-                    granted: true,
-                    origin,
-                    static_origin: Some(StaticTriggerOrigin {
-                        provider,
-                        line,
-                        fragment,
-                        ability,
-                        timestamp: origin.unwrap_or(row.timestamp),
-                    }),
-                };
+                let event =
+                    Self::static_event(game, &origins, recipient, row, line, fragment, ability);
                 self.instances
                     .entry(Self::instance_key(provider.card, ability))
                     .push((event, Some(slot)));
@@ -386,6 +437,38 @@ impl TargetGrantIndex {
 }
 
 impl TargetObserverIndex {
+    pub(super) fn queue_creature_target_grants(
+        &self,
+        game: &mut Game,
+        source: &ObjectView,
+        item: &SpellView,
+    ) {
+        let Some(grants) = &self.grants else { return };
+        let Some(instances) = grants
+            .creature_targets
+            .get(linear::identity(Some(source.reference)))
+        else {
+            return;
+        };
+        legality_work::relation_reads(instances.len());
+        for &(event, slot) in legality_work::rows(instances) {
+            let index = usize::from(
+                event
+                    .static_origin
+                    .or_rollback("granted target ability")
+                    .ability,
+            );
+            let trigger = &event.granting_card.triggers()[index];
+            game.queue_self_targeted(
+                source,
+                index,
+                trigger,
+                Some((event, Some(slot), &grants.providers)),
+                item,
+            );
+        }
+    }
+
     pub(super) fn finish(&self, game: &mut Game) {
         if let Some(grants) = &self.grants {
             grants.providers.finish(game);
@@ -1156,7 +1239,7 @@ impl Game {
         }
         let observers = std::cell::OnceCell::new();
         if !previous.object && matches!(bound.target, Target::Card(_)) {
-            TargetObserverIndex::prepare_ward(
+            TargetObserverIndex::prepare_target_grants(
                 self,
                 item.controller,
                 bound.object.into_iter(),
@@ -1197,7 +1280,7 @@ impl Game {
             }
         }
         if shared_observers.is_none() {
-            TargetObserverIndex::prepare_ward(
+            TargetObserverIndex::prepare_target_grants(
                 self,
                 item.controller,
                 legality_work::rows(&item.targets)

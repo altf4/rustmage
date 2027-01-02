@@ -309,7 +309,6 @@ pub(super) struct ZoneState {
     pub dream_exiles: legality_work::Rows<DreamExileView>,
     choice: Option<Box<Choice>>,
     replay: Option<Box<Replay>>,
-    reveals: SharedVec<ZoneRevealView>,
     /// Lasting, source-independent replacements created by resolving effects.
     exile_on_exit: SharedVec<ObjectRef>,
     graveyard_exile_spells: SharedVec<ObjectRef>,
@@ -473,10 +472,6 @@ impl ZoneState {
     pub(super) fn has_checkpoint(&self) -> bool {
         self.choice.is_some() || self.replay.is_some()
     }
-    #[cfg(feature = "test-support")]
-    pub(super) fn schema191_passive_safe(&self, new_card: impl Fn(Card) -> bool) -> bool {
-        !self.has_checkpoint() && self.reveals.iter().all(|view| !new_card(view.card))
-    }
     // A choice resumes by rerunning the original action. An earlier random
     // event must replay unchanged, even when the same action suspends again.
     pub(super) fn change_stream_at_choice(&mut self, change: search_game::StreamChange) {
@@ -537,7 +532,6 @@ impl ZoneState {
                 }
         };
         std::mem::size_of::<Self>()
-            + self.reveals.len() * std::mem::size_of::<ZoneRevealView>()
             + (self.graveyard_exile_spells.len()
                 + self.graveyard_bottom_spells.len()
                 + self.exile_on_exit.len())
@@ -808,21 +802,18 @@ impl Game {
     }
     pub(super) fn record_zone_reveal(&mut self, card: Card, owner: Player, from: Zone) {
         self.state
-            .zone_rules
+            .zone_reveals
             .get_or_insert_default()
-            .reveals
             .push(ZoneRevealView { card, owner, from });
     }
     pub(super) fn clear_zone_reveals(&mut self) {
-        if let Some(rules) = &mut self.state.zone_rules {
-            rules.reveals.clear();
-        }
+        self.state.zone_reveals = None;
     }
     pub(super) fn zone_reveals(&self) -> Vec<ZoneRevealView> {
         self.state
-            .zone_rules
+            .zone_reveals
             .as_ref()
-            .map_or_else(Vec::new, |r| r.reveals.to_vec())
+            .map_or_else(Vec::new, |rows| rows.to_vec())
     }
     pub(super) fn zone_choice_view(&self, viewer: Player) -> Option<ZoneReplacementChoiceView> {
         if !matches!(self.state.pending, Pending::ZoneReplacement { .. }) {
@@ -2220,19 +2211,18 @@ impl Game {
     }
 }
 
-/// A failed casting proposal cannot conceal a real irreversible library reveal.
-/// The choice/replay stack and stack-to-graveyard permissions remain checkpoint-owned.
+#[cfg(feature = "test-support")]
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-pub(super) fn preserve_irreversible_reveals(
-    target: &mut Option<Box<ZoneState>>,
-    source: Option<&ZoneState>,
-) {
-    if let Some(source) = source {
-        if !source.reveals.is_empty() || target.is_some() {
-            target.get_or_insert_default().reveals = source.reveals.clone();
-        }
-    } else if let Some(target) = target {
-        target.reveals.clear();
+impl State {
+    pub(super) fn schema191_passive_safe(&self, new_card: impl Fn(Card) -> bool) -> bool {
+        !self
+            .zone_rules
+            .as_ref()
+            .is_some_and(|rules| rules.has_checkpoint())
+            && self
+                .zone_reveals
+                .as_ref()
+                .is_none_or(|rows| rows.iter().all(|view| !new_card(view.card)))
     }
 }
 

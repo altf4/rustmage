@@ -249,6 +249,18 @@ impl Game {
         let ordinary = u32::try_from(discounts.ordinary).unwrap_or(u32::MAX);
         (ordinary, context)
     }
+    pub(super) fn linked_activation_x(
+        &self,
+        source: ObjectRef,
+        origin: Option<u64>,
+        cohort: Option<u64>,
+    ) -> u32 {
+        u32::try_from(ability_evaluation::linked_exile_mana_value(
+            self, source, origin, cohort,
+        ))
+        .capacity("linked activation X exceeds the mana domain")
+    }
+
     pub(super) fn activation_mana_costs(
         &self,
         actor: Player,
@@ -257,6 +269,18 @@ impl Game {
         ability: u16,
         x: u32,
     ) -> ActivationManaCosts {
+        // Printed activations use the source's native links. Acquired and
+        // retained activations fund the fully bound packet in payment_announcement.
+        let rules = definition.activation(ability);
+        let x = if matches!(
+            rules.program.first(),
+            Some(Instruction::ActivationXFromLinkedExileManaValue)
+        ) {
+            let reference = self.object_ref(source);
+            self.linked_activation_x(reference, self.copy_ability_origin(reference), None)
+        } else {
+            x.max(rules.minimum_x())
+        };
         ActivationManaCosts {
             bases: definition.activation_cost_options(ability),
             power_up: self.power_up_costs(self.object_ref(source), definition, ability),
@@ -276,8 +300,7 @@ impl Game {
                 definition.activation(ability).mana_production().is_some(),
                 definition.activation(ability).cost.loyalty.is_some(),
             ),
-            x: u64::from(x.max(definition.activation(ability).minimum_x()))
-                * u64::from(definition.activation_x_symbols(ability)),
+            x: u64::from(x) * u64::from(definition.activation_x_symbols(ability)),
             snow: definition.activation_snow_cost(ability),
         }
     }

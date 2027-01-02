@@ -514,6 +514,7 @@ impl Game {
                 | K::DeployAnyRememberedExiles { .. }
                 | K::DeployRememberedExileUnderChooser => Some(&resolution.milled),
                 K::RememberedEntrantCounter(_)
+                | K::EnteringAuraRecipient { .. }
                 | K::CopyCastSpellToOtherCreature
                 | K::CopyCastSpellToEachOtherCreature
                 | K::ReturnRememberedCreature
@@ -579,7 +580,8 @@ impl Game {
             | EffectChoiceKind::DeployAnyRememberedExiles { .. } => {
                 (0, self.state.active_resolution().milled.as_slice())
             }
-            EffectChoiceKind::CopyCastSpellToEachOtherCreature => (
+            EffectChoiceKind::CopyCastSpellToEachOtherCreature
+            | EffectChoiceKind::EnteringAuraRecipient { .. } => (
                 0,
                 self.state
                     .active_resolution()
@@ -1037,6 +1039,12 @@ impl Game {
         if choice.kind == EffectChoiceKind::RememberedEquipmentRecipient {
             return choice.selected[player.index()].is_empty()
                 && self.remembered_equipment_recipient(player, object);
+        }
+        if let EffectChoiceKind::EnteringAuraRecipient { aura } = choice.kind {
+            return choice.selected[player.index()].is_empty()
+                && self.state.active_resolution().item.controller == player
+                && picks.member(object)
+                && self.can_move_exact_source_aura(aura, object);
         }
         if let EffectChoiceKind::ControlledAttachmentRecipient(subtype) = choice.kind {
             return self.on_battlefield(object.card)
@@ -1753,22 +1761,24 @@ impl Game {
             return o.zone == Zone::Hand
                 && o.is_card()
                 && match choice.kind.payment_kind() {
-                    // Hand costs use the same typed characteristics and filters as
-                    // announced discard costs, including artifact lands in hand.
-                    EffectChoiceKind::Discard => match choice.kind {
-                        EffectChoiceKind::DiscardOneMatchingOr { filter, .. } => {
-                            self.card_search_filter_matches(filter, player, object.card)
+                    // Match the card in hand, including both halves of a split
+                    // card, before exposing any legal selection to the chooser.
+                    EffectChoiceKind::Discard | EffectChoiceKind::ExileFromHand => {
+                        match choice.kind {
+                            EffectChoiceKind::DiscardOneMatchingOr { filter, .. } => {
+                                self.card_search_filter_matches(filter, player, object.card)
+                            }
+                            _ => self.resolution_payment_candidate(
+                                AdditionalCost {
+                                    kind: choice.kind,
+                                    filter: choice.filter,
+                                },
+                                player,
+                                choice.source,
+                                object,
+                            ),
                         }
-                        _ => self.resolution_payment_candidate(
-                            AdditionalCost {
-                                kind: choice.kind,
-                                filter: choice.filter,
-                            },
-                            player,
-                            choice.source,
-                            object,
-                        ),
-                    },
+                    }
                     EffectChoiceKind::HandCreature => o.card.is_creature(),
                     EffectChoiceKind::HandCreatureAttacking { maximum } => {
                         o.card.is_creature()
@@ -1787,7 +1797,6 @@ impl Game {
                             .max(0)
                                 <= i128::from(maximum_total_stats)
                     }
-                    EffectChoiceKind::ExileFromHand => o.is_card(),
                     EffectChoiceKind::HandCreatureAndLand => {
                         match choice.selected[player.index()].as_slice() {
                             [] => o.card.is_creature() || o.card.is_land(),
@@ -1862,6 +1871,7 @@ impl Game {
             o.is_token(),
             choice.source == object,
             o.dealt_damage_this_turn(),
+            || self.object_name(object.card),
             || ability_world::CharacteristicWorld::colors(self, object.card),
             || ability_world::CharacteristicWorld::legendary(self, object.card),
             || self.is_suspected(object.card),
@@ -3609,9 +3619,10 @@ impl Game {
         }
         // Unfiltered affordability follows the public hand count. A typed
         // restriction makes eligibility private, so retain its phase and quota.
-        let private_optional_discard = kind == EffectChoiceKind::Discard
-            && optional_skip.is_some()
-            && filter != SacrificeFilter::ANY;
+        let private_optional_hand_payment = optional_skip.is_some()
+            && filter != SacrificeFilter::ANY
+            && (kind == EffectChoiceKind::Discard
+                || kind.payment_kind() == EffectChoiceKind::ExileFromHand);
         let mut prohibited = false;
         for player in self.program_players(players, item) {
             if discard_events::is_discard_or_sacrifice(kind)
@@ -3747,6 +3758,7 @@ impl Game {
                 }
                 EffectChoiceKind::TransformPermanent(_)
                 | EffectChoiceKind::OrderTransformations(_)
+                | EffectChoiceKind::EnteringAuraRecipient { .. }
                 | EffectChoiceKind::SacrificeColorsAndCount(_) => {
                     ability_evaluation::during_visit(self, || {
                         self.effect_candidates(&choice, player).count()
@@ -3839,7 +3851,7 @@ impl Game {
             // Optional private choices always present the same actor/phase,
             // even with no eligible card. The player can decline without revealing
             // whether their hidden hand contains a matching card.
-            let private_choice = private_optional_discard
+            let private_choice = private_optional_hand_payment
                 || matches!(
                     kind,
                     EffectChoiceKind::SacrificeOrDiscard { .. }
@@ -5162,6 +5174,13 @@ impl Game {
             let player = self.state.active_resolution().item.controller;
             if let Some(&recipient) = choice.selected[player.index()].first() {
                 self.attach_equipment(choice.source, recipient);
+            }
+            return false;
+        }
+        if let EffectChoiceKind::EnteringAuraRecipient { aura } = choice.kind {
+            let player = self.state.active_resolution().item.controller;
+            if let Some(&recipient) = choice.selected[player.index()].first() {
+                self.move_exact_source_aura(aura, recipient);
             }
             return false;
         }

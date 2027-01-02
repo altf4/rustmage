@@ -344,6 +344,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "rustmage-cards-m14"
+version = "0.1.0"
+dependencies = [
+ "rustmage-card-types",
+]
+
+[[package]]
 name = "rustmage-cards-m15"
 version = "0.1.0"
 dependencies = [
@@ -675,6 +682,7 @@ dependencies = [
  "rustmage-cards-lcc",
  "rustmage-cards-lci",
  "rustmage-cards-legacy",
+ "rustmage-cards-m14",
  "rustmage-cards-m15",
  "rustmage-cards-m19",
  "rustmage-cards-m20",

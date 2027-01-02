@@ -1,0 +1,68 @@
+{
+  "name": "Brave the Elements",
+  "catalogue_id": 19874,
+  "oracle_id": "9d73a51a-1c8e-40cd-8124-aeff406a0884",
+  "facts_sha256": "2efb3e6060e61d502b0f6b5c5f87845ffef167fbeaab3b2d76c3a62497aab320",
+  "physical_metadata_sha256": "5cd2f5d272b117ae6c10f40cac2648390d20b8e43a5de1b7dafeff7729c62ef3",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/b/BraveTheElements.java",
+  "java_sha256": "a6464ad5f0d4e650b2176dd6bd671295bd22b344e8f37c35c3fc59a93f359eed",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/ObjectColor.java",
+      "sha256": "4007f6c67ee8bc5323a9df1ab068a9877564922ef0e16e0cee636b010f79c7b7"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/GainProtectionFromColorAllEffect.java",
+      "sha256": "e3062a65db5ad33d30626cf7457dcb75ee7ba555239a357f00c37d45eca7475a"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/common/FilterControlledCreaturePermanent.java",
+      "sha256": "a7080c3d66028863773c7646519f418f7003235cfe1b86cd64fd27f0d6f87ede"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/predicate/mageobject/ColorPredicate.java",
+      "sha256": "b62ced1f121575b7737a20875425334d7bf61e018a809548805d14f38d71e82b"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/making-magic/magic-2014-core-set-rules-preview-2013-05-23",
+  "scryfall_reference": {
+    "scryfall_id": "097d7838-ae58-4306-ba0f-e914601b31b6",
+    "set": "m14",
+    "collector_number": "10",
+    "uri": "https://scryfall.com/card/m14/10/brave-the-elements?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/097d7838-ae58-4306-ba0f-e914601b31b6",
+    "type_line": "Instant",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Am14+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "b8e711163952f71ae4610e75478c1f0e975820f0f7c746c0af37545198a2e780",
+    "oracle_text_sha256": "ac7eed0ffcd9233d9c6d2b7dde0aa255e68ae8de7ee7b45750ca5338b999b15f"
+  },
+  "complete": true,
+  "rules_tests": [
+    "m14_white_blue_magic_cards::brave_the_elements_freezes_the_current_friendly_white_creatures_on_resolution"
+  ]
+}

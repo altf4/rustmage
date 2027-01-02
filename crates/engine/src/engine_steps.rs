@@ -549,6 +549,14 @@ impl Game {
                 attached_creature(self, source, attachment_lki)
                     .is_some_and(|id| self.stats(id).power >= i128::from(minimum))
             }
+            StepGuard::EnchantedEquipmentHasCreature => {
+                let enchanted = equipment::current_or_last_attachment(
+                    &self.state.objects,
+                    source,
+                    attachment_lki,
+                );
+                equipment::enchanted_equipment_bearer(self, enchanted).is_some()
+            }
             StepGuard::AttachedCreatureHasGreatestPower => {
                 attached_creature_has_greatest_power(self, source, attachment_lki)
             }
@@ -1091,6 +1099,12 @@ impl Game {
             StepGuard::AttachedCreaturePowerAtLeast(minimum) => {
                 attached_creature(world, source, None)
                     .is_some_and(|id| stats(id).power >= i128::from(minimum))
+            }
+            StepGuard::EnchantedEquipmentHasCreature => {
+                let aura = world.object(source.card);
+                aura.zone == Zone::Battlefield
+                    && world.reference(source.card) == source
+                    && equipment::enchanted_equipment_bearer(world, aura.attached_to).is_some()
             }
             StepGuard::AttachedCreatureHasGreatestPower => {
                 attached_creature_has_greatest_power(world, source, None)

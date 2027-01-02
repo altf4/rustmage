@@ -331,7 +331,31 @@ impl Game {
     }
 
     pub(super) fn shuffle_into_owners_libraries(&mut self, ids: &[CardId]) {
+        self.shuffle_batch(ids, [false; 2]);
+    }
+
+    pub(super) fn shuffle_source_and_controller_graveyard(&mut self, item: &SpellView) {
+        let mut ids = Vec::new();
+        if let Some(source) = item.source
+            && self.on_battlefield(source.id)
+            && self.object_ref(source.id) == source.object
+        {
+            ids.push(source.id);
+        }
+        // A departed source can still be among the graveyard's contents,
+        // but a new incarnation on the battlefield does not follow it.
+        for (id, object) in self.state.objects.iter().enumerate() {
+            if object.zone == Zone::Graveyard && object.owner == item.controller && object.is_card()
+            {
+                ids.push(id as CardId);
+            }
+        }
         let mut owners = [false; 2];
+        owners[item.controller.index()] = true;
+        self.shuffle_batch(&ids, owners);
+    }
+
+    fn shuffle_batch(&mut self, ids: &[CardId], mut owners: [bool; 2]) {
         for &id in ids {
             owners[self.state.objects[id as usize].owner.index()] = true;
         }

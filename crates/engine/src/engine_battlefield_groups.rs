@@ -737,6 +737,12 @@ impl Game {
                 }
             }
             Grant(keywords) => self.grant_keyword_effects(&ids, source(), keywords),
+            GrantChosenColorProtection => {
+                let color = self
+                    .resolution_chosen_color()
+                    .or_rollback("group protection color");
+                self.grant_keyword_effects(&ids, source(), Keywords::protection_from_color(color));
+            }
             GrantForIncarnation(keywords) => {
                 self.grant_keyword_effects_for_incarnation(&ids, source(), keywords)
             }

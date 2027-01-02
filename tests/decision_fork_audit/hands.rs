@@ -17,6 +17,7 @@ macro_rules! hand_cases {
                 H::ExileRevealedForControlledCast => "ExileRevealedForControlledCast",
                 H::ExileRevealedNonlandCast => "ExileRevealedNonlandCast",
                 H::ExileRevealedManaValueAtLeast(_) => "ExileRevealedManaValueAtLeast",
+                H::ExileRevealedKindsOfColors { .. } => "ExileRevealedKindsOfColors",
                 H::Behold => "Behold",
                 H::DeployLands => "DeployLands",
             }

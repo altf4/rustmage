@@ -78,11 +78,11 @@ impl SpellView {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
     fn caused_by_own_attack(
-        &self,
         item: &SpellView,
-        source: ObjectRef,
+        attacker: &ObjectView,
         attack: &AttackDeclaration,
     ) -> bool {
+        let source = attacker.reference;
         if item.kind == StackKind::DecayedAttack {
             return true;
         }
@@ -116,8 +116,7 @@ impl Game {
                 attack.defender == Some(CombatDefender::Player(item.controller.other()))
             }
             TriggerCondition::ControlledNontokenCreatureTypeAttackDeclaration(kind) => {
-                !self.state.objects[source.card as usize].is_token()
-                    && self.has_subtype(source.card, kind.name())
+                !attacker.is_token() && attacker.has_subtype(kind.name())
             }
             TriggerCondition::ControlledCreatureAttacks
             | TriggerCondition::CreatureAttacksYou { .. }
@@ -163,8 +162,12 @@ impl Game {
         &mut self,
         actor: Player,
         declared: &[AttackDeclaration],
+        views: &granted_abilities::DeclaredAttackViews,
         first_trigger: usize,
     ) {
+        if first_trigger == self.state.pending_triggers.len() {
+            return;
+        }
         let Some(sources) = self.state.bend_sources.as_ref() else {
             return;
         };
@@ -193,13 +196,10 @@ impl Game {
             let Some(source) = item.source().map(|source| source.object) else {
                 continue;
             };
-            let Some(attack) = declared.iter().find(|attack| attack.card == source.card) else {
+            let Some(position) = views.positions.get(linear::identity(Some(source))) else {
                 continue;
             };
-            if self.object_ref(source.card) != source
-                || !self.is_creature(source.card)
-                || !self.caused_by_own_attack(item, source, attack)
-            {
+            if !Self::caused_by_own_attack(item, &views.sources[position], &declared[position]) {
                 continue;
             }
             let item = &mut self.state.pending_triggers[index];

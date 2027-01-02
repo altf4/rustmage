@@ -122,6 +122,7 @@ impl CardLayers for Card {
                             | SourceOffTurnCreature
                             | SourceNoncreatureBelowDevotion { .. }
                             | ControlledCreatureSubtype { .. }
+                            | OpposingCreatureSubtype(_)
                             | ControlledCreatureWithCounterSubtype { .. }
                             | ChosenCreatureSubtypeAcrossZones
                             | AllCreatureSubtypesAcrossZones
