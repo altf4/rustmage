@@ -414,3 +414,133 @@ fn private_library_choice_keeps_the_changed_color_and_unchanged_artifact_clause(
     assert_eq!(g.object_view(card).zone, Zone::Hand);
     assert_eq!(g.object_view(old).zone, Zone::Library);
 }
+
+#[test]
+fn boast_counts_the_changed_color_for_candidates_and_all_fifteen_mana_symbols() {
+    let _rules = rules();
+    let mut g = scenario(P);
+    let baron = put(&mut g, P, "Baron Helmut Zemo", Zone::Battlefield);
+    // An accidental second substitution would count red instead of blue.
+    use ChoiceColor::{Black, Blue, Red};
+    for (from, to) in [(Blue, Red), (Black, Blue)] {
+        change(&mut g, baron);
+        branch(&mut g, Action::ReplaceColorWord { from, to });
+    }
+    crate::flows::attack(&mut g, baron);
+    let mut blue = Vec::new();
+    for name in ["Cavalier of Gales"; 4].into_iter().chain(["Cancel"]) {
+        let id = put(&mut g, P, name, Zone::Graveyard);
+        blue.push(g.object_ref(id));
+    }
+    let black = put(&mut g, P, "Dread Shade", Zone::Graveyard);
+    reject(&mut g, activation(baron, 0));
+    let last = put(&mut g, P, "Wind Drake", Zone::Graveyard);
+    blue.push(g.object_ref(last));
+    branch(&mut g, activation(baron, 0));
+    let view = g.observe(P).additional_cost.unwrap();
+    assert_eq!(
+        view.kind,
+        EffectChoiceKind::ExileGraveyardSymbols {
+            color: Blue,
+            minimum: 15
+        }
+    );
+    assert_eq!(view.candidates, blue);
+    assert!(g.observe(Q).additional_cost.is_none());
+    let object = g.object_ref(black);
+    reject(&mut g, Action::ChooseAdditionalCost { object });
+    for &object in &blue {
+        reject(&mut g, Action::FinishGraveyardSymbolCost);
+        branch(&mut g, Action::ChooseAdditionalCost { object });
+        reject(&mut g, Action::ChooseAdditionalCost { object });
+    }
+    branch(&mut g, Action::FinishGraveyardSymbolCost);
+    branch(&mut g, Action::PayCosts { payment: [0; 6] });
+    assert_eq!(g.object_view(black).zone, Zone::Graveyard);
+    for object in &blue {
+        assert_eq!(g.object_view(object.card).zone, Zone::Exile);
+    }
+    passes(&mut g);
+    assert_eq!(
+        g.observe(P).resolution_free_casts.unwrap().remaining.len(),
+        blue.len()
+    );
+    branch(&mut g, Action::FinishResolutionCasts);
+    reject(&mut g, activation(baron, 0));
+}
+
+#[test]
+fn serpent_pays_blue_and_sacrifices_a_swamp_even_when_its_ability_is_borrowed() {
+    let _rules = rules();
+    let mut root = scenario(P);
+    let serpent = put(&mut root, P, "Lochmere Serpent", Zone::Battlefield);
+    let marvin = put(&mut root, P, "Marvin, Murderous Mimic", Zone::Battlefield);
+    island_to_forest(&mut root, marvin);
+    change(&mut root, serpent);
+    branch(
+        &mut root,
+        Action::ReplaceLandWord {
+            from: BasicLandType::Island,
+            to: BasicLandType::Swamp,
+        },
+    );
+    let borrowed = Action::AnnounceInheritedAbility {
+        source: root.object_ref(marvin),
+        slot: inherited_slot(&root, marvin, serpent, 0),
+        counter_payment: Counters::default(),
+    };
+    let blue = [0, 1, 0, 0, 0, 0];
+    let swamp = put(&mut root, P, "Swamp", Zone::Battlefield);
+    let object = root.object_ref(swamp);
+    for action in [activation(serpent, 0), borrowed] {
+        let mut g = root.clone();
+        g.state.players[0].mana = blue;
+        branch(&mut g, action.clone());
+        assert_eq!(g.observe(P).additional_cost.unwrap().candidates, [object]);
+        branch(&mut g, Action::ChooseAdditionalCost { object });
+        branch(&mut g, Action::PayCosts { payment: blue });
+        assert_eq!(g.object_view(swamp).zone, Zone::Graveyard);
+        assert_eq!(g.state.players[0].mana, [0; 6]);
+        settle(&mut g);
+        let mut other = root.clone();
+        other.move_object(swamp, Zone::Hand);
+        for name in ["Island", "Forest"] {
+            put(&mut other, P, name, Zone::Battlefield);
+        }
+        reject(&mut other, action);
+    }
+}
+
+#[test]
+fn ripsaw_sacrifices_an_island_using_the_departed_equipments_trigger_text() {
+    let _rules = rules();
+    let mut g = scenario(P);
+    let saw = put(&mut g, P, "Spiked Ripsaw", Zone::Battlefield);
+    let bearer = put(&mut g, P, "Bear Cub", Zone::Battlefield);
+    let forest = put(&mut g, P, "Forest", Zone::Battlefield);
+    let island = put(&mut g, P, "Island", Zone::Battlefield);
+    change(&mut g, saw);
+    branch(
+        &mut g,
+        Action::ReplaceLandWord {
+            from: BasicLandType::Forest,
+            to: BasicLandType::Island,
+        },
+    );
+    act(&mut g, activation(saw, 0));
+    crate::forks::aim(&mut g, Target::Card(bearer));
+    pay(&mut g);
+    settle(&mut g);
+    crate::flows::attack(&mut g, bearer);
+    g.move_object(saw, Zone::Graveyard);
+    passes(&mut g);
+    let object = g.object_ref(forest);
+    reject(&mut g, Action::Sacrifice { object });
+    let object = g.object_ref(island);
+    assert_eq!(g.observe(P).effect_choice.unwrap().candidates, [object]);
+    branch(&mut g, Action::Sacrifice { object });
+    settle(&mut g);
+    assert!(g.on_battlefield(forest));
+    assert_eq!(g.object_view(island).zone, Zone::Graveyard);
+    assert!(g.keywords(bearer).contains(Keywords::TRAMPLE));
+}
