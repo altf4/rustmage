@@ -4114,7 +4114,7 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
             {
                 return None;
             }
-            grant.keywords
+            provider.text_changes.keywords(grant.keywords)
         }
         StaticAbilityFragment::ChosenTypeKeywords(keywords)
         | StaticAbilityFragment::ChosenTypeKeywordsWithCitysBlessing(keywords) => {
@@ -4377,7 +4377,7 @@ impl FaceUpRemovals {
                                 } else if let LiveStatRecipients::AttachedOfColor(color) =
                                     effect.recipients
                                 {
-                                    row.colors |= 1 << color.index();
+                                    row.colors |= 1 << provider.text_changes.color(color).index();
                                 } else {
                                     row.creature = true;
                                 }

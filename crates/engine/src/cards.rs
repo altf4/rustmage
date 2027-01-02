@@ -2621,6 +2621,13 @@ pub enum SearchFilter {
         kinds: u16,
         colors: u8,
     },
+    /// The colors here are observed characteristics, never printed words.
+    KindsSharingSourceColors {
+        kinds: u16,
+        colors: u8,
+    },
+    /// A reference to the category does not name any individual subtype.
+    LandWithBasicLandType,
     Nonland,
     ManaValue {
         minimum: u64,
@@ -2753,7 +2760,17 @@ impl SearchFilter {
                 Self::KindsSharingColors {
                     kinds: allowed,
                     colors,
+                }
+                | Self::KindsSharingSourceColors {
+                    kinds: allowed,
+                    colors,
                 } => kinds() & allowed != 0 && card.colors() & colors != 0,
+                Self::LandWithBasicLandType => {
+                    kinds() & LAND_KIND != 0
+                        && BasicLandType::ALL
+                            .iter()
+                            .any(|ty| card.has_subtype(ty.name()))
+                }
                 Self::Colors(colors) => card.colors() & colors != 0,
                 Self::ColorsAtMostManaValue { colors, maximum } => {
                     card.fixed_mana_value() <= maximum && card.colors() & colors != 0

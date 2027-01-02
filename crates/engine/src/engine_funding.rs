@@ -1947,7 +1947,7 @@ impl<'g> FundingState<'g> {
                                         .condition
                                         .is_none_or(|value| self.stat_value(value, source) != 0)
                                 {
-                                    keywords = keywords.union(grant.keywords);
+                                    keywords = keywords.union(source.object.text_changes.keywords(grant.keywords));
                                 }
                             }
                             StaticAbilityFragment::CounterKeywords(grant)

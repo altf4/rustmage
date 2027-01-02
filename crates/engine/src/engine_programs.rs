@@ -11231,7 +11231,7 @@ impl Game {
                     self.double_controlled_damage_this_turn(&item);
                 }
                 Instruction::IncreaseControlledColorDamageThisTurn { color, amount } => {
-                    self.increase_controlled_color_damage_this_turn(&item, color, amount);
+                    self.increase_controlled_color_damage_this_turn(&item, item.words().color(color), amount);
                 }
                 Instruction::IncreaseControlledNoncombatDamageThisTurn => {
                     self.increase_controlled_noncombat_damage_this_turn(&item)
@@ -12603,7 +12603,7 @@ impl Game {
                 }
                 Instruction::ReduceColoredSpellCostsThisTurn { colors, amount } => {
                     let amount = self.item_amount(amount, &item);
-                    self.grant_colored_spell_reduction(item.controller, colors, amount);
+                    self.grant_colored_spell_reduction(item.controller, item.words().colors(colors), amount);
                 }
                 Instruction::NextRedOrGreenCreatureFreeThisTurn => {
                     self.grant_next_creature_free(item.controller, item.words())
@@ -17212,7 +17212,7 @@ impl Game {
                                     .unwrap_or(source.facts.colors)
                             };
                             (
-                                crate::SearchFilter::KindsSharingColors { kinds, colors },
+                                crate::SearchFilter::KindsSharingSourceColors { kinds, colors },
                                 destination,
                                 false,
                             )
@@ -17829,7 +17829,7 @@ impl Game {
                     self.return_equipment_targets_attached_to_source(&item);
                 }
                 Instruction::ReplaceControlledPermanentForms { kinds, color, spec } => {
-                    self.replace_controlled_permanent_forms(item.controller, kinds, color, spec);
+                    self.replace_controlled_permanent_forms(item.controller, kinds, item.words().color(color), spec);
                 }
                 Instruction::AnimatePermanentGroup { filters, spec } => {
                     self.animate_permanent_group(&item, filters, spec, false);

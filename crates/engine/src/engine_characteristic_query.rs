@@ -2613,7 +2613,8 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                                     object.controller == self.state.active,
                                 )
                             {
-                                keywords = keywords.union(grant.keywords);
+                                keywords =
+                                    keywords.union(object.text_changes.keywords(grant.keywords));
                             }
                         }
                         StaticAbilityFragment::CounterKeywords(grant)

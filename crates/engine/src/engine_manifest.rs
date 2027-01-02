@@ -1790,6 +1790,7 @@ impl Game {
                         })
                 }
                 MorphCost::Reveal(color) => {
+                    let color = self.text_at(object).color(color);
                     self.visit_morph_reveals(player, object, color, proposed, reveals, emit)
                 }
             };

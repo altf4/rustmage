@@ -3,16 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility::untargeted(
         TriggerCondition::SelfTurnedFaceUp,
         &[Instruction::search(SearchSpec::reveal_to_hand(
-            SearchFilter::AllOf(&[
-                SearchFilter::Land,
-                SearchFilter::AnyOf(&[
-                    SearchFilter::Subtype("Plains"),
-                    SearchFilter::Subtype("Island"),
-                    SearchFilter::Subtype("Swamp"),
-                    SearchFilter::Subtype("Mountain"),
-                    SearchFilter::Subtype("Forest"),
-                ]),
-            ]),
+            SearchFilter::LandWithBasicLandType,
             1,
         ))],
     )],

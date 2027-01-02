@@ -457,8 +457,15 @@ impl Game {
                     self.object_mana_value(id) <= maximum
                         && ability_world::CharacteristicWorld::colors(self, id) & colors != 0
                 }
-                SearchFilter::KindsSharingColors { kinds, colors } => {
+                SearchFilter::KindsSharingColors { kinds, colors }
+                | SearchFilter::KindsSharingSourceColors { kinds, colors } => {
                     self.current_kinds(id) & kinds != 0 && self.object_view(id).colors & colors != 0
+                }
+                SearchFilter::LandWithBasicLandType => {
+                    self.current_kinds(id) & crate::cards::LAND_KIND != 0
+                        && crate::cards::BasicLandType::ALL
+                            .iter()
+                            .any(|ty| self.has_subtype(id, ty.name()))
                 }
                 SearchFilter::BasicLandWithoutControlledLandType => {
                     let card = self.state.objects[id as usize].card;
