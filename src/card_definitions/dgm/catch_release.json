@@ -120,5 +120,10 @@
     "source_page": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
     "response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "dgm_split_sequence_cards::catch_accepts_own_or_untapped_permanents_and_untaps_only_once",
+    "dgm_split_sequence_cards::release_chooses_maximum_distinct_sacrifices_in_turn_order_before_any_leave",
+    "dgm_split_sequence_cards::caught_permanent_can_be_released_and_an_illegal_target_stops_both_halves"
+  ]
 }

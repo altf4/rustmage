@@ -96,10 +96,14 @@
     "response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
     "oracle_text_sha256": "8f96476e1173abbc2eb876fcd9dcade74fb517c88deeb8315eff3a3a6758ede0"
   },
-  "complete": false,
+  "complete": true,
   "oracle_face": {
     "oracle_id": "5b8472c8-a7e7-46f2-aecf-e954082a5ef5",
     "index": 0,
     "sha256": "7a8b6cc0c96577b505d58b45ae2a723b09f56257cb45e9e51b0ca1e134b7c04a"
-  }
+  },
+  "rules_tests": [
+    "dgm_split_sequence_cards::call_creates_four_birds_and_only_fused_beck_offers_four_independent_draws",
+    "dgm_split_sequence_cards::multiple_becks_watch_either_seat_only_for_this_turn"
+  ]
 }

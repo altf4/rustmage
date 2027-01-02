@@ -121,10 +121,13 @@
     "response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
     "oracle_text_sha256": "3d82673cc6584181d1d67c906b4eaab8c411310adc9f9408c8a1ff83ea0bc26b"
   },
-  "complete": false,
+  "complete": true,
   "oracle_face": {
     "oracle_id": "a7df5dc0-2564-4288-bc53-59affd896f79",
     "index": 0,
     "sha256": "aa440acbda8270db82b98296a39f99bac0f92076d2913538acaa945117f10f93"
-  }
+  },
+  "rules_tests": [
+    "dgm_split_sequence_cards::catch_accepts_own_or_untapped_permanents_and_untaps_only_once"
+  ]
 }

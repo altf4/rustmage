@@ -70,5 +70,9 @@
     "source_page": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
     "response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "dgm_split_sequence_cards::armed_grants_double_strike_and_dangerous_requires_only_able_blockers",
+    "dgm_split_sequence_cards::fused_dangerous_requires_fliers_to_block_the_second_target"
+  ]
 }

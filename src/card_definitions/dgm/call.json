@@ -96,10 +96,13 @@
     "response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
     "oracle_text_sha256": "509ded2edaaeb8a7ad6f16f1b143da70d1faa68f0bdb2367ccb30fbd974676df"
   },
-  "complete": false,
+  "complete": true,
   "oracle_face": {
     "oracle_id": "5b8472c8-a7e7-46f2-aecf-e954082a5ef5",
     "index": 1,
     "sha256": "6f9ed994045027171cf8497a3769d50a85bc7e6d6484523014b7b1ff156bc76c"
-  }
+  },
+  "rules_tests": [
+    "dgm_split_sequence_cards::call_creates_four_birds_and_only_fused_beck_offers_four_independent_draws"
+  ]
 }

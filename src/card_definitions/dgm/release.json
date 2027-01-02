@@ -121,10 +121,13 @@
     "response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
     "oracle_text_sha256": "99e0eee28b63338409b2ca5cc063587f31702bdf3f165455aa34ce9c5d2108e9"
   },
-  "complete": false,
+  "complete": true,
   "oracle_face": {
     "oracle_id": "a7df5dc0-2564-4288-bc53-59affd896f79",
     "index": 1,
     "sha256": "ae5ce2f3844e4aa35a8c89dbad891f77c4e30ee1c2a4365615c3fddc38eada25"
-  }
+  },
+  "rules_tests": [
+    "dgm_split_sequence_cards::release_chooses_maximum_distinct_sacrifices_in_turn_order_before_any_leave"
+  ]
 }

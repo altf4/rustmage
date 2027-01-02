@@ -95,5 +95,9 @@
     "source_page": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
     "response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "dgm_split_sequence_cards::call_creates_four_birds_and_only_fused_beck_offers_four_independent_draws",
+    "dgm_split_sequence_cards::multiple_becks_watch_either_seat_only_for_this_turn"
+  ]
 }

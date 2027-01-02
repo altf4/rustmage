@@ -71,10 +71,14 @@
     "response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
     "oracle_text_sha256": "29fe0d867df028e0563a5edf2332c4f753f338036202ba1e56a59bd0da890bb6"
   },
-  "complete": false,
+  "complete": true,
   "oracle_face": {
     "oracle_id": "a0593a5b-6f76-4eb3-a1b1-9794d2d36c92",
     "index": 0,
     "sha256": "1eed0d57d6c7db5ee354e4501ee0be6e11ee9d365553ef10edd3e99af7966f83"
-  }
+  },
+  "rules_tests": [
+    "dgm_split_sequence_cards::armed_grants_double_strike_and_dangerous_requires_only_able_blockers",
+    "dgm_split_sequence_cards::fused_dangerous_requires_fliers_to_block_the_second_target"
+  ]
 }

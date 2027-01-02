@@ -136,10 +136,14 @@
     "response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
     "oracle_text_sha256": "a3ee5e4e751eba5d4ee1dcef6a2d62106a31f987d023e86d3d765e990489925b"
   },
-  "complete": false,
+  "complete": true,
   "oracle_face": {
     "oracle_id": "043370fd-9cfe-47ce-8019-e915cee1ae95",
     "index": 1,
     "sha256": "4984f91242c3a6d7cfd85bc575b18beb75b8f553acd44338680b74ffabfec1fa"
-  }
+  },
+  "rules_tests": [
+    "dgm_split_sequence_cards::breaking_mills_eight_before_entering_can_choose_the_opponents_newly_milled_card",
+    "dgm_split_sequence_cards::entering_needs_no_targets_and_can_choose_either_graveyard_on_resolution"
+  ]
 }

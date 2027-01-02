@@ -81,10 +81,13 @@
     "response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
     "oracle_text_sha256": "9496fa311a13f5ee2ac8cfd99d3006ab640ade948523a5f3205a9341b92cc984"
   },
-  "complete": false,
+  "complete": true,
   "oracle_face": {
     "oracle_id": "57ad3c3a-6ac7-4a35-bc07-00f6ea0988c5",
     "index": 0,
     "sha256": "d6a3805d42f422b295fd21a13bfc31619684b44cd1521c222a45d90281328d16"
-  }
+  },
+  "rules_tests": [
+    "dgm_split_sequence_cards::well_counts_the_centaur_and_all_its_replacements_in_one_life_gain"
+  ]
 }
