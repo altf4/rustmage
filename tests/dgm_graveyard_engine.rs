@@ -250,7 +250,12 @@ fn scavenge_rechecks_protection_and_the_price_of_the_next_legal_target() {
     let red = put(&mut g, P, "Goblin Piker", Zone::Graveyard);
     let green = put(&mut g, P, "Bear Cub", Zone::Graveyard);
     let provider = put(&mut g, P, "Hill Giant", Zone::Battlefield);
-    g.state.objects[provider as usize].gained_keywords = Keywords::PROTECTION_GREEN;
+    g.grant_keyword_effects(
+        &[provider],
+        g.object_ref(provider),
+        Keywords::PROTECTION_GREEN,
+    );
+    assert!(g.keywords(provider).contains(Keywords::PROTECTION_GREEN));
     g.state.players[P.index()].mana = [0, 0, 0, 1, 1, 0];
     let cheap = grant(&g, red, provider);
     let limited = grant(&g, green, provider);
