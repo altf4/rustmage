@@ -1,0 +1,95 @@
+{
+  "name": "Erebos, God of the Dead",
+  "catalogue_id": 19752,
+  "oracle_id": "1cfc7b12-a595-492d-81ee-bd100ba7de6a",
+  "facts_sha256": "44247674d48370bcf1bf0c81633c6d6e3b00358c2bc064f23c329b35985b9687",
+  "physical_metadata_sha256": "73f3b7dabd7b97002c6ad27e55331017b9d55b8ca746cb4e54691072be2c9d3d",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/e/ErebosGodOfTheDead.java",
+  "java_sha256": "511e19bba6d328996cd21004844c007b13d29176868bb9a7d9b3bc3e79df43f7",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/Ability.java",
+      "sha256": "013065404a9a86318329e698299b6fe0f9abc8aac86759382c56abf274cb3a6b"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/SimpleActivatedAbility.java",
+      "sha256": "db94fb83e343cb87799b0b9f07f487e017d17a8d0b4252abadf57d4cbefbff89"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/SimpleStaticAbility.java",
+      "sha256": "1c9a66a2159199adcaae9d4286a63b525791d4974175c39bba959fb1599fb789"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/costs/common/PayLifeCost.java",
+      "sha256": "c8f22864cdcf8fec2928294b6d19e9cc92ca303cdeee82d00f422c9ebe8350c4"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/costs/mana/ManaCostsImpl.java",
+      "sha256": "688c76a95c8de7351eda3a0f3aafc95d8d01b0b0db70970a286cd60e537b6154"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/dynamicvalue/common/DevotionCount.java",
+      "sha256": "ca78c34dcb78ad11b2fb19d776ea5f127e5f1a2ea4ba3bb8349ffb097f2b295f"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/CantGainLifeAllEffect.java",
+      "sha256": "61c61069573641bc716ee655e0f81b7df63bb33e8978dae13f44279fe76ef822"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/LoseCreatureTypeSourceEffect.java",
+      "sha256": "5394df7aded74ca90aa676f215ecacd505cac145af1860a309f5814d633b4640"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/IndestructibleAbility.java",
+      "sha256": "a15d29ac3de3ff567bc597760c30e431b7f039f605ce7e462ede4e9f55790400"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/release-notes-2013-09-16",
+  "scryfall_reference": {
+    "scryfall_id": "d0787e1f-0b75-44ab-a8fd-90358906a787",
+    "set": "ths",
+    "collector_number": "85",
+    "uri": "https://scryfall.com/card/ths/85/erebos-god-of-the-dead?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/d0787e1f-0b75-44ab-a8fd-90358906a787",
+    "type_line": "Legendary Enchantment Creature — God",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Aths+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "de0cabc8d2c49cedd1b9ccc25f75e02f507df2d28ab14815a44f08400dc1db03",
+    "oracle_text_sha256": "3e19c487a76acfadc021a14d085c1a1ad70c6fc34ced71bad4f2d32e38e547ff"
+  },
+  "complete": true,
+  "rules_tests": [
+    "ths_black_red_devotion_cards::mono_colored_gods_count_their_own_symbol_and_retain_indestructible",
+    "ths_black_red_devotion_cards::erebos_pays_life_up_front_and_cannot_pay_more_than_its_controllers_life",
+    "ths_black_red_devotion_cards::harpy_flies_over_ground_blockers_and_erebos_stops_only_opposing_lifelink"
+  ]
+}

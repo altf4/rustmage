@@ -95,7 +95,21 @@ pub(super) fn has_fragment_from<W: ability_world::CharacteristicWorld + ?Sized>(
     player: Option<Player>,
     predicate: impl Fn(CardId, &StaticAbilityFragment) -> bool,
 ) -> bool {
-    world.static_sources().iter().any(|&id| {
+    has_fragment_among(
+        world,
+        player,
+        world.static_sources().iter().copied(),
+        predicate,
+    )
+}
+
+fn has_fragment_among<W: ability_world::CharacteristicWorld + ?Sized>(
+    world: &W,
+    player: Option<Player>,
+    mut providers: impl Iterator<Item = CardId>,
+    predicate: impl Fn(CardId, &StaticAbilityFragment) -> bool,
+) -> bool {
+    providers.any(|id| {
         let object = world.object(id);
         let matches = |fragment: &StaticAbilityFragment| predicate(id, fragment);
         object.zone == Zone::Battlefield
@@ -434,7 +448,8 @@ pub(super) fn activation_spends_any_color<W: ability_world::CharacteristicWorld 
         return true;
     }
     let creature = live && world.kinds(source.card) & 1 != 0;
-    has_fragment(world, player, |fragment| {
+    let providers = world.contributor_sources(|index| &index.activations.spending);
+    has_fragment_among(world, Some(player), providers, |_, fragment| {
         matches!(fragment, StaticAbilityFragment::SpendManaAsAnyColor)
             || (creature
                 && matches!(

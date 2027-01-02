@@ -522,6 +522,8 @@ impl Game {
         let check_completion = self.check_attack_choice_now(actor);
         let check_tax = self.has_source_declaration_tax(actor);
         let (battles, walkers) = self.attack_defenders(actor, proposed, plain);
+        let restrictions = (named.is_none() && self.manual_combat())
+            .then(|| ability_evaluation::static_combat_requirements(self));
         let mut attackers = Groups::default();
         let mut rows: Vec<Vec<CombatDefender>> = Vec::new();
         let mut extra = 0;
@@ -533,6 +535,9 @@ impl Game {
                 || object.zone != Zone::Battlefield
                 || object.controller != actor
                 || object.tapped
+                || restrictions
+                    .as_ref()
+                    .is_some_and(|rules| !rules.permits_defender(card, actor.other()))
                 || named.is_none() && !self.combat_candidate(card, 1, plain, &mut extra)
             {
                 continue;

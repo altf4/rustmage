@@ -1,0 +1,78 @@
+{
+  "name": "Firedrinker Satyr",
+  "catalogue_id": 19757,
+  "oracle_id": "bb107b33-ae2e-4d45-b537-1e6e25c66ec8",
+  "facts_sha256": "8053a151cbf2d5ee6e34817ba663f43498fdcdb7c61d20591dbcbcc07918b915",
+  "physical_metadata_sha256": "9f6a31410cd25913d04c049ce2f702f489f9a32135394269cb0bc78ce45c7606",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/f/FiredrinkerSatyr.java",
+  "java_sha256": "566c9d217ee4677c99074c4c20cfe28e6d9518c8f8734a17ab7440c7ed2315e9",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/Ability.java",
+      "sha256": "013065404a9a86318329e698299b6fe0f9abc8aac86759382c56abf274cb3a6b"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/DealtDamageToSourceTriggeredAbility.java",
+      "sha256": "97485da3564c3e9e3b6355947a03b4480cd40bd32fc00a0f3b4e6c8d5e166b79"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/SimpleActivatedAbility.java",
+      "sha256": "db94fb83e343cb87799b0b9f07f487e017d17a8d0b4252abadf57d4cbefbff89"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/costs/mana/ManaCostsImpl.java",
+      "sha256": "688c76a95c8de7351eda3a0f3aafc95d8d01b0b0db70970a286cd60e537b6154"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/dynamicvalue/common/SavedDamageValue.java",
+      "sha256": "2198ea2d400af0d1b03071469d9f85f92660dbe5101725ecb428a059d4264d26"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageControllerEffect.java",
+      "sha256": "069383d3272a14cdd7359dc6071c52621fa1dd8dedfba385a1f3d6601c2c3ab9"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostSourceEffect.java",
+      "sha256": "f70c5d44d10fe7ecc2e640530cdbf486b741ea8f559b5d5aad2c0324776ea950"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/release-notes-2013-09-16",
+  "scryfall_reference": {
+    "scryfall_id": "683eaf5a-2f43-477f-b212-70ca5fe04f13",
+    "set": "ths",
+    "collector_number": "122",
+    "uri": "https://scryfall.com/card/ths/122/firedrinker-satyr?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/683eaf5a-2f43-477f-b212-70ca5fe04f13",
+    "type_line": "Creature — Satyr Shaman",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Aths+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "de0cabc8d2c49cedd1b9ccc25f75e02f507df2d28ab14815a44f08400dc1db03",
+    "oracle_text_sha256": "87088d50d9f1fb506715f8b5206f1ee41395b17f9faec91a0816da2a46b61e76"
+  },
+  "complete": true,
+  "rules_tests": [
+    "ths_black_red_damage_cards::satyr_pays_for_power_in_damage_and_reflects_the_full_lethal_hit"
+  ]
+}

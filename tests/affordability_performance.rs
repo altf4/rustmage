@@ -3596,6 +3596,22 @@ fn object_store_keeps_clean_blocks_shared_on_point_writes() {
     child.restore(&saved).unwrap();
     assert_eq!(child.observe(p).objects, original);
     assert!(shared(&child, land) && shared(&child, far));
+
+    // A payment preview carries the full resource list. Only the block
+    // containing the projected departure needs to detach from the parent.
+    let payment = FundingState::from_game(&game, &spell_goal(p, [0; 6], 1));
+    let preview = payment.projected_event_game();
+    assert!(shared(&preview, land) && shared(&preview, far));
+    assert!(
+        payment.cost_departures(&[game.object_ref(land)], Zone::Graveyard, &mut |next| {
+            let preview = next.projected_event_game();
+            assert_eq!(preview.object_view(land).zone, Zone::Graveyard);
+            assert!(!shared(&preview, land));
+            assert!(shared(&preview, far));
+            true
+        })
+    );
+    assert_eq!(game.snapshot(), saved);
 }
 
 #[test]

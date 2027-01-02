@@ -414,7 +414,7 @@ impl Game {
         if let Some(resolution) = &self.state.resolving {
             let item = &resolution.item;
             let cohort: Option<&[ObjectRef]> = match choice.kind {
-                K::OrderOwnGraveyardTargetsOnTop => {
+                K::OrderOwnGraveyardTargetsOnTop | K::OrderOwnGraveyardTargetsOnBottom => {
                     // Forever Young can bind an entire graveyard. Recheck each
                     // binding once, then keep the normal card order for suggestions.
                     let targets = legality_work::rows(&item.targets);
@@ -511,6 +511,7 @@ impl Game {
                 }
                 K::ExcludeExiledCardFromCast { .. }
                 | K::ReturnRememberedExileToLibrary
+                | K::DeployAnyRememberedExiles { .. }
                 | K::DeployRememberedExileUnderChooser => Some(&resolution.milled),
                 K::RememberedEntrantCounter(_)
                 | K::CopyCastSpellToOtherCreature
@@ -574,7 +575,8 @@ impl Game {
     ) -> impl Iterator<Item = ObjectRef> + 'a {
         let picks = self.effect_picks(choice, player);
         let (arena_len, remembered) = match choice.kind {
-            EffectChoiceKind::DeployRememberedExileUnderChooser => {
+            EffectChoiceKind::DeployRememberedExileUnderChooser
+            | EffectChoiceKind::DeployAnyRememberedExiles { .. } => {
                 (0, self.state.active_resolution().milled.as_slice())
             }
             EffectChoiceKind::CopyCastSpellToEachOtherCreature => (
@@ -679,6 +681,7 @@ impl Game {
             EffectChoiceKind::ExcludeExiledCardFromCast { .. }
                 | EffectChoiceKind::ReturnRememberedExileToLibrary
                 | EffectChoiceKind::DeployRememberedExileUnderChooser
+                | EffectChoiceKind::DeployAnyRememberedExiles { .. }
         ) {
             let Some(resolution) = self.state.resolving.as_ref() else {
                 return false;
@@ -693,6 +696,14 @@ impl Game {
                     EffectChoiceKind::ExcludeExiledCardFromCast { .. }
                 ) {
                     player == resolution.item.controller.other() && !card.card.is_land()
+                } else if let EffectChoiceKind::DeployAnyRememberedExiles { kinds } = choice.kind {
+                    card.is_card()
+                        && !self.exiled_face_down(object)
+                        && self.current_kinds(object.card) & kinds != 0
+                        && self.matches_recovery_filter(
+                            crate::cards::RecoveryFilter::Permanent,
+                            object.card,
+                        )
                 } else {
                     card.is_card() && !self.exiled_face_down(object)
                 };
@@ -1643,7 +1654,11 @@ impl Game {
         ) {
             return !picks.contains(object) && picks.member(object);
         }
-        if choice.kind == EffectChoiceKind::OrderOwnGraveyardTargetsOnTop {
+        if matches!(
+            choice.kind,
+            EffectChoiceKind::OrderOwnGraveyardTargetsOnTop
+                | EffectChoiceKind::OrderOwnGraveyardTargetsOnBottom
+        ) {
             return o.zone == Zone::Graveyard
                 && o.owner == player
                 && !picks.contains(object)
@@ -2284,7 +2299,7 @@ impl Game {
             )
     }
 
-    pub(super) fn start_order_graveyard_targets(&mut self, item: &SpellView) -> bool {
+    pub(super) fn start_order_graveyard_targets(&mut self, item: &SpellView, bottom: bool) -> bool {
         let cards: Vec<_> = item
             .targets
             .iter()
@@ -2296,12 +2311,16 @@ impl Game {
             })
             .collect();
         if cards.len() <= 1 {
-            self.put_ordered_graveyard_cards_on_top(item.controller, &cards);
+            self.put_ordered_graveyard_cards_in_library(item.controller, &cards, bottom);
             return false;
         }
         self.start_effect_choice_inner(
             item,
-            EffectChoiceKind::OrderOwnGraveyardTargetsOnTop,
+            if bottom {
+                EffectChoiceKind::OrderOwnGraveyardTargetsOnBottom
+            } else {
+                EffectChoiceKind::OrderOwnGraveyardTargetsOnTop
+            },
             PlayerSet::Controller,
             SacrificeFilter::ANY,
             u32::try_from(cards.len()).capacity("graveyard ordering count exhausted"),
@@ -4259,6 +4278,16 @@ impl Game {
                 return false;
             }
         }
+        if matches!(
+            choice.kind,
+            EffectChoiceKind::DeployAnyRememberedExiles { .. }
+        ) {
+            let controller = self.state.active_resolution().item.controller;
+            if choice.selected[controller.index()].len() >= choice.amount as usize {
+                self.finish_exile_deployment();
+                return false;
+            }
+        }
         if choice.kind.any_number_selection()
             || matches!(
                 choice.kind.payment_kind(),
@@ -4375,7 +4404,12 @@ impl Game {
             }
             return false;
         }
-        if choice.kind == EffectChoiceKind::OrderOwnGraveyardTargetsOnTop {
+        if matches!(
+            choice.kind,
+            EffectChoiceKind::OrderOwnGraveyardTargetsOnTop
+                | EffectChoiceKind::OrderOwnGraveyardTargetsOnBottom
+        ) {
+            let bottom = choice.kind == EffectChoiceKind::OrderOwnGraveyardTargetsOnBottom;
             let resolution = self.state.active_resolution_mut();
             let player = resolution.item.controller;
             let selected = resolution
@@ -4383,7 +4417,7 @@ impl Game {
                 .take()
                 .or_rollback("pending choice")
                 .selected;
-            self.put_ordered_graveyard_cards_on_top(player, &selected[player.index()]);
+            self.put_ordered_graveyard_cards_in_library(player, &selected[player.index()], bottom);
             return false;
         }
         if choice.kind == EffectChoiceKind::ShuffleFromEachGraveyard {
@@ -5060,12 +5094,8 @@ impl Game {
             if let Some(object) = choice.selected.iter().flatten().copied().next()
                 && self.nonlegendary_creature_in_graveyard(object, item.controller)
             {
-                let movement = self.graveyard_return_adding_creature_types(
-                    item,
-                    object.card,
-                    types,
-                    Some(counter),
-                );
+                let movement =
+                    self.return_adding_creature_types(item, object.card, types, Some(counter));
                 self.stage_entries(vec![movement], None);
             }
             return false;
@@ -6119,6 +6149,36 @@ impl Game {
         }
     }
 
+    pub(super) fn finish_exile_deployment(&mut self) {
+        let resolution = self.state.active_resolution_mut();
+        let controller = resolution.item.controller;
+        let choice = resolution.choice.take().or_rollback("pending choice");
+        let selected = linear::IdSet::objects(&choice.selected[controller.index()]);
+        // Keep batch order independent of click order, including replacement
+        // decisions for two or more simultaneous entrants.
+        let moves = self
+            .state
+            .active_resolution()
+            .milled
+            .iter()
+            .copied()
+            .filter(|&object| {
+                selected.contains(linear::identity(Some(object)))
+                    && self.object_ref(object.card) == object
+                    && self.state.objects[object.card as usize].zone == Zone::Exile
+                    && !self.exiled_face_down(object)
+            })
+            .map(|object| {
+                let mut movement = self.entry_move(object.card, Zone::Battlefield, false);
+                movement.controller = controller;
+                movement.public_origin = true;
+                movement
+            })
+            .collect();
+        self.state.active_resolution_mut().milled.clear();
+        self.stage_entries(moves, None);
+    }
+
     pub(super) fn finish_tap_selection(&mut self) {
         let resolution = self.state.active_resolution_mut();
         let player = resolution.item.controller;
@@ -6700,6 +6760,7 @@ impl Game {
             choice.kind,
             EffectChoiceKind::ExileOnePerGraveyardLinked { .. }
                 | EffectChoiceKind::OrderOwnGraveyardTargetsOnTop
+                | EffectChoiceKind::OrderOwnGraveyardTargetsOnBottom
         ) && !self.shares_information(viewer, actor)
         {
             return None;

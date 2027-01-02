@@ -387,6 +387,8 @@ pub enum CreatureDamageShieldScope {
     NextDamage {
         recipient: BoundTarget,
         remaining: u64,
+        #[serde(skip_serializing_if = "std::ops::Not::not")]
+        combat_only: bool,
     },
     ToPermanent(ObjectRef),
     /// The shield's source is its exact recipient. This reference identifies the dealer.
@@ -3147,6 +3149,7 @@ impl Game {
         let scope = CreatureDamageShieldScope::NextDamage {
             recipient,
             remaining,
+            combat_only: false,
         };
         let id = self.install_creature_damage_shield(item, scope);
         // Losing only the second target still creates the prevention shield.
@@ -3755,12 +3758,15 @@ impl Game {
         let CreatureDamageShieldScope::NextDamage {
             recipient,
             remaining,
+            combat_only,
         } = shield.scope
         else {
             return None;
         };
-        (event.target == recipient.target && self.same_target_object(recipient))
-            .then_some(remaining)
+        ((!combat_only || event.combat)
+            && event.target == recipient.target
+            && self.same_target_object(recipient))
+        .then_some(remaining)
     }
 
     pub(super) fn consume_recipient_prevention(
@@ -3805,6 +3811,36 @@ impl Game {
         // CR 615.7 permits splitting a shield across simultaneous hits. Ordering
         // alone covers zero or maximum prevention, but misses partial splits.
         if batch.order == DamageOrder::Ordered {
+            // Index active finite shields and later preventable amounts once,
+            // even if many independent shields cover the same recipient.
+            let limits = std::cell::LazyCell::new(|| {
+                let mut limits = linear::IdMap::default();
+                let roles = self.state.roles.as_ref().or_rollback("recipient shield");
+                for shield in legality_work::rows(&roles.creature_damage_shields) {
+                    if let CreatureDamageShieldScope::NextDamage {
+                        remaining,
+                        combat_only,
+                        ..
+                    } = shield.scope
+                    {
+                        *limits.entry(u128::from(shield.id)) = (remaining, combat_only);
+                    }
+                }
+                limits
+            });
+            let later = std::cell::LazyCell::new(|| {
+                let mut amounts = [0u64; 2];
+                for (_, hit) in batch.same_recipient_hits().skip(1) {
+                    if self.damage_prevention_allowed(hit) {
+                        let amount = u64::try_from(hit.amount).unwrap_or(u64::MAX);
+                        amounts[0] = amounts[0].saturating_add(amount);
+                        if hit.combat {
+                            amounts[1] = amounts[1].saturating_add(amount);
+                        }
+                    }
+                }
+                amounts
+            });
             for index in 0..options.len() {
                 let choice = options[index];
                 let DamagePreventionKind::RecipientThisTurn { id, amount } = choice.kind else {
@@ -3813,17 +3849,10 @@ impl Game {
                 if amount <= 1 {
                     continue;
                 }
-                let remaining = self
-                    .recipient_prevention_remaining(id, event)
-                    .or_rollback("recipient shield");
-                let later = batch
-                    .same_recipient_hits()
-                    .skip(1)
-                    .filter(|(_, hit)| self.damage_prevention_allowed(hit))
-                    .fold(0u64, |sum, (_, hit)| {
-                        sum.saturating_add(u64::try_from(hit.amount).unwrap_or(u64::MAX))
-                    });
-                for share in remaining.saturating_sub(later).max(1)..amount {
+                let &(remaining, combat_only) =
+                    limits.get(u128::from(id)).or_rollback("recipient shield");
+                let available = later[usize::from(combat_only)];
+                for share in remaining.saturating_sub(available).max(1)..amount {
                     legality_work::charge(1);
                     options.push(DamagePreventionView {
                         kind: DamagePreventionKind::RecipientThisTurn { id, amount: share },
@@ -3949,8 +3978,9 @@ impl Game {
                 out.extend(legality_work::rows(&roles.creature_damage_shields).iter().filter_map(|shield| {
                     let controlled_creature = creature_controller == Some(shield.controller);
                     let (applies, kind) = match shield.scope {
-                        CreatureDamageShieldScope::NextDamage { recipient, remaining } => (
-                            event.target == recipient.target && self.same_target_object(recipient),
+                        CreatureDamageShieldScope::NextDamage { recipient, remaining, combat_only } => (
+                            (!combat_only || event.combat)
+                                && event.target == recipient.target && self.same_target_object(recipient),
                             DamagePreventionKind::RecipientThisTurn { id:shield.id, amount:remaining.min(u64::try_from(event.amount).unwrap_or(u64::MAX)) },
                         ),
                         CreatureDamageShieldScope::ToRecipientFromColor { recipient, color } => (
@@ -4637,7 +4667,10 @@ impl Game {
         batch.change_redirection_recipient(self, before);
         // A limited shield can be allocated after applying replacements to
         // multiple hits. Re-evaluate the affected recipient after redirection.
-        if self.has_recipient_shield(&batch.events[batch.next]) {
+        if self
+            .recipient_shields_combat_only(&batch.events[batch.next])
+            .is_some()
+        {
             batch.order = DamageOrder::Undecided;
         } else if batch.events[batch.next].target != before.target {
             batch.order = DamageOrder::Ordered;
@@ -8612,13 +8645,28 @@ impl Game {
             batch.used_preventions.push(key);
         }
     }
-    fn has_recipient_shield(&self, event: &DamageEvent) -> bool {
-        self.state.roles.as_ref().is_some_and(|roles| {
-            roles.creature_damage_shields.iter().any(|shield| {
-                matches!(shield.scope, CreatureDamageShieldScope::NextDamage{recipient,..}
-                if recipient.target==event.target && self.same_target_object(recipient))
-            })
-        })
+    /// None when no finite shield applies, otherwise whether every eligible
+    /// shield can be split only among simultaneous combat hits.
+    fn recipient_shields_combat_only(&self, event: &DamageEvent) -> Option<bool> {
+        let roles = self.state.roles.as_ref()?;
+        let mut scope = None;
+        for shield in legality_work::rows(&roles.creature_damage_shields) {
+            if let CreatureDamageShieldScope::NextDamage {
+                recipient,
+                combat_only,
+                ..
+            } = shield.scope
+                && (!combat_only || event.combat)
+                && recipient.target == event.target
+                && self.same_target_object(recipient)
+            {
+                if !combat_only {
+                    return Some(false);
+                }
+                scope = Some(true);
+            }
+        }
+        scope
     }
 
     fn needs_damage_order(&self, batch: &DamageBatch) -> bool {
@@ -8629,10 +8677,12 @@ impl Game {
         if event.amount <= 0 {
             return false;
         }
-        if self.has_recipient_shield(&event)
+        if let Some(combat_only) = self.recipient_shields_combat_only(&event)
             && batch
                 .same_recipient_hits()
-                .filter(|(_, hit)| self.damage_prevention_allowed(hit))
+                .filter(|(_, hit)| {
+                    (!combat_only || hit.combat) && self.damage_prevention_allowed(hit)
+                })
                 .nth(1)
                 .is_some()
         {

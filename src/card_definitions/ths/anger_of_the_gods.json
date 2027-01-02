@@ -1,0 +1,68 @@
+{
+  "name": "Anger of the Gods",
+  "catalogue_id": 19715,
+  "oracle_id": "3a7fe095-8278-4b1d-bec4-19b35bdcdd1b",
+  "facts_sha256": "a0936860aa2016eb344e08a21d9bbdf4448a5feb2ba3e644be975e04e6e81087",
+  "physical_metadata_sha256": "bf51cbd57607850db1d494f2b5ee34444d68f6013537aa3f785bcab780185ab3",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/a/AngerOfTheGods.java",
+  "java_sha256": "b607233e608b76f0e0204eab315601d690e4240cc621b8a68e29bff1b0fe61af",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageAllEffect.java",
+      "sha256": "0b4150468bb32f733a8cbc6485ae511b5141e87a1efc8b744911d62a7648c313"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/replacement/DealtDamageToCreatureBySourceDies.java",
+      "sha256": "4bc2baaa6f939bdcb4f3a943ba75326557b26aae1f74832c52c98bab08b1886e"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/common/FilterCreaturePermanent.java",
+      "sha256": "ebef79caab4f0b7d08462e2b0d78b942871d82dfe547d22ba9851b4a744c6952"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/watchers/common/DamagedByWatcher.java",
+      "sha256": "4db43ae2d24bfe548ad8de56a48ed124fd37601f6e6c247a02f748da4bd22fd1"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/release-notes-2013-09-16",
+  "scryfall_reference": {
+    "scryfall_id": "90795891-5e67-47c0-8d52-a5e5c5a9ef81",
+    "set": "ths",
+    "collector_number": "112",
+    "uri": "https://scryfall.com/card/ths/112/anger-of-the-gods?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/90795891-5e67-47c0-8d52-a5e5c5a9ef81",
+    "type_line": "Sorcery",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Aths+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "de0cabc8d2c49cedd1b9ccc25f75e02f507df2d28ab14815a44f08400dc1db03",
+    "oracle_text_sha256": "c1b70b020e39a014e57fe55e117df051ad3c1814e3d9390a058348ea64f86214"
+  },
+  "complete": true,
+  "rules_tests": [
+    "ths_black_red_damage_cards::anger_exiles_only_actual_damage_recipients_that_would_die_that_turn"
+  ]
+}

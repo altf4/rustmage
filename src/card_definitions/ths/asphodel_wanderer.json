@@ -1,0 +1,75 @@
+{
+  "name": "Asphodel Wanderer",
+  "catalogue_id": 19722,
+  "oracle_id": "a6ffcbc9-0990-4d95-a995-1b2f321256d7",
+  "facts_sha256": "e1f5bb7dcb92ceb72f55d6d83db7e4f8b5abffce6e9fbc2bd67dba17dbd93afb",
+  "physical_metadata_sha256": "2b4bca6eb961bfc800cabca08538da657e20797964a77a61bd08529018d8d2bc",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/a/AsphodelWanderer.java",
+  "java_sha256": "8bedb009abcbf50321e290349c42e00249e88d64aa53cd565681d8f660ed6748",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/SimpleActivatedAbility.java",
+      "sha256": "db94fb83e343cb87799b0b9f07f487e017d17a8d0b4252abadf57d4cbefbff89"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/costs/mana/ManaCostsImpl.java",
+      "sha256": "688c76a95c8de7351eda3a0f3aafc95d8d01b0b0db70970a286cd60e537b6154"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/RegenerateSourceEffect.java",
+      "sha256": "ce85177a97ef02291e4571c8defdd61839067af99c7bb25ec871674b6f79e013"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/Zone.java",
+      "sha256": "4d8040e25af69a6e12c441a029b7cb44f1115d1016148738eafa4d2096f5610e"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/release-notes-2013-09-16",
+  "scryfall_reference": {
+    "scryfall_id": "675112db-c477-43f4-b755-54162445fb49",
+    "set": "ths",
+    "collector_number": "77",
+    "uri": "https://scryfall.com/card/ths/77/asphodel-wanderer?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/675112db-c477-43f4-b755-54162445fb49",
+    "type_line": "Creature — Skeleton Soldier",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Aths+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "de0cabc8d2c49cedd1b9ccc25f75e02f507df2d28ab14815a44f08400dc1db03",
+    "oracle_text_sha256": "33240089476fad1f4d01595299852c8fdceaae4dc5be6e359024ea60739568b8"
+  },
+  "complete": true,
+  "rules_tests": [
+    "ths_black_red_damage_cards::paid_regeneration_removes_an_attacker_from_combat_and_stops_one_destruction",
+    "ths_black_red_damage_cards::anger_exiles_only_actual_damage_recipients_that_would_die_that_turn",
+    "ths_black_red_monsters_cards::hythonia_destroys_both_sides_non_gorgons_except_regenerated_and_indestructible_creatures"
+  ]
+}

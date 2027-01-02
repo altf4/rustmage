@@ -1,0 +1,68 @@
+{
+  "name": "Tormented Hero",
+  "catalogue_id": 19843,
+  "oracle_id": "47fbb4f0-565b-4682-9971-0735210c76e5",
+  "facts_sha256": "ce43604a61c1975edbc04d4fafdb5f4c0a48edb0930f58ba0bdfb28d6887e988",
+  "physical_metadata_sha256": "ccbf0b1b287792aa78e8b1f287ea110b8475d1b3651fd6a06b2d2f27e2134401",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/t/TormentedHero.java",
+  "java_sha256": "cd9efef4541d7cbb37e067530655cb82801eac7b57c1e67c8a3005431973accb",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/EntersBattlefieldTappedAbility.java",
+      "sha256": "147582b81a6ea9f26c8835600282fe7311c08dcb1ff983b26587e455c2c4514a"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/LoseLifeOpponentsYouGainLifeLostEffect.java",
+      "sha256": "0bc4e167abed12a009bde329338859618b81ee78330d68ab6a3f73bc2aced224"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/HeroicAbility.java",
+      "sha256": "e17d2b03eeac54ebe933ea21365b02dfa0b9af3f86abc630427f65bd90c9b518"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/release-notes-2013-09-16",
+  "scryfall_reference": {
+    "scryfall_id": "c101cf1b-cedf-4b74-9e3c-35f9a8695a8f",
+    "set": "ths",
+    "collector_number": "108",
+    "uri": "https://scryfall.com/card/ths/108/tormented-hero?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/c101cf1b-cedf-4b74-9e3c-35f9a8695a8f",
+    "type_line": "Creature — Human Warrior",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Aths+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "de0cabc8d2c49cedd1b9ccc25f75e02f507df2d28ab14815a44f08400dc1db03",
+    "oracle_text_sha256": "f9f23564333a733f2f15daa083e063ebbcf6aa248b1c28518b101dc718f1c045"
+  },
+  "complete": true,
+  "rules_tests": [
+    "ths_black_red_spells_cards::tormented_hero_enters_tapped_and_gains_exactly_the_loss_caused_by_heroic"
+  ]
+}

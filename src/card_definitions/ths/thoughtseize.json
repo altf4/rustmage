@@ -1,0 +1,64 @@
+{
+  "name": "Thoughtseize",
+  "catalogue_id": 19841,
+  "oracle_id": "edd8d1e8-be43-4c38-bb3a-83081fbaf0b5",
+  "facts_sha256": "bb4998a56c46da0d9184f7ee79a423b13a475821a2be165fa4277942ac5ce9fa",
+  "physical_metadata_sha256": "9581f0130df0f5051b80ab4a93eb89e327f94cabed940b4c10959167129a7b40",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/t/Thoughtseize.java",
+  "java_sha256": "ea4fc5e1c102fcab24bbf1c158a28de8e3ba88c0da8e4e9b7789483cdea2f068",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/LoseLifeSourceControllerEffect.java",
+      "sha256": "d384378167b3ab4285c39d5bfba2281fa4481005d6a5e11f6ba81aa2c49c07be"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/discard/DiscardCardYouChooseTargetEffect.java",
+      "sha256": "ee3872ce6e44f3605b5b71fa77669461c11e8312bd1fbb0a486c5730c463de3d"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "c37c0bf0ea99fe000c8262cedbb3375bd188ca48267e45eafd0eee2a34d3b105"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/TargetPlayer.java",
+      "sha256": "36179d4a02c9e6216c0844db52d312bde0be07181238041064691b98d92a6eba"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/release-notes-2013-09-16",
+  "scryfall_reference": {
+    "scryfall_id": "65b7275a-5305-42e6-b5c3-8b88568b4e28",
+    "set": "ths",
+    "collector_number": "107",
+    "uri": "https://scryfall.com/card/ths/107/thoughtseize?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/65b7275a-5305-42e6-b5c3-8b88568b4e28",
+    "type_line": "Sorcery",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Aths+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "de0cabc8d2c49cedd1b9ccc25f75e02f507df2d28ab14815a44f08400dc1db03",
+    "oracle_text_sha256": "9db4202085457fc2e687c39a501f61fff2add6426bf7af9da13702b62ec3455b"
+  },
+  "complete": true,
+  "rules_tests": [
+    "ths_black_red_spells_cards::thoughtseize_reveals_every_card_but_the_caster_must_choose_a_nonland_before_losing_life",
+    "ths_black_red_spells_cards::thoughtseize_still_costs_two_life_for_an_empty_hand_or_an_all_land_self_target"
+  ]
+}

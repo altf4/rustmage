@@ -1,0 +1,68 @@
+{
+  "name": "Peak Eruption",
+  "catalogue_id": 19804,
+  "oracle_id": "f34eb8a9-63af-452b-8957-8587bf4fd956",
+  "facts_sha256": "75f881d72afe472be399543b583ec67a0cfb974ed0e4d3b7396b9f2def05ba45",
+  "physical_metadata_sha256": "3e519de2277929423bdbcb4acc6b0faca7466bf7e095f5c1da04089dd525cd83",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/p/PeakEruption.java",
+  "java_sha256": "5c2e817d084dadad20ecc123c4e82e415a82327b90d6614f50af67432b5401be",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageTargetControllerEffect.java",
+      "sha256": "3840f10d46eb873900ab403a544a466553ac695a889f4276165cc1b4c2510edf"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DestroyTargetEffect.java",
+      "sha256": "50e593333c49c56802fa00b28691f01008a2212154c08cc120560dc6a655fe00"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/FilterPermanent.java",
+      "sha256": "2f563fb05047e624418a2d5b36005d654a4019e1c38f052eaa818c2bca40f397"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/TargetPermanent.java",
+      "sha256": "1287b2516023fe0a65202c59b9c8cfde8144239d0fbaf8b2a8da636b55a4d2fb"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/release-notes-2013-09-16",
+  "scryfall_reference": {
+    "scryfall_id": "ed0a00f7-aee0-4ab2-bab6-bc0949176a7a",
+    "set": "ths",
+    "collector_number": "132",
+    "uri": "https://scryfall.com/card/ths/132/peak-eruption?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/ed0a00f7-aee0-4ab2-bab6-bc0949176a7a",
+    "type_line": "Sorcery",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Aths+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "de0cabc8d2c49cedd1b9ccc25f75e02f507df2d28ab14815a44f08400dc1db03",
+    "oracle_text_sha256": "8176b6425d816793d39e6b69ec69c14b4a2f32a5f1c76ee974f508c924ab6af2"
+  },
+  "complete": true,
+  "rules_tests": [
+    "ths_black_red_spells_cards::eruption_and_revelry_use_last_control_and_deal_damage_even_if_destruction_fails"
+  ]
+}

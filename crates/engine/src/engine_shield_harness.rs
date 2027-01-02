@@ -52,6 +52,23 @@ impl Game {
         self.grant_regeneration_to(item, self.permanent_subjects(item, subject));
     }
 
+    pub(super) fn prohibit_regeneration_this_turn(&mut self, item: &SpellView, subject: Subject) {
+        for id in self.permanent_subjects(item, subject) {
+            if self.on_battlefield(id) {
+                let recipient = self.object_ref(id);
+                let rows = self
+                    .state
+                    .roles
+                    .get_or_insert_default()
+                    .regeneration_prohibited_this_turn
+                    .get_or_insert_default();
+                if let Err(index) = rows.search_ordered_key(&recipient, |&object| object) {
+                    rows.insert(index, recipient);
+                }
+            }
+        }
+    }
+
     pub(super) fn grant_regeneration_to(&mut self, item: &SpellView, recipients: Vec<CardId>) {
         for id in recipients {
             if self.on_battlefield(id) {
@@ -90,6 +107,10 @@ impl Game {
         let host = self.object_ref(id);
         if cause != DestructionCause::EffectWithoutRegeneration
             && let Some(roles) = &self.state.roles
+            && !roles
+                .regeneration_prohibited_this_turn
+                .as_ref()
+                .is_some_and(|rows| rows.search_ordered_key(&host, |&object| object).is_ok())
         {
             for shield in &roles.regeneration_shields {
                 if shield.recipient == host {

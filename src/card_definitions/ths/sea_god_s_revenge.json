@@ -1,0 +1,58 @@
+{
+  "name": "Sea God's Revenge",
+  "catalogue_id": 19823,
+  "oracle_id": "8ab71a49-ce81-44f7-b940-50e7aba64df9",
+  "facts_sha256": "f9fe9aff2838fb38347b5a5ee4cd22f310a8a6d8501432eaf79029bb67096965",
+  "physical_metadata_sha256": "97f7b5c657a677bd69471fbadde38efd5f57c34c06911485be01df3c2c4324ab",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/s/SeaGodsRevenge.java",
+  "java_sha256": "3bfaadeeed48a52344dd7905dc87b402b3b51b0530cc3f4ca7804c2bcae32575",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ReturnToHandTargetEffect.java",
+      "sha256": "188af7aa10129fa989431310176164a8309fdb40a104dc4f29970b99377879fd"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/keyword/ScryEffect.java",
+      "sha256": "2b5d4d62bb612633238db872252ec41349e37180816e4a965002ee3b6f8d0b58"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetOpponentsCreaturePermanent.java",
+      "sha256": "4bf6d716acf0d6de0efaa5f057664a490a6d79a3a34bc879b43aad817ca5308a"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/release-notes-2013-09-16",
+  "scryfall_reference": {
+    "scryfall_id": "5acdf4e4-5933-43dc-bf8b-25f89415db5b",
+    "set": "ths",
+    "collector_number": "61",
+    "uri": "https://scryfall.com/card/ths/61/sea-gods-revenge?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/5acdf4e4-5933-43dc-bf8b-25f89415db5b",
+    "type_line": "Sorcery",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Aths+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "de0cabc8d2c49cedd1b9ccc25f75e02f507df2d28ab14815a44f08400dc1db03",
+    "oracle_text_sha256": "71b87b94adf34beac4aa2852c9910ba1aae4c0ebb2f9f556b403777ca86ade38"
+  },
+  "complete": true,
+  "rules_tests": [
+    "ths_white_blue_removal_cards::sea_gods_revenge_returns_to_owners_and_scries_with_no_targets_or_a_survivor"
+  ]
+}

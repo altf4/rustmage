@@ -42,6 +42,7 @@ pub mod funding_linked_copies;
 pub(super) struct PrioritySources {
     by_artifact_history: [OnceCell<Vec<FundingMove>>; 2],
     wide_activations: OnceCell<Vec<FundingMove>>,
+    no_mana_producers: OnceCell<bool>,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -624,6 +625,12 @@ impl ability_world::CharacteristicWorld for FundingState<'_> {
         self.damage_history.as_ref().map_or_else(
             || self.game.damage_turn_facts(player),
             |history| history.player(player),
+        )
+    }
+    fn player_damage_history(&self) -> &[PlayerDamageHistoryView] {
+        self.damage_history.as_ref().map_or_else(
+            || self.game.damage_to_players_this_turn(),
+            |history| history.damage_to_players.as_slice(),
         )
     }
     fn life_gained_amount(&self, player: Player) -> u128 {
@@ -4745,6 +4752,7 @@ impl<'g> FundingState<'g> {
                                 StaticAbilityFragment::ChosenBasicLandType
                                     | StaticAbilityFragment::ChosenBasicLandTypeInAddition
                                     | StaticAbilityFragment::ControlledLandsAllBasicTypes
+                                    | StaticAbilityFragment::AttachedLandAllBasicTypes
                                     | StaticAbilityFragment::AllLandsGainBasicType(_)
                                     | StaticAbilityFragment::ControlledNontokenArtifactsAreLands
                                     | StaticAbilityFragment::ControlledNontokenCreaturesGainLandType(_)
@@ -5887,6 +5895,73 @@ impl Game {
         ability_world::CharacteristicWorld::mana_activation_life_increase(self, source.card)
     }
 
+    /// A fresh priority visit shares one conservative producer inventory.
+    /// Never use this proof for a projected payment or a material cost.
+    fn no_activation_mana(
+        &self,
+        actor: Player,
+        source: ObjectRef,
+        ability: &ActivatedAbility,
+    ) -> bool {
+        self.state.pending == Pending::Priority
+            && self.state.priority == actor
+            && self.state.announcing.is_none()
+            && self.state.mana_announcement_stack.is_none()
+            && self.state.players[actor.index()].mana == [0; 6]
+            && self.mana_lots(actor).is_empty()
+            && !auto_tap::limits::active()
+            && ability.source_zone() == Zone::Battlefield
+            && self.on_battlefield(source.card)
+            && self.object_ref(source.card) == source
+            && ability.mana_production().is_none()
+            && ability.cost.additional.is_none()
+            && waterbend::TapPayment::for_activation(ability, source, None).is_none()
+            && ability_evaluation::priority_sources(self).is_some_and(|inventory| {
+                *inventory
+                    .no_mana_producers
+                    .get_or_init(|| sources::no_mana_producers(self))
+            })
+    }
+
+    /// Ordinary generic reductions cannot pay a required mana symbol.
+    /// Check every printed alternative and leave replacements and symbol
+    /// reductions to the target-aware and payment-specific visitors.
+    pub(super) fn unfunded_printed_activation(
+        &self,
+        actor: Player,
+        card: CardId,
+        definition: Card,
+        index: u16,
+        ability: &ActivatedAbility,
+    ) -> bool {
+        ability.cost.colored != [0; 6]
+            && !ability.is_equip()
+            && !ability.cycling
+            && !ability.has_phyrexian_activation_cost()
+            && !definition.power_up_abilities().contains(&index)
+            && ability
+                .cost
+                .mana_options()
+                .all(|cost| cost.colored != [0; 6])
+            && self.no_activation_mana(actor, self.object_ref(card), ability)
+    }
+
+    fn unfunded_priority_activation(
+        &self,
+        goal: &FundingGoal,
+        purpose: mana_lots::Purpose,
+    ) -> bool {
+        let Some((source, index, _, definition, None, ActivationCostRoute::Printed)) =
+            goal.source.as_ref()
+        else {
+            return false;
+        };
+        matches!(purpose, mana_lots::Purpose::Activation(_))
+            && goal.reserve.is_none()
+            && goal.requires_mana()
+            && self.no_activation_mana(goal.actor, *source, definition.activation(*index))
+    }
+
     pub(super) fn can_fund_for(&self, goal: FundingGoal, purpose: mana_lots::Purpose) -> bool {
         let purpose = purpose.with_required(goal.required);
         if let mana_lots::Purpose::Spell(spell) = purpose
@@ -6026,6 +6101,9 @@ impl Game {
                 || !goal.source_sacrifice_payable(self)
                 || !goal.reserved_object_payable(self))
         {
+            return false;
+        }
+        if self.unfunded_priority_activation(&goal, purpose) {
             return false;
         }
         let mut state = FundingState::from_game(self, &goal);

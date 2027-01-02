@@ -545,15 +545,28 @@ impl Game {
     }
 
     pub(super) fn unearth_source(&mut self, item: &SpellView) {
+        if let Some(source) = item.source {
+            self.unearth_card(item, source.object);
+        }
+    }
+
+    pub(super) fn unearth_target(&mut self, item: &SpellView) {
+        if let Some(target) = item.targets.first().and_then(|bound| bound.object) {
+            self.unearth_card(item, target);
+        }
+    }
+
+    fn unearth_card(&mut self, item: &SpellView, object: ObjectRef) {
         let Some(source) = item.source else { return };
-        let card = &self.state.objects[source.id as usize];
+        let card = &self.state.objects[object.card as usize];
         if card.zone != Zone::Graveyard
-            || self.object_ref(source.id) != source.object
+            || self.object_ref(object.card) != object
             || card.owner != item.controller
+            || !card.is_card()
         {
             return;
         }
-        let mut movement = self.entry_move(source.id, Zone::Battlefield, false);
+        let mut movement = self.entry_move(object.card, Zone::Battlefield, false);
         movement.controller = item.controller;
         movement.keywords_after = Some((source.object, Keywords::HASTE));
         movement.keywords_after_permanent = true;

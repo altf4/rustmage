@@ -61,6 +61,22 @@ impl Game {
         self.push_delayed_step(packet, step, relation, expires_turn);
     }
 
+    pub(super) fn schedule_next_end_step_with_entry_and_departed_source(
+        &mut self,
+        item: &SpellView,
+        ability: u16,
+    ) {
+        let Some(entrant) = self.captured_entry_result() else {
+            return;
+        };
+        let mut packet = self.delayed_step_packet(item, ability, [entrant]);
+        // Keep the Aura's movement distinct from the creature's death. The
+        // original return link has already been used by the creating ability.
+        packet.return_link = None;
+        packet.source_move = item.source_move.clone();
+        self.push_delayed_step(packet, TriggerStep::End, CastRelation::Any, None);
+    }
+
     pub(super) fn schedule_step_for_target_player(
         &mut self,
         item: &SpellView,
@@ -173,24 +189,34 @@ impl Game {
         }
     }
 
+    fn delayed_object_refs(item: &SpellView) -> impl Iterator<Item = ObjectRef> + '_ {
+        item.event_object.iter().flat_map(|group| {
+            let additional = group
+                .semantic_objects
+                .iter()
+                .flat_map(|rows| rows.iter())
+                .filter_map(|reference| match *reference {
+                    DamageSourceRef::Object(object) => Some(object),
+                    DamageSourceRef::StackObject { .. } => None,
+                });
+            std::iter::once(group.object).chain(additional)
+        })
+    }
+
+    pub(super) fn tap_creatures_blocked_by_delayed_objects(&mut self, item: &SpellView) {
+        // A remembered blocker need not still be a creature or even in play.
+        // The recipients, including already-tapped attackers, are sampled now.
+        let ids = self.creatures_blocked_by_this_turn(Self::delayed_object_refs(item));
+        self.tap_objects_as(item.controller, &ids);
+        self.prevent_next_controller_untaps(ids);
+    }
+
     fn delayed_objects_in_zone<'a>(
         &'a self,
         item: &'a SpellView,
         zone: Zone,
     ) -> impl Iterator<Item = CardId> + 'a {
-        item.event_object
-            .iter()
-            .flat_map(|group| {
-                let additional = group
-                    .semantic_objects
-                    .iter()
-                    .flat_map(|rows| rows.iter())
-                    .filter_map(|reference| match *reference {
-                        DamageSourceRef::Object(object) => Some(object),
-                        DamageSourceRef::StackObject { .. } => None,
-                    });
-                std::iter::once(group.object).chain(additional)
-            })
+        Self::delayed_object_refs(item)
             .filter(move |&object| {
                 self.state
                     .objects
@@ -297,7 +323,12 @@ impl Game {
         }
     }
 
-    pub(super) fn return_delayed_objects_transformed(&mut self, item: &SpellView) {
+    pub(super) fn return_delayed_objects(
+        &mut self,
+        item: &SpellView,
+        transformed: bool,
+        controller: Option<Player>,
+    ) {
         let moves: Vec<_> = [Zone::Graveyard, Zone::Exile]
             .into_iter()
             .flat_map(|zone| {
@@ -305,7 +336,11 @@ impl Game {
                     .map(move |id| (zone, id))
             })
             .filter_map(|(zone, id)| {
-                self.source_return_entry(self.object_ref(id), zone, true, None)
+                let object = self.object_ref(id);
+                if zone == Zone::Exile && self.exiled_face_down(object) {
+                    return None;
+                }
+                self.source_return_entry(object, zone, transformed, controller)
             })
             .collect();
         if !moves.is_empty() {

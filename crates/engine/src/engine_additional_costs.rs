@@ -207,23 +207,27 @@ pub(super) fn has_craft_activated_ability<W: ability_world::CharacteristicWorld 
     let layered_grant = object.zone == Zone::Battlefield
         && ability_evaluation::evaluate_if_needed(world).is_some_and(|evaluation| {
             let current = &evaluation.result.objects[id as usize];
-            current.grants.iter().any(|grant| {
-                matches!(
-                    grant.kind,
-                    ability_order::GrantedAbilityKind::ActivatedTemplate(_)
-                )
-            }) || world
-                .game()
-                .state
-                .self_granted_abilities
-                .as_ref()
-                .is_some_and(|rows| {
-                    rows.iter().any(|row| {
-                        row.recipient == world.reference(id)
-                            && row.kind.activation().is_some()
-                            && current.self_grants.contains(&row.timestamp)
-                    })
+            evaluation
+                .result
+                .has_shared_activation(id, object.controller)
+                || current.grants.iter().any(|grant| {
+                    matches!(
+                        grant.kind,
+                        ability_order::GrantedAbilityKind::ActivatedTemplate(_)
+                    )
                 })
+                || world
+                    .game()
+                    .state
+                    .self_granted_abilities
+                    .as_ref()
+                    .is_some_and(|rows| {
+                        rows.iter().any(|row| {
+                            row.recipient == world.reference(id)
+                                && row.kind.activation().is_some()
+                                && current.self_grants.contains(&row.timestamp)
+                        })
+                    })
         });
     !embalm::abilities(world, id).is_empty()
         || (printed
@@ -339,6 +343,7 @@ fn records_sacrifice_outcome(a: &Announcement) -> bool {
                 | Instruction::IfSacrificedKlingon { .. }
                 | Instruction::IfSacrificedCreatureSubtype { .. }
                 | Instruction::IfSacrificedLegendary { .. }
+                | Instruction::ScheduleStepWithTargetsAndSacrifices { .. }
                 | Instruction::OpponentsSacrificeMatchingPaidCardTypes
                 | Instruction::SearchSacrificedCreatureTypeAndManaValue { .. }
                 | Instruction::SearchCreatureWithMoreColorsThanSacrificed(_) => true,
@@ -1750,6 +1755,36 @@ impl Game {
             }
         }
     }
+    pub(super) fn capture_sacrifice_cost_cards(&self, item: &mut SpellView, events: &[ZoneChange]) {
+        if !item.program().is_some_and(|(_, program)| {
+            program
+                .iter()
+                .any(|op| matches!(op, Instruction::ScheduleStepWithTargetsAndSacrifices { .. }))
+        }) {
+            return;
+        }
+        // A single sacrifice can produce several physical cards. Follow each
+        // actual result independently, even when the top component was a token.
+        let payer = item.controller;
+        item.set_reflexive_action_objects(
+            events
+                .iter()
+                .filter(|event| {
+                    event.sacrificed_by == Some(payer)
+                        && event.moved
+                        && matches!(event.destination, Zone::Graveyard | Zone::Exile)
+                })
+                .flat_map(ZoneChange::objects_after)
+                .filter(|&object| {
+                    let result = &self.state.objects[object.card as usize];
+                    result.generation == object.generation
+                        && result.is_card()
+                        && (result.zone == Zone::Graveyard
+                            || result.zone == Zone::Exile && !self.exiled_face_down(object))
+                }),
+        );
+    }
+
     pub(super) fn pay_additional_cost(&mut self, a: &mut Announcement) {
         let Some(spec) = a.additional_cost() else {
             return;
@@ -2012,8 +2047,8 @@ impl Game {
                     .sacrifice_cost_outcome_and_power_caused_by(
                         &sacrifices,
                         None,
-                        records_sacrificed_creature_types(&a.item),
                         from_white_spell,
+                        Some(&mut a.item),
                     )
                     .or_rollback("legal sacrifice group");
                 a.item.paid_additional_cost = Some(Box::new(paid));
@@ -2358,6 +2393,7 @@ impl Game {
             | EffectChoiceKind::CopyRememberedExileCastFreeRepeated { .. }
             | EffectChoiceKind::ReturnRememberedExileToLibrary
             | EffectChoiceKind::DeployRememberedExileUnderChooser
+            | EffectChoiceKind::DeployAnyRememberedExiles { .. }
             | EffectChoiceKind::ExcludeExiledCardFromCast { .. }
             | EffectChoiceKind::TransferSuspectToEventCreature
             | EffectChoiceKind::ExileFaceUpDisguiseCreatures
@@ -2438,6 +2474,7 @@ impl Game {
             | EffectChoiceKind::MoveExiledAdventureToGraveyard { .. }
             | EffectChoiceKind::ProcessExiled
             | EffectChoiceKind::OrderOwnGraveyardTargetsOnTop
+            | EffectChoiceKind::OrderOwnGraveyardTargetsOnBottom
             | EffectChoiceKind::DamageChosenPermanent(_)
             | EffectChoiceKind::MoveOwnedGraveyardCard { .. }
             | EffectChoiceKind::PutOwnedGraveyardCardOnTop { .. }
@@ -2622,8 +2659,8 @@ impl Game {
                         .sacrifice_cost_outcome_and_power_caused_by(
                             &[(a.item.controller, object.card)],
                             None,
-                            records_sacrificed_creature_types(&a.item),
                             from_white_spell,
+                            Some(&mut a.item),
                         )
                         .or_rollback("legal sacrifice cost");
                     a.item.paid_additional_cost = Some(Box::new(paid));

@@ -343,12 +343,15 @@ pub(super) fn may_receive<W: CharacteristicWorld + ?Sized>(world: &W, id: CardId
         return false;
     }
     has_local_inheritance(world, id)
-        || (world.static_sources().iter().any(|&source| {
-            source != id
-                && world.object(source).controller == object.controller
-                && world.object(source).zone == Zone::Battlefield
-                && world.definition(source).grants_other_walkers_loyalty()
-        }) && world.kinds(id) & 64 != 0)
+        || (world
+            .contributor_sources(|index| &index.activations.loyalty)
+            .any(|source| {
+                source != id
+                    && world.object(source).controller == object.controller
+                    && world.object(source).zone == Zone::Battlefield
+                    && world.definition(source).grants_other_walkers_loyalty()
+            })
+            && world.kinds(id) & 64 != 0)
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -424,9 +427,12 @@ pub(super) fn has_ability_other_than_flattened_mana<W: CharacteristicWorld + ?Si
         ability_evaluation::evaluate_abilities(world)
     };
     let state = &evaluation.result.objects[id as usize];
-    DonorInventory::new(world, id).visit(world, state, |template| {
-        !matches!(template.origin, DonorAbility::Mana { .. })
-    })
+    evaluation
+        .result
+        .has_shared_activation(id, world.object(id).controller)
+        || DonorInventory::new(world, id).visit(world, state, |template| {
+            !matches!(template.origin, DonorAbility::Mana { .. })
+        })
 }
 
 /// Inspect the final ordered ability layer without constructing donor inventories
@@ -949,6 +955,7 @@ impl DonorInventories {
                             .is_some_and(|grant| inventory.grant_has_activation(grant, filter)))
             }
             LayerSixAction::PlusOneKeywords(_)
+            | LayerSixAction::SubtypeActivation { .. }
             | LayerSixAction::CreatureKeywords { .. }
             | LayerSixAction::SelfGrantedKeywords { .. }
             | LayerSixAction::AcquiredStaticKeywords { .. } => false,

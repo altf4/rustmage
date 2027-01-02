@@ -1067,6 +1067,8 @@ pub enum TargetPredicate {
     Suspected,
     Damaged,
     DealtDamage,
+    /// This exact permanent dealt positive damage to the spell or ability controller this turn.
+    DealtDamageToControllerThisTurn,
     HasCounter(CounterKind),
     WithoutCounter(CounterKind),
     HasAnyCounter,
@@ -3103,6 +3105,8 @@ pub enum EffectChoiceKind {
     },
     /// Choose the top card first. The order remains private to its owner.
     OrderOwnGraveyardTargetsOnTop,
+    /// Order the bottom segment privately, choosing its first draw first.
+    OrderOwnGraveyardTargetsOnBottom,
     /// Keep the chosen legal targets in the graveyard and return the others to hand.
     ReturnUnchosenGraveyardTargetsToHand {
         group: u16,
@@ -3343,6 +3347,11 @@ pub enum EffectChoiceKind {
     ReturnRememberedExileToLibrary,
     /// Optionally deploy one exact remembered face-up exiled card under the chooser.
     DeployRememberedExileUnderChooser,
+    /// Choose any subset of face-up permanent cards matching at least one
+    /// specified kind in this resolution's exile batch. They enter together.
+    DeployAnyRememberedExiles {
+        kinds: u16,
+    },
     /// Exclude a nonland card from this resolution's exact free-cast offer.
     ExcludeExiledCardFromCast {
         maximum_casts: u16,
@@ -3821,6 +3830,7 @@ impl EffectChoiceKind {
                 | Self::SacrificeSelection
                 | Self::SacrificeSelectionForPower
                 | Self::TapAnyUntappedPermanents
+                | Self::DeployAnyRememberedExiles { .. }
                 | Self::ReturnUpToPermanentsToHand { .. }
                 | Self::BottomHandRememberCount
                 | Self::ExileGraveyardCreaturesReflexive { .. }
@@ -4809,6 +4819,8 @@ pub enum DamageRecord {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum CreaturePowerDamageRecipients {
+    /// The ability's original source, only if the same permanent can still be dealt damage.
+    AbilitySource,
     OtherCreatures,
     OtherCreaturesAndOpponents,
     TargetGroup(u16),
@@ -6159,6 +6171,8 @@ pub enum Instruction {
     /// value among the actual exiles as MovedCount (zero on no exile).
     ExileTargetsLinkedRememberGreatestManaValue,
     ExileTargetLibraryLinked(u16),
+    /// Link the opposing player's hand and graveyard in a single public exile event.
+    ExileOpposingHandAndGraveyardLinked,
     /// Exile the targeted player's hand with this source; nobody may look.
     /// Remember the number of physical cards that actually arrived in exile.
     ExileTargetHandFaceDownLinked,
@@ -6167,6 +6181,13 @@ pub enum Instruction {
     /// The same exact linked cohort, with no player granted look or play access.
     ExileControllerLibraryTopLinkedFaceDown(u16),
     ExileControllerLibraryTopLinkedFaceDownLook(u16),
+    /// Keep the identities hidden even from the ability controller.
+    ExileLibraryTopLinkedFaceDown {
+        player: PlayerSet,
+        amount: u16,
+    },
+    /// Turn every surviving linked card face up before any entry attempt.
+    RevealLinkedExile,
     /// Exile and look at one top card, then create a token cohort whose first
     /// departure triggers the exact card's return to hand.
     ExileTopFaceDownCreateToken {
@@ -6185,6 +6206,9 @@ pub enum Instruction {
     ChooseLinkedCreatureReturn,
     ChooseAbilityLinkedCreatureReturn(u16),
     ChooseLinkedCreatureReturnWithCounters(u64),
+    /// Choose a face-up creature with mana value equal to the loyalty paid.
+    /// Its new battlefield incarnation gains the additional types indefinitely.
+    ReturnLinkedCreatureAtLoyaltyX(&'static [&'static str]),
     /// Choose one face-up creature card linked to this exact source ability.
     ChooseLinkedCreatureAbilities,
     ReturnOtherLinkedExileToHand,
@@ -6447,14 +6471,27 @@ pub enum Instruction {
     CaptureDelayedReturnTarget,
     /// Return the delayed packet's exact, still-present battlefield group.
     ReturnDelayedBattlefieldObjectsToHand,
-    /// Schedule a delayed ability referring to the physical cards produced by this death.
-    /// Schedule an untargeted next-end-step packet retaining the exact legal targets.
+    /// Schedule an untargeted end-of-combat packet retaining exact legal targets.
     ScheduleEndCombatWithTargets {
         ability: u16,
         include_source: bool,
     },
+    /// Expire if this turn has no further end-of-combat step.
+    ScheduleEndCombatThisTurnWithTargets {
+        ability: u16,
+    },
+    /// Tap distinct surviving creatures blocked by the captured objects this turn.
+    /// Each skips its controller's next untap step.
+    TapCreaturesBlockedByDelayedObjectsThisTurn,
     DestroyDelayedBattlefieldObjects,
     ScheduleNextEndStepWithTargets {
+        ability: u16,
+    },
+    /// Remember legal target objects and the public card arrivals of the
+    /// additional sacrifice cost together for one delayed trigger.
+    ScheduleStepWithTargetsAndSacrifices {
+        step: TriggerStep,
+        relation: CastRelation,
         ability: u16,
     },
     /// Sacrifice exact delayed battlefield objects you still control, testing mana value now.
@@ -6490,10 +6527,19 @@ pub enum Instruction {
     ReturnDelayedExiledPermanentsToOwnersWithTypeCounters(&'static [TypeEntryCounter]),
     /// Return linked graveyard or exile objects transformed under their owners’ control.
     ReturnDelayedObjectsTransformed,
+    /// Return surviving public graveyard and exile cards together under your control.
+    ReturnDelayedObjectsUnderControl,
     /// Link the exact public-zone results of the movement that triggered this source ability.
     ScheduleNextEndStepWithDepartedSource {
         ability: u16,
     },
+    /// Pair the actual battlefield result of CaptureEntryResult with this source's
+    /// own departure, including an Aura put into the graveyard by a state-based action.
+    ScheduleNextEndStepWithEntryAndDepartedSource {
+        ability: u16,
+    },
+    /// Return that exact graveyard source attached to the remembered entrant.
+    ReturnDelayedSourceAttachedToEntry,
     RemoveDelayedObjectCounters {
         kind: CounterKind,
         amount: u32,
@@ -7112,6 +7158,8 @@ pub enum Instruction {
     PreventNextDamageToFirstAndDealToSecond(AmountValue),
     PreventNextDamageToSource(AmountValue),
     PreventNextDamageToController(AmountValue),
+    /// Consume this turn's allowance only on combat damage to the ability controller.
+    PreventNextCombatDamageToController(AmountValue),
     PreventDamageToTargetsThisTurn,
     /// Prevent damage from colorless sources to these exact permanents until cleanup.
     PreventColorlessDamageToTargetsThisTurn,
@@ -7738,6 +7786,10 @@ pub enum Instruction {
         group: u16,
         retarget: bool,
         exceptions: CopyExceptions,
+    },
+    /// The spell's controller at resolution makes and may retarget the copy.
+    TargetControllerCopiesSpell {
+        group: u16,
     },
     CopyTargetAbility {
         group: u16,
@@ -8487,6 +8539,8 @@ pub enum Instruction {
     ReturnOwnedGraveyardLegendaryPermanents,
     /// Return all physical cards of these kinds from your graveyard to your hand together.
     ReturnOwnGraveyardKindsToHand(u16),
+    /// Return matching physical cards from all graveyards to their owners' hands together.
+    ReturnEachGraveyardKindsToHand(u16),
     ReturnOwnGraveyardCreaturesWithPowerAtMost(i32),
     ReturnDiscardedThisTurnToHand,
     /// Return exact current graveyard cards of the given kinds put there this turn.
@@ -8694,6 +8748,8 @@ pub enum Instruction {
     ReturnExiledSourceTapped,
     /// Return this card from your graveyard with the effects of CR 702.84a.
     Unearth,
+    /// Give a targeted graveyard return the same post-entry effects as unearth.
+    UnearthTarget,
     /// Return the source only if its exact graveyard incarnation remains.
     ReturnSource(ReturnSpec),
     /// Resolve a hand activation by putting its exact source in tapped and
@@ -10562,6 +10618,8 @@ pub enum Instruction {
     },
     /// Simultaneously put the surviving targets on top in their owner's private order.
     PutOwnGraveyardTargetsOnTop,
+    /// Simultaneously put the surviving targets on the bottom in a private order.
+    PutOwnGraveyardTargetsOnBottom,
     AdditionalLandPlays(AmountValue),
     /// Spell ascend checks the resolving controller's board at this instruction.
     Ascend,
@@ -10683,6 +10741,8 @@ pub enum Instruction {
     ReturnTargetAttackingWithCounter(CounterKind),
     /// Create one regeneration shield per exact permanent until cleanup.
     Regenerate(Subject),
+    /// Prevent regeneration of the exact subjects through cleanup, including later shields.
+    ProhibitRegenerationThisTurn(Subject),
     /// Attempt to destroy a live target and gain life from its pre-destruction toughness.
     DestroyTargetGainLifeEqualToughness,
     /// Destroy the legal target and gain life equal to its last toughness if destroyed.
@@ -11006,6 +11066,8 @@ pub enum Instruction {
     },
     /// Creatures without flying cannot block until cleanup.
     ProhibitNonflyingBlocksThisTurn,
+    /// Only nonfliers controlled by an opponent of the resolving controller.
+    ProhibitOpposingNonflyingBlocksThisTurn,
     ProhibitBlocksWithColorsThisTurn(u8),
     ProhibitMonocoloredBlocksThisTurn,
     /// Check each would-be blocker's live characteristics at declaration.
@@ -12031,6 +12093,7 @@ impl Instruction {
             }
             | Self::PhaseOutChosenControlled { maximum: value, .. }
             | Self::PreventNextDamageToController(value)
+            | Self::PreventNextCombatDamageToController(value)
             | Self::PreventNextDamageToFirstAndDealToSecond(value)
             | Self::PreventNextDamageToSource(value)
             | Self::PreventNextDamageToTarget { amount: value }
@@ -14237,11 +14300,16 @@ pub enum CounterKind {
     Gem,
     Verse,
     Manifestation,
+    Fate,
 }
+// Each named kind has a distinct bit in live, projected and historical
+// counter masks. Extend that representation before exhausting the bits.
+const _: () = assert!(CounterKind::ALL.len() <= u128::BITS as usize);
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl CounterKind {
     /// Stable allocation order for mixed counter costs; existing kinds stay first.
-    pub const ALL: [Self; 123] = [
+    pub const ALL: [Self; 124] = [
         Self::PlusOne,
         Self::MinusOne,
         Self::Stun,
@@ -14365,6 +14433,7 @@ impl CounterKind {
         Self::Gem,
         Self::Verse,
         Self::Manifestation,
+        Self::Fate,
     ];
     #[doc(hidden)]
     pub const fn history_bit(self) -> u128 {
@@ -14493,6 +14562,7 @@ impl CounterKind {
                 | Self::Gem
                 | Self::Verse
                 | Self::Manifestation
+                | Self::Fate
         )
     }
 }

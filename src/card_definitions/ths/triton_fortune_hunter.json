@@ -1,0 +1,64 @@
+{
+  "name": "Triton Fortune Hunter",
+  "catalogue_id": 19845,
+  "oracle_id": "f84637f0-1a04-4fd1-85d9-8e8f5d444800",
+  "facts_sha256": "beca4892d950d0f0f90c7d40e26b0527004d9d54f0a277c007e55a7e0673dbb7",
+  "physical_metadata_sha256": "5119545ac6165021479b7b8f31b1c86e7a3506cff37d54f895b113a200f3df45",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/t/TritonFortuneHunter.java",
+  "java_sha256": "741fb630eacc48c08457e14f86a692f066575c2c936fb09766128e793713a0b7",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/HeroicAbility.java",
+      "sha256": "e17d2b03eeac54ebe933ea21365b02dfa0b9af3f86abc630427f65bd90c9b518"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/release-notes-2013-09-16",
+  "scryfall_reference": {
+    "scryfall_id": "1173ff96-998c-4fe7-9b28-602d990e0339",
+    "set": "ths",
+    "collector_number": "69",
+    "uri": "https://scryfall.com/card/ths/69/triton-fortune-hunter?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/1173ff96-998c-4fe7-9b28-602d990e0339",
+    "type_line": "Creature — Merfolk Soldier",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Aths+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "de0cabc8d2c49cedd1b9ccc25f75e02f507df2d28ab14815a44f08400dc1db03",
+    "oracle_text_sha256": "5716d0ef6a39960723e45b364d66668ab3f9f5f4bd7c418f1be70c62d3cb7aae"
+  },
+  "complete": true,
+  "rules_tests": [
+    "ths_white_blue_heroic_cards::fortune_hunter_draws_privately_before_its_spell_and_ignores_retargeted_copies",
+    "ths_white_blue_devotion_cards::creatures_require_their_printed_colors_and_enter_with_the_expected_bodies"
+  ]
+}

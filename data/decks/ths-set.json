@@ -1,0 +1,730 @@
+{
+  "decks": [
+    {
+      "id": "phalanx",
+      "name": "Phalanx of Akros",
+      "size": 60,
+      "cards": [
+        {
+          "name": "Plains",
+          "oracle_id": "bc71ebf6-2056-41f7-be35-b2e5c34afa99",
+          "count": 11
+        },
+        {
+          "name": "Mountain",
+          "oracle_id": "a3fb7228-e76b-4e96-a40e-20b5fed75685",
+          "count": 9
+        },
+        {
+          "name": "Temple of Triumph",
+          "oracle_id": "6f0d94d9-64bb-4175-83bc-301e8f79f54f",
+          "count": 4
+        },
+        {
+          "name": "Favored Hoplite",
+          "oracle_id": "145a15f9-89a9-4eb7-9924-e768f17e7e68",
+          "count": 4
+        },
+        {
+          "name": "Phalanx Leader",
+          "oracle_id": "857db7e0-254a-4920-a71d-9bab6555342f",
+          "count": 4
+        },
+        {
+          "name": "Wingsteed Rider",
+          "oracle_id": "9c46adaa-ab39-4c0a-99bd-935b6c4f732f",
+          "count": 4
+        },
+        {
+          "name": "Akroan Crusader",
+          "oracle_id": "d981d85c-e97b-4fe7-b415-6e73a3e7e35c",
+          "count": 4
+        },
+        {
+          "name": "Akroan Hoplite",
+          "oracle_id": "e15db59f-4477-4139-8e7e-741ab4584e7f",
+          "count": 4
+        },
+        {
+          "name": "Titan's Strength",
+          "oracle_id": "b0206b34-68b4-4b1f-ae79-6e2d0432ad4b",
+          "count": 4
+        },
+        {
+          "name": "Coordinated Assault",
+          "oracle_id": "ba14843d-6b7f-4e3d-b5ba-fc573fa8bf50",
+          "count": 4
+        },
+        {
+          "name": "Magma Jet",
+          "oracle_id": "2f292253-64d3-4cf2-881f-a3eea4fda388",
+          "count": 4
+        },
+        {
+          "name": "Ordeal of Heliod",
+          "oracle_id": "a6861402-4819-4d85-8b60-677471f40d7d",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "harbor",
+      "name": "Hoplites of Meletis",
+      "size": 60,
+      "cards": [
+        {
+          "name": "Plains",
+          "oracle_id": "bc71ebf6-2056-41f7-be35-b2e5c34afa99",
+          "count": 9
+        },
+        {
+          "name": "Island",
+          "oracle_id": "b2c6aa39-2d2a-459c-a555-fb48ba993373",
+          "count": 11
+        },
+        {
+          "name": "Unknown Shores",
+          "oracle_id": "82c5ec8e-27be-475a-9921-ad61209fd022",
+          "count": 4
+        },
+        {
+          "name": "Favored Hoplite",
+          "oracle_id": "145a15f9-89a9-4eb7-9924-e768f17e7e68",
+          "count": 4
+        },
+        {
+          "name": "Wingsteed Rider",
+          "oracle_id": "9c46adaa-ab39-4c0a-99bd-935b6c4f732f",
+          "count": 4
+        },
+        {
+          "name": "Nimbus Naiad",
+          "oracle_id": "1b3b14b9-088d-48df-8d21-54ee68989ac0",
+          "count": 4
+        },
+        {
+          "name": "Triton Fortune Hunter",
+          "oracle_id": "f84637f0-1a04-4fd1-85d9-8e8f5d444800",
+          "count": 4
+        },
+        {
+          "name": "Battlewise Hoplite",
+          "oracle_id": "416de3dd-c15d-4596-9386-5cac53302724",
+          "count": 4
+        },
+        {
+          "name": "Ordeal of Thassa",
+          "oracle_id": "38e7be61-944e-46f2-be76-fde8b0c19905",
+          "count": 4
+        },
+        {
+          "name": "Aqueous Form",
+          "oracle_id": "3378fef3-4d8c-4d9e-a338-4abb6f70d410",
+          "count": 4
+        },
+        {
+          "name": "Triton Tactics",
+          "oracle_id": "55b72176-e428-4d2a-a701-237e8c8de22e",
+          "count": 4
+        },
+        {
+          "name": "Voyage's End",
+          "oracle_id": "1c2829b7-f73f-4023-95f3-9cd40b4125d7",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "dawn",
+      "name": "Call of Heliod",
+      "size": 60,
+      "cards": [
+        {
+          "name": "Plains",
+          "oracle_id": "bc71ebf6-2056-41f7-be35-b2e5c34afa99",
+          "count": 22
+        },
+        {
+          "name": "Nykthos, Shrine to Nyx",
+          "oracle_id": "84dc18f0-8225-4b40-a165-b10321e41769",
+          "count": 2
+        },
+        {
+          "name": "Celestial Archon",
+          "oracle_id": "d2b29bb0-9fb5-46cd-a546-fa6c4ff6113c",
+          "count": 4
+        },
+        {
+          "name": "Hopeful Eidolon",
+          "oracle_id": "13c1ca1e-cd17-49ef-bc31-97bff99ec1e3",
+          "count": 4
+        },
+        {
+          "name": "Observant Alseid",
+          "oracle_id": "0eb0c9d2-bc5a-4ba3-bd83-57af1da51c3b",
+          "count": 4
+        },
+        {
+          "name": "Heliod, God of the Sun",
+          "oracle_id": "4ea488b2-5ba0-4565-b928-570c8e03b926",
+          "count": 4
+        },
+        {
+          "name": "Heliod's Emissary",
+          "oracle_id": "182c9af9-d867-4848-ab36-ac7b1914f41a",
+          "count": 4
+        },
+        {
+          "name": "Soldier of the Pantheon",
+          "oracle_id": "a97f3131-586b-440f-a646-50d65e12e13f",
+          "count": 4
+        },
+        {
+          "name": "Evangel of Heliod",
+          "oracle_id": "4fbe1c02-f5bf-47c7-80de-09a32d01e5db",
+          "count": 4
+        },
+        {
+          "name": "Spear of Heliod",
+          "oracle_id": "fd66aa66-75a2-41b6-8d57-dc4b9c221ccb",
+          "count": 4
+        },
+        {
+          "name": "Leonin Snarecaster",
+          "oracle_id": "75f269df-ee49-44db-b256-4d005e3022fb",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "asphodel",
+      "name": "Road to Asphodel",
+      "size": 60,
+      "cards": [
+        {
+          "name": "Swamp",
+          "oracle_id": "56719f6a-1a6c-4c0a-8d21-18f7d7350b68",
+          "count": 22
+        },
+        {
+          "name": "Nykthos, Shrine to Nyx",
+          "oracle_id": "84dc18f0-8225-4b40-a165-b10321e41769",
+          "count": 2
+        },
+        {
+          "name": "Baleful Eidolon",
+          "oracle_id": "0930a976-f69e-44a8-8b19-72095f20ed13",
+          "count": 4
+        },
+        {
+          "name": "Tormented Hero",
+          "oracle_id": "47fbb4f0-565b-4682-9971-0735210c76e5",
+          "count": 4
+        },
+        {
+          "name": "Blood-Toll Harpy",
+          "oracle_id": "98f9619e-585f-486f-b143-fb42085eb583",
+          "count": 4
+        },
+        {
+          "name": "Insatiable Harpy",
+          "oracle_id": "6774c0ce-103e-471b-8de0-f325805674ca",
+          "count": 4
+        },
+        {
+          "name": "Mogis's Marauder",
+          "oracle_id": "7a8bfc6b-0a24-42ad-a2c5-ac8d29d4c1b9",
+          "count": 4
+        },
+        {
+          "name": "Ordeal of Erebos",
+          "oracle_id": "e12497ba-2c49-4609-befa-ebba828bedd6",
+          "count": 4
+        },
+        {
+          "name": "Gray Merchant of Asphodel",
+          "oracle_id": "38f3b157-0df4-409b-89cc-086e1531cd5b",
+          "count": 4
+        },
+        {
+          "name": "Hero's Downfall",
+          "oracle_id": "03df6a57-37c9-46d3-83b3-4a6240100714",
+          "count": 4
+        },
+        {
+          "name": "Pharika's Cure",
+          "oracle_id": "06d77149-52b6-4d2c-bfb9-1c25f6b1b0bb",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "forge",
+      "name": "Forge of Purphoros",
+      "size": 60,
+      "cards": [
+        {
+          "name": "Mountain",
+          "oracle_id": "a3fb7228-e76b-4e96-a40e-20b5fed75685",
+          "count": 22
+        },
+        {
+          "name": "Nykthos, Shrine to Nyx",
+          "oracle_id": "84dc18f0-8225-4b40-a165-b10321e41769",
+          "count": 2
+        },
+        {
+          "name": "Akroan Crusader",
+          "oracle_id": "d981d85c-e97b-4fe7-b415-6e73a3e7e35c",
+          "count": 4
+        },
+        {
+          "name": "Deathbellow Raider",
+          "oracle_id": "3b14e7ea-e01c-421d-acd2-0b70436ca6aa",
+          "count": 4
+        },
+        {
+          "name": "Fanatic of Mogis",
+          "oracle_id": "f19d06af-6caf-41d8-8d0a-d5d50bd67900",
+          "count": 4
+        },
+        {
+          "name": "Minotaur Skullcleaver",
+          "oracle_id": "dd36aea8-9f1c-4daf-86f6-ab9307279ce7",
+          "count": 4
+        },
+        {
+          "name": "Lightning Strike",
+          "oracle_id": "f34b9bc4-7bfe-47fd-ba23-4eeeb46026eb",
+          "count": 4
+        },
+        {
+          "name": "Ordeal of Purphoros",
+          "oracle_id": "652d282d-6dec-4043-a531-480f12ba471e",
+          "count": 4
+        },
+        {
+          "name": "Purphoros, God of the Forge",
+          "oracle_id": "4fdbbec2-e921-4b63-958d-f9ba1e417197",
+          "count": 4
+        },
+        {
+          "name": "Rageblood Shaman",
+          "oracle_id": "2608f905-a678-4e40-9e73-cf1c42ec880d",
+          "count": 4
+        },
+        {
+          "name": "Two-Headed Cerberus",
+          "oracle_id": "7b2bbd87-f288-44bd-a15c-1432a3e90cb3",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "monsters",
+      "name": "Beyond the Nessian Wood",
+      "size": 60,
+      "cards": [
+        {
+          "name": "Forest",
+          "oracle_id": "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6",
+          "count": 22
+        },
+        {
+          "name": "Nykthos, Shrine to Nyx",
+          "oracle_id": "84dc18f0-8225-4b40-a165-b10321e41769",
+          "count": 2
+        },
+        {
+          "name": "Leafcrown Dryad",
+          "oracle_id": "01914751-af8e-4aea-a254-6fa4f9fd3457",
+          "count": 4
+        },
+        {
+          "name": "Nessian Asp",
+          "oracle_id": "8b46e077-f667-432f-ab5b-8256a7378311",
+          "count": 4
+        },
+        {
+          "name": "Nessian Courser",
+          "oracle_id": "e876d1fc-3acd-41a3-a34b-2bfa83204393",
+          "count": 4
+        },
+        {
+          "name": "Nylea, God of the Hunt",
+          "oracle_id": "43674fdf-496f-42dc-8a0a-5c42a7c7d910",
+          "count": 4
+        },
+        {
+          "name": "Ordeal of Nylea",
+          "oracle_id": "5fff2bf4-9e26-4815-9bf6-672ed7e55b96",
+          "count": 4
+        },
+        {
+          "name": "Polukranos, World Eater",
+          "oracle_id": "ecbf5560-853a-43a9-bf70-ac8d403b0ce8",
+          "count": 4
+        },
+        {
+          "name": "Reverent Hunter",
+          "oracle_id": "7b4502bc-9ece-4fd2-978d-bcfdb9358475",
+          "count": 4
+        },
+        {
+          "name": "Sedge Scorpion",
+          "oracle_id": "fbadf7a3-0d54-40fe-a763-f641dd448e56",
+          "count": 4
+        },
+        {
+          "name": "Voyaging Satyr",
+          "oracle_id": "bce18f34-848e-4dd2-9a38-6084c0695f78",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "horizon",
+      "name": "Prophets of the Horizon",
+      "size": 60,
+      "cards": [
+        {
+          "name": "Island",
+          "oracle_id": "b2c6aa39-2d2a-459c-a555-fb48ba993373",
+          "count": 12
+        },
+        {
+          "name": "Forest",
+          "oracle_id": "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6",
+          "count": 8
+        },
+        {
+          "name": "Temple of Mystery",
+          "oracle_id": "7e26f0b7-20e6-46d5-8130-d98c14d6aa29",
+          "count": 4
+        },
+        {
+          "name": "Omenspeaker",
+          "oracle_id": "43d7fcf3-acc2-4e9b-a466-c73b1b6c58af",
+          "count": 4
+        },
+        {
+          "name": "Thassa, God of the Sea",
+          "oracle_id": "69e5df2f-be1f-4608-a90f-3e2f51e2fea4",
+          "count": 4
+        },
+        {
+          "name": "Master of Waves",
+          "oracle_id": "07d40173-53e7-4328-a3b0-6214d93855b6",
+          "count": 4
+        },
+        {
+          "name": "Vaporkin",
+          "oracle_id": "169e415a-9ff6-43bb-bb68-fc49e69f95a8",
+          "count": 4
+        },
+        {
+          "name": "Nimbus Naiad",
+          "oracle_id": "1b3b14b9-088d-48df-8d21-54ee68989ac0",
+          "count": 4
+        },
+        {
+          "name": "Voyage's End",
+          "oracle_id": "1c2829b7-f73f-4023-95f3-9cd40b4125d7",
+          "count": 4
+        },
+        {
+          "name": "Horizon Chimera",
+          "oracle_id": "a1ed77f9-51ac-4cca-a9ce-d3874f3948ad",
+          "count": 4
+        },
+        {
+          "name": "Sylvan Caryatid",
+          "oracle_id": "13d4c46b-c2d6-44cc-a252-4a991d471854",
+          "count": 4
+        },
+        {
+          "name": "Prophet of Kruphix",
+          "oracle_id": "372351fd-58f7-4cb8-8644-5fbc94ccb145",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "hunt",
+      "name": "The Setessan Hunt",
+      "size": 60,
+      "cards": [
+        {
+          "name": "Plains",
+          "oracle_id": "bc71ebf6-2056-41f7-be35-b2e5c34afa99",
+          "count": 10
+        },
+        {
+          "name": "Forest",
+          "oracle_id": "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6",
+          "count": 11
+        },
+        {
+          "name": "Unknown Shores",
+          "oracle_id": "82c5ec8e-27be-475a-9921-ad61209fd022",
+          "count": 3
+        },
+        {
+          "name": "Favored Hoplite",
+          "oracle_id": "145a15f9-89a9-4eb7-9924-e768f17e7e68",
+          "count": 4
+        },
+        {
+          "name": "Hopeful Eidolon",
+          "oracle_id": "13c1ca1e-cd17-49ef-bc31-97bff99ec1e3",
+          "count": 4
+        },
+        {
+          "name": "Wingsteed Rider",
+          "oracle_id": "9c46adaa-ab39-4c0a-99bd-935b6c4f732f",
+          "count": 4
+        },
+        {
+          "name": "Leafcrown Dryad",
+          "oracle_id": "01914751-af8e-4aea-a254-6fa4f9fd3457",
+          "count": 4
+        },
+        {
+          "name": "Savage Surge",
+          "oracle_id": "0acbc9a6-0de0-4096-b35c-1a586a1312ea",
+          "count": 4
+        },
+        {
+          "name": "Fleecemane Lion",
+          "oracle_id": "e3c8cdf7-a26a-45eb-9498-99b618cfba99",
+          "count": 4
+        },
+        {
+          "name": "Chronicler of Heroes",
+          "oracle_id": "c3779271-1186-4754-8b8d-0ee18e585bb6",
+          "count": 4
+        },
+        {
+          "name": "Centaur Battlemaster",
+          "oracle_id": "4b854749-f3a5-4199-bbfa-83090b8ccc25",
+          "count": 4
+        },
+        {
+          "name": "Ordeal of Nylea",
+          "oracle_id": "5fff2bf4-9e26-4815-9bf6-672ed7e55b96",
+          "count": 4
+        }
+      ]
+    }
+  ],
+  "pairings": [
+    {
+      "p0": "phalanx",
+      "p1": "asphodel",
+      "runs": [
+        {
+          "seed": 2013092701,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 2013092701,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 2013092702,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 2013092702,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "harbor",
+      "p1": "forge",
+      "runs": [
+        {
+          "seed": 2013092703,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 2013092703,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 2013092704,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 2013092704,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "dawn",
+      "p1": "monsters",
+      "runs": [
+        {
+          "seed": 2013092705,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 2013092705,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 2013092706,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 2013092706,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "horizon",
+      "p1": "asphodel",
+      "runs": [
+        {
+          "seed": 2013092707,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 2013092707,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 2013092708,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 2013092708,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "harbor",
+      "p1": "hunt",
+      "runs": [
+        {
+          "seed": 2013092709,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 2013092709,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 2013092710,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 2013092710,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "forge",
+      "p1": "dawn",
+      "runs": [
+        {
+          "seed": 2013092711,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 2013092711,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 2013092712,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 2013092712,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "monsters",
+      "p1": "horizon",
+      "runs": [
+        {
+          "seed": 2013092713,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 2013092713,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 2013092714,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 2013092714,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "hunt",
+      "p1": "phalanx",
+      "runs": [
+        {
+          "seed": 2013092715,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 2013092715,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 2013092716,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 2013092716,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    }
+  ]
+}

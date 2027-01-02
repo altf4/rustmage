@@ -200,8 +200,10 @@ pub(super) struct TurnEventHistory {
     pub(super) cast_names: legality_work::Rows<(Player, &'static str)>,
     declared_blockers: legality_work::Rows<ObjectRef>,
     combat_blockers: legality_work::Rows<ObjectRef>,
-    /// The committed relationships, including combatants subsequently removed from combat.
+    /// All this turn's declared pairs, including participants removed from combat.
+    /// Only the suffix starting at combat_block_start belongs to the current combat.
     combat_block_pairs: legality_work::Rows<(ObjectRef, ObjectRef)>,
+    combat_block_start: usize,
     pub(super) zombie_block_opponents: legality_work::Rows<ObjectRef>,
     plus_one_counter_recipients: [bool; 2],
     plus_one_counters_put_on_controlled_creatures: [u128; 2],
@@ -453,14 +455,19 @@ impl Game {
         let mut announced: Vec<_> = blockers.iter().map(|&id| self.object_ref(id)).collect();
         linear::order(&mut announced, |&object| linear::identity(Some(object)));
         announced.dedup();
-        let pairs = self
+        let pairs: Vec<_> = self
             .state
             .selected_blocks
             .iter()
             .map(|&(blocker, attacker)| (self.object_ref(blocker), self.object_ref(attacker)))
             .collect();
         let history = self.turn_event_history_mut();
-        history.combat_block_pairs = pairs;
+        history.combat_block_start = history.combat_block_pairs.len();
+        if history.combat_block_pairs.is_empty() {
+            history.combat_block_pairs = pairs.into();
+        } else {
+            history.combat_block_pairs.extend(pairs);
+        }
         history.declared_blockers.extend(announced.iter().copied());
         linear::order(&mut history.declared_blockers, |&object| {
             linear::identity(Some(object))
@@ -474,7 +481,7 @@ impl Game {
             .turn_event_history
             .as_ref()
             .is_some_and(|history| {
-                ability_evaluation::blocked(self, object, &history.combat_blockers)
+                ability_evaluation::blocked_this_combat(self, object, &history.combat_blockers)
             })
     }
 
@@ -484,8 +491,45 @@ impl Game {
         {
             let history = Arc::make_mut(history);
             history.combat_blockers.clear();
-            history.combat_block_pairs.clear();
+            history.combat_block_start = history.combat_block_pairs.len();
         }
+    }
+
+    pub(super) fn declared_block_pairs_this_turn(&self) -> &[(ObjectRef, ObjectRef)] {
+        self.state
+            .turn_event_history
+            .as_ref()
+            .map_or(&[], |history| history.combat_block_pairs.as_slice())
+    }
+
+    pub(super) fn creatures_blocked_by_this_turn(
+        &self,
+        blockers: impl IntoIterator<Item = ObjectRef>,
+    ) -> Vec<CardId> {
+        let mut declared = linear::IdSet::default();
+        for blocker in blockers {
+            declared.insert(linear::identity(Some(blocker)));
+        }
+        if declared.len() == 0 {
+            return Vec::new();
+        }
+        let pairs = self.declared_block_pairs_this_turn();
+        legality_work::relation_reads(pairs.len());
+        ability_evaluation::during_visit(self, || {
+            let query = self.characteristic_query();
+            let mut seen = linear::IdSet::default();
+            pairs
+                .iter()
+                .filter_map(|&(blocker, attacker)| {
+                    (declared.contains(linear::identity(Some(blocker)))
+                        && self.on_battlefield(attacker.card)
+                        && self.object_ref(attacker.card) == attacker
+                        && seen.insert(attacker.card)
+                        && query.kinds(attacker.card) & crate::cards::CREATURE_KIND != 0)
+                        .then_some(attacker.card)
+                })
+                .collect()
+        })
     }
 
     pub(super) fn grant_trample_to_creatures_blocked_by_target(&mut self, item: &SpellView) {
@@ -502,9 +546,9 @@ impl Game {
         };
         let recipients: Vec<_> = ability_evaluation::during_visit(self, || {
             let query = self.characteristic_query();
-            legality_work::relation_reads(history.combat_block_pairs.len());
-            history
-                .combat_block_pairs
+            let pairs = &history.combat_block_pairs[history.combat_block_start..];
+            legality_work::relation_reads(pairs.len());
+            pairs
                 .iter()
                 .filter_map(|&(prior, attacker)| {
                     (prior == blocker

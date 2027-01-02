@@ -1,0 +1,48 @@
+{
+  "name": "@token/ths-bird",
+  "catalogue_id": 19855,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "459dd9c179899e291930618e65fbf5e99a6cd74f9e88762a57b0ff0fab12da2d",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage/src/main/java/mage/game/permanent/token/SwanSongBirdToken.java",
+  "java_sha256": "133acce90d4b9f49aa19404ba3a51e6c8dd1e52252aa523b1bc16bcb45d5194e",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/FlyingAbility.java",
+      "sha256": "09562a8c8f00bf210252fa0449f9e729404937cfabd5d3664527ddc6e10b8ecb"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/release-notes-2013-09-16",
+  "scryfall_reference": {
+    "scryfall_id": "ca72703f-d45b-4c80-98a8-55fad1fcf431",
+    "set": "tths",
+    "collector_number": "4",
+    "uri": "https://scryfall.com/card/tths/4/bird?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/ca72703f-d45b-4c80-98a8-55fad1fcf431",
+    "type_line": "Token Creature — Bird",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Atths+lang%3Aen+game%3Apaper&unique=prints&order=set&include_extras=true",
+    "response_sha256": "e6f194c0222d3effae92aa51e1fa622cf35477637e667ff531c3a42884424669",
+    "oracle_text_sha256": "75a4c2fe3b9e4d3cd2bd3d7787c7c138adf405fad5c27011227787947baf9b14"
+  },
+  "complete": true,
+  "rules_tests": [
+    "ths_white_blue_stack_cards::swan_song_gives_the_spells_controller_a_plain_flying_bird_even_if_uncounterable"
+  ]
+}

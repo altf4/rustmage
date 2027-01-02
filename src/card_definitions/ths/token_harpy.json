@@ -1,0 +1,49 @@
+{
+  "name": "@token/ths-harpy",
+  "catalogue_id": 19857,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "1dad3e7765a92d19d57c3c9a441d03018d02b136d2cfe9b04bd4e759aa648bd3",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage/src/main/java/mage/game/permanent/token/HarpyToken.java",
+  "java_sha256": "329991b3b117836985ee8555e3805dfa92399e229febbf47f8ce17eb883fa0b4",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/FlyingAbility.java",
+      "sha256": "09562a8c8f00bf210252fa0449f9e729404937cfabd5d3664527ddc6e10b8ecb"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/release-notes-2013-09-16",
+  "scryfall_reference": {
+    "scryfall_id": "26b24bbe-f5bc-44d3-b716-6612d39b07bc",
+    "set": "tths",
+    "collector_number": "6",
+    "uri": "https://scryfall.com/card/tths/6/harpy?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/26b24bbe-f5bc-44d3-b716-6612d39b07bc",
+    "type_line": "Token Creature — Harpy",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Atths+lang%3Aen+game%3Apaper&unique=prints&order=set&include_extras=true",
+    "response_sha256": "e6f194c0222d3effae92aa51e1fa622cf35477637e667ff531c3a42884424669",
+    "oracle_text_sha256": "75a4c2fe3b9e4d3cd2bd3d7787c7c138adf405fad5c27011227787947baf9b14"
+  },
+  "complete": true,
+  "rules_tests": [
+    "ths_black_red_devotion_cards::overlord_counts_live_devotion_and_each_harpy_triggers_purphoros",
+    "ths_black_red_devotion_cards::overlord_can_make_no_harpies_and_must_sacrifice_itself_when_alone"
+  ]
+}

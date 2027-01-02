@@ -1,0 +1,58 @@
+{
+  "name": "Steam Augury",
+  "catalogue_id": 19833,
+  "oracle_id": "0aa556a6-66aa-42f1-ba41-0001e10c20a4",
+  "facts_sha256": "775f2e1d0991c3e8d3aa6e09ac1ffe1495f3d26822575cb25ef28a9f7bc4db7c",
+  "physical_metadata_sha256": "fc34d80f713f502b7a6cc574cf1e4b2cb221907a921eea4c8146e3935669b251",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/s/SteamAugury.java",
+  "java_sha256": "6ec825a05e2ded40af82b33f37c87c455c3e28cb920c26af6b441eb889723e39",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/RevealAndSeparatePilesEffect.java",
+      "sha256": "0c3f5c7ed0827f16e9e62c92e4dd12615d43b19ef02528b99abb89b04b0dcbc6"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/TargetController.java",
+      "sha256": "bd1591f2b4d3613a47bd6e509f92d688fea7c10d31a19ce7601ccba62cbba7f6"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/Zone.java",
+      "sha256": "4d8040e25af69a6e12c441a029b7cb44f1115d1016148738eafa4d2096f5610e"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/release-notes-2013-09-16",
+  "scryfall_reference": {
+    "scryfall_id": "6eb69801-b574-4b5f-82e7-8fd34cdadf74",
+    "set": "ths",
+    "collector_number": "205",
+    "uri": "https://scryfall.com/card/ths/205/steam-augury?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/6eb69801-b574-4b5f-82e7-8fd34cdadf74",
+    "type_line": "Instant",
+    "source_page": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=true&order=set&page=2&q=set%3Aths+lang%3Aen+game%3Apaper&unique=prints",
+    "response_sha256": "a9c47d1b74e07cc07a420b13ef74926d557b5915c56fcf3e18e5c229a8b0753e",
+    "oracle_text_sha256": "1eda0501bc731bd3b7899e9d239b61f94947e54d92c8ce4b75f69c255bb60b78"
+  },
+  "complete": true,
+  "rules_tests": [
+    "ths_green_gold_permanents_cards::steam_augury_publicly_splits_five_or_fewer_and_the_opponent_can_choose_an_empty_pile"
+  ]
+}

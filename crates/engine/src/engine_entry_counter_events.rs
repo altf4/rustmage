@@ -24,7 +24,7 @@ impl Game {
         self.stage_entries(moves, None);
     }
 
-    pub(super) fn graveyard_return_adding_creature_types(
+    pub(super) fn return_adding_creature_types(
         &self,
         item: &SpellView,
         card: CardId,

@@ -1,0 +1,64 @@
+{
+  "name": "Dauntless Onslaught",
+  "catalogue_id": 19742,
+  "oracle_id": "ce29f71a-6662-4be4-9915-5a4be87288e0",
+  "facts_sha256": "cbd47a0196605f38821db097bdd0534b7a517bd3c6c8b0f3e478fade633950d3",
+  "physical_metadata_sha256": "3dbea6c1d5c64dca62283a863e217452c02136efba2910acc272b71fc6cc86b9",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/d/DauntlessOnslaught.java",
+  "java_sha256": "3b658378c7b40b1a43fca6f1cd98942fa7bec12951c0bf5f6a406c935b799f06",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/Effect.java",
+      "sha256": "92f49363848fa1b18215e3a0d516923e10d917638a38e5bbad73f274f6a1e917"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostTargetEffect.java",
+      "sha256": "a5c11133fd9545d40641b3a8dad43238f557c33d1371f210bc8bb351697fffe9"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/release-notes-2013-09-16",
+  "scryfall_reference": {
+    "scryfall_id": "e652229d-81fe-4261-bebc-9e405bb2d991",
+    "set": "ths",
+    "collector_number": "6",
+    "uri": "https://scryfall.com/card/ths/6/dauntless-onslaught?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/e652229d-81fe-4261-bebc-9e405bb2d991",
+    "type_line": "Instant",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Aths+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "de0cabc8d2c49cedd1b9ccc25f75e02f507df2d28ab14815a44f08400dc1db03",
+    "oracle_text_sha256": "a4f549c3fa06cf57f3cd6933c6758b45d79b599b325b6098247c6af7cce2deb0"
+  },
+  "complete": true,
+  "rules_tests": [
+    "ths_white_blue_heroic_cards::onslaught_allows_zero_one_or_two_distinct_creatures_and_pumps_only_survivors",
+    "ths_white_blue_heroic_cards::one_onslaught_orders_both_heroic_triggers_before_its_temporary_bonus"
+  ]
+}

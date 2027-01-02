@@ -124,6 +124,8 @@ pub(super) struct RoleState {
     pub meld_departure_orders: legality_work::Rows<MeldDepartureOrder>,
     pub harnessed: legality_work::Rows<ObjectRef>,
     pub regeneration_shields: legality_work::Rows<shield_harness::RegenerationShieldView>,
+    /// Sorted current incarnations that cannot regenerate, regardless of shield creation time.
+    pub regeneration_prohibited_this_turn: Option<SharedVec<ObjectRef>>,
     pub source_prevention: Option<Box<source_prevention::SourcePreventionState>>,
     pub damage_life_floors: legality_work::Rows<life_loss::DamageLifeFloorView>,
     pub player_damage_shields: legality_work::Rows<return_links::PlayerDamageShieldView>,
@@ -304,6 +306,13 @@ impl RoleState {
             + self.harnessed.len() * std::mem::size_of::<ObjectRef>()
             + self.regeneration_shields.len()
                 * std::mem::size_of::<shield_harness::RegenerationShieldView>()
+            + self
+                .regeneration_prohibited_this_turn
+                .as_ref()
+                .map_or(0, |rows| {
+                    std::mem::size_of::<Vec<ObjectRef>>()
+                        + rows.len() * std::mem::size_of::<ObjectRef>()
+                })
             + self
                 .source_prevention
                 .as_ref()
