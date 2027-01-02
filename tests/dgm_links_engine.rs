@@ -110,11 +110,22 @@ fn extort_cast_work_scales_with_recipients_and_emitted_grants() {
         // Each provider has its own instance plus one from every other provider.
         // Meter dispatch separately from the player's choice of trigger order.
         let emitted = providers * providers;
-        let mut child = g.clone();
-        Game::limit_next_legality_check(600 * g.state.objects.len() + 80 * emitted);
-        g.check_work(|| child.record_cast(P, Card::Shock, None))
-            .unwrap_or_else(|| panic!("repeated grant scans for {providers} providers"));
-        assert_eq!(child.state.pending_triggers.len(), emitted);
+        for layered in [false, true] {
+            if layered {
+                // Suppress all instances on one extra recipient. The other
+                // creatures now use layer-six grant slots instead of raw rules.
+                let bear = put(&mut g, P, "Bear Cub", Zone::Battlefield);
+                let object = g.object_ref(bear);
+                g.remove_abilities_exact(&[object], object, P, AnimationDuration::Permanent);
+            }
+            let mut child = g.clone();
+            Game::limit_next_legality_check(600 * g.state.objects.len() + 80 * emitted);
+            g.check_work(|| child.record_cast(P, Card::Shock, None))
+                .unwrap_or_else(|| {
+                    panic!("repeated grant scans for {providers} providers, layered={layered}")
+                });
+            assert_eq!(child.state.pending_triggers.len(), emitted);
+        }
     }
 }
 
