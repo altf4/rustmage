@@ -209,6 +209,7 @@ struct EffectPicks<'a> {
     controllers: [usize; 2],
     targets: [bool; 2],
     graveyard_exile_allowed: bool,
+    graveyard_entry_prohibited: [std::cell::OnceCell<bool>; 4],
     library_search_prohibited: bool,
     sacrificed_creature_groups: u8,
     available_types: u16,
@@ -1623,22 +1624,45 @@ impl Game {
         } = choice.kind.payment_kind()
         {
             let selected = &choice.selected[player.index()];
-            let spent = picks.spent;
-            return o.zone == Zone::Graveyard
-                && (o.owner == player || self.graveyard_return_allows_either_owner())
-                && o.is_card()
-                && self.current_kinds(object.card) & kinds != 0
-                && self.matches_sacrifice_subtypes(object.card, o.card, choice.filter)
-                && self.object_ref(object.card) == object
-                && filter.is_none_or(|filter| {
-                    self.card_search_filter_matches(*filter, player, object.card)
-                        && self.graveyard_target_can_enter(object, player, u64::MAX)
-                })
-                && !picks.contains(object)
-                && selected.len() < maximum as usize
-                && o.card.fixed_mana_value() <= total_mana_value.saturating_sub(spent)
-                && (self.graveyard_aura_return_delay().is_none()
-                    || self.can_offer_aura_for_controlled_creature(object.card, player));
+            if o.zone != Zone::Graveyard
+                || !o.is_card()
+                || self.object_ref(object.card) != object
+                || (o.owner != player && !self.graveyard_return_allows_either_owner())
+                || picks.contains(object)
+                || selected.len() >= maximum as usize
+                || o.card.fixed_mana_value() > total_mana_value.saturating_sub(picks.spent)
+            {
+                return false;
+            }
+            let actual = self.current_kinds(object.card);
+            if actual & kinds == 0
+                || !self.matches_sacrifice_subtypes(object.card, o.card, choice.filter)
+            {
+                return false;
+            }
+            // A remembered choice also identifies the card excluded by a later
+            // instruction, even if the battlefield move itself is impossible.
+            let resolution = self.state.active_resolution();
+            if !matches!(
+                resolution.program.get(resolution.pc.saturating_sub(1)),
+                Some(Instruction::ChooseGraveyardCreatureReturnRememberChoice)
+            ) {
+                // CR 608.2d. Direct prohibitions distinguish only creature and
+                // land status among permanents in this graveyard selection.
+                // Share each check across the menu, leaving replacements for entry.
+                let class =
+                    usize::from(actual & (crate::cards::CREATURE_KIND | crate::cards::LAND_KIND));
+                if *picks.graveyard_entry_prohibited[class]
+                    .get_or_init(|| self.direct_entry_prohibited(object.card))
+                {
+                    return false;
+                }
+            }
+            return filter.is_none_or(|filter| {
+                self.card_search_filter_matches(*filter, player, object.card)
+                    && self.graveyard_target_can_enter(object, player, u64::MAX)
+            }) && (self.graveyard_aura_return_delay().is_none()
+                || self.can_offer_aura_for_controlled_creature(object.card, player));
         }
         if let EffectChoiceKind::ReturnDiscardedByManaValue {
             kinds,
@@ -3866,6 +3890,10 @@ impl Game {
                 continue;
             }
             let available = match kind {
+                EffectChoiceKind::GraveyardCreatures { maximum, .. } => self
+                    .effect_candidates(&choice, player)
+                    .take(maximum as usize)
+                    .count(),
                 EffectChoiceKind::OrderExiledTypeReplacements => {
                     self.exiled_type_candidates(player).count()
                 }
