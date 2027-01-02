@@ -81,5 +81,9 @@
     "response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
     "oracle_text_sha256": "5f140534b768ba3278a639f60b53a432183059b280ab7e2000a383b6bc14ca4c"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "dgm_mono_blue_cards::aetherling_returns_only_the_exiled_incarnation_to_its_owner",
+    "dgm_mono_blue_cards::aetherling_pumps_both_ways_and_slips_past_a_blocker_only_for_the_turn"
+  ]
 }

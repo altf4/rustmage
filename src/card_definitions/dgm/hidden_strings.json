@@ -81,5 +81,8 @@
     "response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
     "oracle_text_sha256": "42eaa5610bd58aa455a23768d48a5c319818e86bed41fbbf733ea252f277efcf"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "dgm_mono_blue_cards::hidden_strings_untaps_through_runners_bane_and_casts_a_fresh_copy_on_combat_damage"
+  ]
 }
