@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             filter: CastFilter::Enchantment,
             ordinal: None,
         },
-        &[Instruction::create_tokens(Card::from_catalogue_id(5569), 1)],
+        &[Instruction::create_tokens(Card::from_catalogue_id(9835), 1)],
     )],
     ..CardRules::EMPTY
 };
