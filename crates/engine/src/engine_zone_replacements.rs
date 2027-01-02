@@ -386,7 +386,7 @@ pub(super) struct FrozenRules {
     pub granted_madness: bool,
     pub reflexive_exiles: Vec<(u16, ObjectView)>,
     pub linked_graveyard_exiles: Vec<LinkedGraveyardExile>,
-    pub token_exiles: legality_work::Rows<(ObjectRef, Player, Card)>,
+    pub token_exiles: legality_work::Rows<(ObjectRef, replacements::DeathToken)>,
     pub countered_graveyard_exiles: Vec<(ObjectRef, CounterKind, u16)>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -414,7 +414,7 @@ pub(super) enum ZoneMoveCompletion {
     LibraryBottom,
     RevealDiscardToLibraryTop,
     LinkedGraveyardExile(LinkedGraveyardExile),
-    ExileCreateToken(Player, Card),
+    ExileCreateToken(replacements::DeathToken),
     ExileWithCounter(CounterKind, u16),
     ExileForExtraTurn,
     Madness,
@@ -1218,7 +1218,10 @@ impl Game {
                 ZoneReplacementRule::ExileOpposingNontokenCreatureDeathCreateToken(token)
                     if opposing_creature && !before.is_token() =>
                 {
-                    token_exiles.push((self.object_ref(id), source.controller, token));
+                    token_exiles.push((
+                        self.object_ref(id),
+                        replacements::DeathToken::new(source, token),
+                    ));
                     continue;
                 }
                 ZoneReplacementRule::ExileOpposingNontokenCreatureDeathWithCounter(counter)
@@ -1727,7 +1730,7 @@ impl Game {
                 source: replacement.source,
             });
         }
-        for &(source, _, _) in &rules.token_exiles {
+        for &(source, _) in &rules.token_exiles {
             choices.push(ZoneReplacementKind::ExileCreateToken { source });
         }
         if rules.exile_for_extra_turn {
@@ -1880,12 +1883,12 @@ impl Game {
                     ))
                 }
                 ZoneReplacementKind::ExileCreateToken { source } => {
-                    let &(_, controller, token) = rules
+                    let &(_, token) = rules
                         .token_exiles
                         .iter()
-                        .find(|&&(provider, _, _)| provider == source)
+                        .find(|&&(provider, _)| provider == source)
                         .or_rollback("frozen token replacement source");
-                    Some(ZoneMoveCompletion::ExileCreateToken(controller, token))
+                    Some(ZoneMoveCompletion::ExileCreateToken(token))
                 }
                 ZoneReplacementKind::ExileWithCounter { source, counter } => {
                     let (_, _, amount) = rules

@@ -1894,9 +1894,9 @@ impl Game {
             .filter_map(|event| event.replacement_token.as_ref())
             .peekable();
         let creates_tokens = tokens.peek().is_some();
-        if let Some((_, _, sources)) = tokens.peek() {
+        if let Some((_, sources)) = tokens.peek() {
             let sources = sources.clone();
-            let groups: Vec<_> = tokens.map(|(player, token, _)| (*player, *token)).collect();
+            let groups: Vec<_> = tokens.map(|(token, _)| *token).collect();
             self.create_death_replacement_tokens(&groups, sources);
         }
         if self.state.exile_links.is_empty()

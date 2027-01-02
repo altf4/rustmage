@@ -993,6 +993,28 @@ impl TokenSources {
 }
 pub(super) type FrozenTokenSources = std::sync::Arc<TokenSources>;
 
+/// A death replacement describes the token before any simultaneous departures.
+/// Carry the compact source words until the group needs its copiable recipe.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) struct DeathToken {
+    player: Player,
+    token: Card,
+    words: TextChanges,
+}
+
+impl DeathToken {
+    pub(super) fn new(provider: &Object, token: Card) -> Self {
+        Self {
+            player: provider.controller,
+            token,
+            words: provider.text_changes,
+        }
+    }
+}
+
+type TokenCreation = (Player, TokenGroupView, Option<CopyRecipe>);
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct TokenBatch {
@@ -6436,27 +6458,33 @@ impl Game {
         );
     }
 
-    fn death_token_groups(
-        &self,
-        tokens: &[(Player, Card)],
-    ) -> linear::IdMap<Option<(Player, TokenGroupView)>> {
+    fn death_token_groups(&self, tokens: &[DeathToken]) -> linear::IdMap<Option<TokenCreation>> {
         // Each permanent contributes at most one result, independent of how
         // many cards represented it. Use the same group order for payments.
-        let mut groups = linear::IdMap::<Option<(Player, TokenGroupView)>>::default();
+        let mut groups = linear::IdMap::<Option<TokenCreation>>::default();
         for player in [self.state.active, self.state.active.other()] {
-            for &(controller, token) in tokens {
-                if controller == player {
-                    let key = ((token.index() as u128) << 1) | player.index() as u128;
-                    let (_, group) = groups.entry(key).get_or_insert((
+            for &creation in tokens {
+                if creation.player != player {
+                    continue;
+                }
+                // Two providers can describe different colors of the same factory.
+                let token = creation.token;
+                let colors = creation.words.colors(token.colors());
+                let key = ((token.index() as u128) << 9)
+                    | (u128::from(colors) << 1)
+                    | player.index() as u128;
+                let (_, group, _) = groups.entry(key).get_or_insert_with(|| {
+                    (
                         player,
                         TokenGroupView {
                             token,
                             amount: 0,
                             tapped: false,
                         },
-                    ));
-                    group.amount += 1;
-                }
+                        creation.words.token_recipe(token),
+                    )
+                });
+                group.amount += 1;
             }
         }
         groups
@@ -6484,11 +6512,11 @@ impl Game {
 
     pub(super) fn create_death_replacement_tokens(
         &mut self,
-        tokens: &[(Player, Card)],
+        tokens: &[DeathToken],
         sources: FrozenTokenSources,
     ) {
         let groups = self.death_token_groups(tokens);
-        if let [Some((player, group))] = groups.values()
+        if let [Some((player, group, None))] = groups.values()
             && sources.printed.is_empty()
             && sources.entries.is_empty()
             && self.state.token_replacement_sources.as_slice().is_empty()
@@ -6497,7 +6525,6 @@ impl Game {
         } else {
             self.stage_token_groups_with_sources(
                 groups.values().iter().flatten().copied(),
-                None,
                 Some(sources),
             );
         }
@@ -6508,7 +6535,7 @@ impl Game {
     /// passes and expanded token counts before allocating any object slots.
     pub(super) fn project_death_replacement_tokens(
         &mut self,
-        tokens: &[(Player, Card)],
+        tokens: &[DeathToken],
         sources: &FrozenTokenSources,
         limit: usize,
     ) -> bool {
@@ -6516,7 +6543,7 @@ impl Game {
         let mut passes = limit;
         let mut capacity = limit as u128;
         let mut moves = Vec::new();
-        for &(player, group) in groups.values().iter().flatten() {
+        for &(player, group, recipe) in groups.values().iter().flatten() {
             let mut batch = TokenBatch::fixed(
                 player,
                 group.token,
@@ -6525,7 +6552,7 @@ impl Game {
                 TokenCompletion::None,
             );
             batch.frozen = Some(sources.clone());
-            batch.recipes.push(None);
+            batch.recipes.push(recipe);
             loop {
                 let choices = self.token_replacements(&batch);
                 if !matches!(choices.first(), Some(TokenReplacement::Redirect(_))) {
@@ -6642,19 +6669,23 @@ impl Game {
         groups: impl IntoIterator<Item = (Player, TokenGroupView)>,
         recipe: Option<CopyRecipe>,
     ) {
-        self.stage_token_groups_with_sources(groups, recipe, None);
+        self.stage_token_groups_with_sources(
+            groups
+                .into_iter()
+                .map(|(player, group)| (player, group, recipe)),
+            None,
+        );
     }
 
     fn stage_token_groups_with_sources(
         &mut self,
-        groups: impl IntoIterator<Item = (Player, TokenGroupView)>,
-        recipe: Option<CopyRecipe>,
+        groups: impl IntoIterator<Item = TokenCreation>,
         frozen: Option<FrozenTokenSources>,
     ) {
         let remaining: VecDeque<_> = groups
             .into_iter()
-            .filter(|(_, group)| group.amount != 0)
-            .map(|(player, group)| TokenBatch {
+            .filter(|(_, group, _)| group.amount != 0)
+            .map(|(player, group, recipe)| TokenBatch {
                 first_this_turn: None,
                 optional: None,
                 offered: None,

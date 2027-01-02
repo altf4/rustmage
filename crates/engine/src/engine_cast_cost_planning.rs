@@ -21,7 +21,7 @@ pub(in crate::engine) const MAX_DEPARTURES: usize = 32;
 #[derive(Clone, Copy)]
 enum CostMoveCompletion {
     GainLife(Player, u8),
-    CreateToken(Player, Card),
+    CreateToken(replacements::DeathToken),
 }
 type CostMoveDestination = (Option<Zone>, Option<CostMoveCompletion>);
 
@@ -1414,7 +1414,9 @@ impl FundingState<'_> {
                     Some(ZoneReplacementRule::ExileOpposingNontokenCreatureDeathCreateToken(
                         card,
                     )) if token.is_none() && self.printed_abilities_available(id) => {
-                        token = Some(CostMoveCompletion::CreateToken(controller, card));
+                        token = Some(CostMoveCompletion::CreateToken(
+                            replacements::DeathToken::new(provider, card),
+                        ));
                     }
                     _ => {}
                 }
@@ -1587,9 +1589,7 @@ impl FundingState<'_> {
                 Some(CostMoveCompletion::GainLife(player, amount)) => {
                     gains.push((player, u16::from(amount)))
                 }
-                Some(CostMoveCompletion::CreateToken(player, token)) => {
-                    tokens.push((player, token))
-                }
+                Some(CostMoveCompletion::CreateToken(token)) => tokens.push(token),
                 None => {}
             }
         }

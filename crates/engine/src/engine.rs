@@ -4105,7 +4105,7 @@ pub struct ZoneChange {
     pub(super) was_face_down: bool,
     /// Additional life gain from the exact chosen death replacement.
     pub(super) linked_exile_life: Option<(Player, u8)>,
-    replacement_token: Option<(Player, Card, replacements::FrozenTokenSources)>,
+    replacement_token: Option<(replacements::DeathToken, replacements::FrozenTokenSources)>,
     /// Physical result cards of one battlefield object, in chosen zone order.
     pub(super) melded_after: Option<[ObjectRef; 2]>,
     pub(super) merged_after: Option<Box<Vec<ObjectRef>>>,
@@ -15273,12 +15273,12 @@ impl Game {
             stack_departures_prepared,
         } = observers;
         let replacement_token = match plan.completion {
-            Some(zone_replacements::ZoneMoveCompletion::ExileCreateToken(player, token)) => {
+            Some(zone_replacements::ZoneMoveCompletion::ExileCreateToken(token)) => {
                 let sources = plan
                     .token_sources
                     .take()
                     .unwrap_or_else(|| self.freeze_token_sources());
-                Some((player, token, sources))
+                Some((token, sources))
             }
             _ => None,
         };
