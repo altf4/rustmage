@@ -45,6 +45,34 @@ impl Game {
             .sum()
     }
 
+    /// CR 701.17c follows each exact arrival through public replacements. Keep
+    /// the physical cards in mill order. The cast visitor checks the chosen
+    /// face, including Adventures with an otherwise ineligible front.
+    pub(super) fn offer_milled_spell_free(&mut self, player: Player, spell_kinds: u16) -> bool {
+        let remaining: Vec<_> = ability_evaluation::during_visit(self, || {
+            legality_work::rows(&self.state.active_resolution().milled)
+                .iter()
+                .copied()
+                .filter(|&object| {
+                    self.public_milled_object(object)
+                        && matches!(
+                            self.state.objects[object.card as usize].zone,
+                            Zone::Graveyard | Zone::Exile
+                        )
+                })
+                .collect()
+        });
+        if remaining.is_empty() {
+            return false;
+        }
+        self.offer_resolution_casts(ResolutionFreeCasts {
+            spell_kinds,
+            additional_origin: Some(Zone::Exile),
+            ..ResolutionFreeCasts::new(player, Zone::Graveyard, remaining, Some(1))
+        });
+        true
+    }
+
     pub(super) fn milled_cards_share_type(&self) -> bool {
         let mut types = 0;
         match self.state.resolving.as_ref() {

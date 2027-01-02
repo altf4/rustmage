@@ -6808,6 +6808,11 @@ pub enum Instruction {
     GrantFreeHandCastThisTurn,
     /// Permission for the exact public card(s) just milled by this resolution.
     GrantMilledPlay,
+    /// Cast up to one matching spell from this mill batch during resolution.
+    /// The filter applies to the proposed face, irrespective of the card's owner.
+    CastOneMilledSpellFree {
+        spell_kinds: u16,
+    },
     ExileDiscardedWithStash,
     /// Optional exact discarded-card exile; only actual success grants paid plays.
     MayExileDiscardedPlay {

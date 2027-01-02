@@ -12515,6 +12515,11 @@ impl Game {
                     self.grant_free_hand_cast_this_turn(item.controller)
                 }
                 Instruction::GrantMilledPlay => self.grant_milled_play(item.controller),
+                Instruction::CastOneMilledSpellFree { spell_kinds } => {
+                    if self.offer_milled_spell_free(item.controller, spell_kinds) {
+                        return Ok(());
+                    }
+                }
                 Instruction::ExileDiscardedWithStash => self.exile_discarded_with_stash(&item),
                 Instruction::ExileHandDraw => self.exile_hand_draw(&item),
                 Instruction::GrantExiled(grant) => self.grant_remembered_exiles(&item, grant),
