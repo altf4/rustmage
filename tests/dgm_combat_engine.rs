@@ -568,3 +568,36 @@ fn restriction_and_singleton_queries_share_indexes_on_large_battlefields() {
         act(&mut g, Action::FinishAttackers);
     }
 }
+
+#[test]
+fn required_pairs_beat_a_full_inventory_of_exclusive_attackers_in_either_order() {
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &SOLO)]);
+    for solos_first in [true, false] {
+        let mut g = scenario(P);
+        let mut solos = Vec::new();
+        let mut cubs = Vec::new();
+        for exclusive in [solos_first, !solos_first] {
+            if exclusive {
+                for _ in 0..64 {
+                    solos.push(put(&mut g, P, "Grizzly Bears", Zone::Battlefield));
+                }
+            } else {
+                for _ in 0..2 {
+                    cubs.push(put(&mut g, P, "Bear Cub", Zone::Battlefield));
+                }
+            }
+        }
+        g.state
+            .combat_rules
+            .get_or_insert_with(Default::default)
+            .require_all_attack_until_next_turn[P.index()] = 1;
+        attackers(&mut g);
+        assert_eq!(g.legal_actions(), [attack(cubs[0]), attack(cubs[1])]);
+        reject(&mut g, attack(solos[0]));
+        reject(&mut g, attack(solos[63]));
+        branch(&mut g, attack(cubs[1]));
+        reject(&mut g, Action::FinishAttackers);
+        branch(&mut g, attack(cubs[0]));
+        branch(&mut g, Action::FinishAttackers);
+    }
+}
