@@ -2259,7 +2259,7 @@ impl Game {
                 let required_with_free_companion = std::cell::OnceCell::new();
                 // The same pair must satisfy requirements and leave enough
                 // untapped mana sources to pay its actual attack tax.
-                return inventory.attackers[..inventory.first_exclusive]
+                return legality_work::rows(&inventory.attackers[..inventory.first_exclusive])
                     .iter()
                     .copied()
                     .filter(|&other| other != card && self.can_declare_attacker(actor, other))
