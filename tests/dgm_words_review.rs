@@ -359,7 +359,7 @@ fn a_copy_changes_only_the_colors_described_by_the_exception() {
 #[test]
 fn a_borrowed_discard_filter_reads_the_donor_instead_of_the_recipient() {
     let _rules = rules();
-    for donor_changed in [true, false] {
+    for (donor_changed, color) in [(true, false), (false, false), (true, true), (false, true)] {
         let mut g = scenario(P);
         let regulator = put(&mut g, P, "Chandra's Regulator", Battlefield);
         let fence = put(&mut g, P, "Scheming Fence", Hand);
@@ -369,12 +369,19 @@ fn a_borrowed_discard_filter_reads_the_donor_instead_of_the_recipient() {
         branch(&mut g, Action::ChooseEntryValue { value });
         settle(&mut g);
         g.state.objects[fence as usize].summoning_sick = false;
-        switch_land(
-            &mut g,
-            if donor_changed { regulator } else { fence },
-            BasicLandType::Mountain,
-            BasicLandType::Island,
-        );
+        let edited = if donor_changed { regulator } else { fence };
+        let (printed, changed) = if color {
+            replace(&mut g, edited, ChoiceColor::Red, ChoiceColor::Blue);
+            ("Hill Giant", "Divination")
+        } else {
+            switch_land(
+                &mut g,
+                edited,
+                BasicLandType::Mountain,
+                BasicLandType::Island,
+            );
+            ("Mountain", "Island")
+        };
         let source = g.object_ref(fence);
         let slot = g
             .observe(P)
@@ -392,18 +399,25 @@ fn a_borrowed_discard_filter_reads_the_donor_instead_of_the_recipient() {
         };
         g.state.players[0].mana = [0, 0, 0, 0, 0, 1];
         let (wanted, other) = if donor_changed {
-            ("Island", "Mountain")
+            (changed, printed)
         } else {
-            ("Mountain", "Island")
+            (printed, changed)
         };
-        let land = put(&mut g, P, wanted, Hand);
-        let object = g.object_ref(land);
+        let discard = put(&mut g, P, wanted, Hand);
+        let object = g.object_ref(discard);
         assert!(g.legal_actions().contains(&ability));
-        put(&mut g, P, other, Hand);
+        let keep = put(&mut g, P, other, Hand);
+        let invalid = g.object_ref(keep);
         branch(&mut g, ability);
         assert_eq!(g.observe(P).additional_cost.unwrap().candidates, [object]);
+        assert!(g.observe(Q).additional_cost.is_none());
+        reject(&mut g, Action::ChooseAdditionalCost { object: invalid });
         branch(&mut g, Action::ChooseAdditionalCost { object });
         crate::pay_if_pending(&mut g);
-        assert_eq!(g.object_view(land).zone, Graveyard);
+        assert_eq!(g.object_view(discard).zone, Graveyard);
+        assert_eq!(g.object_view(keep).zone, Hand);
+        assert!(g.object_view(fence).tapped);
+        assert!(!g.object_view(regulator).tapped);
+        assert_eq!(g.state.players[P.index()].mana, [0; 6]);
     }
 }
