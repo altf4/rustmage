@@ -46,5 +46,9 @@
     "response_sha256": "b8e711163952f71ae4610e75478c1f0e975820f0f7c746c0af37545198a2e780",
     "oracle_text_sha256": "9869aa9b148465d939c7f6d79dfd2075f677b68b0068cb0b09b06f47497826a0"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m14_black_red_damage_cards::flames_commit_positive_shares_before_payment_and_never_redistribute_a_lost_share",
+    "m14_black_red_damage_cards::sanguine_bond_uses_one_actual_gain_per_source_and_causes_life_loss_on_either_turn"
+  ]
 }

@@ -1,2 +1,10 @@
-// Gated Magic 2014 catalogue definition.
-pub(in crate::cards) const RULES: CardRules = CardRules::EMPTY;
+pub(in crate::cards) const RULES: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::between(1, 3, TargetRule::Any),
+        &[Instruction::DamageDivided {
+            total: AmountValue::Fixed(3),
+            remember_creatures: false,
+        }],
+    ),
+    ..CardRules::EMPTY
+};

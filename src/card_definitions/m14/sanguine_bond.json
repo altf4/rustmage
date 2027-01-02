@@ -61,5 +61,8 @@
     "response_sha256": "b8e711163952f71ae4610e75478c1f0e975820f0f7c746c0af37545198a2e780",
     "oracle_text_sha256": "775571b10b62868058a6d841f571b9046211ddd9790452ef81e7b68eb5750e97"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m14_black_red_damage_cards::sanguine_bond_uses_one_actual_gain_per_source_and_causes_life_loss_on_either_turn"
+  ]
 }
