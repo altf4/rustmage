@@ -2584,14 +2584,15 @@ pub(super) trait CharacteristicWorld {
         }
     }
     fn granted_mana(&self, id: CardId) -> Vec<ability_order::GrantedManaAbility> {
-        self.granted_mana_with_layers(id, None)
+        self.granted_mana_with_layers(id, None, self.contributor_providers().as_deref())
     }
     fn granted_mana_with_layers(
         &self,
         id: CardId,
         layers: Option<&ability_evaluation::AbilityEvaluation>,
+        providers: Option<&characteristic_query::ContributorProviders>,
     ) -> Vec<ability_order::GrantedManaAbility> {
-        let mut grants = self.recipient_mana_grants_with_layers(id, layers);
+        let mut grants = self.recipient_mana_grants_with_layers(id, layers, providers);
         // Two independent grants each count as the other's required ability,
         // even when neither can produce a color or be tapped right now.
         if grants.len() == 1
@@ -2615,6 +2616,7 @@ pub(super) trait CharacteristicWorld {
         &self,
         id: CardId,
         layers: Option<&ability_evaluation::AbilityEvaluation>,
+        providers: Option<&characteristic_query::ContributorProviders>,
     ) -> Vec<ability_order::GrantedManaAbility> {
         // Animation grants only keywords. It cannot remove a provider's printed
         // ability or change a mana grant, so only removal needs layer-six order.
@@ -2666,8 +2668,7 @@ pub(super) trait CharacteristicWorld {
         // Preserve provider order, but only inspect attachments on this
         // incarnation. The same visit index serves all mana recipients.
         let target = self.reference(id);
-        let providers = self.contributor_providers();
-        let attachments = providers.as_ref().map_or_else(
+        let attachments = providers.map_or_else(
             || self.attachment_sources(),
             |index| index.attachments_for(target),
         );
@@ -2700,13 +2701,9 @@ pub(super) trait CharacteristicWorld {
                 }
             }
         }
-        let sources = providers.as_ref().map_or_else(
-            || self.static_sources(),
-            |index| legality_work::rows(&index.activations.tap_mana),
-        );
-        #[cfg(feature = "test-support")]
-        MANA_GRANT_PROVIDER_ROWS.set(MANA_GRANT_PROVIDER_ROWS.get().saturating_add(sources.len()));
-        for &source in sources {
+        let mut inspect = |source| {
+            #[cfg(feature = "test-support")]
+            MANA_GRANT_PROVIDER_ROWS.set(MANA_GRANT_PROVIDER_ROWS.get().saturating_add(1));
             let reference = self.reference(source);
             for group in self.object(source).card.static_ability_groups() {
                 if !entry_modes::group_enabled(self, reference, group) {
@@ -2723,6 +2720,15 @@ pub(super) trait CharacteristicWorld {
                         });
                     }
                 }
+            }
+        };
+        if let Some(index) = providers {
+            for &(_, source) in index.activations.taps_for(self, id).iter() {
+                inspect(source);
+            }
+        } else {
+            for &source in self.static_sources() {
+                inspect(source);
             }
         }
         result

@@ -3023,9 +3023,15 @@ pub(super) enum LayerSixRecipients {
 pub(super) fn grant_recipients(fragment: &StaticAbilityFragment) -> Option<LayerSixRecipients> {
     use StaticAbilityFragment::*;
     Some(match fragment {
-        ControlledCreatureSubtypeEntryTrigger { subtype, .. } => {
-            LayerSixRecipients::ControlledCreatureSubtype(subtype)
-        }
+        ControlledCreatureSubtypeEntryTrigger { subtype, .. }
+        | TapMana {
+            recipients:
+                crate::cards::ManaRecipients::ControlledKindAndSubtype {
+                    kinds: crate::cards::CREATURE_KIND,
+                    subtype,
+                },
+            ..
+        } => LayerSixRecipients::ControlledCreatureSubtype(subtype),
         KeywordGrant(grant) if grant.source_only() => LayerSixRecipients::Source,
         SourcePlusOnePlacedKeywords(..)
         | SourceCounterSubtype { .. }
@@ -3408,6 +3414,19 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
                         return None;
                     }
                     (production, sacrifice)
+                }
+                StaticAbilityFragment::TapMana {
+                    recipients:
+                        crate::cards::ManaRecipients::ControlledKindAndSubtype {
+                            kinds: crate::cards::CREATURE_KIND,
+                            subtype,
+                        },
+                    condition: None,
+                    production,
+                } if recipients == LayerSixRecipients::ControlledCreatureSubtype(subtype)
+                    && world.object(source.card).zone == Zone::Battlefield =>
+                {
+                    (production, false)
                 }
                 _ => (world.static_tap_mana(source, id, *fragment)?, false),
             };

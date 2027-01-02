@@ -222,7 +222,8 @@ pub(super) struct ActivationProviders {
     pub(super) prohibitions: Vec<CardId>,
     pub(super) turn_restrictions: Vec<CardId>,
     pub(super) mana_templates: Vec<CardId>,
-    pub(super) tap_mana: Vec<CardId>,
+    tap_mana: Vec<(usize, CardId)>,
+    creature_tap_mana: BTreeMap<(usize, &'static str), Vec<(usize, CardId)>>,
     pub(super) loyalty: Vec<CardId>,
     pub(super) spending: Vec<CardId>,
     pub(super) haste: Vec<CardId>,
@@ -244,7 +245,6 @@ impl ActivationProviders {
             | AttachedActivationsProhibited
             | EntryChosenPermanentActivationsProhibited => &mut self.prohibitions,
             StaticCastRestriction(mask) if mask & 2 != 0 => &mut self.turn_restrictions,
-            TapMana { .. } => &mut self.tap_mana,
             GrantOtherPlaneswalkersSourceLoyaltyAbilities => &mut self.loyalty,
             SpendManaAsAnyColor | SpendAnyColorForCreatureActivations => &mut self.spending,
             ActivateControlledCreaturesAsHaste => &mut self.haste,
@@ -261,6 +261,41 @@ impl ActivationProviders {
         if candidates.last() != Some(&source) {
             candidates.push(source);
         }
+    }
+
+    /// Merge only relevant lists, preserving registry order even for a
+    /// changeling that qualifies for several different subtype grants.
+    pub(super) fn taps_for(
+        &self,
+        world: &(impl CharacteristicWorld + ?Sized),
+        id: CardId,
+    ) -> std::borrow::Cow<'_, [(usize, CardId)]> {
+        use std::borrow::Cow;
+        let mut rows = Cow::Borrowed(legality_work::rows(&self.tap_mana));
+        if self.creature_tap_mana.is_empty()
+            || world.object(id).zone != Zone::Battlefield
+            || world.kinds(id) & crate::cards::CREATURE_KIND == 0
+        {
+            return rows;
+        }
+        let seat = world.object(id).controller.index();
+        let subtypes = world.subtypes(id);
+        for (&(controller, subtype), providers) in &self.creature_tap_mana {
+            legality_work::charge(1);
+            if seat != controller || !subtypes.has(world.definition(id), subtype) {
+                continue;
+            }
+            let providers = legality_work::rows(providers);
+            if rows.is_empty() {
+                rows = Cow::Borrowed(providers);
+            } else {
+                rows.to_mut().extend_from_slice(providers);
+            }
+        }
+        if let Cow::Owned(combined) = &mut rows {
+            linear::order(combined, |&(slot, _)| slot as u128);
+        }
+        rows
     }
 }
 
@@ -322,13 +357,23 @@ impl ContributorProviders {
         let mut protections = Vec::new();
         let mut protection_attachments: linear::IdMap<Vec<CardId>> = linear::IdMap::default();
         let mut activations = ActivationProviders::default();
-        for &source in world.static_sources() {
+        for (slot, &source) in world.static_sources().iter().enumerate() {
             let mut global = false;
             let mut attached = false;
+            let mut taps = None;
             let definition = world.definition(source);
             for fragment in definition.static_fragments() {
                 activations.record(source, definition, fragment);
                 match fragment {
+                    StaticAbilityFragment::TapMana { .. } => {
+                        // Mixed providers stay in the shared list exactly once.
+                        let recipients = ability_evaluation::grant_recipients(fragment);
+                        taps = match taps {
+                            None => recipients,
+                            _ if taps == recipients => taps,
+                            _ => Some(ability_evaluation::LayerSixRecipients::General),
+                        };
+                    }
                     StaticAbilityFragment::PlayerProtectionFromOpponents
                     | StaticAbilityFragment::PlayerProtectionFromChosenName
                     | StaticAbilityFragment::OtherControlledSubtypeProtection { .. } => {
@@ -340,6 +385,18 @@ impl ContributorProviders {
                     }
                     _ => {}
                 }
+            }
+            if let Some(recipients) = taps {
+                let candidates = match recipients {
+                    ability_evaluation::LayerSixRecipients::ControlledCreatureSubtype(subtype) => {
+                        activations
+                            .creature_tap_mana
+                            .entry((world.object(source).controller.index(), subtype))
+                            .or_default()
+                    }
+                    _ => &mut activations.tap_mana,
+                };
+                candidates.push((slot, source));
             }
             if global {
                 protections.push(source);
@@ -949,8 +1006,11 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
     }
 
     pub(super) fn mana_grants(&self, id: CardId) -> Vec<ability_order::GrantedManaAbility> {
-        self.world
-            .granted_mana_with_layers(id, self.evaluation.as_deref())
+        self.world.granted_mana_with_layers(
+            id,
+            self.evaluation.as_deref(),
+            Some(self.index_contributors()),
+        )
     }
     pub(super) fn visit_shared_mana_recipes(
         &self,
