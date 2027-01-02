@@ -2274,8 +2274,8 @@ impl Game {
             }
             self.finish_zone_events(&events, &[]);
         }
-        self.stage_token_creation(
-            item.controller,
+        self.stage_described_tokens(
+            item,
             token,
             1,
             false,

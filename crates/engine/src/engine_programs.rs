@@ -9671,8 +9671,8 @@ impl Game {
                     amount,
                     ability,
                 } => {
-                    self.stage_token_creation(
-                        item.controller,
+                    self.stage_described_tokens(
+                        &item,
                         token,
                         u128::from(amount),
                         false,
@@ -9727,8 +9727,8 @@ impl Game {
                     amount,
                     ability,
                 } => {
-                    self.stage_token_creation(
-                        item.controller,
+                    self.stage_described_tokens(
+                        &item,
                         token,
                         u128::from(amount),
                         false,
@@ -12298,7 +12298,7 @@ impl Game {
                 }
                 Instruction::CreateTokensForDestroyedCreatures(token)
                 | Instruction::CreateTokensForRememberedControllers(token) => {
-                    self.create_tokens_for_remembered_controllers(token);
+                    self.create_tokens_for_remembered_controllers(token, item.words());
                 }
                 Instruction::DestroyCreaturesWithoutKinds(excluded) => {
                     self.destroy_creatures_except(excluded, None);
@@ -15060,15 +15060,15 @@ impl Game {
                     } else {
                         replacements::TokenCompletion::None
                     };
-                    self.stage_token_creation(item.controller, token, 1, true, completion);
+                    self.stage_described_tokens(&item, token, 1, true, completion);
                 }
                 Instruction::CreateTokensBlockingEventAttacker { token, amount } => {
                     let completion = item.entering_object.map_or(
                         replacements::TokenCompletion::None,
                         replacements::TokenCompletion::Blocking,
                     );
-                    self.stage_token_creation(
-                        item.controller, token, self.item_amount(amount, &item), false, completion,
+                    self.stage_described_tokens(
+                        &item, token, self.item_amount(amount, &item), false, completion,
                     );
                 }
                 Instruction::CreateTokensAttacking {
@@ -15078,8 +15078,8 @@ impl Game {
                 } => {
                     let amount = self.item_amount(amount, &item);
                     let attacking = self.attacking_return_combat(item.controller);
-                    self.stage_token_creation(
-                        item.controller,
+                    self.stage_described_tokens(
+                        &item,
                         token,
                         amount,
                         tapped,
@@ -15102,8 +15102,8 @@ impl Game {
                 }
                 Instruction::CreateHastyTokensDestroyedAtEnd { token, amount } => {
                     let count = self.item_amount(amount, &item);
-                    self.stage_token_creation(
-                        item.controller,
+                    self.stage_described_tokens(
+                        &item,
                         token,
                         count,
                         false,
@@ -15127,8 +15127,8 @@ impl Game {
                     cleanup,
                 } => {
                     let amount = self.item_amount(amount, &item);
-                    self.stage_token_creation(
-                        item.controller,
+                    self.stage_described_tokens(
+                        &item,
                         token,
                         amount,
                         attacking,
@@ -15180,8 +15180,8 @@ impl Game {
                         instruction,
                         Instruction::CreateTokensWithPermanentKeywordsThenCleanup { .. }
                     );
-                    self.stage_token_creation(
-                        item.controller,
+                    self.stage_described_tokens(
+                        &item,
                         token,
                         self.item_amount(amount, &item),
                         false,
@@ -16581,8 +16581,8 @@ impl Game {
                             amount: counters,
                         }
                     };
-                    self.stage_token_creation(
-                        item.controller,
+                    self.stage_described_tokens(
+                        &item,
                         token,
                         u128::from(amount),
                         false,
@@ -16595,8 +16595,8 @@ impl Game {
                     kind,
                     counters,
                 } => {
-                    self.stage_token_creation(
-                        item.controller,
+                    self.stage_described_tokens(
+                        &item,
                         token,
                         u128::from(amount),
                         false,
@@ -16618,8 +16618,8 @@ impl Game {
                     } else {
                         replacements::TokenCompletion::None
                     };
-                    self.stage_token_creation(
-                        item.controller,
+                    self.stage_described_tokens(
+                        &item,
                         token,
                         u128::from(amount),
                         false,
@@ -18999,8 +18999,8 @@ impl Game {
                     keywords,
                 } => {
                     let amount = self.item_amount(amount, &item);
-                    self.stage_token_creation(
-                        item.controller,
+                    self.stage_described_tokens(
+                        &item,
                         token,
                         amount,
                         false,
@@ -19216,8 +19216,8 @@ impl Game {
                     if amount == 0 {
                         self.register_created_token_departure(&item, ability, Vec::new());
                     } else {
-                        self.stage_token_creation(
-                            item.controller,
+                        self.stage_described_tokens(
+                            &item,
                             token,
                             amount,
                             false,
@@ -19243,8 +19243,8 @@ impl Game {
                         .as_mut()
                         .ok_or("active resolution")?
                         .remembered_objects = None;
-                    self.stage_token_creation(
-                        item.controller,
+                    self.stage_described_tokens(
+                        &item,
                         token,
                         amount,
                         tapped,
@@ -19301,7 +19301,7 @@ impl Game {
                             },
                             _ => replacements::TokenCompletion::None,
                         };
-                        self.stage_token_creation(item.controller, token, 1, false, completion);
+                        self.stage_described_tokens(&item, token, 1, false, completion);
                     }
                 }
                 Instruction::PutLandCards { maximum, tapped } => {
@@ -19560,8 +19560,8 @@ impl Game {
                     self.resolve_role(&item, token, subject);
                 }
                 Instruction::CreateTokensThenMayAttachSource { token, amount } => {
-                    self.stage_token_creation(
-                        item.controller,
+                    self.stage_described_tokens(
+                        &item,
                         token,
                         u128::from(amount),
                         false,
@@ -19573,8 +19573,8 @@ impl Game {
                     );
                 }
                 Instruction::JobSelect { token } => {
-                    self.stage_token_creation(
-                        item.controller,
+                    self.stage_described_tokens(
+                        &item,
                         token,
                         1,
                         false,
@@ -19604,8 +19604,8 @@ impl Game {
                     );
                 }
                 Instruction::CreateEquipmentForSource { token, amount } => {
-                    self.stage_token_creation(
-                        item.controller,
+                    self.stage_described_tokens(
+                        &item,
                         token,
                         u128::from(amount),
                         false,
@@ -19617,8 +19617,8 @@ impl Game {
                     );
                 }
                 Instruction::CreateTokenThenCounterOtherWizards { token } => {
-                    self.stage_token_creation(
-                        item.controller,
+                    self.stage_described_tokens(
+                        &item,
                         token,
                         1,
                         false,
@@ -19626,8 +19626,8 @@ impl Game {
                     );
                 }
                 Instruction::CreateTokensThenSuspect { token, amount } => {
-                    self.stage_token_creation(
-                        item.controller,
+                    self.stage_described_tokens(
+                        &item,
                         token,
                         u128::from(amount),
                         false,
@@ -19635,8 +19635,8 @@ impl Game {
                     );
                 }
                 Instruction::CreateTokensAttackThisCombat { token, amount } => {
-                    self.stage_token_creation(
-                        item.controller,
+                    self.stage_described_tokens(
+                        &item,
                         token,
                         u128::from(amount),
                         false,
@@ -19649,8 +19649,8 @@ impl Game {
                     keywords,
                 } => {
                     let source = item.source.ok_or("token creation has a source")?.object;
-                    self.stage_token_creation(
-                        item.controller,
+                    self.stage_described_tokens(
+                        &item,
                         token,
                         u128::from(amount),
                         false,

@@ -7009,6 +7009,32 @@ impl Game {
         });
     }
 
+    /// Explicit token descriptions on abilities use the source's words.
+    /// Implicit tokens from keyword actions keep their defined characteristics.
+    pub(super) fn stage_described_tokens(
+        &mut self,
+        item: &SpellView,
+        token: Card,
+        amount: u128,
+        tapped: bool,
+        completion: TokenCompletion,
+    ) {
+        if amount == 0 {
+            return;
+        }
+        if let Some(recipe) = item.words().token_recipe(token) {
+            self.stage_copy_token_batch(TokenBatch::copy(
+                item.controller,
+                recipe,
+                amount,
+                tapped,
+                completion,
+            ));
+        } else {
+            self.stage_token_creation(item.controller, token, amount, tapped, completion);
+        }
+    }
+
     pub(super) fn stage_token_creation(
         &mut self,
         player: Player,

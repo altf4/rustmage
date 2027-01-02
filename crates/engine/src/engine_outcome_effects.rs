@@ -597,7 +597,11 @@ impl Game {
             })
     }
 
-    pub(super) fn create_tokens_for_remembered_controllers(&mut self, token: Card) {
+    pub(super) fn create_tokens_for_remembered_controllers(
+        &mut self,
+        token: Card,
+        words: TextChanges,
+    ) {
         let counts = self.take_remembered_controller_counts();
         self.stage_simultaneous_token_groups(
             [self.state.active, self.state.active.other()].map(|player| {
@@ -610,7 +614,7 @@ impl Game {
                     },
                 )
             }),
-            None,
+            words.token_recipe(token),
         );
     }
 
