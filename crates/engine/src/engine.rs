@@ -10852,7 +10852,15 @@ impl Game {
                 self.cast_during_resolution_with_cost(actor, object, face, None)
             }
             Action::CastFreeDuringResolution { object, face } => {
-                self.cast_during_resolution_with_cost(actor, object, face, Some(CastMethod::Free))
+                // The hand action also carries fixed-cost offers such as miracle.
+                // Only a separate free option alongside a paid cast overrides
+                // the method already priced by the resolution offer.
+                let method = self
+                    .state
+                    .resolution_free_casts
+                    .as_ref()
+                    .and_then(|offer| offer.paid.is_some().then_some(CastMethod::Free));
+                self.cast_during_resolution_with_cost(actor, object, face, method)
             }
             Action::AnnounceLinkedFree {
                 card,
