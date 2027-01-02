@@ -28,6 +28,7 @@ fn a_blocker_checks_the_attackers_power_only_at_declaration() {
     let two = put(&mut game, p, "Bear Cub", Zone::Battlefield);
     let three = put(&mut game, p, "Hill Giant", Zone::Battlefield);
     let shrink = put(&mut game, p, "Wring Flesh", Zone::Hand);
+    let swamp = put(&mut game, p, "Swamp", Zone::Battlefield);
     game.state.step = Step::Attackers;
     game.state.pending = Pending::Attackers;
     for card in [negative, zero, two, three] {
@@ -60,6 +61,8 @@ fn a_blocker_checks_the_attackers_power_only_at_declaration() {
 
     branch(&mut game, block(three));
     act(&mut game, Action::FinishBlockers);
+    assert_eq!(game.actor(), Some(p));
+    act(&mut game, Action::TapMana { card: swamp });
     cast(&mut game, shrink, Some(Target::Card(three)));
     settle(&mut game);
     assert_eq!(stats(&game, three), (0, 2));
