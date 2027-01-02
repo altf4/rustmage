@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "882916d0a289482672c0197a39f27ec775d5e807c47b61bd23420b6966e7d1df",
+  "catalogue_version": "d804ed3b74822c721ae6074af6be9079108e7c09c5dfd10cd1bca8000a437200",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 18594,
+  "implemented_total": 18620,
   "token_definitions": 499,
   "emblem_definitions": 72,
   "adventure_definitions": 116,
@@ -148890,16 +148890,16 @@
     {
       "name": "Ascended Lawmage",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dgm/ascended_lawmage.rs",
       "set": "dgm"
     },
     {
       "name": "Battering Krasis",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dgm/battering_krasis.rs",
       "set": "dgm"
     },
@@ -148930,8 +148930,8 @@
     {
       "name": "Blood Baron of Vizkopa",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dgm/blood_baron_of_vizkopa.rs",
       "set": "dgm"
     },
@@ -149050,8 +149050,8 @@
     {
       "name": "Exava, Rakdos Blood Witch",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dgm/exava_rakdos_blood_witch.rs",
       "set": "dgm"
     },
@@ -149066,8 +149066,8 @@
     {
       "name": "Feral Animist",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dgm/feral_animist.rs",
       "set": "dgm"
     },
@@ -149082,8 +149082,8 @@
     {
       "name": "Fluxcharger",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dgm/fluxcharger.rs",
       "set": "dgm"
     },
@@ -149162,8 +149162,8 @@
     {
       "name": "Korozda Gorgon",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dgm/korozda_gorgon.rs",
       "set": "dgm"
     },
@@ -149210,8 +149210,8 @@
     {
       "name": "Maw of the Obzedat",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dgm/maw_of_the_obzedat.rs",
       "set": "dgm"
     },
@@ -149234,16 +149234,16 @@
     {
       "name": "Mirko Vosk, Mind Drinker",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dgm/mirko_vosk_mind_drinker.rs",
       "set": "dgm"
     },
     {
       "name": "Morgue Burst",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dgm/morgue_burst.rs",
       "set": "dgm"
     },
@@ -149258,8 +149258,8 @@
     {
       "name": "Obzedat's Aid",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dgm/obzedat_s_aid.rs",
       "set": "dgm"
     },
@@ -149274,8 +149274,8 @@
     {
       "name": "Pontiff of Blight",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dgm/pontiff_of_blight.rs",
       "set": "dgm"
     },
@@ -149290,8 +149290,8 @@
     {
       "name": "Profit // Loss",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dgm/profit_loss.rs",
       "set": "dgm"
     },
@@ -149306,16 +149306,16 @@
     {
       "name": "Protect // Serve",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dgm/protect_serve.rs",
       "set": "dgm"
     },
     {
       "name": "Putrefy",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dgm/putrefy.rs",
       "set": "dgm"
     },
@@ -149330,8 +149330,8 @@
     {
       "name": "Rakdos Drake",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dgm/rakdos_drake.rs",
       "set": "dgm"
     },
@@ -149346,8 +149346,8 @@
     {
       "name": "Ready // Willing",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dgm/ready_willing.rs",
       "set": "dgm"
     },
@@ -149370,8 +149370,8 @@
     {
       "name": "Renegade Krasis",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dgm/renegade_krasis.rs",
       "set": "dgm"
     },
@@ -149394,8 +149394,8 @@
     {
       "name": "Rot Farm Skeleton",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dgm/rot_farm_skeleton.rs",
       "set": "dgm"
     },
@@ -149458,8 +149458,8 @@
     {
       "name": "Sinister Possession",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dgm/sinister_possession.rs",
       "set": "dgm"
     },
@@ -149514,8 +149514,8 @@
     {
       "name": "Toil // Trouble",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dgm/toil_trouble.rs",
       "set": "dgm"
     },
@@ -149538,16 +149538,16 @@
     {
       "name": "Turn // Burn",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dgm/turn_burn.rs",
       "set": "dgm"
     },
     {
       "name": "Varolz, the Scar-Striped",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dgm/varolz_the_scar_striped.rs",
       "set": "dgm"
     },
@@ -149578,16 +149578,16 @@
     {
       "name": "Warleader's Helix",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dgm/warleader_s_helix.rs",
       "set": "dgm"
     },
     {
       "name": "Warped Physique",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dgm/warped_physique.rs",
       "set": "dgm"
     },
@@ -149602,8 +149602,8 @@
     {
       "name": "Wear // Tear",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dgm/wear_tear.rs",
       "set": "dgm"
     },
