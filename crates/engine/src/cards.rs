@@ -1177,6 +1177,9 @@ impl TargetSpec {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum TargetPlan {
     Single(TargetSpec),
+    /// A mandatory single target selected uniformly at announcement.
+    /// Copies inherit the resulting ordinary public binding.
+    Random(TargetRule),
     Groups(&'static [TargetSpec]),
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -1243,6 +1246,7 @@ impl TargetPlan {
         }
         match self {
             Self::Single(spec) => reads(spec.rule, &mut visit),
+            Self::Random(rule) => reads(rule, &mut visit),
             Self::Groups(groups) => groups.iter().any(|spec| reads(spec.rule, &mut visit)),
         }
     }
@@ -1259,18 +1263,21 @@ impl TargetPlan {
     pub fn group(self, index: u16) -> Option<TargetSpec> {
         match self {
             Self::Single(spec) => (index == 0).then_some(spec),
+            Self::Random(rule) => (index == 0).then(|| TargetSpec::one(rule)),
             Self::Groups(groups) => groups.get(usize::from(index)).copied(),
         }
     }
     pub fn single(self) -> Option<TargetSpec> {
         match self {
             Self::Single(spec) => Some(spec),
+            Self::Random(rule) => Some(TargetSpec::one(rule)),
             _ => None,
         }
     }
     pub fn has_targets(self) -> bool {
         match self {
             Self::Single(spec) => spec.max > 0,
+            Self::Random(_) => true,
             Self::Groups(groups) => groups.iter().any(|spec| spec.max > 0),
         }
     }

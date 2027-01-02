@@ -47,6 +47,9 @@ impl Game {
     ) -> bool {
         let targeted = |plan: TargetPlan| match plan {
             TargetPlan::Single(spec) => targeting::can_target_opposing_permanent(spec),
+            TargetPlan::Random(rule) => {
+                targeting::can_target_opposing_permanent(TargetSpec::one(rule))
+            }
             TargetPlan::Groups(groups) => groups
                 .iter()
                 .copied()

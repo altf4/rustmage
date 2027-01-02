@@ -2261,6 +2261,7 @@ impl SpellView {
         let needs = |spec: TargetSpec| spec.rule.group_constraint().is_some_and(&matches);
         self.program().is_some_and(|(plan, _)| match plan {
             TargetPlan::Single(spec) => needs(spec),
+            TargetPlan::Random(rule) => needs(TargetSpec::one(rule)),
             TargetPlan::Groups(groups) => groups.iter().copied().any(needs),
         })
     }

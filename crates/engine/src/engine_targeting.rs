@@ -2733,6 +2733,7 @@ impl Game {
         };
         match plan {
             TargetPlan::Single(spec) => available(spec),
+            TargetPlan::Random(rule) => available(TargetSpec::one(rule)),
             TargetPlan::Groups(groups)
                 if groups.first().is_some_and(|spec| {
                     spec.rule.group_constraint() == Some(TargetGroupConstraint::DistinctOccurrences)
@@ -3866,6 +3867,21 @@ impl Game {
         self.advance_target_groups();
     }
 
+    /// Use the same source, protection, zone and target checks as the player
+    /// menu. Only a committed announcement may advance the random stream.
+    fn sample_legal_target(&mut self, item: &SpellView, rule: TargetRule) -> Option<Target> {
+        let mut candidates = Vec::new();
+        self.visit_item_targets(item, rule, |target| {
+            candidates.push(target);
+            false
+        });
+        match candidates.len() {
+            0 => None,
+            1 => Some(candidates[0]),
+            count => Some(candidates[self.state.rng.below(count as u64) as usize]),
+        }
+    }
+
     fn advance_target_groups(&mut self) {
         loop {
             let announcement = self.state.active_announcement();
@@ -3877,6 +3893,15 @@ impl Game {
             if let Some(required) = self.exact_x_targets(item, announcement.group) {
                 assert_eq!(spec.min, 0, "exact X has an explicit dynamic minimum");
                 spec.max = required;
+            }
+            if let TargetPlan::Random(rule) = announcement.plan {
+                let item = item.clone();
+                let target = self
+                    .sample_legal_target(&item, rule)
+                    .or_rollback("random target for a legal announcement");
+                self.state.active_announcement_mut().spec = spec;
+                self.bind_announced_target(target, None);
+                return;
             }
             if spec.max > 0 && self.visit_item_targets(item, spec.rule, |_| true) {
                 let player = item.controller;
@@ -6155,6 +6180,22 @@ impl Game {
             return false;
         }
         let plan = self.target_spec(&item);
+        if trigger
+            && !needs_mode
+            && let TargetPlan::Random(rule) = plan
+        {
+            // Like an untargeted trigger this needs no controller decision.
+            // Keep the trigger-order loop iterative even for a large batch.
+            if let Some(target) = self.sample_legal_target(&item, rule) {
+                let binding = self.bind_target(target);
+                self.target_becomes_bound(&item, binding);
+                item.targets.push(binding);
+                self.capture_division(&mut item);
+                self.capture_transform_stack_serial(&mut item);
+                self.push_stack_item(item);
+            }
+            return false;
+        }
         if !self.item_targets_available(&item, plan) {
             assert!(
                 trigger,
@@ -6166,6 +6207,7 @@ impl Game {
         }
         let has_choice = needs_mode
             || match plan {
+                TargetPlan::Random(_) => true,
                 TargetPlan::Single(spec) => {
                     spec.max > 0 && self.visit_item_targets(&item, spec.rule, |_| true)
                 }

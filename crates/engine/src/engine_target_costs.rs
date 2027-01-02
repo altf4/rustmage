@@ -723,6 +723,7 @@ impl Game {
         }
         let has_target = |plan: TargetPlan| match plan {
             TargetPlan::Single(spec) => spec.rule != TargetRule::None,
+            TargetPlan::Random(rule) => rule != TargetRule::None,
             TargetPlan::Groups(groups) => groups.iter().any(|spec| spec.rule != TargetRule::None),
         };
         let can_target = match card.effect() {

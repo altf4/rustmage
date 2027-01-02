@@ -1091,8 +1091,10 @@ impl Game {
                             return true;
                         }
                     }
-                    // A direct action cannot declare an alternative payment route.
-                    if zero_cycling_mana
+                    // A direct action cannot let a player specify a random
+                    // target or declare an alternative payment route.
+                    if matches!(ability.targets, TargetPlan::Random(_))
+                        || zero_cycling_mana
                         || ability.has_phyrexian_activation_cost()
                         || object.card.activation_snow_cost(index as u16) != 0
                         || ability.equip_discard_alternative()

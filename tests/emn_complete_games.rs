@@ -101,6 +101,7 @@ fn target_groups(card: Card, mode: u16) -> usize {
         .map_or(0, |choice| match choice.targets {
             TargetPlan::Groups(groups) => groups.iter().filter(|rule| rule.max != 0).count(),
             TargetPlan::Single(group) => usize::from(group.max != 0),
+            TargetPlan::Random(_) => 1,
         })
 }
 
