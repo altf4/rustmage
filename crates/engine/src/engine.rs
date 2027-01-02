@@ -4862,7 +4862,11 @@ pub struct Observation {
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub must_attack_this_combat: Vec<ObjectRef>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub cannot_attack_this_combat: Vec<ObjectRef>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
     pub cannot_block_this_combat: Vec<ObjectRef>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub no_combat_damage_assignment: Vec<ObjectRef>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub must_attack_next_combat: Vec<ObjectRef>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -16581,8 +16585,7 @@ impl Game {
                 self.finish_declared_block_combat();
                 self.end_player_control_combat();
                 if let Some(rules) = &mut self.state.combat_rules {
-                    rules.must_attack_this_combat.clear();
-                    rules.cannot_block_this_combat.clear();
+                    rules.clear_combat_restrictions();
                     rules.creature_requirements.retain(|row| {
                         row.duration == crate::cards::CombatRequirementDuration::ThisTurn
                     });
@@ -16650,8 +16653,7 @@ impl Game {
             rules.blocker_keyword_requirements.clear();
             rules.blocker_restrictions.clear();
             rules.controlled_creatures_unblockable = [false; 2];
-            rules.must_attack_this_combat.clear();
-            rules.cannot_block_this_combat.clear();
+            rules.clear_combat_restrictions();
             rules.clear_phase_schedule();
             rules.attack_without_defender.clear();
             rules.player_attack_prohibitions = [0; 2];
@@ -17371,15 +17373,6 @@ impl Game {
             .collect()
     }
 
-    fn assigns_this_step(&self, id: CardId) -> bool {
-        if self.state.step == Step::FirstStrikeDamage {
-            self.state.first_strikers.contains(&id)
-        } else {
-            !self.state.first_strikers.contains(&id)
-                || self.keywords(id).contains(Keywords::DOUBLE_STRIKE)
-        }
-    }
-
     #[cfg(feature = "test-support")]
     fn lethal_assignment(&self, source: DamageSource, blocker: CardId) -> i128 {
         self.lethal_damage_to_creature(blocker, source.keywords.contains(Keywords::DEATHTOUCH))
@@ -17586,13 +17579,31 @@ impl Game {
                 attacked_walkers.insert(reference.card);
             }
         }
+        // Restrictions on assignment apply in both damage steps, independently
+        // of first strike, damage prevention and newly granted abilities.
+        let first = linear::IdSet::cards(&self.state.first_strikers);
+        let excluded = self
+            .state
+            .combat_rules
+            .as_ref()
+            .map_or_else(linear::IdSet::default, |rules| {
+                linear::IdSet::objects(&rules.no_combat_damage_assignment)
+            });
+        let assigns = |game: &Game, id: CardId| {
+            !excluded.contains(linear::identity(Some(game.object_ref(id))))
+                && if game.state.step == Step::FirstStrikeDamage {
+                    first.contains(id)
+                } else {
+                    !first.contains(id) || game.keywords(id).contains(Keywords::DOUBLE_STRIKE)
+                }
+        };
         // Choices are consumed from the end. The turn player must finish
         // assigning before the other player makes any allocations (CR 510.1).
         for &blocker in self.state.blocking.iter().rev() {
             let Some(opponents) = attackers_by_blocker.get(u128::from(blocker)) else {
                 continue;
             };
-            if opponents.len() < 2 || !self.assigns_this_step(blocker) {
+            if opponents.len() < 2 || !assigns(self, blocker) {
                 continue;
             }
             let source = self.damage_source(blocker);
@@ -17623,14 +17634,14 @@ impl Game {
                 if attackers_by_blocker
                     .get(u128::from(blocker))
                     .is_some_and(|opponents| opponents.len() == 1)
-                    && self.assigns_this_step(blocker)
+                    && assigns(self, blocker)
                 {
                     let source = self.damage_source(blocker);
                     let amount = self.combat_assignment_amount(blocker, source.keywords);
                     self.queue_hit(source, Target::Card(attacker.card), amount, true);
                 }
             }
-            if !self.assigns_this_step(attacker.card) {
+            if !assigns(self, attacker.card) {
                 continue;
             }
             let source = self.damage_source(attacker.card);
@@ -18410,6 +18421,22 @@ impl Game {
             must_attack_this_combat: s.combat_rules.as_ref().map_or_else(Vec::new, |rules| {
                 rules
                     .must_attack_this_combat
+                    .iter()
+                    .copied()
+                    .filter(|r| self.on_battlefield(r.card) && self.object_ref(r.card) == *r)
+                    .collect()
+            }),
+            cannot_attack_this_combat: s.combat_rules.as_ref().map_or_else(Vec::new, |rules| {
+                rules
+                    .cannot_attack_this_combat
+                    .iter()
+                    .copied()
+                    .filter(|r| self.on_battlefield(r.card) && self.object_ref(r.card) == *r)
+                    .collect()
+            }),
+            no_combat_damage_assignment: s.combat_rules.as_ref().map_or_else(Vec::new, |rules| {
+                rules
+                    .no_combat_damage_assignment
                     .iter()
                     .copied()
                     .filter(|r| self.on_battlefield(r.card) && self.object_ref(r.card) == *r)

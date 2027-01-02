@@ -82,12 +82,8 @@ impl Game {
         }) {
             return;
         }
-        // A creature can be assigned to more than one attacker in the same
-        // declaration. Record one event for that exact blocker.
-        for (index, &id) in declared.iter().enumerate() {
-            if declared[..index].contains(&id) {
-                continue;
-            }
+        // selected_blockers already retained the first occurrence of each blocker.
+        for &id in legality_work::rows(declared) {
             let blocker = self.object_ref(id);
             let controller = self.state.objects[id as usize].controller;
             self.queue_matching_turn_callbacks(Some(blocker), Some(controller), |row| {

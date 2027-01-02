@@ -2165,6 +2165,8 @@ impl Game {
                     | TriggerCondition::SelfBecomesBlockedByCreatureWithColor(_)
                     | TriggerCondition::SelfBecomesBlocked
                     | TriggerCondition::SelfAttacksAndIsUnblocked
+                    | TriggerCondition::SelfAttacksPlayerAndIsUnblocked
+                    | TriggerCondition::AnyCreatureBlocks
                     | TriggerCondition::CreatureExertedByYou
                     | TriggerCondition::AttackExerted
                     | TriggerCondition::SourceOrEquippedCreatureBecomesBlocked
@@ -5300,33 +5302,37 @@ impl Game {
             .collect();
         for source in observers {
             for (index, ability) in source.trigger_templates() {
-                if ability.condition.event() != TriggerCondition::ControlledCreatureAttacksOrBlocks
-                {
-                    continue;
-                }
-                for (position, &id) in declared.iter().enumerate() {
-                    if !declared[..position].contains(&id)
-                        && self.on_battlefield(id)
-                        && self.state.objects[id as usize].controller == source.controller
+                let any = match ability.condition.event() {
+                    TriggerCondition::AnyCreatureBlocks => true,
+                    TriggerCondition::ControlledCreatureAttacksOrBlocks => false,
+                    _ => continue,
+                };
+                // selected_blockers retains the declaration order and emits each
+                // creature once, even when it covers several attackers.
+                for &id in legality_work::rows(declared) {
+                    if self.on_battlefield(id)
+                        && (any || self.state.objects[id as usize].controller == source.controller)
                         && self.queue_trigger(&source, index)
                     {
                         let object = self.object_ref(id);
-                        self.state.pending_trigger_mut().entering_object = Some(object);
+                        if any {
+                            self.bind_combatant_controller(object);
+                        } else {
+                            self.state.pending_trigger_mut().entering_object = Some(object);
+                        }
                     }
                 }
             }
         }
-        for (index, &id) in declared.iter().enumerate() {
-            if declared[..index].contains(&id)
-                || !self.has_trigger(id, |ability| {
-                    matches!(
-                        ability.condition.event(),
-                        TriggerCondition::SelfAttacksOrBlocks
-                            | TriggerCondition::SelfBlocks
-                            | TriggerCondition::SelfBlocksCreatureWithKeyword(_)
-                    )
-                })
-            {
+        for &id in legality_work::rows(declared) {
+            if !self.has_trigger(id, |ability| {
+                matches!(
+                    ability.condition.event(),
+                    TriggerCondition::SelfAttacksOrBlocks
+                        | TriggerCondition::SelfBlocks
+                        | TriggerCondition::SelfBlocksCreatureWithKeyword(_)
+                )
+            }) {
                 continue;
             }
             let source = self.object_view(id);
@@ -5628,27 +5634,32 @@ impl Game {
     }
 
     pub(super) fn unblocked_declaration_triggers(&mut self, defender: Player) {
-        let observes = |ability: &crate::cards::TriggeredAbility| {
+        let observes = |ability: &crate::cards::TriggeredAbility, player: bool| {
             !ability.condition.is_granted()
-                && ability.condition.event() == TriggerCondition::SelfAttacksAndIsUnblocked
+                && match ability.condition.event() {
+                    TriggerCondition::SelfAttacksAndIsUnblocked => true,
+                    TriggerCondition::SelfAttacksPlayerAndIsUnblocked => player,
+                    _ => false,
+                }
         };
         let sources: Vec<_> = ability_evaluation::during_visit(self, || {
             self.state
                 .attackers
                 .iter()
-                .filter(|attack| {
-                    !attack.blocked
+                .filter_map(|attack| {
+                    let player = attack.defender == Some(CombatDefender::Player(defender));
+                    (!attack.blocked
                         && self.on_battlefield(attack.card)
-                        && self.has_trigger(attack.card, observes)
-                        && self.is_creature(attack.card)
+                        && self.has_trigger(attack.card, |ability| observes(ability, player))
+                        && self.is_creature(attack.card))
+                    .then(|| (self.object_view(attack.card), player))
                 })
-                .map(|attack| self.object_view(attack.card))
                 .collect()
         });
-        for source in sources {
+        for (source, player) in sources {
             for (index, ability) in source.trigger_templates() {
                 // This event comes from finishing blockers, not declaring attackers.
-                if observes(ability) && self.queue_trigger(&source, index) {
+                if observes(ability, player) && self.queue_trigger(&source, index) {
                     let packet = self.state.pending_trigger_mut();
                     packet.event_player = Some(defender);
                     packet.refer_objects([source.reference]);
@@ -5842,6 +5853,19 @@ impl Game {
         false
     }
 
+    fn bind_combatant_controller(&mut self, object: ObjectRef) {
+        let controller = self.state.objects[object.card as usize].controller;
+        self.state
+            .pending_trigger_mut()
+            .set_event_object(EventObjectView {
+                object,
+                facts: EventObjectFacts::Controller(controller),
+                semantic_objects: None,
+                conniver_creature: None,
+                subtype_lki: None,
+            });
+    }
+
     /// Completed declaration; one historical event per distinct blocking creature.
     pub(super) fn opponent_blocker_triggers(&mut self, actor: Player, declared: &[CardId]) {
         let sources: Vec<_> = self
@@ -5850,7 +5874,11 @@ impl Game {
             .iter()
             .copied()
             .filter(|&id| {
-                self.on_battlefield(id) && self.state.objects[id as usize].controller != actor
+                self.on_battlefield(id)
+                    && self.state.objects[id as usize].controller != actor
+                    && self.has_trigger(id, |ability| {
+                        ability.condition.event() == TriggerCondition::OpponentCreatureBlocksSmall
+                    })
             })
             .map(|id| self.object_view(id))
             .collect();
@@ -5876,15 +5904,7 @@ impl Game {
                     if ability.condition.event() == TriggerCondition::OpponentCreatureBlocksSmall
                         && self.queue_trigger(source, index)
                     {
-                        self.state
-                            .pending_trigger_mut()
-                            .set_event_object(EventObjectView {
-                                object,
-                                facts: EventObjectFacts::Controller(actor),
-                                semantic_objects: None,
-                                conniver_creature: None,
-                                subtype_lki: None,
-                            });
+                        self.bind_combatant_controller(object);
                     }
                 }
             }
@@ -5993,9 +6013,22 @@ impl Game {
                 {
                     event.defender = (!blocking).then_some(actor.other());
                     let event = Some(Box::new(event));
-                    if blocking {
-                        self.queue_trigger_from(source, index, event);
-                    } else if self.queue_attack_trigger_from(source, index, event) {
+                    let queued = if blocking {
+                        self.queue_trigger_from(source, index, event)
+                    } else {
+                        self.queue_attack_trigger_from(source, index, event)
+                    };
+                    if !queued {
+                        continue;
+                    }
+                    if ability.program.iter().any(|instruction| {
+                        matches!(
+                            instruction,
+                            Instruction::LoseLife(PlayerSet::EventObjectController, _)
+                        )
+                    }) {
+                        self.bind_combatant_controller(recipient);
+                    } else if !blocking {
                         if ability.program.iter().any(|instruction| {
                             matches!(
                                 instruction,
@@ -16156,7 +16189,13 @@ impl Game {
                     self.prohibit_attacks_this_turn(&item, players);
                 }
                 Instruction::ProhibitBlocksThisCombat(subject) => {
-                    self.prohibit_subject_blocks_this_combat(&item, subject);
+                    self.restrict_subjects_this_combat(&item, subject, |rules| &mut rules.cannot_block_this_combat);
+                }
+                Instruction::ProhibitAttacksThisCombat(subject) => {
+                    self.restrict_subjects_this_combat(&item, subject, |rules| &mut rules.cannot_attack_this_combat);
+                }
+                Instruction::AssignNoCombatDamageThisCombat(subject) => {
+                    self.restrict_subjects_this_combat(&item, subject, |rules| &mut rules.no_combat_damage_assignment);
                 }
                 Instruction::OnlyBlockedBySubtypeThisTurn { subject, subtype } => {
                     self.require_blocker_subtype(&item, subject, subtype);

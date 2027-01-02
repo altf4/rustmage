@@ -419,6 +419,7 @@ impl Game {
                     | TriggerCondition::ControlledCreatureAttacksWithPowerAtMost(_)
                     | TriggerCondition::ControlledCreatureAttacksWithCounter(_)
                     | TriggerCondition::ControlledCreatureAttacksPlayerAlone
+                    | TriggerCondition::AnyCreatureBlocks
                     | TriggerCondition::OpponentCreatureBlocksSmall
                     | TriggerCondition::SourceOrEquippedCreatureBecomesBlocked
                     | TriggerCondition::EquippedCreatureBecomesBlocked
@@ -884,6 +885,7 @@ impl Game {
                 | F::OtherControlledSubtypeAttacksEachCombat(_)
                 | F::ControlledCreaturesAttackEachCombat
                 | F::CantAttackAlone
+                | F::CanAttackOnlyAlone
                 | F::AttackRequiresDefenderEnchantment
                 | F::AttackRequiresDefenderLandType(_)
                 | F::CannotAttackDuringExtraTurns

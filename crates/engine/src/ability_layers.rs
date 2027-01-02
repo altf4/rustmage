@@ -1568,6 +1568,8 @@ pub enum StaticAbilityFragment {
     CombatRestriction(CombatRestriction),
     /// The source cannot be the sole declared attacker; blocking is unrestricted.
     CantAttackAlone,
+    /// This source may be the only creature declared attacking.
+    CanAttackOnlyAlone,
     /// The defending player must control an enchantment or an enchanted permanent.
     AttackRequiresDefenderEnchantment,
     /// The defending player must control a land of this basic land type.

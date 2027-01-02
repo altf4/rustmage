@@ -11096,6 +11096,10 @@ pub enum Instruction {
     },
     /// Exact resolved subjects cannot be declared as blockers for the rest of this combat.
     ProhibitBlocksThisCombat(Subject),
+    /// Exact resolved subjects cannot be declared as attackers this combat.
+    ProhibitAttacksThisCombat(Subject),
+    /// Skip assignment in each remaining damage step, before any prevention.
+    AssignNoCombatDamageThisCombat(Subject),
     /// The exact creatures can be blocked only by creatures with these abilities until cleanup.
     RequireArtifactOrColorBlockersThisTurn {
         subject: Subject,
@@ -15999,6 +16003,8 @@ pub enum TriggerCondition {
     },
     /// One packet for each controlled creature declared attacking or blocking.
     ControlledCreatureAttacksOrBlocks,
+    /// Once per distinct declared blocker, regardless of its controller.
+    AnyCreatureBlocks,
     /// Schedule-only ability that triggers only while a card from its exact cohort remains exiled.
     DelayedStepIfAnyExiledCards,
     /// The controller completed a positive scry, independently of cards bottomed.
@@ -16807,6 +16813,8 @@ pub enum TriggerCondition {
     SelfBecomesBlocked,
     /// This exact creature is still attacking when blockers finish and is unblocked.
     SelfAttacksAndIsUnblocked,
+    /// At the end of declaring blockers, this unblocked creature attacks a player.
+    SelfAttacksPlayerAndIsUnblocked,
     /// This player actually exerted a permanent that was a creature at payment.
     CreatureExertedByYou,
     /// The optional exert cost linked to this printed attack ability was paid.

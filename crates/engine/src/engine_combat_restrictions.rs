@@ -19,6 +19,8 @@ pub(super) struct StaticCombatRequirements {
     defending_creatures: Vec<CardId>,
     company: linear::IdSet,
     needs_company: [bool; 2],
+    only_alone: linear::IdSet,
+    has_only_alone: [bool; 2],
     required_types: [std::collections::BTreeSet<&'static str>; 2],
     needs_enchantment: linear::IdSet,
     defender_qualifies: [bool; 2],
@@ -77,6 +79,7 @@ impl StaticCombatRequirements {
                             | F::MustBeBlockedByEachDefenderOrNone
                             | F::AttachedCreatureCantAttackAlone
                             | F::CantAttackAlone
+                            | F::CanAttackOnlyAlone
                             | F::AttackRequiresDefenderEnchantment
                             | F::AttackRequiresDefenderLandType(_)
                             | F::CannotAttackDuringExtraTurns
@@ -109,6 +112,10 @@ impl StaticCombatRequirements {
                             if extra_turn {
                                 rules.cannot_attack_now.insert(provider);
                             }
+                        }
+                        F::CanAttackOnlyAlone => {
+                            rules.only_alone.insert(provider);
+                            rules.has_only_alone[controller] = true;
                         }
                         F::CantAttackAlone => {
                             rules.company.insert(provider);
@@ -155,6 +162,13 @@ impl StaticCombatRequirements {
                         }
                         _ => unreachable!(),
                     }
+                }
+            }
+        }
+        if let Some(combat) = &game.state.combat_rules {
+            for &reference in legality_work::rows(&combat.cannot_attack_this_combat) {
+                if game.object_ref(reference.card) == reference {
+                    rules.cannot_attack_now.insert(reference.card);
                 }
             }
         }
@@ -1368,11 +1382,34 @@ impl Game {
             .company
             .contains(id)
     }
+    fn has_exclusive_attacker(&self, player: Player) -> bool {
+        ability_evaluation::static_combat_requirements(self).has_only_alone[player.index()]
+    }
+    // The bounded route matcher can score a singleton separately from
+    // the best simultaneous assignment, including limited defenders.
+    fn requires_attack_route_matching(&self, actor: Player) -> bool {
+        self.has_exclusive_attacker(actor)
+            || self
+                .active_planeswalker_attack_requirements()
+                .next()
+                .is_some()
+    }
     pub(super) fn has_combat_company_rule(&self, player: Player) -> bool {
-        ability_evaluation::static_combat_requirements(self).needs_company[player.index()]
+        let rules = ability_evaluation::static_combat_requirements(self);
+        rules.needs_company[player.index()] || rules.has_only_alone[player.index()]
     }
     pub(super) fn attack_declaration_has_company(&self, attacks: &[Attacker]) -> bool {
-        !matches!(attacks, [sole] if self.attack_requires_company(sole.card))
+        match attacks {
+            [] => true,
+            [sole] => !self.attack_requires_company(sole.card),
+            _ => {
+                let rules = ability_evaluation::static_combat_requirements(self);
+                rules.only_alone.len() == 0
+                    || !legality_work::rows(attacks)
+                        .iter()
+                        .any(|row| rules.only_alone.contains(row.card))
+            }
+        }
     }
     pub(super) fn defender_attack_requirements(&self, actor: Player) -> usize {
         use crate::cards::StaticAbilityFragment;
@@ -1433,6 +1470,16 @@ impl Game {
         {
             required_attackers.insert(linear::identity(Some(row.attacker)));
             required_walkers.insert(linear::identity(Some(row.defender)));
+        }
+        // Preserve required alternatives ahead of optional creatures on an
+        // oversized board. A lone attacker cannot add a required teammate.
+        if self.has_exclusive_attacker(actor) {
+            for id in self
+                .attack_requirement_sources(false)
+                .filter(|&id| eligible(id))
+            {
+                required_attackers.insert(linear::identity(Some(self.object_ref(id))));
+            }
         }
         let mut preferred_attackers = Vec::new();
         let mut other_attackers = Vec::new();
@@ -1571,6 +1618,8 @@ impl Game {
             }
             *weight += 1;
         }
+        let exclusive = ability_evaluation::static_combat_requirements(self);
+        let locked = matches!(chosen, [sole] if exclusive.only_alone.contains(sole.card));
         let chosen_tax = std::cell::OnceCell::new();
         let mut alternative = has_tax.then(|| legality_work::rows(chosen).to_vec());
         legality_work::charge(candidates.len());
@@ -1609,6 +1658,9 @@ impl Game {
                     || occupied.contains(linear::identity(Some(walker)))
                         && self.planeswalker_attack_limited(walker)
                     || chosen.is_empty() && self.attack_requires_company(card)
+                    || position.is_none()
+                        && !chosen.is_empty()
+                        && (locked || exclusive.only_alone.contains(card))
                     || !self.can_declare_attacker(actor, card)
                     || !self.can_attack_defender(card, defender)
                 {
@@ -1754,7 +1806,10 @@ impl Game {
         let fixed_score = self.attack_requirement_score(actor, fixed);
         let fixed_defender =
             defender_requirements * usize::from(Self::attacks_player_or_planeswalker(fixed));
-        if eligible.peek().is_none() {
+        let restrictions = ability_evaluation::static_combat_requirements(self);
+        if matches!(fixed, [sole] if restrictions.only_alone.contains(sole.card))
+            || eligible.peek().is_none()
+        {
             return self
                 .attack_declaration_has_company(fixed)
                 .then_some(fixed_score + fixed_defender);
@@ -1852,6 +1907,7 @@ impl Game {
                     independent,
                     shared: shared_routes,
                     alone,
+                    only_alone: restrictions.only_alone.contains(id),
                 });
             }
             return maximum_specific_attack_matching(
@@ -2020,13 +2076,16 @@ impl Game {
             blocked: false,
         });
         let company = self.attack_declaration_has_company(&chosen);
+        let exclusive = ability_evaluation::static_combat_requirements(self);
+        // A lone attacker needing company can add a companion. An exclusive
+        // attacker cannot repair an invalid selection by adding more attackers.
+        if !company && (chosen.len() > 1 || exclusive.only_alone.contains(card)) {
+            return false;
+        }
         let source_tax = legality_work::rows(&chosen)
             .iter()
             .any(|attack| self.has_source_attack_cost(attack.card));
-        let specific = self
-            .active_planeswalker_attack_requirements()
-            .next()
-            .is_some();
+        let specific = self.requires_attack_route_matching(actor);
         let taxed_company = !company && self.has_source_declaration_tax(actor);
         if !specific && !taxed_company && !self.bounded_attack_assignment(actor) {
             // Switching this creature to an untaxed, legal attack on
@@ -2066,6 +2125,24 @@ impl Game {
         let inventory =
             (specific || taxed_company).then(|| self.specific_attack_inventory(actor, &[]));
         if inventory.as_ref().is_some_and(|rows| !rows.complete) {
+            if exclusive.only_alone.contains(card) {
+                // This choice *is* the whole declaration. Its exact score
+                // can beat an incomplete inventory that omits this source.
+                let requirement = self.defender_attack_requirements(actor);
+                let submitted = self.attack_requirement_score(actor, &chosen)
+                    + requirement * usize::from(Self::attacks_player_or_planeswalker(&chosen));
+                return (!taxed || self.attackers_fundable(actor, &chosen))
+                    && self
+                        .maximum_attack_requirements(
+                            actor,
+                            if taxed { &[] } else { &chosen },
+                            false,
+                            true,
+                            requirement,
+                            inventory.as_ref(),
+                        )
+                        .is_none_or(|best| best <= submitted);
+            }
             // The bounded alternatives cannot disprove an extension of
             // this partial declaration. Finish still checks its full score,
             // company and payment after the player's other selections.
@@ -2122,7 +2199,11 @@ impl Game {
                     .attackers
                     .iter()
                     .copied()
-                    .filter(|&other| other != card && self.can_declare_attacker(actor, other))
+                    .filter(|&other| {
+                        other != card
+                            && !exclusive.only_alone.contains(other)
+                            && self.can_declare_attacker(actor, other)
+                    })
                     .any(|other| {
                         routes.iter().copied().any(|route| {
                             if !self.can_attack_defender(other, route) {
@@ -2504,10 +2585,7 @@ impl Game {
         {
             return self.paid_source_attack_requirements_complete(actor, chosen);
         }
-        let specific = self
-            .active_planeswalker_attack_requirements()
-            .next()
-            .is_some();
+        let specific = self.requires_attack_route_matching(actor);
         let bounded = specific || self.bounded_attack_assignment(actor);
         let company = self.has_combat_company_rule(actor);
         let defender_requirements = self.defender_attack_requirements(actor);
