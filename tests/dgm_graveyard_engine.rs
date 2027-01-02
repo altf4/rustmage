@@ -168,6 +168,40 @@ fn grant(g: &Game, card: CardId, provider: CardId) -> Action {
 }
 
 #[test]
+fn one_scavenge_provider_reuses_target_and_payment_checks_across_matching_cards() {
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &PROVIDER)]);
+    for width in [40, 384] {
+        let mut g = scenario(P);
+        let recipients: Vec<_> = (0..width)
+            .map(|_| put(&mut g, P, "Bear Cub", Zone::Graveyard))
+            .collect();
+        // The only legal target is last in the arena. A fresh search on
+        // behalf of each card would visit the entire graveyard each time.
+        let provider = put(&mut g, P, "Hill Giant", Zone::Battlefield);
+        for payable in [false, true] {
+            g.state.players[P.index()].mana = if payable { [0, 0, 0, 0, 1, 1] } else { [0; 6] };
+            Game::limit_next_legality_check(300 * g.state.objects.len());
+            let menu = g.legal_action_space();
+            assert!(
+                !menu.manual_actions,
+                "repeated scans at {width} cards, payable={payable}"
+            );
+            let actual: Vec<_> = menu
+                .choices
+                .into_iter()
+                .filter(|action| matches!(action, Action::AnnounceGraveyardGrant { .. }))
+                .collect();
+            let expected: Vec<_> = recipients
+                .iter()
+                .filter(|_| payable)
+                .map(|&card| grant(&g, card, provider))
+                .collect();
+            assert_eq!(actual, expected);
+        }
+    }
+}
+
+#[test]
 fn scavenge_grants_share_eligibility_and_readiness_before_expanding_payable_actions() {
     let _rules = fixture_rules::activate(&[(Card::HillGiant, &PROVIDER)]);
     for width in [40, 171] {
