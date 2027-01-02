@@ -3390,6 +3390,30 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         }
     }
 
+    /// Check a current planeswalker in this evaluation. The recipient's
+    /// layer-six grants already reflect controller changes and removal.
+    pub(super) fn walker_has_attack_limit(&self, id: CardId) -> bool {
+        let printed = |f: &StaticAbilityFragment| {
+            matches!(f, StaticAbilityFragment::SourcePlaneswalkerAttackLimit)
+        };
+        if self.object(id).card.static_fragments().any(printed)
+            && self.continuous_fragment_available(id, printed)
+        {
+            return true;
+        }
+        self.evaluation.as_ref().is_some_and(|evaluation| {
+            evaluation.result.objects[id as usize]
+                .grants
+                .iter()
+                .any(|grant| {
+                    matches!(
+                        grant.kind,
+                        ability_order::GrantedAbilityKind::PlaneswalkerAttackLimit
+                    )
+                })
+        })
+    }
+
     /// Enumerate exactly the grant rows exposed in the frozen object view,
     /// retaining the layer-six identities for batch dispatch by slot.
     pub(super) fn visible_ability_grants(

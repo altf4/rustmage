@@ -5837,6 +5837,7 @@ impl ObjectView {
     pub(super) fn printed_abilities_available(&self) -> bool {
         self.zone != Zone::PhasedOut && self.abilities.as_ref().is_none_or(|value| value.printed)
     }
+    #[cfg(feature = "test-support")]
     pub(super) fn static_grant_available(
         &self,
         grantor: ObjectRef,

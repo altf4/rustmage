@@ -1323,41 +1323,8 @@ impl Game {
         {
             return false;
         }
-        let self_limit = |fragment: &crate::cards::StaticAbilityFragment| {
-            matches!(
-                fragment,
-                crate::cards::StaticAbilityFragment::SourcePlaneswalkerAttackLimit
-            )
-        };
-        if object.card.static_fragments().any(self_limit)
-            && self.continuous_fragment_available(walker.card, self_limit)
-        {
-            return true;
-        }
-        let view = self.object_view(walker.card);
-        self.state.static_sources.iter().copied().any(|provider| {
-            let giver = &self.state.objects[provider as usize];
-            giver.zone == Zone::Battlefield
-                && giver.controller == object.controller
-                && giver.card.static_fragments().any(|f| {
-                    matches!(
-                        f,
-                        crate::cards::StaticAbilityFragment::ControlledPlaneswalkerAttackLimit
-                    )
-                })
-                && view.static_grant_available(
-                    self.object_ref(provider),
-                    giver.card,
-                    ability_evaluation::GrantedStaticRule::PlaneswalkerAttackLimit,
-                )
-        })
-    }
-    pub(super) fn attack_slot_free(&self, defender: ObjectRef, except: Option<CardId>) -> bool {
-        !self.planeswalker_attack_limited(defender)
-            || !self.state.selected_attackers.iter().any(|attack| {
-                Some(attack.card) != except
-                    && attack.defender == Some(CombatDefender::Planeswalker(defender))
-            })
+        self.characteristic_query()
+            .walker_has_attack_limit(walker.card)
     }
     fn attack_requirement_sources(&self, mut all: bool) -> impl Iterator<Item = CardId> + '_ {
         use crate::cards::StaticAbilityFragment as F;

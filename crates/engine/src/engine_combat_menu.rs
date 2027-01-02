@@ -460,7 +460,15 @@ impl Game {
         let mut battles = Vec::new();
         let mut walkers = Vec::new();
         let attackable = self.attackable_battles(actor);
-        let mut inspected_walkers = 0;
+        // Skip occupied slots before counting suggestions. A later free
+        // planeswalker can be the sole legal target of a required attack.
+        let mut occupied = linear::IdSet::default();
+        for attack in &s.selected_attackers {
+            if let Some(CombatDefender::Planeswalker(walker)) = attack.defender {
+                occupied.insert(linear::identity(Some(walker)));
+            }
+        }
+        let query = std::cell::LazyCell::new(|| self.characteristic_query());
         let mut extra = 0;
         for (i, o) in s.objects.battlefield() {
             let id = i as CardId;
@@ -471,7 +479,7 @@ impl Game {
                 && attackable.contains(id)
                 && proposed
                     .is_none_or(|a| matches!(a,Action::AttackBattle{defender,..} if *defender==r));
-            let walker = inspected_walkers < CLASSES
+            let walker = walkers.len() < CLASSES
                 && o.controller == actor.other()
                 && proposed.is_none_or(
                     |a| matches!(a,Action::AttackPlaneswalker{defender,..} if *defender==r),
@@ -480,15 +488,14 @@ impl Game {
             if battle {
                 battles.push(CombatDefender::Battle(r));
             }
-            if walker {
-                // An occupied slot can cost a scan of every declaration.
-                // Bound those probes even when none yields a suggestion.
-                inspected_walkers += 1;
-                if self.current_kinds(id) & 64 != 0 && self.attack_slot_free(r, None) {
-                    walkers.push(CombatDefender::Planeswalker(r));
-                }
+            if walker
+                && self.current_kinds(id) & 64 != 0
+                && (!occupied.contains(linear::identity(Some(r)))
+                    || !query.walker_has_attack_limit(id))
+            {
+                walkers.push(CombatDefender::Planeswalker(r));
             }
-            if inspected_walkers == CLASSES && battles.len() == attackable.len().min(CLASSES) {
+            if walkers.len() == CLASSES && battles.len() == attackable.len().min(CLASSES) {
                 break;
             }
         }
