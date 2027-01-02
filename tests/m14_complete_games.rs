@@ -302,9 +302,9 @@ impl CoreSet {
             };
             if packet.is_copy
                 || before.stack.iter().any(|item| item.id == packet.id)
-                || !packet
+                || packet
                     .source_identity()
-                    .is_some_and(|(_, card)| card.name() == "Bubbling Cauldron")
+                    .is_none_or(|(_, card)| card.name() != "Bubbling Cauldron")
             {
                 continue;
             }

@@ -40,6 +40,22 @@ fn hex_requires_a_bearer_at_both_checks_and_destroys_the_current_one_without_tar
     assert!(g.attach_equipment(g.object_ref(gear), g.object_ref(other)));
     assert!(g.keywords(other).contains(Keywords::HEXPROOF));
     g.move_object(aura, Graveyard);
+    // If the Equipment also leaves, the trigger still refers to it.
+    // Pay No Heed can choose it even though the intervening condition will fail.
+    let mut gone = g.clone();
+    let source = gone.object_ref(gear);
+    gone.move_object(gear, Graveyard);
+    let shield = put(&mut gone, P, "Pay No Heed", Hand);
+    cast(&mut gone, shield, None);
+    passes(&mut gone);
+    branch(&mut gone, Action::ChooseDamageSource { source });
+    settle(&mut gone);
+    assert!(gone.on_battlefield(other));
+    assert_eq!(
+        gone.observe(Q).chosen_source_shields.unwrap()[0].chosen,
+        DamageSourceRef::Object(source)
+    );
+
     settle(&mut g);
     assert!(g.on_battlefield(body));
     assert_eq!(g.object_view(other).zone, Graveyard);
