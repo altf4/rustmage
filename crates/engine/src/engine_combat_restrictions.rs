@@ -1518,6 +1518,16 @@ impl Game {
         ids
     }
 
+    pub(super) fn selected_planeswalkers(&self) -> linear::IdSet {
+        let mut occupied = linear::IdSet::default();
+        for attack in &self.state.selected_attackers {
+            if let Some(CombatDefender::Planeswalker(walker)) = attack.defender {
+                occupied.insert(linear::identity(Some(walker)));
+            }
+        }
+        occupied
+    }
+
     fn specific_attack_inventory(
         &self,
         actor: Player,
@@ -1558,6 +1568,9 @@ impl Game {
         let mut optional = Vec::new();
         let mut battles = Vec::new();
         let attackable = self.attackable_battles(actor);
+        // A full assignment can move existing attackers. An extension
+        // keeps them fixed, so occupied limited slots cannot contribute.
+        let fixed = (!excluded_attackers.is_empty()).then(|| self.selected_planeswalkers());
         let mut overflowed = false;
         let query = self.characteristic_query();
         let restrictions = ability_evaluation::static_combat_requirements(self);
@@ -1588,7 +1601,13 @@ impl Game {
                 push_attack_candidate(&mut battles, reference, &mut overflowed);
             }
             if kinds & PLANESWALKER_KIND != 0 && object.controller == actor.other() {
-                let candidates = if required_walkers.contains(linear::identity(Some(reference))) {
+                let key = linear::identity(Some(reference));
+                if fixed.as_ref().is_some_and(|ids| ids.contains(key))
+                    && query.walker_has_attack_limit(id)
+                {
+                    continue;
+                }
+                let candidates = if required_walkers.contains(key) {
                     &mut required
                 } else {
                     &mut optional

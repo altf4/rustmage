@@ -462,12 +462,7 @@ impl Game {
         let attackable = self.attackable_battles(actor);
         // Skip occupied slots before counting suggestions. A later free
         // planeswalker can be the sole legal target of a required attack.
-        let mut occupied = linear::IdSet::default();
-        for attack in &s.selected_attackers {
-            if let Some(CombatDefender::Planeswalker(walker)) = attack.defender {
-                occupied.insert(linear::identity(Some(walker)));
-            }
-        }
+        let occupied = self.selected_planeswalkers();
         let query = std::cell::LazyCell::new(|| self.characteristic_query());
         let mut extra = 0;
         for (i, o) in s.objects.battlefield() {
