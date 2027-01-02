@@ -1590,15 +1590,9 @@ impl Game {
                 i128::from(mask.count_ones())
             }
             StatValue::LinkedExileManaValue => {
-                if world.reference(source.card) != source
-                    || world.object(source.card).zone != Zone::Battlefield
-                {
-                    return 0;
-                }
-                let origin = world.ability_origin(source.card);
-                self.face_up_linked_cards(world, source, origin, None)
-                    .map(|card| i128::from(world.definition(card.card).fixed_mana_value()))
-                    .sum()
+                i128::from(ability_evaluation::linked_exile_mana_value(
+                    world, source, world.ability_origin(source.card), None,
+                ))
             }
             StatValue::ReturnLinkedExileCardCount => {
                 i128::from(ability_evaluation::return_linked_exile_count(world, source))

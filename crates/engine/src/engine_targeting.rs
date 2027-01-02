@@ -6411,11 +6411,23 @@ impl Game {
         origin_counter_cost: Option<u16>,
     ) -> Announcement {
         if let StackKind::ActivatedAbility { ability } = item.kind {
-            let definition = item.source.or_rollback("activated ability source").card;
-            self.bind_activation_source_quantities(
-                &mut item,
-                definition.activation(ability).program,
-            );
+            let source = item.source.or_rollback("activated ability source");
+            let program = source.card.activation(ability).program;
+            // Bind after any copy or borrowed template has supplied its exact
+            // origin. Preserve the declared value through payment and copies.
+            if item.x.is_none()
+                && matches!(
+                    program.first(),
+                    Some(Instruction::ActivationXFromLinkedExileManaValue)
+                )
+            {
+                item.x = Some(self.linked_activation_x(
+                    source.object,
+                    item.source_ability_origin,
+                    item.linked_activation_cohort(),
+                ));
+            }
+            self.bind_activation_source_quantities(&mut item, program);
         }
         let plan = self.target_spec(&item);
         let casualty = self.casualty_declarations(&item);

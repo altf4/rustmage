@@ -22,7 +22,10 @@ impl ActivatedAbility {
     pub fn x_symbols(&self) -> u32 {
         if matches!(
             self.program.first(),
-            Some(Instruction::WaterbendXCost { .. })
+            Some(
+                Instruction::WaterbendXCost { .. }
+                    | Instruction::ActivationXFromLinkedExileManaValue
+            )
         ) {
             return 1;
         }

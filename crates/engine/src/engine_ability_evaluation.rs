@@ -93,6 +93,7 @@ struct Layers {
     legendary_grants: Option<linear::IdSet>,
     mox_color_facts: Option<MoxColorFacts>,
     return_linked_exile_counts: Option<linear::IdMap<u64>>,
+    linked_exile_mana_values: Option<Box<LinkedManaValues>>,
     attackers: Option<Vec<usize>>,
     blockers: Option<Vec<usize>>,
     block_pairs: Option<linear::IdSet>,
@@ -228,6 +229,7 @@ pub(super) fn during_visit<T>(
             legendary_grants: None,
             mox_color_facts: None,
             return_linked_exile_counts: None,
+            linked_exile_mana_values: None,
             attackers: None,
             blockers: None,
             block_pairs: None,
@@ -1893,6 +1895,84 @@ pub(super) fn stable_mox_amber_colors<W: CharacteristicWorld + ?Sized>(
         }
     });
     Some(colors)
+}
+
+type LinkedManaValues = linear::IdMap<linear::IdMap<u64>>;
+
+/// A source has a 32-bit card ID and a 64-bit generation. Store the two
+/// presence bits beside it so None and Some(0) remain distinct for each
+/// of the two full-width ability identifiers in the second key.
+fn linked_mana_keys(source: ObjectRef, origin: Option<u64>, cohort: Option<u64>) -> (u128, u128) {
+    let object = linear::identity(Some(source)) << 2
+        | u128::from(origin.is_some()) << 1
+        | u128::from(cohort.is_some());
+    let abilities = u128::from(origin.unwrap_or(0)) << 64 | u128::from(cohort.unwrap_or(0));
+    (object, abilities)
+}
+
+/// CR 607.3. Every live card in the matching acquisition contributes once.
+/// Build a single index for all sources in this immutable world. Cost
+/// announcements outside a visit need only the one queried total.
+pub(super) fn linked_exile_mana_value<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    source: ObjectRef,
+    origin: Option<u64>,
+    cohort: Option<u64>,
+) -> u64 {
+    let game = world.game();
+    let Some(choices) = &game.state.linked_choices else {
+        return 0;
+    };
+    if choices.links.is_empty()
+        || world.reference(source.card) != source
+        || world.object(source.card).zone != Zone::Battlefield
+    {
+        return 0;
+    }
+    let key = linked_mana_keys(source, origin, cohort);
+    let lookup = |totals: &LinkedManaValues| {
+        totals
+            .get(key.0)
+            .and_then(|row| row.get(key.1))
+            .copied()
+            .unwrap_or(0)
+    };
+    let cached = current(world, |layers| {
+        layers.linked_exile_mana_values.as_deref().map(lookup)
+    });
+    if let Some(Some(value)) = cached {
+        return value;
+    }
+    let hidden = game.face_down_exile_identities();
+    let mut totals = cached.is_some().then(Box::<LinkedManaValues>::default);
+    let mut single = 0u64;
+    for link in &choices.links {
+        let keys = linked_mana_keys(link.source, link.ability_origin, link.acquired_link_cohort);
+        let exiled = link.exiled;
+        if (totals.is_none() && keys != key)
+            || world.reference(exiled.card) != exiled
+            || world.object(exiled.card).zone != Zone::Exile
+            || !world.object(exiled.card).is_card()
+            || hidden.contains(linear::identity(Some(exiled)))
+        {
+            continue;
+        }
+        let total = match &mut totals {
+            Some(index) => index.entry(keys.0).entry(keys.1),
+            None => &mut single,
+        };
+        *total = total
+            .checked_add(world.definition(exiled.card).fixed_mana_value())
+            .capacity("linked mana value exhausted");
+    }
+    let Some(totals) = totals else {
+        return single;
+    };
+    let value = lookup(&totals);
+    current(world, |layers| {
+        layers.linked_exile_mana_values = Some(totals)
+    });
+    value
 }
 
 pub(super) fn return_linked_exile_count<W: CharacteristicWorld + ?Sized>(

@@ -16266,6 +16266,7 @@ impl Game {
                     self.require_subject_blocked(&item, subject, true);
                 }
                 Instruction::ActivationX
+                | Instruction::ActivationXFromLinkedExileManaValue
                 | Instruction::ActivationXWithSourceCounters { .. }
                 | Instruction::ActivationXWithMinimum { .. }
                 | Instruction::ActivationCannotBeCopied

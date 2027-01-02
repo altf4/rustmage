@@ -8002,6 +8002,9 @@ pub enum Instruction {
     ActivationOutlast,
     /// Definition header: announce X as a generic activation mana cost.
     ActivationX,
+    /// Definition header for a single generic X fixed by the total mana value
+    /// of this activated ability's face-up linked cards in exile.
+    ActivationXFromLinkedExileManaValue,
     /// Definition header: pay the same chosen X in generic mana and source counters.
     ActivationXWithSourceCounters {
         kind: CounterKind,
