@@ -55,6 +55,19 @@ fn garruk_reveals_five_takes_every_creature_and_orders_the_other_cards() {
             }
             settle(&mut child);
             assert_eq!(&child.state.players[0].library[..2], &order);
+            let reveals: Vec<_> = child
+                .observe(Q)
+                .zone_reveals
+                .iter()
+                .map(|r| r.card)
+                .collect();
+            let looked: Vec<_> = rest
+                .iter()
+                .chain(&chosen)
+                .rev()
+                .map(|&id| child.object_view(id).card)
+                .collect();
+            assert_eq!(reveals, looked);
             for &id in &chosen {
                 assert_eq!(child.object_view(id).zone, Hand);
                 assert!(child.observe(Q).known_hand.contains(&child.object_ref(id)));
@@ -188,6 +201,37 @@ fn horde_reveals_the_top_without_granting_land_plays_or_free_mana() {
         );
         settle(&mut g);
         assert_eq!(stats(&g, top), (3, 3));
+    }
+}
+
+#[test]
+fn wilds_keeps_a_miss_and_a_declined_land_equally_private() {
+    let mut public = None;
+    for name in ["Shock", "Forest"] {
+        let mut g = scenario(P);
+        put(&mut g, P, "Into the Wilds", Battlefield);
+        let top = put(&mut g, P, name, Library);
+        start_step(&mut g, Step::Upkeep);
+        passes(&mut g);
+        let view = g
+            .observe(P)
+            .library_selection
+            .expect("the controller always looks");
+        assert_eq!(view.remaining[0].id, top);
+        let before = serde_json::to_value(g.observe(Q)).unwrap();
+        if name == "Shock" {
+            reject(&mut g, Action::SelectLibrary { card: top });
+        }
+        branch(&mut g, Action::FinishLibrarySelection);
+        settle(&mut g);
+        assert_eq!(g.top_library_card(P), Some(top));
+        assert_eq!(
+            g.observe(P).known_library_top[0].unwrap().object,
+            g.object_ref(top)
+        );
+        assert!(g.observe(Q).known_library_top[0].is_none());
+        let trace = (before, serde_json::to_value(g.observe(Q)).unwrap());
+        assert_eq!(&trace, public.get_or_insert_with(|| trace.clone()));
     }
 }
 

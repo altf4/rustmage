@@ -83,6 +83,7 @@
   },
   "complete": true,
   "rules_tests": [
-    "m14_green_library_cards::wilds_privately_leaves_or_deploys_the_top_land_without_spending_a_land_play"
+    "m14_green_library_cards::wilds_privately_leaves_or_deploys_the_top_land_without_spending_a_land_play",
+    "m14_green_library_cards::wilds_keeps_a_miss_and_a_declined_land_equally_private"
   ]
 }
