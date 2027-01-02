@@ -56,5 +56,8 @@
     "response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
     "oracle_text_sha256": "e17a3f3ea181e71056c7fa746f977e9c8ba11b6bd4ca64f1a3d9614d296169cd"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "dgm_first_tokens_cards::emmara_shields_only_friendly_creature_tokens_through_lethal_damage"
+  ]
 }

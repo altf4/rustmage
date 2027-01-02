@@ -46,5 +46,9 @@
     "response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
     "oracle_text_sha256": "1ab888010ceda3557b4b13854dc05f4410d50df548f7a400aa452facd85badf6"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "dgm_first_tokens_cards::advent_answers_a_spell_then_tramples_over_a_bear",
+    "dgm_first_tokens_cards::emmara_shields_only_friendly_creature_tokens_through_lethal_damage"
+  ]
 }

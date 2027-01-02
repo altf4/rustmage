@@ -41,5 +41,8 @@
     "response_sha256": "eee6ee1d4dedfbdf458390fcb254ad6319d529feec0fc993c1918fa5a91c3e18",
     "oracle_text_sha256": "de3b46da4da8a98c381a34e6ef1326411f01962e4bb094b007055b41e1d37ce4"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "dgm_first_tokens_cards::blaze_commando_counts_one_damage_event_and_moa_counts_both_soldiers"
+  ]
 }
