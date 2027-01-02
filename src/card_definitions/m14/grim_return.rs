@@ -1,2 +1,10 @@
-// Gated Magic 2014 catalogue definition.
-pub(in crate::cards) const RULES: CardRules = CardRules::EMPTY;
+pub(in crate::cards) const RULES: CardRules = CardRules {
+    effect: Effect::Spell(
+        one(TargetRule::Filtered {
+            base: &TargetRule::graveyard(CREATURE_KIND, TargetRelation::Any),
+            predicate: &TargetPredicate::EnteredGraveyardFromBattlefieldThisTurn,
+        }),
+        &[Instruction::return_targets(ReturnSpec::YOUR_CONTROL)],
+    ),
+    ..CardRules::EMPTY
+};

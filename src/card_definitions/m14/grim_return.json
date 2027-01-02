@@ -66,5 +66,8 @@
     "response_sha256": "b8e711163952f71ae4610e75478c1f0e975820f0f7c746c0af37545198a2e780",
     "oracle_text_sha256": "122cadc44086a50d423a0727b9fa523b043b3e7c20d7eb82e426dd2427e29d42"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m14_black_red_returns_cards::grim_return_requires_this_turn_and_this_graveyard_arrival_and_can_steal_the_victim"
+  ]
 }

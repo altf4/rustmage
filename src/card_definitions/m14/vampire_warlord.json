@@ -76,5 +76,8 @@
     "response_sha256": "b8e711163952f71ae4610e75478c1f0e975820f0f7c746c0af37545198a2e780",
     "oracle_text_sha256": "d8fe6995d949124f562151ca13315dfcb1030e7c734838476dd6031b2a79ca9a"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m14_black_red_returns_cards::warlord_sacrifices_another_creature_and_regenerates_against_exactly_one_destruction"
+  ]
 }
