@@ -148,7 +148,7 @@ fn free_casts_pay_the_increase_and_affinity_applies_afterward() {
     pay(&mut affinity);
     settle(&mut affinity);
 
-    game.grant_next_creature_free(player);
+    game.grant_next_creature_free(player, TextChanges::default());
     game.state.players[player.index()].mana = [0, 0, 0, 0, 0, 1];
     let free = Action::AnnounceFree {
         card: creature,
