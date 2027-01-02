@@ -71,5 +71,9 @@
     "response_sha256": "b8e711163952f71ae4610e75478c1f0e975820f0f7c746c0af37545198a2e780",
     "oracle_text_sha256": "40ef70cf741b8d08ee51e76a50c58a6e558188b821b3a64174b79cd158e336d5"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m14_white_blue_auras_cards::domestication_checks_water_servants_power_at_both_ends_of_its_own_end_step_trigger",
+    "m14_white_blue_auras_cards::water_servant_can_pump_below_zero_power_or_die_at_zero_toughness"
+  ]
 }

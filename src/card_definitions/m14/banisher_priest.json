@@ -66,5 +66,8 @@
     "response_sha256": "b8e711163952f71ae4610e75478c1f0e975820f0f7c746c0af37545198a2e780",
     "oracle_text_sha256": "34fcfa039a9f50454fc9748a4e6a92edfdb654adfbcbde25d31ca569d71be75f"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m14_white_blue_exile_cards::priest_exiles_only_an_opposing_creature_and_returns_a_new_object_to_its_owner"
+  ]
 }

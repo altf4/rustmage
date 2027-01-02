@@ -81,5 +81,8 @@
     "response_sha256": "b8e711163952f71ae4610e75478c1f0e975820f0f7c746c0af37545198a2e780",
     "oracle_text_sha256": "384fcfc4316426a800bb3ecd847eebcbc17c2601e2dc86bc926105e9b9424650"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m14_white_blue_tokens_cards::chosen_and_claustrophobia_resolve_in_either_order_and_move_to_one_new_cat"
+  ]
 }

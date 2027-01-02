@@ -106,5 +106,8 @@
     "response_sha256": "b8e711163952f71ae4610e75478c1f0e975820f0f7c746c0af37545198a2e780",
     "oracle_text_sha256": "72a6b02018917ecdeab133cd1af940c4aea6d0dc12c04e2d28d2ae59591e487f"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m14_white_blue_exile_cards::tidebinder_taps_even_if_control_lapses_but_only_a_continuous_link_locks_the_target"
+  ]
 }

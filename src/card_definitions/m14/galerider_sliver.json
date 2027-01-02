@@ -71,5 +71,9 @@
     "response_sha256": "b8e711163952f71ae4610e75478c1f0e975820f0f7c746c0af37545198a2e780",
     "oracle_text_sha256": "9c3dfeb5e5a59440a8b9cab7caf2f1390200ef7f141c6d2199142efa9cf1e7f0"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m14_white_blue_auras_cards::air_servant_needs_flight_at_both_checks_and_can_tap_itself_repeatedly",
+    "m14_white_blue_combat_cards::slivers_share_flight_double_strike_and_cumulative_toughness_only_with_their_own_team"
+  ]
 }

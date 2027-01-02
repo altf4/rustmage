@@ -86,5 +86,8 @@
     "response_sha256": "b8e711163952f71ae4610e75478c1f0e975820f0f7c746c0af37545198a2e780",
     "oracle_text_sha256": "10a94268b2c89765aff6afc66f61349559ffdf8dda78b0b8075d8ae7f0fd1151"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m14_white_blue_combat_cards::stonehorn_pays_for_two_temporary_keywords_and_gains_only_once_per_hit"
+  ]
 }

@@ -91,5 +91,8 @@
     "response_sha256": "b8e711163952f71ae4610e75478c1f0e975820f0f7c746c0af37545198a2e780",
     "oracle_text_sha256": "0d890b04209a56ea9bb6f78db2151db87e7d5de38d3aee400104ae6b5ca795ce"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m14_white_blue_combat_cards::spy_walks_a_nonbasic_island_and_reveals_one_random_hand_card_per_hit"
+  ]
 }

@@ -56,5 +56,8 @@
     "response_sha256": "b8e711163952f71ae4610e75478c1f0e975820f0f7c746c0af37545198a2e780",
     "oracle_text_sha256": "686586777951729e037c050a123d40801ba6566311eb1b9736bb5f38a3dd84ca"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m14_white_blue_combat_cards::wall_of_swords_cannot_attack_but_blocks_a_flier_with_its_printed_body"
+  ]
 }

@@ -71,5 +71,8 @@
     "response_sha256": "b8e711163952f71ae4610e75478c1f0e975820f0f7c746c0af37545198a2e780",
     "oracle_text_sha256": "9744e25480c03a59b2d23932cfaf558d96ec09f9b0b1469474dbaeb20f225907"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m14_white_blue_combat_cards::seraph_absorbs_lethal_trample_assignment_but_only_prevents_preventable_combat_damage"
+  ]
 }

@@ -61,5 +61,8 @@
     "response_sha256": "b8e711163952f71ae4610e75478c1f0e975820f0f7c746c0af37545198a2e780",
     "oracle_text_sha256": "fcc2bc91fb0d7c4f489c2dd5b6bc5caf26d78a729250e1a873b903677419e046"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "m14_white_blue_tokens_cards::sovereign_replaces_only_new_opposing_creature_entries_including_tokens"
+  ]
 }
