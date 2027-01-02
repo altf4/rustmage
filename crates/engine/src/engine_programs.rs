@@ -11429,11 +11429,13 @@ impl Game {
                 Instruction::ReturnDelayedBattlefieldObjectsToHand => {
                     self.move_delayed_objects(&item, Zone::Battlefield, Zone::Hand);
                 }
-                Instruction::ReturnDelayedExiledPermanentsToOwners => {
-                    self.return_delayed_exiled_permanents_to_owners(&item, &[]);
+                Instruction::ReturnDelayedExiledPermanentsToOwners
+                | Instruction::ReturnDelayedExiledPermanentsToOwnersRemember => {
+                    let remember = matches!(instruction, Instruction::ReturnDelayedExiledPermanentsToOwnersRemember);
+                    self.return_delayed_exiled_permanents_to_owners(&item, &[], remember);
                 }
                 Instruction::ReturnDelayedExiledPermanentsToOwnersWithTypeCounters(rules) => {
-                    self.return_delayed_exiled_permanents_to_owners(&item, rules);
+                    self.return_delayed_exiled_permanents_to_owners(&item, rules, false);
                 }
                 Instruction::RemoveDelayedObjectCounters { kind, amount } => {
                     self.remove_delayed_object_counters(&item, kind, u64::from(amount));

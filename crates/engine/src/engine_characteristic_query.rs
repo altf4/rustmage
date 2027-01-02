@@ -2781,7 +2781,8 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                     (effect.bonus_power == 0 && effect.bonus_toughness == 0)
                         || (matches!(
                             effect.recipients,
-                            LiveStatRecipients::OtherColoredCreaturesYouControl(_)
+                            LiveStatRecipients::ColoredCreaturesYouControl(_)
+                                | LiveStatRecipients::OtherColoredCreaturesYouControl(_)
                                 | LiveStatRecipients::ChosenColorCreaturesYouControl
                         ) && effect.condition.is_none()
                             && can_sum_fixed(Stats {
@@ -2835,6 +2836,9 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                                 && self.live_static_slot_available(row, slot)
                             {
                                 let group = match effect.recipients {
+                                    LiveStatRecipients::ColoredCreaturesYouControl(color) => {
+                                        Some((color, None))
+                                    }
                                     LiveStatRecipients::OtherColoredCreaturesYouControl(color) => {
                                         Some((provider.text_changes.color(color), Some(row.source)))
                                     }

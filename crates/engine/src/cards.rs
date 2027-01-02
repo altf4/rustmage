@@ -5143,6 +5143,8 @@ pub enum BattlefieldGroupEffect {
     Regenerate,
     Destroy,
     Exile,
+    /// Save the actual exiled card incarnations for ScheduleStepWithExiledResult.
+    ExileAndRemember,
     ReturnToHand,
     /// Return only group members whose live toughness is strictly below the
     /// toughness recorded before the actual sacrifice.
@@ -5151,6 +5153,18 @@ pub enum BattlefieldGroupEffect {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl BattlefieldGroupEffect {
+    /// Give each current recipient its own instance of a triggered ability through cleanup.
+    pub const fn grant_trigger(ability: u16) -> Self {
+        Self::GrantTrigger {
+            stats: Stats {
+                power: 0,
+                toughness: 0,
+            },
+            keywords: Keywords::NONE,
+            ability,
+        }
+    }
+
     pub const UNTAP: Self = Self::Untap {
         power: 0,
         toughness: 0,
@@ -6584,6 +6598,8 @@ pub enum Instruction {
     ReturnDelayedExiledCardsToGraveyards,
     /// Return the delayed packet's exact, still-exiled permanent cards under their owners' control.
     ReturnDelayedExiledPermanentsToOwners,
+    /// Also remember the actual entrants for subsequent effects in this resolution.
+    ReturnDelayedExiledPermanentsToOwnersRemember,
     /// Each returned card enters with the counters for all its matching prospective types.
     ReturnDelayedExiledPermanentsToOwnersWithTypeCounters(&'static [TypeEntryCounter]),
     /// Return linked graveyard or exile objects transformed under their owners’ control.
@@ -12363,6 +12379,8 @@ pub enum LiveStatRecipients {
         other: bool,
         enchanted_by_controller: bool,
     },
+    /// Includes the provider itself when it is a creature of the specified color.
+    ColoredCreaturesYouControl(ChoiceColor),
     OtherColoredCreaturesYouControl(ChoiceColor),
     /// Includes the source if it is itself a creature of its chosen color.
     ChosenColorCreaturesYouControl,

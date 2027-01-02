@@ -417,6 +417,7 @@ impl Game {
         &mut self,
         item: &SpellView,
         rules: &'static [crate::cards::TypeEntryCounter],
+        remember: bool,
     ) {
         let moves = self
             .delayed_objects_in_zone(item, Zone::Exile)
@@ -436,7 +437,14 @@ impl Game {
                 Some(movement)
             })
             .collect::<Vec<_>>();
-        if !moves.is_empty() {
+        if remember {
+            // Record only successful returns after the entire entry batch, including
+            // any replacements or choices that suspended the delayed trigger.
+            self.state.active_resolution_mut().remembered_objects = None;
+            if !moves.is_empty() {
+                self.stage_entries_remembering_permanents(moves, None);
+            }
+        } else if !moves.is_empty() {
             self.stage_entries(moves, None);
         }
     }
