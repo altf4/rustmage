@@ -462,22 +462,32 @@ impl Game {
             ids.push(id);
         }
     }
+    /// Membership is independent of order. Scan the stack once, then keep
+    /// the original grant order for both the live state and its projection.
+    fn live_stack_ids(stack: &[SpellView]) -> linear::IdSet {
+        let mut live = linear::IdSet::default();
+        for item in stack {
+            live.insert(item.id);
+        }
+        live
+    }
     pub(super) fn prune_uncounterable_spell_ids(&mut self) {
         if let Some(ids) = &mut self.state.uncounterable_spell_ids {
-            ids.retain(|id| self.state.stack.iter().any(|item| item.id == *id));
+            let live = Self::live_stack_ids(&self.state.stack);
+            ids.retain(|id| live.contains(*id));
             if ids.is_empty() {
                 self.state.uncounterable_spell_ids = None;
             }
         }
     }
     pub(super) fn uncounterable_spell_ids_view(&self) -> Vec<u64> {
-        self.state
-            .uncounterable_spell_ids
-            .as_deref()
-            .into_iter()
-            .flatten()
+        let Some(ids) = &self.state.uncounterable_spell_ids else {
+            return Vec::new();
+        };
+        let live = Self::live_stack_ids(&self.state.stack);
+        ids.iter()
             .copied()
-            .filter(|id| self.state.stack.iter().any(|item| item.id == *id))
+            .filter(|id| live.contains(*id))
             .collect()
     }
     pub(super) fn increase_spell_generic_cost_this_turn(&mut self, player: Player, amount: u32) {
