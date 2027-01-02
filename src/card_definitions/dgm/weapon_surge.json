@@ -81,5 +81,8 @@
     "response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
     "oracle_text_sha256": "8c000ad33971710acf24b3a951396e05c8321e3c11088df3415ebc9b3e5998f9"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "dgm_mono_combat_cards::weapon_surge_overloads_without_targets_and_fixes_the_group_at_resolution"
+  ]
 }

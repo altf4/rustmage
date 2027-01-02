@@ -76,5 +76,8 @@
     "response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
     "oracle_text_sha256": "6cabe93ecf4b7c9ad9ddf09f7d2017d27d9fbae70150f9b43b09fd988570687f"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "dgm_mono_combat_cards::both_bloodrush_costs_discard_before_damage_and_only_shaman_can_buy_itself_back"
+  ]
 }

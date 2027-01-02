@@ -46,5 +46,8 @@
     "response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
     "oracle_text_sha256": "0d33725a37d81c9f0d1982f2e10fc3938fd58b6fef8cb199b8a157f36c5d943a"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "dgm_mono_combat_cards::mending_touch_saves_even_an_opponents_creature_from_one_destruction"
+  ]
 }
