@@ -31,7 +31,7 @@ impl Game {
             let stats = self.characteristic_query().base_stats(id);
             let size =
                 copies::SampledTokenSize::signed(stats.power).with_toughness(stats.toughness);
-            let companion = CopyRecipe::new(sized_token).with_sampled_size(size);
+            let companion = item.described_token(sized_token).with_sampled_size(size);
             Some(vec![copy, companion].into())
         });
         self.state.active_resolution_mut().remembered_copy_recipes = recipes;

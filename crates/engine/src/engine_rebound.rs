@@ -106,6 +106,7 @@ impl Game {
         let mut item = self.activation_item(player, object.card, 0);
         item.kind = StackKind::ReboundCast;
         item.source = Some(StackSourceView {
+            text_changes: before.text_changes,
             id: before.id,
             object: before.reference,
             card: before.card,

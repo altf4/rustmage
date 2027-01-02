@@ -646,16 +646,14 @@ impl FundingState<'_> {
             o.entered_kicked = m.destination == Zone::Battlefield && m.kicker_count != 0;
             o.cast_marker = m.cast_marker();
             o.gained_keywords = Keywords::NONE;
+            o.text_changes = Default::default();
             o.growth = Stats::default();
             o.counters = m.counters.hot();
             o.used_abilities = 0;
             o.loyalty_usage = LoyaltyUsage::UNUSED;
             o.class_level = 1;
             o.damage = 0;
-            o.damaged_this_turn = false;
-            o.damage_dealt_this_turn = DamageDealtThisTurn::None;
-            o.targeted_this_turn_by = 0;
-            o.exerted_this_turn = false;
+            o.turn_history = ObjectTurnHistory::EMPTY;
             o.incarnation_history = IncarnationHistory::EMPTY;
             o.deathtouch_since_sba = false;
             o.attached_to = m.attachment;

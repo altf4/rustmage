@@ -2,6 +2,7 @@
 use super::*;
 use crate::cards::{DiscardCount, SacrificeValue, TransformationFilter};
 use ability_world::CharacteristicWorld;
+use std::collections::{BTreeMap, BTreeSet};
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -57,6 +58,73 @@ pub(super) struct RepeatedLifeChoice {
     life: u16,
     excluded_sacrifice: Option<ObjectRef>,
 }
+/// The hand batch and all searches belong to one resolving instruction.
+/// Keep exact arrivals in reverse order so each search consumes one, including
+/// duplicate names. Only matching objects are indexed and no selections move
+/// before the current batch closes.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+struct ExileSearch {
+    pending: legality_work::Rows<ObjectRef>,
+    by_name: BTreeMap<&'static str, BTreeSet<ObjectRef>>,
+    remaining: BTreeSet<ObjectRef>,
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+impl ExileSearch {
+    fn charge_descent(&self) {
+        // Both a lookup and the first step of an ordered traversal descend
+        // the tree. A truncated menu must fund direct validation of its first row.
+        legality_work::charge((usize::BITS - self.remaining.len().leading_zeros()) as usize);
+    }
+
+    fn offers(&self, object: ObjectRef) -> bool {
+        self.charge_descent();
+        self.remaining.contains(&object)
+    }
+
+    fn candidates(&self) -> impl Iterator<Item = ObjectRef> + '_ {
+        self.charge_descent();
+        self.remaining.iter().copied()
+    }
+
+    fn bytes(&self) -> usize {
+        std::mem::size_of::<Self>()
+            + self.by_name.len() * std::mem::size_of::<(&str, BTreeSet<ObjectRef>)>()
+            + (self.pending.len()
+                + self.remaining.len()
+                + self.by_name.values().map(BTreeSet::len).sum::<usize>())
+                * std::mem::size_of::<ObjectRef>()
+    }
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+fn printed_names(card: Card) -> impl Iterator<Item = &'static str> {
+    let names = outside_names::names(card);
+    names
+        .into_iter()
+        .flatten()
+        .copied()
+        .chain(names.is_none().then(|| card.name()))
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+fn search_name_keys(card: Card) -> impl Iterator<Item = &'static str> {
+    printed_names(card).flat_map(linear::name_keys)
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+fn search_for_card_names(owner: Player, card: Card) -> Option<EffectChoiceKind> {
+    let mut names = printed_names(card).filter_map(crate::CardName::from_name);
+    Some(EffectChoiceKind::NamedSearch {
+        owner,
+        name: names.next()?,
+        other_name: names.next(),
+        maximum: None,
+        draw_for_hand: false,
+        hand_exile_token: None,
+    })
+}
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct EffectChoice {
@@ -68,6 +136,7 @@ pub(super) struct EffectChoice {
     pub source: ObjectRef,
     pub required: [u32; 2],
     pub selected: [legality_work::Rows<ObjectRef>; 2],
+    exile_search: Option<Box<ExileSearch>>,
     frozen_candidates: Option<Box<legality_work::Rows<ObjectRef>>>,
     pub skip_to: Option<usize>,
     pub greatest_value: [Option<i128>; 2],
@@ -94,6 +163,10 @@ impl SpellView {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl EffectChoice {
+    pub(super) fn has_exile_search(&self) -> bool {
+        self.exile_search.is_some()
+    }
+
     fn new(source: ObjectRef, kind: EffectChoiceKind, amount: u32) -> Self {
         Self {
             kind,
@@ -102,6 +175,7 @@ impl EffectChoice {
             filter: SacrificeFilter::ANY,
             required: [0; 2],
             selected: Default::default(),
+            exile_search: None,
             frozen_candidates: None,
             skip_to: None,
             variable_discard: None,
@@ -133,6 +207,7 @@ impl EffectChoice {
                 .sum::<usize>()
                 + self.discarded.as_ref().map_or(0, |rows| rows.len()))
                 * std::mem::size_of::<ObjectRef>()
+            + self.exile_search.as_deref().map_or(0, ExileSearch::bytes)
             + self.frozen_candidates.as_ref().map_or(0, |rows| {
                 std::mem::size_of_val(&**rows) + rows.len() * std::mem::size_of::<ObjectRef>()
             })
@@ -150,8 +225,12 @@ struct EffectPicks<'a> {
     controllers: [usize; 2],
     targets: [bool; 2],
     graveyard_exile_allowed: bool,
+    graveyard_entry_prohibited: [std::cell::OnceCell<bool>; 4],
     library_search_prohibited: bool,
     sacrificed_creature_groups: u8,
+    available_types: u16,
+    prohibited_by_cause: bool,
+    sacrifice_query: std::cell::OnceCell<Box<characteristic_query::CharacteristicQuery<'a>>>,
     spent: u64,
     power: i128,
     ordered_creature_query: Option<Box<characteristic_query::CharacteristicQuery<'a>>>,
@@ -359,9 +438,21 @@ impl Game {
 
     fn effect_picks(&self, choice: &EffectChoice, player: Player) -> EffectPicks<'_> {
         use EffectChoiceKind as K;
+        if choice.exile_search.is_some() {
+            // The ordered index already excludes every selected object.
+            return EffectPicks::default();
+        }
         let chosen = &choice.selected[player.index()];
         let mut picks = EffectPicks {
             selected: linear::IdSet::objects(chosen),
+            available_types: match choice.kind {
+                K::SacrificeDistinctCardTypes(slots) | K::ReturnGraveyardTypesToHand(slots) => {
+                    self.available_distinct_types(chosen, slots)
+                }
+                _ => 0,
+            },
+            prohibited_by_cause: discard_events::is_discard_or_sacrifice(choice.kind)
+                && self.resolution_discard_or_sacrifice_prohibited(player),
             power: choice.negative_power_totals[player.index()],
             ordered_creature_query: matches!(
                 choice.kind,
@@ -589,7 +680,9 @@ impl Game {
                     .as_deref()
                     .map_or(&[][..], |rows| rows.as_slice()),
             ),
-            _ if choice.frozen_candidates.is_some() => (0, &[][..]),
+            _ if choice.frozen_candidates.is_some() || choice.exile_search.is_some() => {
+                (0, &[][..])
+            }
             _ => (self.state.objects.len(), &[][..]),
         };
         (0..arena_len)
@@ -598,6 +691,16 @@ impl Game {
             .filter(move |&object| {
                 self.indexed_effect_candidate(choice, player, object, true, &picks)
             })
+            .chain(
+                choice
+                    .exile_search
+                    .iter()
+                    .flat_map(|search| search.candidates())
+                    .filter(|&object| {
+                        legality_work::charge(1);
+                        self.object_ref(object.card) == object
+                    }),
+            )
             .chain(
                 choice
                     .frozen_candidates
@@ -633,14 +736,17 @@ impl Game {
         )
     }
 
-    fn indexed_effect_candidate(
-        &self,
+    fn indexed_effect_candidate<'a>(
+        &'a self,
         choice: &EffectChoice,
         player: Player,
         object: ObjectRef,
         enforce_sacrifice_prohibition: bool,
-        picks: &EffectPicks<'_>,
+        picks: &EffectPicks<'a>,
     ) -> bool {
+        if let Some(search) = &choice.exile_search {
+            return search.offers(object) && self.object_ref(object.card) == object;
+        }
         if let Some(candidates) = &choice.frozen_candidates {
             return self.on_battlefield(object.card)
                 && self.object_ref(object.card) == object
@@ -673,9 +779,7 @@ impl Game {
                 _ => unreachable!(),
             };
         }
-        if discard_events::is_discard_or_sacrifice(choice.kind)
-            && self.resolution_discard_or_sacrifice_prohibited(player)
-        {
+        if picks.prohibited_by_cause {
             return false;
         }
         if matches!(
@@ -865,7 +969,10 @@ impl Game {
                     || self.state.objects[object.card as usize].controller == player
                         && crate::card_names::same_name(self.object_name(object.card), name));
         }
-        if choice.kind == EffectChoiceKind::DrawChosenCreatureToxic {
+        if matches!(
+            choice.kind,
+            EffectChoiceKind::Cipher { .. } | EffectChoiceKind::DrawChosenCreatureToxic
+        ) {
             return self.on_battlefield(object.card)
                 && self.object_ref(object.card) == object
                 && self.state.objects[object.card as usize].controller == player
@@ -1294,11 +1401,10 @@ impl Game {
                 && self.graveyard_return_kind_matches(object, 1)
                 && current == Some(self.object_mana_value(object.card));
         }
-        if let EffectChoiceKind::ReturnGraveyardTypesToHand(slots) = choice.kind {
+        if let EffectChoiceKind::ReturnGraveyardTypesToHand(_) = choice.kind {
             return o.owner == player
-                && self.graveyard_return_kind_matches(object, slots)
-                && !picks.contains(object)
-                && self.fits_distinct_types(&choice.selected[player.index()], object, slots);
+                && self.graveyard_return_kind_matches(object, picks.available_types)
+                && !picks.contains(object);
         }
         if choice.kind == EffectChoiceKind::ReturnDistinctManaValuesToHand {
             return o.owner == player
@@ -1534,22 +1640,45 @@ impl Game {
         } = choice.kind.payment_kind()
         {
             let selected = &choice.selected[player.index()];
-            let spent = picks.spent;
-            return o.zone == Zone::Graveyard
-                && (o.owner == player || self.graveyard_return_allows_either_owner())
-                && o.is_card()
-                && self.current_kinds(object.card) & kinds != 0
-                && self.matches_sacrifice_subtypes(object.card, o.card, choice.filter)
-                && self.object_ref(object.card) == object
-                && filter.is_none_or(|filter| {
-                    self.card_search_filter_matches(*filter, player, object.card)
-                        && self.graveyard_target_can_enter(object, player, u64::MAX)
-                })
-                && !picks.contains(object)
-                && selected.len() < maximum as usize
-                && o.card.fixed_mana_value() <= total_mana_value.saturating_sub(spent)
-                && (self.graveyard_aura_return_delay().is_none()
-                    || self.can_offer_aura_for_controlled_creature(object.card, player));
+            if o.zone != Zone::Graveyard
+                || !o.is_card()
+                || self.object_ref(object.card) != object
+                || (o.owner != player && !self.graveyard_return_allows_either_owner())
+                || picks.contains(object)
+                || selected.len() >= maximum as usize
+                || o.card.fixed_mana_value() > total_mana_value.saturating_sub(picks.spent)
+            {
+                return false;
+            }
+            let actual = self.current_kinds(object.card);
+            if actual & kinds == 0
+                || !self.matches_sacrifice_subtypes(object.card, o.card, choice.filter)
+            {
+                return false;
+            }
+            // A remembered choice also identifies the card excluded by a later
+            // instruction, even if the battlefield move itself is impossible.
+            let resolution = self.state.active_resolution();
+            if !matches!(
+                resolution.program.get(resolution.pc.saturating_sub(1)),
+                Some(Instruction::ChooseGraveyardCreatureReturnRememberChoice)
+            ) {
+                // CR 608.2d. Direct prohibitions distinguish only creature and
+                // land status among permanents in this graveyard selection.
+                // Share each check across the menu, leaving replacements for entry.
+                let class =
+                    usize::from(actual & (crate::cards::CREATURE_KIND | crate::cards::LAND_KIND));
+                if *picks.graveyard_entry_prohibited[class]
+                    .get_or_init(|| self.direct_entry_prohibited(object.card))
+                {
+                    return false;
+                }
+            }
+            return filter.is_none_or(|filter| {
+                self.card_search_filter_matches(*filter, player, object.card)
+                    && self.graveyard_target_can_enter(object, player, u64::MAX)
+            }) && (self.graveyard_aura_return_delay().is_none()
+                || self.can_offer_aura_for_controlled_creature(object.card, player));
         }
         if let EffectChoiceKind::ReturnDiscardedByManaValue {
             kinds,
@@ -1852,18 +1981,19 @@ impl Game {
         {
             return false;
         }
-        if let EffectChoiceKind::SacrificeDistinctCardTypes(slots) = choice.kind {
-            if o.zone != Zone::Battlefield || kinds & slots == 0 {
-                return false;
-            }
-            if !self.fits_distinct_types(&choice.selected[player.index()], object, slots) {
-                return false;
-            }
+        if matches!(choice.kind, EffectChoiceKind::SacrificeDistinctCardTypes(_))
+            && (o.zone != Zone::Battlefield || kinds & picks.available_types == 0)
+        {
+            return false;
         }
         if matches!(choice.kind, EffectChoiceKind::SacrificeMatchingCardTypes(mask) if kinds & mask == 0)
         {
             return false;
         }
+        let words = self.state.resolving.as_ref().map_or_else(
+            || self.text_at(choice.source),
+            |resolution| resolution.item.words(),
+        );
         if !choice.kind.cost_matches_any(
             o.card,
             kinds,
@@ -1875,6 +2005,8 @@ impl Game {
             || ability_world::CharacteristicWorld::colors(self, object.card),
             || ability_world::CharacteristicWorld::legendary(self, object.card),
             || self.is_suspected(object.card),
+            |mask| words.colors(mask),
+            |name| words.subtype(name),
         ) {
             return false;
         }
@@ -1885,13 +2017,16 @@ impl Game {
                 | EffectChoiceKind::SacrificeDifferentNames(_)
                 | EffectChoiceKind::SacrificeOrDiscard { .. }
         ) && enforce_sacrifice_prohibition
-            && self.sacrifice_prohibited(object.card)
+            && picks
+                .sacrifice_query
+                .get_or_init(|| Box::new(self.characteristic_query()))
+                .sacrifice_is_prohibited(object.card)
         {
             return false;
         }
         o.zone == Zone::Battlefield
             && f.matches_kinds_and_token(kinds, o.is_token())
-            && self.keywords(object.card).contains(f.keywords)
+            && (f.keywords == Keywords::NONE || self.keywords(object.card).contains(f.keywords))
             && (!f.source_only || object == choice.source)
             && (!f.other || object != choice.source)
             && self.matches_sacrifice_subtypes(object.card, o.card, f)
@@ -1932,7 +2067,7 @@ impl Game {
                 | EffectChoiceKind::ReturnToHand
         ));
         let mut choice = EffectChoice {
-            filter,
+            filter: item.words().sacrifice_filter(filter),
             ..EffectChoice::for_item(item, kind, 0)
         };
         // Freeze all quotas before choices or replacements can move anything.
@@ -2729,18 +2864,33 @@ impl Game {
             && !CharacteristicWorld::legendary(self, object.card)
     }
 
-    // Reassign multi-type picks when a later card needs their first matching slot.
-    // Callers have already checked the new object's zone, identity and types.
-    fn fits_distinct_types(&self, selected: &[ObjectRef], object: ObjectRef, slots: u16) -> bool {
+    /// A new pick can occupy any slot the previous picks can leave free. An
+    /// augmenting path can then extend this matching to the maximum quota
+    /// without dropping any selected object. Check once per type per prefix.
+    fn available_distinct_types(&self, selected: &[ObjectRef], slots: u16) -> u16 {
         if selected.is_empty() {
-            return true;
+            return slots;
         }
-        let masks: Vec<_> = selected
-            .iter()
-            .chain(std::iter::once(&object))
-            .map(|card| self.current_kinds(card.card) & slots)
-            .collect();
-        card_type_assignment::distinct_type_assignment(&masks)
+        if selected.len() >= slots.count_ones() as usize {
+            return 0;
+        }
+        let mut masks = [0u16; u16::BITS as usize];
+        for (mask, object) in masks.iter_mut().zip(legality_work::rows(selected)) {
+            *mask = self.current_kinds(object.card) & slots;
+        }
+        let mut available = 0;
+        let mut remaining = slots;
+        while remaining != 0 {
+            let slot = 1u16 << remaining.trailing_zeros();
+            remaining &= remaining - 1;
+            let others = legality_work::rows(&masks[..selected.len()])
+                .iter()
+                .map(|&mask| u64::from(mask & !slot));
+            if linear::filled_slots(others, selected.len()) == selected.len() {
+                available |= slot;
+            }
+        }
+        available
     }
 
     fn graveyard_return_kind_matches(&self, object: ObjectRef, kinds: u16) -> bool {
@@ -3561,7 +3711,7 @@ impl Game {
                 .object
         };
         let mut choice = EffectChoice {
-            filter,
+            filter: item.words().sacrifice_filter(filter),
             discard_mana_value_life,
             skip_to: optional_skip.map(|skip| pc.checked_add(skip).or_rollback("program offset")),
             ..EffectChoice::new(source, kind, amount)
@@ -3706,12 +3856,15 @@ impl Game {
             if let EffectChoiceKind::SacrificeDistinctCardTypes(slots)
             | EffectChoiceKind::ReturnGraveyardTypesToHand(slots) = kind
             {
-                let masks: Vec<_> = self
-                    .effect_candidates(&choice, player)
-                    .map(|object| self.current_kinds(object.card) & slots)
-                    .collect();
-                choice.required[player.index()] =
-                    amount.min(card_type_assignment::maximum_distinct_type_count(&masks));
+                // Stream the initial matching and stop when every requested
+                // slot has a witness, even on a board with many duplicate masks.
+                let limit = amount.min(slots.count_ones()) as usize;
+                choice.required[player.index()] = ability_evaluation::during_visit(self, || {
+                    let masks = self
+                        .effect_candidates(&choice, player)
+                        .map(|object| u64::from(self.current_kinds(object.card) & slots));
+                    linear::filled_slots(masks, limit) as u32
+                });
                 continue;
             }
             if matches!(kind, EffectChoiceKind::ExileOnePerGraveyardLinked { .. }) {
@@ -3753,17 +3906,23 @@ impl Game {
                 continue;
             }
             let available = match kind {
+                EffectChoiceKind::GraveyardCreatures { maximum, .. } => self
+                    .effect_candidates(&choice, player)
+                    .take(maximum as usize)
+                    .count(),
                 EffectChoiceKind::OrderExiledTypeReplacements => {
                     self.exiled_type_candidates(player).count()
                 }
                 EffectChoiceKind::TransformPermanent(_)
                 | EffectChoiceKind::OrderTransformations(_)
                 | EffectChoiceKind::EnteringAuraRecipient { .. }
-                | EffectChoiceKind::SacrificeColorsAndCount(_) => {
-                    ability_evaluation::during_visit(self, || {
-                        self.effect_candidates(&choice, player).count()
-                    })
-                }
+                | EffectChoiceKind::SacrificeColorsAndCount(_)
+                | EffectChoiceKind::FilteredCost {
+                    action: crate::cards::CostAction::Sacrifice,
+                    ..
+                } => ability_evaluation::during_visit(self, || {
+                    self.effect_candidates(&choice, player).count()
+                }),
                 _ => self.effect_candidates(&choice, player).count(),
             };
             if matches!(
@@ -4250,13 +4409,18 @@ impl Game {
                 }
             }
         }
+        if let EffectChoiceKind::ExileRevealedNonlands { owner } = choice.kind {
+            let player = self.state.active_resolution().item.controller;
+            if choice.selected[player.index()].len() >= choice.amount as usize {
+                return self.finish_revealed_nonland_selection(owner);
+            }
+        }
         if let EffectChoiceKind::NamedSearch { maximum, .. } = choice.kind.payment_kind() {
             let player = self.state.active_resolution().item.controller;
             if maximum.is_some_and(|maximum| {
                 choice.selected[player.index()].len() >= usize::from(maximum)
             }) {
-                self.complete_name_search();
-                return false;
+                return self.complete_name_search();
             }
             self.state.pending = Pending::EffectChoice { player };
             return true;
@@ -4658,6 +4822,15 @@ impl Game {
                         play_tapped: false,
                     },
                 );
+            }
+            return false;
+        }
+        if let EffectChoiceKind::Cipher { ability } = choice.kind {
+            let item = self.state.active_resolution().item.clone();
+            let selected = choice.selected[item.controller.index()].first().copied();
+            self.state.active_resolution_mut().choice = None;
+            if let Some(recipient) = selected {
+                self.encode_spell(&item, recipient, ability);
             }
             return false;
         }
@@ -6288,6 +6461,9 @@ impl Game {
         ) {
             choice.skip_to = None;
         }
+        if let Some(search) = &mut choice.exile_search {
+            search.remaining.remove(&object);
+        }
         let sequential_exile =
             choice.kind == EffectChoiceKind::ExileFromHandGraveyardOrControlledPermanent;
         choice.selected[player.index()].push(object);
@@ -6562,26 +6738,140 @@ impl Game {
             return false;
         };
         let card = self.state.objects[object.card as usize].card;
-        let fallback = [card.name()];
-        let mut names = outside_names::names(card)
-            .unwrap_or(&fallback)
-            .iter()
-            .filter_map(|name| crate::CardName::from_name(name));
-        let Some(name) = names.next() else {
+        search_for_card_names(owner, card)
+            .is_some_and(|kind| self.start_resolved_name_search(item, owner, kind))
+    }
+
+    pub(super) fn start_hand_exile_and_search(
+        &mut self,
+        item: &SpellView,
+        amount: AmountValue,
+    ) -> bool {
+        let Some(owner) = self.program_players(PlayerSet::Targeted, item).next() else {
             return false;
         };
-        self.start_resolved_name_search(
+        let hand = self.exact_hand(owner);
+        self.remember_public_hand_batch(&hand);
+        let maximum = self.item_amount(amount, item);
+        let mut search = Box::<ExileSearch>::default();
+        if maximum > 0 {
+            let query = self.characteristic_query();
+            search.remaining.extend(
+                hand.into_iter()
+                    .filter(|object| query.kinds(object.card) & crate::cards::LAND_KIND == 0),
+            );
+        }
+        if search.remaining.is_empty() {
+            self.shuffle_library_cards(owner);
+            return false;
+        }
+        let mut choice = EffectChoice::for_item(
             item,
-            owner,
-            EffectChoiceKind::NamedSearch {
+            EffectChoiceKind::ExileRevealedNonlands { owner },
+            u32::try_from(maximum.min(search.remaining.len() as u128))
+                .capacity("revealed hand count exhausted"),
+        );
+        choice.exile_search = Some(search);
+        self.state.active_resolution_mut().choice = Some(Box::new(choice));
+        self.state.pending = Pending::EffectChoice {
+            player: item.controller,
+        };
+        true
+    }
+
+    pub(super) fn finish_revealed_nonland_selection(&mut self, owner: Player) -> bool {
+        let resolution = self.state.active_resolution_mut();
+        let player = resolution.item.controller;
+        let mut choice = resolution.choice.take().or_rollback("revealed hand choice");
+        let selected = std::mem::take(&mut choice.selected[player.index()]);
+        let ids = selected
+            .into_iter()
+            .filter(|object| {
+                self.object_ref(object.card) == *object
+                    && self.state.objects[object.card as usize].zone == Zone::Hand
+                    && self.current_kinds(object.card) & crate::cards::LAND_KIND == 0
+            })
+            .map(|object| object.card)
+            .collect::<Vec<_>>();
+        let events = self.move_objects_raw(&ids, Zone::Exile);
+        self.finish_zone_events(&events, &[]);
+        let search = choice
+            .exile_search
+            .as_mut()
+            .or_rollback("linked name index");
+        for event in events
+            .iter()
+            .rev()
+            .filter(|event| event.moved && event.destination == Zone::Exile && event.was_card)
+        {
+            search.pending.push(event.after);
+            for key in search_name_keys(event.before.card) {
+                search.by_name.entry(key).or_default();
+            }
+        }
+        if search.pending.is_empty() {
+            self.shuffle_library_cards(owner);
+            return false;
+        }
+        // Index all three zones once after the simultaneous hand exile. An
+        // object with two names can appear in both buckets, but only once in
+        // the ordered choices for a particular search.
+        for (id, object) in self.state.objects.iter().enumerate() {
+            if object.owner != owner
+                || !object.is_card()
+                || !matches!(object.zone, Zone::Hand | Zone::Graveyard | Zone::Library)
+            {
+                continue;
+            }
+            for key in search_name_keys(object.card) {
+                if let Some(matches) = search.by_name.get_mut(key) {
+                    matches.insert(self.object_ref(id as CardId));
+                }
+            }
+        }
+        self.start_next_exile_search(owner, choice)
+    }
+
+    fn start_next_exile_search(&mut self, owner: Player, mut choice: Box<EffectChoice>) -> bool {
+        let player = self.state.active_resolution().item.controller;
+        let search = choice
+            .exile_search
+            .as_mut()
+            .or_rollback("linked name index");
+        let Some(source) = search.pending.pop_last() else {
+            self.shuffle_library_cards(owner);
+            return false;
+        };
+        self.begin_library_search_window(player, owner);
+        let prohibited = self.resolution_library_search_prohibited(player, owner);
+        let card = self.state.objects[source.card as usize].card;
+        choice.kind =
+            search_for_card_names(owner, card).unwrap_or(EffectChoiceKind::CoverUpSearch {
                 owner,
-                name,
-                other_name: names.next(),
-                maximum: None,
+                name: card.name(),
+                remember_exiles: false,
                 draw_for_hand: false,
-                hand_exile_token: None,
-            },
-        )
+            });
+        choice.amount = 0;
+        search.remaining.clear();
+        for key in search_name_keys(card) {
+            if let Some(matches) = search.by_name.get(key) {
+                legality_work::charge(matches.len());
+                search
+                    .remaining
+                    .extend(matches.iter().copied().filter(|object| {
+                        self.object_ref(object.card) == *object
+                            && (self.state.objects[object.card as usize].zone != Zone::Library
+                                || (!prohibited
+                                    && self.library_search_contains(owner, object.card)))
+                    }));
+            }
+        }
+        // Keep the window even with no matches. A searcher sees the entire
+        // permitted part of the library and may decline every match.
+        self.state.active_resolution_mut().choice = Some(choice);
+        self.state.pending = Pending::EffectChoice { player };
+        true
     }
 
     pub(super) fn resume_exile_name_search(&mut self) -> bool {
@@ -6708,11 +6998,12 @@ impl Game {
         )
     }
     pub(super) fn finish_cover_up_search(&mut self) {
-        self.complete_name_search();
-        self.run_program();
+        if !self.complete_name_search() {
+            self.run_program();
+        }
     }
-    fn complete_name_search(&mut self) {
-        let choice = self
+    fn complete_name_search(&mut self) -> bool {
+        let mut choice = self
             .state
             .resolving
             .as_mut()
@@ -6739,8 +7030,9 @@ impl Game {
         if owner == player && !self.resolution_library_search_prohibited(player, owner) {
             self.library_searched(player);
         }
-        let ids: Vec<_> = choice.selected[player.index()]
-            .iter()
+        let ids: Vec<_> = std::mem::take(&mut choice.selected[player.index()])
+            .into_iter()
+            .filter(|reference| self.object_ref(reference.card) == *reference)
             .map(|reference| reference.card)
             .collect();
         let events = self.move_objects_raw(&ids, Zone::Exile);
@@ -6765,19 +7057,39 @@ impl Game {
             })
             .count();
         self.finish_zone_events(&events, &[]);
+        if let Some(search) = &mut choice.exile_search {
+            for movement in events.iter().filter(|movement| movement.moved) {
+                for key in search_name_keys(movement.before.card) {
+                    if let Some(matches) = search.by_name.get_mut(key) {
+                        matches.remove(&movement.before.reference);
+                        // A replacement can leave a new incarnation in a zone
+                        // that a subsequent search will inspect.
+                        if matches!(
+                            movement.destination,
+                            Zone::Hand | Zone::Graveyard | Zone::Library
+                        ) {
+                            matches.insert(movement.after);
+                        }
+                    }
+                }
+            }
+            return self.start_next_exile_search(owner, choice);
+        }
         self.shuffle_library_cards(owner);
         if draws_for_hand {
             self.draw_many(owner, hand_count as u128);
         } else if let Some(token) = hand_exile_token {
             self.create_tokens(owner, token, hand_count as u128, false);
         }
+        false
     }
     pub(super) fn effect_choice_view(&self, viewer: Player) -> Option<EffectChoiceView> {
         let choice = self.state.resolving.as_ref()?.choice.as_ref()?;
         let actor = self.semantic_actor()?;
         if matches!(
             choice.kind,
-            EffectChoiceKind::ExileOnePerGraveyardLinked { .. }
+            EffectChoiceKind::ExileRevealedNonlands { .. }
+                | EffectChoiceKind::ExileOnePerGraveyardLinked { .. }
                 | EffectChoiceKind::OrderOwnGraveyardTargetsOnTop
                 | EffectChoiceKind::OrderOwnGraveyardTargetsOnBottom
         ) && !self.shares_information(viewer, actor)
@@ -6883,6 +7195,7 @@ impl Game {
             },
             amount: choice.amount,
             optional: choice.skip_to.is_some()
+                || choice.exile_search.is_some()
                 || matches!(
                     choice.kind,
                     EffectChoiceKind::SacrificeUnlessLoseLife {

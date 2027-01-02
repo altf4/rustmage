@@ -1,12 +1,12 @@
 //! Owned spell-copy packets, delayed cast triggers, and changes to existing targets.
 use super::ability_world::CharacteristicWorld;
+use super::granted_abilities::SpellTriggerSource;
 use super::*;
 use crate::cards::{CapturedSpellModification, CastFilter, SpellCopyCount};
 use std::cell::OnceCell;
 
 struct SpellCopyObserver {
-    source: ObjectView,
-    grant: Option<AttachmentTriggerView>,
+    trigger: SpellTriggerSource,
     ability: usize,
     instant_or_sorcery_only: bool,
 }
@@ -717,6 +717,7 @@ impl Game {
                 trigger.id = self.next_stack_id();
                 trigger.kind = StackKind::TriggeredAbility { ability: 0 };
                 trigger.source = Some(StackSourceView {
+                    text_changes: self.text_at(source.object),
                     id: source.object.card,
                     object: source.object,
                     card: source.definition,
@@ -984,14 +985,12 @@ impl Game {
             entered_kicked: false,
             cast_marker: None,
             damage: 0,
-            damaged_this_turn: false,
-            damage_dealt_this_turn: DamageDealtThisTurn::None,
-            targeted_this_turn_by: 0,
-            exerted_this_turn: false,
+            turn_history: ObjectTurnHistory::EMPTY,
             incarnation_history: IncarnationHistory::EMPTY,
             deathtouch_since_sba: false,
             growth: Stats::default(),
             gained_keywords: Keywords::NONE,
+            text_changes: Default::default(),
             counters: InitialCounters::default(),
             used_abilities: 0,
             loyalty_usage: LoyaltyUsage::UNUSED,
@@ -2297,12 +2296,11 @@ impl Game {
     }
     pub(super) fn queue_instant_sorcery_trigger(
         &mut self,
-        observer: &ObjectView,
+        observer: &SpellTriggerSource,
         ability: usize,
-        grant: Option<AttachmentTriggerView>,
         position: usize,
     ) {
-        if !self.queue_trigger_from(observer, ability, grant.map(Box::new)) {
+        if !observer.queue(self, ability) {
             return;
         }
         let spell = &self.state.stack[position];
@@ -2356,11 +2354,9 @@ impl Game {
     fn spell_copy_observers(&self, player: Player) -> Vec<SpellCopyObserver> {
         legality_work::relation_reads(self.state.cast_sources.len());
         let mut observers = Vec::new();
-        for (source, grant, exact) in self.spell_trigger_sources(player, true) {
-            for (ability, template) in source.trigger_templates_from(grant.as_ref()) {
-                if exact.is_some_and(|slot| slot != ability) {
-                    continue;
-                }
+        for trigger in self.spell_trigger_sources(player, true) {
+            let source = trigger.source.as_ref();
+            for (ability, template) in trigger.templates() {
                 let instant_or_sorcery_only = match template.condition.event() {
                     TriggerCondition::InstantSorceryCastOrCopied(relation)
                         if relation.matches(source.controller, player) =>
@@ -2375,8 +2371,7 @@ impl Game {
                     _ => continue,
                 };
                 observers.push(SpellCopyObserver {
-                    source: source.clone(),
-                    grant,
+                    trigger: trigger.clone(),
                     ability,
                     instant_or_sorcery_only,
                 });
@@ -2400,17 +2395,12 @@ impl Game {
                 });
                 if *kinds & (4 | 8) != 0 {
                     self.queue_instant_sorcery_trigger(
-                        &observer.source,
+                        &observer.trigger,
                         observer.ability,
-                        observer.grant,
                         position,
                     );
                 }
-            } else if self.queue_trigger_from(
-                &observer.source,
-                observer.ability,
-                observer.grant.map(Box::new),
-            ) {
+            } else if observer.trigger.queue(self, observer.ability) {
                 self.state.pending_trigger_mut().event_player = Some(player);
             }
         }

@@ -39,6 +39,10 @@ pub struct DrawReplacementView {
     pub additional_sources: Vec<ObjectRef>,
     pub doubling_sources: Vec<ObjectRef>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub empty_hand_sources: Vec<ObjectRef>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub redirect_sources: Vec<ObjectRef>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
     pub exile_sources: Vec<ObjectRef>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub persistent_exile_sources: Vec<(ObjectRef, u16)>,
@@ -59,6 +63,8 @@ struct DrawOrder {
     request: DrawRequest,
     additional: legality_work::Rows<ObjectRef>,
     doublers: legality_work::Rows<ObjectRef>,
+    empty_hand: legality_work::Rows<ObjectRef>,
+    redirects: legality_work::Rows<ObjectRef>,
     substitutions: legality_work::Rows<DrawSubstitution>,
     skip_empty: legality_work::Rows<ObjectRef>,
     win_empty: legality_work::Rows<ObjectRef>,
@@ -67,10 +73,12 @@ struct DrawOrder {
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct DrawRequest {
     player: Player,
+    original_player: Player,
     amount: u128,
-    replaced: bool,
     batch_checked: bool,
-    excluded_doublers: legality_work::Rows<ObjectRef>,
+    /// CR 614.5. Every child inherits its ancestors' applied effects but
+    /// never those chosen on a sibling. Include exact object generations.
+    applied: legality_work::Rows<DrawChange>,
     /// The activating hand object and its pre-discard types. This survives
     /// copied abilities, draw splitting and an intervening card movement.
     cycled: Option<(ObjectRef, u16)>,
@@ -94,7 +102,48 @@ struct DrawCompletion {
     followup: DrawFollowup,
 }
 
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum DrawChange {
+    Additional(ObjectRef),
+    Double(ObjectRef),
+    EmptyHand(ObjectRef),
+    Redirect(ObjectRef),
+}
+
+impl DrawChange {
+    fn key(self) -> u128 {
+        let (source, tag) = match self {
+            Self::Additional(source) => (source, 0u128),
+            Self::Double(source) => (source, 1),
+            Self::EmptyHand(source) => (source, 2),
+            Self::Redirect(source) => (source, 3),
+        };
+        (linear::identity(Some(source)) << 2) | tag
+    }
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Debug, PartialEq, Eq)]
+enum DrawTask {
+    Draw(DrawRequest),
+    LoseLife(Player, i128),
+}
+
 impl DrawRequest {
+    fn replace_individual(&mut self, change: DrawChange) {
+        debug_assert_eq!(self.amount, 1);
+        self.replace_exact_draw();
+        self.applied.push(change);
+        self.batch_checked = false;
+        match change {
+            DrawChange::Redirect(_) => self.player = self.player.other(),
+            DrawChange::Additional(_) | DrawChange::Double(_) | DrawChange::EmptyHand(_) => {
+                self.amount = 2;
+            }
+        }
+    }
+
     fn replace_exact_draw(&mut self) {
         if self
             .followup
@@ -140,9 +189,8 @@ pub(super) struct MiracleState {
     draw_order: Option<DrawOrder>,
     remaining_choices: VecDeque<RevealChoice>,
     after_reveal: Option<DrawCompletion>,
-    draws: VecDeque<DrawRequest>,
+    draws: VecDeque<DrawTask>,
     cycling_cast: bool,
-    life_loss_after_draw: Option<(Player, i128)>,
     protection: legality_work::Rows<Protection>,
     exile_replacements: legality_work::Rows<DrawExileReplacement>,
 }
@@ -156,9 +204,12 @@ pub(super) fn owned_bytes(data: &Option<Box<MiracleState>>) -> usize {
             + s.remaining_choices.len() * std::mem::size_of::<RevealChoice>()
             + s.draws
                 .iter()
-                .map(|r| {
-                    std::mem::size_of::<DrawRequest>()
-                        + r.excluded_doublers.len() * std::mem::size_of::<ObjectRef>()
+                .map(|task| {
+                    std::mem::size_of::<DrawTask>()
+                        + match task {
+                            DrawTask::Draw(r) => std::mem::size_of_val(r.applied.as_slice()),
+                            DrawTask::LoseLife(..) => 0,
+                        }
                 })
                 .sum::<usize>()
             + s.draw_order.as_ref().map_or(0, |r| {
@@ -166,8 +217,10 @@ pub(super) fn owned_bytes(data: &Option<Box<MiracleState>>) -> usize {
                     + r.doublers.len()
                     + r.skip_empty.len()
                     + r.win_empty.len()
-                    + r.request.excluded_doublers.len())
+                    + r.empty_hand.len()
+                    + r.redirects.len())
                     * std::mem::size_of::<ObjectRef>()
+                    + std::mem::size_of_val(r.request.applied.as_slice())
                     + std::mem::size_of_val(r.substitutions.as_slice())
             })
             + s.exile_replacements.len() * std::mem::size_of::<DrawExileReplacement>()
@@ -558,20 +611,22 @@ impl Game {
         self.perform_draw_request(DrawRequest {
             player,
             amount,
-            replaced: false,
+            original_player: player,
             followup: None,
             batch_checked: false,
-            excluded_doublers: Default::default(),
+            applied: Default::default(),
             cycled,
         });
     }
     pub(super) fn draw_then_lose_life(&mut self, player: Player, amount: u128) {
         let life = i128::try_from(amount).capacity("life quantity representation exhausted");
         self.draw_requests(player, amount, None);
-        if self.miracle_choice_pending() {
-            let state = self.state.miracle.as_mut().or_rollback("miracle choice");
-            assert!(state.life_loss_after_draw.is_none());
-            state.life_loss_after_draw = Some((player, life));
+        if self.draw_paused() {
+            self.state
+                .miracle
+                .get_or_insert_default()
+                .draws
+                .push_back(DrawTask::LoseLife(player, life));
         } else {
             self.lose_life(player, life);
         }
@@ -615,231 +670,280 @@ impl Game {
         self.perform_draw_request(DrawRequest {
             player,
             amount,
-            replaced: false,
+            original_player: player,
             followup,
             batch_checked: false,
             cycled: None,
-            excluded_doublers: Default::default(),
+            applied: Default::default(),
         });
     }
-    fn defer_remaining_draws(&mut self, request: &DrawRequest, remaining: u128, children: u128) {
-        if remaining == 0 && children == 0 {
-            return;
-        }
-        let draws = &mut self.state.miracle.get_or_insert_default().draws;
-        if remaining != 0 {
-            draws.push_front(DrawRequest {
-                amount: remaining,
-                ..request.clone()
-            });
-        }
-        if children != 0 {
-            draws.push_front(DrawRequest {
-                amount: children,
-                replaced: true,
-                ..request.clone()
-            });
-        }
+    fn draw_paused(&self) -> bool {
+        self.miracle_choice_pending() || self.cycling_cast_pending()
     }
 
-    fn perform_draw_request(&mut self, mut request: DrawRequest) {
+    fn perform_draw_request(&mut self, request: DrawRequest) {
         if request.amount == 0 || self.state.outcome.is_some() {
             return;
         }
-        if self.miracle_choice_pending() {
+        if self.draw_paused() {
             self.state
                 .miracle
-                .as_mut()
-                .or_rollback("miracle choice")
+                .get_or_insert_default()
                 .draws
-                .push_back(request);
+                .push_back(DrawTask::Draw(request));
             return;
         }
-        let player = request.player;
-        if self.draws_prohibited(player) {
-            return;
-        }
-        let exile_count = self.draw_exile_replacements(player).count() as u128;
-        // A skip can retain a one-shot replacement, even with an empty library.
-        if exile_count == 0
-            && self.top_library_card(player).is_none()
-            && self.skips_empty_library_draws(player)
-            && self.empty_draw_win_sources(player).is_empty()
-            && self
-                .draw_substitution_sources(player, request.cycled)
-                .is_empty()
+        // Ordinary single draws need no heap-backed continuation.
+        self.process_draw_batch(request);
+        self.drain_draws();
+        if self
+            .state
+            .miracle
+            .as_deref()
+            .is_some_and(|state| *state == MiracleState::default())
         {
-            return;
+            self.state.miracle = None;
         }
-        if !request.replaced && !request.batch_checked {
-            let additional = self.quantum_draw_sources(player);
-            // CR121.2a/616.1g: a multi-draw instruction is modified before its
-            // individual draws. For a single draw, the affected player can
-            // choose which overlapping replacement changes the event first.
-            if request.amount == 1 && !additional.is_empty() {
-                let doublers = self.doubled_draw_sources(player).collect::<Vec<_>>();
-                let substitutions = self.draw_substitution_sources(player, request.cycled);
-                let win_empty = self.empty_draw_win_sources(player);
-                let skip_empty = if self.top_library_card(player).is_none() {
-                    self.skip_empty_draw_sources(player).collect()
-                } else {
-                    Vec::new()
-                };
-                if !doublers.is_empty()
-                    || !substitutions.is_empty()
-                    || !win_empty.is_empty()
-                    || !skip_empty.is_empty()
-                {
-                    self.offer_draw_order(DrawOrder {
-                        request,
-                        additional: additional.into(),
-                        doublers: doublers.into(),
-                        substitutions: substitutions.into(),
-                        skip_empty: skip_empty.into(),
-                        win_empty: win_empty.into(),
-                    });
-                    return;
-                }
-            }
-            if !additional.is_empty() {
-                request.replace_exact_draw();
-            }
-            request.amount = request
-                .amount
-                .checked_add(additional.len() as u128)
-                .capacity("draw replacement quantity exhausted");
-            request.batch_checked = true;
-        }
-        let attempts = request
-            .amount
-            .min(self.library_card_count(player) as u128 + exile_count + 1);
-        for index in 0..attempts {
-            // CR 121.2 and 614.17: an impossible individual draw never
-            // reaches replacement selection, even inside a multi-card draw.
-            if index != 0 && self.draws_prohibited(player) {
-                return;
-            }
-            let substitutions = self.draw_substitution_sources(player, request.cycled);
-            let win_empty = self.empty_draw_win_sources(player);
-            if !substitutions.is_empty() || !win_empty.is_empty() {
-                let doublers = if request.replaced {
-                    Vec::new()
-                } else {
-                    self.doubled_draw_sources(player)
-                        .filter(|source| !request.excluded_doublers.contains(source))
-                        .collect()
-                };
-                let skip_empty = if self.top_library_card(player).is_none() {
-                    self.skip_empty_draw_sources(player).collect()
-                } else {
-                    Vec::new()
-                };
-                let remaining = request.amount - index - 1;
-                if doublers.len() + substitutions.len() + skip_empty.len() + win_empty.len() > 1 {
-                    self.defer_remaining_draws(&request, remaining, 0);
-                    self.offer_draw_order(DrawOrder {
-                        request: DrawRequest {
-                            amount: 1,
-                            ..request
-                        },
-                        additional: Default::default(),
-                        doublers: doublers.into(),
-                        substitutions: substitutions.into(),
-                        skip_empty: skip_empty.into(),
-                        win_empty: win_empty.into(),
-                    });
-                    return;
-                }
-                if let Some(&source) = substitutions.first() {
-                    self.replace_draw(player, source);
-                    if self.miracle_choice_pending() || self.cycling_cast_pending() {
-                        self.defer_remaining_draws(&request, remaining, 0);
-                        return;
-                    }
-                } else {
-                    self.try_win_game(player);
-                    if self.state.outcome.is_some() {
-                        return;
-                    }
-                }
-                continue;
-            }
-            let count = if request.replaced {
-                1
-            } else {
-                self.replaced_draw_count_excluding(player, &request.excluded_doublers)
+    }
+
+    fn drain_draws(&mut self) {
+        while self.state.outcome.is_none() && !self.draw_paused() {
+            let Some(task) = self
+                .state
+                .miracle
+                .as_mut()
+                .and_then(|s| s.draws.pop_front())
+            else {
+                break;
             };
-            if count > 1 {
-                request.replace_exact_draw();
-            }
-            let count = count.min(self.library_card_count(player) as u128 + 1);
-            for child in 0..count {
-                if child != 0 {
-                    if self.draws_prohibited(player) {
-                        return;
-                    }
-                    // A doubler can reach the empty library after a preceding
-                    // child draws its last card. The doubler has already
-                    // applied, but empty-library replacements can apply now.
-                    let win_empty = self.empty_draw_win_sources(player);
-                    if !win_empty.is_empty() {
-                        let skip_empty: Vec<_> = self.skip_empty_draw_sources(player).collect();
-                        if win_empty.len() + skip_empty.len() > 1 {
-                            self.defer_remaining_draws(
-                                &request,
-                                attempts - index - 1,
-                                count - child - 1,
-                            );
-                            self.offer_draw_order(DrawOrder {
-                                request: DrawRequest {
-                                    amount: 1,
-                                    replaced: true,
-                                    ..request
-                                },
-                                additional: Default::default(),
-                                doublers: Default::default(),
-                                substitutions: Default::default(),
-                                skip_empty: skip_empty.into(),
-                                win_empty: win_empty.into(),
-                            });
-                            return;
-                        }
-                        self.try_win_game(player);
-                        if self.state.outcome.is_some() {
-                            return;
-                        }
-                        continue;
-                    }
-                }
-                if let Some(object) = self.draw_one_unreplaced_object(player)
-                    && let Some((id, followup)) = request.followup
-                {
-                    let completion = DrawCompletion {
-                        player,
-                        object,
-                        resolution: id,
-                        followup,
-                    };
-                    if self.miracle_choice_pending() {
-                        self.state
-                            .miracle
-                            .as_mut()
-                            .or_rollback("first draw reveal")
-                            .after_reveal = Some(completion);
-                    } else {
-                        self.complete_draw_followup(completion);
-                    }
-                    if matches!(followup, DrawFollowup::Discard(_)) {
-                        request.followup = None;
-                    }
-                }
-                if self.miracle_choice_pending() {
-                    self.defer_remaining_draws(&request, attempts - index - 1, count - child - 1);
-                    return;
-                }
+            match task {
+                DrawTask::Draw(request) => self.process_draw_batch(request),
+                DrawTask::LoseLife(player, life) => self.lose_life(player, life),
             }
         }
     }
+
+    /// Expand just one individual event. The rest of its batch is already
+    /// queued behind it. CR 121.6b requires the entire replacement, including
+    /// post-draw life loss and any pauses, to finish before the next sibling.
+    fn queue_draw_change(&mut self, mut request: DrawRequest, change: DrawChange) {
+        request.replace_individual(change);
+        let draws = &mut self.state.miracle.get_or_insert_default().draws;
+        if matches!(change, DrawChange::EmptyHand(_)) {
+            draws.push_front(DrawTask::LoseLife(request.player, 1));
+        }
+        draws.push_front(DrawTask::Draw(request));
+    }
+
+    fn draw_order_for(&self, request: DrawRequest) -> DrawOrder {
+        use StaticAbilityFragment as F;
+        let player = request.player;
+        let hand = self.hand_count(player);
+        let exempt = self.first_in_own_draw_step(player);
+        let empty = self.top_library_card(player).is_none();
+        let mut seen = linear::IdSet::default();
+        for &change in &request.applied {
+            seen.insert(change.key());
+        }
+        let mut order = DrawOrder {
+            additional: Default::default(),
+            doublers: Default::default(),
+            empty_hand: Default::default(),
+            redirects: Default::default(),
+            substitutions: self
+                .draw_substitution_sources(
+                    player,
+                    if player == request.original_player {
+                        request.cycled
+                    } else {
+                        None
+                    },
+                )
+                .into(),
+            win_empty: self.empty_draw_win_sources(player).into(),
+            skip_empty: if empty {
+                self.skip_empty_draw_sources(player).collect()
+            } else {
+                Default::default()
+            },
+            request,
+        };
+        let world = self.characteristic_query();
+        for &id in self.draw_rule_sources().iter() {
+            if !self.on_battlefield(id) {
+                continue;
+            }
+            let source = self.object_ref(id);
+            let controller = self.state.objects[id as usize].controller;
+            let own = controller == player;
+            let card = world.recipe(id).definition;
+            for (index, group) in card.static_ability_groups().iter().enumerate() {
+                for &fragment in group.fragments {
+                    let change = match fragment {
+                        F::DoubleDraw if own => DrawChange::Double(source),
+                        F::DoubleDrawExceptFirst if own && !exempt => DrawChange::Double(source),
+                        F::ConditionalDoubleDraw(condition)
+                            if own && self.stat_value(condition, source, player) != 0 =>
+                        {
+                            DrawChange::Double(source)
+                        }
+                        F::AdditionalDrawWithAtMostOneCard
+                            if own && hand <= 1 && !order.request.batch_checked =>
+                        {
+                            DrawChange::Additional(source)
+                        }
+                        F::DoubleDrawAndLoseOneLifeWithEmptyHand if own && hand == 0 => {
+                            DrawChange::EmptyHand(source)
+                        }
+                        F::ReplaceOpponentDrawExceptFirstWithOwnDraw if !own && !exempt => {
+                            DrawChange::Redirect(source)
+                        }
+                        _ => continue,
+                    };
+                    if !world.continuous_group_available(source, index, group)
+                        || !seen.insert(change.key())
+                    {
+                        continue;
+                    }
+                    match change {
+                        DrawChange::Double(_) => order.doublers.push(source),
+                        DrawChange::Additional(_) => order.additional.push(source),
+                        DrawChange::EmptyHand(_) => order.empty_hand.push(source),
+                        DrawChange::Redirect(_) => order.redirects.push(source),
+                    }
+                }
+            }
+        }
+        // CR 121.2a. Modify a multi-card instruction as a whole before
+        // considering individual replacements. A single draw can instead
+        // present an ordering choice against these same effects.
+        if order.request.amount > 1 && !order.request.batch_checked {
+            if !order.additional.is_empty() {
+                order.request.replace_exact_draw();
+                order.request.amount = order
+                    .request
+                    .amount
+                    .checked_add(order.additional.len() as u128)
+                    .capacity("draw replacement quantity exhausted");
+                for &source in &order.additional {
+                    order.request.applied.push(DrawChange::Additional(source));
+                }
+                order.additional = Default::default();
+            }
+            order.request.batch_checked = true;
+        }
+        order
+    }
+
+    fn process_draw_batch(&mut self, mut request: DrawRequest) {
+        // Keep siblings on the original player and lineage. A successful
+        // first draw can make every later draw eligible for redirection.
+        let mut remaining = None;
+        let (order, choose) = loop {
+            let player = request.player;
+            // CR 614.17. Recheck even after a forced redirect.
+            if self.draws_prohibited(player) {
+                return;
+            }
+            let mut order = self.draw_order_for(request);
+            let terminal = order.substitutions.len() + order.win_empty.len();
+            let special = order.empty_hand.len() + order.redirects.len();
+            let counts = order.additional.len() + order.doublers.len();
+            let choose = (terminal + special > 0
+                && terminal + special + counts + order.skip_empty.len() > 1)
+                || (!order.additional.is_empty() && !order.doublers.is_empty());
+
+            // Coalesce only a forced outcome that leaves the next draw in
+            // the same situation. A choice, one-shot or loss still matters
+            // with empty libraries, however many draws remain.
+            if self.top_library_card(player).is_none() {
+                if terminal + special == 0 && !order.skip_empty.is_empty() {
+                    return;
+                }
+                if !choose && special == 0 {
+                    if !order.win_empty.is_empty() {
+                        self.try_win_game(player);
+                        return;
+                    }
+                    match order.substitutions.first() {
+                        Some(DrawSubstitution::Next(_)) => {}
+                        Some(_) => return,
+                        None => {
+                            self.draw_one_unreplaced_object(player);
+                            return;
+                        }
+                    }
+                }
+            }
+
+            if order.request.amount > 1 {
+                remaining = Some(DrawRequest {
+                    amount: order.request.amount - 1,
+                    ..order.request.clone()
+                });
+                order.request.amount = 1;
+            }
+            // Follow a forced chain before queuing siblings, so a prohibited
+            // or inert redirected draw also bounds work for enormous batches.
+            if !choose && let Some(&source) = order.redirects.first() {
+                request = order.request;
+                request.replace_individual(DrawChange::Redirect(source));
+                continue;
+            }
+            break (order, choose);
+        };
+        if let Some(batch) = remaining {
+            self.state
+                .miracle
+                .get_or_insert_default()
+                .draws
+                .push_front(DrawTask::Draw(batch));
+        }
+        if choose {
+            self.offer_draw_order(order);
+            return;
+        }
+        let player = order.request.player;
+        if let Some(&substitution) = order.substitutions.first() {
+            self.replace_draw(player, substitution);
+            return;
+        }
+        // Identical ordinary doublers commute. Apply just one now so that
+        // later children see updated draw-step history and replacement choices.
+        let change = order
+            .additional
+            .first()
+            .copied()
+            .map(DrawChange::Additional)
+            .or_else(|| order.doublers.first().copied().map(DrawChange::Double))
+            .or_else(|| order.empty_hand.first().copied().map(DrawChange::EmptyHand));
+        let request = order.request;
+        if let Some(change) = change {
+            self.queue_draw_change(request, change);
+            return;
+        }
+        if let Some(object) = self.draw_one_unreplaced_object(player)
+            && player == request.original_player
+            && let Some((id, followup)) = request.followup
+        {
+            let completion = DrawCompletion {
+                player,
+                object,
+                resolution: id,
+                followup,
+            };
+            if self.miracle_choice_pending() {
+                self.state
+                    .miracle
+                    .as_mut()
+                    .or_rollback("first draw reveal")
+                    .after_reveal = Some(completion);
+            } else {
+                self.complete_draw_followup(completion);
+            }
+        }
+    }
+
     fn complete_draw_followup(&mut self, draw: DrawCompletion) {
         let resolution = self
             .state
@@ -896,6 +1000,8 @@ impl Game {
             player: order.request.player,
             additional_sources: order.additional.to_vec(),
             doubling_sources: order.doublers.to_vec(),
+            empty_hand_sources: order.empty_hand.to_vec(),
+            redirect_sources: order.redirects.to_vec(),
             exile_sources: order
                 .substitutions
                 .iter()
@@ -983,23 +1089,27 @@ impl Game {
         let order = self
             .state
             .miracle
+            .as_ref()
+            .and_then(|s| s.draw_order.as_ref())
+            .or_rollback("draw order");
+        let change = if order.doublers.contains(&source) {
+            DrawChange::Double(source)
+        } else {
+            DrawChange::Additional(source)
+        };
+        self.choose_draw_change(change);
+    }
+
+    pub(super) fn choose_draw_change(&mut self, change: DrawChange) {
+        let order = self
+            .state
+            .miracle
             .as_mut()
             .or_rollback("miracle choice")
             .draw_order
             .take()
             .or_rollback("draw order");
-        let mut request = order.request;
-        request.replace_exact_draw();
-        if order.doublers.contains(&source) {
-            request.amount = 2;
-            request.excluded_doublers.push(source);
-        }
-        request.amount = request
-            .amount
-            .checked_add(order.additional.len() as u128)
-            .capacity("draw replacement quantity exhausted");
-        request.batch_checked = true;
-        self.perform_draw_request(request);
+        self.queue_draw_change(order.request, change);
         self.finish_pending_draws();
     }
     pub(super) fn defer_draw_protection(
@@ -1143,38 +1253,19 @@ impl Game {
     }
 
     fn finish_pending_draws(&mut self) {
-        if self.miracle_choice_pending() || self.cycling_cast_pending() {
+        self.drain_draws();
+        if self.state.outcome.is_some() {
+            self.state.miracle = None;
+            self.state.resolving = None;
             return;
         }
-        loop {
-            if self.state.outcome.is_some() {
-                self.state.miracle = None;
-                self.state.resolving = None;
-                return;
-            }
-            let next = self
-                .state
-                .miracle
-                .as_mut()
-                .or_rollback("miracle choice")
-                .draws
-                .pop_front();
-            let Some(next) = next else {
-                break;
-            };
-            self.perform_draw_request(next);
-            if self.miracle_choice_pending() || self.cycling_cast_pending() {
-                return;
-            }
+        if self.draw_paused() {
+            return;
         }
         let state = self.state.miracle.as_mut().or_rollback("miracle choice");
-        let life_loss = state.life_loss_after_draw.take();
         let protection = std::mem::take(&mut state.protection);
         if state.exile_replacements.is_empty() {
             self.state.miracle = None;
-        }
-        if let Some((player, amount)) = life_loss {
-            self.lose_life(player, amount);
         }
         for row in protection {
             self.grant_keyword_effects(&row.objects, row.source, Keywords::INDESTRUCTIBLE);

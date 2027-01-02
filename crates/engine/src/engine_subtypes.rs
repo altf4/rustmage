@@ -1365,6 +1365,13 @@ fn in_world_with_types<W: super::ability_world::CharacteristicWorld + ?Sized>(
         {
             mask.basic_land = None;
         }
+    } else if all_types
+        && target_kinds & crate::cards::LAND_KIND != 0
+        && target.text_changes.changes_lands()
+    {
+        // With no layer-four events, use the layer-three land types directly.
+        // A text change alone neither removes abilities nor needs a timeline.
+        mask.effective_basic_lands = Some(native_basic_lands(world, id));
     }
     // CR 205.1a: a card-type replacement suppresses correlated subtypes
     // only while the corresponding card type is absent.
@@ -1447,7 +1454,8 @@ impl Game {
     }
 }
 
-/// Layer-one land types, before later type-setting and additive effects.
+/// Copiable land types with layer-three text changes, before type-setting
+/// and additive effects. A substitution does not erase printed abilities.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn native_basic_lands<W: super::ability_world::CharacteristicWorld + ?Sized>(
     world: &W,
@@ -1455,8 +1463,10 @@ pub(super) fn native_basic_lands<W: super::ability_world::CharacteristicWorld + 
 ) -> u8 {
     let mut mask = GrantedSubtypes::default();
     mask.apply_copy_subtypes(Some(world.recipe(id)));
-    mask.basic_land_colors(world.definition(id))
-        .fold(0, |bits, color| bits | (1 << color))
+    let printed = mask
+        .basic_land_colors(world.definition(id))
+        .fold(0, |bits, color| bits | (1 << color));
+    world.object(id).text_changes.land_types(printed)
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]

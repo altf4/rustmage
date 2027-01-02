@@ -243,6 +243,7 @@ pub(super) fn program_grant_active<W: ability_world::CharacteristicWorld + ?Size
                         | F::ControlledArtifactActivation(_)
                         | F::ControlledLandActivation(_)
                         | F::GraveyardArtifactActivation(_)
+                        | F::GraveyardCreatureScavenge(_)
                         | F::HandCreatureActivation(_)
                         | F::ControlledCreatureActivation(_)
                         | F::ControlledCreatureKeywordActivation { .. }

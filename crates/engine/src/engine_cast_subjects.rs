@@ -105,23 +105,11 @@ impl Game {
     }
 
     fn aura_protects_defender(&self, attacker: CardId, player: Player) -> bool {
-        let attacker = self.object_ref(attacker);
-        self.state.attachment_sources.iter().any(|&id| {
-            let aura = &self.state.objects[id as usize];
-            aura.zone == Zone::Battlefield
-                && aura.controller == player
-                && aura.attached_to == Some(attacker)
-                && self.current_kinds(id) & 32 != 0
-                && self.has_subtype(id, "Aura")
-        }) && self.state.static_sources.iter().any(|&id| {
-            self.state.objects[id as usize].controller == player
-                && self.active_rule_fragment(id, |fragment| {
-                    matches!(
-                        fragment,
-                        crate::cards::StaticAbilityFragment::AuraEnchantedCantAttackController
-                    )
-                })
-        })
+        !self.state.attachment_sources.is_empty()
+            && ability_evaluation::static_combat_requirements(self)
+                .aura_protection
+                .get(linear::identity(Some(self.object_ref(attacker))))
+                .is_some_and(|&seats| seats & (1 << player.index()) != 0)
     }
 
     pub(super) fn can_attack_defender(&self, attacker: CardId, defender: CombatDefender) -> bool {

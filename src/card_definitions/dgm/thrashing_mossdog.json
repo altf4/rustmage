@@ -1,0 +1,68 @@
+{
+  "name": "Thrashing Mossdog",
+  "catalogue_id": 20065,
+  "oracle_id": "8778ddbe-9aba-4a45-a22a-5453fefef952",
+  "facts_sha256": "8d8ce5d05a3ed3b9bced09974853786f512e9347363577a59263d3bcd707f41b",
+  "physical_metadata_sha256": "a142ab3b5a75143684b197b1ada3d5b755297f418ad3e1b54cb445c36298302c",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/t/ThrashingMossdog.java",
+  "java_sha256": "634d1a28466864745bc1ae85f16b369208a0840e8973071f16746403d0e94502",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/costs/mana/ManaCostsImpl.java",
+      "sha256": "688c76a95c8de7351eda3a0f3aafc95d8d01b0b0db70970a286cd60e537b6154"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/ReachAbility.java",
+      "sha256": "99cf1067899dff68c26a4d403159b7f70653df59b029831c5b4979f4e2afc559"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/ScavengeAbility.java",
+      "sha256": "041135717b272e8fe3883d147498de64ecac34b21b1dd52777742abbc4fdd5c9"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/rules",
+  "scryfall_reference": {
+    "scryfall_id": "ffd0d63a-d947-4ce4-8e34-5c1521955b18",
+    "set": "dgm",
+    "collector_number": "50",
+    "uri": "https://scryfall.com/card/dgm/50/thrashing-mossdog?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/ffd0d63a-d947-4ce4-8e34-5c1521955b18",
+    "type_line": "Creature — Plant Dog",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+    "oracle_text_sha256": "dfca9a81c6b551175f920e6aa5bcddb1a07295e462b83dc1b77c3d7cc146b45c"
+  },
+  "complete": true,
+  "rules_tests": [
+    "dgm_mono_combat_cards::mossdog_reaches_a_flier_then_scavenges_only_at_sorcery_speed"
+  ]
+}

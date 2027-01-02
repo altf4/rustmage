@@ -272,6 +272,7 @@ pub(super) fn inventory_for_scope<W: CharacteristicWorld + ?Sized>(
             }
             let slot = 0;
             result.push(BorrowedDescriptor {
+                words: TextChanges::default(),
                 source: row.source,
                 grantor: None,
                 donor: row.donor,
@@ -290,6 +291,7 @@ pub(super) fn inventory_for_scope<W: CharacteristicWorld + ?Sized>(
         }
         for acquired in embalm::abilities(world, row.donor.card) {
             result.push(BorrowedDescriptor {
+                words: TextChanges::default(),
                 source: row.source,
                 grantor: None,
                 donor: row.donor,
@@ -317,6 +319,7 @@ pub(super) fn inventory_for_scope<W: CharacteristicWorld + ?Sized>(
                 }
                 let slot = 0;
                 result.push(BorrowedDescriptor {
+                    words: TextChanges::default(),
                     source: row.source,
                     grantor: None,
                     donor: row.donor,
@@ -337,6 +340,7 @@ pub(super) fn inventory_for_scope<W: CharacteristicWorld + ?Sized>(
         if !row.definition.is_land() && row.definition.mana_color().is_some() {
             let slot = 0;
             result.push(BorrowedDescriptor {
+                words: TextChanges::default(),
                 source: row.source,
                 grantor: None,
                 donor: row.donor,

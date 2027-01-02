@@ -280,14 +280,12 @@ impl Game {
                     entered_kicked: false,
                     cast_marker: None,
                     damage: 0,
-                    damaged_this_turn: false,
-                    damage_dealt_this_turn: DamageDealtThisTurn::None,
-                    targeted_this_turn_by: 0,
-                    exerted_this_turn: false,
+                    turn_history: ObjectTurnHistory::EMPTY,
                     incarnation_history: IncarnationHistory::EMPTY,
                     deathtouch_since_sba: false,
                     growth: Stats::default(),
                     gained_keywords: Keywords::NONE,
+                    text_changes: Default::default(),
                     counters: InitialCounters::default(),
                     used_abilities: 0,
                     loyalty_usage: LoyaltyUsage::UNUSED,
@@ -405,14 +403,12 @@ impl Game {
         object.tapped = false;
         object.summoning_sick = false;
         object.damage = 0;
-        object.damaged_this_turn = false;
-        object.damage_dealt_this_turn = DamageDealtThisTurn::None;
-        object.targeted_this_turn_by = 0;
-        object.exerted_this_turn = false;
+        object.turn_history = ObjectTurnHistory::EMPTY;
         object.incarnation_history = IncarnationHistory::EMPTY;
         object.deathtouch_since_sba = false;
         object.growth = Stats::default();
         object.gained_keywords = Keywords::NONE;
+        object.text_changes = Default::default();
         object.counters = InitialCounters::default();
         object.used_abilities = 0;
         object.loyalty_usage = LoyaltyUsage::UNUSED;

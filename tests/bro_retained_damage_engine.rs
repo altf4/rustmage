@@ -142,7 +142,7 @@ fn retaining_redirected_damage_keeps_the_original_counter_losses_and_lifelink() 
             g.state.objects[walker as usize].deathtouch_since_sba,
             "{step}"
         );
-        assert!(g.state.objects[walker as usize].damaged_this_turn);
+        assert!(g.state.objects[walker as usize].turn_history.damaged());
         assert_eq!(g.state.players[p.index()].life, 21);
         assert_eq!(g.state.players[p.index()].life_gained_this_turn, 1);
         assert!(!g.damage_turn_facts(p).received_noncombat);

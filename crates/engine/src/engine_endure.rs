@@ -5,16 +5,20 @@ use crate::cards::EndureRecipient;
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
     pub(super) fn create_sized_token(&mut self, player: Player, token: Card, size: u128) {
-        self.create_token_with_sampled_base(player, token, copies::SampledTokenSize::new(size));
+        self.create_token_with_sampled_base(
+            player,
+            CopyRecipe::new(token),
+            copies::SampledTokenSize::new(size),
+        );
     }
 
     pub(super) fn create_token_with_sampled_base(
         &mut self,
         player: Player,
-        token: Card,
+        recipe: CopyRecipe,
         size: copies::SampledTokenSize,
     ) {
-        let recipe = CopyRecipe::new(token).with_sampled_size(size);
+        let recipe = recipe.with_sampled_size(size);
         self.stage_copy_creation(player, recipe, 1);
     }
 

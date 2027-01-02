@@ -567,7 +567,7 @@ impl Game {
             self.commit_forage(
                 self.semantic_actor().or_rollback("semantic actor"),
                 &selection,
-                self.resolving_white_spell_causes_life_gain(),
+                self.resolving_cause_colors(),
             );
             self.run_program();
         }
@@ -594,7 +594,7 @@ impl Game {
         &mut self,
         player: Player,
         selection: &ForageSelection,
-        from_white_spell: bool,
+        cause_spell_colors: u8,
     ) {
         assert!(selection.complete());
         for &r in &selection.selected {
@@ -617,7 +617,7 @@ impl Game {
         match selection.route.or_rollback("route") {
             ForageRoute::Food => self.sacrifice_payment_batch_caused_by(
                 &[(player, selection.selected[0].card)],
-                from_white_spell,
+                cause_spell_colors,
             ),
             ForageRoute::ExileThree => {
                 let ids: Vec<_> = selection.selected.iter().map(|r| r.card).collect();

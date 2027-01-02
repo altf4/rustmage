@@ -379,6 +379,7 @@ impl Game {
             let controller = b.view.controller;
             self.state.pending_triggers.push(SpellView {
                 source: Some(StackSourceView {
+                    text_changes: TextChanges::default(),
                     id: source.card,
                     object: source,
                     card,

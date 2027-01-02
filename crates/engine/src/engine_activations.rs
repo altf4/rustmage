@@ -379,9 +379,25 @@ impl Game {
 
     pub(super) fn activation_guard_available(
         &self,
+        guard: ActivationGuard,
+        source: CardId,
+        actor: Player,
+    ) -> bool {
+        guard == ActivationGuard::Always
+            || self.activation_guard_in_text(
+                guard,
+                source,
+                actor,
+                self.state.objects[source as usize].text_changes,
+            )
+    }
+
+    pub(super) fn activation_guard_in_text(
+        &self,
         mut guard: ActivationGuard,
         source: CardId,
         actor: Player,
+        words: TextChanges,
     ) -> bool {
         while let ActivationGuard::OncePerIncarnation(inner) = guard {
             guard = *inner;
@@ -393,7 +409,9 @@ impl Game {
                 !self.keywords(source).contains(keyword)
             }
             ActivationGuard::SourceHasColor(color) => {
-                ability_world::CharacteristicWorld::colors(self, source) & (1 << color.index()) != 0
+                ability_world::CharacteristicWorld::colors(self, source)
+                    & (1 << words.color(color).index())
+                    != 0
             }
             ActivationGuard::SourcePowerAtLeast(minimum) => {
                 self.stats(source).power >= i128::from(minimum)
@@ -498,7 +516,7 @@ impl Game {
                 self.subtype_entered_under_control(actor, types)
             }
             ActivationGuard::ControlSubtypeAny(types) => {
-                ability_evaluation::controls_subtype(self, actor, types)
+                ability_evaluation::controls_subtype_in_text(self, actor, types, words)
             }
         }
     }
@@ -800,6 +818,10 @@ impl Game {
         let origin = self.copied_grant_origin(grantor);
         let mut item = self.activation_packet(actor, source.card, ability);
         item.set_source_definition(giver);
+        item.source
+            .as_mut()
+            .or_rollback("mana template source")
+            .text_changes = self.text_at(grantor);
         item.source_ability_origin = origin;
         item.attachment_trigger = Some(Box::new(AttachmentTriggerView {
             grantor,
@@ -842,6 +864,7 @@ impl Game {
                 if grant.production.visit_at_start_with_fixed_choice(
                     self,
                     card,
+                    object.text_changes,
                     grant.sacrifice || requires_payment,
                     |production| {
                         if !requires_payment {
@@ -892,6 +915,7 @@ impl Game {
                 card,
                 grant.granting_card,
                 ability,
+                packet.words(),
                 |production| {
                     self.mana_packet_fundable(&packet, Counters::default(), production)
                         && emit(Action::AnnounceGrantedManaTemplate {
@@ -1071,6 +1095,7 @@ impl Game {
                                 card,
                                 object.card,
                                 index as u16,
+                                object.text_changes,
                                 |production| {
                                     emit(Action::AnnounceMana {
                                         card,
@@ -1091,8 +1116,10 @@ impl Game {
                             return true;
                         }
                     }
-                    // A direct action cannot declare an alternative payment route.
-                    if zero_cycling_mana
+                    // A direct action cannot let a player specify a random
+                    // target or declare an alternative payment route.
+                    if matches!(ability.targets, TargetPlan::Random(_))
+                        || zero_cycling_mana
                         || ability.has_phyrexian_activation_cost()
                         || object.card.activation_snow_cost(index as u16) != 0
                         || ability.equip_discard_alternative()
@@ -1241,6 +1268,7 @@ impl Game {
                                     card,
                                     object.card,
                                     index as u16,
+                                    object.text_changes,
                                     |production| {
                                         emit(Action::ActivateMana {
                                             card,
@@ -1334,6 +1362,7 @@ impl Game {
         let facts = self.damage_facts(card);
         let mut item = SpellView {
             source: Some(StackSourceView {
+                text_changes: self.state.objects[card as usize].text_changes,
                 id: card,
                 object: self.object_ref(card),
                 card: self.state.objects[card as usize].card,
@@ -1483,11 +1512,12 @@ impl Game {
             assert_eq!(counter_payment, Counters::default());
             definition.cost = ActivationCost::ZERO;
         }
-        if definition
-            .cost
-            .additional
-            .is_some_and(|spec| matches!(spec.kind, EffectChoiceKind::MillAndDiscard(_)))
-        {
+        if definition.cost.additional.is_some_and(|spec| {
+            matches!(
+                spec.kind,
+                EffectChoiceKind::MillAndDiscard(_) | EffectChoiceKind::MillCards(_)
+            )
+        }) {
             // These obligations belong to their own ordered clauses. Spending
             // the mana must still record receipts, including after sacrifice.
             definition.cost.life = 0;
@@ -1726,6 +1756,7 @@ impl Game {
                         | crate::cards::StaticAbilityFragment::ControlledArtifactActivation(index)
                         | crate::cards::StaticAbilityFragment::ControlledLandActivation(index)
                         | crate::cards::StaticAbilityFragment::GraveyardArtifactActivation(index)
+                        | crate::cards::StaticAbilityFragment::GraveyardCreatureScavenge(index)
                         | crate::cards::StaticAbilityFragment::HandCreatureActivation(index)
                         | crate::cards::StaticAbilityFragment::ControlledCreatureActivation(index)
                         | crate::cards::StaticAbilityFragment::ControlledCreatureKeywordActivation { ability: index, .. }
@@ -1866,6 +1897,9 @@ impl Game {
             // A replacement can modify a legal cost action without undoing its payment (CR 118.11).
             self.request_object_library_move(source.object, LibraryDestination::Bottom);
         } else if cost.exile_self {
+            if definition.origin == ActivationOrigin::Graveyard && item.uses_chosen_cost_power() {
+                item.set_event_object(self.graveyard_cost_power_event(source.object));
+            }
             let event = self.move_object_as_exile_cost(source.id, item.controller);
             if definition.program.iter().any(|instruction| {
                 matches!(

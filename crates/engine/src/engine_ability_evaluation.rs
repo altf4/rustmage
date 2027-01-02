@@ -32,6 +32,13 @@ pub(super) enum LayerOwner {
     },
 }
 
+struct ControlledSubtypes {
+    actor: Player,
+    types: &'static [&'static str],
+    words: TextChanges,
+    found: bool,
+}
+
 struct FilteredCount {
     filter: CountFilter,
     controller: Player,
@@ -60,7 +67,7 @@ struct Layers {
     priority_sources: Option<Rc<funding::PrioritySources>>,
     ordinary: Option<Rc<AbilityEvaluation>>,
     inherited: Option<Rc<AbilityEvaluation>>,
-    controlled_subtypes: Vec<(Player, &'static [&'static str], bool)>,
+    controlled_subtypes: Vec<ControlledSubtypes>,
     cross_zone_creature_subtypes: [Option<(bool, subtypes::CreatureTypeSet)>; 2],
     owned_vampire_madness: [Option<bool>; 2],
     cycling_cards_in_graveyard: [Option<usize>; 2],
@@ -373,7 +380,8 @@ pub(super) struct FlyingAttackRestrictions {
     pub players: u8,
     pub planeswalkers: u8,
     pub forbid_flying_blockers: u8,
-    pub require_flying_or_islandwalk: bool,
+    // A nonflying attacker must satisfy every provider's current landwalk word.
+    pub required_landwalk: u8,
 }
 
 pub(super) fn flying_attack_restrictions(game: &Game) -> FlyingAttackRestrictions {
@@ -411,15 +419,16 @@ pub(super) fn flying_attack_restrictions(game: &Game) -> FlyingAttackRestriction
             rules.players |= seat;
             rules.forbid_flying_blockers |= seat;
         }
-        if !rules.require_flying_or_islandwalk
-            && has_printed_fragment(|fragment| {
-                matches!(
-                    fragment,
-                    StaticAbilityFragment::AttackersRequireFlyingOrIslandwalk
-                )
-            })
-        {
-            rules.require_flying_or_islandwalk = true;
+        if has_printed_fragment(|fragment| {
+            matches!(
+                fragment,
+                StaticAbilityFragment::AttackersRequireFlyingOrIslandwalk
+            )
+        }) {
+            let word = object
+                .text_changes
+                .land_type(crate::cards::BasicLandType::Island);
+            rules.required_landwalk |= 1 << word.index();
         }
     }
     current(game, |layers| {
@@ -2809,14 +2818,22 @@ pub(super) fn zombie_block_opponent(
     )
 }
 
-/// A subtype guard asks about the player's board, independent of the
-/// particular land. Reuse both a positive and a negative answer only
-/// within this menu, including when a raw action ends the visit early.
 pub(super) fn controls_subtype(game: &Game, actor: Player, types: &'static [&'static str]) -> bool {
+    controls_subtype_in_text(game, actor, types, TextChanges::default())
+}
+
+/// Two lands with the same printed ability can refer to different basic land types.
+/// Cache both positive and negative answers only within this menu.
+pub(super) fn controls_subtype_in_text(
+    game: &Game,
+    actor: Player,
+    types: &'static [&'static str],
+    words: TextChanges,
+) -> bool {
     if let Some(found) = current(game, |view| {
-        view.controlled_subtypes
-            .iter()
-            .find_map(|&(p, names, found)| (actor == p && names == types).then_some(found))
+        view.controlled_subtypes.iter().find_map(|row| {
+            (actor == row.actor && types == row.types && words == row.words).then_some(row.found)
+        })
     })
     .flatten()
     {
@@ -2829,11 +2846,16 @@ pub(super) fn controls_subtype(game: &Game, actor: Player, types: &'static [&'st
             return false;
         }
         let values = game.granted_subtypes(id as CardId);
-        types.iter().any(|s| values.has(o.card, s))
+        types.iter().any(|s| values.has(o.card, words.subtype(s)))
     });
     current(game, |view| {
         if view.controlled_subtypes.len() < 64 {
-            view.controlled_subtypes.push((actor, types, found));
+            view.controlled_subtypes.push(ControlledSubtypes {
+                actor,
+                types,
+                words,
+                found,
+            });
         }
     });
     found
@@ -3108,6 +3130,7 @@ fn acquired_static_effect<W: CharacteristicWorld + ?Sized>(
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(super) enum LayerSixRecipients {
     ControlledCreatureSubtype(&'static str),
+    ControlledCreatures,
     OpposingCreatures,
     Source,
     Attached,
@@ -3117,6 +3140,7 @@ pub(super) enum LayerSixRecipients {
 pub(super) fn grant_recipients(fragment: &StaticAbilityFragment) -> Option<LayerSixRecipients> {
     use StaticAbilityFragment::*;
     Some(match fragment {
+        ControlledCreatureTrigger { .. } => LayerSixRecipients::ControlledCreatures,
         OpposingCreatureTargetTrigger { .. } => LayerSixRecipients::OpposingCreatures,
         ControlledCreatureSubtypeEntryTrigger { subtype, .. }
         | ControlledCreatureSubtypeAttackTrigger { subtype, .. }
@@ -3174,7 +3198,6 @@ pub(super) fn grant_recipients(fragment: &StaticAbilityFragment) -> Option<Layer
         | ControlledPermanentWard { .. }
         | OwnTurnSourceAndKindCreatureWard { .. }
         | ControlledTransformedKeywordsAndWard { .. }
-        | ControlledCreatureTrigger { .. }
         | OwnedCommanderCreatureTrigger { .. }
         | ControlledArtifactCreatureTrigger { .. }
         | OtherEnchantmentStepTrigger(_)
@@ -3206,6 +3229,7 @@ pub(super) fn grant_recipients(fragment: &StaticAbilityFragment) -> Option<Layer
         | ControlledArtifactActivation(_)
         | ControlledLandActivation(_)
         | GraveyardArtifactActivation(_)
+        | GraveyardCreatureScavenge(_)
         | HandCreatureActivation(_)
         | ControlledCreatureActivation(_)
         | ControlledCreatureKeywordActivation { .. }
@@ -3294,7 +3318,8 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
     let target = world.object(id);
     let required_zone = match fragment {
         StaticAbilityFragment::HandCreatureActivation(_) => Zone::Hand,
-        StaticAbilityFragment::GraveyardArtifactActivation(_) => Zone::Graveyard,
+        StaticAbilityFragment::GraveyardArtifactActivation(_)
+        | StaticAbilityFragment::GraveyardCreatureScavenge(_) => Zone::Graveyard,
         _ => Zone::Battlefield,
     };
     if target.zone != required_zone {
@@ -3473,13 +3498,13 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
             if !world.attached(source, id) {
                 return None;
             }
-            value
+            provider.text_changes.keywords(value)
         }
         StaticAbilityFragment::AttachmentConditionalBonus { condition, bonus } => {
             if !world.attached(source, id) || world.value(condition, source.card) == 0 {
                 return None;
             }
-            bonus.keywords
+            provider.text_changes.keywords(bonus.keywords)
         }
         StaticAbilityFragment::AttachmentAttackingKeywords(value) => {
             if provider.attached_to.is_none_or(|target| target.card != id)
@@ -3863,6 +3888,7 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
                 }
                 _ => own,
             };
+            let subtype = provider.text_changes.subtype(subtype);
             if !eligible || !world.subtypes(id).has(world.definition(id), subtype) {
                 return None;
             }
@@ -3893,6 +3919,7 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
         | StaticAbilityFragment::ControlledArtifactActivation(ability)
         | StaticAbilityFragment::ControlledLandActivation(ability)
         | StaticAbilityFragment::GraveyardArtifactActivation(ability)
+        | StaticAbilityFragment::GraveyardCreatureScavenge(ability)
         | StaticAbilityFragment::HandCreatureActivation(ability)
         | StaticAbilityFragment::ControlledCreatureActivation(ability)
         | StaticAbilityFragment::ControlledNontokenCreatureActivation(ability)
@@ -3906,7 +3933,8 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
                 StaticAbilityFragment::ControlledPlaneswalkerActivation(_) => 64,
                 StaticAbilityFragment::ControlledLandActivation(_) => 2,
                 StaticAbilityFragment::ControlledCreatureActivation(_)
-                | StaticAbilityFragment::HandCreatureActivation(_) => 1,
+                | StaticAbilityFragment::HandCreatureActivation(_)
+                | StaticAbilityFragment::GraveyardCreatureScavenge(_) => 1,
                 StaticAbilityFragment::ControlledNontokenCreatureActivation(_) => {
                     if target.is_token() {
                         return None;
@@ -4087,7 +4115,7 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
             {
                 return None;
             }
-            grant.keywords
+            provider.text_changes.keywords(grant.keywords)
         }
         StaticAbilityFragment::ChosenTypeKeywords(keywords)
         | StaticAbilityFragment::ChosenTypeKeywordsWithCitysBlessing(keywords) => {
@@ -4168,6 +4196,25 @@ pub(super) fn evaluate_if_needed<W: CharacteristicWorld + ?Sized>(
             needed
         });
     needed.then(|| evaluate_abilities(world))
+}
+
+/// Presence is independent of activation timing, available mana, and targets.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+pub(super) fn has_graveyard_activation_grant<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    id: CardId,
+) -> bool {
+    world.object(id).zone == Zone::Graveyard
+        && (!embalm::abilities(world, id).is_empty()
+            || evaluate_if_needed(world).is_some_and(|evaluation| {
+                evaluation
+                    .result
+                    .has_shared_activation(id, world.object(id).owner)
+                    || evaluation.result.objects[id as usize]
+                        .grants
+                        .iter()
+                        .any(|grant| matches!(grant.kind, GrantedAbilityKind::ActivatedTemplate(_)))
+            }))
 }
 
 /// CR 113.11. A resolution cannot create a grant while that keyword
@@ -4334,7 +4381,7 @@ impl FaceUpRemovals {
                                 } else if let LiveStatRecipients::AttachedOfColor(color) =
                                     effect.recipients
                                 {
-                                    row.colors |= 1 << color.index();
+                                    row.colors |= 1 << provider.text_changes.color(color).index();
                                 } else {
                                     row.creature = true;
                                 }
@@ -4584,6 +4631,7 @@ fn other_ability_effects<W: CharacteristicWorld + ?Sized>(world: &W, share_grant
                             | StaticAbilityFragment::ControlledArtifactActivation(_)
                             | StaticAbilityFragment::ControlledLandActivation(_)
                             | StaticAbilityFragment::GraveyardArtifactActivation(_)
+                            | StaticAbilityFragment::GraveyardCreatureScavenge(_)
                             | StaticAbilityFragment::HandCreatureActivation(_)
                             | StaticAbilityFragment::ControlledCreatureActivation(_)
                         | StaticAbilityFragment::ControlledCreatureKeywordActivation { .. }
@@ -5006,29 +5054,20 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                 // Inheritance can read an individual donor between effects.
                 // In that pass retain the ordinary per-recipient grants.
                 [
-                    StaticAbilityFragment::SubtypeActivation {
-                        subtype,
-                        controlled_only: true,
-                        creatures_only: true,
-                        condition: StatValue::Fixed(1),
-                        ability,
-                    },
-                ] if enabled
-                    && !include_inheritance
-                    && growth_cost::shared_subtype_activation(object.card) == Some(*ability) =>
-                {
-                    Some(LayerSixAction::SubtypeActivation {
-                        subtype,
+                    StaticAbilityFragment::SubtypeActivation { .. }
+                    | StaticAbilityFragment::GraveyardCreatureScavenge(_),
+                ] if enabled && !include_inheritance => growth_cost::shared_activation(object.card)
+                    .map(|(recipients, ability)| LayerSixAction::SharedActivation {
+                        recipients,
                         grant: GrantedAbilityKey {
                             source,
-                            kind: GrantedAbilityKind::ActivatedTemplate(*ability),
+                            kind: GrantedAbilityKind::ActivatedTemplate(ability),
                             granting_card: object.card,
                             grantor_controller: object.controller,
                             timestamp: provider_time(source),
                             fragment: Some((origin.line, 0)),
                         },
-                    })
-                }
+                    }),
                 [StaticAbilityFragment::OpposingCreatureKeywordProhibition(keywords)] => {
                     Some(LayerSixAction::CreatureKeywords {
                         player: object.controller.other(),
@@ -5148,6 +5187,7 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                     let range = match grants {
                         _ if named_only => 0..0,
                         LayerSixRecipients::ControlledCreatureSubtype(_)
+                        | LayerSixRecipients::ControlledCreatures
                         | LayerSixRecipients::OpposingCreatures => 0..0,
                         LayerSixRecipients::Source => i..i + 1,
                         LayerSixRecipients::Attached => attachment_recipient(object.attached_to),
@@ -5155,6 +5195,9 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                     };
                     let named: &[CardId] = match grants {
                         _ if named_only => &recipients,
+                        LayerSixRecipients::ControlledCreatures => {
+                            controlled_creatures[object.controller.index()].rows()
+                        }
                         LayerSixRecipients::OpposingCreatures => {
                             controlled_creatures[object.controller.other().index()].rows()
                         }
@@ -5189,6 +5232,7 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                     if matches!(
                         grants,
                         LayerSixRecipients::ControlledCreatureSubtype(_)
+                            | LayerSixRecipients::ControlledCreatures
                             | LayerSixRecipients::OpposingCreatures
                     ) {
                         let (read, found) = CREATURE_GRANT_ROWS.get();
@@ -5749,6 +5793,10 @@ pub enum GrantedStaticRule {
 pub struct GrantedAbilityView {
     pub grantor: ObjectRef,
     pub granting_card: Card,
+    /// Words frozen when the ability was created, independent of any
+    /// temporary changes to the present grantor or recipient.
+    #[serde(skip_serializing_if = "TextChanges::is_empty")]
+    pub created_with_words: TextChanges,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub ability: Option<u16>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -5789,6 +5837,7 @@ impl ObjectView {
     pub(super) fn printed_abilities_available(&self) -> bool {
         self.zone != Zone::PhasedOut && self.abilities.as_ref().is_none_or(|value| value.printed)
     }
+    #[cfg(feature = "test-support")]
     pub(super) fn static_grant_available(
         &self,
         grantor: ObjectRef,

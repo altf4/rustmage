@@ -504,6 +504,7 @@ fn illuna_distinguishes_spending_both_colors_and_copies_only_copiable_characteri
         let copies = tokens(&ordinary, p);
         assert_eq!(copies.len(), 1);
         assert!(copies[0].copied_triggers.is_none());
+        assert!(!ordinary.object_has_rules_abilities(copies[0].id));
         assert_eq!(copies[0].counters, Counters::default());
         assert_eq!(stats(&ordinary, copies[0].id), (2, 2));
         assert!(!copies[0].tapped);
@@ -513,6 +514,7 @@ fn illuna_distinguishes_spending_both_colors_and_copies_only_copiable_characteri
     assert_eq!(copies.len(), 1);
     let first = &copies[0];
     assert!(!first.tapped && first.copied_triggers.is_some());
+    assert!(g.object_has_rules_abilities(first.id));
     for id in [first.id, ally] {
         reject(&mut g, target(id));
     }
@@ -524,6 +526,7 @@ fn illuna_distinguishes_spending_both_colors_and_copies_only_copiable_characteri
     assert_eq!(copies.len(), 2);
     let inherited = copies.iter().find(|copy| copy.id != first.id).unwrap();
     assert_eq!(inherited.copied_triggers, first.copied_triggers);
+    assert!(decline.object_has_rules_abilities(inherited.id));
     act(&mut decline, target(victim));
     complete(&mut decline);
     settle(&mut decline);

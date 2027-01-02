@@ -41,6 +41,11 @@ const ATTACHMENT: CardRules = CardRules {
 };
 const DIFFERENCE_OBSERVER: CardRules = CardRules {
     effect: Effect::Creature(0, 5),
+    static_groups: &[StaticAbilityGroup {
+        line: 1,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::ControlledAdditionalBlocks(1)],
+    }],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::ControlledCreatureAttacksOrBlocks,
         targets: TargetPlan::NONE,
@@ -303,16 +308,46 @@ fn attack_and_block_growth_uses_exact_event_object_and_current_signed_difference
         g.move_object(source, Zone::Graveyard);
         settle(&mut g);
         assert_eq!(stats(&g, creature), (4, 9));
+
+        // Declare both pairs through the normal action path. The declaration
+        // produces one event for the creature, even though it blocks twice.
+        let mut g = scenario(player.other());
+        let attackers = [(); 2].map(|_| put(&mut g, player.other(), "Bear Cub", Zone::Battlefield));
         let source = put(&mut g, player, "Grizzly Bears", Zone::Battlefield);
-        g.self_block_triggers(&[creature, creature], 0);
+        let creature = put(&mut g, player, "Hill Giant", Zone::Battlefield);
+        g.state.step = Step::Attackers;
+        g.state.pending = Pending::Attackers;
+        for card in attackers {
+            checked(&mut g, Action::Attack { card });
+        }
+        checked(&mut g, Action::FinishAttackers);
+        act(&mut g, Action::Pass);
+        act(&mut g, Action::Pass);
+        assert_eq!(g.state.pending, Pending::Blockers);
+        for attacker in attackers {
+            checked(
+                &mut g,
+                Action::Block {
+                    blocker: creature,
+                    attacker,
+                },
+            );
+        }
+        checked(&mut g, Action::FinishBlockers);
         assert_eq!(
-            g.state.pending_triggers.len(),
-            1,
-            "one event per blocking creature"
+            g.state.blocks.as_slice(),
+            &attackers.map(|attacker| (creature, attacker))
         );
+        assert_eq!(g.state.stack.len(), 1, "one event per blocking creature");
+        assert_eq!(
+            g.state.stack.last().unwrap().entering_object,
+            Some(g.object_ref(creature))
+        );
+        let mut retained = g.clone();
+        settle(&mut retained);
+        assert_eq!(stats(&retained, creature), (4, 9));
         g.move_object(creature, Zone::Graveyard);
         g.move_object(creature, Zone::Battlefield);
-        g.prepare_triggers();
         settle(&mut g);
         assert_eq!(stats(&g, creature), (-1, 4));
         assert_eq!(stats(&g, source), (0, 5));

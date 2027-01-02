@@ -1,4 +1,5 @@
 //! Direct typed persistent evolution and non-targeting growth-card costs.
+use super::ability_order::ActivationRecipients;
 use super::ability_world::CharacteristicWorld;
 use super::*;
 use crate::cards::StaticAbilityFragment;
@@ -13,7 +14,100 @@ fn granted_counter_payment(ability: &ActivatedAbility) -> Counters {
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Default)]
+struct ScavengeChecks {
+    by_source: std::collections::BTreeMap<(Card, u16, DamageFacts), bool>,
+    exile_prohibited: Option<bool>,
+    creatures: std::collections::BTreeMap<u8, legality_work::Rows<Target>>,
+}
+
+impl ScavengeChecks {
+    // Standard scavenge has just two costs. Direct payment from untagged
+    // mana and a legal exile need no projected mana abilities. Conversely,
+    // an empty pool without producers cannot meet any nonzero total.
+    fn ordinary_payment(&mut self, game: &Game, packet: &SpellView, index: u16) -> Option<bool> {
+        let source = packet.source.or_rollback("scavenge source");
+        if game.state.mana_lots.is_some()
+            || source.facts.card.has_phyrexian_spell_cost()
+            || source.card.activation_snow_cost(index) != 0
+            || Game::activation_target_sensitive(source.card, index)
+            || game.item_has_equipment_activation_target_discount(packet)
+            || game.item_has_activation_subtype_target_tax(packet)
+        {
+            return None;
+        }
+        let actor = packet.controller;
+        let pool = game.state.players[actor.index()].mana;
+        if game
+            .activation_mana_costs(actor, source.id, source.card, index, 0)
+            .any(|cost| funding::payable(pool, cost.colored, u64::from(cost.generic)))
+        {
+            // A sacrifice for mana might remove a live prohibition. Leave
+            // that case to the full search.
+            let prohibited = *self
+                .exile_prohibited
+                .get_or_insert_with(|| game.graveyard_exiles_prohibited());
+            return (!prohibited).then_some(true);
+        }
+        game.no_activation_mana(actor, source.object, source.card.activation(index))
+            .then_some(false)
+    }
+
+    fn scavenge_target_available(&mut self, game: &Game, packet: &SpellView) -> bool {
+        // One immutable visit has at most 32 color masks. Even a failed
+        // search can reuse the creatures left after color protection. Read
+        // each permanent separately, including otherwise identical grantors.
+        let colors = CharacteristicWorld::colors(game, packet.target_source().card);
+        let candidates = self.creatures.entry(colors).or_insert_with(|| {
+            game.state
+                .objects
+                .battlefield()
+                .filter_map(|(slot, object)| {
+                    let id = slot as CardId;
+                    (game.object_kinds(id, object) & crate::cards::CREATURE_KIND != 0
+                        && game.keywords(id).protection_colors() & colors == 0)
+                        .then_some(Target::Card(id))
+                })
+                .collect()
+        });
+        for slot in 0..candidates.len() {
+            // A previous success is only a hint. Subtypes, mana value and
+            // other source qualities must still pass the actual target rule.
+            if game.visit_requested_item_targets(
+                packet,
+                TargetRule::CREATURE,
+                Some(candidates[slot]),
+                |_| true,
+            ) {
+                if slot != 0 {
+                    candidates.swap(0, slot);
+                }
+                return true;
+            }
+        }
+        false
+    }
+
+    fn scavenge_ready(&mut self, game: &Game, packet: &SpellView, index: u16) -> bool {
+        let source = packet.source.or_rollback("scavenge source");
+        let key = (source.card, index, source.facts);
+        if let Some(&ready) = self.by_source.get(&key) {
+            return ready;
+        }
+        let payment = self.ordinary_payment(game, packet, index);
+        let ready = payment != Some(false)
+            && self.scavenge_target_available(game, packet)
+            && payment.unwrap_or_else(|| {
+                game.initial_activation_packet_target_fundable(packet, &Counters::default())
+            });
+        self.by_source.insert(key, ready);
+        ready
+    }
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) struct ControlledGrantors {
+    scavenge: ScavengeChecks,
     providers: Vec<(usize, CardId)>,
     shared: Option<SharedGrantors>,
 }
@@ -26,27 +120,33 @@ impl ControlledGrantors {
 
 /// A standalone printed grant can share its recipient checks unless a
 /// particular provider's turn limit, exhaust state or mana route matters.
-pub(super) fn shared_subtype_activation(definition: Card) -> Option<u16> {
+pub(super) fn shared_activation(definition: Card) -> Option<(ActivationRecipients, u16)> {
     let [group] = definition.static_ability_groups() else {
         return None;
     };
-    let [
-        StaticAbilityFragment::SubtypeActivation {
-            controlled_only: true,
-            creatures_only: true,
-            condition: StatValue::Fixed(1),
-            ability,
-            ..
-        },
-    ] = group.fragments
-    else {
-        return None;
+    let (recipients, ability) = match group.fragments {
+        [
+            StaticAbilityFragment::SubtypeActivation {
+                subtype,
+                controlled_only: true,
+                creatures_only: true,
+                condition: StatValue::Fixed(1),
+                ability,
+            },
+        ] => (
+            ActivationRecipients::ControlledCreatureSubtype(subtype),
+            *ability,
+        ),
+        [StaticAbilityFragment::GraveyardCreatureScavenge(ability)] => {
+            (ActivationRecipients::GraveyardCreature, *ability)
+        }
+        _ => return None,
     };
-    let rules = definition.activation(*ability);
+    let rules = definition.activation(ability);
     (rules.mana_production().is_none()
         && !rules.has_use_limit()
-        && !boast::tracks_turn_limit(definition, *ability, rules))
-    .then_some(*ability)
+        && !boast::tracks_turn_limit(definition, ability, rules))
+    .then_some((recipients, ability))
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -64,8 +164,7 @@ impl SharedGrantors {
         providers: &mut Vec<(usize, CardId)>,
         proposed: Option<&Action>,
     ) -> Option<Self> {
-        let share =
-            |id: CardId| shared_subtype_activation(game.state.objects[id as usize].card).is_some();
+        let share = |id: CardId| shared_activation(game.state.objects[id as usize].card).is_some();
         if !legality_work::rows(providers)
             .iter()
             .any(|&(_, id)| share(id))
@@ -84,25 +183,27 @@ impl SharedGrantors {
                 true
             }
         });
-        let mut requested = None;
-        if let Some(Action::AnnounceSubtypeGrant {
-            source,
-            grantor,
-            ability,
-        }) = proposed
-        {
-            let groups = &shared.groups[actor.index()];
-            legality_work::charge(groups.len());
-            for (&(_, index), group) in groups {
-                if index == *ability
-                    && let Some(&(slot, _)) =
-                        group.rows.iter().find(|(_, row)| row.source == *grantor)
-                {
-                    requested = Some((*source, *grantor, slot));
-                    break;
+        // A raw proposal names one exact provider. Locate its layer position
+        // directly, including when that incarnation has left or lost its grant.
+        let requested = proposed.and_then(|action| {
+            let (source, grantor, ability) = match *action {
+                Action::AnnounceSubtypeGrant {
+                    source,
+                    grantor,
+                    ability,
                 }
-            }
-        }
+                | Action::AnnounceGraveyardGrant {
+                    source,
+                    grantor,
+                    ability,
+                } => (source, grantor, ability),
+                _ => return None,
+            };
+            let giver = game.state.objects.get(grantor.card as usize)?;
+            let group = shared.groups[actor.index()].get(&(giver.card, ability))?;
+            let slot = group.position(grantor)?;
+            Some((source, grantor, slot))
+        });
         Some(Self {
             layers,
             ranks: ranks.into(),
@@ -112,7 +213,7 @@ impl SharedGrantors {
     }
 
     /// Other grant types keep their own layer rows. A point validation of
-    /// one of those never needs to materialize every shared subtype grant.
+    /// one of those never needs to materialize every shared grant.
     fn ordinary_grant(
         &self,
         card: CardId,
@@ -138,14 +239,17 @@ impl SharedGrantors {
         card: CardId,
         actor: Player,
         sorcery: bool,
+        scavenge: &mut ScavengeChecks,
     ) -> Vec<(usize, ObjectRef, u16)> {
         let mut ready = Vec::new();
         let recipient = &game.state.objects[card as usize];
         let source = game.object_ref(card);
-        if recipient.zone != Zone::Battlefield
-            || recipient.controller != actor
-            || self.raw && self.requested.is_none_or(|(target, ..)| target != source)
-        {
+        let eligible = match recipient.zone {
+            Zone::Battlefield => recipient.controller == actor,
+            Zone::Graveyard => recipient.owner == actor && sorcery,
+            _ => false,
+        };
+        if !eligible || self.raw && self.requested.is_none_or(|(target, ..)| target != source) {
             return ready;
         }
         let shared = self
@@ -153,7 +257,7 @@ impl SharedGrantors {
             .result
             .shared_activations
             .as_ref()
-            .or_rollback("shared subtype grants");
+            .or_rollback("shared activation grants");
         let groups = &shared.groups[actor.index()];
         legality_work::charge(groups.len());
         for (&(definition, index), group) in groups {
@@ -174,9 +278,9 @@ impl SharedGrantors {
                     source,
                     actor,
                     sorcery,
-                    definition,
-                    index,
+                    (definition, index),
                     &game.activation_readiness(actor, ability),
+                    scavenge,
                 )
             {
                 continue;
@@ -322,6 +426,7 @@ impl Game {
                             | StaticAbilityFragment::ControlledArtifactActivation(_)
                             | StaticAbilityFragment::ControlledLandActivation(_)
                             | StaticAbilityFragment::GraveyardArtifactActivation(_)
+                            | StaticAbilityFragment::GraveyardCreatureScavenge(_)
                             | StaticAbilityFragment::HandCreatureActivation(_)
                             | StaticAbilityFragment::ControlledCreatureActivation(_)
                             | StaticAbilityFragment::ControlledCreatureKeywordActivation {
@@ -338,7 +443,11 @@ impl Game {
             .enumerate()
             .collect();
         let shared = SharedGrantors::new(self, actor, &mut providers, proposed);
-        ControlledGrantors { providers, shared }
+        ControlledGrantors {
+            providers,
+            shared,
+            scavenge: ScavengeChecks::default(),
+        }
     }
 
     pub(super) fn visit_controlled_activation_grants(
@@ -346,25 +455,35 @@ impl Game {
         card: CardId,
         actor: Player,
         sorcery: bool,
-        grantors: &ControlledGrantors,
+        grantors: &mut ControlledGrantors,
         emit: &mut impl FnMut(Action) -> bool,
     ) -> bool {
         let source = self.object_ref(card);
+        let zone = self.state.objects[card as usize].zone;
         let mut ready = grantors
             .shared
             .as_ref()
-            .map(|shared| shared.visit(self, card, actor, sorcery))
+            .map(|shared| shared.visit(self, card, actor, sorcery, &mut grantors.scavenge))
             .unwrap_or_default()
             .into_iter()
             .peekable();
         let mut emit_before = |rank: usize, emit: &mut dyn FnMut(Action) -> bool| {
             while let Some((_, grantor, ability)) = ready.next_if(|&(slot, ..)| slot < rank) {
                 legality_work::charge(1);
-                if emit(Action::AnnounceSubtypeGrant {
-                    source,
-                    grantor,
-                    ability,
-                }) {
+                let action = if zone == Zone::Graveyard {
+                    Action::AnnounceGraveyardGrant {
+                        source,
+                        grantor,
+                        ability,
+                    }
+                } else {
+                    Action::AnnounceSubtypeGrant {
+                        source,
+                        grantor,
+                        ability,
+                    }
+                };
+                if emit(action) {
                     return true;
                 }
             }
@@ -375,7 +494,6 @@ impl Game {
         }
         let kinds = self.current_kinds(card);
         let nontoken_creature = kinds & 1 != 0 && !self.state.objects[card as usize].is_token();
-        let zone = self.state.objects[card as usize].zone;
         let mut view = None;
         for &(rank, provider) in legality_work::rows(&grantors.providers) {
             if emit_before(rank, emit) {
@@ -386,7 +504,8 @@ impl Game {
             let mut offered_boasts = Vec::new();
             for fragment in giver.card.static_fragments() {
                 let required_zone = match fragment {
-                    StaticAbilityFragment::GraveyardArtifactActivation(_) => Zone::Graveyard,
+                    StaticAbilityFragment::GraveyardArtifactActivation(_)
+                    | StaticAbilityFragment::GraveyardCreatureScavenge(_) => Zone::Graveyard,
                     StaticAbilityFragment::HandCreatureActivation(_) => Zone::Hand,
                     _ => Zone::Battlefield,
                 };
@@ -409,8 +528,14 @@ impl Game {
                         )
                     }
                     StaticAbilityFragment::GraveyardArtifactActivation(index)
+                    | StaticAbilityFragment::GraveyardCreatureScavenge(index)
                         if giver.controller == actor
-                            && kinds & 16 != 0
+                            && match fragment {
+                                StaticAbilityFragment::GraveyardCreatureScavenge(_) => {
+                                    nontoken_creature
+                                }
+                                _ => kinds & 16 != 0,
+                            }
                             && self.state.objects[card as usize].is_card() =>
                     {
                         (
@@ -480,7 +605,7 @@ impl Game {
                         ability: index,
                         ..
                     } if giver.card.activation(index).mana_production().is_none()
-                        && self.has_subtype(card, subtype)
+                        && self.has_subtype(card, giver.text_changes.subtype(subtype))
                         && (giver.controller == actor
                             || matches!(
                                 fragment,
@@ -569,7 +694,12 @@ impl Game {
                 if !available
                     || !self.granted_turn_limit_available(actor, source, grantor, giver.card, index)
                     || !self.controlled_grant_ready(
-                        source, actor, sorcery, giver.card, index, &readiness,
+                        source,
+                        actor,
+                        sorcery,
+                        (giver.card, index),
+                        &readiness,
+                        &mut grantors.scavenge,
                     )
                 {
                     continue;
@@ -590,13 +720,13 @@ impl Game {
         source: ObjectRef,
         actor: Player,
         sorcery: bool,
-        definition: Card,
-        index: u16,
+        (definition, index): (Card, u16),
         readiness: &ActivatedAbility,
+        scavenge: &mut ScavengeChecks,
     ) -> bool {
         let card = source.card;
         let ability = definition.activation(index);
-        !(activations::pure_loyalty_placement_prohibited(self, actor, source, readiness)
+        if activations::pure_loyalty_placement_prohibited(self, actor, source, readiness)
             || !self.activation_guard_available(ability.guard, card, actor)
             || !Self::object_activation_available_with_kinds(
                 self,
@@ -610,9 +740,23 @@ impl Game {
                 actor,
                 self.loyalty_timing(card, ability, actor, sorcery),
             )
-            || (!ability.declares_target_value_x()
-                && !self.targets_available(ability.targets, actor, source))
-            || !self
+        {
+            return false;
+        }
+        if definition.grants_scavenge(index) {
+            // Use the same packet as the announcement for Phyrexian life,
+            // hybrid alternatives and the target's source-relative protection.
+            let mut packet = self.activation_packet(actor, card, index);
+            packet.set_source_definition(definition);
+            if *ability == ActivatedAbility::GRANTED_SCAVENGE {
+                return scavenge.scavenge_ready(self, &packet, index);
+            }
+            return self.item_targets_available(&packet, ability.targets)
+                && self.initial_activation_packet_target_fundable(&packet, &Counters::default());
+        }
+        (ability.declares_target_value_x()
+            || self.targets_available(ability.targets, actor, source))
+            && self
                 .activation_mana_costs(actor, card, definition, index, 0)
                 .any(|cost| {
                     self.initial_activation_target_fundable(
@@ -632,7 +776,7 @@ impl Game {
                         },
                         ability.targets,
                     )
-                }))
+                })
     }
 
     pub(super) fn announce_controlled_activation_grant(
@@ -715,6 +859,7 @@ impl Game {
                     grantor_controller: item.controller,
                     expires_turn: self.state.turn,
                     permanent: true,
+                    encoded: false,
                     follow_entry: false,
                     timestamp,
                     origin: Some(timestamp),
@@ -744,7 +889,7 @@ impl Game {
             .filter(|(index, _)| giver.card.grants_activation(*index as u16))
             .map(|(index, _)| (giver.card, index as u16, None));
         let acquired = returned_auras::row(self, card)
-            .filter(|row| matches!(row.spec, returned_auras::Spec::Land(_)))
+            .filter(|row| matches!(row.spec, returned_auras::Spec::Land { .. }))
             .map(|row| {
                 (
                     row.definition,
@@ -890,6 +1035,10 @@ impl Game {
         let mut item = self.activation_packet(actor, recipient.card, ability);
         self.bind_static_activation(&mut item, recipient, grantor, definition, ability);
         if let Some(timestamp) = acquired_at {
+            item.source
+                .as_mut()
+                .or_rollback("returned Aura activation")
+                .text_changes = returned_auras::activation_words(self, grantor, timestamp);
             item.source_ability_origin = Some(timestamp);
             item.attachment_trigger
                 .as_mut()

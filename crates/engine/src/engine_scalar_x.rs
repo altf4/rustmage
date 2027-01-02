@@ -879,7 +879,8 @@ impl Game {
                     .unwrap_or_else(|| u64::from(item.x.unwrap_or(0))),
             )
         };
-        linear::amount(value, |value| match value {
+        linear::amount(value, |value| {
+            match value {
             AmountValue::Opponents => {
                 self.program_players(PlayerSet::Opponent, item).count() as u128
             }
@@ -1086,7 +1087,7 @@ impl Game {
                         && self.same_target_object(bound)
                         && matches!(
                             bound.target,
-                            Target::Card(id) if self.state.objects[id as usize].damaged_this_turn
+                            Target::Card(id) if self.state.objects[id as usize].turn_history.damaged()
                         )
                 }))
             }
@@ -1241,7 +1242,7 @@ impl Game {
             ),
             AmountValue::CastSpellManaSymbols(color) => {
                 item.cast_event.as_ref().map_or(0, |event| {
-                    u128::from(event.card.mana_symbols_of_color(color))
+                    u128::from(event.card.mana_symbols_of_color(item.words().color(color)))
                 })
             }
             AmountValue::SpellColors => item.cast_event.as_ref().map_or(0, |event| {
@@ -1660,6 +1661,7 @@ impl Game {
                 })
                 .count() as u128,
             AmountValue::MilledCardsOfColor(color) => {
+                let color = item.words().color(color);
                 let query = self.characteristic_query();
                 self.state
                     .active_resolution()
@@ -1685,7 +1687,7 @@ impl Game {
                 .filter(|&reference| {
                     self.public_milled_object(reference)
                         && !self.exiled_face_down(reference)
-                        && self.has_subtype(reference.card, subtype)
+                        && self.has_subtype(reference.card, item.words().subtype(subtype))
                 })
                 .count() as u128,
             AmountValue::Divided { .. }
@@ -1694,9 +1696,21 @@ impl Game {
             | AmountValue::Sum(_) => {
                 unreachable!()
             }
+            AmountValue::Stat(value) => item.source.map_or(0, |source| {
+                self.stat_with_words(
+                    self,
+                    value,
+                    source.object,
+                    item.controller,
+                    &|| self.craft_material_power(self, source.object),
+                    item.words(),
+                )
+                .max(0) as u128
+            }),
             other => item.source.map_or(0, |source| {
                 self.amount_value(other, source.object, item.controller)
             }),
+        }
         })
     }
 }

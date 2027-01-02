@@ -31,13 +31,22 @@ impl entries::EntryMove {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
+    #[cfg(feature = "test-support")]
     pub(super) fn create_emblem(&mut self, controller: Player, factory: Card) {
-        self.create_emblem_object(controller, factory);
+        self.create_emblem_object(controller, factory, TextChanges::default());
     }
 
-    fn create_emblem_object(&mut self, controller: Player, factory: Card) -> ObjectRef {
+    pub(super) fn create_emblem_object(
+        &mut self,
+        controller: Player,
+        factory: Card,
+        words: TextChanges,
+    ) -> ObjectRef {
         assert!(factory.is_emblem());
         let id = self.create_command_object(controller, factory);
+        // The creating ability defines the emblem's text (CR 114.3). The
+        // resulting object retains these words independently of its source.
+        self.state.objects[id as usize].text_changes = words;
         // Emblems provide abilities without entering the battlefield.
         self.register_battlefield_providers(id);
         let emblem = self.object_ref(id);
@@ -55,7 +64,7 @@ impl Game {
     pub(super) fn create_linked_entry_emblem(&mut self, source: ObjectRef, factory: Card) {
         let ability_origin = self.copy_ability_origin(source);
         let controller = self.state.objects[source.card as usize].controller;
-        let emblem = self.create_emblem_object(controller, factory);
+        let emblem = self.create_emblem_object(controller, factory, self.text_at(source));
         self.state
             .linked_choices
             .get_or_insert_default()
@@ -134,14 +143,12 @@ impl Game {
             entered_kicked: false,
             cast_marker: None,
             damage: 0,
-            damaged_this_turn: false,
-            damage_dealt_this_turn: DamageDealtThisTurn::None,
-            targeted_this_turn_by: 0,
-            exerted_this_turn: false,
+            turn_history: ObjectTurnHistory::EMPTY,
             incarnation_history: IncarnationHistory::EMPTY,
             deathtouch_since_sba: false,
             growth: Stats::default(),
             gained_keywords: Keywords::NONE,
+            text_changes: Default::default(),
             counters: InitialCounters::default(),
             used_abilities: 0,
             loyalty_usage: LoyaltyUsage::UNUSED,

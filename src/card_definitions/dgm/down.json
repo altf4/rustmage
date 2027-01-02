@@ -1,0 +1,74 @@
+{
+  "name": "Down",
+  "catalogue_id": 19992,
+  "oracle_id": "eba21e3b-e2b2-4e0b-82e3-f0849943fd89",
+  "facts_sha256": "c6341a78260622f84cdab2550bd40839fd64d6bdf817835dec56b9a82533be55",
+  "physical_metadata_sha256": "18943d355b12967c4b57e48a48dedf76e2281f1816108c01c7b365fbc2482bb3",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/d/DownDirty.java",
+  "java_sha256": "d1863e483efbb40f4af4b32c91b8485f5644ba6c8d17a02f49f021add0c86a1c",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ReturnFromGraveyardToHandTargetEffect.java",
+      "sha256": "cf61cc4b2968d71da7451ff35e5f796d948ffa287bd8ef70dd35b00ff0858e63"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/discard/DiscardTargetEffect.java",
+      "sha256": "1011f870b5768153b7d9d7d194431db724bfc61844195b66efc06e759dae57a3"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/SplitCard.java",
+      "sha256": "c3ef91c49ed0a4c64334851d2a5f1ed3eb3e60b1d4aab43c17fe1b01a82bd3c1"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SpellAbilityType.java",
+      "sha256": "d1c1d311389b1c51a17edd80f893bb4e4ecf72b1c5ef6cd3b547d58d3679b8ef"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/TargetPlayer.java",
+      "sha256": "36179d4a02c9e6216c0844db52d312bde0be07181238041064691b98d92a6eba"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetCardInYourGraveyard.java",
+      "sha256": "374eeaa08611b6b2db2fa3693325c8b50dad9b3b71dcbefd18e059c4403258f4"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/rules",
+  "scryfall_reference": {
+    "scryfall_id": "c35c63c1-6344-4d8c-8f7d-cd253d12f9ae",
+    "set": "dgm",
+    "collector_number": "126",
+    "uri": "https://scryfall.com/card/dgm/126/down-dirty?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/c35c63c1-6344-4d8c-8f7d-cd253d12f9ae",
+    "type_line": "Sorcery",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+    "oracle_text_sha256": "824ad3e37d83c361dc75301711a1101241cbe8830c34bde54d1d30aee82230fe"
+  },
+  "complete": true,
+  "oracle_face": {
+    "oracle_id": "eba21e3b-e2b2-4e0b-82e3-f0849943fd89",
+    "index": 0,
+    "sha256": "3d45e74eedc56144113fdb9121f00492098db7e774f0651d9ba7138adf6a1d2b"
+  },
+  "rules_tests": [
+    "dgm_split_targets_cards::down_discards_privately_before_dirty_returns_the_preselected_card",
+    "dgm_split_targets_cards::dirty_needs_a_card_already_in_your_graveyard_and_down_handles_short_hands"
+  ]
+}

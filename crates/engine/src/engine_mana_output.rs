@@ -63,6 +63,8 @@ pub(super) enum ManaOutputChoice {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct ManaOutput {
     pub recipe: ManaProduction,
+    /// A donor or grantor can leave while the mana ability's costs are paid.
+    pub words: TextChanges,
     pub choice: Option<ManaOutputChoice>,
     pub instance: mana_announcements::ManaActivationKey,
     pub controller: Player,
@@ -77,6 +79,7 @@ impl ManaOutput {
     pub(super) fn new<W: CharacteristicWorld + ?Sized>(
         world: &W,
         recipe: ManaProduction,
+        words: TextChanges,
         selected: Mana,
         instance: mana_announcements::ManaActivationKey,
         controller: Player,
@@ -129,6 +132,7 @@ impl ManaOutput {
         };
         Self {
             recipe,
+            words,
             choice,
             instance,
             controller,
@@ -237,7 +241,7 @@ impl ManaOutput {
             ManaProduction::LinkedExileCardColor => {
                 ManaProduction::linked_exile_card_color(world, source, self.instance.source_origin)
             }
-            recipe => recipe.in_world_for_controller(world, source.card, self.controller),
+            recipe => recipe.in_world_with_words(world, source.card, self.controller, self.words),
         }
     }
     pub(super) fn unselected_split<W: CharacteristicWorld + ?Sized>(
@@ -310,6 +314,7 @@ pub(super) trait ManaAtStart {
         self,
         world: &W,
         source: CardId,
+        words: TextChanges,
         late_fixed: bool,
         emit: impl FnMut(Mana) -> bool,
     ) -> bool;
@@ -377,6 +382,7 @@ impl ManaAtStart for ManaProduction {
         self,
         world: &W,
         source: CardId,
+        words: TextChanges,
         late_fixed: bool,
         mut emit: impl FnMut(Mana) -> bool,
     ) -> bool {
@@ -384,10 +390,13 @@ impl ManaAtStart for ManaProduction {
             return emit([0; 6]);
         }
         let mut zero = false;
-        if self.in_world(world, source).visit(|mana| {
-            zero |= mana == [0; 6];
-            emit(mana)
-        }) {
+        if self
+            .in_world_with_words(world, source, world.object(source).controller, words)
+            .visit(|mana| {
+                zero |= mana == [0; 6];
+                emit(mana)
+            })
+        {
             return true;
         }
         let late_dynamic = matches!(
@@ -406,7 +415,13 @@ impl ManaAtStart for ManaProduction {
         source: CardId,
         selected: Mana,
     ) -> bool {
-        self.visit_at_start_with_fixed_choice(world, source, true, |mana| mana == selected)
+        self.visit_at_start_with_fixed_choice(
+            world,
+            source,
+            world.object(source).text_changes,
+            true,
+            |mana| mana == selected,
+        )
     }
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -426,11 +441,41 @@ impl Game {
             .map(|pool| u32::MAX - pool)
     }
 
-    pub(super) fn require_mana_split_capacity(&self, player: Player, production: ManaProduction) {
-        if let ManaProduction::Split(split) = production {
-            split
-                .bounds(self.mana_split_capacity(player))
-                .capacity("mana representation exhausted");
+    // One resolving instruction can give the same combination to multiple
+    // players. Each quantity must fit every affected player's pool.
+    fn combination_capacity(&self, recipients: [bool; 2]) -> Mana {
+        let mut capacity = [u32::MAX; 6];
+        for player in [Player::P0, Player::P1] {
+            if recipients[player.index()] {
+                let available = self.mana_split_capacity(player);
+                capacity = std::array::from_fn(|i| capacity[i].min(available[i]));
+            }
+        }
+        capacity
+    }
+
+    pub(super) fn require_mana_split_capacity(
+        &self,
+        player: Player,
+        production: ManaProduction,
+        recipients: [bool; 2],
+    ) {
+        match production {
+            ManaProduction::Split(split) => {
+                split
+                    .bounds(self.mana_split_capacity(player))
+                    .capacity("mana representation exhausted");
+            }
+            ManaProduction::Combination { mask, amount } => {
+                let available = source_counter_cost::CounterMana::new(
+                    mask,
+                    self.combination_capacity(recipients),
+                );
+                (available.limit(amount) == amount)
+                    .then_some(())
+                    .capacity("mana representation exhausted");
+            }
+            _ => {}
         }
     }
 
@@ -444,28 +489,27 @@ impl Game {
             })
     }
 
-    /// Exact domain of an allocation deferred until the source cost is paid.
+    /// Exact domain of a resolving effect or a paid source's mana allocation.
     pub fn mana_combination_choice(&self) -> Option<ManaCombinationChoiceView> {
         self.choice_hint(|| self.read_mana_combination_choice())
     }
 
     fn read_mana_combination_choice(&self) -> Option<ManaCombinationChoiceView> {
         let Pending::EffectMana {
-            player,
+            recipients,
             production: ManaProduction::Combination { mask, amount },
             ..
         } = self.state.pending
         else {
             return None;
         };
-        self.state.announcing.as_ref()?.mana_output.as_ref()?;
         if self.mana_tap_bonus_active() {
             return None;
         }
         let receipt = self.mana_split_tap_receipt();
         let domain = source_counter_cost::CounterMana::new(
             mask,
-            receipt.unreplaced_capacity(self.mana_split_capacity(player)),
+            receipt.unreplaced_capacity(self.combination_capacity(recipients)),
         );
         Some(ManaCombinationChoiceView {
             amount,
@@ -563,7 +607,9 @@ impl Game {
         mut emit: impl FnMut(Mana) -> bool,
     ) -> bool {
         let Pending::EffectMana {
-            production, player, ..
+            production,
+            recipients,
+            ..
         } = self.state.pending
         else {
             return false;
@@ -582,13 +628,12 @@ impl Game {
         // finishing this captured child before the existing rollback/replay.
         let escaping = self.mana_output_escaping();
         if let ManaProduction::Combination { mask, amount } = production
-            && owned
             && !self.mana_tap_bonus_active()
         {
             let receipt = self.mana_split_tap_receipt();
             let domain = source_counter_cost::CounterMana::new(
                 mask,
-                receipt.unreplaced_capacity(self.mana_split_capacity(player)),
+                receipt.unreplaced_capacity(self.combination_capacity(recipients)),
             );
             let requested = match proposed {
                 Some(Action::ChooseMana { production }) => Some(*production),
@@ -600,7 +645,7 @@ impl Game {
                     .preferred_mana_allocation(&goal, &receipt)
             });
             return domain.visit(amount, requested, preferred, |mana| {
-                (escaping || self.mana_output_choice_fundable(mana)) && emit(mana)
+                (!owned || escaping || self.mana_output_choice_fundable(mana)) && emit(mana)
             });
         }
         production.visit(|mana| {
@@ -616,6 +661,7 @@ impl Game {
         source: CardId,
         definition: Card,
         index: u16,
+        words: TextChanges,
         emit: impl FnMut(Mana) -> bool,
     ) -> bool {
         let late_fixed = matches!(
@@ -636,7 +682,7 @@ impl Game {
         // Pure tap-only fixed mana has no intervening information choice and
         // retains its original concrete action set. Real costs retain a full
         // late color/allocation route after those costs have been paid.
-        production.visit_at_start_with_fixed_choice(self, source, late_fixed, emit)
+        production.visit_at_start_with_fixed_choice(self, source, words, late_fixed, emit)
     }
     pub(super) fn mana_output(&self, item: &SpellView, selected: Mana) -> Option<Box<ManaOutput>> {
         let recipe = self.announced_mana_recipe(item, Some(selected))?;
@@ -652,6 +698,7 @@ impl Game {
         Some(Box::new(ManaOutput::new(
             self,
             recipe,
+            item.words(),
             selected,
             instance,
             item.controller,

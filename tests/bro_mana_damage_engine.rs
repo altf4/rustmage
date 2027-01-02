@@ -448,14 +448,16 @@ fn only_actual_hits_credit_the_exact_source_and_unlock_opposing_damage_guards() 
                         twice.guard_available(
                             ActivationGuard::OpponentNoncombatDamageThisTurn,
                             id,
-                            p.other()
+                            p.other(),
+                            TextChanges::default(),
                         ),
                         !protected
                     );
                     assert!(!twice.guard_available(
                         ActivationGuard::OpponentNoncombatDamageThisTurn,
                         id,
-                        p
+                        p,
+                        TextChanges::default(),
                     ));
                     assert_eq!(twice.damage_turn(p.other()).sources, &[]);
                     true

@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "catalogue_version": "a186ba077ffe878f08ce98cea343da693426ae8024ae4cc4a61bc18148a6df3c",
+  "catalogue_version": "0a4711aa7f4ed1e08664494d5ce083933d2d44e9aa58dce22f2f299638c4e1dc",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 18584,
-  "token_definitions": 495,
+  "implemented_total": 18681,
+  "token_definitions": 499,
   "emblem_definitions": 72,
   "adventure_definitions": 116,
   "omen_definitions": 13,
@@ -148854,6 +148854,782 @@
       "implementation": "typed_rust",
       "definition": "src/card_definitions/m14/young_pyromancer.rs",
       "set": "m14"
+    },
+    {
+      "name": "Advent of the Wurm",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dgm/advent_of_the_wurm.rs",
+      "set": "dgm"
+    },
+    {
+      "name": "Aetherling",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dgm/aetherling.rs",
+      "set": "dgm"
+    },
+    {
+      "name": "Alive // Well",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dgm/alive_well.rs",
+      "set": "dgm"
+    },
+    {
+      "name": "Armed // Dangerous",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dgm/armed_dangerous.rs",
+      "set": "dgm"
+    },
+    {
+      "name": "Ascended Lawmage",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dgm/ascended_lawmage.rs",
+      "set": "dgm"
+    },
+    {
+      "name": "Battering Krasis",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dgm/battering_krasis.rs",
+      "set": "dgm"
+    },
+    {
+      "name": "Beck // Call",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dgm/beck_call.rs",
+      "set": "dgm"
+    },
+    {
+      "name": "Blast of Genius",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dgm/blast_of_genius.rs",
+      "set": "dgm"
+    },
+    {
+      "name": "Blaze Commando",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dgm/blaze_commando.rs",
+      "set": "dgm"
+    },
+    {
+      "name": "Blood Baron of Vizkopa",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dgm/blood_baron_of_vizkopa.rs",
+      "set": "dgm"
+    },
+    {
+      "name": "Blood Scrivener",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dgm/blood_scrivener.rs",
+      "set": "dgm"
+    },
+    {
+      "name": "Boros Battleshaper",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dgm/boros_battleshaper.rs",
+      "set": "dgm"
+    },
+    {
+      "name": "Breaking // Entering",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dgm/breaking_entering.rs",
+      "set": "dgm"
+    },
+    {
+      "name": "Bred for the Hunt",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dgm/bred_for_the_hunt.rs",
+      "set": "dgm"
+    },
+    {
+      "name": "Bronzebeak Moa",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dgm/bronzebeak_moa.rs",
+      "set": "dgm"
+    },
+    {
+      "name": "Carnage Gladiator",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dgm/carnage_gladiator.rs",
+      "set": "dgm"
+    },
+    {
+      "name": "Catch // Release",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dgm/catch_release.rs",
+      "set": "dgm"
+    },
+    {
+      "name": "Council of the Absolute",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dgm/council_of_the_absolute.rs",
+      "set": "dgm"
+    },
+    {
+      "name": "Crypt Incursion",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dgm/crypt_incursion.rs",
+      "set": "dgm"
+    },
+    {
+      "name": "Deadbridge Chant",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dgm/deadbridge_chant.rs",
+      "set": "dgm"
+    },
+    {
+      "name": "Debt to the Deathless",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dgm/debt_to_the_deathless.rs",
+      "set": "dgm"
+    },
+    {
+      "name": "Down // Dirty",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dgm/down_dirty.rs",
+      "set": "dgm"
+    },
+    {
+      "name": "Dragonshift",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dgm/dragonshift.rs",
+      "set": "dgm"
+    },
+    {
+      "name": "Emmara Tandris",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dgm/emmara_tandris.rs",
+      "set": "dgm"
+    },
+    {
+      "name": "Exava, Rakdos Blood Witch",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dgm/exava_rakdos_blood_witch.rs",
+      "set": "dgm"
+    },
+    {
+      "name": "Far // Away",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dgm/far_away.rs",
+      "set": "dgm"
+    },
+    {
+      "name": "Feral Animist",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dgm/feral_animist.rs",
+      "set": "dgm"
+    },
+    {
+      "name": "Flesh // Blood",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dgm/flesh_blood.rs",
+      "set": "dgm"
+    },
+    {
+      "name": "Fluxcharger",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dgm/fluxcharger.rs",
+      "set": "dgm"
+    },
+    {
+      "name": "Gaze of Granite",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dgm/gaze_of_granite.rs",
+      "set": "dgm"
+    },
+    {
+      "name": "Give // Take",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dgm/give_take.rs",
+      "set": "dgm"
+    },
+    {
+      "name": "Gleam of Battle",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dgm/gleam_of_battle.rs",
+      "set": "dgm"
+    },
+    {
+      "name": "Goblin Test Pilot",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dgm/goblin_test_pilot.rs",
+      "set": "dgm"
+    },
+    {
+      "name": "Gruul War Chant",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dgm/gruul_war_chant.rs",
+      "set": "dgm"
+    },
+    {
+      "name": "Haunter of Nightveil",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dgm/haunter_of_nightveil.rs",
+      "set": "dgm"
+    },
+    {
+      "name": "Hidden Strings",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dgm/hidden_strings.rs",
+      "set": "dgm"
+    },
+    {
+      "name": "Hired Torturer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dgm/hired_torturer.rs",
+      "set": "dgm"
+    },
+    {
+      "name": "Jelenn Sphinx",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dgm/jelenn_sphinx.rs",
+      "set": "dgm"
+    },
+    {
+      "name": "Korozda Gorgon",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dgm/korozda_gorgon.rs",
+      "set": "dgm"
+    },
+    {
+      "name": "Krasis Incubation",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dgm/krasis_incubation.rs",
+      "set": "dgm"
+    },
+    {
+      "name": "Lavinia of the Tenth",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dgm/lavinia_of_the_tenth.rs",
+      "set": "dgm"
+    },
+    {
+      "name": "Legion's Initiative",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dgm/legion_s_initiative.rs",
+      "set": "dgm"
+    },
+    {
+      "name": "Lyev Decree",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dgm/lyev_decree.rs",
+      "set": "dgm"
+    },
+    {
+      "name": "Master of Cruelties",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dgm/master_of_cruelties.rs",
+      "set": "dgm"
+    },
+    {
+      "name": "Maw of the Obzedat",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dgm/maw_of_the_obzedat.rs",
+      "set": "dgm"
+    },
+    {
+      "name": "Melek, Izzet Paragon",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dgm/melek_izzet_paragon.rs",
+      "set": "dgm"
+    },
+    {
+      "name": "Mending Touch",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dgm/mending_touch.rs",
+      "set": "dgm"
+    },
+    {
+      "name": "Mirko Vosk, Mind Drinker",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dgm/mirko_vosk_mind_drinker.rs",
+      "set": "dgm"
+    },
+    {
+      "name": "Morgue Burst",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dgm/morgue_burst.rs",
+      "set": "dgm"
+    },
+    {
+      "name": "Notion Thief",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dgm/notion_thief.rs",
+      "set": "dgm"
+    },
+    {
+      "name": "Obzedat's Aid",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dgm/obzedat_s_aid.rs",
+      "set": "dgm"
+    },
+    {
+      "name": "Plasm Capture",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dgm/plasm_capture.rs",
+      "set": "dgm"
+    },
+    {
+      "name": "Pontiff of Blight",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dgm/pontiff_of_blight.rs",
+      "set": "dgm"
+    },
+    {
+      "name": "Possibility Storm",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dgm/possibility_storm.rs",
+      "set": "dgm"
+    },
+    {
+      "name": "Profit // Loss",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dgm/profit_loss.rs",
+      "set": "dgm"
+    },
+    {
+      "name": "Progenitor Mimic",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dgm/progenitor_mimic.rs",
+      "set": "dgm"
+    },
+    {
+      "name": "Protect // Serve",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dgm/protect_serve.rs",
+      "set": "dgm"
+    },
+    {
+      "name": "Putrefy",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dgm/putrefy.rs",
+      "set": "dgm"
+    },
+    {
+      "name": "Pyrewild Shaman",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dgm/pyrewild_shaman.rs",
+      "set": "dgm"
+    },
+    {
+      "name": "Rakdos Drake",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dgm/rakdos_drake.rs",
+      "set": "dgm"
+    },
+    {
+      "name": "Ral Zarek",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dgm/ral_zarek.rs",
+      "set": "dgm"
+    },
+    {
+      "name": "Ready // Willing",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dgm/ready_willing.rs",
+      "set": "dgm"
+    },
+    {
+      "name": "Reap Intellect",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dgm/reap_intellect.rs",
+      "set": "dgm"
+    },
+    {
+      "name": "Render Silent",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dgm/render_silent.rs",
+      "set": "dgm"
+    },
+    {
+      "name": "Renegade Krasis",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dgm/renegade_krasis.rs",
+      "set": "dgm"
+    },
+    {
+      "name": "Renounce the Guilds",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dgm/renounce_the_guilds.rs",
+      "set": "dgm"
+    },
+    {
+      "name": "Restore the Peace",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dgm/restore_the_peace.rs",
+      "set": "dgm"
+    },
+    {
+      "name": "Rot Farm Skeleton",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dgm/rot_farm_skeleton.rs",
+      "set": "dgm"
+    },
+    {
+      "name": "Rubblebelt Maaka",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dgm/rubblebelt_maaka.rs",
+      "set": "dgm"
+    },
+    {
+      "name": "Ruric Thar, the Unbowed",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dgm/ruric_thar_the_unbowed.rs",
+      "set": "dgm"
+    },
+    {
+      "name": "Savageborn Hydra",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dgm/savageborn_hydra.rs",
+      "set": "dgm"
+    },
+    {
+      "name": "Scab-Clan Giant",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dgm/scab_clan_giant.rs",
+      "set": "dgm"
+    },
+    {
+      "name": "Scion of Vitu-Ghazi",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dgm/scion_of_vitu_ghazi.rs",
+      "set": "dgm"
+    },
+    {
+      "name": "Showstopper",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dgm/showstopper.rs",
+      "set": "dgm"
+    },
+    {
+      "name": "Sin Collector",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dgm/sin_collector.rs",
+      "set": "dgm"
+    },
+    {
+      "name": "Sinister Possession",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dgm/sinister_possession.rs",
+      "set": "dgm"
+    },
+    {
+      "name": "Sire of Insanity",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dgm/sire_of_insanity.rs",
+      "set": "dgm"
+    },
+    {
+      "name": "Skylasher",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dgm/skylasher.rs",
+      "set": "dgm"
+    },
+    {
+      "name": "Species Gorger",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dgm/species_gorger.rs",
+      "set": "dgm"
+    },
+    {
+      "name": "Tajic, Blade of the Legion",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dgm/tajic_blade_of_the_legion.rs",
+      "set": "dgm"
+    },
+    {
+      "name": "Teysa, Envoy of Ghosts",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dgm/teysa_envoy_of_ghosts.rs",
+      "set": "dgm"
+    },
+    {
+      "name": "Thrashing Mossdog",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dgm/thrashing_mossdog.rs",
+      "set": "dgm"
+    },
+    {
+      "name": "Toil // Trouble",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dgm/toil_trouble.rs",
+      "set": "dgm"
+    },
+    {
+      "name": "Trait Doctoring",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dgm/trait_doctoring.rs",
+      "set": "dgm"
+    },
+    {
+      "name": "Trostani's Summoner",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dgm/trostani_s_summoner.rs",
+      "set": "dgm"
+    },
+    {
+      "name": "Turn // Burn",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dgm/turn_burn.rs",
+      "set": "dgm"
+    },
+    {
+      "name": "Varolz, the Scar-Striped",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dgm/varolz_the_scar_striped.rs",
+      "set": "dgm"
+    },
+    {
+      "name": "Voice of Resurgence",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dgm/voice_of_resurgence.rs",
+      "set": "dgm"
+    },
+    {
+      "name": "Vorel of the Hull Clade",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dgm/vorel_of_the_hull_clade.rs",
+      "set": "dgm"
+    },
+    {
+      "name": "Wake the Reflections",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dgm/wake_the_reflections.rs",
+      "set": "dgm"
+    },
+    {
+      "name": "Warleader's Helix",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dgm/warleader_s_helix.rs",
+      "set": "dgm"
+    },
+    {
+      "name": "Warped Physique",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dgm/warped_physique.rs",
+      "set": "dgm"
+    },
+    {
+      "name": "Weapon Surge",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dgm/weapon_surge.rs",
+      "set": "dgm"
+    },
+    {
+      "name": "Wear // Tear",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dgm/wear_tear.rs",
+      "set": "dgm"
+    },
+    {
+      "name": "Woodlot Crawler",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dgm/woodlot_crawler.rs",
+      "set": "dgm"
+    },
+    {
+      "name": "Zhur-Taa Ancient",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dgm/zhur_taa_ancient.rs",
+      "set": "dgm"
+    },
+    {
+      "name": "Zhur-Taa Druid",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dgm/zhur_taa_druid.rs",
+      "set": "dgm"
     }
   ]
 }

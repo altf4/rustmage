@@ -1,0 +1,53 @@
+{
+  "name": "Mending Touch",
+  "catalogue_id": 20024,
+  "oracle_id": "e3172ac0-213c-4da4-8b7a-8f84bc237cde",
+  "facts_sha256": "5c7a87a201affc89050867ee4e6d3b94cb38e054431b790824b694f5ed18700a",
+  "physical_metadata_sha256": "73d94c7dab9c5e623005ead80549ae148281a748ff4b1b65d48505754b0b485c",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/m/MendingTouch.java",
+  "java_sha256": "44194d830233b66bde15886299d849aaff3fb0b7c33700a801cef4dce4198d78",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/RegenerateTargetEffect.java",
+      "sha256": "770999f4c4bdbaa9ae7ff8e212586c5dcc5089116962ec6e406e1c2d030b4dc2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/rules",
+  "scryfall_reference": {
+    "scryfall_id": "c042c7ee-0e74-4ca5-bbb9-2898b0576f0a",
+    "set": "dgm",
+    "collector_number": "44",
+    "uri": "https://scryfall.com/card/dgm/44/mending-touch?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/c042c7ee-0e74-4ca5-bbb9-2898b0576f0a",
+    "type_line": "Instant",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+    "oracle_text_sha256": "0d33725a37d81c9f0d1982f2e10fc3938fd58b6fef8cb199b8a157f36c5d943a"
+  },
+  "complete": true,
+  "rules_tests": [
+    "dgm_mono_combat_cards::mending_touch_saves_even_an_opponents_creature_from_one_destruction"
+  ]
+}

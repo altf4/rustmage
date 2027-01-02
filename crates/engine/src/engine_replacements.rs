@@ -368,6 +368,7 @@ pub struct PreventionDamageShieldView {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub mandatory_target: Option<BoundTarget>,
     pub from_white_spell: bool,
+    pub cause_spell_colors: u8,
 }
 /// A resolved effect preventing damage to its controller or their current creatures this turn.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -791,7 +792,10 @@ fn current_player_counter(
     reason = "The completion is already boxed as a whole; keep one allocation for reflexive packets"
 )]
 enum CounterCompletion {
-    Training(ObjectRef),
+    Keyword {
+        object: ObjectRef,
+        event: TriggerCondition,
+    },
     Monstrosity {
         object: ObjectRef,
         amount: u32,
@@ -963,6 +967,7 @@ impl TokenCompletion {
 pub(super) struct FrozenTokenSource {
     player: Player,
     effect: ReplacementEffectView,
+    words: TextChanges,
     attached: Option<Box<CopyRecipe>>,
 }
 
@@ -987,6 +992,28 @@ impl TokenSources {
     }
 }
 pub(super) type FrozenTokenSources = std::sync::Arc<TokenSources>;
+
+/// A death replacement describes the token before any simultaneous departures.
+/// Carry the compact source words until the group needs its copiable recipe.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) struct DeathToken {
+    player: Player,
+    token: Card,
+    words: TextChanges,
+}
+
+impl DeathToken {
+    pub(super) fn new(provider: &Object, token: Card) -> Self {
+        Self {
+            player: provider.controller,
+            token,
+            words: provider.text_changes,
+        }
+    }
+}
+
+type TokenCreation = (Player, TokenGroupView, Option<CopyRecipe>);
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -1074,15 +1101,21 @@ impl TokenBatch {
         }
     }
 
-    fn replace_token_recipes(&mut self, token: Card) {
-        self.replace_embalmed_group();
-        for group in &mut self.groups {
-            group.token = token;
+    // An empty recipe list represents an entire batch of printed tokens.
+    // Materialize its parallel rows only when a replacement needs exceptions.
+    fn prepare_token_recipes(&mut self, replacement: Option<CopyRecipe>) {
+        if replacement.is_some() && self.recipes.is_empty() {
+            self.recipes = legality_work::table(None, self.groups.len()).into();
         }
-        self.recipes.fill(None);
     }
 
-    fn replace_matching_token_recipes(&mut self, kinds: u16, token: Card) {
+    fn replace_matching_token_recipes(
+        &mut self,
+        kinds: u16,
+        token: Card,
+        replacement: Option<CopyRecipe>,
+    ) {
+        self.prepare_token_recipes(replacement);
         for index in 0..self.groups.len() {
             if self.group_matches_kinds(index, kinds) {
                 if index == 0 {
@@ -1090,7 +1123,7 @@ impl TokenBatch {
                 }
                 self.groups[index].token = token;
                 if let Some(recipe) = self.recipes.get_mut(index) {
-                    *recipe = None;
+                    *recipe = replacement;
                 }
             }
         }
@@ -1306,7 +1339,7 @@ struct DamageBatch {
     events: legality_work::Rows<DamageEvent>,
     /// Exact resolving instruction which owns the player-damage result.
     remembering: Option<u64>,
-    from_white_spell: bool,
+    cause_spell_colors: u8,
     heals: legality_work::Rows<ObjectRef>,
     damage_counters: legality_work::Rows<DamageCounterReceipt>,
     replacement_counter_placements: legality_work::Rows<CounterPlacement>,
@@ -1314,7 +1347,7 @@ struct DamageBatch {
     prevention_triggers: Option<SharedVec<DamagePreventionReceipt>>,
     prevented_for_tokens: Option<SharedVec<(u64, u128)>>,
     prevented_for_damage: Option<SharedVec<(u64, i128)>>,
-    reflected_damage: Option<SharedVec<(DamageEvent, bool)>>,
+    reflected_damage: Option<SharedVec<(DamageEvent, u8)>>,
     /// A fresh, single-hit batch awaiting its source controller's decision.
     optional_damage_recipient: Option<ObjectRef>,
     /// Retire each whole-event shield after all simultaneous recipients.
@@ -1334,12 +1367,12 @@ enum DamageCounterReceipt {
     OncePerSource(DamageSourceCounterView),
 }
 impl DamageBatch {
-    fn ordered(events: Vec<DamageEvent>, remembering: Option<u64>, from_white_spell: bool) -> Self {
+    fn ordered(events: Vec<DamageEvent>, remembering: Option<u64>, cause_spell_colors: u8) -> Self {
         Self {
             paused: None,
             events: events.into(),
             remembering,
-            from_white_spell,
+            cause_spell_colors,
             heals: Default::default(),
             damage_counters: Default::default(),
             replacement_counter_placements: Default::default(),
@@ -1570,7 +1603,7 @@ impl DamageBatch {
                 .as_ref()
                 .map_or(0, |rows| rows.len() * std::mem::size_of::<(u64, i128)>())
             + self.reflected_damage.as_ref().map_or(0, |rows| {
-                rows.len() * std::mem::size_of::<(DamageEvent, bool)>()
+                rows.len() * std::mem::size_of::<(DamageEvent, u8)>()
             })
             + self.whole_event_shields.as_ref().map_or(0, |rows| {
                 rows.len() * std::mem::size_of::<(u64, DamageEvent)>()
@@ -1759,7 +1792,7 @@ impl ReplacementState {
                                 r.item.owned_bytes()
                             }
                             CounterCompletion::Monstrosity { .. }
-                            | CounterCompletion::Training(_)
+                            | CounterCompletion::Keyword { .. }
                             | CounterCompletion::ColorRecipients { .. } => 0,
                             CounterCompletion::MoveFromSource { requested, .. } => {
                                 requested.owned_bytes()
@@ -3124,7 +3157,7 @@ impl Game {
             return;
         };
         let source = self.program_damage_source(item);
-        let from_white_spell = self.white_instant_or_sorcery(item);
+        let cause_spell_colors = self.instant_or_sorcery_colors(item);
         let roles = self.state.roles.get_or_insert_default();
         let id = roles.next_acquisition();
         roles
@@ -3135,7 +3168,8 @@ impl Game {
                 source,
                 recipient,
                 mandatory_target: None,
-                from_white_spell,
+                from_white_spell: cause_spell_colors & crate::cards::colors::WHITE != 0,
+                cause_spell_colors,
             });
     }
 
@@ -3156,12 +3190,14 @@ impl Game {
         let Some(&target) = item.targets.iter().find(|bound| bound.group == 1) else {
             return;
         };
+        let cause_spell_colors = self.instant_or_sorcery_colors(item);
         let row = PreventionDamageShieldView {
             id,
             source: self.program_damage_source(item),
             recipient: recipient.object.or_rollback("protected creature"),
             mandatory_target: Some(target),
-            from_white_spell: self.white_instant_or_sorcery(item),
+            from_white_spell: cause_spell_colors & crate::cards::colors::WHITE != 0,
+            cause_spell_colors,
         };
         self.state
             .roles
@@ -3217,7 +3253,7 @@ impl Game {
             combat: false,
             preventable: true,
         };
-        let mut batch = DamageBatch::ordered(vec![event], None, shield.from_white_spell);
+        let mut batch = DamageBatch::ordered(vec![event], None, shield.cause_spell_colors);
         if shield.mandatory_target.is_none() {
             batch.optional_damage_recipient = Some(shield.recipient);
         }
@@ -3427,18 +3463,18 @@ impl Game {
                     ReplacementSpec::OtherControlledColorDamagePlus { color, .. } => {
                         event.source.controller == object.controller
                             && event.source.reference != source
-                            && event.source.facts.has_color(color)
+                            && event.source.facts.has_color(object.text_changes.color(color))
                     }
                     ReplacementSpec::ControlledColorSpellOrPlaneswalkerDamagePlus { color, .. } => {
                         event.source.controller == object.controller
-                            && event.source.facts.has_color(color)
+                            && event.source.facts.has_color(object.text_changes.color(color))
                             && event.source.facts.instant_sorcery_spell_or_planeswalker()
                     }
                     ReplacementSpec::NoncombatDamageToOpponentAtLeastSourcePower { color } => {
                         !event.combat
                             && event.target == Target::Player(object.controller.other())
                             && event.source.controller == object.controller
-                            && event.source.facts.has_color(color)
+                            && event.source.facts.has_color(object.text_changes.color(color))
                             && self.is_creature(id)
                             && event.amount < self.stats(id).power
                     }
@@ -3518,7 +3554,7 @@ impl Game {
                         ..
                     } => {
                         event.source.controller == object.controller
-                            && (event.source.facts.colors & colors != 0
+                            && (event.source.facts.colors & object.text_changes.colors(colors) != 0
                                 || event.source.facts.kinds & kinds != 0)
                             && self.damage_recipient_controller(event) != object.controller
                     }
@@ -3597,6 +3633,12 @@ impl Game {
                                 if target != id && self.on_battlefield(target)
                                     && self.state.objects[target as usize].controller == object.controller
                                     && self.has_subtype(target, subtype))
+                    }
+                    ReplacementSpec::PreventDamageToControlledCreatureTokens => {
+                        *creature_recipient == Some(object.controller)
+                            && self.damage_prevention_allowed(event)
+                            && matches!(event.target, Target::Card(target)
+                                if self.state.objects[target as usize].is_token())
                     }
                     ReplacementSpec::PreventDamageToControlledAttackers => {
                         *creature_recipient == Some(object.controller)
@@ -4481,6 +4523,7 @@ impl Game {
             | ReplacementSpec::PreventSpellDamageToYouOrOtherPermanent
             | ReplacementSpec::PreventNoncombatDamageToYouOrOtherPermanent
             | ReplacementSpec::PreventDamageToControlledAttackers
+            | ReplacementSpec::PreventDamageToControlledCreatureTokens
             | ReplacementSpec::PreventDamageToOtherAttackingSubtype(_)
             | ReplacementSpec::PreventAllDamageToSelfDuringOwnTurn
             | ReplacementSpec::PreventAllDamageToSelf
@@ -4756,7 +4799,7 @@ impl Game {
         if self.damage_replacement_candidates_exist(&[event]) {
             self.stage_damage_in_mode(&[event], None, ResumeMode::ManaEffects);
         } else {
-            self.commit_damage_batch(&[event], None, false);
+            self.commit_damage_batch(&[event], None, 0);
         }
     }
 
@@ -4766,8 +4809,11 @@ impl Game {
         remembering: Option<u64>,
         resume: ResumeMode,
     ) {
-        let from_white_spell =
-            resume == ResumeMode::Program && self.resolving_white_spell_causes_life_gain();
+        let cause_spell_colors = if resume == ResumeMode::Program {
+            self.resolving_cause_colors()
+        } else {
+            0
+        };
         let state = self.state.replacements.get_or_insert_with(|| {
             Box::new(ReplacementState {
                 work: VecDeque::new(),
@@ -4814,7 +4860,7 @@ impl Game {
         state.work.push_back(Work::Damage(DamageBatch::ordered(
             events,
             remembering,
-            from_white_spell,
+            cause_spell_colors,
         )));
     }
     fn counter_replacements(
@@ -4975,7 +5021,7 @@ impl Game {
                 CounterCompletion::Reflexive(context) => {
                     (context.item.source.map(|s| s.object), context.kind)
                 }
-                CounterCompletion::Training(object) => (Some(*object), CounterKind::PlusOne),
+                CounterCompletion::Keyword { object, .. } => (Some(*object), CounterKind::PlusOne),
                 _ => return false,
             };
             placements.iter().any(|p| {
@@ -5179,10 +5225,10 @@ impl Game {
                 CounterCompletion::Reflexive(context) => {
                     self.queue_reflexive(&context.item, context.ability, None)
                 }
-                CounterCompletion::Training(object) => {
+                CounterCompletion::Keyword { object, event } => {
                     let source = self.object_view(object.card);
                     for (index, ability) in source.trigger_templates() {
-                        if ability.condition.event() == TriggerCondition::SelfTrains {
+                        if ability.condition.event() == event {
                             self.queue_trigger(&source, index);
                         }
                     }
@@ -5427,13 +5473,16 @@ impl Game {
         }
     }
 
-    pub(super) fn train(&mut self, item: &SpellView) {
+    pub(super) fn place_keyword_counter(&mut self, item: &SpellView, event: TriggerCondition) {
         if let Some(source) = item.source {
             self.place_source_counters_with_completion(
                 item,
                 CounterKind::PlusOne,
                 1,
-                CounterCompletion::Training(source.object),
+                CounterCompletion::Keyword {
+                    object: source.object,
+                    event,
+                },
             );
         }
     }
@@ -6192,6 +6241,7 @@ impl Game {
             sources.push(FrozenTokenSource {
                 player,
                 effect,
+                words: self.text_at(effect.source),
                 attached: attached.map(Box::new),
             });
         });
@@ -6275,6 +6325,26 @@ impl Game {
         }
         out
     }
+    fn replacement_token_recipe(
+        &self,
+        batch: &TokenBatch,
+        choice: ReplacementEffectView,
+        token: Card,
+    ) -> Option<CopyRecipe> {
+        let words = match &batch.frozen {
+            Some(sources) => {
+                sources
+                    .printed
+                    .iter()
+                    .find(|row| row.effect == choice)
+                    .or_rollback("frozen token replacement")
+                    .words
+            }
+            None => self.text_at(choice.source),
+        };
+        words.token_recipe(token)
+    }
+
     fn modify_tokens(&self, choice: TokenReplacement, b: &mut TokenBatch) {
         b.used.push(choice);
         b.effect = true;
@@ -6316,6 +6386,7 @@ impl Game {
             | ReplacementSpec::AddArtifactToken(token)
             | ReplacementSpec::AddTokenForSubtype { token, .. }
             | ReplacementSpec::AddCreatureToken(token)) => {
+                let replacement = self.replacement_token_recipe(b, choice, token);
                 // The addition inherits the tapped instruction from its qualified creation.
                 let tapped = if let ReplacementSpec::AddTokenForSubtype { subtype, .. } = addition {
                     b.first_group_with_subtype(subtype)
@@ -6335,7 +6406,7 @@ impl Game {
                 if let Some(index) = b.groups.iter().enumerate().position(|(index, g)| {
                     g.token == token
                         && g.tapped == tapped
-                        && b.recipes.get(index).is_none_or(Option::is_none)
+                        && b.recipes.get(index).copied().flatten() == replacement
                 }) {
                     let g = &mut b.groups[index];
                     g.amount = g
@@ -6343,23 +6414,28 @@ impl Game {
                         .checked_add(1)
                         .capacity("replacement token quantity exhausted");
                 } else {
+                    b.prepare_token_recipes(replacement);
                     b.groups.push(TokenGroupView {
                         token,
                         amount: 1,
                         tapped,
                     });
                     if !b.recipes.is_empty() {
-                        b.recipes.push(None);
+                        b.recipes.push(replacement);
                     }
                 }
             }
-            ReplacementSpec::ReplaceArtifactTokens(token) => {
-                b.replace_matching_token_recipes(16, token);
+            spec @ (ReplacementSpec::ReplaceArtifactTokens(token)
+            | ReplacementSpec::ReplaceCreatureTokens(token)
+            | ReplacementSpec::ReplaceTokens(token)) => {
+                let kinds = match spec {
+                    ReplacementSpec::ReplaceArtifactTokens(_) => 16,
+                    ReplacementSpec::ReplaceCreatureTokens(_) => 1,
+                    _ => 0,
+                };
+                let replacement = self.replacement_token_recipe(b, choice, token);
+                b.replace_matching_token_recipes(kinds, token, replacement);
             }
-            ReplacementSpec::ReplaceCreatureTokens(token) => {
-                b.replace_matching_token_recipes(1, token);
-            }
-            ReplacementSpec::ReplaceTokens(token) => b.replace_token_recipes(token),
             _ => unreachable!(),
         }
     }
@@ -6382,27 +6458,33 @@ impl Game {
         );
     }
 
-    fn death_token_groups(
-        &self,
-        tokens: &[(Player, Card)],
-    ) -> linear::IdMap<Option<(Player, TokenGroupView)>> {
+    fn death_token_groups(&self, tokens: &[DeathToken]) -> linear::IdMap<Option<TokenCreation>> {
         // Each permanent contributes at most one result, independent of how
         // many cards represented it. Use the same group order for payments.
-        let mut groups = linear::IdMap::<Option<(Player, TokenGroupView)>>::default();
+        let mut groups = linear::IdMap::<Option<TokenCreation>>::default();
         for player in [self.state.active, self.state.active.other()] {
-            for &(controller, token) in tokens {
-                if controller == player {
-                    let key = ((token.index() as u128) << 1) | player.index() as u128;
-                    let (_, group) = groups.entry(key).get_or_insert((
+            for &creation in tokens {
+                if creation.player != player {
+                    continue;
+                }
+                // Two providers can describe different colors of the same factory.
+                let token = creation.token;
+                let colors = creation.words.colors(token.colors());
+                let key = ((token.index() as u128) << 9)
+                    | (u128::from(colors) << 1)
+                    | player.index() as u128;
+                let (_, group, _) = groups.entry(key).get_or_insert_with(|| {
+                    (
                         player,
                         TokenGroupView {
                             token,
                             amount: 0,
                             tapped: false,
                         },
-                    ));
-                    group.amount += 1;
-                }
+                        creation.words.token_recipe(token),
+                    )
+                });
+                group.amount += 1;
             }
         }
         groups
@@ -6430,11 +6512,11 @@ impl Game {
 
     pub(super) fn create_death_replacement_tokens(
         &mut self,
-        tokens: &[(Player, Card)],
+        tokens: &[DeathToken],
         sources: FrozenTokenSources,
     ) {
         let groups = self.death_token_groups(tokens);
-        if let [Some((player, group))] = groups.values()
+        if let [Some((player, group, None))] = groups.values()
             && sources.printed.is_empty()
             && sources.entries.is_empty()
             && self.state.token_replacement_sources.as_slice().is_empty()
@@ -6443,7 +6525,6 @@ impl Game {
         } else {
             self.stage_token_groups_with_sources(
                 groups.values().iter().flatten().copied(),
-                None,
                 Some(sources),
             );
         }
@@ -6454,7 +6535,7 @@ impl Game {
     /// passes and expanded token counts before allocating any object slots.
     pub(super) fn project_death_replacement_tokens(
         &mut self,
-        tokens: &[(Player, Card)],
+        tokens: &[DeathToken],
         sources: &FrozenTokenSources,
         limit: usize,
     ) -> bool {
@@ -6462,7 +6543,7 @@ impl Game {
         let mut passes = limit;
         let mut capacity = limit as u128;
         let mut moves = Vec::new();
-        for &(player, group) in groups.values().iter().flatten() {
+        for &(player, group, recipe) in groups.values().iter().flatten() {
             let mut batch = TokenBatch::fixed(
                 player,
                 group.token,
@@ -6471,7 +6552,7 @@ impl Game {
                 TokenCompletion::None,
             );
             batch.frozen = Some(sources.clone());
-            batch.recipes.push(None);
+            batch.recipes.push(recipe);
             loop {
                 let choices = self.token_replacements(&batch);
                 if !matches!(choices.first(), Some(TokenReplacement::Redirect(_))) {
@@ -6519,6 +6600,7 @@ impl Game {
                 passes -= 1;
                 match self.state.pending {
                     Pending::EntryRiot { .. } => self.choose_entry_riot(false),
+                    Pending::EntryUnleash { .. } => self.choose_entry_unleash(false),
                     Pending::EntryTributeOrder { .. } => self.choose_entry_tribute_order(true),
                     Pending::EntryTribute { .. } => self.choose_entry_tribute(false),
                     Pending::EntryAttackingDefender { player } => {
@@ -6587,19 +6669,23 @@ impl Game {
         groups: impl IntoIterator<Item = (Player, TokenGroupView)>,
         recipe: Option<CopyRecipe>,
     ) {
-        self.stage_token_groups_with_sources(groups, recipe, None);
+        self.stage_token_groups_with_sources(
+            groups
+                .into_iter()
+                .map(|(player, group)| (player, group, recipe)),
+            None,
+        );
     }
 
     fn stage_token_groups_with_sources(
         &mut self,
-        groups: impl IntoIterator<Item = (Player, TokenGroupView)>,
-        recipe: Option<CopyRecipe>,
+        groups: impl IntoIterator<Item = TokenCreation>,
         frozen: Option<FrozenTokenSources>,
     ) {
         let remaining: VecDeque<_> = groups
             .into_iter()
-            .filter(|(_, group)| group.amount != 0)
-            .map(|(player, group)| TokenBatch {
+            .filter(|(_, group, _)| group.amount != 0)
+            .map(|(player, group, recipe)| TokenBatch {
                 first_this_turn: None,
                 optional: None,
                 offered: None,
@@ -6654,6 +6740,9 @@ impl Game {
         if group.amount == 0 {
             return;
         }
+        // A printed token description changes in layer three. Copying a token
+        // instead uses its copiable values without another substitution.
+        let recipe = recipe.or_else(|| item.words().token_recipe(group.token));
         let mut recipients = self.program_players(players, item);
         let Some(first) = recipients.next() else {
             return;
@@ -6920,17 +7009,28 @@ impl Game {
     }
 
     pub(super) fn stage_fixed_token_batch(&mut self, player: Player, groups: &[TokenGroupView]) {
+        let words = self
+            .state
+            .resolving
+            .as_ref()
+            .map_or_else(TextChanges::default, |r| r.item.words());
         let groups: Vec<_> = groups
             .iter()
             .copied()
             .filter(|group| group.amount > 0)
             .collect();
+        let mut recipes = legality_work::table(None, groups.len());
+        if !words.is_empty() {
+            for (recipe, group) in recipes.iter_mut().zip(&groups) {
+                *recipe = words.token_recipe(group.token);
+            }
+        }
         self.stage_copy_token_batch(TokenBatch {
             first_this_turn: None,
             optional: None,
             offered: None,
             frozen: None,
-            recipes: legality_work::table(None, groups.len()).into(),
+            recipes: recipes.into(),
             player,
             original_player: player,
             groups: groups.into(),
@@ -6938,6 +7038,29 @@ impl Game {
             used: Default::default(),
             completion: TokenCompletion::None,
         });
+    }
+
+    /// Explicit token descriptions on abilities use the source's words.
+    /// Implicit tokens from keyword actions keep their defined characteristics.
+    pub(super) fn stage_described_tokens(
+        &mut self,
+        player: Player,
+        words: TextChanges,
+        token: Card,
+        amount: u128,
+        tapped: bool,
+        completion: TokenCompletion,
+    ) {
+        if amount == 0 {
+            return;
+        }
+        if let Some(recipe) = words.token_recipe(token) {
+            self.stage_copy_token_batch(TokenBatch::copy(
+                player, recipe, amount, tapped, completion,
+            ));
+        } else {
+            self.stage_token_creation(player, token, amount, tapped, completion);
+        }
     }
 
     pub(super) fn stage_token_creation(
@@ -7082,7 +7205,8 @@ impl Game {
                         | ReplacementSpec::DoubleDamageToSelf => {
                             Self::double_damage(&mut batch.events[batch.next]);
                         }
-                        ReplacementSpec::PreventDamageToControlledAttackers => {
+                        ReplacementSpec::PreventDamageToControlledAttackers
+                        | ReplacementSpec::PreventDamageToControlledCreatureTokens => {
                             batch.events[batch.next].amount = 0;
                         }
                         ReplacementSpec::PreventSelfDamageAndRemoveOneCounter(kind) => {
@@ -7555,15 +7679,16 @@ impl Game {
                         // before priority. The new hit has its own prevention
                         // and replacement choices and uses the original spell.
                         if let Some(hits) = batch.reflected_damage {
-                            for (hit, from_white_spell) in hits.into_iter().rev() {
+                            for (hit, cause_spell_colors) in hits.into_iter().rev() {
                                 state.work.push_front(Work::Damage(DamageBatch::ordered(
                                     vec![hit],
                                     None,
-                                    from_white_spell,
+                                    cause_spell_colors,
                                 )));
                             }
                         }
-                        let results = self.prepare_damage_results(&events, batch.from_white_spell);
+                        let results =
+                            self.prepare_damage_results(&events, batch.cause_spell_colors);
                         let mut placements = self.wither_damage_counters(&events);
                         placements.extend(batch.replacement_counter_placements);
                         let player_events = self.toxic_combat_counters(&events);
@@ -7997,7 +8122,7 @@ impl Game {
                 state.work.push_front(Work::Damage(DamageBatch::ordered(
                     events,
                     None,
-                    self.resolving_white_spell_causes_life_gain(),
+                    self.resolving_cause_colors(),
                 )));
             }
             return;
@@ -8480,7 +8605,7 @@ impl Game {
         id: u64,
         event: &DamageEvent,
         prevented: i128,
-    ) -> Option<(DamageEvent, bool)> {
+    ) -> Option<(DamageEvent, u8)> {
         self.record_mana_damage_step(cast_rollback_mana::ManaDamageStep::ConsumePrevention {
             id,
             event: *event,
@@ -9420,7 +9545,8 @@ impl Game {
         let choice = batch.optional.take().or_rollback("optional");
         batch.offered = None;
         if let Some(token) = replacement {
-            batch.replace_token_recipes(token);
+            let recipe = self.replacement_token_recipe(batch, choice, token);
+            batch.replace_matching_token_recipes(0, token, recipe);
             batch.effect = true;
             batch.used.push(TokenReplacement::Printed(choice));
         } else if accept {

@@ -207,8 +207,7 @@ impl Game {
         }
         let mut used = linear::IdSet::default();
         assert!(selected.iter().all(|&r| {
-            used.insert(linear::identity(Some(r)))
-                && self.additional_candidate(spec, a.item.controller, source, r)
+            used.insert(linear::identity(Some(r))) && self.chosen_cost_candidate(a, spec, r)
         }));
         if self.object_ref(source.card) == source && self.on_battlefield(source.card) {
             a.item.source.as_mut().or_rollback("object source").facts =
@@ -246,7 +245,7 @@ impl Game {
                     .sacrifice_cost_outcome_and_power_caused_by(
                         &sacrifices,
                         captures_power.then_some(&mut total_power),
-                        self.white_instant_or_sorcery(&a.item),
+                        self.instant_or_sorcery_colors(&a.item),
                         Some(&mut a.item),
                     )
                     .or_rollback("legal ranged sacrifice cost");

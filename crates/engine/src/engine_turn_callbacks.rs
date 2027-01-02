@@ -82,12 +82,8 @@ impl Game {
         }) {
             return;
         }
-        // A creature can be assigned to more than one attacker in the same
-        // declaration. Record one event for that exact blocker.
-        for (index, &id) in declared.iter().enumerate() {
-            if declared[..index].contains(&id) {
-                continue;
-            }
+        // selected_blockers already retained the first occurrence of each blocker.
+        for &id in legality_work::rows(declared) {
             let blocker = self.object_ref(id);
             let controller = self.state.objects[id as usize].controller;
             self.queue_matching_turn_callbacks(Some(blocker), Some(controller), |row| {
@@ -410,13 +406,13 @@ impl Game {
         controller: Player,
         object: ObjectRef,
     ) {
-        self.queue_matching_turn_callbacks(Some(object), None, |row| {
-            row.item.controller == controller
-                && match row.event {
-                    TurnCallbackEvent::CreatureEntry => kinds & 1 != 0,
-                    TurnCallbackEvent::ControlledPermanentEntry(eligible) => kinds & eligible != 0,
-                    _ => false,
-                }
+        self.queue_matching_turn_callbacks(Some(object), None, |row| match row.event {
+            TurnCallbackEvent::AnyCreatureEntry => kinds & 1 != 0,
+            TurnCallbackEvent::CreatureEntry => row.item.controller == controller && kinds & 1 != 0,
+            TurnCallbackEvent::ControlledPermanentEntry(eligible) => {
+                row.item.controller == controller && kinds & eligible != 0
+            }
+            _ => false,
         });
     }
 

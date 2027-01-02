@@ -394,6 +394,8 @@ fn choose(observation: &Observation, actions: &[Action], attempts: &AttackAttemp
                 120
             }
             Action::ChooseDrawReplacement { .. }
+            | Action::ChooseEmptyHandDrawReplacement { .. }
+            | Action::ChooseDrawRedirect { .. }
             | Action::ChooseDrawExileReplacement { .. }
             | Action::ChoosePersistentDrawExile { .. }
             | Action::ChooseFaceDownDrawExile { .. }
@@ -672,6 +674,7 @@ fn choose(observation: &Observation, actions: &[Action], attempts: &AttackAttemp
             | Action::AnnounceSourceGraveyardMorph { .. }
             | Action::AnnounceSneak { .. }
             | Action::AnnounceCleave { .. }
+            | Action::AnnounceOverload { .. }
             | Action::AnnounceMutate { .. }
             | Action::AnnounceWebSlinging { .. }
             | Action::AnnounceBeamMeUp { .. }
@@ -880,7 +883,9 @@ fn choose(observation: &Observation, actions: &[Action], attempts: &AttackAttemp
             Action::FinishEntryExile => 0,
             Action::ChooseEntryDevour { .. } => -1,
             Action::FinishEntryDevour => 0,
-            Action::ChooseEntryRiot { counter } => i128::from(*counter),
+            Action::ChooseEntryRiot { counter } | Action::ChooseEntryUnleash { counter } => {
+                i128::from(*counter)
+            }
             Action::ChooseEntryTributeOrder { tribute_first } => i128::from(*tribute_first),
             Action::ChooseEntryTribute { pay } => i128::from(*pay),
             Action::ChooseNextEntryCopy { .. } => 60,
@@ -1191,6 +1196,8 @@ fn choose(observation: &Observation, actions: &[Action], attempts: &AttackAttemp
             | Action::ChooseResolutionColors { .. }
             | Action::ChooseResolutionCardType { .. }
             | Action::ChooseBasicLandType { .. }
+            | Action::ReplaceColorWord { .. }
+            | Action::ReplaceLandWord { .. }
             | Action::ChoosePermanentType { .. }
             | Action::ChoosePowerThreshold { .. }
             | Action::ChooseSacrificeNumber { .. } => 10,

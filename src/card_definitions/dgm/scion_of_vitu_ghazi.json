@@ -1,0 +1,88 @@
+{
+  "name": "Scion of Vitu-Ghazi",
+  "catalogue_id": 20056,
+  "oracle_id": "a34c4d5c-6ecb-4da2-8734-a2f3d35cfe8b",
+  "facts_sha256": "608c6d8e4e2d67d572f93c07137b27e7ac7178b5a4bfc74a587d8df41f44dd98",
+  "physical_metadata_sha256": "81b0213483eb442cae55d3cf17837752707f28085884638a93def08216fe1759",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/s/ScionOfVituGhazi.java",
+  "java_sha256": "8303c1d19faa1ddef9121ae652a2bec38293e47cff1cf81ea8e0b026dfbf29b4",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/Ability.java",
+      "sha256": "013065404a9a86318329e698299b6fe0f9abc8aac86759382c56abf274cb3a6b"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/EntersBattlefieldTriggeredAbility.java",
+      "sha256": "fe0f61e31ac694f619d2cc03ac5296abd75a7be102b7257f4a322ad5127b285f"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/condition/common/CastFromHandSourcePermanentCondition.java",
+      "sha256": "31d5373dcc771682ad52057b992de924cc708652da4d23f06255a9be879fc713"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CreateTokenEffect.java",
+      "sha256": "3e8f27f61963a5e18ee548f257aebd310e6fd141c1a5798beb9f8c53f838ece3"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/PopulateEffect.java",
+      "sha256": "b63dfc53b906ca9255af8374b7188ca19ea9086d7e9f9c8bd308ddfbd6a25f41"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/permanent/token/BirdToken.java",
+      "sha256": "4164e87b73f38a228ea027058ba1d4591183a1b09d4420ce944e140346b873c1"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/watchers/common/CastFromHandWatcher.java",
+      "sha256": "8b7528a43f9ebd6bcbf5621c5554c9384d2b3ad3b1e9f49c8b5d45b71003d856"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/rules",
+  "scryfall_reference": {
+    "scryfall_id": "3cd20865-0a9a-4a72-92f9-77c8d6384b46",
+    "set": "dgm",
+    "collector_number": "7",
+    "uri": "https://scryfall.com/card/dgm/7/scion-of-vitu-ghazi?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/3cd20865-0a9a-4a72-92f9-77c8d6384b46",
+    "type_line": "Creature — Elemental",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+    "oracle_text_sha256": "ecd0bce99a8e0f6684003ed1ef5bb87aee610e955887d420ddcd277a58fb939b"
+  },
+  "complete": true,
+  "rules_tests": [
+    "dgm_mono_white_cards::scion_populates_its_bird_only_from_hand_and_wake_copies_the_unmodified_token"
+  ]
+}

@@ -135,7 +135,7 @@ impl Game {
                             self.sacrifice_batch_caused(
                                 &[(item.controller, source.id)],
                                 Some(item.controller),
-                                false,
+                                0,
                             );
                         }
                     }

@@ -834,6 +834,7 @@ fn reserve_obligations<W: CharacteristicWorld + ?Sized>(
     world: &W,
     goal: &FundingGoal,
     object: Option<&Object>,
+    words: impl FnOnce(ObjectRef) -> TextChanges,
     keywords: impl FnOnce(CardId) -> Keywords,
 ) -> bool {
     goal.reserve.is_none_or(|(reference, spec)| {
@@ -883,6 +884,9 @@ fn reserve_obligations<W: CharacteristicWorld + ?Sized>(
                         .is_some_and(|(source, ..)| o.attached_to == Some(*source)))
                 && Game::additional_object_matches(
                     spec,
+                    goal.source
+                        .as_ref()
+                        .map_or_else(TextChanges::default, |(source, ..)| words(*source)),
                     goal.actor,
                     o,
                     goal.source
@@ -1788,6 +1792,11 @@ impl<'g> FundingState<'g> {
                             || additional_costs::legendary_name_match(self, goal.actor, r.card))
                         && Game::additional_object_matches(
                             *spec,
+                            goal.source
+                                .as_ref()
+                                .map_or_else(TextChanges::default, |(source, ..)| {
+                                    self.cost_words(*source)
+                                }),
                             goal.actor,
                             o,
                             goal.source.as_ref().is_some_and(|(source, ..)| source == r),
@@ -1849,9 +1858,13 @@ impl<'g> FundingState<'g> {
                     && (spec.kind.payment_kind() != EffectChoiceKind::DiscardMatchingLegendary
                         || additional_costs::legendary_name_match(self, goal.actor, r.card))
             })
-            && reserve_obligations(self, goal, reserve.map(|r| &r.object), |_| {
-                self.keywords(reserve.or_rollback("reserved resource"))
-            })
+            && reserve_obligations(
+                self,
+                goal,
+                reserve.map(|r| &r.object),
+                |source| self.cost_words(source),
+                |_| self.keywords(reserve.or_rollback("reserved resource")),
+            )
             && source_obligations(
                 self,
                 goal,
@@ -1909,7 +1922,7 @@ impl<'g> FundingState<'g> {
                             StaticAbilityFragment::AttachmentKeywords(grant)
                                 if self.attached(self.reference(source.id), target.id) =>
                             {
-                                keywords = keywords.union(grant);
+                                keywords = keywords.union(source.object.text_changes.keywords(grant));
                             }
                             StaticAbilityFragment::AttachmentConditionalBonus { condition, bonus }
                                 if bonus.keywords != Keywords::NONE
@@ -1937,7 +1950,7 @@ impl<'g> FundingState<'g> {
                                         .condition
                                         .is_none_or(|value| self.stat_value(value, source) != 0)
                                 {
-                                    keywords = keywords.union(grant.keywords);
+                                    keywords = keywords.union(source.object.text_changes.keywords(grant.keywords));
                                 }
                             }
                             StaticAbilityFragment::CounterKeywords(grant)
@@ -2058,7 +2071,13 @@ impl<'g> FundingState<'g> {
         }
         keywords
     }
-    fn guard_available(&self, mut guard: ActivationGuard, source: CardId, actor: Player) -> bool {
+    fn guard_available(
+        &self,
+        mut guard: ActivationGuard,
+        source: CardId,
+        actor: Player,
+        words: TextChanges,
+    ) -> bool {
         while let ActivationGuard::OncePerIncarnation(inner) = guard {
             guard = *inner;
         }
@@ -2071,7 +2090,7 @@ impl<'g> FundingState<'g> {
                     .contains(keyword)
             }
             ActivationGuard::SourceHasColor(color) => {
-                CharacteristicWorld::colors(self, source) & (1 << color.index()) != 0
+                CharacteristicWorld::colors(self, source) & (1 << words.color(color).index()) != 0
             }
             ActivationGuard::SourcePowerAtLeast(minimum) => {
                 characteristic_query::CharacteristicQuery::in_world(self)
@@ -2177,13 +2196,13 @@ impl<'g> FundingState<'g> {
             ActivationGuard::SubtypeEnteredUnderYourControl(types) => {
                 self.game.subtype_entered_under_control(actor, types)
             }
-            ActivationGuard::ControlSubtypeAny(_) => self.resources.iter().any(|r| {
+            ActivationGuard::ControlSubtypeAny(types) => self.resources.iter().any(|r| {
                 r.object.zone == Zone::Battlefield
                     && r.object.controller == actor
-                    && guard
-                        .subtypes()
-                        .iter()
-                        .any(|s| self.granted_subtypes(r.id).has(r.object.card, s))
+                    && types.iter().any(|s| {
+                        self.granted_subtypes(r.id)
+                            .has(r.object.card, words.subtype(s))
+                    })
             }),
         }
     }
@@ -2402,14 +2421,21 @@ impl<'g> FundingState<'g> {
                         .mana_production()
                         .or_rollback("counter mana")
                 };
+                let words = if key.self_grant.is_some() {
+                    TextChanges::default()
+                } else if let Some(grantor) = granted.filter(|_| ability.is_some()) {
+                    self.object(grantor.card).text_changes
+                } else {
+                    object.text_changes
+                };
                 let quality = mana_lots::quality_from_world(self, printed, id).map(|q| {
                     if ability.is_some() {
-                        q.with_definition(key.definition)
+                        q.with_definition(key.definition).with_words(words)
                     } else {
                         q
                     }
                 });
-                recipe.visit_at_start_with_fixed_choice(self, id, late, |production| {
+                recipe.visit_at_start_with_fixed_choice(self, id, words, late, |production| {
                     moves.push(FundingMove {
                         resource,
                         proof: moves.len(),
@@ -2437,7 +2463,7 @@ impl<'g> FundingState<'g> {
                             || !matches!(recipe.base(), ManaProduction::Fixed(_)))
                         .then(|| {
                             Box::new(mana_output::ManaOutput::new(
-                                self, recipe, production, key, goal.actor, quality,
+                                self, recipe, words, production, key, goal.actor, quality,
                             ))
                         }),
                     });
@@ -2510,7 +2536,7 @@ impl<'g> FundingState<'g> {
                         ActivationCostRoute::Printed,
                         extra_life,
                     )
-                    || !self.guard_available(ability.guard, id, goal.actor)
+                    || !self.guard_available(ability.guard, id, goal.actor, TextChanges::default())
                     || giver.activation_snow_cost(index) != 0
                     || !query.self_grant_available(source, row.timestamp)
                     || self.self_grant_activation_used(
@@ -2551,7 +2577,7 @@ impl<'g> FundingState<'g> {
           || ability.cost.life!=0 && !simple_life
           || i128::from(ability.cost.life)+i128::from(extra_life)>self.life.max(0)
           || !life_loss::activation_payment_allowed(self,ability,ActivationCostRoute::Printed,extra_life)
-          || !self.guard_available(ability.guard,id,goal.actor)
+          || !self.guard_available(ability.guard,id,goal.actor,self.object(grant.source.card).text_changes)
           || giver.activation_snow_cost(index)!=0
           || proposed.is_some_and(|a|!matches!(a,Action::AnnounceGrantedManaTemplate{source:r,grantor,ability,..} if *r==source && *grantor==grant.source && *ability==index))
        {continue;}
@@ -2636,7 +2662,7 @@ impl<'g> FundingState<'g> {
                         ActivationCostRoute::Printed,
                         extra_life,
                     )
-                    || !self.guard_available(ability.guard, id, goal.actor)
+                    || !self.guard_available(ability.guard, id, goal.actor, object.text_changes)
                     || !Game::object_activation_available_with_kinds(
                         self,
                         id,
@@ -4792,6 +4818,11 @@ impl<'g> FundingState<'g> {
                 continue;
             }
             if !object.tapped {
+                // A layer-three substitution can change the land's intrinsic
+                // mana ability without adding a layer-four type setter.
+                if object.text_changes.changes_lands() {
+                    return true;
+                }
                 for color in object
                     .card
                     .printed_intrinsic_mana_colors()
@@ -5168,7 +5199,20 @@ impl<'g> FundingState<'g> {
                             && object.generation == source.generation
                             && *pending == index
                     })
-                    || !self.guard_available(ability.guard, resource.id, goal.actor)
+                    || !self.guard_available(
+                        ability.guard,
+                        resource.id,
+                        goal.actor,
+                        if let Some(descriptor) = borrowed {
+                            descriptor.words
+                        } else if let Some(grant) = template {
+                            self.object(grant.source.card).text_changes
+                        } else if self_grant.is_some() {
+                            TextChanges::default()
+                        } else {
+                            object.text_changes
+                        },
+                    )
                     || !Game::object_activation_available_with_kinds(
                         self,
                         resource.id,
@@ -5906,7 +5950,7 @@ impl Game {
 
     /// A fresh priority visit shares one conservative producer inventory.
     /// Never use this proof for a projected payment or a material cost.
-    fn no_activation_mana(
+    pub(super) fn no_activation_mana(
         &self,
         actor: Player,
         source: ObjectRef,
@@ -5919,8 +5963,14 @@ impl Game {
             && self.state.players[actor.index()].mana == [0; 6]
             && self.mana_lots(actor).is_empty()
             && !auto_tap::limits::active()
-            && ability.source_zone() == Zone::Battlefield
-            && self.on_battlefield(source.card)
+            && match ability.source_zone() {
+                Zone::Battlefield => self.on_battlefield(source.card),
+                Zone::Graveyard if *ability == ActivatedAbility::GRANTED_SCAVENGE => {
+                    let object = &self.state.objects[source.card as usize];
+                    object.zone == Zone::Graveyard && object.owner == actor && object.is_card()
+                }
+                _ => false,
+            }
             && self.object_ref(source.card) == source
             && ability.mana_production().is_none()
             && ability.cost.additional.is_none()
@@ -6057,26 +6107,30 @@ impl Game {
         let reserve = goal
             .reserve
             .and_then(|(r, _)| self.state.objects.get(r.card as usize));
-        if !reserve_obligations(self, &goal, reserve, |card| self.keywords(card))
-            || !source_obligations(
-                self,
-                &goal,
-                object,
-                goal.source
-                    .as_ref()
-                    .map_or(CounterAmounts::default(), |(r, ..)| {
-                        self.counter_amounts(r.card)
-                    }),
-                object.map_or(0, |o| {
-                    self.object_kinds(goal.source.as_ref().or_rollback("object source").0.card, o)
+        if !reserve_obligations(
+            self,
+            &goal,
+            reserve,
+            |source| self.announced_cost_words(source),
+            |card| self.keywords(card),
+        ) || !source_obligations(
+            self,
+            &goal,
+            object,
+            goal.source
+                .as_ref()
+                .map_or(CounterAmounts::default(), |(r, ..)| {
+                    self.counter_amounts(r.card)
                 }),
-                self.state.players[goal.actor.index()].life,
-                self.mana_activation_life_increase_for_goal(&goal),
-                self.exhaust_reuse_authorized_for_goal(&goal),
-                self.self_granted_goal(&goal),
-                goal.source_tap_committed(self),
-            )
-        {
+            object.map_or(0, |o| {
+                self.object_kinds(goal.source.as_ref().or_rollback("object source").0.card, o)
+            }),
+            self.state.players[goal.actor.index()].life,
+            self.mana_activation_life_increase_for_goal(&goal),
+            self.exhaust_reuse_authorized_for_goal(&goal),
+            self.self_granted_goal(&goal),
+            goal.source_tap_committed(self),
+        ) {
             return false;
         }
         let adjusted = cast_origins::payment_goal(self, &goal, purpose);
@@ -7114,6 +7168,13 @@ impl Game {
                 cost_source.card,
                 self.purpose_for_item(&a.item),
             ),
+            StackKind::ActivatedAbility { .. }
+                if a.item.borrowed_slot.is_some() && a.additional_cost().is_some() =>
+            {
+                let mut proposal = a.clone();
+                proposal.total_cost = Some(cost);
+                self.activation_packet_fundable(&proposal)
+            }
             StackKind::ActivatedAbility { ability } => self.activation_can_fund(
                 FundingGoal {
                     reserve: None,
@@ -8889,6 +8950,7 @@ impl Game {
                 && ability_world::aura_can_enchant_with_kinds(
                     &query,
                     card,
+                    TextChanges::default(),
                     player,
                     card.colors(),
                     kinds,

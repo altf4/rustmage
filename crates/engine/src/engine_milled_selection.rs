@@ -217,8 +217,13 @@ impl Game {
         &mut self,
         owner: Player,
         player: Player,
-        spec: MilledSelectionSpec,
+        mut spec: MilledSelectionSpec,
     ) -> bool {
+        let words = self.state.active_resolution().item.words();
+        spec.filter = words.milled_filter(spec.filter);
+        if let MilledDestination::HandAndCountSubtype(kind) = spec.destination {
+            spec.destination = MilledDestination::HandAndCountSubtype(words.subtype(kind));
+        }
         if matches!(
             spec.destination,
             MilledDestination::HandAndCount | MilledDestination::HandAndCountSubtype(_)

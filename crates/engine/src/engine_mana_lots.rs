@@ -74,6 +74,7 @@ pub enum ManaSpellBonusView {
     DragonCreatureHaste,
     Uncounterable,
     CopyRedInstantSorcery,
+    CopyColoredInstantSorcery(ChoiceColor),
     CopyInstantSorcery,
     CreatureSpellRiot,
     MulticoloredCreaturePlusOneCounter,
@@ -81,13 +82,21 @@ pub enum ManaSpellBonusView {
 }
 impl ManaSpellBonusView {
     fn tracks_spell_copy(self) -> bool {
-        matches!(self, Self::CopyRedInstantSorcery | Self::CopyInstantSorcery)
+        matches!(
+            self,
+            Self::CopyRedInstantSorcery
+                | Self::CopyColoredInstantSorcery(_)
+                | Self::CopyInstantSorcery
+        )
     }
 
     fn copies_paid_spell(self, purpose: Purpose) -> bool {
         match purpose {
             Purpose::Spell(facts) if facts.kinds & (4 | 8) != 0 => match self {
                 Self::CopyRedInstantSorcery => facts.card.colors() & 8 != 0,
+                Self::CopyColoredInstantSorcery(color) => {
+                    facts.card.colors() & (1 << color.index()) != 0
+                }
                 Self::CopyInstantSorcery => true,
                 _ => false,
             },
@@ -409,6 +418,17 @@ impl Quality {
             ..Self::ORDINARY
         }
         .with_producer(world, source)
+    }
+    /// The matching color is fixed when the mana is produced. The mana
+    /// symbol and the source's later text are independent of this choice.
+    pub(super) fn with_words(mut self, words: TextChanges) -> Self {
+        if self.spell_bonus == ManaSpellBonusView::CopyRedInstantSorcery {
+            let color = words.color(ChoiceColor::Red);
+            if color != ChoiceColor::Red {
+                self.spell_bonus = ManaSpellBonusView::CopyColoredInstantSorcery(color);
+            }
+        }
+        self
     }
     pub(super) fn with_definition(mut self, definition: Card) -> Self {
         if let Some(source) = &mut self.copy_source {
@@ -1423,7 +1443,9 @@ impl Game {
     /// never an unrelated new incarnation occupying the same card slot.
     pub(super) fn item_mana_quality(&self, item: &SpellView, tag: ManaQuality) -> Option<Quality> {
         let source = item.source?;
-        let mut quality = Quality::capture(self, source.id, tag).with_definition(source.card);
+        let mut quality = Quality::capture(self, source.id, tag)
+            .with_definition(source.card)
+            .with_words(item.words());
         quality.producer = Some(source.object);
         if self.object_ref(source.id) != source.object {
             quality.cave_source = source.facts.granted_subtypes.has(source.facts.card, "Cave");
@@ -1479,7 +1501,14 @@ impl Game {
         let source = item.source?;
         self.announced_mana_recipe(item, selected)
             .and_then(|recipe| self.mana_quality(recipe, source.id))
-            .map(|quality| (source.object, quality.with_definition(source.card)))
+            .map(|quality| {
+                (
+                    source.object,
+                    quality
+                        .with_definition(source.card)
+                        .with_words(item.words()),
+                )
+            })
     }
     pub(super) fn capture_announced_mana_quality(
         &mut self,
@@ -1552,6 +1581,7 @@ impl Game {
         let quality = self.item_mana_quality(item, tag);
         let players = self.program_players(players, item);
         match production {
+            ManaProduction::Combination { amount: 0, .. } => false,
             ManaProduction::Fixed(mana) => {
                 for player in players {
                     self.add_quality_mana(player, mana, quality);
@@ -1584,7 +1614,7 @@ impl Game {
         recipients: [bool; 2],
         quality: Option<Quality>,
     ) {
-        self.require_mana_split_capacity(player, production);
+        self.require_mana_split_capacity(player, production, recipients);
         self.state.pending = Pending::EffectMana {
             player,
             production,
@@ -1644,13 +1674,16 @@ impl Game {
                 {
                     match *fragment {
                         StaticAbilityFragment::RetainManaColor(color) => {
-                            colors[source.controller.index()] |= 1 << color.index();
+                            colors[source.controller.index()] |=
+                                1 << source.text_changes.color(color).index();
                         }
                         StaticAbilityFragment::ExpiringManaBecomesRed => {
-                            convert[source.controller.index()] |= 1 << ChoiceColor::Red.index();
+                            convert[source.controller.index()] |=
+                                1 << source.text_changes.color(ChoiceColor::Red).index();
                         }
                         StaticAbilityFragment::ExpiringManaBecomesBlack => {
-                            convert[source.controller.index()] |= 1 << ChoiceColor::Black.index();
+                            convert[source.controller.index()] |=
+                                1 << source.text_changes.color(ChoiceColor::Black).index();
                         }
                         StaticAbilityFragment::ExpiringManaBecomesColorless => {
                             convert[source.controller.index()] |= ManaProduction::COLORLESS_MASK;

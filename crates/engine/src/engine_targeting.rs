@@ -548,6 +548,7 @@ impl Announcement {
             CastMethod::Blitz => Some(self.item.source?.card.blitz_spec()?.mana),
             CastMethod::Dash => self.item.source?.card.dash_cost(),
             CastMethod::Cleave => Some(self.item.source?.card.cleave()?.mana),
+            CastMethod::Overload => Some(self.item.source?.card.overload()?.mana),
             CastMethod::Airbend => Some(ManaCost {
                 colored: [0; 6],
                 generic: 2,
@@ -712,6 +713,7 @@ impl Announcement {
                     | CastMethod::Madness
                     | CastMethod::WebSlinging
                     | CastMethod::Cleave
+                    | CastMethod::Overload
                     | CastMethod::Mutate
                     | CastMethod::BeamMeUp
                     | CastMethod::BeamMeUpGranted(_) => {
@@ -803,6 +805,9 @@ impl Announcement {
                 .additional
                 .and_then(|mut cost| {
                     match cost.kind {
+                        // The mill clause itself is the entire nonmana cost. No
+                        // additional card or permanent is chosen by its payer.
+                        EffectChoiceKind::MillCards(_) => return None,
                         EffectChoiceKind::ExileXGraveyardCards => {
                             cost.kind = EffectChoiceKind::ExileGraveyardCards(
                                 std::num::NonZeroU32::new(self.item.x?)?.get(),
@@ -837,7 +842,7 @@ impl Announcement {
                         }
                         _ => {}
                     }
-                    Some(cost)
+                    Some(self.item.words().activation_additional_cost(cost))
                 }),
             StackKind::TriggeredAbility { .. }
             | StackKind::DecayedAttack
@@ -970,8 +975,11 @@ impl Announcement {
         let StackKind::ActivatedAbility { ability } = self.item.kind else {
             return None;
         };
-        let card = self.item.source?.card;
-        if ability == embalm::ACTIVATION_INDEX {
+        let source = self.item.source?;
+        let card = source.card;
+        let scavenge = card.grants_scavenge(ability);
+        if ability == embalm::ACTIVATION_INDEX || scavenge {
+            let card = if scavenge { source.facts.card } else { card };
             return card.has_phyrexian_spell_cost().then(|| {
                 let (colored, generic) = card.cost();
                 crate::cards::mana_symbols::phyrexian_payment_options(
@@ -1063,6 +1071,7 @@ impl Announcement {
                             | CastMethod::Blitz
                             | CastMethod::Dash
                             | CastMethod::Cleave
+                            | CastMethod::Overload
                             | CastMethod::Mutate
                             | CastMethod::BeamMeUp
                             | CastMethod::BeamMeUpGranted(_)
@@ -1204,11 +1213,10 @@ impl Announcement {
                     .into_iter(),
             )
         } else if let StackKind::ActivatedAbility { ability } = self.item.kind {
-            self.item
-                .source
-                .or_rollback("activated source")
+            let source = self.item.source.or_rollback("activated source");
+            source
                 .card
-                .activation_cost_options(ability)
+                .activation_cost_options_for(ability, source.facts.card)
         } else if self
             .item
             .cast
@@ -1783,6 +1791,10 @@ struct TargetPool {
     player_damage_recipients: OnceCell<std::rc::Rc<linear::IdMap<u8>>>,
     source_arrivals: OnceCell<IdSet>,
     spell_targeting_colors: OnceCell<u8>,
+    // The controller and world stay fixed even when a target search
+    // encounters many lands or graveyard cards before its first match.
+    land_targeting_prohibited: OnceCell<bool>,
+    graveyard_targeting_prohibited: OnceCell<bool>,
     linked_names: OnceCell<std::collections::HashSet<&'static str>>,
 }
 
@@ -1797,6 +1809,7 @@ struct TargetCandidate<'a> {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy)]
 struct TargetSourceCharacteristics<'a> {
+    text_changes: TextChanges,
     reference: ObjectRef,
     source_move: Option<&'a TriggerSourceMoveView>,
     snapshot: Option<&'a DamageFacts>,
@@ -1824,6 +1837,7 @@ struct TargetSourceCharacteristics<'a> {
 impl<'a> TargetSourceCharacteristics<'a> {
     fn for_spell(reference: ObjectRef, definition: Card) -> Self {
         Self {
+            text_changes: TextChanges::default(),
             reference,
             source_move: None,
             snapshot: None,
@@ -1863,6 +1877,7 @@ impl<'a> TargetSourceCharacteristics<'a> {
             .or_rollback("target source characteristics require an object source");
         Self {
             reference: source.object,
+            text_changes: source.text_changes,
             source_move: item.source_move.as_deref(),
             snapshot: Some(&source.facts),
             target_lki: source.target_lki,
@@ -2722,6 +2737,7 @@ impl Game {
         };
         match plan {
             TargetPlan::Single(spec) => available(spec),
+            TargetPlan::Random(rule) => available(TargetSpec::one(rule)),
             TargetPlan::Groups(groups)
                 if groups.first().is_some_and(|spec| {
                     spec.rule.group_constraint() == Some(TargetGroupConstraint::DistinctOccurrences)
@@ -3855,6 +3871,21 @@ impl Game {
         self.advance_target_groups();
     }
 
+    /// Use the same source, protection, zone and target checks as the player
+    /// menu. Only a committed announcement may advance the random stream.
+    fn sample_legal_target(&mut self, item: &SpellView, rule: TargetRule) -> Option<Target> {
+        let mut candidates = Vec::new();
+        self.visit_item_targets(item, rule, |target| {
+            candidates.push(target);
+            false
+        });
+        match candidates.len() {
+            0 => None,
+            1 => Some(candidates[0]),
+            count => Some(candidates[self.state.rng.below(count as u64) as usize]),
+        }
+    }
+
     fn advance_target_groups(&mut self) {
         loop {
             let announcement = self.state.active_announcement();
@@ -3866,6 +3897,15 @@ impl Game {
             if let Some(required) = self.exact_x_targets(item, announcement.group) {
                 assert_eq!(spec.min, 0, "exact X has an explicit dynamic minimum");
                 spec.max = required;
+            }
+            if let TargetPlan::Random(rule) = announcement.plan {
+                let item = item.clone();
+                let target = self
+                    .sample_legal_target(&item, rule)
+                    .or_rollback("random target for a legal announcement");
+                self.state.active_announcement_mut().spec = spec;
+                self.bind_announced_target(target, None);
+                return;
             }
             if spec.max > 0 && self.visit_item_targets(item, spec.rule, |_| true) {
                 let player = item.controller;
@@ -3988,7 +4028,7 @@ impl Game {
                     *pool
                         .spell_targeting_colors
                         .get_or_init(|| source_qualities().map_or(0, |(colors, _)| colors))
-                        & mask
+                        & object.text_changes.colors(mask)
                         != 0
                 }
                 CannotBeTargetedByOpposingArtifactAbilities if ability && opposing_source => {
@@ -4004,7 +4044,9 @@ impl Game {
                 {
                     qualities
                         .get_or_init(source_qualities)
-                        .is_some_and(|(colors, _)| colors & (1 << color.index()) == 0)
+                        .is_some_and(|(colors, _)| {
+                            colors & (1 << object.text_changes.color(color).index()) == 0
+                        })
                 }
                 _ => false,
             };
@@ -4383,32 +4425,39 @@ impl Game {
                     || object.zone == Zone::Graveyard && object.is_card()
             })
             && world.kinds(id) & 2 != 0
-            && cast_origins::has_fragment(world, controller.other(), |fragment| {
-                matches!(
-                    fragment,
-                    StaticAbilityFragment::OpponentLandTargetingProhibited
-                )
+            && *candidate.pool.land_targeting_prohibited.get_or_init(|| {
+                cast_origins::has_fragment(world, controller.other(), |fragment| {
+                    matches!(
+                        fragment,
+                        StaticAbilityFragment::OpponentLandTargetingProhibited
+                    )
+                })
             })
         {
             return false;
         }
         if matches!(target, Target::Card(id) if lookup(id).is_some_and(|object| object.zone == Zone::Graveyard && object.is_card()))
-            && world.static_sources().iter().any(|&provider| {
-                let is_prohibition = |fragment: &StaticAbilityFragment| {
-                    matches!(
-                        fragment,
-                        StaticAbilityFragment::GraveyardCardsCannotBeTargeted
-                    )
-                };
-                let object = world.object(provider);
-                object.zone == Zone::Battlefield
-                    && world
-                        .definition(provider)
-                        .static_fragments()
-                        .any(is_prohibition)
-                    && characteristic_query::CharacteristicQuery::in_world(world)
-                        .continuous_fragment_available(provider, is_prohibition)
-            })
+            && *candidate
+                .pool
+                .graveyard_targeting_prohibited
+                .get_or_init(|| {
+                    world.static_sources().iter().any(|&provider| {
+                        let is_prohibition = |fragment: &StaticAbilityFragment| {
+                            matches!(
+                                fragment,
+                                StaticAbilityFragment::GraveyardCardsCannotBeTargeted
+                            )
+                        };
+                        let object = world.object(provider);
+                        object.zone == Zone::Battlefield
+                            && world
+                                .definition(provider)
+                                .static_fragments()
+                                .any(is_prohibition)
+                            && characteristic_query::CharacteristicQuery::in_world(world)
+                                .continuous_fragment_available(provider, is_prohibition)
+                    })
+                })
         {
             return false;
         }
@@ -4596,6 +4645,8 @@ impl Game {
                 .map(|_| world.object(id))
         };
         let characteristics = || characteristic_query::CharacteristicQuery::in_world(world);
+        let words =
+            || qualification.map_or_else(|| self.text_at(source), |facts| facts.text_changes);
         let has_subtype = |id, subtype| world.subtypes(id).has(world.definition(id), subtype);
         match rule {
             TargetRule::Union(_) => unreachable!(),
@@ -5220,7 +5271,7 @@ impl Game {
                             && self.is_face_down(world.reference(id))
                                 == (*predicate == TargetPredicate::FaceDown)
                     }
-                    TargetPredicate::Damaged => object.damaged_this_turn,
+                    TargetPredicate::Damaged => object.turn_history.damaged(),
                     TargetPredicate::DealtDamage => object.dealt_damage_this_turn(),
                     TargetPredicate::DealtDamageToControllerThisTurn => {
                         object.zone == Zone::Battlefield
@@ -5289,23 +5340,27 @@ impl Game {
                         let stats = characteristics().stats(id);
                         stats.power != stats.toughness
                     }
-                    TargetPredicate::Colors(mask) => world.colors(id) & mask != 0,
-                    TargetPredicate::WithoutColors(mask) => world.colors(id) & mask == 0,
+                    TargetPredicate::Colors(mask) => world.colors(id) & words().colors(mask) != 0,
+                    TargetPredicate::WithoutColors(mask) => {
+                        world.colors(id) & words().colors(mask) == 0
+                    }
                     TargetPredicate::ColorCount(count) => count.matches(world.colors(id)),
-                    TargetPredicate::Keyword(keyword) => {
-                        world.effective_keywords(id).contains(keyword)
-                    }
-                    TargetPredicate::AnyKeyword(keywords) => {
-                        world.effective_keywords(id).intersects(keywords)
-                    }
-                    TargetPredicate::WithoutKeyword(keyword) => {
-                        !world.effective_keywords(id).contains(keyword)
-                    }
+                    TargetPredicate::Keyword(keyword) => world
+                        .effective_keywords(id)
+                        .contains(words().keywords(keyword)),
+                    TargetPredicate::AnyKeyword(keywords) => world
+                        .effective_keywords(id)
+                        .intersects(words().keywords(keywords)),
+                    TargetPredicate::WithoutKeyword(keyword) => !world
+                        .effective_keywords(id)
+                        .contains(words().keywords(keyword)),
                     TargetPredicate::HasToxic => characteristics().toxic_value(id) != 0,
                     TargetPredicate::WithoutKinds(kinds) => world.kinds(id) & kinds == 0,
-                    TargetPredicate::WithoutSubtype(subtype) => !has_subtype(id, subtype),
+                    TargetPredicate::WithoutSubtype(subtype) => {
+                        !has_subtype(id, words().subtype(subtype))
+                    }
                     TargetPredicate::Token => object.is_token(),
-                    TargetPredicate::Subtype(subtype) => has_subtype(id, subtype),
+                    TargetPredicate::Subtype(subtype) => has_subtype(id, words().subtype(subtype)),
                     TargetPredicate::Legendary => world.legendary(id),
                     TargetPredicate::Historic => world.historic(id),
                     TargetPredicate::Snow => world.snow(id),
@@ -5941,6 +5996,7 @@ impl Game {
         }
         SpellView {
             source: Some(StackSourceView {
+                text_changes: TextChanges::default(),
                 id: card,
                 object,
                 card: self.state.objects[card as usize].card,
@@ -6135,6 +6191,22 @@ impl Game {
             return false;
         }
         let plan = self.target_spec(&item);
+        if trigger
+            && !needs_mode
+            && let TargetPlan::Random(rule) = plan
+        {
+            // Like an untargeted trigger this needs no controller decision.
+            // Keep the trigger-order loop iterative even for a large batch.
+            if let Some(target) = self.sample_legal_target(&item, rule) {
+                let binding = self.bind_target(target);
+                self.target_becomes_bound(&item, binding);
+                item.targets.push(binding);
+                self.capture_division(&mut item);
+                self.capture_transform_stack_serial(&mut item);
+                self.push_stack_item(item);
+            }
+            return false;
+        }
         if !self.item_targets_available(&item, plan) {
             assert!(
                 trigger,
@@ -6146,6 +6218,7 @@ impl Game {
         }
         let has_choice = needs_mode
             || match plan {
+                TargetPlan::Random(_) => true,
                 TargetPlan::Single(spec) => {
                     spec.max > 0 && self.visit_item_targets(&item, spec.rule, |_| true)
                 }
@@ -6386,6 +6459,7 @@ impl Game {
             announcement.mana_output = Some(Box::new(mana_output::ManaOutput::new(
                 self,
                 recipe,
+                announcement.item.words(),
                 selected,
                 instance,
                 announcement.item.controller,
@@ -6954,7 +7028,7 @@ impl Game {
         }
         if announcement.trigger {
             self.continue_trigger_order();
-        } else if self.finish_committed_card_copy_offer()
+        } else if self.finish_committed_free_cast_offer()
             || self.finish_committed_library_top_play()
         {
             self.run_program();
@@ -7143,12 +7217,13 @@ impl Game {
         let object = &self.state.objects[id as usize];
         if object.card.has_rules_abilities()
             || zone_replacements::has_granted_madness(self, id)
-            || !embalm::abilities(self, id).is_empty()
+            || ability_evaluation::has_graveyard_activation_grant(self, id)
             || self.copy_recipe(self.object_ref(id)).is_some_and(|recipe| {
                 recipe.exceptions.retained_activation.is_some()
                     || recipe.exceptions.equip_generic_reduction != 0
                     || recipe.exceptions.add_keywords != Keywords::NONE
-                    || (recipe.exceptions.construct_bonuses != 0
+                    || ((recipe.exceptions.construct_bonuses != 0
+                        || recipe.copied_trigger_group.is_some())
                         && self.printed_abilities_available(id))
             })
         {

@@ -700,7 +700,7 @@ impl Game {
         {
             match effect {
                 crate::cards::AsTransformEffect::CreateEmblem(factory) => {
-                    self.create_emblem(controller, factory);
+                    self.create_emblem_object(controller, factory, self.text_at(object));
                 }
                 crate::cards::AsTransformEffect::CopyLinkedCreatureWithFaceName { .. } => {
                     let choice = TransformChoice {

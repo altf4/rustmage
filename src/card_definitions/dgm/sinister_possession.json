@@ -1,0 +1,73 @@
+{
+  "name": "Sinister Possession",
+  "catalogue_id": 20059,
+  "oracle_id": "6ee431f3-64ec-4015-8f5a-9c2ac6004ebd",
+  "facts_sha256": "b90324a0ca271d2f0177df7d6200d8352a0172ecc698e4fd561b6944b92c683e",
+  "physical_metadata_sha256": "cd7417201baea5da359fa90c11114aa659d699ec9a6a49d581e5b906ae7667d1",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/s/SinisterPossession.java",
+  "java_sha256": "477ae41d3973f5a4d01101d7937f07b03f83c873516f36d296e71665912e14b9",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/Ability.java",
+      "sha256": "013065404a9a86318329e698299b6fe0f9abc8aac86759382c56abf274cb3a6b"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/AttacksOrBlocksAttachedTriggeredAbility.java",
+      "sha256": "eea33b0730f54fd2e37d4bc405c85db6b552e40cce0903b5e9cd387b76a91562"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/AttachEffect.java",
+      "sha256": "c200654822a4b7d2513fdb9ee599db5ce6d6a74cbe382a0a3d3a355acb883c8d"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/LoseLifeControllerAttachedEffect.java",
+      "sha256": "58263bd3ce2d93b831ddebd8eb0b0ff0ed87d9e96a1cedb6016d69f67172c262"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/EnchantAbility.java",
+      "sha256": "fe03844cf5cbe656f14eb9982418fd985fed4432daad6d12fe7eb969e84eb7fe"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/TargetPermanent.java",
+      "sha256": "1287b2516023fe0a65202c59b9c8cfde8144239d0fbaf8b2a8da636b55a4d2fb"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/rules",
+  "scryfall_reference": {
+    "scryfall_id": "7f54c15b-fec0-49a6-8a49-d1af4eeee40e",
+    "set": "dgm",
+    "collector_number": "29",
+    "uri": "https://scryfall.com/card/dgm/29/sinister-possession?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/7f54c15b-fec0-49a6-8a49-d1af4eeee40e",
+    "type_line": "Enchantment — Aura",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+    "oracle_text_sha256": "c2585d06cdfae1f013273f95c2dcaa1a6bbe8a9cce2404dd755528c71c07442b"
+  },
+  "complete": true,
+  "rules_tests": [
+    "dgm_mono_guilds_cards::sinister_possession_follows_the_controller_of_the_attacker_or_blocker"
+  ]
+}

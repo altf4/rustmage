@@ -459,39 +459,39 @@ impl Game {
         let s = &self.state;
         let mut battles = Vec::new();
         let mut walkers = Vec::new();
-        let mut inspected = 0;
+        let attackable = self.attackable_battles(actor);
+        // Skip occupied slots before counting suggestions. A later free
+        // planeswalker can be the sole legal target of a required attack.
+        let occupied = Self::selected_planeswalkers(&s.selected_attackers);
+        let query = std::cell::LazyCell::new(|| self.characteristic_query());
         let mut extra = 0;
         for (i, o) in s.objects.battlefield() {
-            if proposed.is_none()
-                && !self.combat_candidate(
-                    i as CardId,
-                    64 | crate::cards::BATTLE_KIND,
-                    plain,
-                    &mut extra,
-                )
-            {
-                continue;
-            }
             let id = i as CardId;
             let r = self.object_ref(id);
-            let battle = proposed
-                .is_none_or(|a| matches!(a,Action::AttackBattle{defender,..} if *defender==r));
-            let walker = o.controller == actor.other()
+            // Keep separate limits so a full row of protected walkers
+            // never hides a legal Siege, or vice versa.
+            let battle = battles.len() < CLASSES
+                && attackable.contains(id)
+                && proposed
+                    .is_none_or(|a| matches!(a,Action::AttackBattle{defender,..} if *defender==r));
+            let walker = walkers.len() < CLASSES
+                && o.controller == actor.other()
                 && proposed.is_none_or(
                     |a| matches!(a,Action::AttackPlaneswalker{defender,..} if *defender==r),
-                );
-            if !battle && !walker {
-                continue;
-            }
-            if inspected == CLASSES {
-                break;
-            }
-            inspected += 1;
-            if battle && self.battle_can_be_attacked_by(r, actor) {
+                )
+                && (proposed.is_some() || self.combat_candidate(id, 64, plain, &mut extra));
+            if battle {
                 battles.push(CombatDefender::Battle(r));
             }
-            if walker && self.current_kinds(id) & 64 != 0 && self.attack_slot_free(r, None) {
+            if walker
+                && self.current_kinds(id) & 64 != 0
+                && (!occupied.contains(linear::identity(Some(r)))
+                    || !query.walker_has_attack_limit(id))
+            {
                 walkers.push(CombatDefender::Planeswalker(r));
+            }
+            if walkers.len() == CLASSES && battles.len() == attackable.len().min(CLASSES) {
+                break;
             }
         }
         (battles, walkers)
@@ -524,6 +524,12 @@ impl Game {
         let (battles, walkers) = self.attack_defenders(actor, proposed, plain);
         let restrictions = (named.is_none() && self.manual_combat())
             .then(|| ability_evaluation::static_combat_requirements(self));
+        let alternatives = combat_restrictions::AttackAlternatives::default();
+        let reserved = restrictions
+            .as_ref()
+            .map(|_| self.reserved_attack_candidates(actor, &alternatives, &selected))
+            .filter(|ids| ids.len() != 0);
+        let mut remaining = reserved.as_ref().map_or(0, linear::IdSet::len);
         let mut attackers = Groups::default();
         let mut rows: Vec<Vec<CombatDefender>> = Vec::new();
         let mut extra = 0;
@@ -535,15 +541,24 @@ impl Game {
                 || object.zone != Zone::Battlefield
                 || object.controller != actor
                 || object.tapped
-                || restrictions
-                    .as_ref()
-                    .is_some_and(|rules| !rules.permits_defender(card, actor.other()))
-                || named.is_none() && !self.combat_candidate(card, 1, plain, &mut extra)
+                || restrictions.as_ref().is_some_and(|rules| {
+                    !rules.permits_defender(card, actor.other())
+                        || !s.selected_attackers.is_empty() && rules.only_alone.contains(card)
+                })
             {
                 continue;
             }
-            let Some(index) = attackers.insert(s, card, plain && !check_completion && !check_tax)
-            else {
+            if reserved.as_ref().is_some_and(|ids| ids.contains(card)) {
+                remaining -= 1;
+            } else if named.is_none() && !self.combat_candidate(card, 1, plain, &mut extra) {
+                continue;
+            }
+            let Some(index) = attackers.insert_with_reserve(
+                s,
+                card,
+                plain && !check_completion && !check_tax,
+                remaining,
+            ) else {
                 continue;
             };
             if index == rows.len() {
@@ -563,7 +578,7 @@ impl Game {
                             continue;
                         }
                         let allowed = if check_completion {
-                            self.attack_choice_extendable(actor, card, target)
+                            self.attack_choice_extendable(actor, card, target, &alternatives)
                         } else if check_tax {
                             let class = match target {
                                 CombatDefender::Player(_) => 0,

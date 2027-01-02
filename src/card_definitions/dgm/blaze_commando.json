@@ -1,0 +1,78 @@
+{
+  "name": "Blaze Commando",
+  "catalogue_id": 19974,
+  "oracle_id": "92e2f982-f8b9-4c3b-ab50-14c025370e5c",
+  "facts_sha256": "b1dd1743522722aa87d4259b45cf634a816e262074b087bdf5d487bae7c5d646",
+  "physical_metadata_sha256": "fa71d107059483db3864f75e4bd8acebb5945bff6a2b1e5a630562c98adc4813",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/b/BlazeCommando.java",
+  "java_sha256": "f0a24b72e22da490ef16b952ec8625de6f1f6028ce97af900bdbd47f95f227e8",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/SpellControlledDealsDamageTriggeredAbility.java",
+      "sha256": "7a75eedc71fe60ed71f5bdddc91b439b69145d194737818ee4567f9fac498ed3"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CreateTokenEffect.java",
+      "sha256": "3e8f27f61963a5e18ee548f257aebd310e6fd141c1a5798beb9f8c53f838ece3"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/Zone.java",
+      "sha256": "4d8040e25af69a6e12c441a029b7cb44f1115d1016148738eafa4d2096f5610e"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "c37c0bf0ea99fe000c8262cedbb3375bd188ca48267e45eafd0eee2a34d3b105"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/permanent/token/SoldierHasteToken.java",
+      "sha256": "d448b923cf6c8011c119fc5733a872f89c828cb9e38e46454c8911a54478d59a"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/rules",
+  "scryfall_reference": {
+    "scryfall_id": "5e179f0d-2965-44e4-8483-67b330a8608c",
+    "set": "dgm",
+    "collector_number": "56",
+    "uri": "https://scryfall.com/card/dgm/56/blaze-commando?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/5e179f0d-2965-44e4-8483-67b330a8608c",
+    "type_line": "Creature — Minotaur Soldier",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+    "oracle_text_sha256": "a1113efd255bcd63231bda2210621e1b1d2f68125e2cbad1507ae83c5cc2517e"
+  },
+  "complete": true,
+  "rules_tests": [
+    "dgm_first_tokens_cards::blaze_commando_counts_one_damage_event_and_moa_counts_both_soldiers"
+  ]
+}

@@ -3,6 +3,27 @@
 use super::*;
 use crate::cards::{CastFilter, StaticAbilityFragment, WarpSpec};
 
+#[derive(Clone, Copy)]
+pub(super) struct HandWarpGrant {
+    filter: CastFilter,
+    words: TextChanges,
+    cost: ManaCost,
+}
+
+impl HandWarpGrant {
+    fn matches(&self, card: Card) -> bool {
+        self.filter.matches_with_color_words(
+            card,
+            card.fixed_mana_value(),
+            card.kind_mask(),
+            |subtype| card.has_subtype(subtype),
+            |wanted| card.keywords().intersects(wanted),
+            || card.is_legendary(),
+            |mask| self.words.colors(mask),
+        )
+    }
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 pub struct WarpedCard {
@@ -83,7 +104,7 @@ impl Announcement {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
-    pub(super) fn hand_warp_grants(&self, actor: Player) -> Vec<(CastFilter, ManaCost)> {
+    pub(super) fn hand_warp_grants(&self, actor: Player) -> Vec<HandWarpGrant> {
         let mut grants = Vec::new();
         for &id in &self.state.static_sources {
             let source = &self.state.objects[id as usize];
@@ -95,7 +116,11 @@ impl Game {
                     continue;
                 };
                 if self.continuous_fragment_available(id, |found| std::ptr::eq(found, fragment)) {
-                    grants.push((filter, cost));
+                    grants.push(HandWarpGrant {
+                        filter,
+                        words: source.text_changes,
+                        cost,
+                    });
                 }
             }
         }
@@ -107,7 +132,7 @@ impl Game {
         actor: Player,
         card: CardId,
         sorcery: bool,
-        grants: &[(CastFilter, ManaCost)],
+        grants: &[HandWarpGrant],
         emit: &mut impl FnMut(Action) -> bool,
     ) -> bool {
         let object = &self.state.objects[card as usize];
@@ -171,8 +196,8 @@ impl Game {
             };
             let offered = legality_work::rows(grants)
                 .iter()
-                .filter(|(filter, _)| filter.matches(object.card) && filter.matches(definition))
-                .map(|&(_, cost)| cost)
+                .filter(|grant| grant.matches(object.card) && grant.matches(definition))
+                .map(|grant| grant.cost)
                 .collect();
             for cost in linear::distinct_costs(offered) {
                 for flash_surcharge in [false, true] {
@@ -261,6 +286,7 @@ impl Game {
             let id = self.next_stack_id();
             self.state.pending_triggers.push(SpellView {
                 source: Some(StackSourceView {
+                    text_changes: TextChanges::default(),
                     id: view.source.card,
                     object: view.source,
                     card: view.source_card,

@@ -1,0 +1,48 @@
+{
+  "name": "@token/dgm-soldier",
+  "catalogue_id": 20088,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "ce2e8b831bed8a469072be07dfffe935c7c2957b71b31165995da114ca575776",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage/src/main/java/mage/game/permanent/token/SoldierHasteToken.java",
+  "java_sha256": "d448b923cf6c8011c119fc5733a872f89c828cb9e38e46454c8911a54478d59a",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/HasteAbility.java",
+      "sha256": "259dc3ba82dbcd795628254f1b6460092901fb27bf66d4de1158b9e979994fc1"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/rules",
+  "scryfall_reference": {
+    "scryfall_id": "aae7bdfe-fe14-4a18-b2b0-16e9175a0441",
+    "set": "tpip",
+    "collector_number": "10",
+    "uri": "https://scryfall.com/card/tpip/10/soldier?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/aae7bdfe-fe14-4a18-b2b0-16e9175a0441",
+    "type_line": "Token Creature — Soldier",
+    "source_page": "https://api.scryfall.com/cards/aae7bdfe-fe14-4a18-b2b0-16e9175a0441",
+    "response_sha256": "eee6ee1d4dedfbdf458390fcb254ad6319d529feec0fc993c1918fa5a91c3e18",
+    "oracle_text_sha256": "de3b46da4da8a98c381a34e6ef1326411f01962e4bb094b007055b41e1d37ce4"
+  },
+  "complete": true,
+  "rules_tests": [
+    "dgm_first_tokens_cards::blaze_commando_counts_one_damage_event_and_moa_counts_both_soldiers"
+  ]
+}

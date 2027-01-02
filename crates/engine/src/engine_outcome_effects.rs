@@ -414,7 +414,7 @@ impl Game {
             .filter_map(|(id, object)| {
                 let id = id as CardId;
                 if object.zone != Zone::Battlefield
-                    || !object.damaged_this_turn
+                    || !object.turn_history.damaged()
                     || !self.is_creature(id)
                 {
                     return None;
@@ -597,7 +597,11 @@ impl Game {
             })
     }
 
-    pub(super) fn create_tokens_for_remembered_controllers(&mut self, token: Card) {
+    pub(super) fn create_tokens_for_remembered_controllers(
+        &mut self,
+        token: Card,
+        words: TextChanges,
+    ) {
         let counts = self.take_remembered_controller_counts();
         self.stage_simultaneous_token_groups(
             [self.state.active, self.state.active.other()].map(|player| {
@@ -610,7 +614,7 @@ impl Game {
                     },
                 )
             }),
-            None,
+            words.token_recipe(token),
         );
     }
 

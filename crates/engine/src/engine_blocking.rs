@@ -409,6 +409,9 @@ impl Game {
                 };
                 match *fragment {
                     StaticAbilityFragment::Landwalk(kind) => {
+                        let kind = self.state.objects[attacker as usize]
+                            .text_changes
+                            .land_type(kind);
                         active()
                             && self.count_filter_in_world(
                                 self,
@@ -448,6 +451,9 @@ impl Game {
                         active() && self.keywords(blocker).contains(keyword)
                     }
                     StaticAbilityFragment::CannotBeBlockedByCreaturesOfColor(colors) => {
+                        let colors = self.state.objects[attacker as usize]
+                            .text_changes
+                            .colors(colors);
                         active()
                             && ability_world::CharacteristicWorld::colors(self, blocker) & colors
                                 != 0

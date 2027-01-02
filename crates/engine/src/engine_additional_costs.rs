@@ -229,7 +229,7 @@ pub(super) fn has_craft_activated_ability<W: ability_world::CharacteristicWorld 
                         })
                     })
         });
-    !embalm::abilities(world, id).is_empty()
+    ability_evaluation::has_graveyard_activation_grant(world, id)
         || (printed
             && (world.recipe(id).exceptions.retained_activation.is_some()
                 || card.mana_color().is_some()
@@ -397,6 +397,47 @@ impl Game {
             .map_or(&[][..], |rows| rows.as_slice());
         materials.accepts(selected.len()) && self.cast_cost_group_fundable(selected, true)
     }
+    // The source is still the permanent paying the cost. Its acquired
+    // activation, however, carries the donor's words through announcement.
+    pub(super) fn announced_cost_words(&self, source: ObjectRef) -> TextChanges {
+        self.state
+            .announcing
+            .as_ref()
+            .and_then(|a| a.item.source)
+            .filter(|s| s.object == source)
+            .map_or_else(|| self.text_at(source), |s| s.text_changes)
+    }
+
+    // Payment can run after the announcement has left the game state.
+    pub(super) fn chosen_cost_candidate(
+        &self,
+        a: &Announcement,
+        spec: AdditionalCost,
+        object: ObjectRef,
+    ) -> bool {
+        let source = a
+            .item
+            .source
+            .or_rollback("cost announcement has object source");
+        self.additional_candidate_in_world(
+            self,
+            spec,
+            a.item.controller,
+            (source.object, source.text_changes),
+            object,
+            CandidatePurpose::Announcement,
+        )
+    }
+
+    pub(super) fn resolution_cost_words(&self, source: ObjectRef) -> TextChanges {
+        self.state
+            .resolving
+            .as_ref()
+            .and_then(|r| r.item.source)
+            .filter(|s| s.object == source)
+            .map_or_else(|| self.text_at(source), |s| s.text_changes)
+    }
+
     pub(super) fn resolution_payment_candidate(
         &self,
         spec: AdditionalCost,
@@ -408,7 +449,7 @@ impl Game {
             self,
             spec,
             actor,
-            source,
+            (source, self.resolution_cost_words(source)),
             object,
             CandidatePurpose::Resolution,
         )
@@ -424,7 +465,7 @@ impl Game {
             self,
             spec,
             actor,
-            source,
+            (source, self.announced_cost_words(source)),
             object,
             CandidatePurpose::Announcement,
         )
@@ -442,7 +483,7 @@ impl Game {
             self,
             spec,
             actor,
-            source,
+            (source, self.announced_cost_words(source)),
             object,
             CandidatePurpose::FundingPreview,
         )
@@ -466,7 +507,7 @@ impl Game {
         world: &W,
         spec: AdditionalCost,
         actor: Player,
-        source: ObjectRef,
+        (source, words): (ObjectRef, TextChanges),
         object: ObjectRef,
         purpose: CandidatePurpose,
     ) -> bool {
@@ -613,6 +654,7 @@ impl Game {
         }
         Self::additional_object_matches(
             spec,
+            words,
             actor,
             o,
             source == object,
@@ -634,6 +676,7 @@ impl Game {
     )]
     pub(super) fn additional_object_matches(
         spec: AdditionalCost,
+        words: TextChanges,
         actor: Player,
         o: &Object,
         is_source: bool,
@@ -668,6 +711,8 @@ impl Game {
             colors,
             legendary,
             suspected,
+            |mask| words.colors(mask),
+            |name| words.subtype(name),
         ) {
             return false;
         }
@@ -1175,6 +1220,7 @@ impl Game {
             spec.kind,
             EffectChoiceKind::SacrificeAndDiscardCard
                 | EffectChoiceKind::MillAndDiscard(_)
+                | EffectChoiceKind::MillCards(_)
                 | EffectChoiceKind::SacrificePermanentsAndDiscardNamed { .. }
                 | EffectChoiceKind::ReturnTappedCreature
                 | EffectChoiceKind::UntapCreatures(_)
@@ -1361,7 +1407,7 @@ impl Game {
                 &query,
                 spec,
                 a.item.controller,
-                source,
+                (source, a.item.words()),
                 object,
                 CandidatePurpose::Announcement,
             )
@@ -1453,7 +1499,7 @@ impl Game {
                             &query,
                             spec,
                             actor,
-                            source,
+                            (source, a.item.words()),
                             object,
                             CandidatePurpose::Announcement,
                         )
@@ -1850,16 +1896,11 @@ impl Game {
                 .additional_group
                 .as_deref()
                 .or_rollback("selected discard group");
-            let source = a
-                .item
-                .source
-                .or_rollback("cost has an object source")
-                .object;
             assert_eq!(group.len(), amount);
             let mut used = linear::IdSet::default();
             assert!(legality_work::rows(group).iter().all(|&object| {
                 used.insert(linear::identity(Some(object)))
-                    && self.additional_candidate(spec, a.item.controller, source, object)
+                    && self.chosen_cost_candidate(a, spec, object)
             }));
             assert!(discard_group_matches(self, spec.kind, group));
             let cards = group.iter().map(|object| object.card).collect::<Vec<_>>();
@@ -1946,12 +1987,7 @@ impl Game {
                 .or_rollback("selected behold group");
             assert_eq!(group.len(), usize::from(amount));
             for &object in group {
-                assert!(self.additional_candidate(
-                    spec,
-                    a.item.controller,
-                    a.item.source.or_rollback("additional cost source").object,
-                    object
-                ));
+                assert!(self.chosen_cost_candidate(a, spec, object));
                 if self.state.objects[object.card as usize].zone == Zone::Hand {
                     self.remember_public_hand(object);
                 }
@@ -1965,13 +2001,11 @@ impl Game {
                 |group| group.to_vec(),
             );
             assert!(materials.accepts(selected.len()));
-            let source = a.item.source.or_rollback("craft source").object;
-            assert!(selected.iter().all(|&object| self.additional_candidate(
-                spec,
-                a.item.controller,
-                source,
-                object
-            )));
+            assert!(
+                selected
+                    .iter()
+                    .all(|&object| self.chosen_cost_candidate(a, spec, object))
+            );
             assert!(craft::material_group_matches(self, materials, &selected));
             let events = self.move_objects_raw(
                 &selected
@@ -2004,17 +2038,11 @@ impl Game {
                 .as_deref()
                 .or_rollback("additional cost group");
             assert!(self.graveyard_symbol_total(group, color) >= u128::from(minimum));
-            assert!(group.iter().all(|&r| {
-                self.additional_candidate(
-                    spec,
-                    a.item.controller,
-                    a.item
-                        .source
-                        .or_rollback("cost announcement has object source")
-                        .object,
-                    r,
-                )
-            }));
+            assert!(
+                group
+                    .iter()
+                    .all(|&r| self.chosen_cost_candidate(a, spec, r))
+            );
             let events = self.move_objects_raw(
                 &group.iter().map(|r| r.card).collect::<Vec<_>>(),
                 Zone::Exile,
@@ -2081,25 +2109,19 @@ impl Game {
                 .as_ref()
                 .or_rollback("selected sacrifice group");
             assert_eq!(group.len(), amount);
-            assert!(group.iter().all(|&r| {
-                self.additional_candidate(
-                    spec,
-                    a.item.controller,
-                    a.item
-                        .source
-                        .or_rollback("cost announcement has object source")
-                        .object,
-                    r,
-                )
-            }));
+            assert!(
+                group
+                    .iter()
+                    .all(|&r| self.chosen_cost_candidate(a, spec, r))
+            );
             let sacrifices: Vec<_> = group.iter().map(|r| (a.item.controller, r.card)).collect();
-            let from_white_spell = self.white_instant_or_sorcery(&a.item);
+            let cause_spell_colors = self.instant_or_sorcery_colors(&a.item);
             if records_sacrifice_outcome(a) {
                 let paid = self
                     .sacrifice_cost_outcome_and_power_caused_by(
                         &sacrifices,
                         None,
-                        from_white_spell,
+                        cause_spell_colors,
                         Some(&mut a.item),
                     )
                     .or_rollback("legal sacrifice group");
@@ -2109,12 +2131,12 @@ impl Game {
                 EffectChoiceKind::SacrificePermanents(_)
             ) {
                 assert!(
-                    self.sacrifice_cost_batch_events_caused_by(&sacrifices, from_white_spell)
+                    self.sacrifice_cost_batch_events_caused_by(&sacrifices, cause_spell_colors)
                         .is_some(),
                     "legal group sacrifice cost"
                 );
             } else {
-                self.sacrifice_payment_batch_caused_by(&sacrifices, from_white_spell);
+                self.sacrifice_payment_batch_caused_by(&sacrifices, cause_spell_colors);
             }
             a.additional_paid = true;
             return;
@@ -2124,14 +2146,13 @@ impl Game {
                 .additional_group
                 .as_deref()
                 .or_rollback("selected hand exile cost");
-            let source = a.item.source.or_rollback("spell source").object;
             assert_eq!(group.len(), count as usize);
             assert!(
                 group
                     .iter()
                     .enumerate()
                     .all(|(i, &r)| !group[..i].contains(&r)
-                        && self.additional_candidate(spec, a.item.controller, source, r))
+                        && self.chosen_cost_candidate(a, spec, r))
             );
             a.item.paid_additional_cost = Some(Box::new(self.pay_exile_cost_group(a, group, None)));
             a.additional_paid = true;
@@ -2155,8 +2176,7 @@ impl Game {
             assert_eq!(group.len(), amount as usize);
             let mut used = linear::IdSet::default();
             assert!(legality_work::rows(group).iter().all(|&r| {
-                used.insert(linear::identity(Some(r)))
-                    && self.additional_candidate(spec, a.item.controller, source, r)
+                used.insert(linear::identity(Some(r))) && self.chosen_cost_candidate(a, spec, r)
             }));
             assert!(named_exile_group_matches(self, spec.kind, group));
             let mut cards = group.iter().map(|r| r.card).collect::<Vec<_>>();
@@ -2205,15 +2225,7 @@ impl Game {
             assert_eq!(group.len(), amount as usize);
             assert!(group.iter().all(|&r| {
                 !tap_cost_reserves_source(&self.funding_goal(a), r)
-                    && self.additional_candidate(
-                        spec,
-                        a.item.controller,
-                        a.item
-                            .source
-                            .or_rollback("cost announcement has object source")
-                            .object,
-                        r,
-                    )
+                    && self.chosen_cost_candidate(a, spec, r)
             }));
             if a.item.program().is_some_and(|(_, program)| {
                 program.iter().any(|instruction| {
@@ -2257,7 +2269,7 @@ impl Game {
                 self.commit_forage(
                     a.item.controller,
                     selection,
-                    self.white_instant_or_sorcery(&a.item),
+                    self.instant_or_sorcery_colors(&a.item),
                 );
             }
             a.additional_paid = true;
@@ -2277,15 +2289,7 @@ impl Game {
         }
         let object = a.additional.or_rollback("additional cost selected");
         assert!(
-            self.additional_candidate(
-                spec,
-                a.item.controller,
-                a.item
-                    .source
-                    .or_rollback("cost announcement has object source")
-                    .object,
-                object
-            ),
+            self.chosen_cost_candidate(a, spec, object),
             "unpaid additional cost"
         );
         a.additional_paid = true;
@@ -2331,6 +2335,7 @@ impl Game {
             }
             EffectChoiceKind::Blight(_)
             | EffectChoiceKind::BlightXCost
+            | EffectChoiceKind::Cipher { .. }
             | EffectChoiceKind::DrawChosenCreatureToxic
             | EffectChoiceKind::GrowEquippedOrControlledNamedByHand(_)
             | EffectChoiceKind::UnattachEquipmentTapBearer(_)
@@ -2435,6 +2440,7 @@ impl Game {
             | EffectChoiceKind::RememberAnyPermanents
             | EffectChoiceKind::CoverUpGraveyardCard
             | EffectChoiceKind::CoverUpSearch { .. }
+            | EffectChoiceKind::ExileRevealedNonlands { .. }
             | EffectChoiceKind::NamedSearch { .. }
             | EffectChoiceKind::CopyExiledTriggerCreature
             | EffectChoiceKind::CopyOtherControlledCastTarget
@@ -2507,6 +2513,7 @@ impl Game {
             | EffectChoiceKind::TurnControlledCreatureFaceUp
             | EffectChoiceKind::SacrificeAndDiscardCard
             | EffectChoiceKind::MillAndDiscard(_)
+            | EffectChoiceKind::MillCards(_)
             | EffectChoiceKind::SacrificePermanentsAndDiscardNamed { .. }
             | EffectChoiceKind::TransformPermanent(_)
             | EffectChoiceKind::AttemptTransformPermanent(_)
@@ -2574,15 +2581,8 @@ impl Game {
             | EffectChoiceKind::ExileFromHand => {
                 if spec.kind == EffectChoiceKind::ExileGraveyard && a.item.uses_chosen_cost_power()
                 {
-                    a.item.set_event_object(EventObjectView {
-                        object,
-                        facts: EventObjectFacts::ChosenCostCreaturePower(
-                            self.stats(object.card).power,
-                        ),
-                        semantic_objects: None,
-                        conniver_creature: None,
-                        subtype_lki: None,
-                    });
+                    a.item
+                        .set_event_object(self.graveyard_cost_power_event(object));
                 }
                 let exiled_mana_value = (spec.kind
                     == EffectChoiceKind::ExileGraveyardRememberManaValue)
@@ -2670,7 +2670,10 @@ impl Game {
                 self.move_object(object.card, Zone::Hand);
             }
             EffectChoiceKind::ReturnToHand => {
-                self.move_object(object.card, Zone::Hand);
+                let event = self.move_object(object.card, Zone::Hand);
+                if event.moved {
+                    a.item.remember_departed_source(&event.before);
+                }
             }
             EffectChoiceKind::Sacrifice => {
                 let mana_output = a.mana_output.as_mut().filter(|output| {
@@ -2706,13 +2709,13 @@ impl Game {
                 }) {
                     a.item.sacrificed_power = Some(Box::new(self.stats(object.card).power));
                 }
-                let from_white_spell = self.white_instant_or_sorcery(&a.item);
+                let cause_spell_colors = self.instant_or_sorcery_colors(&a.item);
                 if records_sacrifice_outcome(a) {
                     let paid = self
                         .sacrifice_cost_outcome_and_power_caused_by(
                             &[(a.item.controller, object.card)],
                             None,
-                            from_white_spell,
+                            cause_spell_colors,
                             Some(&mut a.item),
                         )
                         .or_rollback("legal sacrifice cost");
@@ -2720,7 +2723,7 @@ impl Game {
                 } else {
                     self.sacrifice_payment_batch_caused_by(
                         &[(a.item.controller, object.card)],
-                        from_white_spell,
+                        cause_spell_colors,
                     );
                 }
             }

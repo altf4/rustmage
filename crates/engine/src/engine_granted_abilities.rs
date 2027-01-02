@@ -3,11 +3,92 @@ use super::ability_world::CharacteristicWorld;
 use super::characteristic_query::CharacteristicQuery;
 use super::*;
 use crate::cards::{StaticAbilityFragment, TriggeredAbility};
+use std::rc::Rc;
 
 // Trigger dispatch accepts both printed and acquired template slots. Owned
 // packets always retain the original index in their immutable definition.
 pub(super) const ACQUIRED_TRIGGER_INDEX: usize = u16::MAX as usize + 1;
 pub(super) const COPIED_TRIGGER_INDEX: usize = 2 * ACQUIRED_TRIGGER_INDEX;
+
+/// A single cast or copy can queue many abilities on the same permanent.
+/// Keep one immutable view and the exact surviving slot through dispatch.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone)]
+pub(super) struct SpellTriggerSource {
+    pub(super) source: Rc<ObjectView>,
+    pub(super) grant: Option<AttachmentTriggerView>,
+    ability: Option<usize>,
+    slot: Option<usize>,
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+impl SpellTriggerSource {
+    pub(super) fn templates(
+        &self,
+    ) -> impl Iterator<Item = (usize, &'static TriggeredAbility)> + '_ {
+        self.source
+            .trigger_templates_from(self.grant.as_ref())
+            .filter(move |(index, _)| self.ability.is_none_or(|exact| *index == exact))
+    }
+
+    pub(super) fn queue(&self, game: &mut Game, index: usize) -> bool {
+        game.queue_trigger_with_batch_guards(
+            &self.source,
+            index,
+            self.grant.map(Box::new),
+            self.slot,
+            None,
+        )
+    }
+}
+
+/// Fragment positions distinguish grants from the same printed line. The
+/// queue checks the full provider identity against the frozen recipient.
+fn cast_grant_key(source: CardId, line: u16, fragment: u16, ability: u16) -> u128 {
+    (u128::from(source) << 48)
+        | (u128::from(line) << 32)
+        | (u128::from(fragment) << 16)
+        | u128::from(ability)
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+enum CastRecipients {
+    Creatures { nontoken: bool },
+    ArtifactCreatures,
+    Subtype(&'static str),
+}
+
+struct CastRecipient {
+    source: Rc<ObjectView>,
+    // Without layer-six effects the printed fragments are authoritative.
+    slots: Option<linear::IdIndex>,
+}
+
+impl CastRecipient {
+    fn freeze(world: &CharacteristicQuery<'_>, id: CardId, origin: Option<u64>) -> Self {
+        let slots = world.visible_ability_grants(id).map(|grants| {
+            let mut slots = linear::IdIndex::default();
+            for (slot, grant) in grants.enumerate() {
+                legality_work::charge(1);
+                if let (
+                    ability_order::GrantedAbilityKind::TriggeredTemplate(ability),
+                    Some((line, fragment)),
+                ) = (grant.kind, grant.fragment)
+                {
+                    slots.insert(
+                        cast_grant_key(grant.source.card, line, fragment, ability),
+                        slot,
+                    );
+                }
+            }
+            slots
+        });
+        Self {
+            source: Rc::new(world.object_view_with_provided_origin(id, origin)),
+            slots,
+        }
+    }
+}
 
 /// A declaration freezes its post-tap sources before any attack trigger is
 /// queued. Keep the exact grant slots and observer positions in that pass.
@@ -326,6 +407,7 @@ impl Game {
                             | TriggerCondition::AttachedCreatureDamaged
                             | TriggerCondition::ControlledSpellDamagesSoleCreatureTarget
                             | TriggerCondition::ControlledSpellDealsDamage
+                    | TriggerCondition::ControlledInstantSorceryDealsDamage
                             | TriggerCondition::ControlledInstantSorceryDamagesOpponent
                             | TriggerCondition::ControlledInstantSorceryDamagesOpponentOrBattle
                             | TriggerCondition::ControlledColorSpellOrPlaneswalkerDamagesOpponent(_)
@@ -444,18 +526,25 @@ impl Game {
         &self,
         player: Player,
         copying: bool,
-    ) -> impl Iterator<Item = (ObjectView, Option<AttachmentTriggerView>, Option<usize>)> + use<>
-    {
-        let indexed = self.indexed_trigger_sources(&self.state.cast_sources);
-        let controlled = self.controlled_cast_trigger_sources(player, copying);
-        indexed
-            .into_iter()
-            .map(|(source, grant)| (source, grant, None))
-            .chain(
-                controlled
-                    .into_iter()
-                    .map(|(source, grant, ability)| (source, Some(grant), Some(ability))),
-            )
+    ) -> impl Iterator<Item = SpellTriggerSource> + use<> {
+        let collect = || {
+            let indexed = self.collect_trigger_sources(&self.state.cast_sources);
+            let controlled = self.controlled_cast_trigger_sources(player, copying);
+            indexed
+                .into_iter()
+                .map(|(source, grant)| SpellTriggerSource {
+                    source: Rc::new(source),
+                    grant,
+                    ability: None,
+                    slot: None,
+                })
+                .chain(controlled)
+        };
+        if self.state.cast_sources.len() <= 1 {
+            collect()
+        } else {
+            ability_evaluation::during_visit(self, collect)
+        }
     }
 
     /// Controlled-permanent grants are indexed by their provider, but each
@@ -465,9 +554,12 @@ impl Game {
         &self,
         caster: Player,
         copying: bool,
-    ) -> Vec<(ObjectView, AttachmentTriggerView, usize)> {
+    ) -> Vec<SpellTriggerSource> {
         let mut sources = Vec::new();
         let query = std::cell::OnceCell::new();
+        let origins = copy_grant_origins::BatchOrigins::default();
+        let mut recipients = linear::IdMap::<Option<CastRecipient>>::default();
+        let mut cohorts = std::collections::BTreeMap::new();
         for &id in &self.state.cast_sources {
             let provider = &self.state.objects[id as usize];
             if provider.zone != Zone::Battlefield {
@@ -476,13 +568,34 @@ impl Game {
             let grantor = self.object_ref(id);
             let granting_card = provider.card;
             for (index, group) in granting_card.static_ability_groups().iter().enumerate() {
-                for fragment in group.fragments {
-                    let ability = match *fragment {
-                        StaticAbilityFragment::ControlledCreatureTrigger { ability, .. }
-                        | StaticAbilityFragment::ControlledArtifactCreatureTrigger { ability }
-                        | StaticAbilityFragment::ControlledSubtypeCastTrigger { ability, .. } => {
-                            ability
+                for (part, fragment) in group.fragments.iter().enumerate() {
+                    // Build a shared list including the provider. Apply
+                    // "other" separately for each provider as we emit grants.
+                    let mut filter = *fragment;
+                    let (ability, set, other) = match &mut filter {
+                        StaticAbilityFragment::ControlledCreatureTrigger {
+                            ability,
+                            other,
+                            nontoken,
+                        } => (
+                            *ability,
+                            CastRecipients::Creatures {
+                                nontoken: *nontoken,
+                            },
+                            std::mem::take(other),
+                        ),
+                        StaticAbilityFragment::ControlledArtifactCreatureTrigger { ability } => {
+                            (*ability, CastRecipients::ArtifactCreatures, false)
                         }
+                        StaticAbilityFragment::ControlledSubtypeCastTrigger {
+                            ability,
+                            other,
+                            subtype,
+                        } => (
+                            *ability,
+                            CastRecipients::Subtype(subtype),
+                            std::mem::take(other),
+                        ),
                         _ => continue,
                     };
                     let Some(template) = granting_card.triggers().get(usize::from(ability)) else {
@@ -498,32 +611,64 @@ impl Game {
                         continue;
                     }
 
-                    let world = query.get_or_init(|| self.characteristic_query());
+                    let world =
+                        query.get_or_init(|| self.characteristic_query().with_contributor_index());
                     if !world.continuous_group_available(grantor, index, group) {
                         continue;
                     }
-                    for (recipient, object) in self.state.objects.iter().enumerate() {
-                        let recipient = recipient as CardId;
-                        if object.zone != Zone::Battlefield
-                            || world.controlled_trigger_ability(grantor, recipient, *fragment)
-                                != Some(ability)
-                        {
+                    let cohort = cohorts
+                        .entry((provider.controller.index(), set))
+                        .or_insert_with(|| {
+                            legality_work::charge(self.state.objects.len());
+                            (0..self.state.objects.len())
+                                .map(|i| i as CardId)
+                                .filter(|&recipient| {
+                                    world
+                                        .controlled_trigger_ability(grantor, recipient, filter)
+                                        .is_some()
+                                })
+                                .collect::<Vec<_>>()
+                        });
+                    let part = u16::try_from(part).capacity("cast grant fragment");
+                    let key = cast_grant_key(id, group.line, part, ability);
+                    let origin = origins.get(self, grantor);
+                    for &recipient in legality_work::rows(cohort) {
+                        if other && id == recipient {
                             continue;
                         }
-                        let source = world.object_view(recipient);
-                        if !source.grant_available(grantor, granting_card, ability, None) {
-                            continue;
-                        }
+                        let frozen =
+                            recipients
+                                .entry(u128::from(recipient))
+                                .get_or_insert_with(|| {
+                                    CastRecipient::freeze(
+                                        world,
+                                        recipient,
+                                        origins.get(self, self.object_ref(recipient)),
+                                    )
+                                });
+                        let slot = if let Some(slots) = &frozen.slots {
+                            let Some(slot) = slots.get(key) else {
+                                continue;
+                            };
+                            Some(slot)
+                        } else {
+                            None
+                        };
                         let grant = AttachmentTriggerView {
                             grantor,
                             granting_card,
-                            recipient: source.reference,
+                            recipient: frozen.source.reference,
                             defender: None,
                             static_origin: None,
                             granted: true,
-                            origin: self.copied_grant_origin(grantor),
+                            origin,
                         };
-                        sources.push((source, grant, usize::from(ability)));
+                        sources.push(SpellTriggerSource {
+                            source: Rc::clone(&frozen.source),
+                            grant: Some(grant),
+                            ability: Some(usize::from(ability)),
+                            slot,
+                        });
                     }
                 }
             }

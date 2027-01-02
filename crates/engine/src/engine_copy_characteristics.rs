@@ -429,7 +429,7 @@ impl Game {
                 base: Some((1, 1)),
                 ..CopyExceptions::NONE
             });
-            recipe.color_override = Some(1);
+            recipe.color_override = Some(item.words().colors(crate::cards::colors::WHITE));
             recipe.exceptions.add_colors = 0;
             // Exile can suspend for a linked permanent's entry. Keep the copiable
             // values in the resolution so creation begins after that entry completes.
@@ -446,7 +446,12 @@ impl Game {
         if let Some(event) = &item.event_object
             && let EventObjectFacts::DeathCopy(facts) = &event.facts
         {
-            let recipe = facts.recipe.with_exceptions(exceptions);
+            // Only the exception's color is a word on the trigger source.
+            // Preserve all colors already present on the copied object.
+            let recipe = facts.recipe.with_exceptions(CopyExceptions {
+                add_colors: item.words().colors(exceptions.add_colors),
+                ..exceptions
+            });
             if recipe.can_create_token() {
                 let completion = facts
                     .entry_counters

@@ -62,7 +62,9 @@ impl Game {
             self.on_battlefield(object.card) && self.object_ref(object.card) == object,
             "exert is a cost of the exact live permanent"
         );
-        self.state.objects[object.card as usize].exerted_this_turn = true;
+        self.state.objects[object.card as usize]
+            .turn_history
+            .record_exertion();
         let rows = self
             .state
             .exertions
@@ -162,7 +164,9 @@ impl Game {
                     continue;
                 }
                 let source = self.object_ref(attack.card);
-                let exerted = self.state.objects[attack.card as usize].exerted_this_turn;
+                let exerted = self.state.objects[attack.card as usize]
+                    .turn_history
+                    .exerted();
                 for (index, group) in world
                     .object(attack.card)
                     .card

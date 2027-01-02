@@ -395,7 +395,7 @@ impl FundingState<'_> {
                 amount as u128,
             );
             let object = &mut self.resources[idx].object;
-            object.record_dealt_damage_this_turn(false);
+            object.turn_history.record_damage_dealt(false);
             object.incarnation_history.record_damage(false);
             self.life = self
                 .life

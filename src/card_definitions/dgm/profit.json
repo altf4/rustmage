@@ -1,0 +1,73 @@
+{
+  "name": "Profit",
+  "catalogue_id": 20033,
+  "oracle_id": "c41e8a99-e4a8-4323-a59d-265266e29fa9",
+  "facts_sha256": "4acf8891171ca5ef35f34ee6cfc2af03f07107ba7af5762a554f031286889f12",
+  "physical_metadata_sha256": "d0d2cb88ab1f348cb950e34b79e47b8eff3b5c47f520b8bcdfa86b56184b2de8",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/p/ProfitLoss.java",
+  "java_sha256": "59793f4f425c19a07c49b468a8cda9dac6cf45cc9bae75a33d6f5883d9c12bde",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostAllEffect.java",
+      "sha256": "207759bf847022c212e713d520d0899243c37ef89c90c19473082c0ddd03099e"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostControlledEffect.java",
+      "sha256": "1bd579640c3b4a9c35e2160c6ec2ebf4624a096ff2cbd9566785c5da14577fbc"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/SplitCard.java",
+      "sha256": "c3ef91c49ed0a4c64334851d2a5f1ed3eb3e60b1d4aab43c17fe1b01a82bd3c1"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SpellAbilityType.java",
+      "sha256": "d1c1d311389b1c51a17edd80f893bb4e4ecf72b1c5ef6cd3b547d58d3679b8ef"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "c37c0bf0ea99fe000c8262cedbb3375bd188ca48267e45eafd0eee2a34d3b105"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/rules",
+  "scryfall_reference": {
+    "scryfall_id": "0eb3ce46-ddd2-43b3-9e45-019ae91df686",
+    "set": "dgm",
+    "collector_number": "130",
+    "uri": "https://scryfall.com/card/dgm/130/profit-loss?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/0eb3ce46-ddd2-43b3-9e45-019ae91df686",
+    "type_line": "Instant",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+    "oracle_text_sha256": "900ed4982dd7ea3ec71fc4666cf741ab69076152c097f08bec6738fc360eaf05"
+  },
+  "complete": true,
+  "oracle_face": {
+    "oracle_id": "c41e8a99-e4a8-4323-a59d-265266e29fa9",
+    "index": 0,
+    "sha256": "42fbacf5c1a03bd4b72a004c78d9a19c862a6244ae7dcf85ff871a01a9d400ca"
+  },
+  "rules_tests": [
+    "dgm_split_effects_cards::profit_and_loss_modify_only_the_two_resolving_cohorts"
+  ]
+}

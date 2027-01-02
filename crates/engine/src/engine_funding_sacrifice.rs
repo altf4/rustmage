@@ -139,6 +139,7 @@ impl FundingState<'_> {
                         }) {
                             return false;
                         }
+                        let spec = item.words().activation_additional_cost(spec);
                         let mut witness = |object| {
                             if !self.matches_sacrifice_filter(spec, source, object) {
                                 return false;
@@ -270,6 +271,7 @@ impl Game {
         let source = a.item.source?;
         let (spec, production) =
             selected_sacrifice(source.card, ability, source.card.activation(ability))?;
+        let spec = a.item.words().activation_additional_cost(spec);
         if a.production != Some(production) || a.additional_cost() != Some(spec) {
             return None;
         }

@@ -119,24 +119,37 @@ fn has_fragment_among<W: ability_world::CharacteristicWorld + ?Sized>(
     })
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+pub(super) fn has_graveyard_origin<W: ability_world::CharacteristicWorld + ?Sized>(
+    world: &W,
+    player: Player,
+    predicate: impl Fn(&StaticAbilityFragment) -> bool,
+) -> bool {
+    let providers = world.contributor_sources(|index| &index.graveyard_origins);
+    has_fragment_among(world, Some(player), providers, |_, fragment| {
+        predicate(fragment)
+    })
+}
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn emblem_permanent_graveyard_origin_available<
     W: ability_world::CharacteristicWorld + ?Sized,
 >(
     world: &W,
     player: Player,
 ) -> bool {
-    world.static_sources().iter().any(|&id| {
-        let object = world.object(id);
-        object.zone == Zone::Command
-            && object.controller == player
-            && object.card.is_emblem()
-            && object.card.static_fragments().any(|fragment| {
-                matches!(
-                    fragment,
-                    StaticAbilityFragment::EmblemPlayPermanentFromGraveyard
-                )
-            })
-    })
+    world
+        .contributor_sources(|index| &index.graveyard_origins)
+        .any(|id| {
+            let object = world.object(id);
+            object.zone == Zone::Command
+                && object.controller == player
+                && object.card.is_emblem()
+                && object.card.static_fragments().any(|fragment| {
+                    matches!(
+                        fragment,
+                        StaticAbilityFragment::EmblemPlayPermanentFromGraveyard
+                    )
+                })
+        })
 }
 fn attached_to_creature<W: ability_world::CharacteristicWorld + ?Sized>(
     world: &W,
@@ -158,7 +171,7 @@ pub(super) fn graveyard_land_plays_prohibited<W: ability_world::CharacteristicWo
     world: &W,
     actor: Player,
 ) -> bool {
-    has_fragment(world, actor.other(), |fragment| {
+    has_graveyard_origin(world, actor.other(), |fragment| {
         matches!(
             fragment,
             StaticAbilityFragment::OpponentGraveyardLandPlaysProhibited
@@ -204,6 +217,11 @@ pub(super) fn land_origin_available<W: ability_world::CharacteristicWorld + ?Siz
             return true;
         }
     }
+    if origin == Zone::Graveyard {
+        return has_graveyard_origin(world, player, |fragment| {
+            matches!(fragment, StaticAbilityFragment::PlayLandFromGraveyard)
+        });
+    }
     has_fragment_from(world, Some(player), |id, fragment| {
         match (origin, fragment) {
             (Zone::Library, StaticAbilityFragment::PlayFromLibraryTopWhileAttachedToCreature) => {
@@ -213,8 +231,7 @@ pub(super) fn land_origin_available<W: ability_world::CharacteristicWorld + ?Siz
                 source_attacked(world, id)
             }
             (Zone::Library, StaticAbilityFragment::PlayLandFromLibraryTop)
-            | (Zone::Library, StaticAbilityFragment::PlayFromLibraryTopForLife)
-            | (Zone::Graveyard, StaticAbilityFragment::PlayLandFromGraveyard) => true,
+            | (Zone::Library, StaticAbilityFragment::PlayFromLibraryTopForLife) => true,
             _ => false,
         }
     })
@@ -1739,7 +1756,16 @@ impl Game {
             EffectChoiceKind::CopyRememberedExileCastFreeRepeated { copies, .. } => copies,
             _ => return false,
         };
-        if !valid || !self.offer_card_copies_free(controller, object, Zone::Exile, count) {
+        valid && self.offer_usable_exile_copies(controller, object, count)
+    }
+
+    pub(super) fn offer_usable_exile_copies(
+        &mut self,
+        controller: Player,
+        object: ObjectRef,
+        count: u16,
+    ) -> bool {
+        if !self.offer_card_copies_free(controller, object, Zone::Exile, count) {
             return false;
         }
         if self.visit_resolution_casts(controller, &mut |action| {
@@ -1751,7 +1777,7 @@ impl Game {
         false
     }
 
-    pub(super) fn finish_committed_card_copy_offer(&mut self) -> bool {
+    pub(super) fn finish_committed_free_cast_offer(&mut self) -> bool {
         if self
             .state
             .resolution_free_casts
@@ -1760,7 +1786,9 @@ impl Game {
             && matches!(
                 self.resolution_cast_instruction(),
                 Some(
-                    Instruction::CopyRememberedExileCastFree { .. }
+                    Instruction::CastEncodedCopy
+                        | Instruction::ExileCastSpellThenCastSharedType
+                        | Instruction::CopyRememberedExileCastFree { .. }
                         | Instruction::CopyRememberedExileCastFreeRepeated { .. }
                         | Instruction::CopyRevealedDrawMayCast { .. }
                 )
@@ -2544,11 +2572,10 @@ impl Game {
             }
             let granted_harmonize = paid_graveyard
                 && self.has_graveyard_cast(player, object.card, GraveyardCastKind::Harmonize);
-            for face in CastFace::paid_choices(self.state.objects[object.card as usize].card) {
+            for face in self.state.objects[object.card as usize].paid_cast_faces(player) {
                 if free.siege_transformed && face != CastFace::Back {
                     continue;
                 }
-                let physical = self.state.objects[object.card as usize].card;
                 let definition = face.definition(physical);
                 let eligible = definition.is_some_and(|card| {
                     let kinds = self.spell_face_kinds_for(player, object, card);

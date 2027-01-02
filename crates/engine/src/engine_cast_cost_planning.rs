@@ -21,7 +21,7 @@ pub(in crate::engine) const MAX_DEPARTURES: usize = 32;
 #[derive(Clone, Copy)]
 enum CostMoveCompletion {
     GainLife(Player, u8),
-    CreateToken(Player, Card),
+    CreateToken(replacements::DeathToken),
 }
 type CostMoveDestination = (Option<Zone>, Option<CostMoveCompletion>);
 
@@ -39,6 +39,9 @@ pub(super) struct CostContext {
     actor: Player,
     life_cost_kind: life_loss::CostKind,
     source: ObjectRef,
+    // A borrowed activation is priced before it becomes the live
+    // announcement. Keep its frozen text in this projected world.
+    words: TextChanges,
     source_tap_reserved: bool,
     /// Preserve the declared sacrifice group after binding its X to a fixed count.
     activation_sacrifice_x: bool,
@@ -247,6 +250,7 @@ impl CostContext {
                     a.cost_options().next()
                 }),
             source: a.item.source?.object,
+            words: a.item.words(),
             clauses: c.clauses.as_slice().into(),
             active: c.active,
             casualty: a.casualty.as_deref().cloned().unwrap_or_default(),
@@ -895,6 +899,7 @@ impl FundingState<'_> {
                             | ControllerCreatureSpellTax(_)
                             | NoncreatureSpellTax(_)
                             | OpponentNamedSpellTax(_)
+                            | NamedSpellReduction(_)
                             | EnchantedPlayerNamedSpellTax(_)
                             | OpponentGraveyardOrExileSpellTax(_)
                             | SpellCastLimit(_)
@@ -1125,6 +1130,13 @@ impl FundingState<'_> {
             object.controller = self.actor;
         }
     }
+    pub(super) fn cost_words(&self, source: ObjectRef) -> TextChanges {
+        self.cast_costs
+            .as_ref()
+            .filter(|c| c.source == source)
+            .map_or_else(|| self.game.announced_cost_words(source), |c| c.words)
+    }
+
     pub(super) fn cost_object(
         &self,
         spec: AdditionalCost,
@@ -1220,6 +1232,7 @@ impl FundingState<'_> {
                 || additional_costs::legendary_name_match(self, self.actor, r.card))
             && Game::additional_object_matches(
                 spec,
+                self.cost_words(source),
                 self.actor,
                 o,
                 r == source,
@@ -1401,7 +1414,9 @@ impl FundingState<'_> {
                     Some(ZoneReplacementRule::ExileOpposingNontokenCreatureDeathCreateToken(
                         card,
                     )) if token.is_none() && self.printed_abilities_available(id) => {
-                        token = Some(CostMoveCompletion::CreateToken(controller, card));
+                        token = Some(CostMoveCompletion::CreateToken(
+                            replacements::DeathToken::new(provider, card),
+                        ));
                     }
                     _ => {}
                 }
@@ -1574,9 +1589,7 @@ impl FundingState<'_> {
                 Some(CostMoveCompletion::GainLife(player, amount)) => {
                     gains.push((player, u16::from(amount)))
                 }
-                Some(CostMoveCompletion::CreateToken(player, token)) => {
-                    tokens.push((player, token))
-                }
+                Some(CostMoveCompletion::CreateToken(token)) => tokens.push(token),
                 None => {}
             }
         }
@@ -1769,13 +1782,11 @@ impl FundingState<'_> {
         object.summoning_sick = false;
         object.tapped = false;
         object.damage = 0;
-        object.damaged_this_turn = false;
-        object.damage_dealt_this_turn = DamageDealtThisTurn::None;
-        object.targeted_this_turn_by = 0;
-        object.exerted_this_turn = false;
+        object.turn_history = ObjectTurnHistory::EMPTY;
         object.incarnation_history = IncarnationHistory::EMPTY;
         object.deathtouch_since_sba = false;
         object.gained_keywords = Keywords::NONE;
+        object.text_changes = Default::default();
         object.used_abilities = 0;
         object.loyalty_usage = LoyaltyUsage::UNUSED;
         object.flashback = false;
@@ -3157,7 +3168,7 @@ impl FundingState<'_> {
                             world,
                             spec,
                             c.actor,
-                            c.source,
+                            (c.source, c.words),
                             world.reference(resource.id),
                             additional_costs::CandidatePurpose::FundingPreview,
                         )
@@ -3891,6 +3902,7 @@ impl Game {
         let mut world = FundingState::from_game(self, &goal);
         world.set_purpose(purpose);
         let mana_closed = world.cast_costs.as_ref().is_some_and(|c| c.mana_closed);
+        let additional = (!matches!(spec.kind, EffectChoiceKind::MillCards(_))).then_some(spec);
         world.install_cost_context(Some(Box::new(CostContext {
             delve_selected: false,
             tap_payment_used: 0,
@@ -3898,6 +3910,7 @@ impl Game {
             actor: goal.actor,
             life_cost_kind: goal.activation_life_cost_kind(),
             source: *source,
+            words: self.announced_cost_words(*source),
             source_tap_reserved: goal.reserves_source_tap(*source),
             activation_sacrifice_x: false,
             source_counter_reservation: Counters::default(),
@@ -3907,7 +3920,7 @@ impl Game {
                 .chain(CastCostClause::activation_mill(
                     definition.activation(*ability).cost,
                 ))
-                .chain(std::iter::once(CastCostClause::Additional))
+                .chain(additional.map(|_| CastCostClause::Additional))
                 .map(|clause| CastCostRow {
                     clause,
                     paid: false,
@@ -3916,7 +3929,7 @@ impl Game {
             active: None,
             casualty: Default::default(),
             conspire: Default::default(),
-            additional: Some(spec),
+            additional,
             additional_life: false,
             forage: None,
             origin_forage: None,
@@ -4142,7 +4155,7 @@ impl Game {
                             &query,
                             spec,
                             a.item.controller,
-                            source,
+                            (source, a.item.words()),
                             object,
                             additional_costs::CandidatePurpose::Announcement,
                         )
@@ -4863,6 +4876,7 @@ impl Game {
                         generic: attempt.generic,
                     }),
                     source,
+                    words: self.announced_cost_words(source),
                     source_tap_reserved: false,
                     activation_sacrifice_x: false,
                     source_counter_reservation: Counters::default(),
@@ -4927,6 +4941,7 @@ impl Game {
             actor: goal.actor,
             life_cost_kind: goal.life_cost_kind(purpose),
             source,
+            words: self.announced_cost_words(source),
             source_tap_reserved: goal.reserves_source_tap(source),
             activation_sacrifice_x: false,
             source_counter_reservation: Counters::default(),

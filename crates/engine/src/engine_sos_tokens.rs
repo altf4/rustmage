@@ -15,8 +15,9 @@ impl Game {
                     .capacity("source counter transfer quantity exhausted");
             counters.add(kind, count);
         }
-        self.stage_token_creation(
+        self.stage_described_tokens(
             item.controller,
+            item.words(),
             token,
             u128::from(amount),
             false,
@@ -33,8 +34,9 @@ impl Game {
     ) {
         let amount_counters = u64::try_from(self.item_amount(counters, item))
             .capacity("created token counter quantity exhausted");
-        self.stage_token_creation(
+        self.stage_described_tokens(
             item.controller,
+            item.words(),
             token,
             u128::from(amount),
             false,

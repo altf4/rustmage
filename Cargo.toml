@@ -669,6 +669,14 @@ name = "m14_complete_games"
 path = "tests/m14_complete_games.rs"
 
 [[test]]
+name = "dgm_scenarios"
+path = "tests/suite_dgm_scenarios.rs"
+
+[[test]]
+name = "dgm_complete_games"
+path = "tests/dgm_complete_games.rs"
+
+[[test]]
 name = "bng_scenarios"
 path = "tests/suite_bng_scenarios.rs"
 

@@ -61,7 +61,7 @@ impl Game {
                 row.recipient,
                 &readiness,
             ) || !query.self_grant_available(row.recipient, row.timestamp)
-                || !self.activation_guard_available(rules.guard, card, actor)
+                || !self.activation_guard_in_text(rules.guard, card, actor, TextChanges::default())
                 || !Self::object_activation_available_with_kinds(
                     self,
                     card,
@@ -89,6 +89,7 @@ impl Game {
                             card,
                             row.granting_card,
                             ability,
+                            packet.words(),
                             |production| {
                                 self.mana_packet_fundable(&packet, counters.clone(), production)
                                     && emit(Action::AnnounceSelfGrantedMana {
@@ -152,6 +153,10 @@ impl Game {
         let actor = self.state.objects[source.card as usize].controller;
         let mut item = self.activation_packet(actor, source.card, ability);
         item.set_source_definition(row.granting_card);
+        item.source
+            .as_mut()
+            .or_rollback("granted activation source")
+            .text_changes = TextChanges::default();
         item.source_ability_origin = Some(row.timestamp);
         item.self_granted_activation = Some(Box::new(SelfGrantedActivationContext {
             grant_timestamp: row.timestamp,

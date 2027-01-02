@@ -43,7 +43,7 @@ pub(super) enum DiscardAfter {
     RememberActualCards,
     RememberActualControllers,
     RememberKinds,
-    RememberPaidManaValue,
+    RememberManaValue,
     RememberSharedKinds,
     RememberOne(Player),
     ReflexiveManaValue {
@@ -792,7 +792,7 @@ impl Game {
         events: &[ZoneChange],
     ) {
         match after {
-            Some(DiscardAfter::RememberPaidManaValue) => {
+            Some(DiscardAfter::RememberManaValue) => {
                 let mana_value = legality_work::rows(events)
                     .iter()
                     .filter(|event| self.discarded_card_kinds(event).is_some())

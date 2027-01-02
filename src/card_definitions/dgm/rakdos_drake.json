@@ -1,0 +1,64 @@
+{
+  "name": "Rakdos Drake",
+  "catalogue_id": 20041,
+  "oracle_id": "0715167b-00b1-45a4-94a0-60d4097a1428",
+  "facts_sha256": "959626fe80295325c1f4b6d53e40efb6c0b26d18547a219d9353a3034e472577",
+  "physical_metadata_sha256": "64a62a16dddbfda2964799cef82113e273b7e087c7b1ffc2085dd5f21669a04f",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/r/RakdosDrake.java",
+  "java_sha256": "e74ac0f7c87edb1918a1b1a898504fdc940d068f76fb5b4d5f4d7d36004621b2",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/FlyingAbility.java",
+      "sha256": "09562a8c8f00bf210252fa0449f9e729404937cfabd5d3664527ddc6e10b8ecb"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/UnleashAbility.java",
+      "sha256": "eaa0eefa99795f8bb7d5988ca97d8a04ee98e35cd18fa1718165deee5ee3dd2a"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/rules",
+  "scryfall_reference": {
+    "scryfall_id": "b9c1bfd7-b8b2-4db7-9ea7-a2d643a83589",
+    "set": "dgm",
+    "collector_number": "28",
+    "uri": "https://scryfall.com/card/dgm/28/rakdos-drake?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/b9c1bfd7-b8b2-4db7-9ea7-a2d643a83589",
+    "type_line": "Creature — Drake",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+    "oracle_text_sha256": "181471c60c2f3110483581ffec69449e4c855cf3af0bfbabb9477e2a4b1e2ecb"
+  },
+  "complete": true,
+  "rules_tests": [
+    "dgm_mono_guilds_cards::both_krasis_triggers_recheck_after_renegade_grows_the_other_creatures",
+    "dgm_mono_guilds_cards::drake_can_block_a_flier_only_while_it_has_no_plus_one_counters"
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "name": "Tear",
+  "catalogue_id": 20083,
+  "oracle_id": "9842734c-1eac-4509-a731-4c22017ae586",
+  "facts_sha256": "65b82aa4557c9706e82a7439cc70e618d0349a2924e8ce8e3e6a13b9231a0196",
+  "physical_metadata_sha256": "20111b0c80d6bec52855a90b91fb37180f941e50ed019e33298ea99389f2e087",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/w/WearTear.java",
+  "java_sha256": "edd471355234317f097e4cbee62a60584daec97dc80f04887a8ecd9c160821bd",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DestroyTargetEffect.java",
+      "sha256": "50e593333c49c56802fa00b28691f01008a2212154c08cc120560dc6a655fe00"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/SplitCard.java",
+      "sha256": "c3ef91c49ed0a4c64334851d2a5f1ed3eb3e60b1d4aab43c17fe1b01a82bd3c1"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SpellAbilityType.java",
+      "sha256": "d1c1d311389b1c51a17edd80f893bb4e4ecf72b1c5ef6cd3b547d58d3679b8ef"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/Target.java",
+      "sha256": "bfa4bcb195f5bc43a53e61baf312f392c782fd177d36c4b232e4146156a6b916"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetArtifactPermanent.java",
+      "sha256": "7cbfb4763fc203a4f36b4b779bad8102d058066579a47e323b1ba1dc02153d53"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetEnchantmentPermanent.java",
+      "sha256": "25825f6881ec923b5ecf330ff5d0c79a60e8e305cd5f6d7e08920f16924dbbae"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/rules",
+  "scryfall_reference": {
+    "scryfall_id": "d169a3b2-18ae-4414-98ef-d879676fdcc0",
+    "set": "dgm",
+    "collector_number": "135",
+    "uri": "https://scryfall.com/card/dgm/135/wear-tear?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/d169a3b2-18ae-4414-98ef-d879676fdcc0",
+    "type_line": "Instant",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Adgm+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
+    "oracle_text_sha256": "ee91fff1399b88c25872bd9a994f56a615c55e18451493e4337561d2e761a560"
+  },
+  "complete": true,
+  "oracle_face": {
+    "oracle_id": "9842734c-1eac-4509-a731-4c22017ae586",
+    "index": 1,
+    "sha256": "f0c492ba630a9a2d545b2ad4cd918953b2f1a9688cbaaa7874d8274d46506143"
+  },
+  "rules_tests": [
+    "dgm_split_effects_cards::wear_and_tear_destroy_separate_types_and_a_single_shielded_dual_type_twice",
+    "dgm_split_effects_cards::wear_and_tear_reject_reversed_roles"
+  ]
+}

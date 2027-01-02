@@ -302,6 +302,11 @@ impl Game {
                 filters
                     .iter()
                     .any(|&filter| {
+                        let filter = BattlefieldFilter {
+                            subtype: filter.subtype.map(|name| item.words().subtype(name)),
+                            without: item.words().keywords(filter.without),
+                            ..filter
+                        };
                         if filter.without == Keywords::NONE {
                             self.battlefield_filter_matches(filter, item.controller, id)
                         } else {
@@ -764,8 +769,11 @@ impl Game {
                 if !ids.is_empty() {
                     self.grant_temporary_ability_to(item, ability, &ids);
                 }
-                for id in ids {
-                    self.state.objects[id as usize].growth += stats;
+                // A trigger alone can leave the entire object table shared across forks.
+                if stats != Stats::default() {
+                    for id in ids {
+                        self.state.objects[id as usize].growth += stats;
+                    }
                 }
             }
             RemoveKeywords(keywords) => {
@@ -899,6 +907,7 @@ impl Game {
             }
             Regenerate => self.grant_regeneration_to(item, ids),
             Destroy | Exile => self.move_battlefield_ids(ids, effect == Exile),
+            ExileAndRemember => self.exile_cards_remember(&ids),
             ReturnToHand | ReturnToHandBelowSacrificedToughness => {
                 self.return_battlefield_ids(&ids, None);
             }

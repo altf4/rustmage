@@ -425,10 +425,16 @@ impl Game {
                 .any(|name| emit(EntryChoiceValue::CardName(name))),
             kind @ (EntryChoiceKind::NonlandCardName
             | EntryChoiceKind::NonbasicCardName
-            | EntryChoiceKind::NonartifactNonlandCardName) => crate::CardName::all()
-                .map(EntryChoiceValue::CardName)
-                .filter(|&value| kind.matches(value))
-                .any(emit),
+            | EntryChoiceKind::NonartifactNonlandCardName
+            | EntryChoiceKind::NoncreatureNonlandCardName) => {
+                if let Some(&Action::ChooseEntryValue { value }) = proposed {
+                    return kind.matches(value) && emit(value);
+                }
+                crate::CardName::all()
+                    .map(EntryChoiceValue::CardName)
+                    .filter(|&value| kind.matches(value))
+                    .any(emit)
+            }
             EntryChoiceKind::ArtifactCardName => {
                 if let Some(&Action::ChooseEntryValue { value }) = proposed {
                     return EntryChoiceKind::ArtifactCardName.matches(value) && emit(value);

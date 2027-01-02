@@ -12,6 +12,13 @@ use defender_requirements::{SpecificAttackRoutes, maximum_specific_attack_matchi
 #[derive(Default)]
 pub(super) struct StaticCombatRequirements {
     controlled: [usize; 2],
+    // Per-incarnation declarations and goads are independent of the
+    // recipient's printed abilities. Count each row once for this visit.
+    individual: linear::IdMap<usize>,
+    against_player: linear::IdMap<usize>,
+    combat_locks: linear::IdSet,
+    attack_locks: linear::IdSet,
+    pub(super) aura_protection: linear::IdMap<u8>,
     attached: linear::IdMap<usize>,
     attached_blocks: linear::IdMap<usize>,
     attached_lures: linear::IdMap<usize>,
@@ -19,6 +26,8 @@ pub(super) struct StaticCombatRequirements {
     defending_creatures: Vec<CardId>,
     company: linear::IdSet,
     needs_company: [bool; 2],
+    pub(super) only_alone: linear::IdSet,
+    has_only_alone: [bool; 2],
     required_types: [std::collections::BTreeSet<&'static str>; 2],
     needs_enchantment: linear::IdSet,
     defender_qualifies: [bool; 2],
@@ -44,6 +53,53 @@ impl StaticCombatRequirements {
         use ability_world::CharacteristicWorld;
         let mut rules = Self::default();
         let mut wanted_lands = 0u8;
+        let mut aura_controllers = [false; 2];
+        if let Some(combat) = &game.state.combat_rules {
+            for &object in &combat.must_attack_this_combat {
+                *rules.individual.entry(linear::identity(Some(object))) += 1;
+            }
+            for row in &combat.creature_requirements {
+                if row.require_attack {
+                    *rules.individual.entry(linear::identity(Some(row.blocker))) += 1;
+                }
+            }
+        }
+        if let Some(roles) = &game.state.roles {
+            for row in &roles.source_linked_effects {
+                use SourceLinkedEffectKind as Kind;
+                let key = linear::identity(Some(row.recipient));
+                // Keep attack-only restrictions separate so the same
+                // recipient remains eligible to block. Validate both ends
+                // of a link before sharing it across declaration probes.
+                let locks = match row.kind {
+                    Kind::ControlAndCombatLockWhileControlled
+                    | Kind::ControlWithoutAbilitiesOrCombat
+                    | Kind::CombatLockWhileSourceControlled
+                    | Kind::CombatLockUntilCleanup
+                    | Kind::CombatLockUntilNextTurn => Some(&mut rules.combat_locks),
+                    Kind::AttackLockUntilNextTurn | Kind::AttackLockUntilCleanup => {
+                        Some(&mut rules.attack_locks)
+                    }
+                    _ => None,
+                };
+                if let Some(locks) = locks {
+                    if source_linked_effects::active(game, row) {
+                        locks.insert(key);
+                        rules.cannot_attack_now.insert(row.recipient.card);
+                    }
+                    continue;
+                }
+                if row.kind == SourceLinkedEffectKind::Goad {
+                    *rules.individual.entry(key) += 1;
+                }
+                let actor = game.state.objects[row.recipient.card as usize].controller;
+                if requires_attack_against_player(row, actor)
+                    && source_linked_effects::active(game, row)
+                {
+                    *rules.against_player.entry(key) += 1;
+                }
+            }
+        }
         let extra_turn = game
             .state
             .turn_schedule
@@ -67,6 +123,7 @@ impl StaticCombatRequirements {
                     matches!(
                         f,
                         F::ControlledCreaturesAttackEachCombat
+                            | F::AuraEnchantedCantAttackController
                             | F::ControlledAttackWithoutDefender
                             | F::ControlledModifiedAttackWithoutDefender
                             | F::ControlledSubtypeAttacksEachCombat(_)
@@ -77,6 +134,7 @@ impl StaticCombatRequirements {
                             | F::MustBeBlockedByEachDefenderOrNone
                             | F::AttachedCreatureCantAttackAlone
                             | F::CantAttackAlone
+                            | F::CanAttackOnlyAlone
                             | F::AttackRequiresDefenderEnchantment
                             | F::AttackRequiresDefenderLandType(_)
                             | F::CannotAttackDuringExtraTurns
@@ -87,6 +145,9 @@ impl StaticCombatRequirements {
                         continue;
                     }
                     match *fragment {
+                        F::AuraEnchantedCantAttackController => {
+                            aura_controllers[controller] = true;
+                        }
                         F::ControlledAttackWithoutDefender => {
                             rules.defender_permission[controller] = true;
                         }
@@ -101,7 +162,7 @@ impl StaticCombatRequirements {
                             rules.needs_enchantment.insert(provider);
                         }
                         F::AttackRequiresDefenderLandType(kind) => {
-                            let bit = 1u8 << kind.index();
+                            let bit = 1u8 << object.text_changes.land_type(kind).index();
                             *rules.required_land_types.entry(u128::from(provider)) |= bit;
                             wanted_lands |= bit;
                         }
@@ -109,6 +170,10 @@ impl StaticCombatRequirements {
                             if extra_turn {
                                 rules.cannot_attack_now.insert(provider);
                             }
+                        }
+                        F::CanAttackOnlyAlone => {
+                            rules.only_alone.insert(provider);
+                            rules.has_only_alone[controller] = true;
                         }
                         F::CantAttackAlone => {
                             rules.company.insert(provider);
@@ -155,6 +220,13 @@ impl StaticCombatRequirements {
                         }
                         _ => unreachable!(),
                     }
+                }
+            }
+        }
+        if let Some(combat) = &game.state.combat_rules {
+            for &reference in legality_work::rows(&combat.cannot_attack_this_combat) {
+                if game.object_ref(reference.card) == reference {
+                    rules.cannot_attack_now.insert(reference.card);
                 }
             }
         }
@@ -222,6 +294,36 @@ impl StaticCombatRequirements {
                     let bit = 1u8 << kind.index();
                     if wanted_lands & !*found & bit != 0 && game.has_subtype(id, kind.name()) {
                         *found |= bit;
+                    }
+                }
+            }
+        }
+        // Only Auras controlled by a player with a live restriction
+        // protect that player and their planeswalkers. Keep the full
+        // reference so a re-entered creature cannot inherit the edge.
+        if aura_controllers != [false; 2] {
+            // Every creature the opponent enchants loses the same player
+            // and walker routes. A Battle can still supply a legal attack.
+            let actor = game.state.active;
+            let has_battle = std::cell::LazyCell::new(|| game.attackable_battles(actor).len() != 0);
+            for &id in legality_work::rows(&game.state.attachment_sources) {
+                let aura = &game.state.objects[id as usize];
+                let seat = aura.controller.index();
+                if aura_controllers[seat]
+                    && aura.zone == Zone::Battlefield
+                    && let Some(enchanted) = aura.attached_to
+                    && query.kinds(id) & crate::cards::ENCHANTMENT_KIND != 0
+                    && game.has_subtype(id, "Aura")
+                {
+                    *rules
+                        .aura_protection
+                        .entry(linear::identity(Some(enchanted))) |= 1 << seat;
+                    if aura.controller == actor.other()
+                        && game.object_ref(enchanted.card) == enchanted
+                        && game.state.objects[enchanted.card as usize].controller == actor
+                        && !*has_battle
+                    {
+                        rules.cannot_attack_now.insert(enchanted.card);
                     }
                 }
             }
@@ -485,8 +587,19 @@ fn attack_tax(fragment: &crate::cards::StaticAbilityFragment) -> Option<(u32, St
 const DEFENDERS: usize = 8;
 const COMBATANTS: usize = 64;
 
+// All routes in a single immutable declaration menu share the same
+// uncommitted alternatives. Paid routes still depend on the proposed pair.
+#[derive(Default)]
+pub(super) struct AttackAlternatives {
+    inventory: std::cell::OnceCell<SpecificAttackInventory>,
+    taxed: std::cell::OnceCell<bool>,
+    defender_requirements: std::cell::OnceCell<usize>,
+    free_score: std::cell::OnceCell<Option<usize>>,
+}
+
 struct SpecificAttackInventory {
     attackers: Vec<CardId>,
+    first_exclusive: usize,
     walkers: Vec<(ObjectRef, bool)>,
     battles: Vec<ObjectRef>,
     complete: bool,
@@ -971,6 +1084,21 @@ impl Game {
             preview.combat_tax_fundable(actor, preview.selected_attack_tax())
         })
     }
+    fn satisfies_required_landwalk(&self, id: CardId) -> bool {
+        let needed = ability_evaluation::flying_attack_restrictions(self).required_landwalk;
+        if needed == 0 {
+            return true;
+        }
+        let words = self.state.objects[id as usize].text_changes;
+        crate::cards::BasicLandType::ALL.into_iter().all(|kind| {
+            needed & (1 << kind.index()) == 0
+                || self.active_rule_fragment(id, |fragment| {
+                    matches!(fragment, crate::cards::StaticAbilityFragment::Landwalk(walk)
+                        if words.land_type(*walk) == kind)
+                })
+        })
+    }
+
     /// Shared eligibility for declaration candidates and mandatory-attack checks.
     /// Selection does not tap an attacker; costs and tapping happen at commit.
     pub(super) fn can_declare_attacker(&self, actor: Player, id: CardId) -> bool {
@@ -996,17 +1124,7 @@ impl Game {
         let rules =
             std::cell::LazyCell::new(|| ability_evaluation::static_combat_requirements(self));
         (!object.summoning_sick || keywords.contains(Keywords::HASTE))
-            && (keywords.contains(Keywords::FLYING)
-                || !ability_evaluation::flying_attack_restrictions(self)
-                    .require_flying_or_islandwalk
-                || self.active_rule_fragment(id, |fragment| {
-                    matches!(
-                        fragment,
-                        crate::cards::StaticAbilityFragment::Landwalk(
-                            crate::cards::BasicLandType::Island
-                        )
-                    )
-                }))
+            && (keywords.contains(Keywords::FLYING) || self.satisfies_required_landwalk(id))
             && (!keywords.contains(Keywords::DEFENDER)
                 || ability_evaluation::ignores_defender(self, id)
                 || rules.defender_permission[actor.index()]
@@ -1018,6 +1136,7 @@ impl Game {
                 let required = &rules.required_types[actor.index()];
                 legality_work::charge(required.len());
                 rules.permits_defender(id, actor.other())
+                    && !(rules.only_alone.contains(id) && rules.company.contains(id))
                     && required.iter().all(|&kind| self.has_subtype(id, kind))
             }
     }
@@ -1091,18 +1210,14 @@ impl Game {
     }
 
     fn player_attack_requirement_count(&self, id: CardId) -> usize {
-        let recipient = self.object_ref(id);
-        self.state.roles.as_ref().map_or(0, |roles| {
-            roles
-                .source_linked_effects
-                .iter()
-                .filter(|row| {
-                    requires_attack_against_player(row, self.state.objects[id as usize].controller)
-                        && row.recipient == recipient
-                        && source_linked_effects::active(self, row)
-                })
-                .count()
-        })
+        if self.state.roles.is_none() {
+            return 0;
+        }
+        ability_evaluation::static_combat_requirements(self)
+            .against_player
+            .get(linear::identity(Some(self.object_ref(id))))
+            .copied()
+            .unwrap_or(0)
     }
 
     fn attack_requirement_count<const LIMIT: usize>(&self, id: CardId) -> usize {
@@ -1124,36 +1239,18 @@ impl Game {
                     rules.require_opposing_attack_until_next_turn[controller.other().index()],
                 )
                 .saturating_add(this_turn)
-                .saturating_add(
-                    rules
-                        .must_attack_this_combat
-                        .iter()
-                        .filter(|&&object| object == recipient)
-                        .take(LIMIT)
-                        .count(),
-                )
-                .saturating_add(
-                    rules
-                        .creature_requirements
-                        .iter()
-                        .filter(|row| row.require_attack && row.blocker == recipient)
-                        .take(LIMIT)
-                        .count(),
-                )
                 .min(LIMIT)
         });
-        // Each distinct goader also requires an attack on any legal defender.
-        let goads = self.state.roles.as_ref().map_or(0, |roles| {
-            roles
-                .source_linked_effects
-                .iter()
-                .filter(|row| {
-                    row.kind == SourceLinkedEffectKind::Goad && row.recipient == recipient
-                })
-                .take(LIMIT - this_combat)
-                .count()
-        });
-        let this_combat = this_combat + goads;
+        let individual = if self.state.roles.is_some() || self.state.combat_rules.is_some() {
+            ability_evaluation::static_combat_requirements(self)
+                .individual
+                .get(linear::identity(Some(recipient)))
+                .copied()
+                .unwrap_or(0)
+        } else {
+            0
+        };
+        let this_combat = this_combat.saturating_add(individual).min(LIMIT);
         if this_combat == LIMIT {
             return this_combat;
         }
@@ -1226,41 +1323,8 @@ impl Game {
         {
             return false;
         }
-        let self_limit = |fragment: &crate::cards::StaticAbilityFragment| {
-            matches!(
-                fragment,
-                crate::cards::StaticAbilityFragment::SourcePlaneswalkerAttackLimit
-            )
-        };
-        if object.card.static_fragments().any(self_limit)
-            && self.continuous_fragment_available(walker.card, self_limit)
-        {
-            return true;
-        }
-        let view = self.object_view(walker.card);
-        self.state.static_sources.iter().copied().any(|provider| {
-            let giver = &self.state.objects[provider as usize];
-            giver.zone == Zone::Battlefield
-                && giver.controller == object.controller
-                && giver.card.static_fragments().any(|f| {
-                    matches!(
-                        f,
-                        crate::cards::StaticAbilityFragment::ControlledPlaneswalkerAttackLimit
-                    )
-                })
-                && view.static_grant_available(
-                    self.object_ref(provider),
-                    giver.card,
-                    ability_evaluation::GrantedStaticRule::PlaneswalkerAttackLimit,
-                )
-        })
-    }
-    pub(super) fn attack_slot_free(&self, defender: ObjectRef, except: Option<CardId>) -> bool {
-        !self.planeswalker_attack_limited(defender)
-            || !self.state.selected_attackers.iter().any(|attack| {
-                Some(attack.card) != except
-                    && attack.defender == Some(CombatDefender::Planeswalker(defender))
-            })
+        self.characteristic_query()
+            .walker_has_attack_limit(walker.card)
     }
     fn attack_requirement_sources(&self, mut all: bool) -> impl Iterator<Item = CardId> + '_ {
         use crate::cards::StaticAbilityFragment as F;
@@ -1368,11 +1432,34 @@ impl Game {
             .company
             .contains(id)
     }
+    fn has_exclusive_attacker(&self, player: Player) -> bool {
+        ability_evaluation::static_combat_requirements(self).has_only_alone[player.index()]
+    }
+    // The bounded route matcher can score a singleton separately from
+    // the best simultaneous assignment, including limited defenders.
+    fn requires_attack_route_matching(&self, actor: Player) -> bool {
+        self.has_exclusive_attacker(actor)
+            || self
+                .active_planeswalker_attack_requirements()
+                .next()
+                .is_some()
+    }
     pub(super) fn has_combat_company_rule(&self, player: Player) -> bool {
-        ability_evaluation::static_combat_requirements(self).needs_company[player.index()]
+        let rules = ability_evaluation::static_combat_requirements(self);
+        rules.needs_company[player.index()] || rules.has_only_alone[player.index()]
     }
     pub(super) fn attack_declaration_has_company(&self, attacks: &[Attacker]) -> bool {
-        !matches!(attacks, [sole] if self.attack_requires_company(sole.card))
+        match attacks {
+            [] => true,
+            [sole] => !self.attack_requires_company(sole.card),
+            _ => {
+                let rules = ability_evaluation::static_combat_requirements(self);
+                rules.only_alone.len() == 0
+                    || !legality_work::rows(attacks)
+                        .iter()
+                        .any(|row| rules.only_alone.contains(row.card))
+            }
+        }
     }
     pub(super) fn defender_attack_requirements(&self, actor: Player) -> usize {
         use crate::cards::StaticAbilityFragment;
@@ -1413,18 +1500,45 @@ impl Game {
         })
     }
 
+    // Walk the protector table once. A scan of the table per candidate
+    // would make a battlefield with many Sieges quadratic.
+    pub(super) fn attackable_battles(&self, actor: Player) -> linear::IdSet {
+        let mut ids = linear::IdSet::default();
+        if let Some(rows) = &self.state.battle_protectors {
+            for &(battle, protector) in legality_work::rows(rows) {
+                if protector == actor.other()
+                    && self.on_battlefield(battle.card)
+                    && self.object_ref(battle.card) == battle
+                    && self.current_kinds(battle.card) & BATTLE_KIND != 0
+                {
+                    ids.insert(battle.card);
+                }
+            }
+        }
+        ids
+    }
+
+    pub(super) fn selected_planeswalkers(attacks: &[Attacker]) -> linear::IdSet {
+        let mut occupied = linear::IdSet::default();
+        for attack in legality_work::rows(attacks) {
+            if let Some(CombatDefender::Planeswalker(walker)) = attack.defender {
+                occupied.insert(linear::identity(Some(walker)));
+            }
+        }
+        occupied
+    }
+
     fn specific_attack_inventory(
         &self,
         actor: Player,
-        excluded_attackers: &[bool],
+        prefix: &[Attacker],
     ) -> SpecificAttackInventory {
         use ability_world::CharacteristicWorld;
-        let eligible = |id: CardId| {
-            !excluded_attackers
-                .get(id as usize)
-                .copied()
-                .unwrap_or(false)
-        };
+        let mut excluded = linear::IdSet::default();
+        for attack in legality_work::rows(prefix) {
+            excluded.insert(attack.card);
+        }
+        let eligible = |id: CardId| !excluded.contains(id);
         let mut required_attackers = linear::IdSet::default();
         let mut required_walkers = linear::IdSet::default();
         for row in self
@@ -1434,10 +1548,28 @@ impl Game {
             required_attackers.insert(linear::identity(Some(row.attacker)));
             required_walkers.insert(linear::identity(Some(row.defender)));
         }
-        let mut preferred_attackers = Vec::new();
-        let mut other_attackers = Vec::new();
-        let mut preferred_defenders = Vec::new();
-        let mut other_defenders = Vec::new();
+        // Preserve required alternatives ahead of optional creatures on an
+        // oversized board. A lone attacker cannot add a required teammate.
+        if self.has_exclusive_attacker(actor) {
+            for id in self
+                .attack_requirement_sources(false)
+                .filter(|&id| eligible(id))
+            {
+                required_attackers.insert(linear::identity(Some(self.object_ref(id))));
+            }
+        }
+        // A creature that attacks only alone competes for the best single
+        // score, never for a slot in a simultaneous assignment. Bound each
+        // search separately so neither kind can crowd the other out.
+        let mut preferred_attackers = [Vec::new(), Vec::new()];
+        let mut other_attackers = [Vec::new(), Vec::new()];
+        let mut required = Vec::new();
+        let mut optional = Vec::new();
+        let mut battles = Vec::new();
+        let attackable = self.attackable_battles(actor);
+        // A full assignment can move existing attackers. An extension
+        // keeps them fixed, so occupied limited slots cannot contribute.
+        let fixed = Self::selected_planeswalkers(prefix);
         let mut overflowed = false;
         let query = self.characteristic_query();
         let restrictions = ability_evaluation::static_combat_requirements(self);
@@ -1452,72 +1584,178 @@ impl Game {
                 && !object.tapped
                 && kinds & CREATURE_KIND != 0
                 && eligible(id)
-                && restrictions.permits_defender(id, actor.other())
+                // Ineligible creatures cannot spend a slot ahead of a
+                // legal declaration. Check haste and defender exceptions
+                // using the same rules as the declaration itself.
+                && self.can_declare_attacker(actor, id)
             {
-                let candidates = if required_attackers.contains(linear::identity(Some(reference))) {
-                    &mut preferred_attackers
+                let exclusive = usize::from(restrictions.only_alone.contains(id));
+                if required_attackers.contains(linear::identity(Some(reference))) {
+                    preferred_attackers[exclusive].push(id);
                 } else {
-                    &mut other_attackers
-                };
-                push_attack_candidate(candidates, id, &mut overflowed);
+                    other_attackers[exclusive].push(id);
+                }
             }
-            if kinds & BATTLE_KIND != 0 && self.battle_can_be_attacked_by(reference, actor) {
-                push_attack_candidate(
-                    &mut other_defenders,
-                    CombatDefender::Battle(reference),
-                    &mut overflowed,
-                );
+            if attackable.contains(id) {
+                push_attack_candidate(&mut battles, reference, &mut overflowed);
             }
             if kinds & PLANESWALKER_KIND != 0 && object.controller == actor.other() {
-                let candidates = if required_walkers.contains(linear::identity(Some(reference))) {
-                    &mut preferred_defenders
+                let key = linear::identity(Some(reference));
+                if fixed.contains(key) && query.walker_has_attack_limit(id) {
+                    continue;
+                }
+                let candidates = if required_walkers.contains(key) {
+                    &mut required
                 } else {
-                    &mut other_defenders
+                    &mut optional
                 };
-                push_attack_candidate(
-                    candidates,
-                    CombatDefender::Planeswalker(reference),
-                    &mut overflowed,
-                );
+                push_attack_candidate(candidates, reference, &mut overflowed);
             }
         }
-        let complete = !overflowed
-            && preferred_attackers.len() + other_attackers.len() <= COMBATANTS
-            && preferred_defenders.len() + other_defenders.len() <= COMBATANTS;
-        let mut inventory = SpecificAttackInventory {
-            attackers: preferred_attackers
-                .into_iter()
-                .chain(other_attackers)
-                .take(COMBATANTS)
-                .collect(),
-            walkers: Vec::new(),
-            battles: Vec::new(),
-            complete,
-        };
-        for defender in preferred_defenders
+        // Battles and planeswalkers have different protection and taxes.
+        // A full inventory of one cannot displace the other.
+        overflowed |= required.len() + optional.len() > COMBATANTS;
+        let walkers: Vec<_> = required
             .into_iter()
-            .chain(other_defenders)
+            .chain(optional)
             .take(COMBATANTS)
+            .collect();
+        // A restriction on attacks against a player can still leave a
+        // legal Battle or planeswalker. Only creatures with an actual route
+        // may occupy a slot in either bounded search.
+        let player = CombatDefender::Player(actor.other());
+        for candidates in preferred_attackers.iter_mut().chain(&mut other_attackers) {
+            legality_work::charge(candidates.len());
+            candidates.retain(|&id| {
+                self.can_attack_defender(id, player)
+                    || battles
+                        .iter()
+                        .copied()
+                        .map(CombatDefender::Battle)
+                        .chain(walkers.iter().copied().map(CombatDefender::Planeswalker))
+                        .any(|defender| {
+                            legality_work::charge(1);
+                            self.can_attack_defender(id, defender)
+                        })
+            });
+        }
+        // The source inventory deliberately over-approximates subtype-wide
+        // requirements. Rank the actual requirements before limiting either
+        // the suggested choices or the assignment search. The stable radix
+        // order keeps battlefield order within each tied score.
+        if self.has_exclusive_attacker(actor)
+            && preferred_attackers
+                .iter()
+                .any(|rows| rows.len() > combat_menu::CLASSES / 2)
         {
-            match defender {
-                CombatDefender::Battle(reference) => inventory.battles.push(reference),
-                CombatDefender::Planeswalker(reference) => inventory
-                    .walkers
-                    .push((reference, self.planeswalker_attack_limited(reference))),
-                CombatDefender::Player(_) => unreachable!("player is not an inventory row"),
+            let (player_tax, walker_tax) = self.attack_controller_taxes(actor.other());
+            let preference = self.player_attack_preference(actor);
+            // Multiple effects may point to the same walker. A single
+            // attacker can satisfy only one destination's requirements.
+            let mut pairs = linear::IdMap::<usize>::default();
+            let mut best_walker = linear::IdMap::<usize>::default();
+            if walker_tax == 0 {
+                for row in self.active_planeswalker_attack_requirements() {
+                    let card = row.attacker.card;
+                    let defender = row.defender;
+                    if self.object_ref(card) != row.attacker
+                        || self.object_ref(defender.card) != defender
+                        || !self.on_battlefield(defender.card)
+                        || self.state.objects[defender.card as usize].controller != actor.other()
+                        || query.kinds(defender.card) & PLANESWALKER_KIND == 0
+                        || !self.can_attack_defender(card, CombatDefender::Planeswalker(defender))
+                    {
+                        continue;
+                    }
+                    let pair = (u128::from(card) << 64) | u128::from(defender.card);
+                    let score = pairs.entry(pair);
+                    *score += 1;
+                    let best = best_walker.entry(u128::from(card));
+                    *best = (*best).max(*score);
+                }
+            }
+            for preferred in &mut preferred_attackers {
+                if preferred.len() <= combat_menu::CLASSES / 2 {
+                    continue;
+                }
+                let mut scored = Vec::with_capacity(preferred.len());
+                for &card in legality_work::rows(preferred) {
+                    let toward_player = if player_tax == 0 && self.can_attack_defender(card, player)
+                    {
+                        preference + self.player_attack_requirement_count(card)
+                    } else {
+                        0
+                    };
+                    let toward_walker = best_walker.get(u128::from(card)).copied().unwrap_or(0);
+                    let count = self.attack_requirement_count::<{ usize::MAX }>(card)
+                        + toward_player.max(toward_walker);
+                    let free = !self.has_source_attack_cost(card);
+                    scored.push((card, free, count));
+                }
+                linear::order(&mut scored, |&(_, free, count)| {
+                    (u128::from(!free) << 64) | (usize::MAX - count) as u128
+                });
+                for (card, (ranked, ..)) in preferred.iter_mut().zip(scored) {
+                    *card = ranked;
+                }
             }
         }
-        inventory
+        let first_exclusive =
+            (preferred_attackers[0].len() + other_attackers[0].len()).min(COMBATANTS);
+        let mut attackers = Vec::new();
+        for (preferred, others) in preferred_attackers.into_iter().zip(other_attackers) {
+            overflowed |= preferred.len() + others.len() > COMBATANTS;
+            attackers.extend(preferred.into_iter().chain(others).take(COMBATANTS));
+        }
+        SpecificAttackInventory {
+            attackers,
+            first_exclusive,
+            walkers: walkers
+                .into_iter()
+                .map(|r| (r, self.planeswalker_attack_limited(r)))
+                .collect(),
+            battles,
+            complete: !overflowed,
+        }
+    }
+
+    /// Reserve part of the existing suggestion budget for each search.
+    /// The caller still emits in battlefield order. A declaration in
+    /// progress can only add creatures that attack with others.
+    pub(super) fn reserved_attack_candidates(
+        &self,
+        actor: Player,
+        alternatives: &AttackAlternatives,
+        selected: &[bool],
+    ) -> linear::IdSet {
+        let mut reserved = linear::IdSet::default();
+        if self.has_exclusive_attacker(actor) {
+            let inventory = alternatives
+                .inventory
+                .get_or_init(|| self.specific_attack_inventory(actor, &[]));
+            let (group, exclusive) = inventory.attackers.split_at(inventory.first_exclusive);
+            let first = self.state.selected_attackers.is_empty();
+            let slots = if first {
+                combat_menu::CLASSES / 2
+            } else {
+                combat_menu::CLASSES
+            };
+            for candidates in [group, if first { exclusive } else { &[] }] {
+                for &card in candidates
+                    .iter()
+                    .filter(|&&id| !selected[id as usize])
+                    .take(slots)
+                {
+                    reserved.insert(card);
+                }
+            }
+        }
+        reserved
     }
 
     /// Prove a better declaration by adding or reassigning one exact walker
     /// attack. Score every existing route before limiting alternative probes.
-    fn specific_attack_route_improves(
-        &self,
-        actor: Player,
-        chosen: &[Attacker],
-        has_tax: bool,
-    ) -> bool {
+    fn specific_attack_route_improves(&self, actor: Player, chosen: &[Attacker]) -> bool {
         let mut positions = legality_work::table(None, self.state.objects.len());
         let mut occupied = linear::IdSet::default();
         let mut player_attacks = 0u32;
@@ -1571,8 +1809,14 @@ impl Game {
             }
             *weight += 1;
         }
+        let exclusive = ability_evaluation::static_combat_requirements(self);
+        let locked = matches!(chosen, [sole] if exclusive.only_alone.contains(sole.card));
         let chosen_tax = std::cell::OnceCell::new();
-        let mut alternative = has_tax.then(|| legality_work::rows(chosen).to_vec());
+        // A free declaration can have a priced alternative. Check every
+        // potential tax source before considering a new route compulsory.
+        let mut alternative = self
+            .has_attack_tax_provider()
+            .then(|| legality_work::rows(chosen).to_vec());
         legality_work::charge(candidates.len());
         candidates
             .into_iter()
@@ -1609,6 +1853,9 @@ impl Game {
                     || occupied.contains(linear::identity(Some(walker)))
                         && self.planeswalker_attack_limited(walker)
                     || chosen.is_empty() && self.attack_requires_company(card)
+                    || position.is_none()
+                        && !chosen.is_empty()
+                        && (locked || exclusive.only_alone.contains(card))
                     || !self.can_declare_attacker(actor, card)
                     || !self.can_attack_defender(card, defender)
                 {
@@ -1700,9 +1947,16 @@ impl Game {
         let player_preference = self.player_attack_preference(actor);
         let mut specific = std::collections::BTreeMap::<ObjectRef, _>::new();
         let mut slots = std::collections::BTreeMap::new();
+        let candidates = inventory.map_or(&[][..], |rows| {
+            if fixed.is_empty() {
+                rows.attackers.as_slice()
+            } else {
+                &rows.attackers[..rows.first_exclusive]
+            }
+        });
         if let Some(inventory) = inventory {
             slots.extend(inventory.walkers.iter().copied());
-            let candidates = linear::IdSet::cards(&inventory.attackers);
+            let candidates = linear::IdSet::cards(candidates);
             for row in self.active_planeswalker_attack_requirements() {
                 if candidates.contains(u128::from(row.attacker.card))
                     && self.object_ref(row.attacker.card) == row.attacker
@@ -1731,11 +1985,7 @@ impl Game {
             .into_iter()
             .flatten()
             .chain(all_controlled)
-            .chain(
-                inventory
-                    .into_iter()
-                    .flat_map(|rows| rows.attackers.iter().copied()),
-            )
+            .chain(candidates.iter().copied())
             .filter_map(|id| {
                 let count = self.attack_requirement_count::<{ usize::MAX }>(id);
                 let player_count = self.player_attack_requirement_count(id);
@@ -1754,7 +2004,10 @@ impl Game {
         let fixed_score = self.attack_requirement_score(actor, fixed);
         let fixed_defender =
             defender_requirements * usize::from(Self::attacks_player_or_planeswalker(fixed));
-        if eligible.peek().is_none() {
+        let restrictions = ability_evaluation::static_combat_requirements(self);
+        if matches!(fixed, [sole] if restrictions.only_alone.contains(sole.card))
+            || eligible.peek().is_none()
+        {
             return self
                 .attack_declaration_has_company(fixed)
                 .then_some(fixed_score + fixed_defender);
@@ -1785,8 +2038,8 @@ impl Game {
                 (walkers, battles)
             });
         let (player_cost, walker_cost) = self.attack_controller_taxes(actor.other());
-        if let Some(inventory) = inventory {
-            legality_work::product(inventory.attackers.len(), walkers.len() + battles.len());
+        if inventory.is_some() {
+            legality_work::product(candidates.len(), walkers.len() + battles.len());
             let qualifying_bonus = defender_requirements - fixed_defender;
             let mut routes = Vec::new();
             let player = CombatDefender::Player(actor.other());
@@ -1852,6 +2105,7 @@ impl Game {
                     independent,
                     shared: shared_routes,
                     alone,
+                    only_alone: restrictions.only_alone.contains(id),
                 });
             }
             return maximum_specific_attack_matching(
@@ -2012,6 +2266,7 @@ impl Game {
         actor: Player,
         card: CardId,
         defender: CombatDefender,
+        alternatives: &AttackAlternatives,
     ) -> bool {
         let mut chosen = self.state.selected_attackers.clone();
         chosen.push(Attacker {
@@ -2020,13 +2275,16 @@ impl Game {
             blocked: false,
         });
         let company = self.attack_declaration_has_company(&chosen);
+        let exclusive = ability_evaluation::static_combat_requirements(self);
+        // A lone attacker needing company can add a companion. An exclusive
+        // attacker cannot repair an invalid selection by adding more attackers.
+        if !company && (chosen.len() > 1 || exclusive.only_alone.contains(card)) {
+            return false;
+        }
         let source_tax = legality_work::rows(&chosen)
             .iter()
             .any(|attack| self.has_source_attack_cost(attack.card));
-        let specific = self
-            .active_planeswalker_attack_requirements()
-            .next()
-            .is_some();
+        let specific = self.requires_attack_route_matching(actor);
         let taxed_company = !company && self.has_source_declaration_tax(actor);
         if !specific && !taxed_company && !self.bounded_attack_assignment(actor) {
             // Switching this creature to an untaxed, legal attack on
@@ -2062,16 +2320,45 @@ impl Game {
                     probe == COMBATANTS || self.can_declare_attacker(actor, i as CardId)
                 });
         }
-        let taxed = self.has_attack_tax_provider();
-        let inventory =
-            (specific || taxed_company).then(|| self.specific_attack_inventory(actor, &[]));
-        if inventory.as_ref().is_some_and(|rows| !rows.complete) {
+        let taxed = *alternatives
+            .taxed
+            .get_or_init(|| self.has_attack_tax_provider());
+        let inventory = (specific || taxed_company).then(|| {
+            alternatives
+                .inventory
+                .get_or_init(|| self.specific_attack_inventory(actor, &[]))
+        });
+        let partial = inventory.is_some_and(|rows| !rows.complete);
+        let defender_requirements = *alternatives
+            .defender_requirements
+            .get_or_init(|| self.defender_attack_requirements(actor));
+        let free_score = || {
+            *alternatives.free_score.get_or_init(|| {
+                self.maximum_attack_requirements(
+                    actor,
+                    &[],
+                    false,
+                    true,
+                    defender_requirements,
+                    inventory,
+                )
+            })
+        };
+        if exclusive.only_alone.contains(card) && (!taxed || partial) {
+            // A singleton is already the whole declaration. Score the
+            // exact proposed route even if a bounded search omitted it.
+            let submitted = self.attack_requirement_score(actor, &chosen)
+                + defender_requirements
+                    * usize::from(Self::attacks_player_or_planeswalker(&chosen));
+            return (!taxed || self.attackers_fundable(actor, &chosen))
+                && free_score().is_none_or(|best| best <= submitted);
+        }
+        if partial {
             // The bounded alternatives cannot disprove an extension of
             // this partial declaration. Finish still checks its full score,
             // company and payment after the player's other selections.
             return !taxed || !company || self.attackers_fundable(actor, &chosen);
         }
-        let defender_requirements = self.defender_attack_requirements(actor);
         if !taxed
             && company
             && defender_requirements == 0
@@ -2087,21 +2374,24 @@ impl Game {
         {
             return true;
         }
-        let declarable_score = |chosen: &[Attacker], extending| {
+        let declarable_score = |chosen: &[Attacker], extending: bool| {
+            if !extending && !taxed && specific {
+                return free_score();
+            }
             self.maximum_attack_requirements(
                 actor,
                 chosen,
                 extending,
                 true,
                 defender_requirements,
-                inventory.as_ref(),
+                inventory,
             )
         };
         if taxed && !company {
             // Company needs one other legal attacker. An exact requirement
             // can make both the companion's identity and their defender matter.
             let mut routes = vec![CombatDefender::Player(actor.other())];
-            if let Some(inventory) = &inventory {
+            if let Some(inventory) = inventory {
                 routes.extend(
                     inventory
                         .battles
@@ -2113,13 +2403,12 @@ impl Game {
                     let route = CombatDefender::Planeswalker(walker);
                     (defender != route || !limited).then_some(route)
                 }));
-                legality_work::product(inventory.attackers.len(), routes.len());
+                legality_work::product(inventory.first_exclusive, routes.len());
                 let (player_cost, walker_cost) = self.attack_controller_taxes(actor.other());
                 let required_with_free_companion = std::cell::OnceCell::new();
                 // The same pair must satisfy requirements and leave enough
                 // untapped mana sources to pay its actual attack tax.
-                return inventory
-                    .attackers
+                return legality_work::rows(&inventory.attackers[..inventory.first_exclusive])
                     .iter()
                     .copied()
                     .filter(|&other| other != card && self.can_declare_attacker(actor, other))
@@ -2380,12 +2669,24 @@ impl Game {
                     .map(|&(walker, limited)| (CombatDefender::Planeswalker(walker), limited)),
             )
             .collect::<Vec<_>>();
-        legality_work::product(inventory.attackers.len(), routes.len());
+        // A competing free singleton was already scored by maximum(&[]).
+        // A paid singleton can change routes, but cannot add a teammate.
+        let candidates = match chosen {
+            [sole]
+                if ability_evaluation::static_combat_requirements(self)
+                    .only_alone
+                    .contains(sole.card) =>
+            {
+                std::slice::from_ref(&sole.card)
+            }
+            _ => &inventory.attackers[..inventory.first_exclusive],
+        };
+        legality_work::product(candidates.len(), routes.len());
         let mut probes = 0;
         let mut grouped = Vec::new();
         let mut retaining_paid = 1usize;
         let mut allowing_omissions = 1usize;
-        for &card in &inventory.attackers {
+        for &card in candidates {
             let position = positions[card as usize];
             let paid_source = self.has_source_attack_cost(card);
             if position.is_none() && paid_source || !self.can_declare_attacker(actor, card) {
@@ -2485,6 +2786,44 @@ impl Game {
             || !funded_attack_combination(&grouped, focused, true, chosen, &improves)
     }
 
+    // On an oversized board a free attack on the player can vacate a
+    // limited slot for a creature that can only attack a planeswalker.
+    // Preserve every exact defender requirement already satisfied. No
+    // attacker changes its tap, cost, or company in this alternative.
+    fn free_walker_slots<'a>(
+        &self,
+        actor: Player,
+        chosen: &'a [Attacker],
+    ) -> std::borrow::Cow<'a, [Attacker]> {
+        let mut prefix = std::borrow::Cow::Borrowed(chosen);
+        if !legality_work::rows(chosen)
+            .iter()
+            .any(|a| matches!(a.defender, Some(CombatDefender::Planeswalker(_))))
+            || self.attack_controller_taxes(actor.other()).0 != 0
+        {
+            return prefix;
+        }
+        let mut required = linear::IdSet::default();
+        let pair = |card: CardId, walker: CardId| (u128::from(card) << 64) | u128::from(walker);
+        for row in self.active_planeswalker_attack_requirements() {
+            if self.object_ref(row.attacker.card) == row.attacker
+                && self.object_ref(row.defender.card) == row.defender
+            {
+                required.insert(pair(row.attacker.card, row.defender.card));
+            }
+        }
+        let player = CombatDefender::Player(actor.other());
+        for (i, attack) in legality_work::rows(chosen).iter().enumerate() {
+            if let Some(CombatDefender::Planeswalker(walker)) = attack.defender
+                && !required.contains(pair(attack.card, walker.card))
+                && self.can_attack_defender(attack.card, player)
+            {
+                prefix.to_mut()[i].defender = Some(player);
+            }
+        }
+        prefix
+    }
+
     pub(super) fn attack_declaration_complete(&self, actor: Player) -> bool {
         let chosen = &self.state.selected_attackers;
         // Pair legality, uniqueness and defender capacity were checked as
@@ -2504,10 +2843,7 @@ impl Game {
         {
             return self.paid_source_attack_requirements_complete(actor, chosen);
         }
-        let specific = self
-            .active_planeswalker_attack_requirements()
-            .next()
-            .is_some();
+        let specific = self.requires_attack_route_matching(actor);
         let bounded = specific || self.bounded_attack_assignment(actor);
         let company = self.has_combat_company_rule(actor);
         let defender_requirements = self.defender_attack_requirements(actor);
@@ -2593,10 +2929,10 @@ impl Game {
         // When alternatives are incomplete, rely on an all-free alternative
         // or one that extends the exact submitted declaration without a tax.
         // A speculative additional attacker could tap a needed mana source.
-        let has_tax = partial && self.has_attack_tax_provider();
+        let payment_due = partial && self.attack_payment_required();
         let alternative = self.maximum_attack_requirements(
             actor,
-            if has_tax { &[] } else { chosen },
+            if payment_due { &[] } else { chosen },
             false,
             company,
             defender_requirements,
@@ -2608,18 +2944,19 @@ impl Game {
         if !partial {
             return true;
         }
-        if self.specific_attack_route_improves(actor, chosen, has_tax) {
+        if self.specific_attack_route_improves(actor, chosen) {
             return false;
         }
-        if has_tax {
+        if payment_due {
             return true;
         }
         // Already submitted attackers do not consume space in the bounded
         // extension, and their required walkers need not claim priority.
-        let remaining = self.specific_attack_inventory(actor, &selected);
+        let prefix = self.free_walker_slots(actor, chosen);
+        let remaining = self.specific_attack_inventory(actor, &prefix);
         self.maximum_attack_requirements(
             actor,
-            chosen,
+            &prefix,
             true,
             company,
             defender_requirements,
@@ -2666,6 +3003,10 @@ impl Game {
             let rules = self.state.combat_rules.as_ref();
             let keywords = self.keywords(id);
             if keywords.intersects(Keywords::CANT_BLOCK.union(Keywords::DECAYED))
+                || self.counter_count(id, CounterKind::PlusOne) != 0
+                    && self.active_rule_fragment(id, |fragment| {
+                        matches!(fragment, crate::cards::StaticAbilityFragment::Unleash)
+                    })
                 || rules
                     .and_then(|rules| rules.blocker_keywords_prohibited_this_turn)
                     .is_some_and(|prohibited| keywords.intersects(prohibited))
@@ -2678,24 +3019,10 @@ impl Game {
                 return true;
             }
         }
-        self.state.roles.as_ref().is_some_and(|roles| {
-            roles.source_linked_effects.iter().any(|row| {
-                (matches!(
-                    row.kind,
-                    SourceLinkedEffectKind::ControlAndCombatLockWhileControlled
-                        | SourceLinkedEffectKind::ControlWithoutAbilitiesOrCombat
-                        | SourceLinkedEffectKind::CombatLockWhileSourceControlled
-                        | SourceLinkedEffectKind::CombatLockUntilCleanup
-                        | SourceLinkedEffectKind::CombatLockUntilNextTurn
-                ) || (attack
-                    && matches!(
-                        row.kind,
-                        SourceLinkedEffectKind::AttackLockUntilNextTurn
-                            | SourceLinkedEffectKind::AttackLockUntilCleanup
-                    )))
-                    && row.recipient == self.object_ref(id)
-                    && source_linked_effects::active(self, row)
-            })
+        self.state.roles.as_ref().is_some_and(|_| {
+            let rules = ability_evaluation::static_combat_requirements(self);
+            let key = linear::identity(Some(self.object_ref(id)));
+            rules.combat_locks.contains(key) || attack && rules.attack_locks.contains(key)
         }) || self.combat_restriction_from(id, id, attack)
             || (!self.state.attachment_sources.is_empty() && {
                 let index = ability_evaluation::contributor_providers(self);

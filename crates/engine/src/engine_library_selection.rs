@@ -223,6 +223,11 @@ impl Game {
         chosen_type: Option<crate::cards::CreatureType>,
     ) -> bool {
         let c = self.state.objects[id as usize].card;
+        let words = self
+            .state
+            .resolving
+            .as_ref()
+            .map_or_else(TextChanges::default, |frame| frame.item.words());
         linear::evaluate(
             filter,
             |filter| match filter {
@@ -268,7 +273,9 @@ impl Game {
                 }
                 LibrarySelectionFilter::Kinds(mask) => self.current_kinds(id) & mask != 0,
                 LibrarySelectionFilter::ExcludingKinds(mask) => self.current_kinds(id) & mask == 0,
-                LibrarySelectionFilter::Subtype(subtype) => self.has_subtype(id, subtype),
+                LibrarySelectionFilter::Subtype(subtype) => {
+                    self.has_subtype(id, words.subtype(subtype))
+                }
                 LibrarySelectionFilter::SharesSourceCreatureType => {
                     use ability_world::CharacteristicWorld;
                     let Some(source) = self.state.resolving.as_ref().and_then(|r| r.item.source)
@@ -290,10 +297,16 @@ impl Game {
                     };
                     types.intersects(query.subtypes(id).creature_type_set(query.definition(id)))
                 }
-                LibrarySelectionFilter::NonSubtype(subtype) => !self.has_subtype(id, subtype),
-                LibrarySelectionFilter::Keyword(keyword) => self.keywords(id).contains(keyword),
+                LibrarySelectionFilter::NonSubtype(subtype) => {
+                    !self.has_subtype(id, words.subtype(subtype))
+                }
+                LibrarySelectionFilter::Keyword(keyword) => {
+                    self.keywords(id).contains(words.keywords(keyword))
+                }
                 LibrarySelectionFilter::Color(color) => {
-                    ability_world::CharacteristicWorld::colors(self, id) & (1 << color.index()) != 0
+                    ability_world::CharacteristicWorld::colors(self, id)
+                        & (1 << words.color(color).index())
+                        != 0
                 }
                 LibrarySelectionFilter::ColorCount(count) => {
                     count.matches(ability_world::CharacteristicWorld::colors(self, id))

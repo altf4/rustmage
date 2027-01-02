@@ -150,8 +150,12 @@ fn attached_creature_dealt_no_combat_damage_to_creature<W: CharacteristicWorld +
     source: ObjectRef,
     attachment_lki: Option<ObjectRef>,
 ) -> bool {
-    attached_creature(world, source, attachment_lki)
-        .is_some_and(|id| !world.object(id).dealt_combat_damage_to_creature_this_turn())
+    attached_creature(world, source, attachment_lki).is_some_and(|id| {
+        !world
+            .object(id)
+            .turn_history
+            .dealt_combat_damage_to_creature()
+    })
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -499,6 +503,7 @@ impl Game {
                 TriggerCondition::CastFromHand(_)
                 | TriggerCondition::CastFromExile(_)
                 | TriggerCondition::CastFromOwnGraveyard(_)
+                | TriggerCondition::CastFromOwnLibrary(_)
                 | TriggerCondition::PlayFromOutsideOwnHand(_) => break,
                 _ => (),
             }
@@ -628,6 +633,7 @@ impl Game {
                 TriggerCondition::CastFromHand(_)
                 | TriggerCondition::CastFromExile(_)
                 | TriggerCondition::CastFromOwnGraveyard(_)
+                | TriggerCondition::CastFromOwnLibrary(_)
                 | TriggerCondition::PlayFromOutsideOwnHand(_) => break,
                 _ => (),
             }
@@ -837,7 +843,7 @@ impl Game {
             return self.other_controlled_subtypes_at_least(
                 item.controller,
                 entering,
-                subtype,
+                item.words().subtype(subtype),
                 minimum,
             ) && self.trigger_guards_hold(
                 condition,
@@ -1261,6 +1267,9 @@ impl Game {
                 self.state.active == player && matches!(self.state.step, Step::Main1 | Step::Main2)
             }
             StepGuard::YourCombatPhase => self.attacking_return_combat(player),
+            // The same physical card remains a nontoken if it leaves or changes its
+            // blueprint. The source copy itself follows its exact incarnation and LKI.
+            StepGuard::SourceNontoken => !world.is_token(source.card),
             StepGuard::SourceCreature | StepGuard::SourceNoncreature => {
                 self.on_battlefield(source.card)
                     && self.object_ref(source.card) == source

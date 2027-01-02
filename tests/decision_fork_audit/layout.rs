@@ -160,14 +160,20 @@ check_record!(
     switch [],
     replay [
         look, choice, draw_order, remaining_choices, after_reveal, draws, cycling_cast,
-        life_loss_after_draw, protection, exile_replacements
+        protection, exile_replacements
     ]
 );
 
 check_record!(
     miracle::DrawOrder,
     switch [],
-    replay [request, additional, doublers, substitutions, skip_empty, win_empty]
+    replay [request, additional, doublers, empty_hand, redirects, substitutions, skip_empty, win_empty]
+);
+
+check_record!(
+    miracle::DrawRequest,
+    switch [],
+    replay [player, original_player, amount, batch_checked, applied, cycled, followup]
 );
 
 check_record!(miracle::DrawLook, switch [], replay [player, cards]);
@@ -249,7 +255,7 @@ check_record!(
 check_record!(
     DamageResults,
     switch [],
-    replay [gains, from_white_spell, excess_recipients, excess_damage_controllers]
+    replay [gains, cause_spell_colors, excess_recipients, excess_damage_controllers]
 );
 
 check_record!(
@@ -295,7 +301,7 @@ check_record!(
     switch [],
     replay [
         token_creation, embalmed, establishes_day, entry_emblem, exile_preparation, devour_preparation,
-        riot, tribute, copy_preparation, delayed_return_exile, exile_on_exit,
+        riot, unleash, tribute, copy_preparation, delayed_return_exile, exile_on_exit,
         attach_to_controlled_creature, uses_next_enchantment_creature_counters, choice,
         attachment_copy, gift, before, zone_plan, source_before, meld, craft_materials,
         face_down, controller, opponent_controller_replaced, loses_printed_entry_abilities,
@@ -393,7 +399,8 @@ check_record!(
     replay [
         artifact_generic_reduction, generic_cost_increase, next_spell_generic_reduction,
         next_instant_sorcery_generic_reduction, face_down_generic_reduction,
-        next_red_or_green_creature_free, free_hand_cast, next_spell_uncounterable,
+        next_red_or_green_creature_free, next_free_creature_color_sets,
+        free_hand_cast, next_spell_uncounterable,
         controlled_spells_uncounterable, cast_spell_uncounterable_kinds, sorcery_flash,
         next_sorcery_flash, next_uncounterable_creature_flash_counters,
         flash_until_cleanup, flash_until_next_turn, spell_kinds_prohibited_until_end_of_next_turn,
@@ -450,7 +457,8 @@ check_record!(
         must_be_blocked, all_blockers_required, creature_requirements, blocker_power_limits,
         blocker_power_ceilings, blocker_color_prohibitions, blocker_subtype_prohibitions,
         blocker_keyword_requirements, blocker_restrictions, controlled_creatures_unblockable,
-        sneak_entries, must_attack_this_combat, cannot_block_this_combat, must_attack_next_combat,
+        sneak_entries, must_attack_this_combat, cannot_attack_this_combat, cannot_block_this_combat,
+        no_combat_damage_assignment, must_attack_next_combat,
         planeswalker_attack_requirements, require_all_attack_until_next_turn,
         require_opposing_attack_until_next_turn, require_attack_until_cleanup,
         opposing_block_choices, attack_taxes_until_next_turn, player_attack_prohibitions,
@@ -475,10 +483,9 @@ check_record!(
         card, copy_kind, owner, controller, zone, generation, phased_out_under,
         phased_out_indirectly, tapped, summoning_sick, flashback, entered_from_cast_spell,
         entered_kicked,
-        cast_marker, damage, damaged_this_turn, damage_dealt_this_turn,
-        targeted_this_turn_by, exerted_this_turn,
+        cast_marker, damage, turn_history,
         incarnation_history,
-        deathtouch_since_sba, growth, gained_keywords, counters, used_abilities, loyalty_usage,
+        deathtouch_since_sba, growth, gained_keywords, text_changes, counters, used_abilities, loyalty_usage,
         class_level, attached_to, attached_to_player
     ]
 );
@@ -696,7 +703,7 @@ check_record!(
     switch [],
     replay [
         variable_discard, discarded, kind, filter, amount, source, required, selected,
-        frozen_candidates, skip_to, greatest_value, negative_power_totals, discard_mana_value_life,
+        frozen_candidates, exile_search, skip_to, greatest_value, negative_power_totals, discard_mana_value_life,
         hand_defender, entry_life_bonus, hand_entry_filter, equipment_recipient, blight_copy_attacking
     ]
 );
@@ -859,7 +866,7 @@ check_record!(
 // consumed only after the final assignment on the current branch.
 check_record!(SacrificePilesView, switch [], replay [controller, remaining, piles]);
 check_record!(PreventionDamageShieldView, switch [], replay [
-    id, source, recipient, mandatory_target, from_white_spell
+    id, source, recipient, mandatory_target, from_white_spell, cause_spell_colors
 ]);
 
 check_record!(
@@ -924,7 +931,7 @@ check_record!(
         damage_mills, prevention_triggers,
         prevented_for_tokens, prevented_for_damage, reflected_damage, optional_damage_recipient, whole_event_shields,
         used_preventions, chosen_player_redirection, redirect_recipients,
-        order, next, used, from_white_spell]
+        order, next, used, cause_spell_colors]
 );
 
 check_record!(
@@ -958,7 +965,7 @@ check_record!(
 check_record!(
     ManaTapReceipt,
     switch [],
-    replay [base, production_effects, sources, choices]
+    replay [primary_tap, base, production_effects, sources, choices]
 );
 check_record!(
     ManaTapBonus,
@@ -982,6 +989,12 @@ check_record!(
     SourceDamageLimitView,
     switch [],
     replay [recipient, remaining]
+);
+
+check_record!(
+    replacements::FrozenTokenSource,
+    switch [],
+    replay [player, effect, words, attached]
 );
 
 check_record!(

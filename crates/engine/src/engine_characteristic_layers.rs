@@ -161,12 +161,20 @@ fn aura_effects<W: CharacteristicWorld + ?Sized>(
     world: &W,
     id: CardId,
 ) -> Vec<(u64, &'static AttachedCharacteristics)> {
+    map_aura_effects(world, id, |spec, _| spec)
+}
+
+fn map_aura_effects<W: CharacteristicWorld + ?Sized, T>(
+    world: &W,
+    id: CardId,
+    map: impl Fn(&'static AttachedCharacteristics, TextChanges) -> T,
+) -> Vec<(u64, T)> {
     attached_effects(
         world,
         id,
         |source, _, group| entry_modes::group_enabled(world, source, group),
-        |fragment| match fragment {
-            StaticAbilityFragment::AttachedCharacteristics(spec) => Some(*spec),
+        |fragment, words| match fragment {
+            StaticAbilityFragment::AttachedCharacteristics(spec) => Some(map(spec, words)),
             _ => None,
         },
     )
@@ -176,7 +184,7 @@ fn attached_effects<W: CharacteristicWorld + ?Sized, T>(
     world: &W,
     id: CardId,
     available: impl Fn(ObjectRef, usize, &crate::cards::StaticAbilityGroup) -> bool,
-    select: impl Fn(&StaticAbilityFragment) -> Option<T>,
+    select: impl Fn(&StaticAbilityFragment, TextChanges) -> Option<T>,
 ) -> Vec<(u64, T)> {
     let target = world.object(id);
     if target.zone != Zone::Battlefield {
@@ -190,7 +198,7 @@ fn attached_effects<W: CharacteristicWorld + ?Sized, T>(
                 continue;
             }
             for fragment in group.fragments {
-                if let Some(spec) = select(fragment) {
+                if let Some(spec) = select(fragment, object.text_changes) {
                     let timestamp = ability_evaluation::provider_time(world, reference)
                         .or_rollback("registered characteristic provider");
                     effects.push((timestamp, spec));
@@ -476,7 +484,7 @@ fn remove_creature_timestamp<W: CharacteristicWorld + ?Sized>(
     if !impending && !object.card.static_ability_groups().iter().any(|group| {
         group.fragments.iter().any(|fragment| {
             matches!(*fragment, StaticAbilityFragment::SourceNoncreatureBelowDevotion { colors, minimum }
-                if stat_values::devotion_in_world(world, object.controller, colors) < u64::from(minimum))
+                if stat_values::devotion_in_world(world, object.controller, object.text_changes.colors(colors)) < u64::from(minimum))
         }) && entry_modes::group_enabled(world, source, group)
     }) {
         return None;
@@ -904,7 +912,11 @@ pub(super) fn type_providers<W: CharacteristicWorld + ?Sized>(
                                 && world.counter_count(source.card, counter) != 0 =>
                         {
                             if let Some(time) = *time {
-                                providers.land_setters.push((source, time, kind));
+                                providers.land_setters.push((
+                                    source,
+                                    time,
+                                    object.text_changes.land_type(kind),
+                                ));
                             }
                             has_setter = true;
                             continue;
@@ -940,9 +952,11 @@ pub(super) fn type_providers<W: CharacteristicWorld + ?Sized>(
                         }
                         F::AllLandsGainBasicType(kind) if *enabled => {
                             if let Some(time) = *time {
-                                providers
-                                    .land_grants
-                                    .push((source, time, LandGrant::Global(kind)));
+                                providers.land_grants.push((
+                                    source,
+                                    time,
+                                    LandGrant::Global(object.text_changes.land_type(kind)),
+                                ));
                             }
                             continue;
                         }
@@ -971,7 +985,7 @@ pub(super) fn type_providers<W: CharacteristicWorld + ?Sized>(
                         }
                         F::ControlledNontokenCreaturesGainLandType(kind) if *enabled => (
                             &mut controller.creature_lands,
-                            CardTypeChange::CreatureLand(kind),
+                            CardTypeChange::CreatureLand(object.text_changes.land_type(kind)),
                         ),
                         F::ControlledNonlandPermanentsAreArtifacts if *enabled => (
                             &mut controller.nonland_artifacts,
@@ -1704,18 +1718,20 @@ pub(super) fn colors_with_base<W: CharacteristicWorld + ?Sized>(
     {
         return base();
     }
-    let attachments = aura_effects(world, id);
-    let color_mask = |spec: &AttachedCharacteristics| {
-        spec.colors
+    // Layer five reads the Aura's words, independently of changes on its host.
+    let attachments = map_aura_effects(world, id, |spec, words| {
+        let mask = spec
+            .colors
             .iter()
-            .fold(0u8, |mask, c| mask | (1 << c.index()))
-    };
+            .fold(0u8, |bits, c| bits | (1 << c.index()));
+        (spec.form, words.colors(mask))
+    });
     let setter = attachments
         .iter()
         .copied()
-        .filter_map(|(timestamp, spec)| {
+        .filter_map(|(timestamp, (form, colors))| {
             if matches!(
-                spec.form,
+                form,
                 PermanentForm::AddCreature
                     | PermanentForm::AddCreatureIfVehicle
                     | PermanentForm::Enchantment
@@ -1723,15 +1739,15 @@ pub(super) fn colors_with_base<W: CharacteristicWorld + ?Sized>(
                     | PermanentForm::AddCreatureSubtypes
                     | PermanentForm::AddCreatureSubtypesAndColors
             ) || (matches!(
-                spec.form,
+                form,
                 PermanentForm::Preserve
                     | PermanentForm::AddCardTypes(_)
                     | PermanentForm::TreasureArtifact
-            ) && spec.colors.is_empty())
+            ) && colors == 0)
             {
                 return None;
             }
-            Some((timestamp, color_mask(spec)))
+            Some((timestamp, colors))
         })
         .chain(chosen_aura_colors(world, id))
         .chain(
@@ -1747,8 +1763,10 @@ pub(super) fn colors_with_base<W: CharacteristicWorld + ?Sized>(
     let colors = setter.map_or_else(base, |(_, colors)| colors);
     attachments
         .into_iter()
-        .filter(|(_, spec)| matches!(spec.form, PermanentForm::AddCreatureSubtypesAndColors))
-        .map(|(timestamp, spec)| (timestamp, color_mask(spec)))
+        .filter_map(|(timestamp, (form, colors))| {
+            matches!(form, PermanentForm::AddCreatureSubtypesAndColors)
+                .then_some((timestamp, colors))
+        })
         .chain(animations(world, id).map(|row| (row.timestamp, row.additional_colors)))
         .filter(|&(timestamp, additions)| {
             additions != 0 && setter.is_none_or(|(time, _)| timestamp > time)
@@ -1782,7 +1800,7 @@ fn changed_base<W: CharacteristicWorld + ?Sized>(
         world,
         id,
         |source, index, group| world.continuous_group_available(source, index, group),
-        |fragment| match fragment {
+        |fragment, _| match fragment {
             StaticAbilityFragment::AttachedCharacteristics(spec) => spec.base,
             StaticAbilityFragment::AttachedCreatureBase(power, toughness)
                 if world.kinds(id) & 1 != 0 =>

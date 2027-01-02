@@ -306,8 +306,8 @@ pub(super) enum LayerSixAction {
         prohibit: bool,
         exclude: Option<CardId>,
     },
-    SubtypeActivation {
-        subtype: &'static str,
+    SharedActivation {
+        recipients: ActivationRecipients,
         grant: GrantedAbilityKey,
     },
     GrantEach(Vec<LayerSixGrant>),
@@ -331,7 +331,7 @@ pub(super) struct LayerSixEffect {
 #[derive(Clone, Debug)]
 pub(super) struct LayerSixResult {
     pub objects: legality_work::Rows<LayerSixObject>,
-    pub shared_activations: Option<Box<SharedSubtypeActivations>>,
+    pub shared_activations: Option<Box<SharedActivations>>,
     /// A static effect that starts in layer6 keeps its later-layer fragments.
     pub started: legality_work::Rows<bool>,
 }
@@ -356,26 +356,31 @@ impl LayerSixResult {
 /// between shared rows so a frozen view still has the exact layer-six order.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug)]
-pub(super) struct SharedSubtypeActivations {
-    pub groups: [std::collections::BTreeMap<(Card, u16), SubtypeActivationGroup>; 2],
+pub(super) struct SharedActivations {
+    pub groups: [std::collections::BTreeMap<(Card, u16), SharedActivationGroup>; 2],
     next: usize,
     ordinary: legality_work::Rows<legality_work::Rows<usize>>,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug)]
-pub(super) struct SubtypeActivationGroup {
-    subtype: &'static str,
+pub(super) struct SharedActivationGroup {
+    recipients: ActivationRecipients,
     pub rows: legality_work::Rows<(usize, GrantedAbilityKey)>,
+    positions: linear::IdIndex,
     starts: legality_work::Rows<usize>,
 }
 
-impl SubtypeActivationGroup {
+impl SharedActivationGroup {
     pub(super) fn first_for(&self, id: CardId) -> usize {
         self.starts[id as usize]
     }
 
-    /// Walk only the surviving suffix. Rows belonging to other subtypes or
+    pub(super) fn position(&self, source: ObjectRef) -> Option<usize> {
+        self.positions.get(linear::identity(Some(source)))
+    }
+
+    /// Walk only the surviving suffix. Rows belonging to other recipients or
     /// erased by ability loss should cost nothing beyond a single lookup.
     pub(super) fn surviving(
         &self,
@@ -388,18 +393,22 @@ impl SubtypeActivationGroup {
     }
 }
 
-impl SharedSubtypeActivations {
-    fn add(&mut self, subtype: &'static str, grant: GrantedAbilityKey) {
+impl SharedActivations {
+    fn add(&mut self, recipients: ActivationRecipients, grant: GrantedAbilityKey) {
         let GrantedAbilityKind::ActivatedTemplate(index) = grant.kind else {
-            unreachable!("subtype activation template");
+            unreachable!("shared activation template");
         };
         let group = self.groups[grant.grantor_controller.index()]
             .entry((grant.granting_card, index))
-            .or_insert_with(|| SubtypeActivationGroup {
-                subtype,
+            .or_insert_with(|| SharedActivationGroup {
+                recipients,
                 rows: Default::default(),
+                positions: Default::default(),
                 starts: Default::default(),
             });
+        group
+            .positions
+            .insert(linear::identity(Some(grant.source)), self.next);
         group.rows.push((self.next, grant));
         self.next += 1;
     }
@@ -437,15 +446,38 @@ impl SharedSubtypeActivations {
     }
 }
 
-fn receives_subtype_activation<W: ability_world::CharacteristicWorld + ?Sized>(
-    world: &W,
-    id: CardId,
-    subtype: &'static str,
-) -> bool {
-    world.object(id).zone == Zone::Battlefield
-        && world.kinds(id) & 1 != 0
-        && world.subtypes(id).has(world.definition(id), subtype)
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug)]
+pub(super) enum ActivationRecipients {
+    ControlledCreatureSubtype(&'static str),
+    GraveyardCreature,
 }
+
+impl ActivationRecipients {
+    fn receives_shared_activation<W: ability_world::CharacteristicWorld + ?Sized>(
+        self,
+        world: &W,
+        id: CardId,
+        seat: usize,
+    ) -> bool {
+        let object = world.object(id);
+        match self {
+            Self::ControlledCreatureSubtype(subtype) => {
+                object.zone == Zone::Battlefield
+                    && object.controller.index() == seat
+                    && world.kinds(id) & crate::cards::CREATURE_KIND != 0
+                    && world.subtypes(id).has(world.definition(id), subtype)
+            }
+            Self::GraveyardCreature => {
+                object.zone == Zone::Graveyard
+                    && object.owner.index() == seat
+                    && object.is_card()
+                    && world.kinds(id) & crate::cards::CREATURE_KIND != 0
+            }
+        }
+    }
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl LayerSixEffect {
     fn shared_keywords(&self) -> bool {
@@ -800,7 +832,7 @@ fn independent_grants(
         match &effect.action {
             LayerSixAction::Grant { .. }
             | LayerSixAction::GrantSelf(_)
-            | LayerSixAction::SubtypeActivation { .. }
+            | LayerSixAction::SharedActivation { .. }
             | LayerSixAction::PlusOneKeywords(_)
             | LayerSixAction::CreatureKeywords { .. } => {}
             LayerSixAction::Remove
@@ -943,7 +975,7 @@ fn independent_keyword_readers<W: ability_world::CharacteristicWorld + ?Sized>(
             | LayerSixAction::CreatureKeywords {
                 prohibit: false, ..
             } => shared = true,
-            LayerSixAction::SubtypeActivation { .. } => {}
+            LayerSixAction::SharedActivation { .. } => {}
             LayerSixAction::GrantEach(rows) => {
                 for row in legality_work::rows(rows) {
                     match row.condition {
@@ -1139,7 +1171,7 @@ pub(super) fn apply_layer_six<W: ability_world::CharacteristicWorld + ?Sized>(
         // Source and acquired-ability checks traverse disjoint recipient and
         // grant lists. Each conditional recipient and donor can inspect both.
         let mut probes = 1usize;
-        share_activations |= matches!(effect.action, LayerSixAction::SubtypeActivation { .. });
+        share_activations |= matches!(effect.action, LayerSixAction::SharedActivation { .. });
         legality_work::charge(grants.len());
         for row in grants {
             width = width
@@ -1159,7 +1191,7 @@ pub(super) fn apply_layer_six<W: ability_world::CharacteristicWorld + ?Sized>(
         *work = (width, probes);
     }
     let mut shared_activations = share_activations.then(|| {
-        Box::new(SharedSubtypeActivations {
+        Box::new(SharedActivations {
             groups: Default::default(),
             next: 0,
             ordinary: legality_work::table(legality_work::Rows::default(), objects.len()).into(),
@@ -1338,11 +1370,11 @@ pub(super) fn apply_layer_six<W: ability_world::CharacteristicWorld + ?Sized>(
             continue;
         }
         started[next] = true;
-        if let LayerSixAction::SubtypeActivation { subtype, grant } = effect.action {
+        if let LayerSixAction::SharedActivation { recipients, grant } = effect.action {
             shared_activations
                 .as_mut()
-                .or_rollback("subtype grants")
-                .add(subtype, grant);
+                .or_rollback("shared grants")
+                .add(recipients, grant);
             continue;
         }
         if let Some(shared) = &mut shared_activations
@@ -1535,7 +1567,7 @@ pub(super) fn apply_layer_six<W: ability_world::CharacteristicWorld + ?Sized>(
             let object = &mut objects[recipient as usize];
             match &effect.action {
                 LayerSixAction::GrantEach(_)
-                | LayerSixAction::SubtypeActivation { .. }
+                | LayerSixAction::SharedActivation { .. }
                 | LayerSixAction::PlusOneKeywords(_)
                 | LayerSixAction::CreatureKeywords { .. }
                 | LayerSixAction::RemoveAndGrant(_)
@@ -1616,9 +1648,7 @@ pub(super) fn apply_layer_six<W: ability_world::CharacteristicWorld + ?Sized>(
                     .enumerate()
                     .map(|(i, &cutoff)| {
                         let id = i as CardId;
-                        if world.object(id).controller.index() == seat
-                            && receives_subtype_activation(world, id, group.subtype)
-                        {
+                        if group.recipients.receives_shared_activation(world, id, seat) {
                             cutoff
                         } else {
                             usize::MAX

@@ -16,7 +16,12 @@ pub(super) enum Spec {
     Bestow,
     /// Enchant creature for this incarnation, even if it becomes unattached.
     Creature,
-    Land(&'static LandAuraSpec),
+    /// The death trigger defines both the enchant restriction and the ability
+    /// granted to the land. Neither changes the returning card's printed text.
+    Land {
+        spec: &'static LandAuraSpec,
+        words: TextChanges,
+    },
     ControlledCreature {
         activation: u16,
     },
@@ -26,7 +31,7 @@ impl Spec {
     pub(super) fn activation(self) -> u16 {
         match self {
             Self::Bestow | Self::Creature => unreachable!("this Aura form grants no activation"),
-            Self::Land(spec) => spec.activation,
+            Self::Land { spec, .. } => spec.activation,
             Self::ControlledCreature { activation } => activation,
         }
     }
@@ -120,6 +125,24 @@ impl Row {
             .map_or(self.timestamp, |time| self.timestamp.max(time))
     }
 }
+/// Look up the particular grant in the same world that supplied it. An
+/// unrelated activation or a later incarnation cannot inherit these words.
+pub(super) fn activation_words<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    grantor: ObjectRef,
+    timestamp: u64,
+) -> TextChanges {
+    if let Some(row) = row(world, grantor.card)
+        && row.object == grantor
+        && let Spec::Land { words, .. } = row.spec
+        && row.effect_timestamp(world) == timestamp
+    {
+        words
+    } else {
+        TextChanges::default()
+    }
+}
+
 pub(super) fn matches_recipient<W: CharacteristicWorld + ?Sized>(
     world: &W,
     spec: Spec,
@@ -131,12 +154,12 @@ pub(super) fn matches_recipient<W: CharacteristicWorld + ?Sized>(
         Spec::ControlledCreature { .. } => {
             world.object(id).controller == controller && world.kinds(id) & 1 != 0
         }
-        Spec::Land(land) => {
+        Spec::Land { spec, words } => {
             world.object(id).controller == controller
                 && world.kinds(id) & 2 != 0
                 && world
                     .subtypes(id)
-                    .has(world.definition(id), land.land_type.name())
+                    .has(world.definition(id), words.land_type(spec.land_type).name())
         }
     }
 }
@@ -147,6 +170,7 @@ pub(super) fn matches_recipient<W: CharacteristicWorld + ?Sized>(
 pub(super) fn can_enchant<W: CharacteristicWorld + ?Sized>(
     world: &W,
     definition: Card,
+    words: TextChanges,
     controller: Player,
     colors: u8,
     kinds: u16,
@@ -178,7 +202,7 @@ pub(super) fn can_enchant<W: CharacteristicWorld + ?Sized>(
                     printed
                         .relation
                         .matches(controller, world.object(id).controller)
-                        && ability_world::aura_kind_matches(world, definition, id)
+                        && ability_world::aura_kind_matches(world, definition, words, id)
                 })))
 }
 pub(super) fn enchant_ability_available(game: &Game, id: CardId) -> bool {
@@ -221,6 +245,7 @@ impl entries::EntryMove {
             can_enchant(
                 world,
                 aura.card,
+                aura.text_changes,
                 self.controller,
                 aura.colors,
                 aura.kinds,
@@ -233,6 +258,7 @@ impl entries::EntryMove {
             ability_world::aura_can_enchant_with_kinds(
                 &characteristic_query::CharacteristicQuery::in_world(world),
                 aura.card,
+                aura.text_changes,
                 self.controller,
                 aura.colors,
                 aura.kinds,
@@ -287,7 +313,7 @@ pub(super) fn append_effects<W: CharacteristicWorld + ?Sized>(
         }
         // Creature Auras acquire an activation on themselves via the ordinary
         // self-grant row at this timestamp. Its availability also tracks enchant.
-        if !matches!(row.spec, Spec::Land(_) | Spec::Creature) {
+        if !matches!(row.spec, Spec::Land { .. } | Spec::Creature) {
             continue;
         }
         effects.push(LayerSixEffect {
@@ -297,7 +323,7 @@ pub(super) fn append_effects<W: CharacteristicWorld + ?Sized>(
             recipients: vec![source.card],
             action: LayerSixAction::GrantSelf(row.timestamp),
         });
-        let Spec::Land(spec) = row.spec else {
+        let Spec::Land { spec, .. } = row.spec else {
             continue;
         };
         let Some(land) = object.attached_to else {

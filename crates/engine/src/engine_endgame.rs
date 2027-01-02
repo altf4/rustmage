@@ -171,9 +171,9 @@ impl Game {
     pub(super) fn commit_replaced_loss_life(&mut self, plans: Option<StartingLifePlans>) {
         let Some(plans) = plans else { return };
         let order = [self.state.active, self.state.active.other()];
-        self.commit_and_observe_loss_plans_caused_by(&plans.losses, order, false);
+        self.commit_and_observe_loss_plans_caused_by(&plans.losses, order, 0);
         for player in order {
-            self.commit_life_gain_plan_caused_by(player, &plans.gains[player.index()], false);
+            self.commit_life_gain_plan_caused_by(player, &plans.gains[player.index()], 0);
         }
     }
 

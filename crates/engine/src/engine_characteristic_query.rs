@@ -209,6 +209,8 @@ pub(super) struct ContributorProviders {
     pub(super) protections: Vec<CardId>,
     protection_attachments: linear::IdMap<Vec<CardId>>,
     pub(super) activations: ActivationProviders,
+    pub(super) graveyard_origins: Vec<CardId>,
+    pub(super) entry_prohibitions: Vec<CardId>,
 }
 
 /// Candidates in static registry order. A provider appears once per applicable
@@ -358,14 +360,31 @@ impl ContributorProviders {
         let mut protections = Vec::new();
         let mut protection_attachments: linear::IdMap<Vec<CardId>> = linear::IdMap::default();
         let mut activations = ActivationProviders::default();
+        let mut graveyard_origins = Vec::new();
+        let mut entry_prohibitions = Vec::new();
         for (slot, &source) in world.static_sources().iter().enumerate() {
             let mut global = false;
             let mut attached = false;
             let mut taps = None;
+            let mut graveyard = false;
+            let mut entry = false;
             let definition = world.definition(source);
             for fragment in definition.static_fragments() {
                 activations.record(source, definition, fragment);
                 match fragment {
+                    StaticAbilityFragment::PlayLandFromGraveyard
+                    | StaticAbilityFragment::PlayFromGraveyardDuringOwnTurn
+                    | StaticAbilityFragment::EmblemPlayPermanentFromGraveyard
+                    | StaticAbilityFragment::CastCyclingSpellsFromGraveyard
+                    | StaticAbilityFragment::OpponentGraveyardLandPlaysProhibited => {
+                        graveyard = true
+                    }
+                    StaticAbilityFragment::GraveyardCreatureEntryProhibited
+                    | StaticAbilityFragment::GraveyardPermanentEntryProhibited
+                    | StaticAbilityFragment::NonlandEntryFromGraveyardOrLibraryProhibited
+                    | StaticAbilityFragment::CreatureEntryFromGraveyardOrLibraryProhibited => {
+                        entry = true
+                    }
                     StaticAbilityFragment::TapMana { .. } => {
                         // Mixed providers stay in the shared list exactly once.
                         let recipients = ability_evaluation::grant_recipients(fragment);
@@ -386,6 +405,12 @@ impl ContributorProviders {
                     }
                     _ => {}
                 }
+            }
+            if graveyard {
+                graveyard_origins.push(source);
+            }
+            if entry {
+                entry_prohibitions.push(source);
             }
             if let Some(recipients) = taps {
                 let candidates = match recipients {
@@ -413,6 +438,8 @@ impl ContributorProviders {
             protections,
             protection_attachments,
             activations,
+            graveyard_origins,
+            entry_prohibitions,
         })
     }
 }
@@ -1162,6 +1189,13 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
 
     fn stat_value(&self, value: StatValue, source: ObjectRef, owner: Player) -> i128 {
         let evaluate = || self.game.stat_value_in_world(self, value, source, owner);
+        let effective = |filter| {
+            if self.world.reference(source.card) == source {
+                self.object(source.card).text_changes.count_filter(filter)
+            } else {
+                filter
+            }
+        };
         match value {
             StatValue::ControlledAurasOnCreatures => {
                 return *self.controlled_auras_on_creatures[owner.index()].get_or_init(evaluate);
@@ -1202,10 +1236,10 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                             && self.world.counter_count(id, kind) > 0,
                     );
             }
-            StatValue::Count(filter) => return self.stat_count(filter, source, owner),
+            StatValue::Count(filter) => return self.stat_count(effective(filter), source, owner),
             StatValue::CountUnion([first, second]) if first.zone != second.zone => {
-                return self.stat_count(*first, source, owner)
-                    + self.stat_count(*second, source, owner);
+                return self.stat_count(effective(*first), source, owner)
+                    + self.stat_count(effective(*second), source, owner);
             }
             _ => {}
         }
@@ -1214,6 +1248,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
             && filter.zone == CountZone::Battlefield
             && !filter.other
         {
+            let filter = effective(filter);
             let cached = {
                 let counts = self.distinct_name_counts.borrow();
                 legality_work::charge(counts.len());
@@ -1999,10 +2034,11 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                                 if include_stats {
                                     stats += bonus.stats;
                                 }
-                                keywords = keywords.union(bonus.keywords);
+                                keywords =
+                                    keywords.union(object.text_changes.keywords(bonus.keywords));
                             }
                             StaticAbilityFragment::AttachmentKeywords(value) => {
-                                keywords = keywords.union(value)
+                                keywords = keywords.union(object.text_changes.keywords(value))
                             }
                             _ => (),
                         }
@@ -2020,6 +2056,11 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         condition: StatValue,
         totals: &RefCell<Vec<(Player, StatValue, i128)>>,
     ) -> bool {
+        // Shared totals are keyed by the printed expression. Keep modified
+        // sources for the full test using their own effective conditions.
+        if !self.object(source).text_changes.is_empty() {
+            return true;
+        }
         let owner = self.object(source).controller;
         let reference = self.reference(source);
         let unknown = std::cell::Cell::new(false);
@@ -2363,7 +2404,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                     StaticAbilityFragment::ControlledInstantSorceryColorKeywords {
                         colors,
                         keywords: grant,
-                    } if *spell_colors & colors != 0 => grant,
+                    } if *spell_colors & object.text_changes.colors(colors) != 0 => grant,
                     StaticAbilityFragment::ControlledInstantSorcerySubtypeKeywords {
                         subtype,
                         keywords: grant,
@@ -2599,7 +2640,8 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                                     object.controller == self.state.active,
                                 )
                             {
-                                keywords = keywords.union(grant.keywords);
+                                keywords =
+                                    keywords.union(object.text_changes.keywords(grant.keywords));
                             }
                         }
                         StaticAbilityFragment::CounterKeywords(grant)
@@ -2767,7 +2809,8 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                     (effect.bonus_power == 0 && effect.bonus_toughness == 0)
                         || (matches!(
                             effect.recipients,
-                            LiveStatRecipients::OtherColoredCreaturesYouControl(_)
+                            LiveStatRecipients::ColoredCreaturesYouControl(_)
+                                | LiveStatRecipients::OtherColoredCreaturesYouControl(_)
                                 | LiveStatRecipients::ChosenColorCreaturesYouControl
                         ) && effect.condition.is_none()
                             && can_sum_fixed(Stats {
@@ -2821,8 +2864,11 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                                 && self.live_static_slot_available(row, slot)
                             {
                                 let group = match effect.recipients {
+                                    LiveStatRecipients::ColoredCreaturesYouControl(color) => {
+                                        Some((provider.text_changes.color(color), None))
+                                    }
                                     LiveStatRecipients::OtherColoredCreaturesYouControl(color) => {
-                                        Some((color, Some(row.source)))
+                                        Some((provider.text_changes.color(color), Some(row.source)))
                                     }
                                     LiveStatRecipients::ChosenColorCreaturesYouControl => {
                                         chosen_colors
@@ -3157,6 +3203,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                         grants.push(GrantedAbilityView {
                             grantor: source,
                             granting_card: self.object(id).card,
+                            created_with_words: TextChanges::default(),
                             ability: Some(ability),
                             static_rule: None,
                             conditional_self_death: false,
@@ -3343,6 +3390,30 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         }
     }
 
+    /// Check a current planeswalker in this evaluation. The recipient's
+    /// layer-six grants already reflect controller changes and removal.
+    pub(super) fn walker_has_attack_limit(&self, id: CardId) -> bool {
+        let printed = |f: &StaticAbilityFragment| {
+            matches!(f, StaticAbilityFragment::SourcePlaneswalkerAttackLimit)
+        };
+        if self.object(id).card.static_fragments().any(printed)
+            && self.continuous_fragment_available(id, printed)
+        {
+            return true;
+        }
+        self.evaluation.as_ref().is_some_and(|evaluation| {
+            evaluation.result.objects[id as usize]
+                .grants
+                .iter()
+                .any(|grant| {
+                    matches!(
+                        grant.kind,
+                        ability_order::GrantedAbilityKind::PlaneswalkerAttackLimit
+                    )
+                })
+        })
+    }
+
     /// Enumerate exactly the grant rows exposed in the frozen object view,
     /// retaining the layer-six identities for batch dispatch by slot.
     pub(super) fn visible_ability_grants(
@@ -3352,10 +3423,15 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         let result = &self.evaluation.as_ref()?.result;
         let grants = &result.objects[id as usize].grants;
         let (ordinary, ordered) = match &result.shared_activations {
-            Some(shared) => (
-                &[][..],
-                shared.ordered_for(id, self.object(id).controller, grants),
-            ),
+            Some(shared) => {
+                let object = self.object(id);
+                let actor = if object.zone == Zone::Graveyard {
+                    object.owner
+                } else {
+                    object.controller
+                };
+                (&[][..], shared.ordered_for(id, actor, grants))
+            }
             None => (&grants[..], Vec::new()),
         };
         Some(
@@ -3375,8 +3451,10 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
     pub(super) fn ability_availability(&self, id: CardId) -> Option<Box<AbilityAvailabilityView>> {
         let evaluation = self.evaluation.as_ref()?;
         let object = &evaluation.result.objects[id as usize];
-        let off_battlefield_grant = matches!(self.object(id).zone, Zone::Hand | Zone::Graveyard)
-            && !object.grants.is_empty();
+        let card = self.object(id);
+        let off_battlefield_grant = matches!(card.zone, Zone::Hand | Zone::Graveyard)
+            && (!object.grants.is_empty()
+                || evaluation.result.has_shared_activation(id, card.owner));
         if !self.on_battlefield(id) && !off_battlefield_grant {
             return None;
         }
@@ -3387,6 +3465,12 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                 .map(|grant| GrantedAbilityView {
                     grantor: grant.source,
                     granting_card: grant.granting_card,
+                    created_with_words: if matches!(grant.kind, ability_order::GrantedAbilityKind::ActivatedTemplate(_))
+                        && returned_auras::has_rows(self.world) {
+                        returned_auras::activation_words(self.world, grant.source, grant.timestamp)
+                    } else {
+                        TextChanges::default()
+                    },
                     ability: match grant.kind {
                         ability_order::GrantedAbilityKind::ActivatedTemplate(index)
                         | ability_order::GrantedAbilityKind::TriggeredTemplate(index)
@@ -3512,6 +3596,7 @@ impl<W: CharacteristicWorld + ?Sized> CharacteristicQuery<'_, W> {
         };
         let counters = self.counter_amounts(id);
         ObjectView {
+            text_changes: obj.text_changes,
             commander: self.game.is_commander(obj.owner, self.reference(id)),
             source_mana_value: self.source_mana_value(id),
             additional_triggers: trigger_multiplicity::additional_triggers_with_power(
@@ -3570,7 +3655,7 @@ impl<W: CharacteristicWorld + ?Sized> CharacteristicQuery<'_, W> {
                 .game()
                 .marked_for_exile_on_exit(self.object_ref(id)),
             damage: obj.damage,
-            damaged_this_turn: obj.damaged_this_turn,
+            damaged_this_turn: obj.turn_history.damaged(),
             dealt_damage_this_turn: obj.dealt_damage_this_turn(),
             dealt_combat_damage_this_incarnation: obj.incarnation_history.dealt_combat_damage(),
             renowned: obj.incarnation_history.renowned(),

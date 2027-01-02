@@ -5,6 +5,23 @@ use std::collections::HashSet;
 
 pub(super) type SourceCastNameBans = HashSet<&'static str>;
 
+impl Object {
+    // CR 702.102a. Only an offer from the caster's own hand can add the
+    // fused face. Each route still checks the proposed spell's eligibility.
+    fn fused_face(&self, actor: Player) -> Option<CastFace> {
+        (self.zone == Zone::Hand && self.owner == actor && self.card.fuse_faces().is_some())
+            .then_some(CastFace::Fused)
+    }
+
+    pub(super) fn cast_faces(&self, actor: Player) -> impl Iterator<Item = CastFace> + use<> {
+        CastFace::choices(self.card).chain(self.fused_face(actor))
+    }
+
+    pub(super) fn paid_cast_faces(&self, actor: Player) -> impl Iterator<Item = CastFace> + use<> {
+        CastFace::paid_choices(self.card).chain(self.fused_face(actor))
+    }
+}
+
 #[cfg(feature = "test-support")]
 thread_local! {
     static LEGENDARY_CAST_SCAN_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
@@ -398,6 +415,11 @@ impl Game {
         let origin = self.spell_origin(card);
         // A permission to cast from another zone cannot override the printed
         // restriction. This also checks the recorded origin during payment.
+        if definition.fuse_faces().is_some()
+            && (origin != Zone::Hand || self.state.objects[card as usize].owner != actor)
+        {
+            return true;
+        }
         if origin != Zone::Graveyard && definition.has_aftermath() {
             return true;
         }
@@ -616,7 +638,7 @@ impl Game {
         if permissions.is_empty() || !card.is_card() || (card.zone != Zone::Hand && !from_top) {
             return false;
         }
-        for face in CastFace::choices(card.card) {
+        for face in card.cast_faces(player) {
             let Some(definition) = face.definition(card.card).filter(|d| !d.is_land()) else {
                 continue;
             };
@@ -750,7 +772,7 @@ impl Game {
                 || (kind == GraveyardCastKind::Cast
                     && !spell.is_land()
                     && spell.has_cycling()
-                    && cast_origins::has_fragment(self, player, |fragment| {
+                    && cast_origins::has_graveyard_origin(self, player, |fragment| {
                         matches!(
                             fragment,
                             StaticAbilityFragment::CastCyclingSpellsFromGraveyard
@@ -767,7 +789,7 @@ impl Game {
                     }))
                 || (matches!(kind, GraveyardCastKind::Cast | GraveyardCastKind::Play)
                     && self.state.active == player
-                    && cast_origins::has_fragment(self, player, |fragment| {
+                    && cast_origins::has_graveyard_origin(self, player, |fragment| {
                         matches!(
                             fragment,
                             StaticAbilityFragment::PlayFromGraveyardDuringOwnTurn
@@ -840,7 +862,7 @@ impl Game {
         if !object.is_card() || !object.card.is_supported() {
             return false;
         }
-        CastFace::choices(object.card).any(|face| {
+        object.cast_faces(actor).any(|face| {
             let Some(half) = face.split_half() else {
                 return false;
             };
@@ -1606,6 +1628,9 @@ impl Game {
         if exile_play_surcharge > 0 {
             Self::configure_taxed_exile_cast(&mut item, exile_play_surcharge);
         }
+        if method == CastMethod::Overload && definition.overload().is_none() {
+            return false;
+        }
         let cleave = if method == CastMethod::Cleave {
             let Some(spec) = definition.cleave() else {
                 return false;
@@ -1621,6 +1646,7 @@ impl Game {
             || face == CastFace::Bestow && definition.x_symbols() > 0;
         let fixed_x = source_alternative && !alternative_x
             || cleave.is_some_and(|spec| spec.x_symbols == 0)
+            || method == CastMethod::Overload
             || method == CastMethod::Madness && resolution_cast_x_symbols == 0
             || matches!(
                 method,
@@ -1680,6 +1706,7 @@ impl Game {
                             | CastMethod::Mutate
                             | CastMethod::Blitz
                             | CastMethod::Dash
+                            | CastMethod::Overload
                             | CastMethod::BeamMeUp
                     )
             },

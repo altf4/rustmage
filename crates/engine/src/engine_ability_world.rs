@@ -113,6 +113,7 @@ impl ProtectionMatches {
             OpposingCreatures,
             NonHumanCreatures,
             Instants,
+            Creatures,
         ]
         .into_iter()
         .filter(|&quality| self.qualities & (1 << quality as u8) != 0)
@@ -1032,7 +1033,8 @@ pub(super) trait CharacteristicWorld {
     }
     fn intrinsic_keywords(&self, id: CardId) -> Keywords {
         let recipe = self.recipe(id);
-        let mut keywords = recipe.intrinsic_keywords();
+        let words = self.object(id).text_changes;
+        let mut keywords = words.keywords(recipe.intrinsic_keywords());
         // Printed hexproof from a quality participates in layer six alongside
         // ordinary hexproof. Reading the printed fragment again after that
         // layer would resurrect an ability removed by a later effect.
@@ -1041,7 +1043,7 @@ pub(super) trait CharacteristicWorld {
                 for fragment in group.fragments {
                     let granted = match fragment {
                         StaticAbilityFragment::QualifiedHexproof(filter) => {
-                            filter.hexproof_keyword()
+                            words.keywords(filter.hexproof_keyword())
                         }
                         // Like a printed keyword, this source-only ability is removed
                         // normally by layer six. A copied permanent has its own history.
@@ -1066,6 +1068,7 @@ pub(super) trait CharacteristicWorld {
         let keywords = recipe
             .overrides
             .map_or(Keywords::NONE, |value| value.keywords);
+        let keywords = self.object(id).text_changes.keywords(keywords);
         if recipe.exceptions.sacrifice_abilities != 0
             || recipe.exceptions.conditional_sacrifice_abilities != 0
         {
@@ -1519,12 +1522,13 @@ pub(super) trait CharacteristicWorld {
             _ => false,
         };
         let query = characteristic_query::CharacteristicQuery::in_world(self);
-        self.static_sources().iter().any(|&source| {
-            let provider = self.object(source);
-            provider.zone == Zone::Battlefield
-                && provider.card.static_fragments().any(prohibits)
-                && query.continuous_fragment_available(source, prohibits)
-        })
+        self.contributor_sources(|index| &index.entry_prohibitions)
+            .any(|source| {
+                let provider = self.object(source);
+                provider.zone == Zone::Battlefield
+                    && provider.card.static_fragments().any(prohibits)
+                    && query.continuous_fragment_available(source, prohibits)
+            })
     }
     /// A true prohibition is distinct from a replacement or prevention.
     fn graveyard_exile_prohibited(&self, id: CardId) -> bool {
@@ -1813,7 +1817,7 @@ pub(super) trait CharacteristicWorld {
                 .map(|_| ability),
             StaticAbilityFragment::OtherControlledColoredCreatureTapTrigger { colors, ability } => {
                 (self.controlled_creature_trigger_applies(source, id, true, false)
-                    && self.colors(id) & colors != 0)
+                    && self.colors(id) & self.object(source.card).text_changes.colors(colors) != 0)
                     .then_some(ability)
             }
             StaticAbilityFragment::ControlledCreatureSubtypeEntryTrigger { subtype, ability }
@@ -2002,6 +2006,7 @@ pub(super) trait CharacteristicWorld {
                     ProtectionQuality::Enchantments => kinds & 32 != 0,
                     ProtectionQuality::Instants => kinds & crate::cards::INSTANT_KIND != 0,
                     ProtectionQuality::Monocolored => colors.count_ones() == 1,
+                    ProtectionQuality::Creatures => kinds & crate::cards::CREATURE_KIND != 0,
                     ProtectionQuality::OpposingCreatures => {
                         kinds & 1 != 0 && controller != self.object(target).controller
                     }
@@ -2490,9 +2495,10 @@ pub(super) trait CharacteristicWorld {
                             && fragment
                                 .controlled_subtype_mana_template(definition, provider != id)
                                 .is_some_and(|(subtype, _)| {
-                                    subtypes
-                                        .get_or_insert_with(|| self.subtypes(id))
-                                        .has(self.definition(id), subtype)
+                                    subtypes.get_or_insert_with(|| self.subtypes(id)).has(
+                                        self.definition(id),
+                                        source.text_changes.subtype(subtype),
+                                    )
                                 })
                     })
             });
@@ -2863,7 +2869,12 @@ pub(super) trait CharacteristicWorld {
                         recipient,
                     )
                 } else {
-                    aura_kind_matches(self, self.definition(source.card), recipient)
+                    aura_kind_matches(
+                        self,
+                        self.definition(source.card),
+                        self.object(source.card).text_changes,
+                        recipient,
+                    )
                 })
                 || (self.is_equipment(source.card) && self.kinds(recipient) & 1 != 0))
     }
@@ -2900,7 +2911,7 @@ pub(super) trait CharacteristicWorld {
             }
             LiveStatRecipients::AttachedOfColor(color) => {
                 self.attachment_link(source, self.reference(id))
-                    && self.colors(id) & (1 << color.index()) != 0
+                    && self.colors(id) & (1 << provider.text_changes.color(color).index()) != 0
             }
             LiveStatRecipients::Attached => provider.attached_to == Some(self.reference(id)),
             LiveStatRecipients::CreaturesAttackingYou => {
@@ -2910,12 +2921,13 @@ pub(super) trait CharacteristicWorld {
                 provider.attached_to_player == Some(target.controller)
             }
             LiveStatRecipients::ColoredCreatures(color) => {
-                self.colors(id) & (1 << color.index()) != 0
+                self.colors(id) & (1 << provider.text_changes.color(color).index()) != 0
             }
             LiveStatRecipients::EnchantedCreaturesYouControl => {
                 target.controller == provider.controller && self.enchanted(id)
             }
             LiveStatRecipients::CreaturesOfSubtypeWhileAttachedToBasic { subtype, land_type } => {
+                let land_type = provider.text_changes.subtype(land_type);
                 self.subtypes(id).has(self.definition(id), subtype)
                     && provider.attached_to.is_some_and(|land| {
                         self.attachment_link(source, land)
@@ -2940,10 +2952,14 @@ pub(super) trait CharacteristicWorld {
             LiveStatRecipients::ModifiedCreaturesYouControl => {
                 target.controller == provider.controller && self.has_modification(id)
             }
+            LiveStatRecipients::ColoredCreaturesYouControl(color) => {
+                target.controller == provider.controller
+                    && self.colors(id) & (1 << provider.text_changes.color(color).index()) != 0
+            }
             LiveStatRecipients::OtherColoredCreaturesYouControl(color) => {
                 target.controller == provider.controller
                     && self.reference(id) != source
-                    && self.colors(id) & (1 << color.index()) != 0
+                    && self.colors(id) & (1 << provider.text_changes.color(color).index()) != 0
             }
             LiveStatRecipients::ChosenColorCreaturesYouControl => {
                 target.controller == provider.controller
@@ -3211,6 +3227,7 @@ pub(super) fn aura_can_enchant<W: CharacteristicWorld + ?Sized>(
     aura_can_enchant_with_kinds(
         &characteristic_query::CharacteristicQuery::in_world(world),
         aura,
+        TextChanges::default(),
         controller,
         colors,
         kinds,
@@ -3228,6 +3245,7 @@ pub(super) fn aura_can_enchant<W: CharacteristicWorld + ?Sized>(
 pub(super) fn aura_can_enchant_with_kinds<W: CharacteristicWorld + ?Sized>(
     query: &characteristic_query::CharacteristicQuery<'_, W>,
     aura: Card,
+    words: TextChanges,
     controller: Player,
     colors: u8,
     kinds: u16,
@@ -3253,8 +3271,10 @@ pub(super) fn aura_can_enchant_with_kinds<W: CharacteristicWorld + ?Sized>(
         None => true,
         Some(EnchantRestriction::Nonbasic) => !world.definition(recipient).is_basic_land(),
         Some(EnchantRestriction::Tapped) => object.tapped,
-        Some(EnchantRestriction::Colors(mask)) => world.colors(recipient) & mask != 0,
-        Some(EnchantRestriction::WithoutColors(mask)) => world.colors(recipient) & mask == 0,
+        Some(EnchantRestriction::Colors(mask)) => world.colors(recipient) & words.colors(mask) != 0,
+        Some(EnchantRestriction::WithoutColors(mask)) => {
+            world.colors(recipient) & words.colors(mask) == 0
+        }
         Some(EnchantRestriction::PowerAtMost(maximum)) => {
             query.stats(recipient).power <= i128::from(maximum)
         }
@@ -3264,7 +3284,7 @@ pub(super) fn aura_can_enchant_with_kinds<W: CharacteristicWorld + ?Sized>(
     }
     let keywords = query.keywords(recipient);
     aura.enchant_without_keyword()
-        .is_none_or(|excluded| !keywords.contains(excluded))
+        .is_none_or(|excluded| !keywords.contains(words.keywords(excluded)))
         && !keywords
             .protects_from_controller(colors, kinds, !same_controller, || source_value() % 2 == 1)
         && world
@@ -3277,7 +3297,7 @@ pub(super) fn aura_can_enchant_with_kinds<W: CharacteristicWorld + ?Sized>(
                 |subtype| source_subtypes.get_or_init(&subtypes).has(aura, subtype),
             )
             .prevents_enchanting()
-        && aura_kind_matches(world, aura, recipient)
+        && aura_kind_matches(world, aura, words, recipient)
         && spec.relation.matches_controller(same_controller)
 }
 
@@ -3287,6 +3307,7 @@ pub(super) fn aura_can_enchant_with_kinds<W: CharacteristicWorld + ?Sized>(
 pub(super) fn aura_kind_matches<W: CharacteristicWorld + ?Sized>(
     world: &W,
     aura: Card,
+    words: TextChanges,
     id: CardId,
 ) -> bool {
     let Some(spec) = aura.aura() else {
@@ -3297,7 +3318,11 @@ pub(super) fn aura_kind_matches<W: CharacteristicWorld + ?Sized>(
         (0, None) => kinds & (1 | 2 | 16 | 32 | 64 | 256) != 0,
         (mask, subtype) => {
             kinds & mask != 0
-                || subtype.is_some_and(|name| world.subtypes(id).has(world.definition(id), name))
+                || subtype.is_some_and(|name| {
+                    world
+                        .subtypes(id)
+                        .has(world.definition(id), words.subtype(name))
+                })
         }
     };
     kind_match
@@ -3334,11 +3359,19 @@ pub(super) trait ManaInWorld {
         source: CardId,
         controller: Player,
     ) -> Self;
+    fn in_world_with_words<W: CharacteristicWorld + ?Sized>(
+        self,
+        world: &W,
+        source: CardId,
+        controller: Player,
+        words: TextChanges,
+    ) -> Self;
     fn nonreflecting_mana_in_world<W: CharacteristicWorld + ?Sized>(
         self,
         world: &W,
         source: CardId,
         controller: Player,
+        words: TextChanges,
     ) -> Self;
 }
 
@@ -3365,6 +3398,21 @@ impl ManaInWorld for ManaProduction {
         source: CardId,
         controller: Player,
     ) -> Self {
+        let words = match self.base() {
+            Self::ChoiceStat { .. } | Self::CountSubtype { .. } => {
+                world.object(source).text_changes
+            }
+            _ => TextChanges::default(),
+        };
+        self.in_world_with_words(world, source, controller, words)
+    }
+    fn in_world_with_words<W: CharacteristicWorld + ?Sized>(
+        self,
+        world: &W,
+        source: CardId,
+        controller: Player,
+        words: TextChanges,
+    ) -> Self {
         if let Self::BasicLandManaColors = self.base() {
             return reflected_mana::land_color(world, controller, true);
         }
@@ -3389,13 +3437,14 @@ impl ManaInWorld for ManaProduction {
                 with_plus_one,
             );
         }
-        self.nonreflecting_mana_in_world(world, source, controller)
+        self.nonreflecting_mana_in_world(world, source, controller, words)
     }
     fn nonreflecting_mana_in_world<W: CharacteristicWorld + ?Sized>(
         self,
         world: &W,
         source: CardId,
         controller: Player,
+        words: TextChanges,
     ) -> Self {
         match self.base() {
             Self::Tagged { .. } => unreachable!("mana tags were removed by base"),
@@ -3556,11 +3605,17 @@ impl ManaInWorld for ManaProduction {
                 }
             }
             Self::ChoiceStat { colors, amount } => {
-                let amount = world.game().stat_value_in_world(
+                let amount = world.game().stat_with_words(
                     world,
                     *amount,
                     world.reference(source),
                     controller,
+                    &|| {
+                        world
+                            .game()
+                            .craft_material_power(world, world.reference(source))
+                    },
+                    words,
                 );
                 let amount = u32::try_from(amount.max(0)).capacity("mana representation exhausted");
                 if amount == 0 {
@@ -3629,6 +3684,7 @@ impl ManaInWorld for ManaProduction {
                 Self::Fixed(mana)
             }
             Self::CountSubtype { color, subtype } => {
+                let subtype = words.subtype(subtype);
                 let count = world
                     .game()
                     .state

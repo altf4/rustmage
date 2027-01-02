@@ -21,6 +21,13 @@ const NONARTIFACT_NONLAND: CardRules = CardRules {
     },
     ..NONBASIC
 };
+const NONCREATURE_NONLAND: CardRules = CardRules {
+    extras: &CardExtras {
+        entry_choice: Some(E::NoncreatureNonlandCardName),
+        ..CardExtras::EMPTY
+    },
+    ..NONBASIC
+};
 const ARTIFACT: CardRules = CardRules {
     extras: &CardExtras {
         entry_choice: Some(E::ArtifactCardName),
@@ -93,6 +100,7 @@ entry_cases! {
     CreatureCardName() => "Bear Cub" with CREATURE,
     ArtifactCardName() => "Bear Cub" with ARTIFACT,
     NonartifactNonlandCardName() => "Bear Cub" with NONARTIFACT_NONLAND,
+    NoncreatureNonlandCardName() => "Bear Cub" with NONCREATURE_NONLAND,
     CardNameAfterOpponentHand() => "Sorcerous Spyglass",
     NonlandNameFromRevealedOpponentHand() => "Bear Cub" with PUBLIC_HAND,
     NoncreatureCardTypeAfterOpponentHand() => "Arachne, Psionic Weaver",
@@ -157,6 +165,7 @@ fn check(audit: &mut Audit, deal: Deal, name: &str, expected: &str) {
         | E::NonlandCardName
         | E::NonbasicCardName
         | E::NonartifactNonlandCardName
+        | E::NoncreatureNonlandCardName
         | E::CardNameAfterOpponentHand
         | E::NonlandNameFromRevealedOpponentHand => {
             V::CardName(CardName::from_name("Shock").unwrap())

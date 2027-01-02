@@ -170,5 +170,5 @@ fn a_tie_draws_instead_of_choosing_and_a_smaller_creature_needs_no_target() {
     settle(&mut g);
     assert_eq!(g.hand_count(p), 0);
     assert_eq!(g.counter_count(bear, CounterKind::PlusOne), 1);
-    assert_eq!(g.state.objects[bear as usize].targeted_this_turn_by, 0);
+    assert_eq!(g.state.objects[bear as usize].turn_history.targeted_by(), 0);
 }

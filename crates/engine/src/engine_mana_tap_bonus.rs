@@ -117,6 +117,7 @@ impl ManaTapBonus {
         sacrificed: bool,
     ) -> ManaTapReceipt {
         let mut receipt = ManaTapReceipt {
+            primary_tap: source.is_some(),
             base: self,
             ..ManaTapReceipt::default()
         };
@@ -239,11 +240,14 @@ impl ManaTapBonus {
                     } if provider.controller == actor
                         && land_kind.is_some()
                         && if live {
-                            world
-                                .subtypes(permanent.card)
-                                .has(object.card, land_type.name())
+                            world.subtypes(permanent.card).has(
+                                object.card,
+                                provider.text_changes.land_type(land_type).name(),
+                            )
                         } else {
-                            self.basic_land_types & (1 << land_type.index()) != 0
+                            self.basic_land_types
+                                & (1 << provider.text_changes.land_type(land_type).index())
+                                != 0
                         } =>
                     {
                         (Some(ManaProduction::Fixed(mana)), 0, 0)
@@ -359,6 +363,8 @@ impl ManaTapBonus {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(super) struct ManaTapReceipt {
+    /// The activated mana ability actually included the tap symbol in its cost.
+    primary_tap: bool,
     base: ManaTapBonus,
     production_effects: legality_work::Rows<TapProductionReplacement>,
     sources: legality_work::Rows<TapBonusSource>,
@@ -917,6 +923,9 @@ impl Game {
         quality: Option<mana_lots::Quality>,
     ) {
         self.add_quality_mana(actor, replaced, quality);
+        if receipt.primary_tap && replaced != [0; 6] {
+            self.source_tapped_for_mana(actor, source);
+        }
         let observing = self.state.activation_observers.is_some();
         if observing {
             self.mana_ability_resolved(source, mana_amount(replaced));

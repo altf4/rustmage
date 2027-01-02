@@ -539,6 +539,24 @@ impl Game {
         self.stage_entries(moves, None);
     }
 
+    pub(super) fn return_random_graveyard_card_by_type(&mut self, player: Player) {
+        let Some(id) = self.random_graveyard_cards(player, 1, |_| true).pop() else {
+            return;
+        };
+        // Sample first, then apply entry restrictions to that one creature.
+        // A prohibited entry neither returns the creature to hand nor rerolls.
+        if self.current_kinds(id) & crate::cards::CREATURE_KIND != 0 {
+            let mut movement = self.entry_move(id, Zone::Battlefield, false);
+            movement.controller = player;
+            self.stage_entries(vec![movement], None);
+        } else {
+            let event = self.move_object(id, Zone::Hand);
+            if event.moved && event.destination == Zone::Hand {
+                self.remember_public_hand(event.after);
+            }
+        }
+    }
+
     pub(super) fn return_random_graveyard_card_to_hand(
         &mut self,
         player: Player,
@@ -633,7 +651,7 @@ impl Game {
                 }
                 ExileAccess::CastMatching(ExileCastColor::ExiledCard(color))
                     if ability_world::CharacteristicWorld::colors(self, object.card)
-                        & (1 << color.index())
+                        & (1 << item.words().color(color).index())
                         == 0 =>
                 {
                     continue;
@@ -713,7 +731,9 @@ impl Game {
             if let ExileAccess::CastMatching(condition) = grant.access {
                 match condition {
                     ExileCastColor::ExiledCard(_) => {}
-                    ExileCastColor::Spell(color) => permission.spell_color = Some(color),
+                    ExileCastColor::Spell(color) => {
+                        permission.spell_color = Some(item.words().color(color))
+                    }
                     ExileCastColor::SpellColorCount(count) => {
                         permission.spell_color_count = Some(count)
                     }
@@ -1580,7 +1600,7 @@ impl Game {
             events,
             death_sources,
             craft_payer,
-            self.resolving_white_spell_causes_life_gain(),
+            self.resolving_cause_colors(),
         );
     }
 
@@ -1589,7 +1609,7 @@ impl Game {
         events: &[ZoneChange],
         death_sources: &[ObjectView],
         craft_payer: Option<Player>,
-        from_white_spell: bool,
+        cause_spell_colors: u8,
     ) {
         self.remember_affected_creatures_departing(events);
         self.refresh_continuous_designations();
@@ -1626,7 +1646,7 @@ impl Game {
         // Keep one gain event per actual linked exile, even for the same controller.
         for (player, amount) in events.iter().filter_map(|event| event.linked_exile_life) {
             let gain = self.plan_life_gain(player, i128::from(amount));
-            self.commit_life_gain_plan_caused_by(player, &gain, from_white_spell);
+            self.commit_life_gain_plan_caused_by(player, &gain, cause_spell_colors);
         }
         self.queue_earthbend_returns(events);
         self.record_entry_turn_facts(events);
@@ -1874,9 +1894,9 @@ impl Game {
             .filter_map(|event| event.replacement_token.as_ref())
             .peekable();
         let creates_tokens = tokens.peek().is_some();
-        if let Some((_, _, sources)) = tokens.peek() {
+        if let Some((_, sources)) = tokens.peek() {
             let sources = sources.clone();
-            let groups: Vec<_> = tokens.map(|(player, token, _)| (*player, *token)).collect();
+            let groups: Vec<_> = tokens.map(|(token, _)| *token).collect();
             self.create_death_replacement_tokens(&groups, sources);
         }
         if self.state.exile_links.is_empty()
@@ -2254,8 +2274,9 @@ impl Game {
             }
             self.finish_zone_events(&events, &[]);
         }
-        self.stage_token_creation(
+        self.stage_described_tokens(
             item.controller,
+            item.words(),
             token,
             1,
             false,
