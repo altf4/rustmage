@@ -188,7 +188,10 @@ fn subtype_mana_visits_only_matching_providers_after_one_index_pass() {
                         );
                     }
                 })
-                .expect("bounded independent query");
+                .unwrap_or_else(|| panic!(
+                    "mana query exhausted {budget} units with {width} creatures, {providers} providers, {recipients} recipients, attacking={attacking} after {} provider visits",
+                    Game::take_mana_grant_provider_rows()
+                ));
                 let visited = Game::take_mana_grant_provider_rows();
                 assert!(
                     visited <= providers + emitted,
