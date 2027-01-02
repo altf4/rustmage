@@ -5950,7 +5950,7 @@ impl Game {
 
     /// A fresh priority visit shares one conservative producer inventory.
     /// Never use this proof for a projected payment or a material cost.
-    fn no_activation_mana(
+    pub(super) fn no_activation_mana(
         &self,
         actor: Player,
         source: ObjectRef,
@@ -5963,8 +5963,14 @@ impl Game {
             && self.state.players[actor.index()].mana == [0; 6]
             && self.mana_lots(actor).is_empty()
             && !auto_tap::limits::active()
-            && ability.source_zone() == Zone::Battlefield
-            && self.on_battlefield(source.card)
+            && match ability.source_zone() {
+                Zone::Battlefield => self.on_battlefield(source.card),
+                Zone::Graveyard if *ability == ActivatedAbility::GRANTED_SCAVENGE => {
+                    let object = &self.state.objects[source.card as usize];
+                    object.zone == Zone::Graveyard && object.owner == actor && object.is_card()
+                }
+                _ => false,
+            }
             && self.object_ref(source.card) == source
             && ability.mana_production().is_none()
             && ability.cost.additional.is_none()

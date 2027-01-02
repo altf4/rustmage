@@ -244,6 +244,77 @@ fn distinct_scavenge_cards_with_a_payable_price_keep_their_own_identity() {
 }
 
 #[test]
+fn scavenge_rechecks_protection_and_the_price_of_the_next_legal_target() {
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &PROVIDER)]);
+    let mut g = scenario(P);
+    let red = put(&mut g, P, "Goblin Piker", Zone::Graveyard);
+    let green = put(&mut g, P, "Bear Cub", Zone::Graveyard);
+    let provider = put(&mut g, P, "Hill Giant", Zone::Battlefield);
+    g.state.objects[provider as usize].gained_keywords = Keywords::PROTECTION_GREEN;
+    g.state.players[P.index()].mana = [0, 0, 0, 1, 1, 0];
+    let cheap = grant(&g, red, provider);
+    let limited = grant(&g, green, provider);
+    let menu = g.legal_actions();
+    assert!(menu.contains(&cheap));
+    assert!(!menu.contains(&limited));
+
+    let kopala = put(&mut g, Q, "Kopala, Warden of Waves", Zone::Battlefield);
+    let menu = g.legal_actions();
+    assert!(menu.contains(&cheap));
+    assert!(!menu.contains(&limited));
+    reject(&mut g, limited.clone());
+    g.state.players[P.index()].mana[5] = 2;
+    assert!(g.legal_actions().contains(&limited));
+    act(&mut g, limited);
+    reject(&mut g, target_card(provider));
+    act(&mut g, target_card(kopala));
+    pay(&mut g);
+    assert_eq!(g.state.players[P.index()].mana, [0; 6]);
+}
+
+#[test]
+fn scavenge_checks_restricted_mana_against_the_actual_graveyard_creature() {
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &PROVIDER)]);
+    let mut g = scenario(P);
+    let land = put(&mut g, P, "Secluded Courtyard", Zone::Hand);
+    act(&mut g, Action::PlayLand { card: land });
+    act(
+        &mut g,
+        Action::ChooseEntryValue {
+            value: EntryChoiceValue::CreatureType(CreatureType::from_name("Bear").unwrap()),
+        },
+    );
+    let bear = put(&mut g, P, "Bear Cub", Zone::Graveyard);
+    let elf = put(&mut g, P, "Elvish Visionary", Zone::Graveyard);
+    let provider = put(&mut g, P, "Hill Giant", Zone::Battlefield);
+    let matching = grant(&g, bear, provider);
+    let wrong = grant(&g, elf, provider);
+    g.state.players[P.index()].mana = [0, 0, 0, 0, 0, 1];
+    for tapped in [false, true] {
+        if tapped {
+            act(
+                &mut g,
+                Action::ActivateMana {
+                    card: land,
+                    ability: 1,
+                    payment: [0; 6],
+                    counter_payment: Counters::default(),
+                    production: [0, 0, 0, 0, 1, 0],
+                },
+            );
+        }
+        let menu = g.legal_actions();
+        assert!(menu.contains(&matching));
+        assert!(!menu.contains(&wrong));
+        reject(&mut g, wrong.clone());
+    }
+    act(&mut g, matching);
+    act(&mut g, target_card(provider));
+    pay(&mut g);
+    assert_eq!(g.state.players[P.index()].mana, [0; 6]);
+}
+
+#[test]
 fn scavenge_grants_share_eligibility_and_readiness_before_expanding_payable_actions() {
     let _rules = fixture_rules::activate(&[(Card::HillGiant, &PROVIDER)]);
     for width in [40, 171] {

@@ -14,7 +14,73 @@ fn granted_counter_payment(ability: &ActivatedAbility) -> Counters {
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-type ScavengeChecks = std::collections::BTreeMap<(Card, u16, DamageFacts), bool>;
+#[derive(Default)]
+struct ScavengeChecks {
+    by_source: std::collections::BTreeMap<(Card, u16, DamageFacts), bool>,
+    exile_prohibited: Option<bool>,
+    target: Option<Target>,
+}
+
+impl ScavengeChecks {
+    // Standard scavenge has just two costs. Direct payment from untagged
+    // mana and a legal exile need no projected mana abilities. Conversely,
+    // an empty pool without producers cannot meet any nonzero total.
+    fn ordinary_payment(&mut self, game: &Game, packet: &SpellView, index: u16) -> Option<bool> {
+        let source = packet.source.or_rollback("scavenge source");
+        if game.state.mana_lots.is_some()
+            || source.facts.card.has_phyrexian_spell_cost()
+            || source.card.activation_snow_cost(index) != 0
+            || Game::activation_target_sensitive(source.card, index)
+            || game.item_has_equipment_activation_target_discount(packet)
+            || game.item_has_activation_subtype_target_tax(packet)
+        {
+            return None;
+        }
+        let actor = packet.controller;
+        let pool = game.state.players[actor.index()].mana;
+        if game
+            .activation_mana_costs(actor, source.id, source.card, index, 0)
+            .any(|cost| funding::payable(pool, cost.colored, u64::from(cost.generic)))
+        {
+            // A sacrifice for mana might remove a live prohibition. Leave
+            // that case to the full search.
+            let prohibited = *self
+                .exile_prohibited
+                .get_or_insert_with(|| game.graveyard_exiles_prohibited());
+            return (!prohibited).then_some(true);
+        }
+        game.no_activation_mana(actor, source.object, source.card.activation(index))
+            .then_some(false)
+    }
+
+    fn scavenge_ready(&mut self, game: &Game, packet: &SpellView, index: u16) -> bool {
+        let source = packet.source.or_rollback("scavenge source");
+        let key = (source.card, index, source.facts);
+        if let Some(&ready) = self.by_source.get(&key) {
+            return ready;
+        }
+        let payment = self.ordinary_payment(game, packet, index);
+        // A successful target is only a hint. Test it against this card's
+        // colors, types and other qualities, then search if it fails.
+        let ready = payment != Some(false)
+            && (self.target.is_some_and(|target| {
+                game.visit_requested_item_targets(
+                    packet,
+                    TargetRule::CREATURE,
+                    Some(target),
+                    |_| true,
+                )
+            }) || game.visit_item_targets(packet, TargetRule::CREATURE, |target| {
+                self.target = Some(target);
+                true
+            }))
+            && payment.unwrap_or_else(|| {
+                game.initial_activation_packet_target_fundable(packet, &Counters::default())
+            });
+        self.by_source.insert(key, ready);
+        ready
+    }
+}
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) struct ControlledGrantors {
@@ -357,7 +423,7 @@ impl Game {
         ControlledGrantors {
             providers,
             shared,
-            scavenge: ScavengeChecks::new(),
+            scavenge: ScavengeChecks::default(),
         }
     }
 
@@ -659,22 +725,11 @@ impl Game {
             // hybrid alternatives and the target's source-relative protection.
             let mut packet = self.activation_packet(actor, card, index);
             packet.set_source_definition(definition);
-            let check = || {
-                self.item_targets_available(&packet, ability.targets)
-                    && self.initial_activation_packet_target_fundable(&packet, &Counters::default())
-            };
-            // Scavenge targets a battlefield creature and exiles a card in
-            // the actor's graveyard. Neither can be the other. The printed
-            // cost, protection and mana restrictions use the recipient's
-            // characteristics. Keep identity, grant and use checks above
-            // this cache, which lasts only for one priority traversal.
-            if *ability != ActivatedAbility::GRANTED_SCAVENGE {
-                return check();
+            if *ability == ActivatedAbility::GRANTED_SCAVENGE {
+                return scavenge.scavenge_ready(self, &packet, index);
             }
-            let facts = packet.source.or_rollback("scavenge source").facts;
-            return *scavenge
-                .entry((definition, index, facts))
-                .or_insert_with(check);
+            return self.item_targets_available(&packet, ability.targets)
+                && self.initial_activation_packet_target_fundable(&packet, &Counters::default());
         }
         (ability.declares_target_value_x()
             || self.targets_available(ability.targets, actor, source))
