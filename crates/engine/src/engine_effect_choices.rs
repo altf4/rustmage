@@ -65,13 +65,19 @@ pub(super) struct RepeatedLifeChoice {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 struct ExileSearch {
-    pending: Vec<ObjectRef>,
+    pending: legality_work::Rows<ObjectRef>,
     by_name: BTreeMap<&'static str, BTreeSet<ObjectRef>>,
     remaining: BTreeSet<ObjectRef>,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl ExileSearch {
+    fn offers(&self, object: ObjectRef) -> bool {
+        // Ordered tree lookup by exact incarnation, independent of pick order.
+        legality_work::charge((usize::BITS - self.remaining.len().leading_zeros()) as usize);
+        self.remaining.contains(&object)
+    }
+
     fn bytes(&self) -> usize {
         std::mem::size_of::<Self>()
             + self.by_name.len() * std::mem::size_of::<(&str, BTreeSet<ObjectRef>)>()
@@ -729,7 +735,7 @@ impl Game {
         picks: &EffectPicks<'a>,
     ) -> bool {
         if let Some(search) = &choice.exile_search {
-            return search.remaining.contains(&object) && self.object_ref(object.card) == object;
+            return search.offers(object) && self.object_ref(object.card) == object;
         }
         if let Some(candidates) = &choice.frozen_candidates {
             return self.on_battlefield(object.card)
@@ -2859,7 +2865,7 @@ impl Game {
             return 0;
         }
         let mut masks = [0u16; u16::BITS as usize];
-        for (mask, object) in masks.iter_mut().zip(selected) {
+        for (mask, object) in masks.iter_mut().zip(legality_work::rows(selected)) {
             *mask = self.current_kinds(object.card) & slots;
         }
         let mut available = 0;
@@ -2867,7 +2873,7 @@ impl Game {
         while remaining != 0 {
             let slot = 1u16 << remaining.trailing_zeros();
             remaining &= remaining - 1;
-            let others = masks[..selected.len()]
+            let others = legality_work::rows(&masks[..selected.len()])
                 .iter()
                 .map(|&mask| u64::from(mask & !slot));
             if linear::filled_slots(others, selected.len()) == selected.len() {
@@ -6822,7 +6828,7 @@ impl Game {
             .exile_search
             .as_mut()
             .or_rollback("linked name index");
-        let Some(source) = search.pending.pop() else {
+        let Some(source) = search.pending.pop_last() else {
             self.shuffle_library_cards(owner);
             return false;
         };

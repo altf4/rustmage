@@ -593,7 +593,7 @@ impl Game {
                             subtype,
                         } => (
                             *ability,
-                            CastRecipients::Subtype(*subtype),
+                            CastRecipients::Subtype(subtype),
                             std::mem::take(other),
                         ),
                         _ => continue,
