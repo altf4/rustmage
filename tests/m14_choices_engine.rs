@@ -145,13 +145,19 @@ fn each_combat_hit_reveals_one_random_card_and_restores_the_rng_and_public_evide
             assert_eq!(g.snapshot(), after);
         }
         if let Some(revealed) = g.observe(P).known_hand.first().copied() {
-            g.move_object(revealed.card, Exile);
-            g.move_object(revealed.card, Hand);
-            assert!(
-                !g.observe(P)
-                    .known_hand
-                    .contains(&g.object_ref(revealed.card))
-            );
+            // A public return supplies fresh evidence. A hidden return cannot
+            // inherit the knowledge of the previous hand incarnation.
+            for (via, public) in [(Zone::Library, false), (Exile, true)] {
+                let mut child = g.clone();
+                child.move_object(revealed.card, via);
+                child.move_object(revealed.card, Hand);
+                let fresh = child.object_ref(revealed.card);
+                assert_ne!(fresh, revealed);
+                let view = child.observe(P);
+                assert!(!view.known_hand.contains(&revealed));
+                assert_eq!(view.known_hand.contains(&fresh), public);
+                assert_eq!(view.objects.iter().any(|o| o.id == fresh.card), public);
+            }
         }
     }
 }
