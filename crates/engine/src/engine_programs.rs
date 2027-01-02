@@ -3898,11 +3898,9 @@ impl Game {
             filter: &CastFilter::Any,
             target: CastTarget::Source,
         };
-        for (source, grant, exact_ability) in self.spell_trigger_sources(caster, false) {
-            for (index, ability) in source.trigger_templates_from(grant.as_ref()) {
-                if exact_ability.is_some_and(|exact| index != exact) {
-                    continue;
-                }
+        for observer in self.spell_trigger_sources(caster, false) {
+            let source = observer.source.as_ref();
+            for (index, ability) in observer.templates() {
                 let condition = ability.condition.event();
                 if let TriggerCondition::OpponentCastsMatchingOwnGraveyardName { kinds } = condition
                 {
@@ -3912,7 +3910,7 @@ impl Game {
                         && let Some(event) = cast_event
                         && *name_in_casters_graveyard
                             .get_or_init(|| self.cast_shares_name_with_casters_graveyard(&event))
-                        && self.queue_trigger_from(&source, index, grant.map(Box::new))
+                        && observer.queue(self, index)
                     {
                         self.state.pending_trigger_mut().cast_event = Some(Box::new(event));
                     }
@@ -3923,7 +3921,7 @@ impl Game {
                         && relation.matches(source.controller, caster)
                         && let Some(position) = stack
                     {
-                        self.queue_instant_sorcery_trigger(&source, index, grant, position);
+                        self.queue_instant_sorcery_trigger(&observer, index, position);
                     }
                     continue;
                 }
@@ -3933,8 +3931,13 @@ impl Game {
                     if relation.matches(source.controller, caster)
                         && ability.condition.matches_play_origin(origin)
                         && let Some(event) = cast_event
-                        && self.play_shares_linked_type(&source, index, grant.as_ref(), cast_kinds)
-                        && self.queue_trigger_from(&source, index, grant.map(Box::new))
+                        && self.play_shares_linked_type(
+                            source,
+                            index,
+                            observer.grant.as_ref(),
+                            cast_kinds,
+                        )
+                        && observer.queue(self, index)
                     {
                         self.capture_linked_play(caster, event.object);
                     }
@@ -3943,7 +3946,7 @@ impl Game {
                 if condition == TriggerCondition::EnchantedPlayerCastsNonfirstOrCopiesSpell {
                     if ordinal > 1
                         && source.attached_to_player == Some(caster)
-                        && self.queue_trigger_from(&source, index, grant.map(Box::new))
+                        && observer.queue(self, index)
                     {
                         self.state.pending_trigger_mut().event_player = Some(caster);
                     }
@@ -3968,7 +3971,7 @@ impl Game {
                     if related
                         && matches!(source.entry_choice,
                             Some(EntryChoiceValue::CardName(name)) if name.matches(spell_name))
-                        && self.queue_trigger_from(&source, index, grant.map(Box::new))
+                        && observer.queue(self, index)
                     {
                         self.state.pending_trigger_mut().event_player = Some(caster);
                     }
@@ -4072,7 +4075,7 @@ impl Game {
                     } else if filter == CastFilter::SourceChosenNumberMatchesSpell {
                         cast_event
                             .as_ref()
-                            .is_some_and(|event| self.cast_matches_entry_number(&source, event))
+                            .is_some_and(|event| self.cast_matches_entry_number(source, event))
                     } else if filter == CastFilter::MulticoloredInstantSorcery {
                         CastFilter::InstantSorcery.matches(card)
                             && stack
@@ -4091,7 +4094,7 @@ impl Game {
                             card,
                             mana_value,
                             caster,
-                            &source,
+                            source,
                             stack
                                 .map(|i| self.state.stack[i].targets.as_slice())
                                 .unwrap_or(&[]),
@@ -4110,7 +4113,7 @@ impl Game {
                                 |_| true,
                             )
                         }))
-                    && self.queue_trigger_from(&source, index, grant.map(Box::new))
+                    && observer.queue(self, index)
                 {
                     if let Some(event) = cast_event.as_ref() {
                         let targets = stack
@@ -4125,7 +4128,7 @@ impl Game {
                                 card,
                                 event.mana_value,
                                 caster,
-                                &source,
+                                source,
                                 targets,
                                 spell_traits,
                             )

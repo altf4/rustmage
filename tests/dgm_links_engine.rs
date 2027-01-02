@@ -130,6 +130,46 @@ fn extort_cast_work_scales_with_recipients_and_emitted_grants() {
 }
 
 #[test]
+fn extort_shares_one_layer_pass_and_retains_provider_then_recipient_order() {
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &EXTORT)]);
+    let mut g = scenario(P);
+    let recipients: Vec<_> = (0..8)
+        .map(|_| put(&mut g, P, "Grizzly Bears", Zone::Battlefield))
+        .collect();
+    let plain = put(&mut g, P, "Bear Cub", Zone::Battlefield);
+    let suppressed = put(&mut g, P, "Bear Cub", Zone::Battlefield);
+    for _ in 0..64 {
+        put(&mut g, Q, "Bear Cub", Zone::Battlefield);
+    }
+    let object = g.object_ref(suppressed);
+    g.remove_abilities_exact(&[object], object, P, AnimationDuration::Permanent);
+    Game::take_creature_grant_rows();
+    let actual: Vec<_> = g
+        .spell_trigger_sources(P, false)
+        .filter_map(|observer| {
+            observer
+                .grant
+                .map(|grant| (grant.grantor.card, grant.recipient.card))
+        })
+        .collect();
+    // Each provider shares the same ten candidates before excluding itself
+    // and checking which grants survived the later ability removal.
+    assert_eq!(
+        Game::take_creature_grant_rows(),
+        (g.state.objects.len(), 8 * 10)
+    );
+    let mut expected = Vec::new();
+    for &provider in &recipients {
+        for recipient in recipients.iter().copied().chain([plain]) {
+            if provider != recipient {
+                expected.push((provider, recipient));
+            }
+        }
+    }
+    assert_eq!(actual, expected);
+}
+
+#[test]
 fn extort_follows_layer_six_timestamps_for_recipients_and_provider_removal() {
     let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &EXTORT)]);
     let mut g = scenario(P);

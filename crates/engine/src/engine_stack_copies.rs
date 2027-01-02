@@ -1,12 +1,12 @@
 //! Owned spell-copy packets, delayed cast triggers, and changes to existing targets.
 use super::ability_world::CharacteristicWorld;
+use super::granted_abilities::SpellTriggerSource;
 use super::*;
 use crate::cards::{CapturedSpellModification, CastFilter, SpellCopyCount};
 use std::cell::OnceCell;
 
 struct SpellCopyObserver {
-    source: ObjectView,
-    grant: Option<AttachmentTriggerView>,
+    trigger: SpellTriggerSource,
     ability: usize,
     instant_or_sorcery_only: bool,
 }
@@ -2299,12 +2299,11 @@ impl Game {
     }
     pub(super) fn queue_instant_sorcery_trigger(
         &mut self,
-        observer: &ObjectView,
+        observer: &SpellTriggerSource,
         ability: usize,
-        grant: Option<AttachmentTriggerView>,
         position: usize,
     ) {
-        if !self.queue_trigger_from(observer, ability, grant.map(Box::new)) {
+        if !observer.queue(self, ability) {
             return;
         }
         let spell = &self.state.stack[position];
@@ -2358,11 +2357,9 @@ impl Game {
     fn spell_copy_observers(&self, player: Player) -> Vec<SpellCopyObserver> {
         legality_work::relation_reads(self.state.cast_sources.len());
         let mut observers = Vec::new();
-        for (source, grant, exact) in self.spell_trigger_sources(player, true) {
-            for (ability, template) in source.trigger_templates_from(grant.as_ref()) {
-                if exact.is_some_and(|slot| slot != ability) {
-                    continue;
-                }
+        for trigger in self.spell_trigger_sources(player, true) {
+            let source = trigger.source.as_ref();
+            for (ability, template) in trigger.templates() {
                 let instant_or_sorcery_only = match template.condition.event() {
                     TriggerCondition::InstantSorceryCastOrCopied(relation)
                         if relation.matches(source.controller, player) =>
@@ -2377,8 +2374,7 @@ impl Game {
                     _ => continue,
                 };
                 observers.push(SpellCopyObserver {
-                    source: source.clone(),
-                    grant,
+                    trigger: trigger.clone(),
                     ability,
                     instant_or_sorcery_only,
                 });
@@ -2402,17 +2398,12 @@ impl Game {
                 });
                 if *kinds & (4 | 8) != 0 {
                     self.queue_instant_sorcery_trigger(
-                        &observer.source,
+                        &observer.trigger,
                         observer.ability,
-                        observer.grant,
                         position,
                     );
                 }
-            } else if self.queue_trigger_from(
-                &observer.source,
-                observer.ability,
-                observer.grant.map(Box::new),
-            ) {
+            } else if observer.trigger.queue(self, observer.ability) {
                 self.state.pending_trigger_mut().event_player = Some(player);
             }
         }

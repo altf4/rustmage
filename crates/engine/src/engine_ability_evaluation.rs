@@ -3130,6 +3130,7 @@ fn acquired_static_effect<W: CharacteristicWorld + ?Sized>(
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(super) enum LayerSixRecipients {
     ControlledCreatureSubtype(&'static str),
+    ControlledCreatures,
     OpposingCreatures,
     Source,
     Attached,
@@ -3139,6 +3140,7 @@ pub(super) enum LayerSixRecipients {
 pub(super) fn grant_recipients(fragment: &StaticAbilityFragment) -> Option<LayerSixRecipients> {
     use StaticAbilityFragment::*;
     Some(match fragment {
+        ControlledCreatureTrigger { .. } => LayerSixRecipients::ControlledCreatures,
         OpposingCreatureTargetTrigger { .. } => LayerSixRecipients::OpposingCreatures,
         ControlledCreatureSubtypeEntryTrigger { subtype, .. }
         | ControlledCreatureSubtypeAttackTrigger { subtype, .. }
@@ -3196,7 +3198,6 @@ pub(super) fn grant_recipients(fragment: &StaticAbilityFragment) -> Option<Layer
         | ControlledPermanentWard { .. }
         | OwnTurnSourceAndKindCreatureWard { .. }
         | ControlledTransformedKeywordsAndWard { .. }
-        | ControlledCreatureTrigger { .. }
         | OwnedCommanderCreatureTrigger { .. }
         | ControlledArtifactCreatureTrigger { .. }
         | OtherEnchantmentStepTrigger(_)
@@ -5191,6 +5192,7 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                     let range = match grants {
                         _ if named_only => 0..0,
                         LayerSixRecipients::ControlledCreatureSubtype(_)
+                        | LayerSixRecipients::ControlledCreatures
                         | LayerSixRecipients::OpposingCreatures => 0..0,
                         LayerSixRecipients::Source => i..i + 1,
                         LayerSixRecipients::Attached => attachment_recipient(object.attached_to),
@@ -5198,6 +5200,9 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                     };
                     let named: &[CardId] = match grants {
                         _ if named_only => &recipients,
+                        LayerSixRecipients::ControlledCreatures => {
+                            controlled_creatures[object.controller.index()].rows()
+                        }
                         LayerSixRecipients::OpposingCreatures => {
                             controlled_creatures[object.controller.other().index()].rows()
                         }
@@ -5232,6 +5237,7 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                     if matches!(
                         grants,
                         LayerSixRecipients::ControlledCreatureSubtype(_)
+                            | LayerSixRecipients::ControlledCreatures
                             | LayerSixRecipients::OpposingCreatures
                     ) {
                         let (read, found) = CREATURE_GRANT_ROWS.get();
