@@ -13,10 +13,19 @@ use rustmage_core::{
 fn rules() -> fixture_rules::Guard {
     const EMITTER: CardRules = CardRules {
         effect: Effect::Creature(2, 1),
-        activated: &[ActivatedAbility::tap(&[Instruction::create_tokens(
-            Card::from_catalogue_id(10915),
-            1,
-        )])],
+        activated: &[
+            ActivatedAbility::tap(&[Instruction::create_tokens(
+                Card::from_catalogue_id(10915),
+                1,
+            )]),
+            ActivatedAbility::tap(&[Instruction::GainLife(
+                PlayerSet::Controller,
+                AmountValue::Stat(StatValue::Count(CountFilter {
+                    subtype: Some("Forest"),
+                    ..CountFilter::controlled(LAND_KIND)
+                })),
+            )]),
+        ],
         ..CardRules::EMPTY
     };
     const WORDS: CardRules = CardRules {
@@ -55,6 +64,61 @@ fn change(g: &mut Game, id: CardId) {
             recipient: g.object_ref(id)
         }
     );
+}
+
+#[test]
+fn devotion_uses_the_changed_word_and_still_produces_the_printed_mana_symbol() {
+    let _rules = rules();
+    let mut g = scenario(P);
+    let druid = put(&mut g, P, "Karametra's Acolyte", Zone::Battlefield);
+    for _ in 0..2 {
+        put(&mut g, P, "Wind Drake", Zone::Battlefield);
+    }
+    change(&mut g, druid);
+    branch(
+        &mut g,
+        Action::ReplaceColorWord {
+            from: ChoiceColor::Green,
+            to: ChoiceColor::Blue,
+        },
+    );
+    let tap = |production| Action::ActivateMana {
+        card: druid,
+        ability: 0,
+        counter_payment: Counters::default(),
+        payment: [0; 6],
+        production,
+    };
+    g.state.players[0].mana = [0; 6];
+    reject(&mut g, tap([0, 0, 0, 0, 1, 0]));
+    reject(&mut g, tap([0, 2, 0, 0, 0, 0]));
+    branch(&mut g, tap([0, 0, 0, 0, 2, 0]));
+    assert_eq!(g.state.players[0].mana, [0, 0, 0, 0, 2, 0]);
+}
+
+#[test]
+fn a_departed_source_preserves_the_changed_word_and_counts_lands_at_resolution() {
+    let _rules = rules();
+    let mut g = scenario(P);
+    let source = put(&mut g, P, "Goblin Piker", Zone::Battlefield);
+    put(&mut g, P, "Island", Zone::Battlefield);
+    change(&mut g, source);
+    branch(
+        &mut g,
+        Action::ReplaceLandWord {
+            from: BasicLandType::Forest,
+            to: BasicLandType::Island,
+        },
+    );
+    crate::flows::announce_activation(&mut g, source, 1);
+    if matches!(g.state.pending, Pending::PayCosts { .. }) {
+        pay(&mut g);
+    }
+    g.move_object(source, Zone::Graveyard);
+    put(&mut g, P, "Island", Zone::Battlefield);
+    put(&mut g, Q, "Island", Zone::Battlefield);
+    settle(&mut g);
+    assert_eq!(g.state.players[0].life, 22);
 }
 
 #[test]

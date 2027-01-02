@@ -4,7 +4,7 @@
 //! change. Apply a substitution only when reading a word on the permanent.
 //! A new copy reads the original recipe and uses its own substitutions.
 use super::*;
-use crate::cards::{BasicLandType, ChoiceColor};
+use crate::cards::{BasicLandType, ChoiceColor, CountFilter, SearchFilter, StatValue};
 
 /// Five three-bit outputs in WUBRG order. All supported text effects expire
 /// together, so we can compose each new substitution into the previous map.
@@ -97,6 +97,101 @@ impl TextChanges {
             return self.land_type(kind).name();
         }
         subtype
+    }
+
+    pub(super) fn search_leaf(self, filter: SearchFilter) -> SearchFilter {
+        use SearchFilter::*;
+        match filter {
+            Colors(mask) => Colors(self.colors(mask)),
+            ColorsAtMostManaValue { colors, maximum } => ColorsAtMostManaValue {
+                colors: self.colors(colors),
+                maximum,
+            },
+            KindsSharingColors { kinds, colors } => KindsSharingColors {
+                kinds,
+                colors: self.colors(colors),
+            },
+            Keyword(bits) => Keyword(self.keywords(bits)),
+            Subtype(kind) => Subtype(self.subtype(kind)),
+            NonSubtype(kind) => NonSubtype(self.subtype(kind)),
+            other => other,
+        }
+    }
+
+    pub(super) fn count_filter(self, mut filter: CountFilter) -> CountFilter {
+        filter.subtype = filter.subtype.map(|kind| self.subtype(kind));
+        filter
+    }
+
+    /// Map single leaves after the expression walker has handled composition.
+    /// Slice operands (union filters and lists of types) are mapped as read.
+    pub(super) fn stat_leaf(self, value: StatValue) -> StatValue {
+        if self.is_empty() {
+            return value;
+        }
+        use StatValue::*;
+        match value {
+            Devotion(color) => Devotion(self.color(color)),
+            AttachedPermanentHasColor(color) => AttachedPermanentHasColor(self.color(color)),
+            NoncombatDamageDealtByColorThisTurn(color) => {
+                NoncombatDamageDealtByColorThisTurn(self.color(color))
+            }
+            ControlledCreatureKeywordCount(bits) => {
+                ControlledCreatureKeywordCount(self.keywords(bits))
+            }
+            OtherControlledCreatureKeywordCount(bits) => {
+                OtherControlledCreatureKeywordCount(self.keywords(bits))
+            }
+            ControlsSnowLandSubtype(kind) => ControlsSnowLandSubtype(self.subtype(kind)),
+            AttachedPermanentHasSubtype(kind) => AttachedPermanentHasSubtype(self.subtype(kind)),
+            OtherAttackingSubtypeCount(kind) => OtherAttackingSubtypeCount(self.subtype(kind)),
+            OtherSubtypeEnteredThisTurn(kind) => OtherSubtypeEnteredThisTurn(self.subtype(kind)),
+            DeclaredSubtypeAttackersThisTurn(kind) => {
+                DeclaredSubtypeAttackersThisTurn(self.subtype(kind))
+            }
+            ControlledSuspectedSubtype(kind) => ControlledSuspectedSubtype(self.subtype(kind)),
+            AttachedToPlayerWithSubtype(kind) => AttachedToPlayerWithSubtype(self.subtype(kind)),
+            AttackingSubtype(kind) => AttackingSubtype(self.subtype(kind)),
+            AllAttackingSubtype(kind) => AllAttackingSubtype(self.subtype(kind)),
+            OwnedGraveyardOrFaceUpExileNameOrSubtype { name, subtype } => {
+                OwnedGraveyardOrFaceUpExileNameOrSubtype {
+                    name,
+                    subtype: self.subtype(subtype),
+                }
+            }
+            HasColor { filter, color } => HasColor {
+                filter: self.count_filter(filter),
+                color: self.color(color),
+            },
+            CountWithColors { filter, mask } => CountWithColors {
+                filter: self.count_filter(filter),
+                mask: self.colors(mask),
+            },
+            OwnTurnCountAtLeast { filter, minimum } => OwnTurnCountAtLeast {
+                filter: self.count_filter(filter),
+                minimum,
+            },
+            NamedCount { filter, name } => NamedCount {
+                filter: self.count_filter(filter),
+                name,
+            },
+            DistinctManaValuesWithCounter { filter, counter } => DistinctManaValuesWithCounter {
+                filter: self.count_filter(filter),
+                counter,
+            },
+            Count(f) => Count(self.count_filter(f)),
+            TappedCount(f) => TappedCount(self.count_filter(f)),
+            UntappedCount(f) => UntappedCount(self.count_filter(f)),
+            Tokens(f) => Tokens(self.count_filter(f)),
+            CountAllKinds(f) => CountAllKinds(self.count_filter(f)),
+            GreatestManaValue(f) => GreatestManaValue(self.count_filter(f)),
+            TotalManaValue(f) => TotalManaValue(self.count_filter(f)),
+            DistinctManaValues(f) => DistinctManaValues(self.count_filter(f)),
+            DistinctNames(f) => DistinctNames(self.count_filter(f)),
+            Colors(f) => Colors(self.count_filter(f)),
+            CardTypes(f) => CardTypes(self.count_filter(f)),
+            other => other,
+        }
     }
 
     pub(super) fn token_recipe(self, token: Card) -> Option<CopyRecipe> {

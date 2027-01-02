@@ -1162,6 +1162,13 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
 
     fn stat_value(&self, value: StatValue, source: ObjectRef, owner: Player) -> i128 {
         let evaluate = || self.game.stat_value_in_world(self, value, source, owner);
+        let effective = |filter| {
+            if self.world.reference(source.card) == source {
+                self.object(source.card).text_changes.count_filter(filter)
+            } else {
+                filter
+            }
+        };
         match value {
             StatValue::ControlledAurasOnCreatures => {
                 return *self.controlled_auras_on_creatures[owner.index()].get_or_init(evaluate);
@@ -1202,10 +1209,10 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                             && self.world.counter_count(id, kind) > 0,
                     );
             }
-            StatValue::Count(filter) => return self.stat_count(filter, source, owner),
+            StatValue::Count(filter) => return self.stat_count(effective(filter), source, owner),
             StatValue::CountUnion([first, second]) if first.zone != second.zone => {
-                return self.stat_count(*first, source, owner)
-                    + self.stat_count(*second, source, owner);
+                return self.stat_count(effective(*first), source, owner)
+                    + self.stat_count(effective(*second), source, owner);
             }
             _ => {}
         }
@@ -1214,6 +1221,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
             && filter.zone == CountZone::Battlefield
             && !filter.other
         {
+            let filter = effective(filter);
             let cached = {
                 let counts = self.distinct_name_counts.borrow();
                 legality_work::charge(counts.len());
@@ -2021,6 +2029,11 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         condition: StatValue,
         totals: &RefCell<Vec<(Player, StatValue, i128)>>,
     ) -> bool {
+        // Shared totals are keyed by the printed expression. Keep modified
+        // sources for the full test using their own effective conditions.
+        if !self.object(source).text_changes.is_empty() {
+            return true;
+        }
         let owner = self.object(source).controller;
         let reference = self.reference(source);
         let unknown = std::cell::Cell::new(false);

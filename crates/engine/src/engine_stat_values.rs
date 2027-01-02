@@ -491,12 +491,32 @@ impl Game {
         owner: Player,
         craft_power: &dyn Fn() -> i128,
     ) -> i128 {
+        let words = self
+            .state
+            .objects
+            .get(source.card as usize)
+            .map(|_| world.object(source.card))
+            .filter(|object| object.generation == source.generation)
+            .map_or_else(TextChanges::default, |object| object.text_changes);
+        self.stat_with_words(world, value, source, owner, craft_power, words)
+    }
+
+    pub(super) fn stat_with_words<W: CharacteristicWorld + ?Sized>(
+        &self,
+        world: &W,
+        value: StatValue,
+        source: ObjectRef,
+        owner: Player,
+        craft_power: &dyn Fn() -> i128,
+        words: TextChanges,
+    ) -> i128 {
         self.stat_value_with(
             world,
             value,
             source,
             owner,
             craft_power,
+            words,
             &|| {
                 self.state.objects.iter().enumerate().map(|(id, _)| {
                     let id = id as CardId;
@@ -524,6 +544,7 @@ impl Game {
         source: ObjectRef,
         owner: Player,
         craft_power: &dyn Fn() -> i128,
+        words: TextChanges,
         objects: &F,
         subtypes: &impl Fn(CardId) -> GrantedSubtypes,
         kinds: &impl Fn(CardId, &Object) -> u16,
@@ -549,6 +570,7 @@ impl Game {
                 .filter(|object| object.generation == source.generation)
         };
         linear::stat(value, |value| {
+            let value = words.stat_leaf(value);
             match value {
             StatValue::Devotion(color) => {
                 i128::from(devotion_in_world(world, owner, 1 << color.index()))
@@ -1844,7 +1866,7 @@ impl Game {
                             && land.controller == owner
                             && kinds(id, land) & 2 != 0
                             && (land.card.is_basic_land()
-                                || types.iter().any(|kind| subtypes(id).has(land.card, kind)))
+                                || types.iter().any(|kind| subtypes(id).has(land.card, words.subtype(kind))))
                     })
                     .map(|(id, _)| crate::card_names::comparison_key(names(id)))
                     .filter(|name| !name.is_empty())
@@ -1887,13 +1909,13 @@ impl Game {
                 .count()
                 as i128,
             StatValue::CountUnion([first, second]) if first.zone != second.zone => {
-                self.count_filter_in_world(world, *first, source, owner)
-                    + self.count_filter_in_world(world, *second, source, owner)
+                self.count_filter_in_world(world, words.count_filter(*first), source, owner)
+                    + self.count_filter_in_world(world, words.count_filter(*second), source, owner)
             }
             StatValue::CountUnion(filters) | StatValue::CardTypesUnion(filters) => {
                 let matching = objects().filter(|&(id, o)| {
                     filters.iter().any(|&filter| {
-                        Self::count_object_matches(filter, source, owner, id, o, subtypes, kinds)
+                        Self::count_object_matches(words.count_filter(filter), source, owner, id, o, subtypes, kinds)
                     })
                 });
                 if matches!(value, StatValue::CardTypesUnion(_)) {

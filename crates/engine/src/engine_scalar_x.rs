@@ -1660,6 +1660,7 @@ impl Game {
                 })
                 .count() as u128,
             AmountValue::MilledCardsOfColor(color) => {
+                let color = item.words().color(color);
                 let query = self.characteristic_query();
                 self.state
                     .active_resolution()
@@ -1685,7 +1686,7 @@ impl Game {
                 .filter(|&reference| {
                     self.public_milled_object(reference)
                         && !self.exiled_face_down(reference)
-                        && self.has_subtype(reference.card, subtype)
+                        && self.has_subtype(reference.card, item.words().subtype(subtype))
                 })
                 .count() as u128,
             AmountValue::Divided { .. }
@@ -1694,6 +1695,17 @@ impl Game {
             | AmountValue::Sum(_) => {
                 unreachable!()
             }
+            AmountValue::Stat(value) => item.source.map_or(0, |source| {
+                self.stat_with_words(
+                    self,
+                    value,
+                    source.object,
+                    item.controller,
+                    &|| self.craft_material_power(self, source.object),
+                    item.words(),
+                )
+                .max(0) as u128
+            }),
             other => item.source.map_or(0, |source| {
                 self.amount_value(other, source.object, item.controller)
             }),

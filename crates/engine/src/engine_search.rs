@@ -379,6 +379,11 @@ impl Game {
         id: CardId,
     ) -> bool {
         use crate::cards::SearchFilter;
+        let words = self
+            .state
+            .resolving
+            .as_ref()
+            .map_or_else(TextChanges::default, |resolution| resolution.item.words());
         linear::evaluate(
             filter,
             |filter| match filter {
@@ -386,8 +391,8 @@ impl Game {
                 SearchFilter::AllOf(rows) => linear::Term::All(rows),
                 _ => linear::Term::Leaf,
             },
-            |filter| match filter {
-                SearchFilter::CreaturePowerOrToughnessAtLeast(_) => {
+            |raw| match words.search_leaf(raw) {
+                filter @ SearchFilter::CreaturePowerOrToughnessAtLeast(_) => {
                     self.object_search_filter_matches(filter, id)
                 }
                 SearchFilter::Snow => ability_world::CharacteristicWorld::snow(self, id),
@@ -481,8 +486,8 @@ impl Game {
                         .zip(subtypes::LAND_TYPES)
                         .any(|(&seen, kind)| seen && self.has_subtype(id, kind))
                 }
-                SearchFilter::RoomWithoutSharedName
-                | SearchFilter::AuraWithoutSharedNameAtMost(_) => {
+                filter @ (SearchFilter::RoomWithoutSharedName
+                | SearchFilter::AuraWithoutSharedNameAtMost(_)) => {
                     let subtype = if let SearchFilter::AuraWithoutSharedNameAtMost(maximum) = filter
                     {
                         if self.object_mana_value(id) > maximum {
@@ -520,7 +525,7 @@ impl Game {
                 SearchFilter::AnyOf(_) | SearchFilter::AllOf(_) => unreachable!(),
                 SearchFilter::Subtype(subtype) => self.has_subtype(id, subtype),
                 SearchFilter::NonSubtype(subtype) => !self.has_subtype(id, subtype),
-                _ => filter.matches_with_kinds(self.state.objects[id as usize].card, || {
+                filter => filter.matches_with_kinds(self.state.objects[id as usize].card, || {
                     self.current_kinds(id)
                 }),
             },
