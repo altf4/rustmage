@@ -106,5 +106,9 @@
     "response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
     "oracle_text_sha256": "7b96f6ed3bde494727c13d485fdf1dfeb65405a74c2db8b540ce66ff3818c002"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "dgm_first_control_cards::krasis_incubation_releases_the_host_as_a_cost_before_its_untargeted_counters",
+    "dgm_first_control_cards::a_stolen_incubation_goes_home_but_can_grow_a_hexproof_enemy"
+  ]
 }

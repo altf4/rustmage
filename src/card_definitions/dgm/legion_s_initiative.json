@@ -166,5 +166,8 @@
     "response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
     "oracle_text_sha256": "21fce1e10e0c4cbc74144debe4f48c173c642b67add21c81e64d6d603b441d80"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "dgm_first_control_cards::legions_initiative_buffs_both_colors_then_returns_the_group_to_owners_with_haste"
+  ]
 }

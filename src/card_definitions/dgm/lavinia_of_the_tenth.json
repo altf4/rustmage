@@ -96,5 +96,8 @@
     "response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
     "oracle_text_sha256": "ecc824b470de40dc9e55219069099a0800b7746babedc5b9a6fc6277f43b2e69"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "dgm_first_control_cards::lavinia_detains_opposing_nonlands_through_the_opponents_turn_even_after_she_leaves"
+  ]
 }
