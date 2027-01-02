@@ -430,14 +430,7 @@ impl Game {
             let object = if let Some(event) = &item.attachment_trigger {
                 Some(event.recipient)
             } else {
-                item.source.and_then(|source| {
-                    if self.on_battlefield(source.id) && self.object_ref(source.id) == source.object
-                    {
-                        self.state.objects[source.id as usize].attached_to
-                    } else {
-                        item.source_attachment
-                    }
-                })
+                item.attachment_reference(&self.state.objects)
             };
             objects.extend(object);
         }
