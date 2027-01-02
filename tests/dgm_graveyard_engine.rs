@@ -201,24 +201,34 @@ fn one_scavenge_provider_reuses_target_and_payment_checks_across_matching_cards(
     }
 }
 
-fn distinct_scavenge_recipients(payable: bool) {
+fn distinct_scavenge_recipients(payable: bool, protected: bool) {
     let _rules = fixture_rules::activate(&[(Card::HillGiant, &PROVIDER)]);
     let mut g = scenario(P);
-    // One price, eighty distinct cards and a single legal target at the end.
+    // One price, eighty distinct cards and a single creature on the battlefield.
     let cards: Vec<_> = Card::ALL
         .into_iter()
         .filter(|card| card.is_creature() && card.info().mana_cost == "{1}{G}")
+        // Devoid creatures can have a green mana symbol but lack the color.
+        .filter(|card| !protected || card.colors() & colors::GREEN != 0)
         .take(80)
         .map(|card| spawn(&mut g, P, card, Zone::Graveyard))
         .collect();
     assert_eq!(cards.len(), 80);
     let provider = put(&mut g, P, "Hill Giant", Zone::Battlefield);
+    if protected {
+        g.grant_keyword_effects(
+            &[provider],
+            g.object_ref(provider),
+            Keywords::PROTECTION_GREEN,
+        );
+        assert!(g.keywords(provider).contains(Keywords::PROTECTION_GREEN));
+    }
     g.state.players[P.index()].mana = if payable { [0, 0, 0, 0, 1, 1] } else { [0; 6] };
     Game::limit_next_legality_check(300 * g.state.objects.len());
     let menu = g.legal_action_space();
     assert!(
         !menu.manual_actions,
-        "repeated scans for distinct cards, payable={payable}"
+        "repeated scans for distinct cards, payable={payable}, protected={protected}"
     );
     let actual: Vec<_> = menu
         .choices
@@ -227,7 +237,7 @@ fn distinct_scavenge_recipients(payable: bool) {
         .collect();
     let expected: Vec<_> = cards
         .into_iter()
-        .filter(|_| payable)
+        .filter(|_| payable && !protected)
         .map(|card| grant(&g, card, provider))
         .collect();
     assert_eq!(actual, expected);
@@ -235,12 +245,17 @@ fn distinct_scavenge_recipients(payable: bool) {
 
 #[test]
 fn distinct_scavenge_cards_with_an_unpayable_price_share_the_failure() {
-    distinct_scavenge_recipients(false);
+    distinct_scavenge_recipients(false, false);
 }
 
 #[test]
 fn distinct_scavenge_cards_with_a_payable_price_keep_their_own_identity() {
-    distinct_scavenge_recipients(true);
+    distinct_scavenge_recipients(true, false);
+}
+
+#[test]
+fn distinct_scavenge_cards_cannot_target_the_sole_protected_creature() {
+    distinct_scavenge_recipients(true, true);
 }
 
 #[test]
