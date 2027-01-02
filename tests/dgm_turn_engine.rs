@@ -136,15 +136,22 @@ fn activate_anthem(g: &mut Game, source: CardId) {
     assert_eq!(g.state.stack.len(), 1);
 }
 
+fn bear_token(g: &mut Game) -> CardId {
+    let bear = Card::from_catalogue_id(5414);
+    g.create_tokens(P, bear, 1, false);
+    let tokens = flows::tokens(g, P, bear);
+    assert_eq!(tokens.len(), 1);
+    tokens[0]
+}
+
 #[test]
 fn exile_cost_removes_bonuses_before_responses_and_only_exact_group_returns_with_haste() {
     let anthem = Card::from_name("Glorious Anthem").unwrap();
     let _rules = fixture_rules::activate(&[(anthem, &ANTHEM)]);
     let mut g = scenario(P);
     let source = spawn(&mut g, P, anthem, Zone::Battlefield);
-    let [doomed, own, moved, token] =
-        [(); 4].map(|_| put(&mut g, P, "Bear Cub", Zone::Battlefield));
-    g.state.objects[token as usize].copy_kind = CopyKind::Token;
+    let [doomed, own, moved] = [(); 3].map(|_| put(&mut g, P, "Bear Cub", Zone::Battlefield));
+    let token = bear_token(&mut g);
     let stolen = put(&mut g, Q, "Hill Giant", Zone::Battlefield);
     g.change_controller(g.object_ref(stolen), P);
     let opposing = put(&mut g, Q, "Bear Cub", Zone::Battlefield);
@@ -313,8 +320,7 @@ fn simultaneous_deaths_get_one_trigger_per_grant_and_controlled_recipient() {
     let _rules = fixture_rules::activate(&[(opt, &GRANT), (sweep, &SWEEP)]);
     let mut g = scenario(P);
     let card = put(&mut g, P, "Bear Cub", Zone::Battlefield);
-    let token = put(&mut g, P, "Bear Cub", Zone::Battlefield);
-    g.state.objects[token as usize].copy_kind = CopyKind::Token;
+    let token = bear_token(&mut g);
     let [a, b] = [(); 2].map(|_| put(&mut g, Q, "Aegis Turtle", Zone::Battlefield));
     grant(&mut g);
     grant(&mut g);

@@ -20,6 +20,7 @@ mod dgm_library_engine_moves;
 mod dgm_links_engine;
 mod dgm_names_engine;
 mod dgm_random_engine;
+mod dgm_reprint_early;
 mod dgm_sacrifice_engine;
 mod dgm_text_engine;
 mod dgm_turn_engine;
