@@ -78,7 +78,9 @@ pub(super) struct CombatRulesState {
     pub controlled_creatures_unblockable: [bool; 2],
     pub sneak_entries: Option<SharedVec<ObjectRef>>,
     pub must_attack_this_combat: legality_work::Rows<ObjectRef>,
+    pub cannot_attack_this_combat: legality_work::Rows<ObjectRef>,
     pub cannot_block_this_combat: legality_work::Rows<ObjectRef>,
+    pub no_combat_damage_assignment: legality_work::Rows<ObjectRef>,
     pub must_attack_next_combat: legality_work::Rows<ObjectRef>,
     pub planeswalker_attack_requirements: legality_work::Rows<PlaneswalkerAttackRequirementView>,
     pub require_all_attack_until_next_turn: [usize; 2],
@@ -158,6 +160,12 @@ impl ExcessDamage {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl CombatRulesState {
+    pub(super) fn clear_combat_restrictions(&mut self) {
+        self.must_attack_this_combat.clear();
+        self.cannot_attack_this_combat.clear();
+        self.cannot_block_this_combat.clear();
+        self.no_combat_damage_assignment.clear();
+    }
     pub(super) fn clear_phase_schedule(&mut self) {
         self.after_combat.clear();
         self.in_inserted_upkeep = false;
@@ -202,7 +210,9 @@ impl CombatRulesState {
             + (self.must_be_blocked.len()
                 + self.all_blockers_required.len()
                 + self.must_attack_this_combat.len()
+                + self.cannot_attack_this_combat.len()
                 + self.cannot_block_this_combat.len()
+                + self.no_combat_damage_assignment.len()
                 + self.must_attack_next_combat.len())
                 * std::mem::size_of::<ObjectRef>()
             + self.creature_requirements.len() * std::mem::size_of::<CombatRequirementRow>()
@@ -668,25 +678,30 @@ impl Game {
                 | Step::EndCombat
         )
     }
-    pub(super) fn prohibit_subject_blocks_this_combat(
+    pub(super) fn restrict_subjects_this_combat(
         &mut self,
         item: &SpellView,
         subject: Subject,
+        recipients: fn(&mut CombatRulesState) -> &mut legality_work::Rows<ObjectRef>,
     ) {
         if !self.in_combat_phase() {
             return;
         }
-        for id in self.permanent_subjects(item, subject) {
-            let reference = self.object_ref(id);
-            let prohibited = &mut self
-                .state
-                .combat_rules
-                .get_or_insert_with(Default::default)
-                .cannot_block_this_combat;
-            if !prohibited.contains(&reference) {
-                prohibited.push(reference);
-            }
+        let subjects = self.permanent_subjects(item, subject);
+        if subjects.is_empty() {
+            return;
         }
+        let references = subjects
+            .into_iter()
+            .map(|id| self.object_ref(id))
+            .collect::<Vec<_>>();
+        let rows = recipients(self.state.combat_rules.get_or_insert_with(Default::default));
+        let mut seen = linear::IdSet::objects(rows);
+        rows.extend(
+            references
+                .into_iter()
+                .filter(|r| seen.insert(linear::identity(Some(*r)))),
+        );
     }
     pub(super) fn require_subject_combat(
         &mut self,

@@ -348,6 +348,7 @@ impl Game {
                             | Action::ProcessExiledPile { .. }
                             | Action::DeclineProcessing
                             | Action::ChooseEntryRiot { .. }
+                            | Action::ChooseEntryUnleash { .. }
                             | Action::ChooseEntryTributeOrder { .. }
                             | Action::ChooseEntryTribute { .. }
                             | Action::ChooseEntryBehold { .. }
@@ -364,6 +365,8 @@ impl Game {
                             | Action::ChooseResolvedTokenReplacement { .. }
                             | Action::ChooseSpellCopyOrder { .. }
                             | Action::ChooseDrawReplacement { .. }
+                            | Action::ChooseEmptyHandDrawReplacement { .. }
+                            | Action::ChooseDrawRedirect { .. }
                             | Action::ChooseDrawExileReplacement { .. }
                             | Action::ChoosePersistentDrawExile { .. }
                             | Action::ChooseFaceDownDrawExile { .. }
@@ -435,6 +438,7 @@ impl Game {
             | Action::AnnounceSourceGraveyardMorph { card, .. }
             | Action::AnnounceSneak { card, .. }
             | Action::AnnounceCleave { card, .. }
+            | Action::AnnounceOverload { card, .. }
             | Action::AnnounceMutate { card, .. }
             | Action::AnnounceWebSlinging { card, .. }
             | Action::AnnounceBeamMeUp { card, .. }

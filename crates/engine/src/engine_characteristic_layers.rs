@@ -476,7 +476,7 @@ fn remove_creature_timestamp<W: CharacteristicWorld + ?Sized>(
     if !impending && !object.card.static_ability_groups().iter().any(|group| {
         group.fragments.iter().any(|fragment| {
             matches!(*fragment, StaticAbilityFragment::SourceNoncreatureBelowDevotion { colors, minimum }
-                if stat_values::devotion_in_world(world, object.controller, colors) < u64::from(minimum))
+                if stat_values::devotion_in_world(world, object.controller, object.text_changes.colors(colors)) < u64::from(minimum))
         }) && entry_modes::group_enabled(world, source, group)
     }) {
         return None;
@@ -904,7 +904,11 @@ pub(super) fn type_providers<W: CharacteristicWorld + ?Sized>(
                                 && world.counter_count(source.card, counter) != 0 =>
                         {
                             if let Some(time) = *time {
-                                providers.land_setters.push((source, time, kind));
+                                providers.land_setters.push((
+                                    source,
+                                    time,
+                                    object.text_changes.land_type(kind),
+                                ));
                             }
                             has_setter = true;
                             continue;
@@ -940,9 +944,11 @@ pub(super) fn type_providers<W: CharacteristicWorld + ?Sized>(
                         }
                         F::AllLandsGainBasicType(kind) if *enabled => {
                             if let Some(time) = *time {
-                                providers
-                                    .land_grants
-                                    .push((source, time, LandGrant::Global(kind)));
+                                providers.land_grants.push((
+                                    source,
+                                    time,
+                                    LandGrant::Global(object.text_changes.land_type(kind)),
+                                ));
                             }
                             continue;
                         }
@@ -971,7 +977,7 @@ pub(super) fn type_providers<W: CharacteristicWorld + ?Sized>(
                         }
                         F::ControlledNontokenCreaturesGainLandType(kind) if *enabled => (
                             &mut controller.creature_lands,
-                            CardTypeChange::CreatureLand(kind),
+                            CardTypeChange::CreatureLand(object.text_changes.land_type(kind)),
                         ),
                         F::ControlledNonlandPermanentsAreArtifacts if *enabled => (
                             &mut controller.nonland_artifacts,

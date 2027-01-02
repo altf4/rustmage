@@ -137,6 +137,33 @@ impl Game {
         }
     }
 
+    /// This event has exactly one possible observing permanent. Keep it
+    /// out of the global activation observer list on wide mana boards.
+    pub(super) fn source_tapped_for_mana(&mut self, actor: Player, object: ObjectRef) {
+        if !self.on_battlefield(object.card)
+            || self.object_ref(object.card) != object
+            || self.state.objects[object.card as usize].controller != actor
+            || self
+                .state
+                .cast_rollback
+                .as_ref()
+                .is_some_and(|r| r.replay.is_some())
+            || !self.has_trigger(object.card, |a| {
+                a.condition.event() == TriggerCondition::SelfTappedForMana
+            })
+        {
+            return;
+        }
+        let source = self.object_view(object.card);
+        for (index, ability) in source.trigger_templates() {
+            if ability.condition.event() == TriggerCondition::SelfTappedForMana
+                && self.queue_trigger(&source, index)
+            {
+                self.state.pending_trigger_mut().event_player = Some(actor);
+            }
+        }
+    }
+
     pub(super) fn nonbasic_land_tapped_for_mana(&mut self, actor: Player, land: ObjectRef) {
         let Some(ids) = &self.state.activation_observers else {
             return;

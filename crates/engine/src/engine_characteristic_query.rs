@@ -1162,6 +1162,13 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
 
     fn stat_value(&self, value: StatValue, source: ObjectRef, owner: Player) -> i128 {
         let evaluate = || self.game.stat_value_in_world(self, value, source, owner);
+        let effective = |filter| {
+            if self.world.reference(source.card) == source {
+                self.object(source.card).text_changes.count_filter(filter)
+            } else {
+                filter
+            }
+        };
         match value {
             StatValue::ControlledAurasOnCreatures => {
                 return *self.controlled_auras_on_creatures[owner.index()].get_or_init(evaluate);
@@ -1202,10 +1209,10 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                             && self.world.counter_count(id, kind) > 0,
                     );
             }
-            StatValue::Count(filter) => return self.stat_count(filter, source, owner),
+            StatValue::Count(filter) => return self.stat_count(effective(filter), source, owner),
             StatValue::CountUnion([first, second]) if first.zone != second.zone => {
-                return self.stat_count(*first, source, owner)
-                    + self.stat_count(*second, source, owner);
+                return self.stat_count(effective(*first), source, owner)
+                    + self.stat_count(effective(*second), source, owner);
             }
             _ => {}
         }
@@ -1214,6 +1221,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
             && filter.zone == CountZone::Battlefield
             && !filter.other
         {
+            let filter = effective(filter);
             let cached = {
                 let counts = self.distinct_name_counts.borrow();
                 legality_work::charge(counts.len());
@@ -1999,10 +2007,11 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                                 if include_stats {
                                     stats += bonus.stats;
                                 }
-                                keywords = keywords.union(bonus.keywords);
+                                keywords =
+                                    keywords.union(object.text_changes.keywords(bonus.keywords));
                             }
                             StaticAbilityFragment::AttachmentKeywords(value) => {
-                                keywords = keywords.union(value)
+                                keywords = keywords.union(object.text_changes.keywords(value))
                             }
                             _ => (),
                         }
@@ -2020,6 +2029,11 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         condition: StatValue,
         totals: &RefCell<Vec<(Player, StatValue, i128)>>,
     ) -> bool {
+        // Shared totals are keyed by the printed expression. Keep modified
+        // sources for the full test using their own effective conditions.
+        if !self.object(source).text_changes.is_empty() {
+            return true;
+        }
         let owner = self.object(source).controller;
         let reference = self.reference(source);
         let unknown = std::cell::Cell::new(false);
@@ -2363,7 +2377,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                     StaticAbilityFragment::ControlledInstantSorceryColorKeywords {
                         colors,
                         keywords: grant,
-                    } if *spell_colors & colors != 0 => grant,
+                    } if *spell_colors & object.text_changes.colors(colors) != 0 => grant,
                     StaticAbilityFragment::ControlledInstantSorcerySubtypeKeywords {
                         subtype,
                         keywords: grant,
@@ -2822,7 +2836,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                             {
                                 let group = match effect.recipients {
                                     LiveStatRecipients::OtherColoredCreaturesYouControl(color) => {
-                                        Some((color, Some(row.source)))
+                                        Some((provider.text_changes.color(color), Some(row.source)))
                                     }
                                     LiveStatRecipients::ChosenColorCreaturesYouControl => {
                                         chosen_colors
@@ -3512,6 +3526,7 @@ impl<W: CharacteristicWorld + ?Sized> CharacteristicQuery<'_, W> {
         };
         let counters = self.counter_amounts(id);
         ObjectView {
+            text_changes: obj.text_changes,
             commander: self.game.is_commander(obj.owner, self.reference(id)),
             source_mana_value: self.source_mana_value(id),
             additional_triggers: trigger_multiplicity::additional_triggers_with_power(

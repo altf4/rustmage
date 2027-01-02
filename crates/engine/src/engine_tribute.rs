@@ -50,15 +50,16 @@ impl EntryMove {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
-    pub(super) fn offer_entry_tribute(&mut self, index: usize) -> bool {
-        let batch = self.state.entry_batch.as_ref().or_rollback("entry batch");
-        let movement = &batch.moves[index];
-        if movement.tribute.is_some() || movement.tribute_amount().is_none() {
-            return false;
-        }
+    /// Both Tribute and Unleash use the prospective recipient, including
+    /// entry type changes and the frozen providers of a simultaneous batch.
+    pub(super) fn entry_plus_one_prohibited(
+        &self,
+        batch: &EntryBatch,
+        movement: &EntryMove,
+    ) -> bool {
         let controller = movement.controller;
         let mut kinds = movement.entry_kinds();
-        let prohibited = if let Some(frozen) = &batch.frozen {
+        if let Some(frozen) = &batch.frozen {
             let mut count = Counters::of(CounterKind::PlusOne, 1);
             let mut subtypes = Self::entry_replacement_subtypes(movement);
             frozen
@@ -80,8 +81,17 @@ impl Game {
                 controller,
                 CounterKind::PlusOne,
             )
-        };
-        if prohibited {
+        }
+    }
+
+    pub(super) fn offer_entry_tribute(&mut self, index: usize) -> bool {
+        let batch = self.state.entry_batch.as_ref().or_rollback("entry batch");
+        let movement = &batch.moves[index];
+        if movement.tribute.is_some() || movement.tribute_amount().is_none() {
+            return false;
+        }
+        let controller = movement.controller;
+        if self.entry_plus_one_prohibited(batch, movement) {
             self.choose_entry_tribute(false);
             return false;
         }

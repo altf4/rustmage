@@ -28,6 +28,7 @@ pub enum CastFace {
     RoomRight,
     SplitLeft,
     SplitRight,
+    Fused,
     Prototype,
     /// An Aura spell, available only by choosing the bestow alternative.
     Bestow,
@@ -66,6 +67,7 @@ impl CastFace {
             Self::RoomRight => Some(card.room()?.halves[RoomDoor::Right.index()]),
             Self::SplitLeft => Some(card.split_faces()?[0]),
             Self::SplitRight => Some(card.split_faces()?[1]),
+            Self::Fused => card.fuse_faces().map(|_| card),
         }
     }
 
@@ -73,6 +75,7 @@ impl CastFace {
         match half {
             crate::cards::SplitHalf::Left => Self::SplitLeft,
             crate::cards::SplitHalf::Right => Self::SplitRight,
+            crate::cards::SplitHalf::Both => Self::Fused,
         }
     }
 
@@ -80,6 +83,7 @@ impl CastFace {
         match self {
             Self::SplitLeft => Some(crate::cards::SplitHalf::Left),
             Self::SplitRight => Some(crate::cards::SplitHalf::Right),
+            Self::Fused => Some(crate::cards::SplitHalf::Both),
             _ => None,
         }
     }
@@ -131,6 +135,7 @@ pub enum CastMethod {
     Blitz,
     Dash,
     Cleave,
+    Overload,
     Mutate,
     Morph,
 }
@@ -612,6 +617,8 @@ define_actions! {
     ChooseResolvedCounterReplacement { effect: u64 },
     ChooseResolvedTokenReplacement { effect: u64 },
     ChooseDrawReplacement { source: ObjectRef },
+    ChooseEmptyHandDrawReplacement { source: ObjectRef },
+    ChooseDrawRedirect { source: ObjectRef },
     ChooseDrawExileReplacement { source: ObjectRef },
     ChoosePersistentDrawExile { source: ObjectRef, amount: u16 },
     ChooseFaceDownDrawExile { source: ObjectRef },
@@ -655,6 +662,8 @@ define_actions! {
     ChooseResolutionColors { colors: u8 },
     ChooseResolutionCardType { card_type: crate::cards::CardTypeChoice },
     ChooseBasicLandType { land_type: crate::cards::BasicLandType },
+    ReplaceColorWord { from: ChoiceColor, to: ChoiceColor },
+    ReplaceLandWord { from: cards::BasicLandType, to: cards::BasicLandType },
     ChoosePermanentType { permanent_type: PermanentType },
     ChoosePowerThreshold { value: u16 },
     ChooseSacrificeNumber { value: u16 },
@@ -839,6 +848,7 @@ define_actions! {
     ChooseEntryDevour { object: ObjectRef },
     FinishEntryDevour,
     ChooseEntryRiot { counter: bool },
+    ChooseEntryUnleash { counter: bool },
     ChooseEntryTributeOrder { tribute_first: bool },
     ChooseEntryTribute { pay: bool },
     ChooseCreatureType { creature_type: crate::cards::CreatureType },
@@ -1011,6 +1021,7 @@ define_actions! {
         permission: Option<SneakPermission> },
     AnnounceAdventure { card: CardId },
     AnnounceCleave { card: CardId, face: CastFace, flash_surcharge: bool, origin: PaidCastOrigin },
+    AnnounceOverload { card: CardId, face: CastFace, flash_surcharge: bool, origin: PaidCastOrigin },
     AnnounceMutate {
         card: CardId,
         face: CastFace,

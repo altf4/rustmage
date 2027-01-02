@@ -717,6 +717,7 @@ impl Game {
                 trigger.id = self.next_stack_id();
                 trigger.kind = StackKind::TriggeredAbility { ability: 0 };
                 trigger.source = Some(StackSourceView {
+                    text_changes: self.text_at(source.object),
                     id: source.object.card,
                     object: source.object,
                     card: source.definition,
@@ -992,6 +993,7 @@ impl Game {
             deathtouch_since_sba: false,
             growth: Stats::default(),
             gained_keywords: Keywords::NONE,
+            text_changes: Default::default(),
             counters: InitialCounters::default(),
             used_abilities: 0,
             loyalty_usage: LoyaltyUsage::UNUSED,

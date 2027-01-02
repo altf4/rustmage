@@ -16,6 +16,7 @@ impl Game {
         let id = self.next_stack_id();
         self.state.pending_triggers.push(SpellView {
             source: Some(StackSourceView {
+                text_changes: source.text_changes,
                 id: source.id,
                 object: reference,
                 card: source.card,

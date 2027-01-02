@@ -71,7 +71,7 @@ pub use entry_devour::{EntryDevourChoiceView, EntryReplacementOrderView};
 #[doc(hidden)]
 #[path = "engine_riot.rs"]
 pub mod riot;
-pub use riot::EntryRiotChoiceView;
+pub use riot::{EntryRiotChoiceView, EntryUnleashChoiceView};
 #[path = "engine_tribute.rs"]
 pub mod tribute;
 pub use tribute::EntryTributeChoiceView;
@@ -421,6 +421,10 @@ pub use characteristic_layers::AnimationView;
 #[path = "engine_subtypes.rs"]
 pub mod subtypes;
 pub use subtypes::GrantedSubtypes;
+
+#[path = "engine_text_changes.rs"]
+mod text_changes;
+pub use text_changes::TextChanges;
 
 #[doc(hidden)]
 #[path = "engine_battles.rs"]
@@ -1097,6 +1101,7 @@ struct Object {
     deathtouch_since_sba: bool,
     growth: Stats,
     gained_keywords: Keywords,
+    text_changes: TextChanges,
     counters: InitialCounters,
     used_abilities: u64,
     // Loyalty use belongs to the permanent incarnation, independent of copied abilities.
@@ -1827,6 +1832,9 @@ pub(crate) struct SourceTargetLki {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 pub struct StackSourceView {
+    /// Rules text frozen when this instance of the ability was created (CR 113.7a).
+    #[serde(skip_serializing_if = "TextChanges::is_empty")]
+    pub text_changes: TextChanges,
     pub id: CardId,
     pub object: ObjectRef,
     pub card: Card,
@@ -2088,6 +2096,13 @@ impl SpellView {
             && event.object == before.reference
         {
             event.colors = before.colors;
+            // This effect compares the spell as it last existed on the stack.
+            // Other cast events still describe the type at commitment.
+            if self.program().is_some_and(|(_, program)| {
+                program.contains(&Instruction::ExileCastSpellThenCastSharedType)
+            }) {
+                self.cast_event.as_mut().or_rollback("matched cast").kinds = before.kinds;
+            }
         }
         if let Some(source) = &mut self.source
             && source.object == before.reference
@@ -2583,6 +2598,13 @@ impl SpellView {
                     .is_some_and(|cast| cast.method == CastMethod::Mutate) =>
             {
                 Some((mutate::TARGET, &[]))
+            }
+            StackKind::Spell
+                if self
+                    .cast
+                    .is_some_and(|cast| cast.method == CastMethod::Overload) =>
+            {
+                Some((TargetPlan::NONE, self.source?.card.overload()?.program))
             }
             StackKind::Spell => self
                 .cast
@@ -3326,6 +3348,9 @@ enum Pending {
     EntryRiot {
         player: Player,
     },
+    EntryUnleash {
+        player: Player,
+    },
     EntryTributeOrder {
         player: Player,
     },
@@ -3445,6 +3470,10 @@ enum Pending {
     ResolutionBasicLandType {
         player: Player,
         replace: bool,
+    },
+    ResolutionTextChange {
+        player: Player,
+        recipient: ObjectRef,
     },
     ResolutionPermanentType {
         player: Player,
@@ -3816,6 +3845,9 @@ pub struct EndureChoiceView {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct ObjectView {
+    /// Temporary text changes on the permanent, independent of its layer-one recipe.
+    #[serde(skip_serializing_if = "TextChanges::is_empty")]
+    pub text_changes: TextChanges,
     /// Whether this object contains its owner's designated commander.
     #[serde(skip_serializing_if = "is_false")]
     pub commander: bool,
@@ -4862,7 +4894,11 @@ pub struct Observation {
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub must_attack_this_combat: Vec<ObjectRef>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub cannot_attack_this_combat: Vec<ObjectRef>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
     pub cannot_block_this_combat: Vec<ObjectRef>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub no_combat_damage_assignment: Vec<ObjectRef>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub must_attack_next_combat: Vec<ObjectRef>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -5288,6 +5324,10 @@ pub struct Observation {
     pub entry_devour: Option<EntryDevourChoiceView>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub entry_riot: Option<EntryRiotChoiceView>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub entry_unleash: Option<EntryUnleashChoiceView>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub entry_unleash_answers: Vec<EntryUnleashChoiceView>,
     pub entry_tribute: Option<EntryTributeChoiceView>,
     /// Public Tribute choices in the current entry event, in decision order.
     #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -5741,6 +5781,7 @@ impl Game {
                     deathtouch_since_sba: false,
                     growth: Stats::default(),
                     gained_keywords: Keywords::NONE,
+                    text_changes: Default::default(),
                     counters: InitialCounters::default(),
                     used_abilities: 0,
                     loyalty_usage: LoyaltyUsage::UNUSED,
@@ -6104,6 +6145,7 @@ impl Game {
             | Pending::EntryDevour { player }
             | Pending::ProcessExile { player, .. }
             | Pending::EntryRiot { player }
+            | Pending::EntryUnleash { player }
             | Pending::EntryTributeOrder { player }
             | Pending::EntryTribute { player }
             | Pending::LandCardName { player }
@@ -6123,6 +6165,7 @@ impl Game {
             | Pending::ResolutionColor { player }
             | Pending::ResolutionColors { player }
             | Pending::ResolutionBasicLandType { player, .. }
+            | Pending::ResolutionTextChange { player, .. }
             | Pending::ResolutionPermanentType { player }
             | Pending::PowerThreshold { player, .. }
             | Pending::SacrificeNumber { player, .. }
@@ -6737,6 +6780,7 @@ impl Game {
             | Action::AnnounceBlitzWithOrigin { origin, .. }
             | Action::AnnounceDash { origin, .. }
             | Action::AnnounceCleave { origin, .. }
+            | Action::AnnounceOverload { origin, .. }
             | Action::AnnounceMutate { origin, .. }
             | Action::AnnounceWebSlinging { origin, .. }
             | Action::AnnounceCounterLimitedZeroCast { origin, .. }
@@ -6822,6 +6866,7 @@ impl Game {
             | Action::AnnounceSneak { card, .. }
             | Action::AnnounceAdventure { card }
             | Action::AnnounceCleave { card, .. }
+            | Action::AnnounceOverload { card, .. }
             | Action::AnnounceMutate { card, .. }
             | Action::AnnounceWebSlinging { card, .. }
             | Action::AnnounceBeamMeUp { card, .. }
@@ -7371,6 +7416,13 @@ impl Game {
                     }
                 }
             }
+            Pending::EntryUnleash { .. } => {
+                for counter in [true, false] {
+                    if emit(Action::ChooseEntryUnleash { counter }) {
+                        return true;
+                    }
+                }
+            }
             Pending::EntryRiot { .. } => {
                 for counter in [true, false] {
                     if emit(Action::ChooseEntryRiot { counter }) {
@@ -7585,6 +7637,9 @@ impl Game {
                         return true;
                     }
                 }
+            }
+            Pending::ResolutionTextChange { .. } => {
+                return text_changes::visit_substitutions(emit);
             }
             Pending::ResolutionBasicLandType { .. } => {
                 for land_type in crate::cards::BasicLandType::ALL {
@@ -7832,6 +7887,7 @@ impl Game {
                             | EffectChoiceKind::RememberAnyPermanents
                             | EffectChoiceKind::TransferSuspectToEventCreature
                             | EffectChoiceKind::CopyControlledNonlegendaryPermanent { .. }
+                            | EffectChoiceKind::Cipher { .. }
                     ) {
                         Action::ChooseOptional { accept: false }
                     } else {
@@ -7869,6 +7925,7 @@ impl Game {
                         | EffectChoiceKind::ReturnUnchosenGraveyardTargetsToHand { .. }
                         | EffectChoiceKind::ExileFromHandOrControlledPermanent
                         | EffectChoiceKind::ExileFromHandGraveyardOrControlledPermanent
+                        | EffectChoiceKind::Cipher { .. }
                         | EffectChoiceKind::DrawChosenCreatureToxic
                         | EffectChoiceKind::GrowEquippedOrControlledNamedByHand(_)
                         | EffectChoiceKind::UnattachEquipmentTapBearer(_)
@@ -8233,6 +8290,16 @@ impl Game {
                         .chain(order.doubling_sources)
                     {
                         if emit(Action::ChooseDrawReplacement { source }) {
+                            return true;
+                        }
+                    }
+                    for source in order.empty_hand_sources {
+                        if emit(Action::ChooseEmptyHandDrawReplacement { source }) {
+                            return true;
+                        }
+                    }
+                    for source in order.redirect_sources {
+                        if emit(Action::ChooseDrawRedirect { source }) {
                             return true;
                         }
                     }
@@ -8920,7 +8987,7 @@ impl Game {
                         && obj.zone == Zone::Hand
                         && (!free_hand_cast || obj.card.is_land())
                     {
-                        for face in CastFace::choices(obj.card) {
+                        for face in obj.cast_faces(actor) {
                             let definition = face.definition(obj.card);
                             let Some(definition) = definition else {
                                 continue;
@@ -8956,7 +9023,7 @@ impl Game {
                         && obj.zone == Zone::Hand
                         && obj.is_card()
                     {
-                        for face in CastFace::choices(obj.card) {
+                        for face in obj.cast_faces(actor) {
                             for flash_surcharge in [false, true] {
                                 if self.permitted_cast_available(
                                     actor,
@@ -10408,6 +10475,12 @@ impl Game {
             Action::ChooseMergeOrder { first } => self.choose_meld_order(first)?,
             Action::ChooseMutationPlacement { on_top } => self.merge_mutating_spell(on_top),
             Action::ChooseDrawReplacement { source } => self.choose_draw_replacement(source),
+            Action::ChooseEmptyHandDrawReplacement { source } => {
+                self.choose_draw_change(miracle::DrawChange::EmptyHand(source));
+            }
+            Action::ChooseDrawRedirect { source } => {
+                self.choose_draw_change(miracle::DrawChange::Redirect(source));
+            }
             Action::ChooseDrawExileReplacement { source } => {
                 self.choose_draw_substitution(miracle::DrawSubstitution::Next(source));
             }
@@ -10710,6 +10783,7 @@ impl Game {
             }
             Action::ChooseEntryTribute { pay } => self.choose_entry_tribute(pay),
             Action::ChooseEntryRiot { counter } => self.choose_entry_riot(counter),
+            Action::ChooseEntryUnleash { counter } => self.choose_entry_unleash(counter),
             Action::ChooseEntryLife { pay } => self.choose_entry_life(pay),
             Action::ChooseEntryBehold { object } => self.choose_entry_behold(object),
             Action::ChooseAuraAttachment { object } => self.choose_aura_attachment(object),
@@ -11484,7 +11558,7 @@ impl Game {
                     .card;
                 if method == CastMethod::Sneak {
                     Self::configure_sneak(&mut item);
-                } else if method == CastMethod::Cleave {
+                } else if matches!(method, CastMethod::Cleave | CastMethod::Overload) {
                     Self::set_fixed_alternative_x(&mut item);
                 }
                 if matches!(method, CastMethod::Free | CastMethod::Blitz)
@@ -11842,6 +11916,29 @@ impl Game {
                         definition
                             .cleave()
                             .ok_or(Error::InvalidState("printed cleave cost"))?
+                            .mana,
+                    ),
+                    flash_surcharge,
+                    origin,
+                );
+            }
+            Action::AnnounceOverload {
+                card,
+                face,
+                flash_surcharge,
+                origin,
+            } => {
+                let definition = face
+                    .definition(self.state.objects[card as usize].card)
+                    .ok_or(Error::InvalidState("selected cast face"))?;
+                self.start_paid_cast_alternative(
+                    actor,
+                    card,
+                    face,
+                    PaidCastAlternative::Overload(
+                        definition
+                            .overload()
+                            .ok_or(Error::InvalidState("printed overload cost"))?
                             .mana,
                     ),
                     flash_surcharge,
@@ -12868,6 +12965,10 @@ impl Game {
             }
             Action::ChoosePowerThreshold { value } => {
                 self.destroy_creatures_by_stats(|stats| stats.power >= i128::from(value));
+                self.try_run_program().map_err(Error::InvalidState)?;
+            }
+            Action::ReplaceColorWord { .. } | Action::ReplaceLandWord { .. } => {
+                self.apply_text_change(action)?;
                 self.try_run_program().map_err(Error::InvalidState)?;
             }
             Action::ChooseBasicLandType { land_type } => {
@@ -15536,6 +15637,7 @@ impl Game {
             library.remove(position);
         }
         if before.zone == Zone::Exile {
+            self.forget_encoded_card(before.reference);
             self.remove_plot_and_foretell(before.reference);
             self.remove_warped(before.reference);
             self.state
@@ -15818,6 +15920,7 @@ impl Game {
         obj.deathtouch_since_sba = false;
         obj.growth = Stats::default();
         obj.gained_keywords = Keywords::NONE;
+        obj.text_changes = Default::default();
         obj.counters = counters.hot();
         obj.used_abilities = 0;
         obj.loyalty_usage = LoyaltyUsage::UNUSED;
@@ -16565,8 +16668,7 @@ impl Game {
                 self.finish_declared_block_combat();
                 self.end_player_control_combat();
                 if let Some(rules) = &mut self.state.combat_rules {
-                    rules.must_attack_this_combat.clear();
-                    rules.cannot_block_this_combat.clear();
+                    rules.clear_combat_restrictions();
                     rules.creature_requirements.retain(|row| {
                         row.duration == crate::cards::CombatRequirementDuration::ThisTurn
                     });
@@ -16634,8 +16736,7 @@ impl Game {
             rules.blocker_keyword_requirements.clear();
             rules.blocker_restrictions.clear();
             rules.controlled_creatures_unblockable = [false; 2];
-            rules.must_attack_this_combat.clear();
-            rules.cannot_block_this_combat.clear();
+            rules.clear_combat_restrictions();
             rules.clear_phase_schedule();
             rules.attack_without_defender.clear();
             rules.player_attack_prohibitions = [0; 2];
@@ -16716,6 +16817,7 @@ impl Game {
         self.expire_base_stats();
         let expired_animations = self.expire_animations();
         let expired_basic_land_types = self.expire_basic_land_types();
+        let mut expired_text_changes = false;
         let expired_creature_types = self.expire_temporary_creature_types();
         self.expire_graveyard_cast_permissions();
         self.expire_paid_graveyard_permissions();
@@ -16764,7 +16866,9 @@ impl Game {
             }
             obj.deathtouch_since_sba = false;
             obj.growth = Stats::default();
+            expired_text_changes |= !obj.text_changes.is_empty();
             obj.gained_keywords = Keywords::NONE;
+            obj.text_changes = Default::default();
         }
         let mut expired_legend_rule = false;
         for player in &mut self.state.players {
@@ -16781,6 +16885,7 @@ impl Game {
                 || expired_vehicles
                 || expired_animations
                 || expired_basic_land_types
+                || expired_text_changes
                 || expired_creature_types
                 || expired_copies
                 || expired_legend_rule
@@ -17355,15 +17460,6 @@ impl Game {
             .collect()
     }
 
-    fn assigns_this_step(&self, id: CardId) -> bool {
-        if self.state.step == Step::FirstStrikeDamage {
-            self.state.first_strikers.contains(&id)
-        } else {
-            !self.state.first_strikers.contains(&id)
-                || self.keywords(id).contains(Keywords::DOUBLE_STRIKE)
-        }
-    }
-
     #[cfg(feature = "test-support")]
     fn lethal_assignment(&self, source: DamageSource, blocker: CardId) -> i128 {
         self.lethal_damage_to_creature(blocker, source.keywords.contains(Keywords::DEATHTOUCH))
@@ -17570,13 +17666,31 @@ impl Game {
                 attacked_walkers.insert(reference.card);
             }
         }
+        // Restrictions on assignment apply in both damage steps, independently
+        // of first strike, damage prevention and newly granted abilities.
+        let first = linear::IdSet::cards(&self.state.first_strikers);
+        let excluded = self
+            .state
+            .combat_rules
+            .as_ref()
+            .map_or_else(linear::IdSet::default, |rules| {
+                linear::IdSet::objects(&rules.no_combat_damage_assignment)
+            });
+        let assigns = |game: &Game, id: CardId| {
+            !excluded.contains(linear::identity(Some(game.object_ref(id))))
+                && if game.state.step == Step::FirstStrikeDamage {
+                    first.contains(id)
+                } else {
+                    !first.contains(id) || game.keywords(id).contains(Keywords::DOUBLE_STRIKE)
+                }
+        };
         // Choices are consumed from the end. The turn player must finish
         // assigning before the other player makes any allocations (CR 510.1).
         for &blocker in self.state.blocking.iter().rev() {
             let Some(opponents) = attackers_by_blocker.get(u128::from(blocker)) else {
                 continue;
             };
-            if opponents.len() < 2 || !self.assigns_this_step(blocker) {
+            if opponents.len() < 2 || !assigns(self, blocker) {
                 continue;
             }
             let source = self.damage_source(blocker);
@@ -17607,14 +17721,14 @@ impl Game {
                 if attackers_by_blocker
                     .get(u128::from(blocker))
                     .is_some_and(|opponents| opponents.len() == 1)
-                    && self.assigns_this_step(blocker)
+                    && assigns(self, blocker)
                 {
                     let source = self.damage_source(blocker);
                     let amount = self.combat_assignment_amount(blocker, source.keywords);
                     self.queue_hit(source, Target::Card(attacker.card), amount, true);
                 }
             }
-            if !self.assigns_this_step(attacker.card) {
+            if !assigns(self, attacker.card) {
                 continue;
             }
             let source = self.damage_source(attacker.card);
@@ -18399,6 +18513,22 @@ impl Game {
                     .filter(|r| self.on_battlefield(r.card) && self.object_ref(r.card) == *r)
                     .collect()
             }),
+            cannot_attack_this_combat: s.combat_rules.as_ref().map_or_else(Vec::new, |rules| {
+                rules
+                    .cannot_attack_this_combat
+                    .iter()
+                    .copied()
+                    .filter(|r| self.on_battlefield(r.card) && self.object_ref(r.card) == *r)
+                    .collect()
+            }),
+            no_combat_damage_assignment: s.combat_rules.as_ref().map_or_else(Vec::new, |rules| {
+                rules
+                    .no_combat_damage_assignment
+                    .iter()
+                    .copied()
+                    .filter(|r| self.on_battlefield(r.card) && self.object_ref(r.card) == *r)
+                    .collect()
+            }),
             cannot_block_this_combat: s.combat_rules.as_ref().map_or_else(Vec::new, |rules| {
                 rules
                     .cannot_block_this_combat
@@ -18782,6 +18912,7 @@ impl Game {
                 Pending::ResolutionColor { .. } => "resolution_color",
                 Pending::ResolutionColors { .. } => "resolution_colors",
                 Pending::ResolutionBasicLandType { .. } => "resolution_basic_land_type",
+                Pending::ResolutionTextChange { .. } => "resolution_text_change",
                 Pending::ResolutionPermanentType { .. } => "resolution_permanent_type",
                 Pending::SacrificeNumber { .. } => "sacrifice_number",
                 Pending::RevealedLinkedPlay { .. } => "revealed_linked_play",
@@ -18800,6 +18931,7 @@ impl Game {
                     "entry_choice"
                 }
                 Pending::EntryRiot { .. } => "entry_riot",
+                Pending::EntryUnleash { .. } => "entry_unleash",
                 Pending::EntryTributeOrder { .. } => "entry_tribute_order",
                 Pending::EntryTribute { .. } => "entry_tribute",
                 Pending::LandCardName { .. } => "land_card_name",
@@ -18996,6 +19128,8 @@ impl Game {
             entry_exile: self.entry_exile_view(viewer),
             entry_devour: self.entry_devour_view(viewer),
             entry_riot: self.entry_riot_view(viewer),
+            entry_unleash: self.entry_unleash_view(viewer),
+            entry_unleash_answers: self.entry_unleash_answers(viewer),
             entry_tribute: self.entry_tribute_view(viewer),
             entry_tribute_answers: self.entry_tribute_answers(viewer),
             additional_cost: self.additional_cost_view(viewer, detail_rows),

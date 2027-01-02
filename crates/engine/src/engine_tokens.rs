@@ -288,6 +288,7 @@ impl Game {
                     deathtouch_since_sba: false,
                     growth: Stats::default(),
                     gained_keywords: Keywords::NONE,
+                    text_changes: Default::default(),
                     counters: InitialCounters::default(),
                     used_abilities: 0,
                     loyalty_usage: LoyaltyUsage::UNUSED,
@@ -413,6 +414,7 @@ impl Game {
         object.deathtouch_since_sba = false;
         object.growth = Stats::default();
         object.gained_keywords = Keywords::NONE;
+        object.text_changes = Default::default();
         object.counters = InitialCounters::default();
         object.used_abilities = 0;
         object.loyalty_usage = LoyaltyUsage::UNUSED;

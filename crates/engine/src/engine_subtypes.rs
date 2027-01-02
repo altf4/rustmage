@@ -1447,7 +1447,8 @@ impl Game {
     }
 }
 
-/// Layer-one land types, before later type-setting and additive effects.
+/// Copiable land types with layer-three text changes, before type-setting
+/// and additive effects. A substitution does not erase printed abilities.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn native_basic_lands<W: super::ability_world::CharacteristicWorld + ?Sized>(
     world: &W,
@@ -1455,8 +1456,10 @@ pub(super) fn native_basic_lands<W: super::ability_world::CharacteristicWorld + 
 ) -> u8 {
     let mut mask = GrantedSubtypes::default();
     mask.apply_copy_subtypes(Some(world.recipe(id)));
-    mask.basic_land_colors(world.definition(id))
-        .fold(0, |bits, color| bits | (1 << color))
+    let printed = mask
+        .basic_land_colors(world.definition(id))
+        .fold(0, |bits, color| bits | (1 << color));
+    world.object(id).text_changes.land_types(printed)
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -1752,7 +1755,8 @@ pub(super) fn basic_land_timeline<W: super::ability_world::CharacteristicWorld +
 ) -> BasicLandTimeline {
     // A basic-type event needs a continuous provider, a local type
     // change or an attachment. Crew alone cannot add or remove Land.
-    if world.roles().is_none() && !world.has_attachment_sources() {
+    let text_changed = world.object(id).text_changes.changes_lands();
+    if !text_changed && world.roles().is_none() && !world.has_attachment_sources() {
         return BasicLandTimeline::default();
     }
     #[derive(Clone, Copy)]
@@ -1898,7 +1902,7 @@ pub(super) fn basic_land_timeline<W: super::ability_world::CharacteristicWorld +
             ));
         });
     }
-    if events.is_empty() {
+    if events.is_empty() && !text_changed {
         return BasicLandTimeline::default();
     }
     linear::order(&mut events, |&((start, time), _)| {
@@ -1963,7 +1967,7 @@ pub(super) fn basic_land_timeline<W: super::ability_world::CharacteristicWorld +
         initial_types,
         final_types: present,
         lost_original_types,
-        has_events: relevant && !events.is_empty(),
+        has_events: relevant && (!events.is_empty() || text_changed),
         ability_changes,
     }
 }

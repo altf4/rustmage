@@ -548,6 +548,7 @@ impl Announcement {
             CastMethod::Blitz => Some(self.item.source?.card.blitz_spec()?.mana),
             CastMethod::Dash => self.item.source?.card.dash_cost(),
             CastMethod::Cleave => Some(self.item.source?.card.cleave()?.mana),
+            CastMethod::Overload => Some(self.item.source?.card.overload()?.mana),
             CastMethod::Airbend => Some(ManaCost {
                 colored: [0; 6],
                 generic: 2,
@@ -712,6 +713,7 @@ impl Announcement {
                     | CastMethod::Madness
                     | CastMethod::WebSlinging
                     | CastMethod::Cleave
+                    | CastMethod::Overload
                     | CastMethod::Mutate
                     | CastMethod::BeamMeUp
                     | CastMethod::BeamMeUpGranted(_) => {
@@ -803,6 +805,9 @@ impl Announcement {
                 .additional
                 .and_then(|mut cost| {
                     match cost.kind {
+                        // The mill clause itself is the entire nonmana cost. No
+                        // additional card or permanent is chosen by its payer.
+                        EffectChoiceKind::MillCards(_) => return None,
                         EffectChoiceKind::ExileXGraveyardCards => {
                             cost.kind = EffectChoiceKind::ExileGraveyardCards(
                                 std::num::NonZeroU32::new(self.item.x?)?.get(),
@@ -970,8 +975,11 @@ impl Announcement {
         let StackKind::ActivatedAbility { ability } = self.item.kind else {
             return None;
         };
-        let card = self.item.source?.card;
-        if ability == embalm::ACTIVATION_INDEX {
+        let source = self.item.source?;
+        let card = source.card;
+        let scavenge = card.grants_scavenge(ability);
+        if ability == embalm::ACTIVATION_INDEX || scavenge {
+            let card = if scavenge { source.facts.card } else { card };
             return card.has_phyrexian_spell_cost().then(|| {
                 let (colored, generic) = card.cost();
                 crate::cards::mana_symbols::phyrexian_payment_options(
@@ -1063,6 +1071,7 @@ impl Announcement {
                             | CastMethod::Blitz
                             | CastMethod::Dash
                             | CastMethod::Cleave
+                            | CastMethod::Overload
                             | CastMethod::Mutate
                             | CastMethod::BeamMeUp
                             | CastMethod::BeamMeUpGranted(_)
@@ -1204,11 +1213,10 @@ impl Announcement {
                     .into_iter(),
             )
         } else if let StackKind::ActivatedAbility { ability } = self.item.kind {
-            self.item
-                .source
-                .or_rollback("activated source")
+            let source = self.item.source.or_rollback("activated source");
+            source
                 .card
-                .activation_cost_options(ability)
+                .activation_cost_options_for(ability, source.facts.card)
         } else if self
             .item
             .cast
@@ -1797,6 +1805,7 @@ struct TargetCandidate<'a> {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy)]
 struct TargetSourceCharacteristics<'a> {
+    text_changes: TextChanges,
     reference: ObjectRef,
     source_move: Option<&'a TriggerSourceMoveView>,
     snapshot: Option<&'a DamageFacts>,
@@ -1824,6 +1833,7 @@ struct TargetSourceCharacteristics<'a> {
 impl<'a> TargetSourceCharacteristics<'a> {
     fn for_spell(reference: ObjectRef, definition: Card) -> Self {
         Self {
+            text_changes: TextChanges::default(),
             reference,
             source_move: None,
             snapshot: None,
@@ -1863,6 +1873,7 @@ impl<'a> TargetSourceCharacteristics<'a> {
             .or_rollback("target source characteristics require an object source");
         Self {
             reference: source.object,
+            text_changes: source.text_changes,
             source_move: item.source_move.as_deref(),
             snapshot: Some(&source.facts),
             target_lki: source.target_lki,
@@ -3988,7 +3999,7 @@ impl Game {
                     *pool
                         .spell_targeting_colors
                         .get_or_init(|| source_qualities().map_or(0, |(colors, _)| colors))
-                        & mask
+                        & object.text_changes.colors(mask)
                         != 0
                 }
                 CannotBeTargetedByOpposingArtifactAbilities if ability && opposing_source => {
@@ -4004,7 +4015,9 @@ impl Game {
                 {
                     qualities
                         .get_or_init(source_qualities)
-                        .is_some_and(|(colors, _)| colors & (1 << color.index()) == 0)
+                        .is_some_and(|(colors, _)| {
+                            colors & (1 << object.text_changes.color(color).index()) == 0
+                        })
                 }
                 _ => false,
             };
@@ -4596,6 +4609,8 @@ impl Game {
                 .map(|_| world.object(id))
         };
         let characteristics = || characteristic_query::CharacteristicQuery::in_world(world);
+        let words =
+            || qualification.map_or_else(|| self.text_at(source), |facts| facts.text_changes);
         let has_subtype = |id, subtype| world.subtypes(id).has(world.definition(id), subtype);
         match rule {
             TargetRule::Union(_) => unreachable!(),
@@ -5289,23 +5304,27 @@ impl Game {
                         let stats = characteristics().stats(id);
                         stats.power != stats.toughness
                     }
-                    TargetPredicate::Colors(mask) => world.colors(id) & mask != 0,
-                    TargetPredicate::WithoutColors(mask) => world.colors(id) & mask == 0,
+                    TargetPredicate::Colors(mask) => world.colors(id) & words().colors(mask) != 0,
+                    TargetPredicate::WithoutColors(mask) => {
+                        world.colors(id) & words().colors(mask) == 0
+                    }
                     TargetPredicate::ColorCount(count) => count.matches(world.colors(id)),
-                    TargetPredicate::Keyword(keyword) => {
-                        world.effective_keywords(id).contains(keyword)
-                    }
-                    TargetPredicate::AnyKeyword(keywords) => {
-                        world.effective_keywords(id).intersects(keywords)
-                    }
-                    TargetPredicate::WithoutKeyword(keyword) => {
-                        !world.effective_keywords(id).contains(keyword)
-                    }
+                    TargetPredicate::Keyword(keyword) => world
+                        .effective_keywords(id)
+                        .contains(words().keywords(keyword)),
+                    TargetPredicate::AnyKeyword(keywords) => world
+                        .effective_keywords(id)
+                        .intersects(words().keywords(keywords)),
+                    TargetPredicate::WithoutKeyword(keyword) => !world
+                        .effective_keywords(id)
+                        .contains(words().keywords(keyword)),
                     TargetPredicate::HasToxic => characteristics().toxic_value(id) != 0,
                     TargetPredicate::WithoutKinds(kinds) => world.kinds(id) & kinds == 0,
-                    TargetPredicate::WithoutSubtype(subtype) => !has_subtype(id, subtype),
+                    TargetPredicate::WithoutSubtype(subtype) => {
+                        !has_subtype(id, words().subtype(subtype))
+                    }
                     TargetPredicate::Token => object.is_token(),
-                    TargetPredicate::Subtype(subtype) => has_subtype(id, subtype),
+                    TargetPredicate::Subtype(subtype) => has_subtype(id, words().subtype(subtype)),
                     TargetPredicate::Legendary => world.legendary(id),
                     TargetPredicate::Historic => world.historic(id),
                     TargetPredicate::Snow => world.snow(id),
@@ -5941,6 +5960,7 @@ impl Game {
         }
         SpellView {
             source: Some(StackSourceView {
+                text_changes: TextChanges::default(),
                 id: card,
                 object,
                 card: self.state.objects[card as usize].card,
@@ -6954,7 +6974,7 @@ impl Game {
         }
         if announcement.trigger {
             self.continue_trigger_order();
-        } else if self.finish_committed_card_copy_offer()
+        } else if self.finish_committed_free_cast_offer()
             || self.finish_committed_library_top_play()
         {
             self.run_program();
@@ -7143,7 +7163,7 @@ impl Game {
         let object = &self.state.objects[id as usize];
         if object.card.has_rules_abilities()
             || zone_replacements::has_granted_madness(self, id)
-            || !embalm::abilities(self, id).is_empty()
+            || ability_evaluation::has_graveyard_activation_grant(self, id)
             || self.copy_recipe(self.object_ref(id)).is_some_and(|recipe| {
                 recipe.exceptions.retained_activation.is_some()
                     || recipe.exceptions.equip_generic_reduction != 0

@@ -1334,6 +1334,7 @@ impl Game {
         let facts = self.damage_facts(card);
         let mut item = SpellView {
             source: Some(StackSourceView {
+                text_changes: self.state.objects[card as usize].text_changes,
                 id: card,
                 object: self.object_ref(card),
                 card: self.state.objects[card as usize].card,
@@ -1483,11 +1484,12 @@ impl Game {
             assert_eq!(counter_payment, Counters::default());
             definition.cost = ActivationCost::ZERO;
         }
-        if definition
-            .cost
-            .additional
-            .is_some_and(|spec| matches!(spec.kind, EffectChoiceKind::MillAndDiscard(_)))
-        {
+        if definition.cost.additional.is_some_and(|spec| {
+            matches!(
+                spec.kind,
+                EffectChoiceKind::MillAndDiscard(_) | EffectChoiceKind::MillCards(_)
+            )
+        }) {
             // These obligations belong to their own ordered clauses. Spending
             // the mana must still record receipts, including after sacrifice.
             definition.cost.life = 0;
@@ -1726,6 +1728,7 @@ impl Game {
                         | crate::cards::StaticAbilityFragment::ControlledArtifactActivation(index)
                         | crate::cards::StaticAbilityFragment::ControlledLandActivation(index)
                         | crate::cards::StaticAbilityFragment::GraveyardArtifactActivation(index)
+                        | crate::cards::StaticAbilityFragment::GraveyardCreatureScavenge(index)
                         | crate::cards::StaticAbilityFragment::HandCreatureActivation(index)
                         | crate::cards::StaticAbilityFragment::ControlledCreatureActivation(index)
                         | crate::cards::StaticAbilityFragment::ControlledCreatureKeywordActivation { ability: index, .. }
@@ -1866,6 +1869,9 @@ impl Game {
             // A replacement can modify a legal cost action without undoing its payment (CR 118.11).
             self.request_object_library_move(source.object, LibraryDestination::Bottom);
         } else if cost.exile_self {
+            if definition.origin == ActivationOrigin::Graveyard && item.uses_chosen_cost_power() {
+                item.set_event_object(self.graveyard_cost_power_event(source.object));
+            }
             let event = self.move_object_as_exile_cost(source.id, item.controller);
             if definition.program.iter().any(|instruction| {
                 matches!(

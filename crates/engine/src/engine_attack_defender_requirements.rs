@@ -125,6 +125,7 @@ pub(super) struct SpecificAttackRoutes {
     pub independent: Option<usize>,
     pub shared: Vec<(ObjectRef, usize)>,
     pub alone: bool,
+    pub only_alone: bool,
 }
 
 pub(super) fn maximum_specific_attack_matching(
@@ -163,6 +164,11 @@ pub(super) fn maximum_specific_attack_matching(
     let destination = qualifying + 1;
     let mut assignments = AttackAssignments::new(destination + 1);
     for (index, attacker) in attackers.into_iter().enumerate() {
+        // Its single best route has already competed above. It cannot
+        // supply a companion or improve a fixed multi-attacker declaration.
+        if attacker.only_alone {
+            continue;
+        }
         let node = index + 1;
         assignments.add(0, node, 1, 0);
         if let Some(score) = attacker.battle {

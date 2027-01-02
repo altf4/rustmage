@@ -282,7 +282,8 @@ impl Game {
             x.max(rules.minimum_x())
         };
         ActivationManaCosts {
-            bases: definition.activation_cost_options(ability),
+            bases: definition
+                .activation_cost_options_for(ability, self.state.objects[source as usize].card),
             power_up: self.power_up_costs(self.object_ref(source), definition, ability),
             base: None,
             reduction_index: 0,

@@ -791,7 +791,10 @@ fn current_player_counter(
     reason = "The completion is already boxed as a whole; keep one allocation for reflexive packets"
 )]
 enum CounterCompletion {
-    Training(ObjectRef),
+    Keyword {
+        object: ObjectRef,
+        event: TriggerCondition,
+    },
     Monstrosity {
         object: ObjectRef,
         amount: u32,
@@ -1759,7 +1762,7 @@ impl ReplacementState {
                                 r.item.owned_bytes()
                             }
                             CounterCompletion::Monstrosity { .. }
-                            | CounterCompletion::Training(_)
+                            | CounterCompletion::Keyword { .. }
                             | CounterCompletion::ColorRecipients { .. } => 0,
                             CounterCompletion::MoveFromSource { requested, .. } => {
                                 requested.owned_bytes()
@@ -3598,6 +3601,12 @@ impl Game {
                                     && self.state.objects[target as usize].controller == object.controller
                                     && self.has_subtype(target, subtype))
                     }
+                    ReplacementSpec::PreventDamageToControlledCreatureTokens => {
+                        *creature_recipient == Some(object.controller)
+                            && self.damage_prevention_allowed(event)
+                            && matches!(event.target, Target::Card(target)
+                                if self.state.objects[target as usize].is_token())
+                    }
                     ReplacementSpec::PreventDamageToControlledAttackers => {
                         *creature_recipient == Some(object.controller)
                             && self.damage_prevention_allowed(event)
@@ -4481,6 +4490,7 @@ impl Game {
             | ReplacementSpec::PreventSpellDamageToYouOrOtherPermanent
             | ReplacementSpec::PreventNoncombatDamageToYouOrOtherPermanent
             | ReplacementSpec::PreventDamageToControlledAttackers
+            | ReplacementSpec::PreventDamageToControlledCreatureTokens
             | ReplacementSpec::PreventDamageToOtherAttackingSubtype(_)
             | ReplacementSpec::PreventAllDamageToSelfDuringOwnTurn
             | ReplacementSpec::PreventAllDamageToSelf
@@ -4975,7 +4985,7 @@ impl Game {
                 CounterCompletion::Reflexive(context) => {
                     (context.item.source.map(|s| s.object), context.kind)
                 }
-                CounterCompletion::Training(object) => (Some(*object), CounterKind::PlusOne),
+                CounterCompletion::Keyword { object, .. } => (Some(*object), CounterKind::PlusOne),
                 _ => return false,
             };
             placements.iter().any(|p| {
@@ -5179,10 +5189,10 @@ impl Game {
                 CounterCompletion::Reflexive(context) => {
                     self.queue_reflexive(&context.item, context.ability, None)
                 }
-                CounterCompletion::Training(object) => {
+                CounterCompletion::Keyword { object, event } => {
                     let source = self.object_view(object.card);
                     for (index, ability) in source.trigger_templates() {
-                        if ability.condition.event() == TriggerCondition::SelfTrains {
+                        if ability.condition.event() == event {
                             self.queue_trigger(&source, index);
                         }
                     }
@@ -5427,13 +5437,16 @@ impl Game {
         }
     }
 
-    pub(super) fn train(&mut self, item: &SpellView) {
+    pub(super) fn place_keyword_counter(&mut self, item: &SpellView, event: TriggerCondition) {
         if let Some(source) = item.source {
             self.place_source_counters_with_completion(
                 item,
                 CounterKind::PlusOne,
                 1,
-                CounterCompletion::Training(source.object),
+                CounterCompletion::Keyword {
+                    object: source.object,
+                    event,
+                },
             );
         }
     }
@@ -6519,6 +6532,7 @@ impl Game {
                 passes -= 1;
                 match self.state.pending {
                     Pending::EntryRiot { .. } => self.choose_entry_riot(false),
+                    Pending::EntryUnleash { .. } => self.choose_entry_unleash(false),
                     Pending::EntryTributeOrder { .. } => self.choose_entry_tribute_order(true),
                     Pending::EntryTribute { .. } => self.choose_entry_tribute(false),
                     Pending::EntryAttackingDefender { player } => {
@@ -6654,6 +6668,9 @@ impl Game {
         if group.amount == 0 {
             return;
         }
+        // A printed token description changes in layer three. Copying a token
+        // instead uses its copiable values without another substitution.
+        let recipe = recipe.or_else(|| item.words().token_recipe(group.token));
         let mut recipients = self.program_players(players, item);
         let Some(first) = recipients.next() else {
             return;
@@ -6920,17 +6937,28 @@ impl Game {
     }
 
     pub(super) fn stage_fixed_token_batch(&mut self, player: Player, groups: &[TokenGroupView]) {
+        let words = self
+            .state
+            .resolving
+            .as_ref()
+            .map_or_else(TextChanges::default, |r| r.item.words());
         let groups: Vec<_> = groups
             .iter()
             .copied()
             .filter(|group| group.amount > 0)
             .collect();
+        let mut recipes = legality_work::table(None, groups.len());
+        if !words.is_empty() {
+            for (recipe, group) in recipes.iter_mut().zip(&groups) {
+                *recipe = words.token_recipe(group.token);
+            }
+        }
         self.stage_copy_token_batch(TokenBatch {
             first_this_turn: None,
             optional: None,
             offered: None,
             frozen: None,
-            recipes: legality_work::table(None, groups.len()).into(),
+            recipes: recipes.into(),
             player,
             original_player: player,
             groups: groups.into(),
@@ -7082,7 +7110,8 @@ impl Game {
                         | ReplacementSpec::DoubleDamageToSelf => {
                             Self::double_damage(&mut batch.events[batch.next]);
                         }
-                        ReplacementSpec::PreventDamageToControlledAttackers => {
+                        ReplacementSpec::PreventDamageToControlledAttackers
+                        | ReplacementSpec::PreventDamageToControlledCreatureTokens => {
                             batch.events[batch.next].amount = 0;
                         }
                         ReplacementSpec::PreventSelfDamageAndRemoveOneCounter(kind) => {

@@ -60,6 +60,12 @@ impl CardRules {
         if let Some(spec) = self.extras.mutate {
             assert!(!spec.costs.is_empty() && matches!(self.effect, Effect::Creature(..)));
         }
+        if self.extras.overload.is_some() {
+            assert!(matches!(self.effect, Effect::Spell(..)));
+        }
+        if self.extras.fuse {
+            assert!(self.extras.split_faces.is_some() && matches!(self.effect, Effect::Spell(..)));
+        }
         let rooms = self.extras.dungeon_rooms;
         assert!(
             matches!(self.effect, Effect::Dungeon) != rooms.is_empty(),
@@ -322,6 +328,7 @@ impl CardRules {
                         );
                     }
                     grant @ (StaticAbilityFragment::GraveyardArtifactActivation(ability)
+                    | StaticAbilityFragment::GraveyardCreatureScavenge(ability)
                     | StaticAbilityFragment::HandCreatureActivation(ability)) => {
                         assert!(matches!(
                             self.static_groups[group].first_layer,
@@ -332,7 +339,8 @@ impl CardRules {
                                 && matches!(
                                     (grant, self.activated[ability as usize].origin),
                                     (
-                                        StaticAbilityFragment::GraveyardArtifactActivation(_),
+                                        StaticAbilityFragment::GraveyardArtifactActivation(_)
+                                            | StaticAbilityFragment::GraveyardCreatureScavenge(_),
                                         ActivationOrigin::Graveyard
                                     ) | (
                                         StaticAbilityFragment::HandCreatureActivation(_),
@@ -340,6 +348,13 @@ impl CardRules {
                                     )
                                 )
                         );
+                        if matches!(grant, StaticAbilityFragment::GraveyardCreatureScavenge(_)) {
+                            let template = self.activated[ability as usize];
+                            assert!(
+                                template.sorcery && template.cost.exile_self,
+                                "scavenge requires a sorcery-speed self-exile activation"
+                            );
+                        }
                     }
                     StaticAbilityFragment::ControlledCreatureActivation(ability)
                     | StaticAbilityFragment::ControlledLandActivation(ability)
@@ -617,6 +632,9 @@ pub struct CardExtras {
     /// Spell halves of a nonpermanent split card, using their actual definitions.
     pub split_faces: Option<[Card; 2]>,
     pub split_parent: Option<Card>,
+    /// CR 702.102. This split parent's own spell program resolves both halves
+    /// in order, using the combined target plan and printed costs.
+    pub fuse: bool,
     /// The split half with the two graveyard cast rules and stack-exit replacement.
     pub aftermath: bool,
     /// Alternate copiable characteristics of a spell cast prototyped (CR 718).
@@ -725,6 +743,7 @@ pub struct CardExtras {
     pub blitz: Option<&'static BlitzSpec>,
     pub dash_cost: Option<ManaCost>,
     pub cleave: Option<&'static CleaveSpec>,
+    pub overload: Option<&'static OverloadSpec>,
     pub awaken: Option<&'static AwakenSpec>,
     pub mutate: Option<&'static MutateSpec>,
     pub impending: Option<ImpendingSpec>,
@@ -900,6 +919,7 @@ impl CardExtras {
         room_parent: None,
         split_faces: None,
         split_parent: None,
+        fuse: false,
         aftermath: false,
         prototype: None,
         prototype_parent: None,
@@ -977,6 +997,7 @@ impl CardExtras {
         blitz: None,
         dash_cost: None,
         cleave: None,
+        overload: None,
         awaken: None,
         mutate: None,
         impending: None,

@@ -491,6 +491,10 @@ pub enum StaticAbilityFragment {
     DoubleDrawExceptFirst,
     /// Replace each individual draw with two draws for this controller.
     DoubleDraw,
+    /// Each draw from an empty hand becomes two draws followed by losing one life.
+    DoubleDrawAndLoseOneLifeWithEmptyHand,
+    /// Draw in place of an opponent, except for their first draw in their draw step.
+    ReplaceOpponentDrawExceptFirstWithOwnDraw,
     /// Add one scry before each explore by a creature this player controls.
     ScryBeforeControlledCreatureExplores,
     /// Double each controller draw, including their normal draw-step draw, while true.
@@ -519,6 +523,8 @@ pub enum StaticAbilityFragment {
     SpellTaxPerPriorCast,
     /// Generic increase for opposing spells with the source's chosen name.
     OpponentNamedSpellTax(u32),
+    /// Generic reduction for the controller's spells sharing the chosen name.
+    NamedSpellReduction(u32),
     /// An opponent cannot cast a spell sharing a name with a linked exiled card.
     OpponentCannotCastLinkedNames,
     OpponentCannotCastChosenName,
@@ -1408,6 +1414,8 @@ pub enum StaticAbilityFragment {
     ControlledLandActivation(u16),
     /// The provider's controller owns the artifact card in their graveyard.
     GraveyardArtifactActivation(u16),
+    /// Grant the indexed scavenge template at each owned graveyard creature card's own mana cost.
+    GraveyardCreatureScavenge(u16),
     /// Grant a hand-origin activated ability to creature cards in your hand.
     HandCreatureActivation(u16),
     /// Grant a nonmana activation to every creature this provider controls.
@@ -1564,6 +1572,10 @@ pub enum StaticAbilityFragment {
     CombatRestriction(CombatRestriction),
     /// The source cannot be the sole declared attacker; blocking is unrestricted.
     CantAttackAlone,
+    /// This source may be the only creature declared attacking.
+    CanAttackOnlyAlone,
+    /// Optional additional +1/+1 counter on entry. No blocking while one is present.
+    Unleash,
     /// The defending player must control an enchantment or an enchanted permanent.
     AttackRequiresDefenderEnchantment,
     /// The defending player must control a land of this basic land type.

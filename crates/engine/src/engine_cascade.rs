@@ -33,6 +33,10 @@ enum ExileCastMode {
     LesserLegendary,
     DifferentName(&'static str),
     SharingCardType(u16),
+    ExchangeCastSpell {
+        kinds: u16,
+        original: Option<ObjectRef>,
+    },
     InstantSorceryFrom(Player),
 }
 
@@ -238,6 +242,31 @@ impl Game {
         self.start_discover(owner, amount)
     }
 
+    pub(super) fn exile_cast_spell_then_cast_shared_type(&mut self, item: &SpellView) -> bool {
+        let Some(event) = item.cast_event.as_deref() else {
+            return false;
+        };
+        let mut kinds = event.kinds;
+        let mut original = None;
+        if let Some(object) = self.live_cast_spell(item) {
+            // Exiling a spell is not countering it. This move also handles
+            // split and face-down cards returning to their physical identity.
+            let events = self.exile_stack_spell_batch(&[object.card]);
+            if let Some(movement) = events.first() {
+                kinds = movement.before.kinds;
+                if movement.moved && movement.destination == Zone::Exile && movement.was_card {
+                    original = Some(movement.after);
+                }
+            }
+            self.finish_zone_events(&events, &[]);
+        }
+        self.start_exile_cast_prefix(
+            event.controller,
+            None,
+            ExileCastMode::ExchangeCastSpell { kinds, original },
+        )
+    }
+
     pub(super) fn exile_until_shared_type_cast(&mut self, player: Player, kinds: u16) -> bool {
         self.start_exile_cast_prefix(player, None, ExileCastMode::SharingCardType(kinds))
     }
@@ -261,12 +290,22 @@ impl Game {
             ExileCastMode::InstantSorceryFrom(library) => library,
             _ => player,
         };
-        let mut exiled = Vec::new();
+        // Each resolving trigger owns exactly its successful arrivals, even
+        // when multiple triggers refer to the same original stack object.
+        let exchange = matches!(mode, ExileCastMode::ExchangeCastSpell { .. });
+        let mut exiled = match mode {
+            ExileCastMode::ExchangeCastSpell {
+                original: Some(object),
+                ..
+            } => vec![object],
+            _ => Vec::new(),
+        };
         let mut eligible = None;
         let mut hit_mana_value = None;
         self.exile_library_prefix(library, |game, object, definition| {
             exiled.push(object);
             if legendary
+                || exchange
                 || matches!(
                     mode,
                     ExileCastMode::DifferentName(_)
@@ -279,11 +318,16 @@ impl Game {
             let mana_value = definition.fixed_mana_value();
             // A land sharing a card type stops the cycling replacement too,
             // though the player may still only cast a spell.
-            if (!definition.is_land() || matches!(mode, ExileCastMode::SharingCardType(_)))
+            if (!definition.is_land()
+                || exchange
+                || matches!(mode, ExileCastMode::SharingCardType(_)))
                 && maximum.is_none_or(|limit| mana_value < limit)
                 && (!legendary || definition.is_legendary())
                 && match mode {
                     ExileCastMode::SharingCardType(kinds) => definition.kind_mask() & kinds != 0,
+                    ExileCastMode::ExchangeCastSpell { kinds, .. } => {
+                        game.current_kinds(object.card) & kinds != 0
+                    }
                     ExileCastMode::InstantSorceryFrom(_) => {
                         CastFilter::InstantSorcery.matches(definition)
                     }
@@ -308,6 +352,7 @@ impl Game {
                     ExileCastMode::Cascade
                     | ExileCastMode::DifferentName(_)
                     | ExileCastMode::SharingCardType(_)
+                    | ExileCastMode::ExchangeCastSpell { .. }
                     | ExileCastMode::InstantSorceryFrom(_) => None,
                     _ => eligible,
                 },
@@ -323,11 +368,21 @@ impl Game {
             },
         }));
         if let Some(object) = eligible {
+            let pending = self.state.pending.clone();
             self.offer_resolution_casts(ResolutionFreeCasts {
                 maximum_mana_value: if legendary { None } else { maximum },
-                ..ResolutionFreeCasts::new(player, Zone::Exile, vec![object], None)
+                ..ResolutionFreeCasts::new(player, Zone::Exile, vec![object], exchange.then_some(1))
             });
-            return true;
+            if !exchange
+                || self.visit_resolution_casts(player, &mut |action| {
+                    matches!(action, Action::CastExiledDuringResolution { .. })
+                })
+            {
+                return true;
+            }
+            // A land or otherwise uncastable hit still stops the prefix.
+            self.finish_resolution_free_casts();
+            self.state.pending = pending;
         }
         self.finish_cascade()
     }

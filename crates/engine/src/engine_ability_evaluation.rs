@@ -373,7 +373,8 @@ pub(super) struct FlyingAttackRestrictions {
     pub players: u8,
     pub planeswalkers: u8,
     pub forbid_flying_blockers: u8,
-    pub require_flying_or_islandwalk: bool,
+    // A nonflying attacker must satisfy every provider's current landwalk word.
+    pub required_landwalk: u8,
 }
 
 pub(super) fn flying_attack_restrictions(game: &Game) -> FlyingAttackRestrictions {
@@ -411,15 +412,16 @@ pub(super) fn flying_attack_restrictions(game: &Game) -> FlyingAttackRestriction
             rules.players |= seat;
             rules.forbid_flying_blockers |= seat;
         }
-        if !rules.require_flying_or_islandwalk
-            && has_printed_fragment(|fragment| {
-                matches!(
-                    fragment,
-                    StaticAbilityFragment::AttackersRequireFlyingOrIslandwalk
-                )
-            })
-        {
-            rules.require_flying_or_islandwalk = true;
+        if has_printed_fragment(|fragment| {
+            matches!(
+                fragment,
+                StaticAbilityFragment::AttackersRequireFlyingOrIslandwalk
+            )
+        }) {
+            let word = object
+                .text_changes
+                .land_type(crate::cards::BasicLandType::Island);
+            rules.required_landwalk |= 1 << word.index();
         }
     }
     current(game, |layers| {
@@ -3206,6 +3208,7 @@ pub(super) fn grant_recipients(fragment: &StaticAbilityFragment) -> Option<Layer
         | ControlledArtifactActivation(_)
         | ControlledLandActivation(_)
         | GraveyardArtifactActivation(_)
+        | GraveyardCreatureScavenge(_)
         | HandCreatureActivation(_)
         | ControlledCreatureActivation(_)
         | ControlledCreatureKeywordActivation { .. }
@@ -3294,7 +3297,8 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
     let target = world.object(id);
     let required_zone = match fragment {
         StaticAbilityFragment::HandCreatureActivation(_) => Zone::Hand,
-        StaticAbilityFragment::GraveyardArtifactActivation(_) => Zone::Graveyard,
+        StaticAbilityFragment::GraveyardArtifactActivation(_)
+        | StaticAbilityFragment::GraveyardCreatureScavenge(_) => Zone::Graveyard,
         _ => Zone::Battlefield,
     };
     if target.zone != required_zone {
@@ -3473,13 +3477,13 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
             if !world.attached(source, id) {
                 return None;
             }
-            value
+            provider.text_changes.keywords(value)
         }
         StaticAbilityFragment::AttachmentConditionalBonus { condition, bonus } => {
             if !world.attached(source, id) || world.value(condition, source.card) == 0 {
                 return None;
             }
-            bonus.keywords
+            provider.text_changes.keywords(bonus.keywords)
         }
         StaticAbilityFragment::AttachmentAttackingKeywords(value) => {
             if provider.attached_to.is_none_or(|target| target.card != id)
@@ -3893,6 +3897,7 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
         | StaticAbilityFragment::ControlledArtifactActivation(ability)
         | StaticAbilityFragment::ControlledLandActivation(ability)
         | StaticAbilityFragment::GraveyardArtifactActivation(ability)
+        | StaticAbilityFragment::GraveyardCreatureScavenge(ability)
         | StaticAbilityFragment::HandCreatureActivation(ability)
         | StaticAbilityFragment::ControlledCreatureActivation(ability)
         | StaticAbilityFragment::ControlledNontokenCreatureActivation(ability)
@@ -3906,7 +3911,8 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
                 StaticAbilityFragment::ControlledPlaneswalkerActivation(_) => 64,
                 StaticAbilityFragment::ControlledLandActivation(_) => 2,
                 StaticAbilityFragment::ControlledCreatureActivation(_)
-                | StaticAbilityFragment::HandCreatureActivation(_) => 1,
+                | StaticAbilityFragment::HandCreatureActivation(_)
+                | StaticAbilityFragment::GraveyardCreatureScavenge(_) => 1,
                 StaticAbilityFragment::ControlledNontokenCreatureActivation(_) => {
                     if target.is_token() {
                         return None;
@@ -4168,6 +4174,22 @@ pub(super) fn evaluate_if_needed<W: CharacteristicWorld + ?Sized>(
             needed
         });
     needed.then(|| evaluate_abilities(world))
+}
+
+/// Presence is independent of activation timing, available mana, and targets.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+pub(super) fn has_graveyard_activation_grant<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    id: CardId,
+) -> bool {
+    world.object(id).zone == Zone::Graveyard
+        && (!embalm::abilities(world, id).is_empty()
+            || evaluate_if_needed(world).is_some_and(|evaluation| {
+                evaluation.result.objects[id as usize]
+                    .grants
+                    .iter()
+                    .any(|grant| matches!(grant.kind, GrantedAbilityKind::ActivatedTemplate(_)))
+            }))
 }
 
 /// CR 113.11. A resolution cannot create a grant while that keyword
@@ -4584,6 +4606,7 @@ fn other_ability_effects<W: CharacteristicWorld + ?Sized>(world: &W, share_grant
                             | StaticAbilityFragment::ControlledArtifactActivation(_)
                             | StaticAbilityFragment::ControlledLandActivation(_)
                             | StaticAbilityFragment::GraveyardArtifactActivation(_)
+                            | StaticAbilityFragment::GraveyardCreatureScavenge(_)
                             | StaticAbilityFragment::HandCreatureActivation(_)
                             | StaticAbilityFragment::ControlledCreatureActivation(_)
                         | StaticAbilityFragment::ControlledCreatureKeywordActivation { .. }

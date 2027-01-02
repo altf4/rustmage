@@ -426,11 +426,41 @@ impl Game {
             .map(|pool| u32::MAX - pool)
     }
 
-    pub(super) fn require_mana_split_capacity(&self, player: Player, production: ManaProduction) {
-        if let ManaProduction::Split(split) = production {
-            split
-                .bounds(self.mana_split_capacity(player))
-                .capacity("mana representation exhausted");
+    // One resolving instruction can give the same combination to multiple
+    // players. Each quantity must fit every affected player's pool.
+    fn combination_capacity(&self, recipients: [bool; 2]) -> Mana {
+        let mut capacity = [u32::MAX; 6];
+        for player in [Player::P0, Player::P1] {
+            if recipients[player.index()] {
+                let available = self.mana_split_capacity(player);
+                capacity = std::array::from_fn(|i| capacity[i].min(available[i]));
+            }
+        }
+        capacity
+    }
+
+    pub(super) fn require_mana_split_capacity(
+        &self,
+        player: Player,
+        production: ManaProduction,
+        recipients: [bool; 2],
+    ) {
+        match production {
+            ManaProduction::Split(split) => {
+                split
+                    .bounds(self.mana_split_capacity(player))
+                    .capacity("mana representation exhausted");
+            }
+            ManaProduction::Combination { mask, amount } => {
+                let available = source_counter_cost::CounterMana::new(
+                    mask,
+                    self.combination_capacity(recipients),
+                );
+                (available.limit(amount) == amount)
+                    .then_some(())
+                    .capacity("mana representation exhausted");
+            }
+            _ => {}
         }
     }
 
@@ -444,28 +474,27 @@ impl Game {
             })
     }
 
-    /// Exact domain of an allocation deferred until the source cost is paid.
+    /// Exact domain of a resolving effect or a paid source's mana allocation.
     pub fn mana_combination_choice(&self) -> Option<ManaCombinationChoiceView> {
         self.choice_hint(|| self.read_mana_combination_choice())
     }
 
     fn read_mana_combination_choice(&self) -> Option<ManaCombinationChoiceView> {
         let Pending::EffectMana {
-            player,
+            recipients,
             production: ManaProduction::Combination { mask, amount },
             ..
         } = self.state.pending
         else {
             return None;
         };
-        self.state.announcing.as_ref()?.mana_output.as_ref()?;
         if self.mana_tap_bonus_active() {
             return None;
         }
         let receipt = self.mana_split_tap_receipt();
         let domain = source_counter_cost::CounterMana::new(
             mask,
-            receipt.unreplaced_capacity(self.mana_split_capacity(player)),
+            receipt.unreplaced_capacity(self.combination_capacity(recipients)),
         );
         Some(ManaCombinationChoiceView {
             amount,
@@ -563,7 +592,9 @@ impl Game {
         mut emit: impl FnMut(Mana) -> bool,
     ) -> bool {
         let Pending::EffectMana {
-            production, player, ..
+            production,
+            recipients,
+            ..
         } = self.state.pending
         else {
             return false;
@@ -582,13 +613,12 @@ impl Game {
         // finishing this captured child before the existing rollback/replay.
         let escaping = self.mana_output_escaping();
         if let ManaProduction::Combination { mask, amount } = production
-            && owned
             && !self.mana_tap_bonus_active()
         {
             let receipt = self.mana_split_tap_receipt();
             let domain = source_counter_cost::CounterMana::new(
                 mask,
-                receipt.unreplaced_capacity(self.mana_split_capacity(player)),
+                receipt.unreplaced_capacity(self.combination_capacity(recipients)),
             );
             let requested = match proposed {
                 Some(Action::ChooseMana { production }) => Some(*production),
@@ -600,7 +630,7 @@ impl Game {
                     .preferred_mana_allocation(&goal, &receipt)
             });
             return domain.visit(amount, requested, preferred, |mana| {
-                (escaping || self.mana_output_choice_fundable(mana)) && emit(mana)
+                (!owned || escaping || self.mana_output_choice_fundable(mana)) && emit(mana)
             });
         }
         production.visit(|mana| {

@@ -1739,7 +1739,16 @@ impl Game {
             EffectChoiceKind::CopyRememberedExileCastFreeRepeated { copies, .. } => copies,
             _ => return false,
         };
-        if !valid || !self.offer_card_copies_free(controller, object, Zone::Exile, count) {
+        valid && self.offer_usable_exile_copies(controller, object, count)
+    }
+
+    pub(super) fn offer_usable_exile_copies(
+        &mut self,
+        controller: Player,
+        object: ObjectRef,
+        count: u16,
+    ) -> bool {
+        if !self.offer_card_copies_free(controller, object, Zone::Exile, count) {
             return false;
         }
         if self.visit_resolution_casts(controller, &mut |action| {
@@ -1751,7 +1760,7 @@ impl Game {
         false
     }
 
-    pub(super) fn finish_committed_card_copy_offer(&mut self) -> bool {
+    pub(super) fn finish_committed_free_cast_offer(&mut self) -> bool {
         if self
             .state
             .resolution_free_casts
@@ -1760,7 +1769,9 @@ impl Game {
             && matches!(
                 self.resolution_cast_instruction(),
                 Some(
-                    Instruction::CopyRememberedExileCastFree { .. }
+                    Instruction::CastEncodedCopy
+                        | Instruction::ExileCastSpellThenCastSharedType
+                        | Instruction::CopyRememberedExileCastFree { .. }
                         | Instruction::CopyRememberedExileCastFreeRepeated { .. }
                         | Instruction::CopyRevealedDrawMayCast { .. }
                 )
@@ -2544,11 +2555,10 @@ impl Game {
             }
             let granted_harmonize = paid_graveyard
                 && self.has_graveyard_cast(player, object.card, GraveyardCastKind::Harmonize);
-            for face in CastFace::paid_choices(self.state.objects[object.card as usize].card) {
+            for face in self.state.objects[object.card as usize].paid_cast_faces(player) {
                 if free.siege_transformed && face != CastFace::Back {
                     continue;
                 }
-                let physical = self.state.objects[object.card as usize].card;
                 let definition = face.definition(physical);
                 let eligible = definition.is_some_and(|card| {
                     let kinds = self.spell_face_kinds_for(player, object, card);

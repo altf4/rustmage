@@ -1,11 +1,26 @@
 use rustmage as _;
-use rustmage_core::engine::{Action, Game};
+use rustmage_core::cards::Counters;
+use rustmage_core::engine::{Action, CardId, Game, Target};
 
+mod dgm_casts_engine;
+mod dgm_combat_engine;
+mod dgm_creatures_engine;
+mod dgm_draw_engine;
 mod dgm_draw_engine_regression;
+mod dgm_events_engine;
 mod dgm_events_engine_regression;
+mod dgm_fuse_engine;
+mod dgm_graveyard_engine;
 mod dgm_graveyard_engine_regression;
+mod dgm_groups_engine;
+mod dgm_library_engine;
 mod dgm_library_engine_miracle;
+mod dgm_library_engine_moves;
+mod dgm_links_engine;
 mod dgm_sacrifice_engine;
+mod dgm_text_engine;
+#[path = "support/otj_e_l.rs"]
+mod flows;
 #[path = "support/iko.rs"]
 mod forks;
 mod support;
@@ -13,4 +28,27 @@ mod support;
 fn passes(game: &mut Game) {
     support::act(game, Action::Pass);
     support::act(game, Action::Pass);
+}
+
+fn pay_if_pending(game: &mut Game) {
+    if matches!(
+        game.state.pending,
+        rustmage_core::engine::Pending::PayCosts { .. }
+    ) {
+        support::pay(game);
+    }
+}
+
+fn activation(card: CardId, ability: u16) -> Action {
+    Action::AnnounceActivate {
+        card,
+        ability,
+        counter_payment: Counters::default(),
+    }
+}
+
+fn target_card(card: CardId) -> Action {
+    Action::ChooseTarget {
+        target: Target::Card(card),
+    }
 }

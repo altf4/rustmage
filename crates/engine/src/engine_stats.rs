@@ -168,6 +168,7 @@ impl Game {
                     TriggerCondition::PlayerDamaged { .. }
                         | TriggerCondition::CombatDamageToController
                         | TriggerCondition::ControlledSpellDealsDamage
+                        | TriggerCondition::ControlledInstantSorceryDealsDamage
                         | TriggerCondition::ControlledInstantSorceryDamagesOpponent
                         | TriggerCondition::ControlledInstantSorceryDamagesOpponentOrBattle
                         | TriggerCondition::ControlledColorSpellOrPlaneswalkerDamagesOpponent(_)
@@ -419,6 +420,7 @@ impl Game {
                     | TriggerCondition::ControlledCreatureAttacksWithPowerAtMost(_)
                     | TriggerCondition::ControlledCreatureAttacksWithCounter(_)
                     | TriggerCondition::ControlledCreatureAttacksPlayerAlone
+                    | TriggerCondition::AnyCreatureBlocks
                     | TriggerCondition::OpponentCreatureBlocksSmall
                     | TriggerCondition::SourceOrEquippedCreatureBecomesBlocked
                     | TriggerCondition::EquippedCreatureBecomesBlocked
@@ -543,6 +545,7 @@ impl Game {
                     | TriggerCondition::AttachedCreatureDamaged
                     | TriggerCondition::ControlledSpellDamagesSoleCreatureTarget
                     | TriggerCondition::ControlledSpellDealsDamage
+                    | TriggerCondition::ControlledInstantSorceryDealsDamage
                     | TriggerCondition::ControlledInstantSorceryDamagesOpponent
                     | TriggerCondition::ControlledInstantSorceryDamagesOpponentOrBattle
                     | TriggerCondition::ControlledColorSpellOrPlaneswalkerDamagesOpponent(_)
@@ -719,6 +722,8 @@ impl Game {
                 | F::LimitLandManaToOneColorless
                 | F::DoubleDrawExceptFirst
                 | F::DoubleDraw
+                | F::DoubleDrawAndLoseOneLifeWithEmptyHand
+                | F::ReplaceOpponentDrawExceptFirstWithOwnDraw
                 | F::ScryBeforeControlledCreatureExplores
                 | F::ConditionalDoubleDraw(_)
                 | F::AdditionalDrawWithAtMostOneCard
@@ -752,6 +757,7 @@ impl Game {
                 | F::OpponentCannotCastChosenName
                 | F::OpponentCannotCastAbilityLinkedNames(_)
                 | F::OpponentNamedSpellTax(_)
+                | F::NamedSpellReduction(_)
                 | F::EnchantedPlayerNamedSpellTax(_)
                 | F::OptionalLifeForColoredPermanent(_)
                 | F::OpponentGraveyardOrExileSpellTax(_)
@@ -829,6 +835,7 @@ impl Game {
                 | F::ControlledArtifactActivation(_)
                 | F::ControlledLandActivation(_)
                 | F::GraveyardArtifactActivation(_)
+                | F::GraveyardCreatureScavenge(_)
                 | F::HandCreatureActivation(_)
                 | F::ControlledCreatureActivation(_)
                 | F::ControlledCreatureKeywordActivation { .. }
@@ -882,6 +889,8 @@ impl Game {
                 | F::OtherControlledSubtypeAttacksEachCombat(_)
                 | F::ControlledCreaturesAttackEachCombat
                 | F::CantAttackAlone
+                | F::CanAttackOnlyAlone
+                | F::Unleash
                 | F::AttackRequiresDefenderEnchantment
                 | F::AttackRequiresDefenderLandType(_)
                 | F::CannotAttackDuringExtraTurns

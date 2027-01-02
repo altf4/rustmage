@@ -118,34 +118,49 @@ pub(super) enum DamageRecipient {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
     pub(super) fn controlled_spell_damage_triggers(&mut self, events: &[DamageEvent]) {
-        let condition = TriggerCondition::ControlledSpellDealsDamage;
-        if !self
-            .state
-            .damage_sources
-            .iter()
-            .any(|&id| self.has_trigger(id, |a| a.condition.event() == condition))
-        {
+        use TriggerCondition::{ControlledInstantSorceryDealsDamage, ControlledSpellDealsDamage};
+        if !self.state.damage_sources.iter().any(|&id| {
+            self.has_trigger(id, |a| {
+                matches!(
+                    a.condition.event(),
+                    ControlledSpellDealsDamage | ControlledInstantSorceryDealsDamage
+                )
+            })
+        }) {
             return;
         }
-        // Count each actual spell once in this simultaneous batch, even
-        // when the damage instruction comes from a delayed ability.
-        let dealers: std::collections::BTreeSet<_> = events
-            .iter()
-            .filter(|event| event.amount > 0 && event.source.facts.spell)
-            .map(|event| (event.source.controller, event.source.reference))
-            .collect();
-        if dealers.is_empty() {
+        // Group the actual positive dealers once by controller and qualifying
+        // spell type. A batch hitting several recipients contributes one row
+        // per spell to each applicable list, including copies and delayed damage.
+        let mut all = [Vec::new(), Vec::new()];
+        let mut instant_sorcery = [Vec::new(), Vec::new()];
+        for hit in events {
+            if hit.amount <= 0 || !hit.source.facts.spell {
+                continue;
+            }
+            let seat = hit.source.controller.index();
+            all[seat].push(hit.source.reference);
+            if hit.source.facts.instant_or_sorcery_spell() {
+                instant_sorcery[seat].push(hit.source.reference);
+            }
+        }
+        if all.iter().all(Vec::is_empty) {
             return;
+        }
+        for group in all.iter_mut().chain(&mut instant_sorcery) {
+            linear::order(group, |dealer| linear::identity(Some(*dealer)));
+            group.dedup();
         }
         for (observer, grant) in self.indexed_trigger_sources(&self.state.damage_sources) {
             for (index, ability) in observer.trigger_templates_from(grant.as_ref()) {
-                if ability.condition.event() == condition {
-                    for &(controller, dealer) in &dealers {
-                        if observer.controller == controller
-                            && self.queue_trigger_from(&observer, index, grant.map(Box::new))
-                        {
-                            self.state.pending_trigger_mut().refer_objects([dealer]);
-                        }
+                let dealers = match ability.condition.event() {
+                    ControlledSpellDealsDamage => &all,
+                    ControlledInstantSorceryDealsDamage => &instant_sorcery,
+                    _ => continue,
+                };
+                for &dealer in &dealers[observer.controller.index()] {
+                    if self.queue_trigger_from(&observer, index, grant.map(Box::new)) {
+                        self.state.pending_trigger_mut().refer_objects([dealer]);
                     }
                 }
             }

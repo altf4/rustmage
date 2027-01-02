@@ -75,6 +75,8 @@ pub enum EventObjectFacts {
     DamageActorAtEvent(DamageSource),
     UntapStepCount(u64),
     ManaAbilityOutput(u64),
+    /// Value remembered by the program that scheduled this step trigger.
+    DelayedCount(u64),
     /// Frozen amount this exact event object dealt in one simultaneous damage event.
     DamageDealt {
         amount: u128,
@@ -1006,6 +1008,7 @@ impl Game {
                     | EventObjectFacts::AttachedEquipment(_)
                     | EventObjectFacts::UntapStepCount(_)
                     | EventObjectFacts::ManaAbilityOutput(_)
+                    | EventObjectFacts::DelayedCount(_)
                     | EventObjectFacts::DamageDealt { .. }
                     | EventObjectFacts::DamageDealtWithController { .. }
                     | EventObjectFacts::ExcessDamage { .. }
@@ -1232,6 +1235,17 @@ impl Game {
             }
         } else {
             saved
+        }
+    }
+    /// Snapshot the characteristics of this exact card immediately before its
+    /// exile cost. Continuous effects or a new incarnation cannot change the receipt.
+    pub(super) fn graveyard_cost_power_event(&self, object: ObjectRef) -> EventObjectView {
+        EventObjectView {
+            object,
+            facts: EventObjectFacts::ChosenCostCreaturePower(self.stats(object.card).power),
+            semantic_objects: None,
+            conniver_creature: None,
+            subtype_lki: None,
         }
     }
     pub(super) fn chosen_cost_power_event(&self, object: ObjectRef) -> EventObjectView {

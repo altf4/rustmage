@@ -160,14 +160,20 @@ check_record!(
     switch [],
     replay [
         look, choice, draw_order, remaining_choices, after_reveal, draws, cycling_cast,
-        life_loss_after_draw, protection, exile_replacements
+        protection, exile_replacements
     ]
 );
 
 check_record!(
     miracle::DrawOrder,
     switch [],
-    replay [request, additional, doublers, substitutions, skip_empty, win_empty]
+    replay [request, additional, doublers, empty_hand, redirects, substitutions, skip_empty, win_empty]
+);
+
+check_record!(
+    miracle::DrawRequest,
+    switch [],
+    replay [player, original_player, amount, batch_checked, applied, cycled, followup]
 );
 
 check_record!(miracle::DrawLook, switch [], replay [player, cards]);
@@ -295,7 +301,7 @@ check_record!(
     switch [],
     replay [
         token_creation, embalmed, establishes_day, entry_emblem, exile_preparation, devour_preparation,
-        riot, tribute, copy_preparation, delayed_return_exile, exile_on_exit,
+        riot, unleash, tribute, copy_preparation, delayed_return_exile, exile_on_exit,
         attach_to_controlled_creature, uses_next_enchantment_creature_counters, choice,
         attachment_copy, gift, before, zone_plan, source_before, meld, craft_materials,
         face_down, controller, opponent_controller_replaced, loses_printed_entry_abilities,
@@ -450,7 +456,8 @@ check_record!(
         must_be_blocked, all_blockers_required, creature_requirements, blocker_power_limits,
         blocker_power_ceilings, blocker_color_prohibitions, blocker_subtype_prohibitions,
         blocker_keyword_requirements, blocker_restrictions, controlled_creatures_unblockable,
-        sneak_entries, must_attack_this_combat, cannot_block_this_combat, must_attack_next_combat,
+        sneak_entries, must_attack_this_combat, cannot_attack_this_combat, cannot_block_this_combat,
+        no_combat_damage_assignment, must_attack_next_combat,
         planeswalker_attack_requirements, require_all_attack_until_next_turn,
         require_opposing_attack_until_next_turn, require_attack_until_cleanup,
         opposing_block_choices, attack_taxes_until_next_turn, player_attack_prohibitions,
@@ -478,7 +485,7 @@ check_record!(
         cast_marker, damage, damaged_this_turn, damage_dealt_this_turn,
         targeted_this_turn_by, exerted_this_turn,
         incarnation_history,
-        deathtouch_since_sba, growth, gained_keywords, counters, used_abilities, loyalty_usage,
+        deathtouch_since_sba, growth, gained_keywords, text_changes, counters, used_abilities, loyalty_usage,
         class_level, attached_to, attached_to_player
     ]
 );
@@ -958,7 +965,7 @@ check_record!(
 check_record!(
     ManaTapReceipt,
     switch [],
-    replay [base, production_effects, sources, choices]
+    replay [primary_tap, base, production_effects, sources, choices]
 );
 check_record!(
     ManaTapBonus,

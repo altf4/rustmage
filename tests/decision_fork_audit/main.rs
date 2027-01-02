@@ -45,6 +45,16 @@ mod combat;
 mod components;
 mod counters;
 mod departures;
+mod dgm_casts;
+mod dgm_combat;
+mod dgm_creatures;
+mod dgm_draw;
+mod dgm_events;
+mod dgm_fuse;
+mod dgm_graveyard;
+mod dgm_library;
+mod dgm_links;
+mod dgm_sacrifice;
 mod dom_black_red;
 mod dom_blue_gold;
 mod dom_green;
@@ -250,6 +260,7 @@ macro_rules! families {
     }
 }
 families! {
+    dgm_creatures: [EntryUnleash],
     bfz_processor: [ProcessExile],
     bng_tribute: [EntryTributeOrder, EntryTribute],
     ktk_turns: [SpendTurnSkip],
@@ -385,6 +396,7 @@ families! {
         ResolutionCardType,
         ResolutionPermanentType,
         ResolutionBasicLandType,
+        ResolutionTextChange,
         CreatureTypeChoice,
         CardName,
         LandCardName,
@@ -488,6 +500,83 @@ fn akh_search_window_forks() {
     let mut audit = Audit::default();
     akh_search::exercise(&mut audit);
     audit.check(&[K::EffectSearch]);
+}
+
+#[test]
+fn dgm_overload_and_spell_names() {
+    let mut audit = Audit::default();
+    dgm_casts::exercise(&mut audit);
+    audit.check(&[K::Priority, K::EntryValue, K::PayCosts]);
+}
+
+#[test]
+fn dgm_delayed_mana() {
+    let mut audit = Audit::default();
+    dgm_events::exercise(&mut audit);
+    audit.check(&[K::EffectMana]);
+}
+
+#[test]
+fn dgm_draw_replacements() {
+    let mut audit = Audit::default();
+    dgm_draw::exercise(&mut audit);
+    audit.check(&[K::MiracleReveal]);
+}
+
+#[test]
+fn dgm_fuse_casts() {
+    let mut audit = Audit::default();
+    dgm_fuse::exercise(&mut audit);
+    audit.check(&[K::Priority, K::Targets, K::PayCosts, K::ResolutionCasts]);
+}
+
+#[test]
+fn dgm_combat_graveyard_and_mill_costs() {
+    let mut audit = Audit::default();
+    dgm_graveyard::exercise(&mut audit);
+    audit.check(&[
+        K::CastCosts,
+        K::ActivationCost,
+        K::Targets,
+        K::PayCosts,
+        K::Attackers,
+        K::Blockers,
+        K::ResolutionMana,
+    ]);
+}
+
+#[test]
+fn dgm_simultaneous_sacrifice() {
+    let mut audit = Audit::default();
+    dgm_sacrifice::exercise(&mut audit);
+    audit.check(&[K::EffectChoice]);
+}
+
+#[test]
+fn dgm_spell_exchanges_and_discards() {
+    let mut audit = Audit::default();
+    dgm_library::exercise(&mut audit);
+    audit.check(&[K::ResolutionCasts, K::Targets, K::EffectDiscard]);
+}
+
+#[test]
+fn dgm_cipher_and_entry_links() {
+    let mut audit = Audit::default();
+    dgm_links::exercise(&mut audit);
+    audit.check(&[
+        K::EffectChoice,
+        K::ResolutionCasts,
+        K::ResolutionMana,
+        K::OrderTriggers,
+        K::EffectOptional,
+    ]);
+}
+
+#[test]
+fn dgm_combat_requirements() {
+    let mut audit = Audit::default();
+    dgm_combat::exercise(&mut audit);
+    audit.check(&[K::Targets, K::Attackers, K::Blockers]);
 }
 
 #[test]

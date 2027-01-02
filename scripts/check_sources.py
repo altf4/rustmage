@@ -59,6 +59,21 @@ OFFICIAL_TRK_TOKEN_FALLBACKS = {
     '@token/trk-human-no-phase-in': 6017,
 }
 
+# The pinned Dragon's Maze table explicitly comments out rare #18 on
+# lines 257-258. Authenticate the set table itself as a Java dependency.
+DGM_OMISSION = {
+    'name': 'Trait Doctoring',
+    'oracle_id': '3b5b926b-ee8f-4c7a-8737-1de7d18ca60d',
+    'facts_sha256': 'e450c1c8abac45fa294f4163ffc8f26819cbe32a15f4d5d3379e12d6cd9442dc',
+    'official_rules_source': 'https://magic.wizards.com/en/rules',
+    'java_revision': '492369c7844b8d76479f0393ff9eb6b0b0cf30d7',
+    'xmage_dependencies': [{
+        'revision': '492369c7844b8d76479f0393ff9eb6b0b0cf30d7',
+        'path': 'Mage.Sets/src/mage/sets/DragonsMaze.java',
+        'sha256': 'dcaac7bf6eb95ab2596ab0836a40f775750047c739b731d92a6033e705e246fe',
+    }],
+}
+
 
 def source_pins(records, inventory, set_manifests=()):
     pins = {}
@@ -131,7 +146,7 @@ def check_absences(records, inventory, raw_inventory):
 
 
 def check_official_fallbacks(records):
-    """Check the user-authorized TRK Oracle/release-note source fallback."""
+    """Accept only individually verified absences with pinned rules sources."""
     audit_path = 'data/audits/trk.json'
     audit = json.loads((ROOT/audit_path).read_text())
     by_oracle = {card['oracle_id']: card for card in audit['cards']}
@@ -139,6 +154,13 @@ def check_official_fallbacks(records):
     card_count = 0
     token_names = set()
     for record in records.values():
+        if (record.get('oracle_id') == DGM_OMISSION['oracle_id']
+                or record['name'] == DGM_OMISSION['name']):
+            if (record.get('xmage_missing') is not True
+                    or 'java_source' in record or 'java_sha256' in record
+                    or any(record.get(k) != v for k, v in DGM_OMISSION.items())):
+                raise ValueError('invalid DGM source omission: '+record['name'])
+            continue
         if not record.get('xmage_missing'):
             continue
         if (record.get('official_rules_source') != rules_url

@@ -145,6 +145,7 @@ pub(crate) fn spawn(g: &mut Game, owner: Player, card: Card, zone: Zone) -> Card
         deathtouch_since_sba: false,
         growth: Stats::default(),
         gained_keywords: Keywords::NONE,
+        text_changes: Default::default(),
         counters: InitialCounters::default(),
         used_abilities: 0,
         loyalty_usage: LoyaltyUsage::UNUSED,

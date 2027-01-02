@@ -113,6 +113,7 @@ impl ProtectionMatches {
             OpposingCreatures,
             NonHumanCreatures,
             Instants,
+            Creatures,
         ]
         .into_iter()
         .filter(|&quality| self.qualities & (1 << quality as u8) != 0)
@@ -1032,7 +1033,8 @@ pub(super) trait CharacteristicWorld {
     }
     fn intrinsic_keywords(&self, id: CardId) -> Keywords {
         let recipe = self.recipe(id);
-        let mut keywords = recipe.intrinsic_keywords();
+        let words = self.object(id).text_changes;
+        let mut keywords = words.keywords(recipe.intrinsic_keywords());
         // Printed hexproof from a quality participates in layer six alongside
         // ordinary hexproof. Reading the printed fragment again after that
         // layer would resurrect an ability removed by a later effect.
@@ -1041,7 +1043,7 @@ pub(super) trait CharacteristicWorld {
                 for fragment in group.fragments {
                     let granted = match fragment {
                         StaticAbilityFragment::QualifiedHexproof(filter) => {
-                            filter.hexproof_keyword()
+                            words.keywords(filter.hexproof_keyword())
                         }
                         // Like a printed keyword, this source-only ability is removed
                         // normally by layer six. A copied permanent has its own history.
@@ -1066,6 +1068,7 @@ pub(super) trait CharacteristicWorld {
         let keywords = recipe
             .overrides
             .map_or(Keywords::NONE, |value| value.keywords);
+        let keywords = self.object(id).text_changes.keywords(keywords);
         if recipe.exceptions.sacrifice_abilities != 0
             || recipe.exceptions.conditional_sacrifice_abilities != 0
         {
@@ -1813,7 +1816,7 @@ pub(super) trait CharacteristicWorld {
                 .map(|_| ability),
             StaticAbilityFragment::OtherControlledColoredCreatureTapTrigger { colors, ability } => {
                 (self.controlled_creature_trigger_applies(source, id, true, false)
-                    && self.colors(id) & colors != 0)
+                    && self.colors(id) & self.object(source.card).text_changes.colors(colors) != 0)
                     .then_some(ability)
             }
             StaticAbilityFragment::ControlledCreatureSubtypeEntryTrigger { subtype, ability }
@@ -2002,6 +2005,7 @@ pub(super) trait CharacteristicWorld {
                     ProtectionQuality::Enchantments => kinds & 32 != 0,
                     ProtectionQuality::Instants => kinds & crate::cards::INSTANT_KIND != 0,
                     ProtectionQuality::Monocolored => colors.count_ones() == 1,
+                    ProtectionQuality::Creatures => kinds & crate::cards::CREATURE_KIND != 0,
                     ProtectionQuality::OpposingCreatures => {
                         kinds & 1 != 0 && controller != self.object(target).controller
                     }
@@ -2900,7 +2904,7 @@ pub(super) trait CharacteristicWorld {
             }
             LiveStatRecipients::AttachedOfColor(color) => {
                 self.attachment_link(source, self.reference(id))
-                    && self.colors(id) & (1 << color.index()) != 0
+                    && self.colors(id) & (1 << provider.text_changes.color(color).index()) != 0
             }
             LiveStatRecipients::Attached => provider.attached_to == Some(self.reference(id)),
             LiveStatRecipients::CreaturesAttackingYou => {
@@ -2910,7 +2914,7 @@ pub(super) trait CharacteristicWorld {
                 provider.attached_to_player == Some(target.controller)
             }
             LiveStatRecipients::ColoredCreatures(color) => {
-                self.colors(id) & (1 << color.index()) != 0
+                self.colors(id) & (1 << provider.text_changes.color(color).index()) != 0
             }
             LiveStatRecipients::EnchantedCreaturesYouControl => {
                 target.controller == provider.controller && self.enchanted(id)
@@ -2943,7 +2947,7 @@ pub(super) trait CharacteristicWorld {
             LiveStatRecipients::OtherColoredCreaturesYouControl(color) => {
                 target.controller == provider.controller
                     && self.reference(id) != source
-                    && self.colors(id) & (1 << color.index()) != 0
+                    && self.colors(id) & (1 << provider.text_changes.color(color).index()) != 0
             }
             LiveStatRecipients::ChosenColorCreaturesYouControl => {
                 target.controller == provider.controller
