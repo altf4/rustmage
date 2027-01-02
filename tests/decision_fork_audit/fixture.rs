@@ -207,6 +207,24 @@ impl Trial<'_> {
     pub fn game(&self) -> &Game {
         self.reference.game()
     }
+    /// Public samples can distinguish the two historical streams. The
+    /// preceding dispatch already reconstructed the sampled successor.
+    /// Continue from its public evidence, rebuilding both replay cursors.
+    pub fn follow_public_sample(&mut self) {
+        let p = self.game().actor().unwrap();
+        let live = self.position();
+        let sampled = self
+            .reference
+            .search_position(p, self.game().revision())
+            .unwrap();
+        assert_ne!(live, sampled);
+        assert!(matches!(
+            SearchGame::from_hypothesis(&live, self.proposal(p), self.game().state.rng.0),
+            Err(ForkError::IncompatibleHistory { .. })
+        ));
+        self.live = std::array::from_fn(|_| self.reference.clone());
+        self.cursors = Default::default();
+    }
     pub(super) fn position(&self) -> SearchPosition {
         let p = self.game().actor().unwrap();
         self.live[p.index()]

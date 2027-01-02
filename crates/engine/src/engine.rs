@@ -6657,6 +6657,15 @@ impl Game {
                         break;
                     }
                     self.prepare_triggers();
+                    // An automatic announcement can target a permanent with
+                    // ward. Put the next batch on the stack after the whole
+                    // current batch, before either player receives priority.
+                    if self.state.pending == Pending::Priority
+                        && !self.state.pending_triggers.is_empty()
+                        && self.state.outcome.is_none()
+                    {
+                        continue;
+                    }
                 }
                 break;
             }

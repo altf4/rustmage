@@ -16,6 +16,7 @@ pub(super) fn exercise(audit: &mut Audit) {
     let seed = t.game().state.rng;
     t.announce_ability("Grizzly Bears", 0);
     assert_ne!(t.game().state.rng, seed);
+    t.follow_public_sample();
     if t.kind() == K::PayCosts {
         t.pay();
     }
