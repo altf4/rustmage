@@ -81,5 +81,8 @@
     "response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
     "oracle_text_sha256": "e7610c039fc8a298f0413b1ea9e2ba7db99ec50cf2ea738a6871760bd9e7626a"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "dgm_second_graveyard_cards::rot_farm_skeleton_mills_as_a_sorcery_cost_before_it_can_return_untapped"
+  ]
 }

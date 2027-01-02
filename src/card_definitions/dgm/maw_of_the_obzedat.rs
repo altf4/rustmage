@@ -1,2 +1,15 @@
-// Gated Dragon’s Maze catalogue definition.
-pub(in crate::cards) const RULES: CardRules = CardRules::EMPTY;
+pub(in crate::cards) const RULES: CardRules = CardRules {
+    effect: Effect::Creature(3, 3),
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
+            additional: Some(AdditionalCost::sacrifice(SacrificeFilter::CREATURE)),
+            ..ActivationCost::ZERO
+        },
+        &[Instruction::grow_group(
+            BattlefieldGroup::YOUR_CREATURES,
+            1,
+            1,
+        )],
+    )],
+    ..CardRules::EMPTY
+};

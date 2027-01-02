@@ -91,5 +91,8 @@
     "response_sha256": "180f8e3cc14988ca1f052aa6951ddaded080842251f2f58aa4ab183feb597bab",
     "oracle_text_sha256": "6c23ad01df55cb9928ef19549710eebd655ef08e3829796bd387f12d34e6f9ec"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "dgm_second_graveyard_cards::morgue_burst_checks_both_targets_and_deals_only_the_power_actually_returned"
+  ]
 }
